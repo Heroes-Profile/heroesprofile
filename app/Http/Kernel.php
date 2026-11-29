@@ -21,6 +21,7 @@ use App\Http\Middleware\LogIPAndUserAgent;
 use App\Http\Middleware\PoisonApiResponse;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RedirectToClassicDesign;
 use App\Http\Middleware\RememberViewedPlayer;
 use App\Http\Middleware\RequireApiAdmin;
 use App\Http\Middleware\RequireApiProjectDetails;
@@ -107,6 +108,7 @@ class Kernel extends HttpKernel
             SubstituteBindings::class,
             CheckIfPatreonSupporter::class,
             RememberViewedPlayer::class,
+            RedirectToClassicDesign::class,
         ],
 
         'api' => [
