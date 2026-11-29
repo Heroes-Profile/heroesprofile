@@ -11,7 +11,7 @@
     <!-- Death map -->
     <analytics-heading :title="'Where you die'" :takeaway="mapTakeaway">
       <template #info>
-        Each dot is one of your deaths, at the exact spot the game recorded (not an estimate). Colour shows how many enemy heroes got credit for the kill: 1-2 is a gank, 3 or more is a teamfight, and grey means no hero got credit (minions, towers, mercenaries or bosses). Hover or click a legend entry to pick out just those deaths. You play on both sides across games, so use "enemy half" in a dot's hover rather than the structure colours to tell whose side it was.
+        {{ $t("Each dot is one of your deaths, at the exact spot the game recorded (not an estimate). Colour shows how many enemy heroes got credit for the kill: 1-2 is a gank, 3 or more is a teamfight, and grey means no hero got credit (minions, towers, mercenaries or bosses). Hover or click a legend entry to pick out just those deaths. You play on both sides across games, so use \"enemy half\" in a dot's hover rather than the structure colours to tell whose side it was.") }}
       </template>
       <template v-if="shownMap !== null">
         <p v-if="(selectedMaps || []).length > 1" class="text-sm text-subtext">{{ $t('Showing :mapname, where you die most of the maps you picked.', { mapname: mapName(shownMap) }) }}</p>

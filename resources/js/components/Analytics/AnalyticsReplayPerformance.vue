@@ -51,7 +51,7 @@
             <td class="text-white border-white border" :class="row.won ? 'bg-teal' : 'bg-red'">
               <span class="inline-flex items-center gap-2">
                 <hero-image-wrapper v-if="row.player.short_name" :hero="{ name: row.player.hero, short_name: row.player.short_name }" :size="'small'"></hero-image-wrapper>
-                <span>{{ row.player.battletag || $heroName(row.player.hero) }}<span v-if="row.player.you"> (you)</span></span>              </span>
+                <span>{{ row.player.battletag || $heroName(row.player.hero) }}<span v-if="row.player.you"> {{ $t('(you)') }}</span></span>              </span>
             </td>
             <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" color="teal"></stat-bar></td>
             <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
@@ -94,7 +94,7 @@
                 <stat-bar v-if="m.rating !== null" :value="m.rating" :display-text="Math.round(m.rating)" color="teal"></stat-bar>
                 <span v-else class="text-gray-light">-</span>
               </td>
-              <td>{{ m.winners ? format(m, m.winners.p25) + ' to ' + format(m, m.winners.p75) : '-' }}</td>
+              <td>{{ m.winners ? $t(':low to :high', { low: format(m, m.winners.p25), high: format(m, m.winners.p75) }) : '-' }}</td>
               <td>{{ m.better === 'higher' ? $t('More') : m.better === 'lower' ? $t('Less') : '-' }}</td>
             </tr>
           </tbody>

@@ -13,15 +13,17 @@
       <div>
         <analytics-games-table :games="data.games" :replay-link="replayLink" :pending="isPending">
           <template #actions="{ row }">
-            <custom-button
-              v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
-              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
-              :text="'Analyze'"
-              :alt="'See every Analytics section for this match'"
-              size="small"
-              :ignoreclick="true"
-              @click="$emit('analyze', row.replayID)"
-            ></custom-button>
+            <span v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)" class="relative inline-flex">
+              <custom-button
+                class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+                :text="'Analyze'"
+                :alt="'See every Analytics section for this match'"
+                size="small"
+                :ignoreclick="true"
+                @click="$emit('analyze', row.replayID)"
+              ></custom-button>
+              <analytics-nightly-warning v-if="row.in_nightly === false"></analytics-nightly-warning>
+            </span>
             <custom-button
               v-if="isProcessed(row) && replayLink(row.replayID)"
               class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"

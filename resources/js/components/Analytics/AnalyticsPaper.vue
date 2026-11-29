@@ -4,7 +4,7 @@
     <header>
       <p class="text-xs uppercase text-teal font-semibold mb-1">{{ $t('Methodology') }}</p>
       <h2 class="text-2xl font-bold mb-1">{{ paper.title }}</h2>
-      <p class="text-sm text-subtext">Heroes Profile Analytics &middot; {{ paper.version }}</p>
+      <p class="text-sm text-subtext">{{ $t('Heroes Profile Analytics') }} &middot; {{ paper.version }}</p>
     </header>
 
     <section class="max-w-[60rem]">

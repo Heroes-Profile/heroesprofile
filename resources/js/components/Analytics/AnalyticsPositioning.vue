@@ -16,7 +16,7 @@
       <!-- Laning -->
       <analytics-heading :title="'Laning'" :takeaway="laningTakeaway">
         <template #info>
-          Laning runs all game, so it is measured across the whole game and split into early (to 10:00), mid (10:00-20:00) and late (20:00 on). It uses the game's exact hero positions only, not estimates, and only your "open" time: not in a fight (10 s before its first death to 5 s after its last) and not at base. In a lane means within 8 map units of the lane's minion path. Laning alone means no teammate within 15 units. How far up the lane runs from 0 at your core to 1 at the enemy's, so 0.5 is the middle.
+          {{ $t("Laning runs all game, so it is measured across the whole game and split into early (to 10:00), mid (10:00-20:00) and late (20:00 on). It uses the game's exact hero positions only, not estimates, and only your \"open\" time: not in a fight (10 s before its first death to 5 s after its last) and not at base. In a lane means within 8 map units of the lane's minion path. Laning alone means no teammate within 15 units. How far up the lane runs from 0 at your core to 1 at the enemy's, so 0.5 is the middle.") }}
         </template>
         <div class="grid md:grid-cols-2 gap-4">
           <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="phaseLabels" :title="'Share of open time in a lane'" :series="phaseSeries('lane_share')"></multi-series-chart>

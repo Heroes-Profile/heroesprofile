@@ -19,7 +19,7 @@
       </template>
     </div>
     <p v-if="!trialAvailable" class="text-sm mt-3">
-      {{ $t('Or with any paid') }} <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a> plan: link your Battle.net account on your
+      {{ $t('Or with any paid') }} <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a> {{ $t('plan: link your Battle.net account on your') }}
       <a class="link" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
     </p>
     <p v-if="!trialAvailable" class="text-sm italic mt-3">{{ $t('For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.') }}</p>

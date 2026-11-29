@@ -6,9 +6,11 @@
     <a
       v-for="side in sides"
       :key="side"
-      :class="[staticClasses, 'rounded', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:last:odd:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? (stretch || dark ? 'bg-teal' : 'bg-surface-1') : disabled ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
+      :class="[staticClasses, 'rounded', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:last:odd:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? (stretch || dark ? 'bg-teal' : 'bg-surface-1') : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
       :alt="tabs ? labels[side] : { left: tab1alt, right: tab2alt, third: tab3alt }[side]"
       role="button"
+      :title="off[side] ? $t(off[side]) : null"
+      :aria-disabled="off[side] !== undefined || null"
       @click="handleClick(side)"
     >
       {{ $t(tabs ? labels[side] : { left: tab1text, right: tab2text, third: tab3text }[side]) }}
@@ -34,7 +36,8 @@
       tab3text: String,
       tab3alt: String,
 
-      // Any number of tabs instead of tab1-3: [{ key, text }]; a click reports the tab's key
+      // Any number of tabs instead of tab1-3: [{ key, text }]; a click reports the tab's key. A tab with
+      // disabled: true is greyed out and can't be picked, its hint shown on hover
       tabs: Array,
 
       ignoreclick: Boolean,
@@ -76,6 +79,10 @@
       labels() {
         return Object.fromEntries((this.tabs || []).map(tab => [tab.key, tab.text]));
       },
+      // Tabs that can't be picked, by key, with their hover hint ('' for none)
+      off() {
+        return Object.fromEntries((this.tabs || []).filter(tab => tab.disabled).map(tab => [tab.key, tab.hint || '']));
+      },
       staticClasses() {
         // One size for every toggle, as the Figma: 38px tall with its bar's padding, the same height as the pager
         // (pagination-bar) so the two line up beside each other; a wrapped label can grow it. `small` is kept for the
@@ -93,7 +100,7 @@
     },
     methods: {
       handleClick(side) {
-        if (this.disabled && side !== this.selectedSide) {
+        if ((this.disabled || this.off[side] !== undefined) && side !== this.selectedSide) {
           return;
         }
         this.selectedSide = side;

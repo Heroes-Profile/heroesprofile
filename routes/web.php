@@ -199,18 +199,19 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('Analytics/{section}', [AnalyticsController::class, 'show'])->where('section', AnalyticsController::SECTION_PATTERN)->middleware('ensureBattlenetAuth:optional');
     // A frozen sample of one account's analytics, open to everyone
     Route::get('Analytics/Sample', [AnalyticsController::class, 'sample']);
-    Route::post('Analytics/Sample/Data/{tab}', [AnalyticsController::class, 'sampleData'])->whereAlpha('tab')->middleware('throttle:60,1');
+    // localizeGameStrings: talents in the chosen language, as on the api/v1 data endpoints
+    Route::post('Analytics/Sample/Data/{tab}', [AnalyticsController::class, 'sampleData'])->whereAlpha('tab')->middleware(['throttle:60,1', 'localizeGameStrings']);
     Route::get('Analytics/Sample/Match/Single', [AnalyticsController::class, 'sampleReplay']);
-    Route::get('Analytics/Sample/Match/Single/Data', [AnalyticsController::class, 'sampleReplayData'])->middleware('throttle:30,1');
+    Route::get('Analytics/Sample/Match/Single/Data', [AnalyticsController::class, 'sampleReplayData'])->middleware(['throttle:30,1', 'localizeGameStrings']);
     Route::get('Analytics/Sample/Match/Single/Performance', [AnalyticsController::class, 'sampleReplayPerformance'])->middleware('throttle:30,1');
     Route::middleware('ensureBattlenetAuth')->group(function () {
         Route::get('Analytics/Status', [AnalyticsController::class, 'status'])->middleware('throttle:60,1');
         Route::post('Analytics/Trial', [AnalyticsController::class, 'startTrial'])->middleware('throttle:10,1');
         Route::post('Analytics/Request', [AnalyticsController::class, 'request'])->middleware('throttle:10,1');
-        Route::post('Analytics/Data/{tab}', [AnalyticsController::class, 'data'])->whereAlpha('tab')->middleware('throttle:60,1');
+        Route::post('Analytics/Data/{tab}', [AnalyticsController::class, 'data'])->whereAlpha('tab')->middleware(['throttle:60,1', 'localizeGameStrings']);
         Route::get('Analytics/Match/Single/{replayID}/Replay', [AnalyticsController::class, 'replay'])->whereNumber('replayID');
         Route::get('Analytics/Match/Single/{replayID}/{section?}', [AnalyticsController::class, 'showMatch'])->whereNumber('replayID')->where('section', AnalyticsController::MATCH_SECTION_PATTERN);
-        Route::get('Analytics/Match/Single/{replayID}/Data', [AnalyticsController::class, 'replayData'])->whereNumber('replayID')->middleware('throttle:30,1');
+        Route::get('Analytics/Match/Single/{replayID}/Data', [AnalyticsController::class, 'replayData'])->whereNumber('replayID')->middleware(['throttle:30,1', 'localizeGameStrings']);
         Route::get('Analytics/Match/Single/{replayID}/Performance', [AnalyticsController::class, 'replayPerformance'])->whereNumber('replayID')->middleware('throttle:30,1');
         Route::get('Analytics/Match/Single/{replayID}/Status', [AnalyticsController::class, 'replayStatus'])->whereNumber('replayID')->middleware('throttle:60,1');
         Route::post('Analytics/Match/Single/{replayID}/Process', [AnalyticsController::class, 'replayProcess'])->whereNumber('replayID')->middleware('throttle:10,1');

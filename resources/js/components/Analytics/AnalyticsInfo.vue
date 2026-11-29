@@ -52,7 +52,7 @@
         <!-- Keeping it: Patreon, or a paid API plan; it grows so both columns end level -->
         <panel-box :title="'Keep using it'" :divider="false" class="flex-1">
           <p class="text-sm text-subtext -mt-2">
-            {{ trialEnded ? $t('To keep using Player Analytics') : $t('After the trial, to keep using it') }}, subscribe on Patreon at any tier, then link your Patreon account to your Heroes Profile account.
+            {{ trialEnded ? $t('To keep using Player Analytics') : $t('After the trial, to keep using it') }}{{ $t(', subscribe on Patreon at any tier, then link your Patreon account to your Heroes Profile account.') }}
           </p>
           <p v-if="patreonLinked" class="text-sm">
             {{ $t("Your Patreon account is linked, but we don't see an active subscription on it yet.") }}
@@ -65,8 +65,8 @@
             {{ $t('For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.') }}
           </p>
           <p class="bg-surface-1 rounded-control p-4 text-xs text-subtext">
-            {{ $t('Building something with our data? Any paid') }} <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a> plan includes
-            Player Analytics too: link your Battle.net account on your <a class="link" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
+            {{ $t('Building something with our data? Any paid') }} <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a> {{ $t('plan includes Player Analytics too: link your Battle.net account on your') }}
+            <a class="link" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
           </p>
         </panel-box>
       </div>

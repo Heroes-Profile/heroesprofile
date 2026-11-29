@@ -172,6 +172,8 @@ class AnalyticsController extends Controller
             $replayId = (int) $request->validate(['game' => ['integer', 'min:1']])['game'];
             $game = $this->replays->game((int) $user->blizz_id, (int) $user->region, $replayId);
             abort_unless($game, 404);
+            // Coaching, Sessions, Positioning and Objectives only have it after the nightly job
+            $game['in_nightly'] = $this->replays->gameInNightly($replayId, $this->queries->nightlyBuiltAt());
         }
 
         // No selection arrives as an empty list; that means "all", not an invalid value
@@ -215,7 +217,7 @@ class AnalyticsController extends Controller
         }
 
         if ($tab === 'games') {
-            return response()->json(['games' => $this->replays->games((int) $user->blizz_id, (int) $user->region, $filters)]);
+            return response()->json(['games' => $this->replays->games((int) $user->blizz_id, (int) $user->region, $filters, $this->queries->nightlyBuiltAt())]);
         }
 
         $data = $this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters);

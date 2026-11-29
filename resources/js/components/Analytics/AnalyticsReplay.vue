@@ -83,7 +83,7 @@
           <div ref="xp" class="bg-darken rounded p-3 mt-4 text-sm scroll-mt-4">
             <div v-for="team in [0, 1]" :key="'team' + team" class="flex justify-between items-center mb-1">
               <span class="font-bold" :style="{ color: teamColor(team) }">
-                {{ team === 0 ? $t('Blue') : $t('Red') }}{{ yourTeam === team ? ' (your team)' : '' }}
+                {{ team === 0 ? $t('Blue') : $t('Red') }}{{ yourTeam === team ? ' ' + $t('(your team)') : '' }}
               </span>
               <span>{{ $t('Level :level', { level: levelAt(team) }) }} &middot; {{ $t(':count takedowns', { count: killsAt(team) }) }}</span>
             </div>
@@ -110,11 +110,11 @@
                 <div :style="{ opacity: aliveAt(p.idx) ? 1 : 0.35 }">
                   <hero-image-wrapper v-if="p.short_name" :hero="{ name: p.hero, short_name: p.short_name }" :size="'small'"></hero-image-wrapper>
                 </div>
-                <span class="flex-1 truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> (you)</span></span>
+                <span class="flex-1 truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> {{ $t('(you)') }}</span></span>
                 <span>{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
               </div>
             </div>
-            <div class="text-gray-light text-right">takedowns / deaths</div>
+            <div class="text-gray-light text-right">{{ $t('takedowns / deaths') }}</div>
           </div>
 
           <!-- Selected player -->

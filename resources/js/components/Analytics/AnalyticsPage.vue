@@ -64,7 +64,7 @@
         <p v-if="trialDaysLeft !== null" class="text-subtext">
           {{ $t(':trialstage free trial: :trialdaysleft :days left.', { trialstage: trialStage, trialdaysleft: trialDaysLeft, days: trialDaysLeft === 1 ? $t('day') : $t('days') }) }}
           <template v-if="trialDaysLeft <= 2">
-            {{ $t('To keep Analytics after that,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">subscribe on Patreon</a> and link it to your account.
+            {{ $t('To keep Analytics after that,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a> {{ $t('and link it to your account.') }}
           </template>
         </p>
         <!-- Games processed before a newer version: what they're missing; the button above updates them -->
@@ -75,8 +75,8 @@
         <p v-if="status.free && !locked" class="text-subtext">
           {{ $t('Your :trialstage free processing covers :limit games, newest first, including games processed in the replay viewer: :left left.', { trialstage: trialStage, limit: status.free.limit, left: status.free.left }) }}
           <template v-if="status.free.left < status.total - status.done">
-            {{ $t('To process the rest,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">subscribe on Patreon</a>
-            or link a paid <a class="link" href="/Api">{{ $t('API plan') }}</a>.
+            {{ $t('To process the rest,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a>
+            {{ $t('or link a paid') }} <a class="link" href="/Api">{{ $t('API plan') }}</a>.
           </template>
         </p>
         <p v-if="error" class="text-red">{{ error }}</p>
@@ -109,7 +109,7 @@
         <div v-if="game && gameRow" class="flex flex-col gap-2">
           <game-summary-box :data="gameRow"></game-summary-box>
           <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
-            <span v-if="gameInfo" class="flex-1 min-w-0 text-subtext">Compared with {{ $heroName(gameInfo.hero) }} on {{ $mapName(gameInfo.game_map) }} in {{ gameInfo.game_type }}, and your other {{ $heroName(gameInfo.hero) }} matches.</span>
+            <span v-if="gameInfo" class="flex-1 min-w-0 text-subtext">{{ comparedWith }}</span>
             <custom-button v-if="pickerGames.length" :text="'Pick another match'" :alt="'Pick another match'" size="small" :ignoreclick="true" @click="pickerOpen = !pickerOpen"></custom-button>
             <custom-button :href="replayLink(game)" :text="'Watch Replay'" :alt="'Watch this match in the replay viewer'" size="small"></custom-button>
             <custom-button :text="'Back to all matches'" :alt="'Back to all matches'" size="small" :ignoreclick="true" @click="selectGame(null)"></custom-button>
@@ -117,9 +117,9 @@
         </div>
         <div v-else-if="game && gameInfo" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-wrap items-center gap-4 text-sm">
           <span class="flex-1 min-w-0">
-            One match: <span class="font-bold">{{ $heroName(gameInfo.hero) }}</span> on {{ $mapName(gameInfo.game_map) }} &middot; {{ gameInfo.game_type }} &middot;
+            {{ $t('One match: :hero on :map', { hero: $heroName(gameInfo.hero), map: $mapName(gameInfo.game_map) }) }} &middot; {{ $t(gameInfo.game_type) }} &middot;
             <span :class="gameInfo.winner ? 'text-teal' : 'text-red'">{{ gameInfo.winner ? $t('Win') : $t('Loss') }}</span> &middot; {{ formatDate(gameInfo.game_date) }}.
-            <span class="text-subtext">Compared with {{ $heroName(gameInfo.hero) }} on {{ $mapName(gameInfo.game_map) }} in {{ gameInfo.game_type }}, and your other {{ $heroName(gameInfo.hero) }} matches.</span>
+            <span class="text-subtext">{{ comparedWith }}</span>
           </span>
           <custom-button v-if="pickerGames.length" :text="'Pick another match'" :alt="'Pick another match'" size="small" :ignoreclick="true" @click="pickerOpen = !pickerOpen"></custom-button>
           <custom-button :href="replayLink(game)" :text="'Watch Replay'" :alt="'Watch this match in the replay viewer'" size="small"></custom-button>
@@ -136,7 +136,7 @@
         ></analytics-match-picker>
 
         <!-- The sections, across the page; on phones two to a row -->
-        <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
+        <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label, disabled: nightlyPending && nightlyTabs.includes(t.key), hint: 'Coaching, Sessions, Positioning and Objectives & Bosses include this game after the nightly update, daily at 14:00 UTC.' }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
 
         <analytics-summary v-if="activeTab === 'summary'" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
 
@@ -185,6 +185,8 @@ import { ANALYTICS_DISCLAIMER_KEY } from './AnalyticsDisclaimerPopup.vue';
 
 // Tabs that need many matches, left out when showing one match
 const ONE_GAME_HIDDEN = ['sessions', 'stacks'];
+// Tabs built from the nightly coaching tables, which a game is only in after the next nightly run
+const NIGHTLY_TABS = ['coaching', 'sessions', 'positioning', 'objectives'];
 
 // Each section's path after /Analytics (or after /Analytics/Match/Single/{id} for one match)
 const TAB_PATHS = {
@@ -226,6 +228,7 @@ export default {
   },
   data() {
     return {
+      nightlyTabs: NIGHTLY_TABS,
       // The alpha notice, until it has been acknowledged in this browser
       showDisclaimer: !this.sample && (() => { try { return !localStorage.getItem(ANALYTICS_DISCLAIMER_KEY); } catch (e) { return true; } })(),
       status: { ...this.initialStatus },
@@ -339,6 +342,14 @@ export default {
     tabData() {
       return this.tabCache[this.cacheKey()];
     },
+    // One game, processed since the last nightly run, so the nightly tabs don't have it yet
+    nightlyPending() {
+      return !!this.game && (this.gameInfo?.in_nightly === false || this.gameRow?.in_nightly === false);
+    },
+    comparedWith() {
+      const hero = this.$heroName(this.gameInfo.hero);
+      return this.$t('Compared with :hero on :map in :mode, and your other :hero matches.', { hero, map: this.$mapName(this.gameInfo.game_map), mode: this.$t(this.gameInfo.game_type) });
+    },
     // The game being shown as a match-list row, for its summary box
     gameRow() {
       return this.game ? this.pickerGames.find(g => g.replayID == this.game) || null : null;
@@ -382,6 +393,12 @@ export default {
     },
   },
   watch: {
+    // Opened on a nightly tab before the game is in it (a link or reload): show Deaths instead
+    nightlyPending(pending) {
+      if (pending && NIGHTLY_TABS.includes(this.activeTab)) {
+        this.activeTab = 'deaths';
+      }
+    },
     activeTab(tab) {
       // Each section is its own address, so it can be linked to and comes back on reload
       history.pushState(null, null, this.pathFor(tab) + this.queryString);

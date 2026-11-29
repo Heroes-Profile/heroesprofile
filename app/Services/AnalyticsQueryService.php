@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AbilityLink;
 use App\Models\Battletag;
+use Carbon\Carbon;
 use Google\Cloud\BigQuery\BigQueryClient;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +84,14 @@ class AnalyticsQueryService
 
             return (string) ($rows['v'][0]['computed_at'] ?? 'none');
         });
+    }
+
+    /** When the nightly coaching job last ran (UTC), or null if it never has. */
+    public function nightlyBuiltAt(): ?Carbon
+    {
+        $version = $this->coachingVersion();
+
+        return $version === 'none' ? null : Carbon::parse($version, 'UTC');
     }
 
     /**

@@ -30,7 +30,7 @@
             <tbody>
               <template v-for="own in [true, false]" :key="'own' + own">
                 <tr v-for="(status, i) in statuses" :key="own + status">
-                  <td>{{ own ? 'Your team\'s' : 'Enemy\'s' }}</td>
+                  <td>{{ own ? $t("Your team's") : $t("Enemy's") }}</td>
                   <td>{{ statusLabels[i] }}</td>
                   <td v-for="w in whos()" :key="w">{{ percent(share(w, own, status)) }} / {{ percent(row(w, own, status).win_rate) }} ({{ orDash(row(w, own, status).takes) }})</td>
                 </tr>

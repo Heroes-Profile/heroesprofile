@@ -9,14 +9,17 @@
     </template>
     <analytics-games-table :games="shown" :replay-link="replayLink" :row-class="row => ({ 'opacity-60': row.replayID === selected })">
       <template #actions="{ row }">
-        <custom-button
-          class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
-          :text="'Analyze'"
-          :alt="'See every Analytics section for this match'"
-          size="small"
-          :ignoreclick="true"
-          @click="$emit('select', row.replayID)"
-        ></custom-button>
+        <span class="relative inline-flex">
+          <custom-button
+            class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+            :text="'Analyze'"
+            :alt="'See every Analytics section for this match'"
+            size="small"
+            :ignoreclick="true"
+            @click="$emit('select', row.replayID)"
+          ></custom-button>
+          <analytics-nightly-warning v-if="row.in_nightly === false"></analytics-nightly-warning>
+        </span>
         <custom-button
           v-if="replayLink(row.replayID)"
           class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"

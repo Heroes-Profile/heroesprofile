@@ -28,9 +28,9 @@
           </p>
           <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-1 rounded-control p-3">
             <div>
-              <span class="font-bold">{{ heroName(lastGame.hero_id) }}</span> on {{ mapName(lastGame.game_map) }}
+              {{ $t(':hero on :map', { hero: heroName(lastGame.hero_id), map: mapName(lastGame.game_map) }) }}
               &middot; <span :class="isWin(lastGame) ? 'text-teal' : 'text-red'">{{ isWin(lastGame) ? $t('Win') : $t('Loss') }}</span>
-              <div class="text-sm text-subtext">Game ended {{ formatDateTime(lastGame.game_date) }} &middot; Replay {{ lastGame.replay_id }}</div>
+              <div class="text-sm text-subtext">{{ $t('Game ended :date', { date: formatDateTime(lastGame.game_date) }) }} &middot; {{ $t('Replay :id', { id: lastGame.replay_id }) }}</div>
             </div>
             <custom-button
               v-if="replayLink(lastGame.replay_id)"
@@ -145,7 +145,7 @@
               <tr class="cursor-pointer" :class="{ 'font-bold': progressSelected === row.key }" @click="progressSelected = progressSelected === row.key ? null : row.key">
                 <td>
                   {{ row.name }}
-                  <span v-if="row.focus" class="text-sm text-yellow ml-1">(working on)</span>
+                  <span v-if="row.focus" class="text-sm text-yellow ml-1">{{ $t('(working on)') }}</span>
                 </td>
                 <td>{{ format(row, row.earlier) }}</td>
                 <td>{{ format(row, row.recent) }}</td>
