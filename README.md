@@ -93,7 +93,7 @@ The test clock is frozen at 2024-02-10, a week after the seed data's newest game
 defaults land on seeded data. Values the tests rely on (player, heroes, patches, esports teams) are in
 `tests/Feature/Characterization/SeedFixtures.php`.
 
-GitHub Actions runs the full suite on every pull request and every push to `develop`
+GitHub Actions runs the full suite on pull requests labelled `browser-tests`, alongside the browser tests
 (`.github/workflows/tests.yaml`), in the same container, built and seeded from scratch each time. There a
 missing snapshot fails the test instead of being recorded, so new snapshots have to be committed.
 
