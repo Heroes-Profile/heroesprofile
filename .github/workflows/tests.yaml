@@ -1,13 +1,13 @@
 # The full test suite (php artisan hp:test full) on a fresh test database: the same
 # MySQL 8.4 container local runs use, migrated and seeded from scratch every run.
-# See the README's Testing section for the suites.
+# See the README's Testing section for the suites. Only on pull requests labelled browser-tests, as the
+# browser tests: adding the label starts a run, and each later push runs it again.
 
 name: Tests
 
 on:
   pull_request:
-  push:
-    branches: develop
+    types: [labeled, opened, reopened, synchronize]
 
 # A newer push to the same branch or pull request makes an older run pointless
 concurrency:
@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   tests:
+    if: contains(github.event.pull_request.labels.*.name, 'browser-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 60
 

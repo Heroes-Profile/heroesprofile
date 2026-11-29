@@ -613,11 +613,11 @@ class GlobalStatsController extends Controller
             }
         }
 
-        if (! GlobalTimeframeInputValidation::withinOneMajorPatch($timeframes, $this->globalDataService->combinableMajorPatches())) {
+        if (! GlobalTimeframeInputValidation::withinTwoMajorPatches($timeframes)) {
             return response()->json([
                 'error' => [
                     'code' => 'timeframe_too_wide',
-                    'message' => __('One request covers at most one major patch, such as 2.55. Send a single `major` timeframe, or builds and sub patches that all belong to the same major patch. For two months after a new major patch, it can be combined with the one before it.'),
+                    'message' => __('One request covers at most two major patches, such as 2.55 and 2.49. Send up to two `major` timeframes, or builds and sub patches that belong to no more than two major patches.'),
                 ],
             ], 422);
         }

@@ -1707,50 +1707,22 @@ class GlobalDataService
     }
 
     /**
-     * The two major patches one globals request may span together, or none.
+     * The current and previous major patches, which the filters let you pick together.
      *
-     * @return array<int, string>
-     */
-    public function combinableMajorPatches(): array
-    {
-        return $this->getFilterData()->combinable_major_patches ?? [];
-    }
-
-    /**
-     * A new major patch starts with little data, so for two months after its first
-     * build it can be combined with the major patch it replaced.
-     *
-     * @param  iterable<int, array{code: string, date_added: ?string}>  $timeframes  Newest first.
+     * @param  iterable<int, array{code: string}>  $timeframes  Newest first.
      * @return array<int, string>
      */
     private function resolveCombinableMajorPatches(iterable $timeframes): array
     {
-        $firstSeen = [];
+        $majors = [];
 
         foreach ($timeframes as $timeframe) {
-            $major = implode('.', array_slice(explode('.', $timeframe['code']), 0, 2));
-            $firstSeen[$major] ??= null;
-
-            if (empty($timeframe['date_added'])) {
-                continue;
-            }
-
-            $added = Carbon::parse($timeframe['date_added']);
-
-            if ($firstSeen[$major] === null || $added->lt($firstSeen[$major])) {
-                $firstSeen[$major] = $added;
-            }
+            $majors[implode('.', array_slice(explode('.', $timeframe['code']), 0, 2))] = true;
         }
 
-        $majors = array_keys($firstSeen);
+        $majors = array_keys($majors);
 
-        if (count($majors) < 2 || $firstSeen[$majors[0]] === null) {
-            return [];
-        }
-
-        return $firstSeen[$majors[0]]->gt(Carbon::now()->subMonths(2))
-            ? [$majors[0], $majors[1]]
-            : [];
+        return count($majors) < 2 ? [] : [$majors[0], $majors[1]];
     }
 
     private function buildFilterData(string $filtersMinimumPatch): \stdClass

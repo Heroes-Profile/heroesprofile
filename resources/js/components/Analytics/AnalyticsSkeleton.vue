@@ -127,7 +127,7 @@ const LAYOUTS = {
     { title: 'How teams beat bigger stacks', table: 11 },
   ] },
   games: { stats: 3, panels: [
-    { title: 'Processed games', table: 10 },
+    { title: 'Matches', table: 10 },
   ] },
 };
 

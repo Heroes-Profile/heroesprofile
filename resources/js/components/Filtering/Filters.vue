@@ -41,6 +41,10 @@
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includetimeframe" class="md:!min-w-[17rem]"
             :key="rankSourceSL ? 'timeframes-sl' : 'timeframes-hp'"
             :groupby="timeframeGroupOf"
+            :maxgroups="2"
+            :grouplimittext="$t('Only 2 major patches of data can be picked at a time. Picking this one deselects the first major patch you picked.')"
+            :groupswaptext="patch => $t('Only 2 major patches of data can be picked at a time. Picking this one deselects :patch, the first major patch you picked.', { patch })"
+            :groupwarningtext="$t('Two major patches is a lot of data. Some of it may be years old, and it may take a while to process.')"
             :headings="timeframeHeadingsOf"
             :values="timeframes"
             :text="'Timeframes'"
@@ -907,9 +911,6 @@
 
         return false;
       },
-      combinableMajorPatches(){
-        return this.filters.combinable_major_patches || [];
-      },
       disabledFilter(){
         if(this.isLoading){
           return true;
@@ -1484,14 +1485,14 @@
         this.selectedGameDate = null;
         delete this.selectedSingleFilters["From Date"];
       },
-      // Timeframes can only be picked together within one major patch. While a major
-      // patch is new, it and the one before it count as one group.
+      // Timeframes can be picked from at most two major patches
       // Builds sit under their sub patch, sub patches under their major patch
       timeframeHeadingsOf(timeframe) {
         const parts = String(timeframe).split('.');
         return [
-          { key: parts.slice(0, 2).join('.'), name: this.$t(':patch (Major)', { patch: parts.slice(0, 2).join('.') }) },
-          { key: parts.slice(0, 3).join('.'), name: this.$t(':patch (Sub Patch)', { patch: parts.slice(0, 3).join('.') }) },
+          // short: the name without its type, for when the types are hidden
+          { key: parts.slice(0, 2).join('.'), name: this.$t(':patch (Major)', { patch: parts.slice(0, 2).join('.') }), short: parts.slice(0, 2).join('.') },
+          { key: parts.slice(0, 3).join('.'), name: this.$t(':patch (Sub Patch)', { patch: parts.slice(0, 3).join('.') }), short: parts.slice(0, 3).join('.') },
         ];
       },
       // A major or sub patch's builds; builds are themselves
@@ -1527,9 +1528,7 @@
         }
       },
       timeframeGroupOf(timeframe) {
-        const major = String(timeframe).split('.').slice(0, 2).join('.');
-
-        return this.combinableMajorPatches.includes(major) ? this.combinableMajorPatches.join('+') : major;
+        return String(timeframe).split('.').slice(0, 2).join('.');
       },
       // Whether a timeframe (build, sub patch or major patch) is on or after a minimum build: 2.57 counts for 2.57.0.98348
       atOrAfterPatch(timeframe, minimum) {

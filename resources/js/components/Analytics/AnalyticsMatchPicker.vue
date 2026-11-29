@@ -7,6 +7,7 @@
         <!-- `compact` means the game cards, labelled Expanded, as on Match History -->
         <tab-button :tab1text="'Compact'" :tab2text="'Expanded'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
         <pagination-bar :current="page" :last="pages" @page="setPage"></pagination-bar>
+        <button type="button" class="w-9 h-9 flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :title="$t('Close')" :aria-label="$t('Close')" @click="$emit('close')"><basil-icon name="cross" class="text-xl"></basil-icon></button>
       </div>
     </template>
     <!-- The rows link to the match page; here they pick the match instead -->
@@ -38,7 +39,7 @@ export default {
     playermatchtablestyle: { type: [String, Boolean, Number] },
     authenticated: Boolean,
   },
-  emits: ['select'],
+  emits: ['select', 'close'],
   data() {
     return {
       page: 1,

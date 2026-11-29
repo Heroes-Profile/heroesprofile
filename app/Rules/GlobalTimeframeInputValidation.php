@@ -6,8 +6,8 @@ use App\Services\GlobalDataService;
 use Illuminate\Contracts\Validation\Rule;
 
 /**
- * Only the timeframes the filter dropdowns offer this user, and no more than one
- * major patch of them, or the newest two while the newest is still new.
+ * Only the timeframes the filter dropdowns offer this user, and no more than two
+ * major patches of them.
  */
 class GlobalTimeframeInputValidation implements Rule
 {
@@ -46,20 +46,18 @@ class GlobalTimeframeInputValidation implements Rule
             return false;
         }
 
-        $this->tooWide = ! self::withinOneMajorPatch($value, $filters->combinable_major_patches ?? []);
+        $this->tooWide = ! self::withinTwoMajorPatches($value);
 
         return ! $this->tooWide;
     }
 
     /**
-     * Whether every timeframe sits in the same major patch, e.g. 2.55. Holds for
-     * builds, sub patches and major patches alike, so a `major` selection is one patch.
+     * Whether the timeframes span at most two major patches, e.g. 2.55 and 2.49. Holds for
+     * builds, sub patches and major patches alike.
      *
      * @param  array<int, string>  $timeframes
-     * @param  array<int, string>  $combinable  Major patches allowed together. See
-     *                                          `GlobalDataService::combinableMajorPatches()`.
      */
-    public static function withinOneMajorPatch(array $timeframes, array $combinable = []): bool
+    public static function withinTwoMajorPatches(array $timeframes): bool
     {
         $majors = [];
 
@@ -67,13 +65,13 @@ class GlobalTimeframeInputValidation implements Rule
             $majors[implode('.', array_slice(explode('.', trim((string) $timeframe)), 0, 2))] = true;
         }
 
-        return count($majors) === 1 || array_diff(array_keys($majors), $combinable) === [];
+        return count($majors) <= 2;
     }
 
     public function message()
     {
         if ($this->tooWide) {
-            return 'The selected timeframes must all be within one major patch.';
+            return 'The selected timeframes can span at most two major patches.';
         }
 
         return 'The selected game versions are invalid.';

@@ -16,12 +16,14 @@
     </div>
 
     <!-- Same cards and table as Player Match History, chosen by the same setting and toggle -->
-    <analytics-heading v-if="data.games.length" :title="'Processed games'" :takeaway="$t('Every season game processed for Analytics that matches the filters. Every other tab is computed from exactly these games.')">
+    <analytics-heading v-if="data.games.length" :title="'Matches'" :takeaway="$t('Every season game processed for Analytics that matches the filters. Every other tab is computed from exactly these games.')">
       <div v-if="compact">
         <div>
           <div v-for="game in data.games" :key="game.replayID">
-            <game-summary-box :data="game"></game-summary-box>
-            <div class="flex justify-end gap-2 mt-1">
+            <!-- Still processing: grey until it's in -->
+            <game-summary-skeleton v-if="isPending(game)"></game-summary-skeleton>
+            <game-summary-box v-else :data="game"></game-summary-box>
+            <div v-if="!isPending(game)" class="flex justify-end gap-2 mt-1">
               <custom-button
                 v-if="isProcessed(game) && (!sample || game.replayID === sampleMatch)"
                 :text="'Analyze'"
@@ -55,7 +57,7 @@
 
       <div v-else>
         <div ref="tablecontainer" class="overflow-x-auto">
-          <!-- As the Figma's Processed games table: 15px rows, the match ID bold, the result and MMR change in win/loss colours -->
+          <!-- As the Figma's Processed games table: 15px rows, the match ID bold, the result in win/loss colours -->
           <table class="w-full text-[0.9375rem] whitespace-nowrap" ref="responsivetable">
             <thead>
               <tr>
@@ -63,16 +65,19 @@
                 <th class="px-4 text-center">{{ $t('Game Date') }}</th>
                 <th class="px-4 text-center">{{ $t('Game Type') }}</th>
                 <th class="px-4 text-center">{{ $t('Game Map') }}</th>
-                <th class="px-4 text-center">{{ $t('Hero') }}</th>
+                <th class="px-4">{{ $t('Hero') }}</th>
                 <th class="px-4 text-center">{{ $t('Result') }}</th>
-                <th class="px-4 text-center">{{ $t('Player MMR') }}</th>
-                <th class="px-4 text-center">{{ $t('Map MMR') }}</th>
                 <th class="px-4">{{ $t('Talents') }}</th>
                 <th class="px-4 text-center">{{ $t('Replay') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in data.games" :key="row.replayID">
+              <template v-for="row in data.games" :key="row.replayID">
+              <!-- Still processing: grey until it's in -->
+              <tr v-if="isPending(row)">
+                <td v-for="index in 8" :key="index" class="px-4 py-3"><skeleton-box class="h-8 w-full min-w-[3rem]"></skeleton-box></td>
+              </tr>
+              <tr v-else>
                 <td class="px-4 py-3 font-semibold">
                   <a v-if="replayLink(row.replayID)" :href="replayLink(row.replayID)" class="inline-flex items-center link-row">{{ row.replayID }}</a>
                   <template v-else>{{ row.replayID }}</template>
@@ -81,24 +86,12 @@
                 <td class="px-4 py-3 text-center">{{ row.game_type ? $t(row.game_type.name) : '' }}</td>
                 <td class="px-4 py-3 text-center">{{ row.game_map ? $mapName(row.game_map.name) : '' }}</td>
                 <td class="px-4 py-3">
-                  <span class="flex items-center justify-center gap-2">
+                  <span class="flex items-center gap-2">
                     <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ $heroName(row.hero) }}</span>
                   </span>
                 </td>
                 <td class="px-4 py-3 text-center">
                   <span :class="row.winner == 1 ? 'text-win' : 'text-loss'">{{ row.winner == 1 ? $t('Win') : $t('Loss') }}</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  {{ row.player_mmr.toLocaleString('en-US') }}
-                  <span v-if="row.player_change !== null" :class="row.player_change >= 0 ? 'text-win' : 'text-loss'">({{ (row.player_change >= 0 ? '+' : '') + Number(row.player_change).toFixed(2) }})</span>
-                </td>
-                <!-- A game whose MMR is not calculated yet has none -->
-                <td class="px-4 py-3 text-center">
-                  <template v-if="row.map_mmr !== null && row.map_mmr !== undefined">
-                    {{ row.map_mmr.toLocaleString('en-US') }}
-                    <span v-if="row.map_change !== null && row.map_change !== undefined" :class="row.map_change >= 0 ? 'text-win' : 'text-loss'">({{ (row.map_change >= 0 ? '+' : '') + Number(row.map_change).toFixed(2) }})</span>
-                  </template>
-                  <template v-else>-</template>
                 </td>
                 <td class="px-4 py-3">
                   <div class="flex gap-1 items-center">
@@ -141,6 +134,7 @@
                   </div>
                 </td>
               </tr>
+              </template>
             </tbody>
           </table>
         </div>
@@ -171,6 +165,8 @@ export default {
     // The sample's one match that has an Analyze view, if it was captured
     sampleMatch: { type: Number, default: null },
     replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
+    // Your games are processing, so the ones not in yet are on their way
+    processing: Boolean,
   },
   emits: ['analyze'],
   data() {
@@ -196,6 +192,9 @@ export default {
   methods: {
     isProcessed(game) {
       return game.processed || this.processState[game.replayID] === 'ready';
+    },
+    isPending(game) {
+      return !this.sample && !this.isProcessed(game) && (this.processing || this.isQueued(game));
     },
     isQueued(game) {
       return this.processState[game.replayID] === 'queued';

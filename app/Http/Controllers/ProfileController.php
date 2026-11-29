@@ -55,6 +55,7 @@ class ProfileController extends Controller
             'locale' => ['nullable', Rule::in(array_keys(config('app.supported_locales')))],
             'playerhistorytable' => 'nullable|boolean',
             'customgames' => 'nullable|boolean',
+            'design' => 'nullable|in:new,classic',
             'flair_hide_owner' => 'nullable|boolean',
             'flair_hide_patreon' => 'nullable|boolean',
             'flair_hide_void_eye' => 'nullable|boolean',
@@ -126,6 +127,14 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'advancedfiltering'],
                 ['value' => $advancedfiltering]
+            );
+        }
+
+        // Classic sends every page load to old.heroesprofile.com (RedirectToClassicDesign)
+        if (! is_null($request['design'])) {
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'design'],
+                ['value' => $request['design']]
             );
         }
 

@@ -43,6 +43,14 @@
                 ></single-select-filter>
               </div>
             </div>
+            <!-- Classic sends every page to old.heroesprofile.com; this page never redirects, so it can be switched back here -->
+            <div class="flex max-sm:flex-col sm:items-center justify-between gap-x-6 gap-y-2">
+              <div class="min-w-0">
+                <h4 class="font-medium">{{ $t('Design') }}</h4>
+                <p class="text-sm text-subtext">{{ $t('Classic always takes you to the site as it looked before the redesign, on old.heroesprofile.com.') }}</p>
+              </div>
+              <tab-button class="shrink-0 self-start sm:self-auto" tab1text="New" tab2text="Classic" :small="true" :ignoreclick="true" @tab-click="setDesign" :overridedefaultside="design === 'classic' ? 'right' : 'left'"></tab-button>
+            </div>
           </div>
         </panel-box>
 
@@ -345,6 +353,7 @@ export default {
       playerhistorytable: 'left',
       playerload: 'true',
       customgames: false,
+      design: 'new',
       accountVisibility: 'false',
 
       playerdataloadstyles: [
@@ -366,6 +375,7 @@ export default {
     this.talentbuilderload = this.user.user_settings.some(item => item.setting === 'talentbuilderload' && item.value === 'filter') ? 'right' : 'left';
     this.playerhistorytable = this.defaultPlayerhistorytable;
     this.customgames = this.defaultCustomGames;
+    this.design = this.user.user_settings.find(item => item.setting === 'design')?.value || 'new';
     this.playerload = this.defaultPlayerLoad;
     const border = this.user.user_settings.find(item => item.setting === 'avatar_border');
     this.avatarBorder = border && (border.value === 'none' || this.availableBorders.includes(border.value)) ? border.value : (this.availableBorders[0] || 'none');
@@ -473,6 +483,11 @@ export default {
       } catch (error) {
         this.saveState = null;
       }
+    },
+    setDesign(side) {
+      this.design = side === 'right' ? 'classic' : 'new';
+      this.saveCard = 'general';
+      this.withSaveState(() => this.$axios.post('/api/v1/profile/save/settings', { design: this.design }));
     },
     saveSettings() {
       return this.withSaveState(() => this.postSettings());

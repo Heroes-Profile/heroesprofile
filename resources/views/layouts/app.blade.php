@@ -231,6 +231,8 @@
             <a href="/FAQ" class="link">{{ __('FAQ') }}</a>
             <a href="/Privacy/Policy" class="link">{{ __('Privacy Policy') }}</a>
             <a href="/Terms/Of/Service" class="link">{{ __('Terms of Service') }}</a>
+            {{-- This page on the classic design --}}
+            <a href="https://old.heroesprofile.com{{ request()->getRequestUri() }}" class="link">{{ __('Classic design') }}</a>
           </div>
           <div class="md:justify-self-end">Skill Tree Development, LLC<span class="mx-3">|</span><a href="https://heroesprofile.com">Heroes Profile</a><span class="mx-3">|</span><a href="/Team" class="link">{{ __('Team') }}</a></div>
         </div>

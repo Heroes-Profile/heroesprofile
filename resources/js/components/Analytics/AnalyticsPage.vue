@@ -9,7 +9,7 @@
       <template #heading>
         <page-heading
           :heading="'Analytics'"
-          :subheading="sample ? $t('Alpha · A sample') : $t('Alpha · Your season games')"
+          :subheading="subheading"
         ></page-heading>
       </template>
       <!-- Remounted when a tab picks a map, so the filter shows it. One match sets its own hero, map and mode -->
@@ -44,7 +44,7 @@
       <!-- Processing status: how many games are in, a bar, and the button that processes the rest -->
       <div v-if="!sample" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span v-if="processing" class="font-semibold">{{ $t('Processing your games: :uptodate of :total up to date. You can leave this page; it carries on.', { uptodate: upToDate, total: status.total }) }}</span>
+          <loading-component v-if="processing" :compact="true" :textoverride="true"><span class="font-semibold text-white">{{ $t('Processing your games: :uptodate of :total up to date. You can leave this page; it carries on.', { uptodate: upToDate, total: status.total }) }}</span></loading-component>
           <!-- Locked with games left: say they're waiting on a subscription, so it doesn't read as stuck -->
           <span v-else-if="locked && status.done < status.total" class="font-semibold">{{ $t(':done of :total season games processed. The other :left are processed once you subscribe.', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US'), left: (status.total - status.done).toLocaleString('en-US') }) }}</span>
           <span v-else class="font-semibold">{{ $t(':done of :total season games processed', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US') }) }}</span>
@@ -98,14 +98,25 @@
       <div v-if="status.done > 0" :class="['flex flex-col gap-6', { 'opacity-30 pointer-events-none select-none': locked }]" :aria-hidden="locked">
         <!-- One match at a time: your latest processed matches, 10 to a page, opened from the Match filter -->
         <analytics-match-picker
-          v-if="pickerOpen && pickerGames.length"
+          v-if="pickerOpen && pickerGames.length && !game"
           :games="pickerGames"
           :selected="game"
           :playermatchtablestyle="playermatchtablestyle"
           :authenticated="!sample"
           @select="selectGame"
+          @close="pickerOpen = false"
         ></analytics-match-picker>
-        <div v-if="game && gameInfo" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-wrap items-center gap-4 text-sm">
+        <!-- One match: its summary box, as in the match lists, then what it's compared with and where to go next -->
+        <div v-if="game && gameRow" class="flex flex-col gap-2">
+          <game-summary-box :data="gameRow"></game-summary-box>
+          <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <span v-if="gameInfo" class="flex-1 min-w-0 text-subtext">Compared with {{ $heroName(gameInfo.hero) }} on {{ $mapName(gameInfo.game_map) }} in {{ gameInfo.game_type }}, and your other {{ $heroName(gameInfo.hero) }} matches.</span>
+            <custom-button v-if="pickerGames.length" :text="'Pick another match'" :alt="'Pick another match'" size="small" :ignoreclick="true" @click="pickerOpen = !pickerOpen"></custom-button>
+            <custom-button :href="replayLink(game)" :text="'Watch Replay'" :alt="'Watch this match in the replay viewer'" size="small"></custom-button>
+            <custom-button :text="'Back to all matches'" :alt="'Back to all matches'" size="small" :ignoreclick="true" @click="selectGame(null)"></custom-button>
+          </div>
+        </div>
+        <div v-else-if="game && gameInfo" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-wrap items-center gap-4 text-sm">
           <span class="flex-1 min-w-0">
             One match: <span class="font-bold">{{ $heroName(gameInfo.hero) }}</span> on {{ $mapName(gameInfo.game_map) }} &middot; {{ gameInfo.game_type }} &middot;
             <span :class="gameInfo.winner ? 'text-teal' : 'text-red'">{{ gameInfo.winner ? $t('Win') : $t('Loss') }}</span> &middot; {{ formatDate(gameInfo.game_date) }}.
@@ -115,6 +126,16 @@
           <custom-button :href="replayLink(game)" :text="'Watch Replay'" :alt="'Watch this match in the replay viewer'" size="small"></custom-button>
           <custom-button :text="'Back to all matches'" :alt="'Back to all matches'" size="small" :ignoreclick="true" @click="selectGame(null)"></custom-button>
         </div>
+        <!-- Another match, picked under the one shown -->
+        <analytics-match-picker
+          v-if="pickerOpen && pickerGames.length && game"
+          :games="pickerGames"
+          :selected="game"
+          :playermatchtablestyle="playermatchtablestyle"
+          :authenticated="!sample"
+          @select="selectGame"
+          @close="pickerOpen = false"
+        ></analytics-match-picker>
 
         <!-- The sections, across the page; on phones two to a row -->
         <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
@@ -143,6 +164,7 @@
             :sample="!!sample"
             :sample-match="sampleMatch"
             :replay-link="replayLink"
+            :processing="processing"
             @analyze="selectGame"
           ></analytics-games>
         </template>
@@ -320,6 +342,17 @@ export default {
     tabData() {
       return this.tabCache[this.cacheKey()];
     },
+    // The game being shown as a match-list row, for its summary box
+    gameRow() {
+      return this.game ? this.pickerGames.find(g => g.replayID == this.game) || null : null;
+    },
+    // Says which game when showing one
+    subheading() {
+      if (this.sample) return this.$t('Alpha · A sample');
+      if (!this.game) return this.$t('Alpha · Your season games');
+      if (!this.gameInfo) return this.$t('Alpha · One match');
+      return this.$t('Alpha · :hero on :map, :date', { hero: this.$heroName(this.gameInfo.hero), map: this.$mapName(this.gameInfo.game_map), date: this.formatDate(this.gameInfo.game_date) });
+    },
     // The game being shown, as the server describes it (hero, map, mode, result, date)
     gameInfo() {
       return this.game ? this.tabData?.game || null : null;
@@ -483,15 +516,50 @@ export default {
         this.refresh();
       }
     },
+    // Fetches the open tab again behind what's shown, so nothing blanks while it loads
+    async reloadTabQuietly() {
+      const key = this.cacheKey();
+      if (this.activeTab === 'summary' || !this.tabCache[key]) {
+        return;
+      }
+      try {
+        const response = await this.$axios.post(this.dataUrl + this.activeTab, this.filterParams);
+        if (key === this.cacheKey()) {
+          this.tabCache = { ...this.tabCache, [key]: response.data };
+        }
+      } catch (e) {
+        // Kept as it was; the next update tries again
+      }
+    },
     async refresh() {
       try {
         const response = await this.$axios.get('/Analytics/Status');
+        const before = this.status;
         this.status = response.data;
+        const changed = this.status.done !== before.done || this.status.outdated !== before.outdated;
         if (!this.status.processing) {
           clearInterval(this.pollTimer);
           this.pollTimer = null;
           this.processing = false;
-          this.loadTab();
+          // Every tab's numbers moved: the open one updates in place, the others load fresh when opened
+          const key = this.cacheKey();
+          this.tabCache = this.tabCache[key] ? { [key]: this.tabCache[key] } : {};
+          this.pickerLoaded = false;
+          this.loadGameOptions();
+          if (this.tabCache[key]) {
+            this.reloadTabQuietly();
+          } else if (this.status.done > 0) {
+            this.loadTab();
+          }
+        } else if (changed && this.status.done > 0) {
+          // The games list follows each game as it comes in; the first games in bring up the tab
+          if (this.tabData) {
+            if (this.activeTab === 'games') {
+              this.reloadTabQuietly();
+            }
+          } else if (!this.isLoading) {
+            this.loadTab();
+          }
         }
       } catch (e) {
         // A missed poll is retried on the next tick.

@@ -64,47 +64,77 @@
           <span :class="['text-sm transition-colors', selectedOptions.length === selectableValues.length ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
         </label>
         <!-- pr-3 keeps the longest option clear of the scrollbar -->
-        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1">
+        <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
+        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'md:grid md:grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
-          <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]">
+          <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
+            <span class="flex items-center gap-3">
             <input
             type="checkbox"
             :id="row.key"
             :checked="row.codes.every(code => selectedOptions.includes(code))"
             :indeterminate="row.codes.some(code => selectedOptions.includes(code)) && !row.codes.every(code => selectedOptions.includes(code))"
-            :disabled="!row.codes.some(code => isSelectable(code))"
-            @click="toggleHeading(row)"
+            @click="toggleHeading(row, $event)"
             class="form-checkbox"
             >
-            <span class="text-sm font-bold text-white">{{ $t(row.name) }}</span>
+            <span class="text-sm font-bold text-white">{{ typesHidden && row.short ? row.short : $t(row.name) }}</span>
+            </span>
+            <!-- The dates its builds ran, as the age beside each build -->
+            <span v-if="datesShown && headingRanges[row.key]" class="max-md:hidden text-xs variable-text opacity-60" :title="headingRanges[row.key].title">{{ headingRanges[row.key].text }}</span>
             <!-- Folds the options under this heading away -->
-            <button type="button" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
+            <button type="button" :class="{ 'md:col-start-3': datesShown }" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
               <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
             </button>
           </label>
-          <label v-else :for="row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), { 'opacity-40': !isSelectable(row.value.code) }]">
+          <label v-else :for="row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
+            <span class="flex items-center gap-3">
             <input
             type="checkbox"
             :id="row.value.code"
             :value="row.value.code"
-            v-model="selectedOptions"
-            :disabled="!isSelectable(row.value.code)"
+            :checked="selectedOptions.includes(row.value.code)"
+            @change="toggleOption(row.value.code, $event)"
             class="form-checkbox"
             >
             <!-- A short code in a chip, then what it covers (the regions) -->
             <span v-if="row.value.badge" class="px-2 py-0.5 rounded-[0.375rem] bg-surface-1 text-sm font-bold text-white">{{ row.value.badge }}</span>
             <span :class="['text-sm transition-colors', selectedOptions.includes(row.value.code) ? 'text-white' : 'text-subtext group-hover:text-white']">{{ groupbyyear ? seasonLabel(row.value.name) : (row.value.detail ? $t(row.value.detail) : (row.value.label || $t(row.value.name))) }}</span>
-            <span v-if="row.value.date_added" class="max-md:hidden ml-auto pl-4 pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
+            </span>
+            <span v-if="datesShown && row.value.date_added" class="max-md:hidden pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
           </label>
           </template>
         </div>
+        <!-- The patch types and dates fold away, and stay that way, as the Tier List on Global Hero -->
+        <div v-if="hasPatchDates || hasHeadingTypes" class="flex justify-end gap-4 px-3">
+          <button v-if="hasHeadingTypes" type="button" class="h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!typesHidden" @click.stop="toggleTypes">
+            {{ typesHidden ? $t('Show types') : $t('Hide types') }}
+            <basil-icon name="arrow-small" :class="['text-xs transition-transform', typesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
+          </button>
+          <button v-if="hasPatchDates" type="button" class="max-md:hidden h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!datesHidden" @click.stop="toggleDates">
+            {{ datesHidden ? $t('Show dates') : $t('Hide dates') }}
+            <basil-icon name="arrow-small" :class="['text-xs transition-transform', datesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
+          </button>
+        </div>
       </div>
     </div>
+
+    <!-- Asked before a pick reaches a second group, or swaps out the first group picked -->
+    <modal-box v-if="pendingSelection" :title="pendingSelection.title" width="max-w-[34rem]" @close="pendingSelection = null">
+      <p class="text-center">{{ pendingSelection.text }}</p>
+      <template #footer>
+        <div class="flex flex-wrap justify-center gap-3">
+          <custom-button :ignoreclick="true" :alt="'Cancel'" @click="pendingSelection = null">{{ $t('Cancel') }}</custom-button>
+          <custom-button class="font-semibold" :ignoreclick="true" :alt="'Continue'" @click="confirmSelection">{{ $t('Continue') }}</custom-button>
+        </div>
+      </template>
+    </modal-box>
   </div>
 </template>
 
 <script>
   import { patchAge, patchDate } from '../../utils/patchAge';
+  import { formatDate } from '../../utils/formatGameDate';
+  import Cookies from 'js-cookie';
 
 // Shown beside the rank filters
 const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm developed by Heroes Profile for approximating a player's skill. This rank does not correlate to in-game rank but the distribution of players in the Heroes Profile dataset. Wood rank is players who have played less than 50 games and cannot be accurately ranked.";
@@ -127,8 +157,15 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       trackclosure: Boolean,
       showrankinfo: Boolean,
       infolink: String,
-      // Returns an option's group from its code. Once one is picked, the other groups grey out.
+      // Returns an option's group from its code. Once maxgroups are picked, the other groups grey out.
       groupby: Function,
+      maxgroups: { type: Number, default: 1 },
+      // Hover text on a greyed-out option
+      grouplimittext: String,
+      // Confirmation text when a greyed-out pick deselects the first group picked; given that group
+      groupswaptext: Function,
+      // When set, picking into a second group asks for confirmation with this text
+      groupwarningtext: String,
       // Returns an option's headings, outermost first: [{ key, name }]. Options are listed indented under them.
       headings: Function,
       // Lists "2026 Season 3"-style options under a heading per year
@@ -146,7 +183,11 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         showOptions: false,
         // Headings folded shut, by key; set the first time the list opens
         collapsed: null,
+        datesHidden: Cookies.get('timeframeDatesHidden') !== 'false',
+        typesHidden: Cookies.get('timeframeTypesHidden') === 'true',
         selectedOptions: this.defaultValue || [],
+        // A pick waiting on the second-group warning
+        pendingSelection: null,
       }
     },
     created(){
@@ -209,7 +250,7 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
           const headings = headingsOf(value.code);
           headings.forEach((heading, depth) => {
             if(open[depth]?.key !== 'heading-' + heading.key){
-              const row = { key: 'heading-' + heading.key, heading: true, name: heading.name, depth, codes: [], parents: open.slice(0, depth).map(parent => parent.key) };
+              const row = { key: 'heading-' + heading.key, heading: true, name: heading.name, short: heading.short, depth, codes: [], parents: open.slice(0, depth).map(parent => parent.key) };
               rows.push(row);
               open = [...open.slice(0, depth), row];
             }
@@ -226,15 +267,59 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         }
         return this.rows.filter(row => !(row.parents || []).some(key => this.collapsed[key]));
       },
+      // Each heading's first build to the next heading's first build at its level, or Present for the newest
+      headingRanges() {
+        const added = {};
+        (this.values || []).forEach(value => {
+          if(value.date_added){
+            added[value.code] = value.date_added;
+          }
+        });
+
+        const starts = this.rows.filter(row => row.heading).map(row => {
+          const dates = row.codes.map(code => added[code]).filter(Boolean).map(date => new Date(date)).filter(date => !isNaN(date.getTime()));
+          return { row, start: dates.length ? new Date(Math.min(...dates)) : null };
+        });
+
+        const ranges = {};
+        starts.forEach(({ row, start }) => {
+          if(!start){
+            return;
+          }
+          const later = starts.filter(other => other.row.depth === row.depth && other.start && other.start > start).map(other => other.start);
+          const end = later.length ? new Date(Math.min(...later)) : null;
+          const month = date => formatDate(date, { month: 'short', year: 'numeric' });
+          const day = date => formatDate(date, { dateStyle: 'long' });
+          ranges[row.key] = {
+            text: end ? (month(start) === month(end) ? month(start) : month(start) + ' – ' + month(end)) : month(start) + ' – ' + this.$t('Present'),
+            title: day(start) + ' – ' + (end ? day(end) : this.$t('Present')),
+          };
+        });
+        return ranges;
+      },
+      datesShown() {
+        return this.hasPatchDates && !this.datesHidden;
+      },
+      rowColumnsClass() {
+        return this.datesShown ? 'md:grid md:grid-cols-subgrid md:col-span-3 md:gap-x-6' : '';
+      },
+      hasHeadingTypes() {
+        return this.rows.some(row => row.heading && row.short);
+      },
       hasPatchDates() {
         return (this.values || []).some(value => value.date_added);
       },
       selectableValues() {
-        if(!this.groupby || this.selectedOptions.length === 0){
+        if(!this.groupby){
           return this.values;
         }
 
-        return this.valuesInGroup(this.groupby(this.selectedOptions[0]));
+        const groups = this.groupsOf(this.selectedOptions);
+        if(groups.length < this.maxgroups){
+          return this.values;
+        }
+
+        return this.values.filter(value => groups.includes(this.groupby(value.code)));
       },
       inputWidth() {
         return this.selectedOptions.length > 3 ? 'auto' : '200px';
@@ -308,15 +393,55 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         // On top of the row's own px-3
         return ['', 'pl-9', 'pl-[3.75rem]'][depth] || '';
       },
-      toggleHeading(row) {
+      groupsOf(codes) {
+        return [...new Set(codes.map(code => this.groupby(code)))];
+      },
+      // Holds a pick that reaches a second group, or one past maxgroups (which deselects the
+      // first group picked), until it's confirmed; the clicked checkbox goes back until then
+      setSelection(next, event) {
+        let pending = null;
+        if(this.groupby && this.groupsOf(next).length > this.maxgroups){
+          const first = this.groupby(this.selectedOptions[0]);
+          pending = {
+            title: this.$t('Too many major patches'),
+            text: this.groupswaptext ? this.groupswaptext(first) : this.grouplimittext,
+            selection: next.filter(code => this.groupby(code) !== first),
+          };
+        } else if(this.groupwarningtext && this.groupby && this.groupsOf(next).length > 1 && this.groupsOf(this.selectedOptions).length <= 1){
+          pending = { title: this.$t('Lots of data'), text: this.groupwarningtext, selection: next };
+        }
+
+        if(pending){
+          if(event){
+            event.target.checked = !event.target.checked;
+          }
+          this.pendingSelection = pending;
+          return;
+        }
+        this.selectedOptions = next;
+      },
+      confirmSelection() {
+        this.selectedOptions = this.pendingSelection.selection;
+        this.pendingSelection = null;
+      },
+      toggleOption(code, event) {
+        this.setSelection(this.selectedOptions.includes(code) ? this.selectedOptions.filter(picked => picked !== code) : [...this.selectedOptions, code], event);
+      },
+      toggleTypes() {
+        this.typesHidden = !this.typesHidden;
+        Cookies.set('timeframeTypesHidden', this.typesHidden ? 'true' : 'false', { expires: 365, path: '/' });
+      },
+      toggleDates() {
+        this.datesHidden = !this.datesHidden;
+        Cookies.set('timeframeDatesHidden', this.datesHidden ? 'true' : 'false', { expires: 365, path: '/' });
+      },
+      toggleHeading(row, event) {
         if(row.codes.every(code => this.selectedOptions.includes(code))){
           this.selectedOptions = this.selectedOptions.filter(code => !row.codes.includes(code));
           return;
         }
 
-        // Nothing picked yet, so any heading's options are allowed
-        const allowed = this.selectedOptions.length ? row.codes.filter(code => this.isSelectable(code)) : row.codes;
-        this.selectedOptions = [...this.selectedOptions, ...allowed.filter(code => !this.selectedOptions.includes(code))];
+        this.setSelection([...this.selectedOptions, ...row.codes.filter(code => !this.selectedOptions.includes(code))], event);
       },
       // Game Type has to keep a pick, so clearing it means every game type; the rest empty out
       clearSelection() {

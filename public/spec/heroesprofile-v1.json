@@ -123,7 +123,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -597,7 +597,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -1404,7 +1404,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.52.0.81700`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.52.0.81700`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -1959,7 +1959,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -2326,7 +2326,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -3040,7 +3040,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.55.12.94786`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.55.12.94786`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -4164,7 +4164,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -4873,7 +4873,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -5829,7 +5829,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -6506,7 +6506,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -7493,7 +7493,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated, all within one major patch. Defaults to the current patch. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated, within at most two major patches. Defaults to the current patch. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -60160,7 +60160,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -79133,7 +79133,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it. The oldest patch this endpoint accepts is `2.53.0.83004`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.53.0.83004`; `patches` lists the rest.",
                         "example": "2.55.17.97771"
                     },
                     {
