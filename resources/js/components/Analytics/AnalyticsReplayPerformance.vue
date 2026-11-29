@@ -23,7 +23,7 @@
       <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
         <analytics-subscribe
           :title="'Match performance is part of Player Analytics'"
-          :text="'See how every player in this game did in combat, survival, teamfights, objectives, positioning, ability use and more, against the same hero on the same map. ' + (trialAvailable ? 'Try Player Analytics free for ' + trialDays + ' days with the ' + (trialStage || '').toLowerCase() + ' free trial.' : $t('Subscribe on Patreon at any tier, then link your Patreon account to your Heroes Profile account.'))"
+          :text="$t('See how every player in this game did in combat, survival, teamfights, objectives, positioning, ability use and more, against the same hero on the same map.') + ' ' + (trialAvailable ? $t('Try Player Analytics free for :days days with the :stage free trial.', { days: trialDays, stage: (trialStage || '').toLowerCase() }) : $t('Subscribe on Patreon at any tier, then link your Patreon account to your Heroes Profile account.'))"
           :trial-available="trialAvailable"
           :trial-days="trialDays"
           :patreon-linked="patreonLinked"

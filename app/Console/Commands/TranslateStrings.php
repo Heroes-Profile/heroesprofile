@@ -119,7 +119,7 @@ class TranslateStrings extends Command
             // $t('...'), this.$t("..."), translate(`...`), __('...')
             '/(?:\$t|translate|__)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)"|`([^`$]*)`)/',
             // Props the shared components pass through $t
-            '/:(?:text|heading|title|subtitle|label|all-label|button-text|buttonText|label-text|labelText|link-text|linkText)="\'([^\']+)\'"/',
+            '/:(?:text|heading|title|subtitle|label|all-label|button-text|buttonText|label-text|labelText|link-text|linkText|secondcaption|yLabel|y2Label|referenceLabel)="\'([^\']+)\'"/',
             '/:(?:tab1text|tab2text|tab3text|infoText1|infoText2|input)="\'([^\']+)\'"/',
             // Page info text set in data() for page-heading (Infobox runs it through $t); a plain literal, not one built with +
             '/\binfoText\d?:\s*(?:"([^"\\\\]+)"|\'([^\'\\\\]+)\')\s*[,}\n]/',

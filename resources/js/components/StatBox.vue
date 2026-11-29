@@ -4,8 +4,9 @@
   <div v-if="inline" :class="['flex flex-col gap-1.5 min-w-0 text-left', inner ? 'bg-surface-1 rounded-control px-5 py-4' : 'bg-surface rounded-panel px-6 py-5']">
     <span class="text-sm text-subtext truncate" :title="$t(title)">{{ $t(title) }}</span>
     <div class="flex items-baseline gap-3 min-w-0 whitespace-nowrap">
-      <span :class="['text-[1.75rem] font-bold leading-normal truncate', valueClass || 'text-header']">{{ value }}</span>
-      <span v-if="secondstat !== undefined && secondstat !== null && secondstat !== ''" class="text-sm text-subtext">{{ secondcaption }} <span :class="['font-semibold', secondtype === 'mmrchange' ? changeClass : 'text-white']">{{ formattedChange }}</span></span>
+      <!-- #value: something in the value's place, e.g. a dropdown to change it -->
+      <slot name="value"><span :class="['text-[1.75rem] font-bold leading-normal truncate', valueClass || 'text-header']">{{ value }}</span></slot>
+      <span v-if="secondstat !== undefined && secondstat !== null && secondstat !== ''" class="text-sm text-subtext">{{ $t(secondcaption) }} <span :class="['font-semibold', secondtype === 'mmrchange' ? changeClass : 'text-white']">{{ formattedChange }}</span></span>
     </div>
   </div>
   <div v-else :class="[
@@ -25,7 +26,7 @@
         <span v-if="caption" class="text-xs text-subtext mt-1">{{ caption }}</span>
       </div>
       <div v-if="secondstat" class="flex flex-col min-w-0">
-        <span class="text-sm text-subtext truncate" :title="secondcaption">{{ secondcaption }}</span>
+        <span class="text-sm text-subtext truncate" :title="$t(secondcaption)">{{ $t(secondcaption) }}</span>
         <span :class="['text-xl font-semibold', changeClass]">{{ formattedChange }}</span>
       </div>
     </div>

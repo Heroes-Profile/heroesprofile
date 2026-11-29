@@ -17,7 +17,8 @@
       :skeleton="true"
       :class="{ 'relative md:!rounded-tl-none': p === 0 }"
     >
-      <loading-component v-if="p === 0" :compact="true" :tab="true"></loading-component>
+      <!-- Activity reads every press of every ability, so it takes longest -->
+      <loading-component v-if="p === 0" :compact="true" :tab="true" :textoverride="tab === 'activity'">{{ $t('Loading data... Activity can take a minute or more.') }}</loading-component>
 
       <skeleton-box v-if="panel.bubble" class="h-24 rounded-control"></skeleton-box>
 

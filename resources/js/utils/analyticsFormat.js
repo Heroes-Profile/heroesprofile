@@ -69,6 +69,10 @@ export default {
       const hero = (this.heroes || []).find(h => h.code === Number(id));
       return hero ? this.$heroName(hero.name) : this.$t('Unknown hero');
     },
+    // The map's English name, as the site's filters and map images use it
+    mapKey(id) {
+      return (this.maps || {})[id] ?? null;
+    },
     mapName(id) {
       const name = (this.maps || {})[id];
       return name ? this.$mapName(name) : this.$t('Map :id', { id });

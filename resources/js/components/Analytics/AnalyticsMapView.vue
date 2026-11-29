@@ -64,7 +64,7 @@
       <span>{{ heatLabels ? heatLabels[0] : $t('Less time') }}</span>
       <span class="inline-block w-32 h-2 rounded" :style="{ background: 'linear-gradient(to right, ' + heatColor + '26, ' + heatColor + ')' }"></span>
       <span>{{ heatLabels ? heatLabels[1] : $t('Most time') }}</span>
-      <span class="opacity-70">({{ heatTotal.toLocaleString('en-US') }} {{ heatUnit }})</span>
+      <span class="opacity-70">({{ heatCountText ? heatCountText(heatTotal.toLocaleString('en-US')) : $t(':count positions', { count: heatTotal.toLocaleString('en-US') }) }})</span>
     </div>
     <!-- Legend: top right over the map; below it on small screens. Hover (or tap) an entry to pick out its points. -->
     <div v-if="legendItems.length > 0" class="flex flex-wrap justify-center gap-4 mt-2 text-sm md:absolute md:top-2 md:right-2 md:mt-0 md:flex-col md:gap-1 md:bg-darken md:rounded md:p-2">
@@ -104,7 +104,8 @@ export default {
     heatColor: { type: String, default: '#00d5d5' },
     // The ends of the heatmap's scale
     heatLabels: { type: Array, default: null },
-    heatUnit: { type: String, default: 'positions' },
+    // The scale's total as text, e.g. n => $t(':count clicks', { count: n }); positions when not given
+    heatCountText: { type: Function, default: null },
   },
   data() {
     return {

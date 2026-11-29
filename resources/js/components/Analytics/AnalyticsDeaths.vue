@@ -10,6 +10,10 @@
 
     <!-- Death map -->
     <analytics-heading :title="'Where you die'" :takeaway="mapTakeaway">
+      <!-- Back from a map picked from the tiles; the Map filter is left as it was -->
+      <template v-if="tabMap" #right>
+        <button type="button" class="inline-flex items-center text-sm text-lteal link-back" @click="$emit('pick-map', null)">{{ $t('All maps') }}</button>
+      </template>
       <template #info>
         {{ $t("Each dot is one of your deaths, at the exact spot the game recorded (not an estimate). Colour shows how many enemy heroes got credit for the kill: 1-2 is a gank, 3 or more is a teamfight, and grey means no hero got credit (minions, towers, mercenaries or bosses). Hover or click a legend entry to pick out just those deaths. You play on both sides across games, so use \"enemy half\" in a dot's hover rather than the structure colours to tell whose side it was.") }}
       </template>
@@ -17,7 +21,7 @@
         <p v-if="(selectedMaps || []).length > 1" class="text-sm text-subtext">{{ $t('Showing :mapname, where you die most of the maps you picked.', { mapname: mapName(shownMap) }) }}</p>
         <analytics-map-view :map-name="mapName(shownMap)" :layout="layoutFor(shownMap)" :points="deathPoints" :legend="deathLegend"></analytics-map-view>
       </template>
-      <analytics-map-list v-else unit="deaths" :badge="$t('Most deaths')" :rows="deathsByMap" :prompt="$t('Pick a map to see where you die on it. Everything on this tab then shows that map only.')" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
+      <analytics-map-list v-else :count-text="n => $t(':count deaths', { count: n })" :badge="$t('Most deaths')" :rows="deathsByMap" :prompt="$t('Pick a map to see where you die on it. Everything on this tab then shows that map only.')" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
     </analytics-heading>
 
     <!-- Death context -->
@@ -95,6 +99,8 @@ export default {
     gameMaps: Array,
     // The page's Map filter (map names)
     selectedMaps: { type: Array, default: () => [] },
+    // The map picked from this tab's tiles, rather than the Map filter
+    tabMap: { type: String, default: null },
     // The maps that can be picked from the tiles; null for all
     pickableMaps: { type: Array, default: null },
   },
@@ -118,7 +124,7 @@ export default {
       this.data.death_points.forEach(p => {
         counts[p.game_map] = (counts[p.game_map] || 0) + 1;
       });
-      return this.mapsWithDeaths.map(id => ({ name: this.mapName(id), n: counts[id] }));
+      return this.mapsWithDeaths.filter(id => this.mapKey(id)).map(id => ({ name: this.mapKey(id), n: counts[id] }));
     },
     you() {
       return this.pick(this.data.death_context, 'you');
@@ -197,6 +203,8 @@ export default {
         const n = this.deathPoints.length;
         return n ? (n === 1 ? this.$t('You died once this match.') : this.$t('You died :count times this match.', { count: n })) : this.$t('No deaths this match.');
       }
+      // One map (from the filter or the tiles): name it; with several the line below the heading does
+      if ((this.selectedMaps || []).length === 1 && this.shownMap !== null) return this.$t('Showing :map.', { map: this.mapName(this.shownMap) });
       if (!this.mapsWithDeaths.length) return this.$t('No deaths with a position yet.');
       return this.shownMap === null ? this.$t('You die most on :map.', { map: this.mapName(this.mapsWithDeaths[0]) }) : null;
     },

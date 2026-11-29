@@ -65,7 +65,7 @@ export default {
       papers: {
         deaths: {
           title: this.$t('Where, when and how you die: a spatial and contextual analysis of hero deaths'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We characterise each player\'s deaths by location, game phase and context (how many enemies were involved, the team level difference at the time, and which half of the map the death occurred on) and compare these distributions with a global sample of games under identical filters. We also identify the enemy heroes and players most often involved in a player\'s deaths, and the opponents a player most often kills.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -103,12 +103,12 @@ export default {
                 this.$t('Heroes / players you kill most: for each enemy hero or player, the number of their deaths you were credited in (assists included). Top 15 heroes, top 10 players.'),
                 this.$t('Global: the same statistic over every player-game in the global sample under your filters. The nemesis and victim lists have no global comparison.'),
               ] },
-              { formula: 'ganked share = deaths with 1-2 credited killers / all deaths' },
-              { formula: 'deaths per game in phase p = Σ deaths in p / games (including deathless games)' },
+              { formula: this.$t('ganked share = deaths with 1-2 credited killers / all deaths') },
+              { formula: this.$t('deaths per game in phase p = Σ deaths in p / games (including deathless games)') },
             ] },
             { heading: this.$t('Statistical analysis'), body: [
               this.$t('All rates are means over player-games. Shares are computed as a ratio of totals (for example, deaths on the enemy half divided by all deaths), not as an average of per-game ratios, so games with more deaths carry proportionally more weight. Your values are shown next to the same statistic for every player-game in the global sample under the same filters.'),
-              { formula: 'enemy-half share = Σ deaths on enemy half / Σ deaths' },
+              { formula: this.$t('enemy-half share = Σ deaths on enemy half / Σ deaths') },
               this.$t('No significance testing is applied: the tab is descriptive. With few games, differences between you and the global sample can be large by chance alone; as a rough guide, treat differences in shares as meaningful only once a category contains at least 20 of your deaths.'),
             ] },
             { heading: this.$t('Limitations'), body: [
@@ -120,7 +120,7 @@ export default {
 
         map: {
           title: this.$t('Positional tendencies: a heatmap analysis of hero positioning and command targets'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We estimate where a player spends time on each map using the real hero positions recorded in replays, and separately map where the player directs move and ability orders. We summarise vertical lane preference by splitting each map into thirds.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -154,7 +154,7 @@ export default {
 
         timelines: {
           title: this.$t('Tempo and conversion: level leads, talent-tier timing, objective control and takedown participation'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We describe how a player\'s games unfold over time: the team level difference minute by minute, win rates from behind, even and ahead at fixed checkpoints, which team reaches talent tiers 10 and 20 first, the timing and conversion of the first objective, camp and fort, end-of-game experience sources, and the player\'s participation in their team\'s takedowns. Each is compared with the global sample under the same filters.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -184,7 +184,7 @@ export default {
               ] },
             ] },
             { heading: this.$t('Statistical analysis'), body: [
-              { formula: 'participation = Σ enemy deaths with you among the killers / Σ enemy deaths' },
+              { formula: this.$t('participation = Σ enemy deaths with you among the killers / Σ enemy deaths') },
               this.$t('Means at each minute use only games still running at that minute, so late minutes rest on fewer, longer games and are noisier. Win rates conditional on a state (for example "behind at 15 minutes") are reported with their game counts so small groups can be discounted.'),
             ] },
             { heading: this.$t('Limitations'), body: [
@@ -195,7 +195,7 @@ export default {
 
         activity: {
           title: this.$t('Mechanical activity: command rates, talent timing and ability usage reconstructed from replay commands'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We measure a player\'s command rate over the course of a game, the timing of their talent picks, and per-ability usage. Ability identities are recovered by rebuilding the game\'s ability catalogue from its data files, and checked against how each hero actually uses its abilities in replays. Presses are distinguished from casts with a rule combining a repeat-press window and each ability\'s base cooldown.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -209,7 +209,7 @@ export default {
               this.$t('Talent timing. The mean game time at which each talent tier (levels 1, 4, 7, 10, 13, 16, 20) is picked.'),
               { parts: [this.$t('Ability mapping. The game numbers abilities in the order its data files first mention them. We rebuild that order for each game build from the game\'s data files, following the construction rules worked out by the '), { label: this.$t('hotsixors project by K-JBoon'), href: 'https://github.com/K-JBoon/hotsixors' }, this.$t(' (Apache License 2.0), which we ported into our own tooling: mods load in a fixed order, a slot is claimed at an ability\'s first mention in a link field, shared cooldown and charge pools are not links, and a few late-resolved fields reserve slots at the end of their file. For build 98348 our rebuild matches hotsixors\' published table exactly (1,316 links). We confirmed it against replays: every hero\'s basic abilities appear in nearly all of its games from the first minute, heroics only after level 10, and generic commands (stop, attack, mount, hearthstone) match a scripted test game.')] },
               this.$t('Presses and casts. Every key press is a press. A press counts as a cast unless it repeats the previous press of the same ability within 2 seconds, or the ability has a single charge and a known base cooldown and less than 60% of that cooldown has passed since the last counted cast (the margin allows for cooldown reduction). Where an ability sends two command indexes per press, the busiest index represents it.'),
-              { formula: 'cast if (t − last press > 2 s) and not (single charge ∧ known cooldown c ∧ t − last cast < 0.6·c)' },
+              { formula: this.$t('cast if (t − last press > 2 s) and not (single charge ∧ known cooldown c ∧ t − last cast < 0.6·c)') },
               this.$t('Usage over the game. For a selected ability, presses and casts per game minute are averaged over games still running at that minute, alongside your deaths and takedowns per minute.'),
             ] },
             { heading: this.$t('Definitions'), body: [
@@ -237,7 +237,7 @@ export default {
 
         sessions: {
           title: this.$t('Play sessions, timing and disconnects: behavioural patterns across consecutive games'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We group a player\'s games into play sessions and examine win rate by position within a session and after wins and losses (a test for "tilt"), by time of day and day of week, by game length and by map, and in games affected by disconnects on either team.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -275,7 +275,7 @@ export default {
 
         coaching: {
           title: this.$t('Behavioural coaching signals: definitions, validation against match outcomes, and confidence rating'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('We define a set of behavioural signals derived from fights, deaths, objectives, travel and ability use, compute each player\'s rate of each behaviour, and compare it with the global sample under the same filters. Each signal is validated nightly on the global sample by three tests (an early-game effect on win rate controlling for the early death gap, the consistency of the behaviour across a player\'s games, and its association with win rate beyond deaths per game) which combine into a High, Medium or Low rating. A separate rating reflects how many of the player\'s own games support their value.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -318,14 +318,14 @@ export default {
             { heading: this.$t('Statistical analysis'), body: [
               this.$t('All validation uses the global sample only. Three tests are computed for each signal every night.'),
               this.$t('Early-game effect. For count signals with a natural early-game version, player-games are split by whether the behaviour occurred in the first 10 minutes. Within strata of the team\'s early death difference (own minus enemy deaths before 10:00, clamped to ±4), the win-rate difference between the two groups is computed and combined as a weighted average, weighting each stratum by the number of player-games showing the behaviour (strata with fewer than 50 player-games in either group are dropped). Stratifying on the early death difference separates the behaviour from how the game was already going.'),
-              { formula: 'early effect = Σ_s n_yes,s · (WR_yes,s − WR_no,s) / Σ_s n_yes,s' },
+              { formula: this.$t('early effect = Σ_s n_yes,s · (WR_yes,s − WR_no,s) / Σ_s n_yes,s') },
               this.$t('Habit consistency. For players with at least six games, each player\'s games are split by order into odd and even halves; the correlation between the two halves\' averages across players measures how much the signal is a stable habit rather than noise.'),
               this.$t('Association beyond deaths. For players with at least ten games, we compute the correlation between the player\'s average signal value and their win rate, controlling for deaths per game (the most consistent predictor of win rate) by partial correlation:'),
-              { formula: 'r_xw·d = (r_xw − r_xd · r_wd) / √((1 − r_xd²)(1 − r_wd²))' },
+              { formula: this.$t('r_xw·d = (r_xw − r_xd · r_wd) / √((1 − r_xd²)(1 − r_wd²))') },
               this.$t('Signal confidence is High when the association beyond deaths is at least 0.15 in magnitude, the early-game effect is at least 3 points, and consistency is at least 0.2. It is Medium when either of the first two holds, and Low otherwise. Signals without an early-game version (missing costly lost fights, fight presence, fights a talent tier down, time to first heroic, dying to the same hero again, walking without mounting and camp duty) have no early-game effect, so they can be rated Medium at most.'),
               this.$t('Your-sample confidence is High with 30 or more of your games behind the value, Medium with 10-29, and Low below 10. Most signals count all your games; walking without mounting counts only games with mounts and at least 30 seconds of travel, caught at a bush only games on maps with bushes, camp duty only games on strong camp heroes with at least one team camp capture, and time to first heroic only games where a heroic was picked.'),
               this.$t('Progress over recent games ("Are you improving?") compares the mean of your last 3 or 5 games with the mean of your earlier games under the same filters (up to your last 200 games), for each signal rated Medium or High. Because a few games are a small sample, a change is only reported as improving or worse when it exceeds one standard error of a few-game mean, estimated from the spread of your earlier games, and at least 1% of the earlier mean; otherwise it is reported as about the same. At least five earlier games are required. The trend chart shows up to your last 20 games with a rolling average of up to 5 games, starting from the third game.'),
-              { formula: 'reported change if |mean(last n) − mean(earlier)| > max(sd(earlier) / √n, 1% · |mean(earlier)|)' },
+              { formula: this.$t('reported change if |mean(last n) − mean(earlier)| > max(sd(earlier) / √n, 1% · |mean(earlier)|)') },
               this.$t('Your standing is your position in the global distribution under the same filters. We use players with at least 5 games under those filters when there are at least 20 such players, otherwise individual global games (when there are at least 50), and otherwise the unfiltered distribution of players with at least 10 games. Standing is reported as the share of players doing better or worse than you.'),
             ] },
             { heading: this.$t('Limitations'), body: [
@@ -336,7 +336,7 @@ export default {
 
         stacks: {
           title: this.$t('Premade parties: win rates with and against stacks, and the team behaviours that beat them'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('Using party information recorded in replays, we measure a player\'s win rate by their own party size and by the size of the largest enemy party, compare both with the global sample, and identify team behaviours that distinguish teams that beat a larger enemy stack from teams that lose to one.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -349,7 +349,7 @@ export default {
               this.$t('A team\'s stack is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team\'s largest party, and the stack advantage: the enemy\'s largest party minus your team\'s, clamped to ±3.'),
               this.$t('Facing a stack means the enemy\'s largest party was 3 or more and larger than your team\'s.'),
               this.$t('How teams beat stacks. Among global-sample teams that faced a stack, we average each team\'s coaching behaviours per player (solo picks, overstays, being caught first, missed lost fights, fight and objective presence, camps, fights a tier down, bush deaths, unmounted travel and deaths) and compare teams that won with teams that lost.'),
-              { formula: 'relative difference = (losers − winners) / losers   (lower is better);   (winners − losers) / losers   (higher is better)' },
+              { formula: this.$t('relative difference = (losers − winners) / losers   (lower is better);   (winners − losers) / losers   (higher is better)') },
               this.$t('You against stacks compares your own averages of the same behaviours in games facing a stack with your other games.'),
             ] },
             { heading: this.$t('Definitions'), body: [
@@ -374,7 +374,7 @@ export default {
 
         performance: {
           title: this.$t('Match performance: rating each player against the same hero on the same map'),
-          version: 'Extract v5 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v5 · Coaching rules v1 · October 2026'),
           abstract: this.$t('For one game, we measure each player on combat, survival, teamfights, objectives, positioning, ability use, movement and support, and place every measure among the same hero\'s games on the same map in the global sample that ended with the same result. Each measure is weighted by how strongly it goes with winning on that hero, and the weighted measures combine into a rating per area and an overall rating. The winners\' typical range is shown beside every measure.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -397,7 +397,7 @@ export default {
               this.$t('Comparison group. For each hero, map and result, the global sample (excluding custom games) gives the distribution of every measure, kept as 21 points at every 5%. When the hero has fewer than 30 such games on the map, the hero\'s games on every map with the same result are used instead, and the section says so.'),
               this.$t('Rating. A measure\'s percentile is where the player\'s value sits in that distribution, by straight-line interpolation between the 5% points; a value equal to several points (often zero) takes the middle of them. The rating is the percentile when more of the measure goes with winning on that hero, and 100 minus it when less does.'),
               this.$t('Weights. For every hero and measure, the correlation between the measure and winning across all the hero\'s sample games gives the direction (its sign) and the weight (its size). Measures with a correlation under 0.05 in size, or from fewer than 100 games, are shown but not rated.'),
-              { formula: 'area rating = Σ |r_m| · rating_m / Σ |r_m|      overall = mean of the area ratings' },
+              { formula: this.$t('area rating = Σ |r_m| · rating_m / Σ |r_m|      overall = mean of the area ratings') },
               this.$t('Winners usually: the 25th to 75th percentile of the measure in the hero\'s wins on the map (or on every map, as above).'),
             ] },
             { heading: this.$t('Limitations'), body: [
@@ -408,7 +408,7 @@ export default {
 
         objectives: {
           title: this.$t('Objectives and bosses: where players are at boss takes and map objectives'),
-          version: 'Extract v6 · Objective rules v1 · November 2026',
+          version: this.$t('Extract v6 · Objective rules v1 · November 2026'),
           abstract: this.$t('For every boss camp capture we record where each player in the game was over the 20 seconds before it: at the take, dead, at the map objective, defending a lane on their own half, or elsewhere. For games processed with the map\'s objective units in the replay (extract v6 on), we also record whether each player was at each contested map objective, and at the enemy\'s pushing objectives. Each is compared with the global sample under the same filters, and with one match selected, with the player\'s other games on the same hero.'),
           sections: [
             { heading: this.$t('Data'), shared: true, body: [
@@ -432,7 +432,7 @@ export default {
 
         positioning: {
           title: this.$t('Positioning: lane use, teamfight position and objective timing from replay positions'),
-          version: 'Extract v5 · Positioning rules v1 · November 2026',
+          version: this.$t('Extract v5 · Positioning rules v1 · November 2026'),
           abstract: this.$t('We measure where a player is during a game in three parts: how they use lanes across the whole game (in early, mid and late phases), where they stand relative to their team when teamfights begin, and how early they reach their team\'s camp captures and structure kills and how often they contest the enemy\'s camps. Each measure is compared with the global sample under the same filters, and with one match selected, with the player\'s other games on the same hero.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
@@ -468,7 +468,7 @@ export default {
 
         games: {
           title: this.$t('Processed games: inclusion criteria'),
-          version: 'Extract v3 · Coaching rules v1 · October 2026',
+          version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
           abstract: this.$t('This list contains every one of your season games that has been processed for Analytics and matches the current filters. Every other tab is computed from exactly this set of games.'),
           sections: [
             { heading: this.$t('Data'), shared: true, body: [

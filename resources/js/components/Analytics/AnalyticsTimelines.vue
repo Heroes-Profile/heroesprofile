@@ -142,16 +142,18 @@ export default {
       return [...new Set(this.data.level_lead.map(r => r.minute))].sort((a, b) => a - b);
     },
     leadMinutes() {
-      return this.minuteList.map(m => m + ' min');
+      return this.minuteList.map(m => this.$t(':count min', { count: m }));
     },
     leadSeries() {
       return this.whos().flatMap(w => {
         // One game is a win or a loss, so it's one line
         if (w === 'you' && this.game) return [{ label: this.whoLabel(w), data: this.lead(w, 'lead'), color: this.whoColor(w) }];
-        const name = w === 'you' ? 'Your' : this.whoLabel(w);
+        const [won, lost] = w === 'you'
+          ? [this.$t('Your wins'), this.$t('Your losses')]
+          : [this.$t(':who wins', { who: this.whoLabel(w) }), this.$t(':who losses', { who: this.whoLabel(w) })];
         return [
-          { label: name + ' wins', data: this.lead(w, 'lead_won'), color: this.whoColor(w) },
-          { label: name + ' losses', data: this.lead(w, 'lead_lost'), color: this.whoColor(w), dashed: true },
+          { label: won, data: this.lead(w, 'lead_won'), color: this.whoColor(w) },
+          { label: lost, data: this.lead(w, 'lead_lost'), color: this.whoColor(w), dashed: true },
         ];
       });
     },
@@ -160,7 +162,11 @@ export default {
       const groups = this.whos().map(who => ({ who, data: [], n: [] }));
       this.checkpoints.forEach(minute => {
         this.states.forEach(state => {
-          labels.push(state.charAt(0).toUpperCase() + state.slice(1) + ' at ' + minute);
+          labels.push({
+            behind: this.$t('Behind at :minute', { minute }),
+            even: this.$t('Even at :minute', { minute }),
+            ahead: this.$t('Ahead at :minute', { minute }),
+          }[state]);
           groups.forEach(out => {
             const row = this.comebackRow(out.who, minute, state);
             out.data.push(row ? this.round(row.win_rate * 100, 1) : null);

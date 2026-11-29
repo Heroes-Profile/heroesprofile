@@ -12,9 +12,10 @@
           :subheading="subheading"
         ></page-heading>
       </template>
-      <!-- Remounted when a tab picks a map, so the filter shows it. One match sets its own hero, map and mode -->
+      <!-- Remounted when a tab picks a map, so the filter shows it. One match sets its own hero, map and mode;
+           Summary has no data for them to filter -->
       <filters
-        v-if="!game && !locked"
+        v-if="!game && !locked && activeTab !== 'summary'"
         :key="filtersKey"
         :onFilter="filterData"
         :gamemapinput="gamemap.length ? gamemap : null"
@@ -85,7 +86,7 @@
       <!-- Trial used up: the ways to keep Analytics; the page below stays greyed out -->
       <panel-box v-if="locked">
         <analytics-subscribe
-          :title="'Your ' + (trialStage || '').toLowerCase() + ' free trial has ended'"
+          :title="$t('Your :stage free trial has ended', { stage: (trialStage || '').toLowerCase() })"
           :text="'Your processed games are kept, so everything below is back as soon as you subscribe on Patreon at any tier and link it to your Heroes Profile account. The next stage of development will come with a new free trial.'"
           :patreon-linked="patreonLinked"
         ></analytics-subscribe>
@@ -142,10 +143,10 @@
 
         <!-- A tab that failed to load: the site's error card, with Try again -->
         <error-card v-if="tabError" :status="tabError.status" :message="tabError.message" @retry="tabError.retry"></error-card>
-        <analytics-skeleton v-if="isLoading && activeTab !== 'summary'" :tab="activeTab" :map-picked="!!game || gamemap.length > 0"></analytics-skeleton>
+        <analytics-skeleton v-if="isLoading && activeTab !== 'summary'" :tab="activeTab" :map-picked="!!game || tabMaps.length > 0"></analytics-skeleton>
         <template v-else-if="tabData">
-          <analytics-deaths v-if="activeTab === 'deaths'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="gamemap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-deaths>
-          <analytics-positions v-else-if="activeTab === 'map'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="gamemap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-positions>
+          <analytics-deaths v-if="activeTab === 'deaths'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-deaths>
+          <analytics-positions v-else-if="activeTab === 'map'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-positions>
           <analytics-positioning v-else-if="activeTab === 'positioning'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-positioning>
           <analytics-objectives v-else-if="activeTab === 'objectives'" :game="gameInfo" :data="tabData"></analytics-objectives>
           <analytics-timelines v-else-if="activeTab === 'timelines'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-timelines>
@@ -266,6 +267,8 @@ export default {
       isLoading: false,
       gametype: this.gametypedefault,
       gamemap: [],
+      // A map picked from a tab's map tiles: that tab only, until you leave it or change the filters
+      tabMap: null,
       filtersKey: 0,
       hero: null,
     };
@@ -332,8 +335,16 @@ export default {
     upToDatePercent() {
       return this.status.total > 0 ? Math.floor((this.upToDate / this.status.total) * 100) : 0;
     },
+    // The maps the open tab shows: its own pick, else the Map filter
+    tabMaps() {
+      return this.tabMap ? [this.tabMap] : this.gamemap;
+    },
+    // The maps the tab's data is fetched for. Map & Positions fetches every map in the filter and draws its pick from them
+    fetchMaps() {
+      return this.activeTab === 'map' ? this.gamemap : this.tabMaps;
+    },
     filterParams() {
-      const params = { game_type: this.gametype, game_map: this.gamemap, hero: this.getHeroID() };
+      const params = { game_type: this.gametype, game_map: this.fetchMaps, hero: this.getHeroID() };
       return this.game ? { ...params, game: this.game } : params;
     },
     dataUrl() {
@@ -400,6 +411,7 @@ export default {
       }
     },
     activeTab(tab) {
+      this.tabMap = null;
       // Each section is its own address, so it can be linked to and comes back on reload
       history.pushState(null, null, this.pathFor(tab) + this.queryString);
       this.loadTab();
@@ -429,13 +441,17 @@ export default {
       this.gamemap = filteredData.multi['Map'] ? Array.from(filteredData.multi['Map']) : [];
       const heroId = filteredData.single['Heroes'] ? filteredData.single['Heroes'] : null;
       this.hero = heroId ? this.filters.heroes.find(h => h.code === heroId)?.name : null;
+      this.tabMap = null;
       this.applyFilters();
     },
-    // A map picked inside a tab: the same as picking it in the Map filter
+    // A map picked from the tab's tiles (null: back to all maps). The tab shows that map; the filters and
+    // the other tabs don't change
     pickMap(name) {
-      this.gamemap = [name];
-      this.filtersKey++;
-      this.applyFilters();
+      this.tabMap = name || null;
+      // Map & Positions already has every map's positions; it only changes which map it draws
+      if (this.activeTab !== 'map') {
+        this.loadTab();
+      }
     },
     applyFilters() {
       // In the URL, so a filtered view can be linked and survives a reload
@@ -443,7 +459,7 @@ export default {
       this.loadTab();
     },
     cacheKey() {
-      return [this.activeTab, this.status.done, this.gametype.join(','), this.gamemap.join(','), this.hero || '', this.activeTab === 'games' ? '' : this.game || ''].join('|');
+      return [this.activeTab, this.status.done, this.gametype.join(','), this.fetchMaps.join(','), this.hero || '', this.activeTab === 'games' ? '' : this.game || ''].join('|');
     },
     // One match, or null for all matches again
     selectGame(replayId) {

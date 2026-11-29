@@ -1,11 +1,11 @@
 <template>
   <div class="text-center">
-    <p class="text-lg font-bold mb-2">{{ title }}</p>
-    <p class="mb-4 max-w-[40em] mx-auto">{{ text }}</p>
+    <p class="text-lg font-bold mb-2">{{ $t(title) }}</p>
+    <p class="mb-4 max-w-[40em] mx-auto">{{ $t(text) }}</p>
     <div class="flex flex-wrap justify-center gap-2">
       <custom-button
         v-if="trialAvailable"
-        :text="'Start my ' + trialDays + '-day free trial'"
+        :text="$t('Start my :days-day free trial', { days: trialDays })"
         :alt="'Start your free trial of Player Analytics'"
         :color="'teal'"
         :loading="starting"

@@ -30,6 +30,14 @@ function untranslatedText(file) {
     };
     if (descriptor.template) {
         walk(descriptor.template.ast);
+        // Words joined onto a value in a text prop, e.g. :text="'Open ' + name": the words never reach $t
+        const joined = /:(?:text|title|alt|label|subtitle|takeaway|heading|placeholder|aria-label|yLabel|y2Label|referenceLabel)="([^"]*)"/g;
+        for (const match of descriptor.template.content.matchAll(joined)) {
+            const outside = match[1].replace(/\$t\((?:[^()]|\([^()]*\))*\)/g, '');
+            if (/'[^']*[A-Za-z]{2,}[^']*'\s*\+|\+\s*'[^']*[A-Za-z]{2,}[^']*'/.test(outside)) {
+                found.push(`${file} "${match[0].slice(0, 80)}"`);
+            }
+        }
     }
     return found;
 }

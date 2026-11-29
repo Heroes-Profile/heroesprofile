@@ -126,7 +126,7 @@ export default {
     legendItems() {
       const items = this.series.map((s, index) => ({ index, label: s.label, dashed: !!s.dashed, color: `rgb(${COLORS[s.color] || COLORS.teal})` }));
       if (this.reference !== null && !this.horizontal && this.referenceLabel) {
-        items.unshift({ index: this.series.length, label: this.referenceLabel, reference: true });
+        items.unshift({ index: this.series.length, label: this.$t(this.referenceLabel), reference: true });
       }
       return items.filter(item => item.label);
     },
@@ -159,7 +159,7 @@ export default {
         ...(this.max !== null ? { max: this.max } : {}),
         grid: { display: true },
         ticks: { display: true, color: TICK_COLOR, callback: value => formatValue(value, format) },
-        title: { display: !!this.yLabel, text: this.yLabel, color: TICK_COLOR },
+        title: { display: !!this.yLabel, text: this.$t(this.yLabel || ''), color: TICK_COLOR },
       },
     };
     if (!this.horizontal) {
@@ -169,7 +169,7 @@ export default {
         beginAtZero: true,
         grid: { display: false },
         ticks: { color: TICK_COLOR, callback: value => formatValue(value, y2Format) },
-        title: { display: !!this.y2Label, text: this.y2Label, color: TICK_COLOR },
+        title: { display: !!this.y2Label, text: this.$t(this.y2Label || ''), color: TICK_COLOR },
       };
     }
     this.chart = markRaw(new Chart(this.$refs.canvas.getContext('2d'), {
@@ -250,7 +250,7 @@ export default {
         sets.push({
           type: 'line',
           reference: true,
-          label: this.referenceLabel,
+          label: this.$t(this.referenceLabel),
           data: (this.labels || []).map(() => this.reference),
           borderColor: 'rgba(160, 160, 170, 0.8)',
           borderWidth: 1,

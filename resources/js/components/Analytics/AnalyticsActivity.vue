@@ -118,7 +118,7 @@
                     <p v-else-if="timeline && !timelineHasData" class="text-center text-gray-light">{{ $t('Per-minute data for this ability is still being filled in for your games. Check back soon.') }}</p>
                     <template v-else-if="timeline">
                       <multi-series-chart
-                        :labels="timelineMinutes.map(m => m + ' min')"
+                        :labels="timelineMinutes.map(m => $t(':count min', { count: m }))"
                         :yLabel="'Per game, in that minute'"
                         :y2Label="'Deaths / takedowns per game, in that minute'"
                         :series="timelineSeries"
@@ -163,7 +163,7 @@ export default {
   },
   data() {
     return {
-      tierLabels: ['Level 1', 'Level 4', 'Level 7', 'Level 10', 'Level 13', 'Level 16', 'Level 20'],
+      tierLabels: [1, 4, 7, 10, 13, 16, 20].map(level => this.$t('Level :level', { level })),
       slotOrder: ['Basic', 'Trait', 'Heroic', 'Activable', 'Mount', 'Hearth'],
       maxHeroes: 5,
       selected: null,
@@ -178,7 +178,7 @@ export default {
       return [...new Set(this.data.apm.map(r => r.minute))].sort((a, b) => a - b);
     },
     minuteLabels() {
-      return this.minutes.map(m => m + ' min');
+      return this.minutes.map(m => this.$t(':count min', { count: m }));
     },
     apmSeries() {
       return this.whos().map(w => ({ label: this.whoLabel(w), data: this.apm(w), color: this.whoColor(w), n: this.apmGames(w) }));
@@ -216,10 +216,11 @@ export default {
     },
     abilityHeroes() {
       const rows = this.data.ability_usage || [];
+      const shared = this.sharedAbilityNames();
       return this.heroesPlayed.slice(0, this.maxHeroes).map(hero => {
         const byAbility = {};
         rows.filter(r => r.hero_id === hero.id).forEach(r => {
-          byAbility[r.ability_id] = byAbility[r.ability_id] || { ability_id: r.ability_id, name: r.name, slot: r.slot, icon: r.icon };
+          byAbility[r.ability_id] = byAbility[r.ability_id] || { ability_id: r.ability_id, name: r.name, localized_name: r.localized_name || shared[r.name], slot: r.slot, icon: r.icon };
           byAbility[r.ability_id][r.who] = r;
         });
         const abilities = Object.values(byAbility)
@@ -283,13 +284,13 @@ export default {
     // Top abilities by your presses, presses and casts side by side
     abilityChart(abilities) {
       const top = [...abilities].sort((a, b) => b.you.uses - a.you.uses).slice(0, 4);
-      const labels = top.flatMap(a => [a.name + ' presses', a.name + ' casts']);
+      const labels = top.flatMap(a => [this.$t(':ability presses', { ability: this.$gameText(a, 'name') }), this.$t(':ability casts', { ability: this.$gameText(a, 'name') })]);
       const values = who => top.flatMap(a => [this.perGameValue(a[who]), this.castsValue(a[who])]);
       return {
         labels,
         series: [
-          { label: 'You', data: values('you'), color: 'teal' },
-          { label: 'Global', data: values('global'), color: 'yellow' },
+          { label: this.$t('You'), data: values('you'), color: 'teal' },
+          { label: this.$t('Global'), data: values('global'), color: 'yellow' },
         ],
       };
     },
@@ -301,7 +302,7 @@ export default {
         const global = this.castsValue(a.global);
         if (mine === null || !global) return;
         const ratio = Math.abs(mine - global) / global;
-        if (!best || ratio > best.ratio) best = { ratio, name: a.name, mine, global };
+        if (!best || ratio > best.ratio) best = { ratio, name: this.$gameText(a, 'name'), mine, global };
       });
       if (!best || best.ratio < 0.15) {
         if (!best) return null;
@@ -317,6 +318,44 @@ export default {
         ? this.$t('You cast :ability more than most players: :mine times a game vs :global.', params)
         : this.$t('You cast :ability less than most players: :mine times a game vs :global.', params);
     },
+    // Abilities with no hero page text: orders, map vehicles, mounts, and hero sub-abilities the hero pages don't list
+    sharedAbilityNames() {
+      return {
+        'Attack': this.$t('Attack'),
+        'Charge': this.$t('Charge'),
+        'Dragon Breath': this.$t('Dragon Breath'),
+        'Hearthstone': this.$t('Hearthstone'),
+        'Leave Vehicle': this.$t('Leave Vehicle'),
+        'Particle Cannon': this.$t('Particle Cannon'),
+        'Particle Cannon (fire)': this.$t('Particle Cannon (fire)'),
+        'Rocket Fist': this.$t('Rocket Fist'),
+        'Savage Charge': this.$t('Savage Charge'),
+        'Shield': this.$t('Shield'),
+        'Sky Laser': this.$t('Sky Laser'),
+        'Spell Shield - Disabled': this.$t('Spell Shield - Disabled'),
+        'Spray': this.$t('Spray'),
+        'Stop / Hold': this.$t('Stop / Hold'),
+        'Summon Mount': this.$t('Summon Mount'),
+        'Tactical Strikes': this.$t('Tactical Strikes'),
+        'Tactical Strikes (stop)': this.$t('Tactical Strikes (stop)'),
+        'Taunt / Dance': this.$t('Taunt / Dance'),
+        'Unsummon Mount': this.$t('Unsummon Mount'),
+        'Vehicle Attack': this.$t('Vehicle Attack'),
+        'Voice Line': this.$t('Voice Line'),
+        'Cancel Symbiote': this.$t('Cancel Symbiote'),
+        'Carapace': this.$t('Carapace'),
+        'Spike Burst': this.$t('Spike Burst'),
+        'Stab': this.$t('Stab'),
+        'Self-Destruct': this.$t('Self-Destruct'),
+        'Cancel Ice Block': this.$t('Cancel Ice Block'),
+        'Ice Block': this.$t('Ice Block'),
+        'Explosive Rune': this.$t('Explosive Rune'),
+        'Leave Molten Core': this.$t('Leave Molten Core'),
+        'Molten Swing': this.$t('Molten Swing'),
+        'Exit Bunker': this.$t('Exit Bunker'),
+        'Pick Up Potion': this.$t('Pick Up Potion'),
+      };
+    },
     slotBase(slot) {
       return (slot || '').replace(' (sub)', '');
     },
@@ -326,7 +365,9 @@ export default {
     },
     slotLabel(slot) {
       const base = this.slotBase(slot);
-      return base === 'Activable' ? 'Active' : base;
+      const labels = { Basic: this.$t('Basic'), Trait: this.$t('Trait'), Heroic: this.$t('Heroic'), Activable: this.$t('Active'), Mount: this.$t('Mount'), Hearth: this.$t('Hearth'),
+        'Triglav Protector': this.$t('Triglav Protector'), 'Dragon Knight': this.$t('Dragon Knight'), Symbiote: this.$t('Symbiote'), 'Molten Core': this.$t('Molten Core') };
+      return labels[base] || base;
     },
     castsPerGame(row) {
       return this.orDash(this.castsValue(row));

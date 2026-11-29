@@ -32,7 +32,7 @@
           </div>
           <custom-button
             v-if="loggedIn"
-            :text="'Start my ' + trialDays + '-day free trial'"
+            :text="$t('Start my :days-day free trial', { days: trialDays })"
             :alt="'Start your free trial of Player Analytics'"
             :color="'teal'"
             :loading="starting"

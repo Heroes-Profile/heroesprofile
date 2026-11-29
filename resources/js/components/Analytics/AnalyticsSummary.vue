@@ -25,7 +25,7 @@
     </analytics-heading>
 
     <!-- One card per section -->
-    <analytics-heading :title="'Sections'" :takeaway="$t('Open a section to see that part of your games. Every section uses the filters above.')">
+    <analytics-heading :title="'Sections'" :takeaway="$t('Open a section to see that part of your games. Each section has filters for game type, map and hero.')">
       <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div v-for="section in sections" :key="section.tab" class="bg-surface-1 rounded-control p-5 flex flex-col gap-4">
           <div class="flex items-center gap-3">
@@ -35,8 +35,8 @@
           <p class="text-sm text-subtext">{{ $t(section.text) }}</p>
           <custom-button
             :href="pathFor(section.tab)"
-            :text="'Open ' + section.title"
-            :alt="'Open ' + section.title"
+            :text="$t('Open :section', { section: section.title })"
+            :alt="$t('Open :section', { section: section.title })"
             class="mt-auto w-full"
             :color="'teal'"
             :ignoreclick="true"
