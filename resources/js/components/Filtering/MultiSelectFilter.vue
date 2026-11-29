@@ -80,7 +80,7 @@
             <span class="text-sm font-bold text-white">{{ typesHidden && row.short ? row.short : $t(row.name) }}</span>
             </span>
             <!-- The dates its builds ran, as the age beside each build -->
-            <span v-if="datesShown && headingRanges[row.key]" class="max-md:hidden text-xs variable-text opacity-60" :title="headingRanges[row.key].title">{{ headingRanges[row.key].text }}</span>
+            <span v-if="datesShown && headingRanges[row.key]" class="text-xs variable-text opacity-60" :title="headingRanges[row.key].title">{{ headingRanges[row.key].text }}</span>
             <!-- Folds the options under this heading away -->
             <button type="button" :class="{ 'md:col-start-3': datesShown }" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
               <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
@@ -100,7 +100,7 @@
             <span v-if="row.value.badge" class="px-2 py-0.5 rounded-[0.375rem] bg-surface-1 text-sm font-bold text-white">{{ row.value.badge }}</span>
             <span :class="['text-sm transition-colors', selectedOptions.includes(row.value.code) ? 'text-white' : 'text-subtext group-hover:text-white']">{{ groupbyyear ? seasonLabel(row.value.name) : (row.value.detail ? $t(row.value.detail) : (row.value.label || $t(row.value.name))) }}</span>
             </span>
-            <span v-if="datesShown && row.value.date_added" class="max-md:hidden pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
+            <span v-if="datesShown && row.value.date_added" class="pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
           </label>
           </template>
         </div>
@@ -110,7 +110,7 @@
             {{ typesHidden ? $t('Show types') : $t('Hide types') }}
             <basil-icon name="arrow-small" :class="['text-xs transition-transform', typesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
           </button>
-          <button v-if="hasPatchDates" type="button" class="max-md:hidden h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!datesHidden" @click.stop="toggleDates">
+          <button v-if="hasPatchDates" type="button" class="h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!datesHidden" @click.stop="toggleDates">
             {{ datesHidden ? $t('Show dates') : $t('Hide dates') }}
             <basil-icon name="arrow-small" :class="['text-xs transition-transform', datesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
           </button>
