@@ -98,8 +98,8 @@
                 <tr class="cursor-pointer" :class="{ 'font-bold': isSelected(hero.id, row) }" @click="selectAbility(hero.id, row)">
                   <td>
                     <div class="flex items-center gap-2">
-                      <img v-if="row.icon" :src="`/images/talents/${row.icon}`" :alt="row.name" class="w-8 h-8" />
-                      <span>{{ row.name }} <span class="text-sm text-gray-light">{{ slotLabel(row.slot) }}</span></span>
+                      <img v-if="row.icon" :src="`/images/talents/${row.icon}`" :alt="$gameText(row, 'name')" class="w-8 h-8" />
+                      <span>{{ $gameText(row, 'name') }} <span class="text-sm text-gray-light">{{ slotLabel(row.slot) }}</span></span>
                     </div>
                   </td>
                   <td>{{ perGame(row.you) }}</td>
@@ -125,7 +125,7 @@
                       ></multi-series-chart>
                       <div class="text-sm text-subtext">
                         <span class="inline-flex items-center gap-1">
-                          {{ $t(':row over the game. Click a legend item to show or hide it, e.g. your deaths and takedowns.', { row: row.name }) }}
+                          {{ $t(':row over the game. Click a legend item to show or hide it, e.g. your deaths and takedowns.', { row: $gameText(row, 'name') }) }}
                           <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
                             <slot><p class="text-sm p-2 text-left">{{ $t("Per game is the average count in that game minute, over your games on this hero still running at that minute; games where you didn't press it count as 0. Your lines stop once fewer than 5 of your games were still running at that minute, since one or two games aren't a fair average. Deaths and takedowns use the right axis.") }}</p></slot>
                           </round-image>
@@ -346,7 +346,7 @@ export default {
         this.selected = null;
         return;
       }
-      this.selected = { hero: heroId, ability: row.ability_id, name: row.name };
+      this.selected = { hero: heroId, ability: row.ability_id, name: this.$gameText(row, 'name') };
       const params = { ...this.filterParams, ability_hero: heroId, ability_id: row.ability_id };
       const key = JSON.stringify(params);
       this.timelineError = '';

@@ -245,7 +245,8 @@ body{
   display: none;
   position: absolute;
   left: 100%;
-  top: 0;
+  /* Up by the panel's top padding, so its first item lines up with the row it opens from */
+  top: -0.5rem;
   z-index: 60;
   min-width: 12.5rem;
   padding-left: 2px;
@@ -253,6 +254,22 @@ body{
 }
 .nav-flyout-wrapper:hover .nav-flyout {
   display: block;
+}
+/* An unseen margin around the flyout that still counts as hovering it, so drifting just past its edge doesn't
+   close it. None on the side facing the menu it opens from, so the menu's other rows stay reachable. Behind the
+   flyout's own content (z-index -1 inside its stacking context), so it never takes a click */
+.nav-flyout::before {
+  content: '';
+  position: absolute;
+  top: -1.25rem;
+  bottom: -1.25rem;
+  left: 0;
+  right: -1.25rem;
+  z-index: -1;
+}
+.nav-flyout.nav-flyout-flip::before {
+  left: -1.25rem;
+  right: 0;
 }
 /* Set by MobileNavHack when the panel would run off the right edge */
 .nav-flyout.nav-flyout-flip {

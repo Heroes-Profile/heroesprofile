@@ -114,6 +114,29 @@ class LocalizedGameStrings
         return $abilities;
     }
 
+    /**
+     * Adds localized_* fields to Analytics' ability rows (hero_id + hdp_link_id), from the same
+     * ability text as the hero pages. Rows without a translation keep their English name.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    public function localizeAnalyticsAbilities(array $rows, string $locale): array
+    {
+        if ($locale === 'en') {
+            return $rows;
+        }
+
+        $heroes = app(GlobalDataService::class)->getHeroesByID();
+        foreach ($rows as &$row) {
+            $hero = $heroes->get((int) ($row['hero_id'] ?? 0))?->name;
+            if ($hero !== null && ! empty($row['hdp_link_id'])) {
+                $row += $this->abilities($locale, $hero)[$row['hdp_link_id']] ?? [];
+            }
+        }
+
+        return $rows;
+    }
+
     private function walk(array &$node, array $talents): void
     {
         if (isset($node['talent_id'], $node['title']) && isset($talents[(int) $node['talent_id']])) {

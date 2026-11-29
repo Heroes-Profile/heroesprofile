@@ -903,7 +903,7 @@ class AnalyticsQueryService
         $needed = array_unique(array_map(fn ($row) => $mappedBuild($row['build'] === null ? null : (int) $row['build']), $rows));
         $links = AbilityLink::whereIn('build', $needed)
             ->whereNotNull('name')
-            ->get(['build', 'abil_link', 'ability_id', 'hero_id', 'slot', 'name', 'icon', 'confidence'])
+            ->get(['build', 'abil_link', 'ability_id', 'hero_id', 'slot', 'name', 'icon', 'confidence', 'hdp_link_id'])
             ->keyBy(fn ($link) => $link->build.':'.$link->abil_link);
 
         $games = [];
@@ -924,6 +924,8 @@ class AnalyticsQueryService
                 'hero_id' => (int) $row['hero_id'],
                 'ability_id' => $link->ability_id,
                 'name' => $link->name,
+                // The hero data ability it is, for its name in other languages (LocalizedGameStrings)
+                'hdp_link_id' => $link->hdp_link_id,
                 'slot' => $link->slot,
                 'icon' => $link->icon,
                 'confidence' => $link->confidence,
