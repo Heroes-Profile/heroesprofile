@@ -1,0 +1,24 @@
+{
+    "status": 200,
+    "view": "Player.Roles.singleRoleData",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "analyticsCutover": null,
+            "battletag": null,
+            "bladeGlobals": null,
+            "blizz_id": null,
+            "filters": null,
+            "gametypedefault": null,
+            "main_search_account": null,
+            "patreon": null,
+            "playerloadsetting": null,
+            "region": null,
+            "replayDownloadBlocked": null,
+            "replayViewerAllowed": null,
+            "role": null
+        }
+    }
+}

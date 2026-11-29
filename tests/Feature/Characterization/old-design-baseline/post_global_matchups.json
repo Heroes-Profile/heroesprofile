@@ -1,0 +1,138 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "ally": {
+                "*": {
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "role": null,
+                    "wins": null,
+                    "losses": null,
+                    "games_played": null,
+                    "win_rate": null,
+                    "hovertext": null
+                }
+            },
+            "enemy": {
+                "*": {
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "role": null,
+                    "wins": null,
+                    "losses": null,
+                    "games_played": null,
+                    "win_rate": null,
+                    "hovertext": null
+                }
+            },
+            "combined": {
+                "*": {
+                    "ally": {
+                        "hero": {
+                            "id": null,
+                            "name": null,
+                            "short_name": null,
+                            "alt_name": null,
+                            "role": null,
+                            "new_role": null,
+                            "type": null,
+                            "release_date": null,
+                            "rework_date": null,
+                            "last_change_patch_version": null,
+                            "attribute_id": null,
+                            "build_copy_name": null,
+                            "last_updated": null
+                        },
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null,
+                        "hovertext": null,
+                        "stats": {
+                            "name": null,
+                            "short_name": null,
+                            "hero_id": null,
+                            "role": null,
+                            "wins": null,
+                            "losses": null,
+                            "games_played": null,
+                            "win_rate": null,
+                            "popularity": null,
+                            "pick_rate": null,
+                            "influence": null,
+                            "confidence_interval": null,
+                            "total_filter_type": null
+                        },
+                        "role": null
+                    },
+                    "enemy": {
+                        "hero": {
+                            "id": null,
+                            "name": null,
+                            "short_name": null,
+                            "alt_name": null,
+                            "role": null,
+                            "new_role": null,
+                            "type": null,
+                            "release_date": null,
+                            "rework_date": null,
+                            "last_change_patch_version": null,
+                            "attribute_id": null,
+                            "build_copy_name": null,
+                            "last_updated": null
+                        },
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null,
+                        "hovertext": null,
+                        "stats": {
+                            "name": null,
+                            "short_name": null,
+                            "hero_id": null,
+                            "role": null,
+                            "wins": null,
+                            "losses": null,
+                            "games_played": null,
+                            "win_rate": null,
+                            "popularity": null,
+                            "pick_rate": null,
+                            "influence": null,
+                            "confidence_interval": null,
+                            "total_filter_type": null
+                        },
+                        "role": null
+                    }
+                }
+            }
+        }
+    }
+}

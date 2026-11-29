@@ -1,0 +1,44 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "52026698": {
+                "game_length": null,
+                "downloadable": null,
+                "players": {
+                    "*": {
+                        "*": {
+                            "replayID": null,
+                            "blizz_id": null,
+                            "hero": {
+                                "id": null,
+                                "name": null,
+                                "short_name": null,
+                                "alt_name": null,
+                                "role": null,
+                                "new_role": null,
+                                "type": null,
+                                "release_date": null,
+                                "rework_date": null,
+                                "last_change_patch_version": null,
+                                "attribute_id": null,
+                                "build_copy_name": null,
+                                "last_updated": null
+                            },
+                            "team": null,
+                            "party": null,
+                            "hero_level": null,
+                            "battletag": null,
+                            "account_level": null,
+                            "check": null,
+                            "own": null,
+                            "region": null,
+                            "player_mmr": null
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

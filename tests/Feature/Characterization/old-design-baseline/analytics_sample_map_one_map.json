@@ -1,0 +1,29 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "heatmap": {
+                "*": {
+                    "game_map": null,
+                    "team": null,
+                    "est": null,
+                    "x": null,
+                    "y": null,
+                    "n": null
+                }
+            },
+            "layout": {
+                "*": {
+                    "game_map": null,
+                    "kind": null,
+                    "type": null,
+                    "team": null,
+                    "x": null,
+                    "y": null,
+                    "seen": null
+                }
+            }
+        }
+    }
+}

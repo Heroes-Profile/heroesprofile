@@ -1,0 +1,67 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "party_size": {
+                "*": {
+                    "who": null,
+                    "party": null,
+                    "games": null,
+                    "win_rate": null
+                }
+            },
+            "enemy_stack": {
+                "*": {
+                    "who": null,
+                    "enemy_party": null,
+                    "games": null,
+                    "win_rate": null
+                }
+            },
+            "advantage": {
+                "*": {
+                    "who": null,
+                    "diff": null,
+                    "games": null,
+                    "win_rate": null
+                }
+            },
+            "beat_stacks": {
+                "*": {
+                    "win": null,
+                    "teams": null,
+                    "overstay": null,
+                    "picked_alone": null,
+                    "caught_first": null,
+                    "lost_absent": null,
+                    "fight_presence": null,
+                    "objective_presence": null,
+                    "camps": null,
+                    "tier_down_fights": null,
+                    "deaths": null,
+                    "bush_deaths": null,
+                    "unmounted_travel": null
+                }
+            },
+            "mine_vs_stacks": {
+                "*": {
+                    "facing_stack": null,
+                    "games": null,
+                    "win_rate": null,
+                    "overstay": null,
+                    "picked_alone": null,
+                    "caught_first": null,
+                    "lost_absent": null,
+                    "fight_presence": null,
+                    "objective_presence": null,
+                    "camps": null,
+                    "tier_down_fights": null,
+                    "deaths": null,
+                    "bush_deaths": null,
+                    "unmounted_travel": null
+                }
+            }
+        }
+    }
+}

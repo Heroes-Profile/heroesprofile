@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "view": "Analytics.analytics",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "battletag": null,
+            "bladeGlobals": null,
+            "filters": null,
+            "gametypedefault": null,
+            "initialMatch": null,
+            "initialTab": null,
+            "locked": null,
+            "main_search_account": null,
+            "maps": null,
+            "patreonLinked": null,
+            "playermatchtablestyle": null,
+            "status": null,
+            "trialEndsAt": null,
+            "trialStage": null,
+            "urlparameters": null
+        }
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "view": "Global.Talents.globalTalentStats",
+    "shape": {
+        "view_data_keys": {
+            "advancedfiltering": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "bladeGlobals": null,
+            "defaultbuildtype": null,
+            "defaulttimeframe": null,
+            "defaulttimeframetype": null,
+            "filters": null,
+            "gametypedefault": null,
+            "heroes": null,
+            "initialbuilddata": null,
+            "initialtalentdata": null,
+            "main_search_account": null,
+            "talentStatsLayout": null,
+            "talentimages": null,
+            "topbuild": null,
+            "urlparameters": null,
+            "userinput": null
+        }
+    }
+}

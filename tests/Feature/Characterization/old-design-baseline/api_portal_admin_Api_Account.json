@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": "api.account.index",
+    "shape": {
+        "view_data_keys": {
+            "account": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "analytics": null,
+            "keys": null,
+            "main_search_account": null,
+            "standing": null,
+            "twitch": null,
+            "usage": null
+        }
+    }
+}

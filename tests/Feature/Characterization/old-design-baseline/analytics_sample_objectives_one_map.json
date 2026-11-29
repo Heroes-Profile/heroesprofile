@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "takes": {
+                "*": null
+            },
+            "first_boss": {
+                "*": null
+            },
+            "per_game": {
+                "*": {
+                    "who": null,
+                    "games": null,
+                    "own_takes": null,
+                    "enemy_takes": null,
+                    "win_more_bosses": null,
+                    "win_fewer_bosses": null
+                }
+            },
+            "presence": {
+                "*": null
+            }
+        }
+    }
+}

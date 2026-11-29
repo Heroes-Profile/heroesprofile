@@ -75,5 +75,10 @@ abstract class FeatureTestCase extends TestCase
         });
 
         parent::setUp();
+
+        // From go-live the old design is served on old.* hosts, where its views load
+        if (getenv('OLD_DESIGN_CHECK') && is_dir(resource_path('old'))) {
+            $this->withServerVariables(['HTTP_HOST' => 'old.localhost']);
+        }
     }
 }

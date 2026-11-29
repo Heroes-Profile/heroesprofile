@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "view": "api.account.billing",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "granted": null,
+            "main_search_account": null,
+            "paymentMethod": null,
+            "plans": null,
+            "projectMissing": null,
+            "servesFixtures": null,
+            "stripeKey": null,
+            "subscription": null,
+            "subscriptionIssue": null,
+            "twitchLive": null,
+            "usage": null
+        }
+    }
+}

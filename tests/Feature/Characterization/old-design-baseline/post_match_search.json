@@ -1,0 +1,15 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "data": {
+                "*": null
+            },
+            "next_before_replayID": null,
+            "page_full": null,
+            "searched_back_to": null,
+            "oldest_date": null
+        }
+    }
+}

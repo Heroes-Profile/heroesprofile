@@ -1,0 +1,245 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "replay_id": null,
+            "extract_v": null,
+            "game_date": null,
+            "game_map": null,
+            "length_s": null,
+            "gates_open": null,
+            "players": {
+                "*": {
+                    "idx": null,
+                    "team": null,
+                    "winner": null,
+                    "hero_id": null,
+                    "hero": null,
+                    "short_name": null,
+                    "battletag": null,
+                    "you": null
+                }
+            },
+            "positions": {
+                "*": {
+                    "p": null,
+                    "pts": {
+                        "*": {
+                            "*": null
+                        }
+                    }
+                }
+            },
+            "moves": {
+                "*": {
+                    "*": null
+                }
+            },
+            "globe_points": {
+                "*": {
+                    "*": null
+                }
+            },
+            "deaths": {
+                "*": {
+                    "t": null,
+                    "v": null,
+                    "k": {
+                        "*": null
+                    },
+                    "x": null,
+                    "y": null,
+                    "f": null
+                }
+            },
+            "structures": {
+                "towns": {
+                    "*": {
+                        "t": null,
+                        "town": null,
+                        "team": null,
+                        "lane": null,
+                        "x": null,
+                        "y": null,
+                        "k": {
+                            "*": null
+                        }
+                    }
+                },
+                "buildings": {
+                    "*": {
+                        "t": null,
+                        "name": null,
+                        "team": null,
+                        "x": null,
+                        "y": null,
+                        "killer": null
+                    }
+                }
+            },
+            "units": {
+                "*": {
+                    "name": null,
+                    "g": null,
+                    "team": null,
+                    "owner": null,
+                    "b": {
+                        "*": null
+                    },
+                    "d": {
+                        "*": null
+                    },
+                    "killer": null
+                }
+            },
+            "objective_units": null,
+            "lives": {
+                "*": {
+                    "*": null
+                }
+            },
+            "unit_tracks": {
+                "*": {
+                    "p": null,
+                    "unit": null,
+                    "id": null,
+                    "b": {
+                        "*": null
+                    },
+                    "d": {
+                        "*": null
+                    },
+                    "hidden": {
+                        "*": null
+                    },
+                    "pts": {
+                        "*": {
+                            "*": null
+                        }
+                    }
+                }
+            },
+            "selections": {
+                "*": {
+                    "*": {
+                        "*": null
+                    }
+                }
+            },
+            "team_levels": {
+                "*": {
+                    "team": null,
+                    "lvl": null,
+                    "t": null
+                }
+            },
+            "xp_breakdown": {
+                "*": {
+                    "team": null,
+                    "t": null,
+                    "lvl": null,
+                    "minion": null,
+                    "creep": null,
+                    "structure": null,
+                    "hero": null,
+                    "trickle": null
+                }
+            },
+            "objectives": {
+                "*": {
+                    "team": null,
+                    "t": null,
+                    "type": null,
+                    "p": null,
+                    "v": null
+                }
+            },
+            "camps": {
+                "*": {
+                    "t": null,
+                    "team": null,
+                    "type": null,
+                    "camp": null,
+                    "x": null,
+                    "y": null
+                }
+            },
+            "talents": {
+                "*": {
+                    "p": null,
+                    "tier": null,
+                    "t": null,
+                    "talent": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "talent_name": null,
+                        "title": null,
+                        "icon": null,
+                        "hotkey": null,
+                        "description": null,
+                        "level": null,
+                        "status": null
+                    }
+                }
+            },
+            "disconnects": {
+                "*": {
+                    "p": null,
+                    "left": null,
+                    "rejoined": null
+                }
+            },
+            "minion_deaths": {
+                "*": {
+                    "*": null
+                }
+            },
+            "mounts": {
+                "*": {
+                    "*": null
+                }
+            },
+            "travel": {
+                "*": {
+                    "*": null
+                }
+            },
+            "symbiotes": {
+                "*": {
+                    "*": null
+                }
+            },
+            "camera": {
+                "*": {
+                    "p": null,
+                    "pts": {
+                        "*": {
+                            "*": null
+                        }
+                    }
+                }
+            },
+            "pings": {
+                "*": {
+                    "*": null
+                }
+            },
+            "win_model": {
+                "intercept": null,
+                "weights": {
+                    "level_diff": null,
+                    "level_diff_late": null,
+                    "xp_diff_k": null,
+                    "forts_diff": null,
+                    "keeps_diff": null,
+                    "dead_diff": null,
+                    "dead_diff_late": null,
+                    "takedown_diff": null
+                },
+                "games": null,
+                "accuracy": null
+            }
+        }
+    }
+}

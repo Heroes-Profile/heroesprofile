@@ -1,0 +1,123 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "Tank": {
+                "*": {
+                    "hero": null,
+                    "games_played": null,
+                    "role": null,
+                    "name": null,
+                    "herodata": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    }
+                }
+            },
+            "Ranged Assassin": {
+                "*": {
+                    "hero": null,
+                    "games_played": null,
+                    "role": null,
+                    "name": null,
+                    "herodata": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    }
+                }
+            },
+            "Melee Assassin": {
+                "*": {
+                    "hero": null,
+                    "games_played": null,
+                    "role": null,
+                    "name": null,
+                    "herodata": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    }
+                }
+            },
+            "Healer": {
+                "*": {
+                    "hero": null,
+                    "games_played": null,
+                    "role": null,
+                    "name": null,
+                    "herodata": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    }
+                }
+            },
+            "Bruiser": {
+                "*": {
+                    "hero": null,
+                    "games_played": null,
+                    "role": null,
+                    "name": null,
+                    "herodata": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    }
+                }
+            }
+        }
+    }
+}

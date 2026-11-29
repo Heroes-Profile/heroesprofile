@@ -1,0 +1,28 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "average_win_rate": null,
+            "average_confidence_interval": null,
+            "average_popularity": null,
+            "average_pick_rate": null,
+            "average_ban_rate": null,
+            "average_positive_influence": null,
+            "average_negative_influence": null,
+            "average_positive_win_rate_change": null,
+            "average_negative_win_rate_change": null,
+            "average_games_played": null,
+            "average_total_filter_type": null,
+            "data": {
+                "*": {
+                    "name": null,
+                    "short_name": null,
+                    "hero_id": null,
+                    "role": null,
+                    "wins": null
+                }
+            }
+        }
+    }
+}

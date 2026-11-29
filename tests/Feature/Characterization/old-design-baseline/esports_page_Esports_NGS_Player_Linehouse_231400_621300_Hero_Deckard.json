@@ -1,0 +1,31 @@
+{
+    "status": 200,
+    "view": "Player.Heroes.singleHeroData",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "analyticsCutover": null,
+            "battletag": null,
+            "bladeGlobals": null,
+            "blizz_id": null,
+            "esport": null,
+            "esportfilters": null,
+            "filters": null,
+            "game_map": null,
+            "game_type": null,
+            "gametypedefault": null,
+            "hero": null,
+            "heroObject": null,
+            "heroes": null,
+            "main_search_account": null,
+            "patreon": null,
+            "playerloadsetting": null,
+            "region": null,
+            "replayDownloadBlocked": null,
+            "replayViewerAllowed": null,
+            "season": null
+        }
+    }
+}

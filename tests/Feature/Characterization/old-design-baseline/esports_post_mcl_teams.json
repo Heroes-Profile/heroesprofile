@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "team_id": null,
+                "season": null,
+                "team_name": null,
+                "image": null
+            }
+        }
+    }
+}

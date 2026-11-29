@@ -1,0 +1,63 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "total_games": null,
+            "awards": {
+                "*": {
+                    "award_id": null,
+                    "title": null,
+                    "icon": null,
+                    "description": null,
+                    "count": null,
+                    "rate": null
+                }
+            },
+            "recent_awards": {
+                "*": {
+                    "replayID": null,
+                    "game_date": null,
+                    "game_type": {
+                        "type_id": null,
+                        "name": null,
+                        "no_space_name": null,
+                        "short_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "winner": null,
+                    "award": {
+                        "award_table_id": null,
+                        "award_id": null,
+                        "title": null,
+                        "icon": null,
+                        "description": null
+                    }
+                }
+            }
+        }
+    }
+}

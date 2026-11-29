@@ -1,0 +1,37 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "current_page": null,
+            "data": {
+                "*": {
+                    "replayID": null,
+                    "tournament": null,
+                    "season": null,
+                    "division_0": null,
+                    "division_1": null,
+                    "team_0_name": null,
+                    "team_1_name": null,
+                    "round": null,
+                    "game": null,
+                    "first_pick": null,
+                    "game_date": null,
+                    "game_length": null,
+                    "game_map": null,
+                    "team_0_map_ban": null,
+                    "team_0_map_ban_2": null,
+                    "team_1_map_ban": null,
+                    "team_1_map_ban_2": null,
+                    "game_version": null,
+                    "region": null,
+                    "date_added": null,
+                    "enemy": null
+                }
+            },
+            "last_page": null,
+            "per_page": null,
+            "total": null
+        }
+    }
+}

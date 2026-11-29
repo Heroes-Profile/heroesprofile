@@ -224,6 +224,8 @@ export default {
       this.chart?.update();
     },
     datasets() {
+      // Line charts mark each value with a dot, unless there are too many to tell apart
+      const dots = this.type === 'line' && (this.labels || []).length <= 30;
       const sets = this.series.map(s => {
         const rgb = COLORS[s.color] || COLORS.teal;
         return {
@@ -233,8 +235,10 @@ export default {
           backgroundColor: `rgba(${rgb}, ${this.type === 'bar' ? 1 : 0.2})`,
           borderColor: `rgba(${rgb}, 1)`,
           borderWidth: this.type === 'bar' ? 0 : 2,
-          pointRadius: s.points ? 4 : 0,
-          pointHoverRadius: s.points ? 5 : 3,
+          pointRadius: s.points || dots ? 4 : 0,
+          pointHoverRadius: s.points || dots ? 5 : 3,
+          pointBackgroundColor: `rgba(${rgb}, 1)`,
+          pointBorderColor: `rgba(${rgb}, 1)`,
           ...(s.points ? { pointBackgroundColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`), pointBorderColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`) } : {}),
           spanGaps: true,
           borderDash: s.dashed ? [6, 4] : [],

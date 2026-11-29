@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "view": "Global.Matchups.Talents.globalMatchupsTalentsStats",
+    "shape": {
+        "view_data_keys": {
+            "advancedfiltering": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "bladeGlobals": null,
+            "defaulttimeframe": null,
+            "defaulttimeframetype": null,
+            "filters": null,
+            "gametypedefault": null,
+            "heroes": null,
+            "inputenemyally": null,
+            "inputhero": null,
+            "main_search_account": null,
+            "urlparameters": null
+        }
+    }
+}

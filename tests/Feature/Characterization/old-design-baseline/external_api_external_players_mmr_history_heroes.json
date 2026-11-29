@@ -1,0 +1,48 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "history": {
+                "*": {
+                    "replayID": null,
+                    "game_date": null,
+                    "game_map": null,
+                    "winner": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "mmr_date_parsed": null,
+                    "hero_id": null,
+                    "mmr": null,
+                    "mmr_change": null,
+                    "x_label": null
+                }
+            },
+            "league_tiers": {
+                "*": {
+                    "league_breakdowns_id": null,
+                    "type_role_hero": null,
+                    "game_type": null,
+                    "league_tier": null,
+                    "min_mmr": null,
+                    "max_mmr": null,
+                    "tier": null,
+                    "tierFound": null
+                }
+            }
+        }
+    }
+}

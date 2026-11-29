@@ -1,0 +1,649 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "teams_played_for": {
+                "*": {
+                    "team_name": null,
+                    "image": null,
+                    "division": null,
+                    "season": null,
+                    "games_played": null,
+                    "win_rate": null,
+                    "link": null
+                }
+            },
+            "role_win_rates": {
+                "*": {
+                    "role": null,
+                    "games_played": null,
+                    "win_rate": null
+                }
+            },
+            "weekday_data": {
+                "*": {
+                    "wins": null,
+                    "losses": null
+                }
+            },
+            "total_time_played": null,
+            "wins": null,
+            "losses": null,
+            "win_rate": null,
+            "kdr": null,
+            "kda": null,
+            "takedowns": null,
+            "kills": null,
+            "assists": null,
+            "icon_url": null,
+            "time_spent_dead": null,
+            "deaths": null,
+            "total_games": null,
+            "matches": {
+                "*": {
+                    "replayID": null,
+                    "game_date": null,
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game": null,
+                    "round": null,
+                    "team_0_name": null,
+                    "team_1_name": null,
+                    "winner": null,
+                    "heroes": {
+                        "*": {
+                            "hero": {
+                                "id": null,
+                                "name": null,
+                                "short_name": null,
+                                "alt_name": null,
+                                "role": null,
+                                "new_role": null,
+                                "type": null,
+                                "release_date": null,
+                                "rework_date": null,
+                                "last_change_patch_version": null,
+                                "attribute_id": null,
+                                "build_copy_name": null,
+                                "last_updated": null
+                            }
+                        }
+                    },
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "kills": null,
+                    "deaths": null,
+                    "assists": null,
+                    "game_length": null,
+                    "level_one": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_four": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_seven": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_ten": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_thirteen": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_sixteen": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "level_twenty": {
+                        "talent_id": null,
+                        "hero_name": null,
+                        "short_name": null,
+                        "attribute_id": null,
+                        "title": null,
+                        "talent_name": null,
+                        "description": null,
+                        "status": null,
+                        "hotkey": null,
+                        "cooldown": null,
+                        "mana_cost": null,
+                        "sort": null,
+                        "level": null,
+                        "icon": null,
+                        "required_talent_id": null,
+                        "link_id": null,
+                        "ability_link_id": null,
+                        "short_description": null,
+                        "raw_description": null,
+                        "is_quest": null
+                    },
+                    "own_team": null,
+                    "opponent_team": null,
+                    "own_side": null,
+                    "players": {
+                        "*": {
+                            "*": {
+                                "hero": {
+                                    "id": null,
+                                    "name": null,
+                                    "short_name": null,
+                                    "alt_name": null,
+                                    "role": null,
+                                    "new_role": null,
+                                    "type": null,
+                                    "release_date": null,
+                                    "rework_date": null,
+                                    "last_change_patch_version": null,
+                                    "attribute_id": null,
+                                    "build_copy_name": null,
+                                    "last_updated": null
+                                },
+                                "battletag": null,
+                                "blizz_id": null,
+                                "party": null,
+                                "hero_level": null,
+                                "own": null,
+                                "link": null
+                            }
+                        }
+                    }
+                }
+            },
+            "heroes": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "hero_top_three_most_played": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "hero_top_three_highest_win_rate": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "hero_top_three_lowest_win_rate": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "maps": {
+                "*": {
+                    "map_id": null,
+                    "map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "map_top_three_most_played": {
+                "*": {
+                    "map_id": null,
+                    "map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "map_top_three_highest_win_rate": {
+                "*": {
+                    "map_id": null,
+                    "map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "map_top_three_lowest_win_rate": {
+                "*": {
+                    "map_id": null,
+                    "map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "season": null,
+                    "division": null,
+                    "link": null
+                }
+            },
+            "seasons": {
+                "*": {
+                    "code": null,
+                    "name": null
+                }
+            },
+            "divisions": {
+                "*": {
+                    "code": null,
+                    "name": null
+                }
+            },
+            "players": {
+                "Linehouse#1400": {
+                    "battletag": null,
+                    "blizz_id": null,
+                    "most_played_hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "win_rate_on_hero": null,
+                    "most_played_role": null,
+                    "games_played": null,
+                    "playerlink": null,
+                    "herolink": null
+                }
+            },
+            "heroes_lost_against": {
+                "*": null
+            },
+            "heroes_won_against": {
+                "*": {
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "total": null,
+                    "inputhover": null
+                }
+            },
+            "enemy_teams": {
+                "*": null
+            },
+            "team_ban_date": {
+                "*": {
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "bans": null,
+                    "inputhover": null
+                }
+            },
+            "enemy_ban_date": {
+                "*": {
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "bans": null,
+                    "inputhover": null
+                }
+            },
+            "maps_banned": {
+                "*": null
+            }
+        }
+    }
+}

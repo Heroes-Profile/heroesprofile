@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "battletag": null,
+            "region": null,
+            "ratings": {
+                "*": null
+            }
+        }
+    }
+}
