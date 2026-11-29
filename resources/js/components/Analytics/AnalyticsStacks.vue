@@ -117,7 +117,7 @@
               <td>{{ format(row, row.won) }}</td>
               <td>{{ format(row, row.lost) }}</td>
               <td>{{ (row.relative > 0 ? '+' : '') + round(row.relative * 100, 0) + '%' }}</td>
-              <td><span :class="confidenceClass(row.confidence)">{{ row.confidence }}</span></td>
+              <td><span :class="confidenceClass(row.confidence)">{{ $t(row.confidence) }}</span></td>
               <td>{{ mineVs.facing ? format(row, mineVs.facing[row.key]) : '-' }}</td>
               <td>{{ mineVs.other ? format(row, mineVs.other[row.key]) : '-' }}</td>
             </tr>
@@ -193,12 +193,12 @@ export default {
     },
     advantageSeries() {
       return [
-        { label: 'You', data: this.advantage('you'), color: 'teal', n: this.advantageGames('you') },
-        { label: 'Global', data: this.advantage('global'), color: 'yellow', n: this.advantageGames('global') },
+        { label: this.$t('You'), data: this.advantage('you'), color: 'teal', n: this.advantageGames('you') },
+        { label: this.$t('Global'), data: this.advantage('global'), color: 'yellow', n: this.advantageGames('global') },
       ];
     },
     advantageAxis() {
-      return "Enemy's biggest party minus your team's";
+      return this.$t("Enemy's biggest party minus your team's");
     },
     // Where you most out- and under-perform players overall
     enemyTakeaway() {
@@ -208,9 +208,12 @@ export default {
       const worst = rows.reduce((a, b) => (gap(b) < gap(a) ? b : a));
       const best = rows.reduce((a, b) => (gap(b) > gap(a) ? b : a));
       if (best === worst) {
-        return 'Against ' + this.partyLabel(best.size, true).toLowerCase() + ' you are ' + this.difference(best) + ' on players overall.';
+        return this.$t('Against :party you are :difference on players overall.', { party: this.partyLabel(best.size, true).toLowerCase(), difference: this.difference(best) });
       }
-      return 'You do best against ' + this.partyLabel(best.size, true).toLowerCase() + ' (' + this.difference(best) + ' on players overall) and worst against ' + this.partyLabel(worst.size, true).toLowerCase() + ' (' + this.difference(worst) + ').';
+      return this.$t('You do best against :best (:bestDifference on players overall) and worst against :worst (:worstDifference).', {
+        best: this.partyLabel(best.size, true).toLowerCase(), bestDifference: this.difference(best),
+        worst: this.partyLabel(worst.size, true).toLowerCase(), worstDifference: this.difference(worst),
+      });
     },
     advantageTakeaway() {
       const bigger = who => {
@@ -220,17 +223,17 @@ export default {
       };
       const you = bigger('you');
       if (you === null) return null;
-      return 'When the enemy has the bigger stack you win ' + this.round(you) + '%' + this.versus(you, bigger('global'), '%') + '.';
+      return this.$t('When the enemy has the bigger stack you win :share', { share: this.round(you) + '%' }) + this.versus(you, bigger('global'), '%') + '.';
     },
     partyTakeaway() {
       if (!this.partyPlayed.length) return null;
       const best = this.partyPlayed.reduce((a, b) => (Number(b.you.win_rate) > Number(a.you.win_rate) ? b : a));
-      return 'You win most queueing ' + this.partyLabel(best.size, false).toLowerCase() + ' (' + this.percent(best.you.win_rate) + ' over ' + best.you.games + ' games).';
+      return this.$t('You win most queueing :party (:share over :games games).', { party: this.partyLabel(best.size, false).toLowerCase(), share: this.percent(best.you.win_rate), games: best.you.games });
     },
     beatTakeaway() {
       const top = this.suggestions[0];
       if (!top) return null;
-      return 'Across ' + this.beatTeams.toLocaleString('en-US') + ' teams, the biggest gap: ' + top.advice.replace(/\.$/, '').toLowerCase() + ' (+' + this.round(top.relative * 100, 0) + '%).';
+      return this.$t('Across :teams teams, the biggest gap: :advice (:gap).', { teams: this.beatTeams.toLocaleString('en-US'), advice: top.advice.replace(/\.$/, '').toLowerCase(), gap: '+' + this.round(top.relative * 100, 0) + '%' });
     },
     beatTeams() {
       return (this.data.beat_stacks || []).reduce((sum, r) => sum + Number(r.teams), 0);
@@ -255,10 +258,26 @@ export default {
           const relative = m.better === 'lower' ? (l - w) / l : (w - l) / l;
           const size = Math.abs(relative);
           const confidence = teams >= 300 && size >= 0.2 ? 'High' : teams >= 100 && size >= 0.1 ? 'Medium' : 'Low';
-          return { ...m, won: w, lost: l, relative, confidence };
+          return { ...m, ...this.metricText[m.key], won: w, lost: l, relative, confidence };
         })
         .filter(r => r && r.relative > 0)
         .sort((a, b) => b.relative - a.relative);
+    },
+    // METRICS' names and advice in the chosen language
+    metricText() {
+      return {
+        picked_alone: { name: this.$t('Deaths with no other death within 15 s, per player'), advice: this.$t('Stay grouped: stacks punish players caught alone.') },
+        overstay: { name: this.$t('Deaths after the team was 2+ deaths behind in a fight, per player'), advice: this.$t('Leave fights that are already lost.') },
+        caught_first: { name: this.$t('Being the first death of a fight, per player'), advice: this.$t("Don't be the one caught out first before a fight.") },
+        lost_absent: { name: this.$t('Lost fights a player was nowhere near, per player'), advice: this.$t("Don't let your team fight a stack without you.") },
+        fight_presence: { name: this.$t('Share of fights a player was in or near'), advice: this.$t('Show up to fights together.') },
+        objective_presence: { name: this.$t("Share of the team's camp captures and structure kills a player was there for"), advice: this.$t('Take objectives and camps as a group.') },
+        camps: { name: this.$t('Camp captures a player was present for'), advice: this.$t('Use camps to keep pace with their coordination.') },
+        tier_down_fights: { name: this.$t('Fights joined a talent tier down, per player'), advice: this.$t('Avoid fighting while they have a talent tier you don’t.') },
+        bush_deaths: { name: this.$t('First or only deaths beside a bush, per player'), advice: this.$t("Don't face-check bushes; stacks set up ambushes.") },
+        unmounted_travel: { name: this.$t('Share of travel time spent unmounted'), advice: this.$t('Mount up to rotate faster than they do.') },
+        deaths: { name: this.$t('Deaths per player'), advice: this.$t('Die less: every death gives a stack a free objective window.') },
+      };
     },
     mineVs() {
       const rows = this.data.mine_vs_stacks || [];
@@ -280,20 +299,22 @@ export default {
         const you = yourWins / yourGames;
         const global = globalGames ? globalWins / globalGames : null;
         lines.push({
-          lead: 'Against stacks of 3+ you win ' + this.percent(you) + '.',
-          text: global === null ? '' : 'Players overall win ' + this.percent(global) + ' of those games' + (you >= global ? ', so you hold up well.' : ', so there is room to improve.'),
+          lead: this.$t('Against stacks of 3+ you win :share.', { share: this.percent(you) }),
+          text: global === null ? '' : you >= global
+            ? this.$t('Players overall win :share of those games, so you hold up well.', { share: this.percent(global) })
+            : this.$t('Players overall win :share of those games, so there is room to improve.', { share: this.percent(global) }),
         });
       } else {
-        lines.push({ lead: 'No games against stacks of 3+ yet', text: 'under these filters.' });
+        lines.push({ lead: this.$t('No games against stacks of 3+ yet'), text: this.$t('under these filters.') });
       }
       const top = this.suggestions.filter(s => s.confidence !== 'Low').slice(0, 2);
       if (top.length) {
-        lines.push({ lead: 'Teams that beat stacks:', text: top.map(s => s.advice.replace(/\.$/, '').toLowerCase()).join('; ') + '.' });
+        lines.push({ lead: this.$t('Teams that beat stacks:'), text: top.map(s => s.advice.replace(/\.$/, '').toLowerCase()).join('; ') + '.' });
       }
       if (facing && top.length) {
         const worst = top.find(s => this.mineVs.other && (s.better === 'lower' ? Number(facing[s.key]) > Number(this.mineVs.other[s.key]) : Number(facing[s.key]) < Number(this.mineVs.other[s.key])));
         if (worst) {
-          lines.push({ lead: 'For you:', text: 'your ' + worst.name.toLowerCase() + ' gets worse against stacks, so start there.' });
+          lines.push({ lead: this.$t('For you:'), text: this.$t('your :measure gets worse against stacks, so start there.', { measure: worst.name.toLowerCase() }) });
         }
       }
       return lines;
@@ -302,24 +323,24 @@ export default {
   methods: {
     partyLabel(size, enemy) {
       if (size === 1) {
-        return enemy ? 'No party (all solo)' : 'Solo';
+        return enemy ? this.$t('No party (all solo)') : this.$t('Solo');
       }
-      return size === 2 ? 'Duo' : size + '-stack';
+      return size === 2 ? this.$t('Duo') : this.$t(':size-stack', { size });
     },
     difference(row) {
       if (!row.you || !row.global) {
         return '-';
       }
       const points = (Number(row.you.win_rate) - Number(row.global.win_rate)) * 100;
-      return (points >= 0 ? '+' : '') + this.round(points, 1) + ' pts';
+      return this.$t(':points pts', { points: (points >= 0 ? '+' : '') + this.round(points, 1) });
     },
     winRateChart(rows, enemy) {
       const rate = r => (r ? this.round(Number(r.win_rate) * 100, 1) : null);
       return {
         labels: rows.map(r => this.partyLabel(r.size, enemy)),
         series: [
-          { label: 'You', data: rows.map(r => rate(r.you)), color: 'teal', n: rows.map(r => Number(r.you.games)) },
-          { label: 'Global', data: rows.map(r => rate(r.global)), color: 'yellow', n: rows.map(r => (r.global ? Number(r.global.games) : null)) },
+          { label: this.$t('You'), data: rows.map(r => rate(r.you)), color: 'teal', n: rows.map(r => Number(r.you.games)) },
+          { label: this.$t('Global'), data: rows.map(r => rate(r.global)), color: 'yellow', n: rows.map(r => (r.global ? Number(r.global.games) : null)) },
         ],
       };
     },

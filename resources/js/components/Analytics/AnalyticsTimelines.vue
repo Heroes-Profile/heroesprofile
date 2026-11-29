@@ -132,9 +132,9 @@ export default {
     return {
       checkpoints: [10, 15, 20],
       states: ['behind', 'even', 'ahead'],
-      objectiveLabels: ['Objective', 'Merc camp', 'Fort'],
-      xpLabels: ['Minions', 'Merc camps', 'Structures', 'Heroes', 'Passive'],
-      phaseLabels: ['0-5 min', '5-10 min', '10-15 min', '15-20 min', '20+ min'],
+      objectiveLabels: [this.$t('Objective'), this.$t('Merc camp'), this.$t('Fort')],
+      xpLabels: [this.$t('Minions'), this.$t('Merc camps'), this.$t('Structures'), this.$t('Heroes'), this.$t('Passive')],
+      phaseLabels: [this.$t('0-5 min'), this.$t('5-10 min'), this.$t('10-15 min'), this.$t('15-20 min'), this.$t('20+ min')],
     };
   },
   computed: {
@@ -208,47 +208,66 @@ export default {
       if (this.game) {
         const lead = this.leadAt('you', 15, 'lead');
         if (lead === null) return null;
-        return 'At 15 min your team was ' + (lead === 0 ? 'level with the enemy.' : Math.abs(lead) + (lead < 0 ? ' levels behind.' : ' levels ahead.'));
+        if (lead === 0) return this.$t('At 15 min your team was level with the enemy.');
+        return lead < 0
+          ? this.$t('At 15 min your team was :count levels behind.', { count: Math.abs(lead) })
+          : this.$t('At 15 min your team was :count levels ahead.', { count: lead });
       }
       const won = this.leadAt('you', 15, 'lead_won');
       const lost = this.leadAt('you', 15, 'lead_lost');
       if (won === null && lost === null) return null;
-      const part = (v, what) => (v === null ? null : what + ' your team is ' + Math.abs(v) + (v < 0 ? ' levels behind' : ' levels ahead'));
-      return 'At 15 min, ' + [part(won, 'in wins'), part(lost, 'in losses')].filter(Boolean).join('; ') + '.';
+      const inWins = v => (v < 0 ? this.$t('in wins your team is :count levels behind', { count: -v }) : this.$t('in wins your team is :count levels ahead', { count: v }));
+      const inLosses = v => (v < 0 ? this.$t('in losses your team is :count levels behind', { count: -v }) : this.$t('in losses your team is :count levels ahead', { count: v }));
+      const parts = [won === null ? null : inWins(won), lost === null ? null : inLosses(lost)].filter(Boolean).join('; ');
+      return this.$t('At 15 min, :parts.', { parts });
     },
     comebackTakeaway() {
       if (this.game) {
         const state = this.states.find(s => this.comebackRow('you', 15, s));
         if (!state) return null;
-        return 'Your team was ' + state + ' at 15 min and ' + (this.game.winner ? 'won.' : 'lost.');
+        const lines = this.game.winner
+          ? { behind: this.$t('Your team was behind at 15 min and won.'), even: this.$t('Your team was even at 15 min and won.'), ahead: this.$t('Your team was ahead at 15 min and won.') }
+          : { behind: this.$t('Your team was behind at 15 min and lost.'), even: this.$t('Your team was even at 15 min and lost.'), ahead: this.$t('Your team was ahead at 15 min and lost.') };
+        return lines[state];
       }
       const you = this.comebackRow('you', 15, 'behind');
       if (!you) return null;
       const base = this.comebackRow('global', 15, 'behind');
       const mine = 100 * you.win_rate;
-      return 'When behind at 15 min you still win ' + this.round(mine) + '% of games' + this.versus(mine, base ? 100 * base.win_rate : null, '%') + '.';
+      return this.$t('When behind at 15 min you still win :share of games', { share: this.round(mine) + '%' }) + this.versus(mine, base ? 100 * base.win_rate : null, '%') + '.';
     },
     tierTakeaway() {
       const { you, base } = this.tiers;
       if (!you.games) return null;
-      if (this.game) return (Number(you.first_to_10) > 0 ? 'Your team' : 'The enemy') + ' hit level 10 first, and you ' + (this.game.winner ? 'won.' : 'lost.');
+      if (this.game) {
+        const ours = Number(you.first_to_10) > 0;
+        if (this.game.winner) return ours ? this.$t('Your team hit level 10 first, and you won.') : this.$t('The enemy hit level 10 first, and you won.');
+        return ours ? this.$t('Your team hit level 10 first, and you lost.') : this.$t('The enemy hit level 10 first, and you lost.');
+      }
       const mine = (100 * you.first_to_10) / you.games;
       const global = base.games ? (100 * base.first_to_10) / base.games : null;
-      return 'Your team hits level 10 first in ' + this.round(mine) + '% of games' + this.versus(mine, global, '%') + (you.win_rate_first_to_10 !== null && you.win_rate_first_to_10 !== undefined ? ', and wins ' + this.percent(you.win_rate_first_to_10) + ' of those.' : '.');
+      return this.$t('Your team hits level 10 first in :share of games', { share: this.round(mine) + '%' }) + this.versus(mine, global, '%')
+        + (you.win_rate_first_to_10 !== null && you.win_rate_first_to_10 !== undefined ? this.$t(', and wins :share of those.', { share: this.percent(you.win_rate_first_to_10) }) : '.');
     },
     objectiveTakeaway() {
       if (this.game) {
         // A first that your team got has a win rate (0 or 100); one the enemy got has none
-        const names = ['map objective', 'merc camp', 'fort'];
+        const names = [this.$t('map objective'), this.$t('merc camp'), this.$t('fort')];
         const ours = this.objectiveWins[0].data.map((v, i) => (v === null ? null : names[i])).filter(Boolean);
-        if (!ours.length) return 'The enemy got the first map objective, merc camp and fort.';
-        return 'Your team got the first ' + ours.join(', ') + (ours.length < 3 ? '; the enemy got the rest.' : '.');
+        if (!ours.length) return this.$t('The enemy got the first map objective, merc camp and fort.');
+        return ours.length < 3
+          ? this.$t('Your team got the first :list; the enemy got the rest.', { list: ours.join(', ') })
+          : this.$t('Your team got the first :list.', { list: ours.join(', ') });
       }
       const rates = this.objectiveWins[0].data;
       const best = rates.reduce((b, v, i) => (v !== null && (b === -1 || v > rates[b]) ? i : b), -1);
       if (best === -1) return null;
-      const names = ['the first objective', 'the first merc camp', 'the first fort'];
-      return 'Getting ' + names[best] + ' before the enemy matters most for you: you win ' + rates[best] + '% of those games.';
+      const lines = [
+        this.$t('Getting the first objective before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
+        this.$t('Getting the first merc camp before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
+        this.$t('Getting the first fort before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
+      ];
+      return lines[best];
     },
     xpTakeaway() {
       const won = this.xp('you', true);
@@ -259,13 +278,15 @@ export default {
       [0, 1, 2, 3].forEach(i => {
         if (gap === -1 || won[i] - lost[i] > won[gap] - lost[gap]) gap = i;
       });
-      return 'Your wins and losses differ most in XP from ' + this.xpLabels[gap].toLowerCase() + ' (' + won[gap].toLocaleString('en-US') + ' vs ' + lost[gap].toLocaleString('en-US') + ').';
+      return this.$t('Your wins and losses differ most in XP from :source (:won vs :lost).', { source: this.xpLabels[gap].toLowerCase(), won: won[gap].toLocaleString('en-US'), lost: lost[gap].toLocaleString('en-US') });
     },
     takedownTakeaway() {
       const mine = this.takedowns.you.participation;
       if (mine === null || mine === undefined) return null;
       const global = this.takedowns.base.participation;
-      return (this.game ? 'You took part in ' : 'You take part in ') + this.percent(mine) + " of your team's kills" + this.versus(100 * mine, global === null || global === undefined ? null : 100 * global, '%') + '.';
+      const share = this.percent(mine);
+      return (this.game ? this.$t("You took part in :share of your team's kills", { share }) : this.$t("You take part in :share of your team's kills", { share }))
+        + this.versus(100 * mine, global === null || global === undefined ? null : 100 * global, '%') + '.';
     },
   },
   methods: {

@@ -125,34 +125,57 @@ export default {
     laningTakeaway() {
       const [you, global] = [this.rowFor('you', 'all'), this.rowFor('global', 'all')];
       if (you.lane_share === null || you.lane_share === undefined) return null;
-      return (this.game ? 'This match you spent ' : 'You spend ') + this.percent(you.lane_share) + ' of your open time in a lane'
+      const share = this.percent(you.lane_share);
+      return (this.game ? this.$t('This match you spent :share of your open time in a lane', { share }) : this.$t('You spend :share of your open time in a lane', { share }))
         + this.versus(100 * you.lane_share, global.lane_share === undefined ? null : 100 * global.lane_share, '%')
-        + ', ' + this.percent(you.solo_lane_share) + ' of it alone.';
+        + this.$t(', :share of it alone.', { share: this.percent(you.solo_lane_share) });
     },
     fightTakeaway() {
       const [you, global] = [this.fights('you'), this.fights('global')];
       if (!you.games) return null;
       const front = you.front_deaths_10;
       const gFront = global.front_deaths_10;
-      const where = you.front_share > you.back_share + 0.05 ? 'more often at the front of your team than the back' : you.back_share > you.front_share + 0.05 ? 'more often at the back of your team than the front' : 'about as often at the front of your team as the back';
-      const die = this.game ? 'died' : 'die';
-      const deaths = front === null || gFront === null || gFront === undefined ? '' : front > gFront * 1.15 ? ', and ' + die + ' at the front more than most players' : front < gFront * 0.85 ? ', and ' + die + ' at the front less than most players' : '';
-      return (this.game ? 'When fights started you were ' : 'When fights start you are ') + where + deaths + '.';
+      const where = you.front_share > you.back_share + 0.05 ? 'front' : you.back_share > you.front_share + 0.05 ? 'back' : 'even';
+      const lines = this.game
+        ? {
+          front: this.$t('When fights started you were more often at the front of your team than the back'),
+          back: this.$t('When fights started you were more often at the back of your team than the front'),
+          even: this.$t('When fights started you were about as often at the front of your team as the back'),
+          more: this.$t(', and died at the front more than most players'),
+          less: this.$t(', and died at the front less than most players'),
+        }
+        : {
+          front: this.$t('When fights start you are more often at the front of your team than the back'),
+          back: this.$t('When fights start you are more often at the back of your team than the front'),
+          even: this.$t('When fights start you are about as often at the front of your team as the back'),
+          more: this.$t(', and die at the front more than most players'),
+          less: this.$t(', and die at the front less than most players'),
+        };
+      const deaths = front === null || gFront === null || gFront === undefined ? '' : front > gFront * 1.15 ? lines.more : front < gFront * 0.85 ? lines.less : '';
+      return lines[where] + deaths + '.';
     },
     objectiveTakeaway() {
       const [you, global] = [this.objectives('you'), this.objectives('global')];
       if (you.objective_presence === null || you.objective_presence === undefined) return null;
-      return 'You were at ' + this.percent(you.objective_presence) + " of your team's objectives"
+      return this.$t("You were at :share of your team's objectives", { share: this.percent(you.objective_presence) })
         + this.versus(100 * you.objective_presence, global.objective_presence === undefined ? null : 100 * global.objective_presence, '%')
-        + (you.objective_lead ? ', getting there ' + Math.round(you.objective_lead) + ' s before the capture on average.' : '.');
+        + (you.objective_lead ? this.$t(', getting there :seconds s before the capture on average.', { seconds: Math.round(you.objective_lead) }) : '.');
     },
     // With one hero: which way being further forward goes with winning on it
     heroNote() {
       const weight = (this.data.weights || []).find(r => r.metric === 'fight_ahead');
       if (!weight || weight.r_win === null) return null;
-      const who = this.game ? this.game.hero : 'this hero';
-      if (Math.abs(weight.r_win) < 0.05) return 'On ' + who + ', standing further forward or back in fights makes little difference to winning.';
-      return 'On ' + who + ', standing further ' + (weight.r_win > 0 ? 'forward' : 'back') + ' in fights goes ' + (Math.abs(weight.r_win) < 0.15 ? 'slightly ' : '') + 'with winning (across our global sample).';
+      const hero = this.game ? this.$heroName(this.game.hero) : this.$t('this hero');
+      if (Math.abs(weight.r_win) < 0.05) return this.$t('On :hero, standing further forward or back in fights makes little difference to winning.', { hero });
+      const slight = Math.abs(weight.r_win) < 0.15;
+      if (weight.r_win > 0) {
+        return slight
+          ? this.$t('On :hero, standing further forward in fights goes slightly with winning (across our global sample).', { hero })
+          : this.$t('On :hero, standing further forward in fights goes with winning (across our global sample).', { hero });
+      }
+      return slight
+        ? this.$t('On :hero, standing further back in fights goes slightly with winning (across our global sample).', { hero })
+        : this.$t('On :hero, standing further back in fights goes with winning (across our global sample).', { hero });
     },
   },
   methods: {

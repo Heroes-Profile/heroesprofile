@@ -93,11 +93,11 @@ export default {
     return {
       // What Analytics shows, as a short list beside the trial
       features: [
-        { icon: 'fas fa-skull', text: 'Where and how you die' },
-        { icon: 'fas fa-map', text: 'Where you spend your time on each map' },
-        { icon: 'fas fa-stream', text: 'How you do when your team is ahead or behind' },
-        { icon: 'fas fa-chalkboard-teacher', text: 'Coaching on your habits' },
-        { icon: 'fas fa-list', text: 'A replay viewer for every game' },
+        { icon: 'fas fa-skull', text: this.$t('Where and how you die') },
+        { icon: 'fas fa-map', text: this.$t('Where you spend your time on each map') },
+        { icon: 'fas fa-stream', text: this.$t('How you do when your team is ahead or behind') },
+        { icon: 'fas fa-chalkboard-teacher', text: this.$t('Coaching on your habits') },
+        { icon: 'fas fa-list', text: this.$t('A replay viewer for every game') },
       ],
       starting: false,
       error: '',
@@ -111,7 +111,7 @@ export default {
         await this.$axios.post('/Analytics/Trial');
         window.location.reload();
       } catch (e) {
-        this.error = 'Could not start your trial. Please try again in a minute.';
+        this.error = this.$t('Could not start your trial. Please try again in a minute.');
         this.starting = false;
       }
     },

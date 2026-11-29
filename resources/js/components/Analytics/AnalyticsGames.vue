@@ -98,8 +98,8 @@ export default {
     },
     processButtonText(game) {
       const state = this.processState[game.replayID];
-      if (state === 'limit') return 'Free limit reached';
-      return state === 'queued' ? 'Processing' : state === 'error' ? 'Try again' : 'Process';
+      if (state === 'limit') return this.$t('Free limit reached');
+      return state === 'queued' ? this.$t('Processing') : state === 'error' ? this.$t('Try again') : this.$t('Process');
     },
     async process(game) {
       this.processState = { ...this.processState, [game.replayID]: 'queued' };

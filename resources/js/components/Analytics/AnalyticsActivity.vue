@@ -189,7 +189,8 @@ export default {
     apmTakeaway() {
       const mine = this.ordersPerMinute('you');
       if (mine === null) return null;
-      return (this.game ? 'You gave ' : 'You give ') + this.round(mine) + ' orders a minute on average' + this.versus(mine, this.ordersPerMinute('global')) + '.';
+      const count = this.round(mine);
+      return (this.game ? this.$t('You gave :count orders a minute on average', { count }) : this.$t('You give :count orders a minute on average', { count })) + this.versus(mine, this.ordersPerMinute('global')) + '.';
     },
     talentTakeaway() {
       // Average gap to global over the tiers both have
@@ -198,12 +199,13 @@ export default {
       const gaps = you.map((v, i) => (v !== null && global[i] !== null ? v - global[i] : null)).filter(v => v !== null);
       if (!gaps.length) return null;
       const gap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-      const pick = this.game ? 'You picked' : 'You pick';
-      if (Math.abs(gap) < 3) return pick + ' talents at about the same time as most players.';
-      return pick + ' talents ' + this.clock(Math.abs(gap)) + (gap > 0 ? ' later' : ' sooner') + ' than most players, on average.';
+      if (Math.abs(gap) < 3) return this.game ? this.$t('You picked talents at about the same time as most players.') : this.$t('You pick talents at about the same time as most players.');
+      const time = this.clock(Math.abs(gap));
+      if (gap > 0) return this.game ? this.$t('You picked talents :time later than most players, on average.', { time }) : this.$t('You pick talents :time later than most players, on average.', { time });
+      return this.game ? this.$t('You picked talents :time sooner than most players, on average.', { time }) : this.$t('You pick talents :time sooner than most players, on average.', { time });
     },
     abilityTakeaway() {
-      return this.moreHeroes ? 'Your ' + this.abilityHeroes.length + ' most played heroes; choose a hero in the filters to see another.' : null;
+      return this.moreHeroes ? this.$t('Your :count most played heroes; choose a hero in the filters to see another.', { count: this.abilityHeroes.length }) : null;
     },
     // Your heroes, most played first, each with its abilities paired you / global
     heroesPlayed() {
@@ -241,12 +243,12 @@ export default {
         return this.round(row[field], 2);
       });
       return [
-        { label: 'Your presses', data: line('you', 'presses'), color: 'teal' },
-        { label: 'Your casts', data: line('you', 'casts'), color: 'teal', dashed: true },
-        { label: 'Global presses', data: line('global', 'presses'), color: 'yellow' },
-        { label: 'Global casts', data: line('global', 'casts'), color: 'yellow', dashed: true },
-        { label: 'Your deaths', data: line('you', 'deaths'), color: 'red', axis: 'right', hidden: true },
-        { label: 'Your takedowns', data: line('you', 'takedowns'), color: 'blue', axis: 'right', hidden: true },
+        { label: this.$t('Your presses'), data: line('you', 'presses'), color: 'teal' },
+        { label: this.$t('Your casts'), data: line('you', 'casts'), color: 'teal', dashed: true },
+        { label: this.$t('Global presses'), data: line('global', 'presses'), color: 'yellow' },
+        { label: this.$t('Global casts'), data: line('global', 'casts'), color: 'yellow', dashed: true },
+        { label: this.$t('Your deaths'), data: line('you', 'deaths'), color: 'red', axis: 'right', hidden: true },
+        { label: this.$t('Your takedowns'), data: line('you', 'takedowns'), color: 'blue', axis: 'right', hidden: true },
       ];
     },
     moreHeroes() {
@@ -301,9 +303,19 @@ export default {
         const ratio = Math.abs(mine - global) / global;
         if (!best || ratio > best.ratio) best = { ratio, name: a.name, mine, global };
       });
-      if (!best || best.ratio < 0.15) return best ? (this.game ? 'You used' : 'You use') + ' your abilities about as often as most players.' : null;
-      if (this.game) return 'You cast ' + best.name + ' ' + (best.mine > best.global ? 'more' : 'less') + ' than most players: ' + best.mine + ' times vs ' + best.global + ' a game.';
-      return 'You cast ' + best.name + ' ' + (best.mine > best.global ? 'more' : 'less') + ' than most players: ' + best.mine + ' times a game vs ' + best.global + '.';
+      if (!best || best.ratio < 0.15) {
+        if (!best) return null;
+        return this.game ? this.$t('You used your abilities about as often as most players.') : this.$t('You use your abilities about as often as most players.');
+      }
+      const params = { ability: best.name, mine: best.mine, global: best.global };
+      if (this.game) {
+        return best.mine > best.global
+          ? this.$t('You cast :ability more than most players: :mine times vs :global a game.', params)
+          : this.$t('You cast :ability less than most players: :mine times vs :global a game.', params);
+      }
+      return best.mine > best.global
+        ? this.$t('You cast :ability more than most players: :mine times a game vs :global.', params)
+        : this.$t('You cast :ability less than most players: :mine times a game vs :global.', params);
     },
     slotBase(slot) {
       return (slot || '').replace(' (sub)', '');
@@ -351,7 +363,7 @@ export default {
           this.timeline = response.data.timeline;
         }
       } catch (e) {
-        this.timelineError = 'Could not load this ability. Please try again in a minute.';
+        this.timelineError = this.$t('Could not load this ability. Please try again in a minute.');
       } finally {
         this.timelineLoading = false;
       }

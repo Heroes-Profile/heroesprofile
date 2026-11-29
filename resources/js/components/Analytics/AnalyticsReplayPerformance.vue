@@ -107,54 +107,55 @@
 
 <script>
 import analytics from '../../utils/analyticsFormat.js';
+import { translate } from '../../utils/translate';
 
 const AREAS = [
-  { key: 'combat', label: 'Combat' },
-  { key: 'survival', label: 'Survival' },
-  { key: 'teamfights', label: 'Teamfights' },
-  { key: 'objectives', label: 'Objectives & map' },
-  { key: 'positioning', label: 'Positioning' },
-  { key: 'abilities', label: 'Abilities' },
-  { key: 'movement', label: 'Movement' },
-  { key: 'support', label: 'Support' },
+  { key: 'combat', label: translate('Combat') },
+  { key: 'survival', label: translate('Survival') },
+  { key: 'teamfights', label: translate('Teamfights') },
+  { key: 'objectives', label: translate('Objectives & map') },
+  { key: 'positioning', label: translate('Positioning') },
+  { key: 'abilities', label: translate('Abilities') },
+  { key: 'movement', label: translate('Movement') },
+  { key: 'support', label: translate('Support') },
 ];
 
 // Each measure's name and how its value reads: rate = per minute, rate10 = per 10 minutes (small
 // counts), share = a percentage, seconds = m:ss, units = map units, number = as is
 const METRICS = {
-  hero_damage: ['Hero damage per minute', 'rate'],
-  teamfight_hero_damage: ['Teamfight hero damage per minute', 'rate'],
-  takedowns: ['Takedowns per 10 min', 'rate10'],
-  kills: ['Kills per 10 min', 'rate10'],
-  cc_time: ['Stun, root and silence seconds per minute', 'number'],
-  deaths: ['Deaths per 10 min', 'rate10'],
-  time_dead: ['Time spent dead', 'share'],
-  overstay: ['Overstaying lost fights per 10 min', 'rate10'],
-  picked_alone: ['Picked off alone per 10 min', 'rate10'],
-  caught_first: ['Caught first per 10 min', 'rate10'],
-  repeat_deaths: ['Dying to the same hero again per 10 min', 'rate10'],
-  bush_deaths: ['Caught at a bush per 10 min', 'rate10'],
-  escapes: ['Escapes per 10 min', 'rate10'],
-  fight_presence: ['Fights you were in', 'share'],
-  lost_fights_missed: ['Lost fights you missed', 'share'],
-  costly_fights_missed: ['Costly lost fights you missed', 'share'],
-  tier_down_fights_taken: ['Fights taken a talent tier down', 'share'],
-  objective_presence: ["At your team's objectives", 'share'],
-  camp_presence: ["At your team's camp captures", 'share'],
-  siege_damage: ['Siege damage per minute', 'rate'],
-  structure_damage: ['Structure damage per minute', 'rate'],
-  xp_contribution: ['XP contribution per minute', 'rate'],
-  camp_captures: ['Camp captures per 10 min', 'rate10'],
-  enemy_half: ['Time in the enemy half', 'share'],
-  teammate_distance: ['Distance from teammates (map units)', 'units'],
-  heroic_delay: ['First heroic after picking it', 'seconds'],
-  commands: ['Orders per minute', 'number'],
-  unmounted_travel: ['Travel without a mount', 'share'],
-  healing: ['Healing per minute', 'rate'],
-  self_healing: ['Self-healing per minute', 'rate'],
-  protection: ['Shielding per minute', 'rate'],
-  clutch_heals: ['Clutch heals per 10 min', 'rate10'],
-  damage_taken: ['Damage taken per minute', 'rate'],
+  hero_damage: [translate('Hero damage per minute'), 'rate'],
+  teamfight_hero_damage: [translate('Teamfight hero damage per minute'), 'rate'],
+  takedowns: [translate('Takedowns per 10 min'), 'rate10'],
+  kills: [translate('Kills per 10 min'), 'rate10'],
+  cc_time: [translate('Stun, root and silence seconds per minute'), 'number'],
+  deaths: [translate('Deaths per 10 min'), 'rate10'],
+  time_dead: [translate('Time spent dead'), 'share'],
+  overstay: [translate('Overstaying lost fights per 10 min'), 'rate10'],
+  picked_alone: [translate('Picked off alone per 10 min'), 'rate10'],
+  caught_first: [translate('Caught first per 10 min'), 'rate10'],
+  repeat_deaths: [translate('Dying to the same hero again per 10 min'), 'rate10'],
+  bush_deaths: [translate('Caught at a bush per 10 min'), 'rate10'],
+  escapes: [translate('Escapes per 10 min'), 'rate10'],
+  fight_presence: [translate('Fights you were in'), 'share'],
+  lost_fights_missed: [translate('Lost fights you missed'), 'share'],
+  costly_fights_missed: [translate('Costly lost fights you missed'), 'share'],
+  tier_down_fights_taken: [translate('Fights taken a talent tier down'), 'share'],
+  objective_presence: [translate("At your team's objectives"), 'share'],
+  camp_presence: [translate("At your team's camp captures"), 'share'],
+  siege_damage: [translate('Siege damage per minute'), 'rate'],
+  structure_damage: [translate('Structure damage per minute'), 'rate'],
+  xp_contribution: [translate('XP contribution per minute'), 'rate'],
+  camp_captures: [translate('Camp captures per 10 min'), 'rate10'],
+  enemy_half: [translate('Time in the enemy half'), 'share'],
+  teammate_distance: [translate('Distance from teammates (map units)'), 'units'],
+  heroic_delay: [translate('First heroic after picking it'), 'seconds'],
+  commands: [translate('Orders per minute'), 'number'],
+  unmounted_travel: [translate('Travel without a mount'), 'share'],
+  healing: [translate('Healing per minute'), 'rate'],
+  self_healing: [translate('Self-healing per minute'), 'rate'],
+  protection: [translate('Shielding per minute'), 'rate'],
+  clutch_heals: [translate('Clutch heals per 10 min'), 'rate10'],
+  damage_taken: [translate('Damage taken per minute'), 'rate'],
 };
 
 // The replay viewer's match performance: every player's ratings, then one player's breakdown.
@@ -190,7 +191,7 @@ export default {
     try {
       this.data = (await this.$axios.get(this.dataUrl || '/Analytics/Match/Single/' + this.replayId + '/Performance')).data;
     } catch (e) {
-      this.error = 'Performance for this game isn\'t ready yet. Please try again in a minute.';
+      this.error = this.$t('Performance for this game isn\'t ready yet. Please try again in a minute.');
     } finally {
       this.loading = false;
     }
@@ -226,14 +227,16 @@ export default {
       const rated = this.rows.filter(r => r.overall !== null);
       if (!rated.length) return null;
       const best = rated.reduce((a, b) => (b.overall > a.overall ? b : a));
-      return 'Best game: ' + (best.player.battletag || best.player.hero) + ' on ' + best.player.hero + ' (' + Math.round(best.overall) + ').';
+      const hero = this.$heroName(best.player.hero);
+      return this.$t('Best game: :player on :hero (:rating).', { player: best.player.battletag || hero, hero, rating: Math.round(best.overall) });
     },
     // The selected player's strongest and weakest areas
     playerTakeaway() {
       const rated = AREAS.map(a => ({ ...a, rating: this.current.areas[a.key]?.rating ?? null })).filter(a => a.rating !== null);
       if (rated.length < 2) return null;
       rated.sort((a, b) => b.rating - a.rating);
-      return 'Strongest: ' + rated[0].label + ' (' + Math.round(rated[0].rating) + '). Weakest: ' + rated[rated.length - 1].label + ' (' + Math.round(rated[rated.length - 1].rating) + ').';
+      const weakest = rated[rated.length - 1];
+      return this.$t('Strongest: :best (:bestRating). Weakest: :worst (:worstRating).', { best: rated[0].label, bestRating: Math.round(rated[0].rating), worst: weakest.label, worstRating: Math.round(weakest.rating) });
     },
   },
   watch: {
@@ -255,7 +258,7 @@ export default {
       return block && block.rating !== null ? Math.round(block.rating) : '-';
     },
     label(m) {
-      if (m.name) return m.name + ' casts per 10 min';
+      if (m.name) return this.$t(':ability casts per 10 min', { ability: m.name });
       return METRICS[m.metric]?.[0] ?? m.metric;
     },
     format(m, value) {

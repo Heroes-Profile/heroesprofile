@@ -53,7 +53,7 @@ export default {
         await this.$axios.post('/Analytics/Trial');
         window.location.reload();
       } catch (e) {
-        this.error = 'Could not start your trial. Please try again in a minute.';
+        this.error = this.$t('Could not start your trial. Please try again in a minute.');
         this.starting = false;
       }
     },

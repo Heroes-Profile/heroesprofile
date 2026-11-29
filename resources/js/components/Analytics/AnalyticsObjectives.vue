@@ -94,9 +94,9 @@ export default {
   data() {
     return {
       statuses: ['present', 'dead', 'objective', 'lane', 'elsewhere'],
-      statusLabels: ['At the take', 'Dead', 'On the map objective', 'Defending a lane', 'Elsewhere'],
+      statusLabels: [this.$t('At the take'), this.$t('Dead'), this.$t('On the map objective'), this.$t('Defending a lane'), this.$t('Elsewhere')],
       sides: ['attack', 'defend', 'escort'],
-      sideLabels: ['Contested', 'Defending', 'Escorting'],
+      sideLabels: [this.$t('Contested'), this.$t('Defending'), this.$t('Escorting')],
     };
   },
   computed: {
@@ -139,24 +139,26 @@ export default {
       if (at === null) return null;
       const missed = this.share('you', true, 'elsewhere');
       const lane = this.share('you', true, 'lane');
-      return (this.game ? 'You were at ' : 'You are at ') + this.percent(at) + " of your team's boss takes"
+      const share = this.percent(at);
+      return (this.game ? this.$t("You were at :share of your team's boss takes", { share }) : this.$t("You are at :share of your team's boss takes", { share }))
         + this.versus(100 * at, this.share('global', true, 'present') === null ? null : 100 * this.share('global', true, 'present'), '%')
-        + (missed ? ', elsewhere for ' + this.percent(missed) : '')
-        + (lane ? ' and defending a lane for ' + this.percent(lane) : '') + '.';
+        + (missed ? this.$t(', elsewhere for :share', { share: this.percent(missed) }) : '')
+        + (lane ? this.$t(' and defending a lane for :share', { share: this.percent(lane) }) : '') + '.';
     },
     firstTakeaway() {
       const yours = (this.data.first_boss || []).filter(r => r.who === 'you');
       const own = yours.filter(r => r.own).reduce((sum, r) => sum + Number(r.games), 0);
       const total = yours.reduce((sum, r) => sum + Number(r.games), 0);
       if (!total) return null;
-      if (this.game) return own ? 'Your team took the first boss this match.' : 'The enemy took the first boss this match.';
-      return 'Your team took the first boss in ' + this.percent(own / total) + ' of your games with one.';
+      if (this.game) return own ? this.$t('Your team took the first boss this match.') : this.$t('The enemy took the first boss this match.');
+      return this.$t('Your team took the first boss in :share of your games with one.', { share: this.percent(own / total) });
     },
     objectiveTakeaway() {
       const series = this.presenceSeries.find(s => s.label === this.whoLabel('you'));
       if (!series || series.data[0] === null) return null;
-      return (this.game ? 'You were at ' : 'You are at ') + series.data[0] + '% of the contested map objectives'
-        + (series.data[1] !== null ? ' and ' + series.data[1] + '% of the enemy pushes you could defend.' : '.');
+      const share = series.data[0] + '%';
+      return (this.game ? this.$t('You were at :share of the contested map objectives', { share }) : this.$t('You are at :share of the contested map objectives', { share }))
+        + (series.data[1] !== null ? this.$t(' and :share of the enemy pushes you could defend.', { share: series.data[1] + '%' }) : '.');
     },
   },
   methods: {

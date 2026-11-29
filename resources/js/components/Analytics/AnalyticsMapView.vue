@@ -61,9 +61,9 @@
     </svg>
     <!-- Heatmap scale: what the shading means, and how much it's based on -->
     <div v-if="heatmap.length > 0" class="flex items-center justify-center gap-2 mt-2 text-xs">
-      <span>{{ heatLabels[0] }}</span>
+      <span>{{ heatLabels ? heatLabels[0] : $t('Less time') }}</span>
       <span class="inline-block w-32 h-2 rounded" :style="{ background: 'linear-gradient(to right, ' + heatColor + '26, ' + heatColor + ')' }"></span>
-      <span>{{ heatLabels[1] }}</span>
+      <span>{{ heatLabels ? heatLabels[1] : $t('Most time') }}</span>
       <span class="opacity-70">({{ heatTotal.toLocaleString('en-US') }} {{ heatUnit }})</span>
     </div>
     <!-- Legend: top right over the map; below it on small screens. Hover (or tap) an entry to pick out its points. -->
@@ -103,7 +103,7 @@ export default {
     cellSize: { type: Number, default: 4 },
     heatColor: { type: String, default: '#00d5d5' },
     // The ends of the heatmap's scale
-    heatLabels: { type: Array, default: () => ['Less time', 'Most time'] },
+    heatLabels: { type: Array, default: null },
     heatUnit: { type: String, default: 'positions' },
   },
   data() {
@@ -117,7 +117,7 @@ export default {
       return this.hovered || this.pinned;
     },
     legendItems() {
-      const items = this.camps.length > 0 ? [{ key: 'camps', label: 'Merc camps', color: '#d98c40', outline: true }] : [];
+      const items = this.camps.length > 0 ? [{ key: 'camps', label: this.$t('Merc camps'), color: '#d98c40', outline: true }] : [];
       return [...items, ...this.legend];
     },
     staticStructures() {

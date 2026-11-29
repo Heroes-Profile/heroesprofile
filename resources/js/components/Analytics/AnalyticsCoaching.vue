@@ -242,7 +242,7 @@
                   </template>
                 </td>
                 <td :title="evidenceText(signal)">
-                  <span :class="confidenceClass(signal.confidence)">{{ signal.confidence }}</span>
+                  <span :class="confidenceClass(signal.confidence)">{{ $t(signal.confidence) }}</span>
                 </td>
                 <td :title="$t(':count games', { count: signal.sampleGames })">
                   <span :class="confidenceClass(signal.sample)">{{ signal.sample }}</span>
@@ -411,8 +411,40 @@ export default {
       const f = this.filterParams || {};
       return (f.game_type || []).length > 0 || (f.game_map || []).length > 0 || !!f.hero;
     },
+    // SIGNALS' names, descriptions and caveats in the chosen language
+    signalText() {
+      return {
+        overstay: { name: this.$t('Overstaying lost fights'), description: this.$t('Deaths after your team was already 2+ deaths behind in that fight') },
+        missed_lost_fight: { name: this.$t('Missing fights your team lost'), description: this.$t('Lost fights (2+ deaths) you were nowhere near') },
+        missed_costly_fight: { name: this.$t('Missing costly lost fights'), description: this.$t('Lost fights you missed where the team then gave up an objective, camp or structure') },
+        objective_presence: { name: this.$t('Objective presence'), description: this.$t("Share of your team's camp captures and enemy structure kills you were there for") },
+        tier_down_fights: {
+          name: this.$t('Fights a talent tier down'),
+          description: this.$t("Fights you took part in while the enemy had a talent tier (10 or 20) your team didn't"),
+          caveat: this.$t('This mostly reflects your team being behind on levels, not just the choice to fight, so read it alongside the result.'),
+        },
+        caught_first: { name: this.$t('Caught first'), description: this.$t('Being the first death of a fight') },
+        picked_alone: { name: this.$t('Picked off alone'), description: this.$t('Deaths with no other death within 15 seconds') },
+        fight_presence: { name: this.$t('Fight presence'), description: this.$t('Share of fights (2+ deaths) you were in or near') },
+        unmounted_travel: {
+          name: this.$t('Walking without mounting'),
+          description: this.$t('Share of your travel time (outside fights) spent unmounted (games without mounts are skipped)'),
+          caveat: this.$t('Travel follows where you click, so it is approximate; some heroes (e.g. Abathur) barely register.'),
+        },
+        camp_duty: { name: this.$t('Camp duty'), description: this.$t('On heroes that are strong at camps: your camp presence compared with the norm for that hero') },
+        repeat_nemesis: { name: this.$t('Dying to the same hero again'), description: this.$t('Your 3rd and later deaths in a game to the same enemy hero in a duel or small gank') },
+        matchup_unadapted: { name: this.$t('Not adapting to a losing matchup'), description: this.$t('Died twice to the same hero before 8:00, then again within 5 minutes') },
+        bush_deaths: {
+          name: this.$t('Caught at a bush'),
+          description: this.$t('First or only death of a fight, within 3 units of a bush (the closest we can get to face-checking)'),
+          caveat: this.$t('We know where bushes are but not what you could see, so this counts deaths beside bushes, not proven face-checks.'),
+        },
+        heroic_delay: { name: this.$t('Time to first heroic'), description: this.$t('Seconds from picking your heroic to first casting it') },
+      };
+    },
     rows() {
-      return SIGNALS.map(def => {
+      return SIGNALS.map(signal => {
+        const def = { ...signal, ...this.signalText[signal.key] };
         const stat = this.stats[def.key] || {};
         const value = this.mine.games ? def.value(this.mine) : null;
         const { percentiles, basis } = this.comparison(def.key, stat);
@@ -483,7 +515,7 @@ export default {
             return null;
           }
           const c = this.againstEarlier(r, recent, earlier);
-          const verdict = { better: 'Improving', worse: 'Worse', same: 'About the same' }[c.direction];
+          const verdict = { better: this.$t('Improving'), worse: this.$t('Worse'), same: this.$t('About the same') }[c.direction];
           return { ...r, earlier: c.usual, recent: c.mean, diff: c.diff, swing: c.swing, direction: c.direction, verdict, focus: this.workKeys.includes(r.key) };
         })
         .filter(Boolean)
@@ -492,20 +524,21 @@ export default {
     lastGameTakeaway() {
       const count = d => this.lastGameRows.filter(r => r.direction === d).length;
       if (!this.lastGameRows.some(r => r.direction)) return null;
-      return 'Better than your usual on ' + count('better') + ' signals, worse on ' + count('worse') + '.';
+      return this.$t('Better than your usual on :better signals, worse on :worse.', { better: count('better'), worse: count('worse') });
     },
     progressTakeaway() {
       if (!this.progressRows.length) return null;
       const names = d => this.progressRows.filter(r => r.direction === d).map(r => r.name.toLowerCase());
       const [up, down] = [names('better'), names('worse')];
-      if (!up.length && !down.length) return 'Your last ' + this.recentCount + ' games look like your earlier ones on every signal.';
-      return [up.length ? 'Improving: ' + up.join(', ') + '.' : '', down.length ? 'Slipping: ' + down.join(', ') + '.' : ''].filter(Boolean).join(' ');
+      if (!up.length && !down.length) return this.$t('Your last :count games look like your earlier ones on every signal.', { count: this.recentCount });
+      return [up.length ? this.$t('Improving: :list.', { list: up.join(', ') }) : '', down.length ? this.$t('Slipping: :list.', { list: down.join(', ') }) : ''].filter(Boolean).join(' ');
     },
     allTakeaway() {
       const rated = this.rows.filter(r => r.percentile !== null);
       if (!rated.length) return null;
       const ahead = rated.filter(r => this.playersAhead(r) <= 50).length;
-      return (this.game ? 'This match you were' : 'You are') + ' at or above the median on ' + ahead + ' of ' + rated.length + ' signals.';
+      const params = { ahead, total: rated.length };
+      return this.game ? this.$t('This match you were at or above the median on :ahead of :total signals.', params) : this.$t('You are at or above the median on :ahead of :total signals.', params);
     },
     // What the announcer says: up to two things to work on, and your best area
     summary() {
@@ -513,18 +546,18 @@ export default {
       const best = [...this.ranked].reverse().find(r => r.ahead < 50);
       const lines = [];
       if (work.length) {
-        lines.push({ lead: 'Work on ' + work[0].name.toLowerCase() + '.', text: this.standingText(work[0]) + '.' });
+        lines.push({ lead: this.$t('Work on :signal.', { signal: work[0].name.toLowerCase() }), text: this.standingText(work[0]) + '.' });
         if (work[1]) {
-          lines.push({ lead: 'Then ' + work[1].name.toLowerCase() + '.', text: this.standingText(work[1]) + '.' });
+          lines.push({ lead: this.$t('Then :signal.', { signal: work[1].name.toLowerCase() }), text: this.standingText(work[1]) + '.' });
         }
       } else {
-        lines.push({ lead: 'Nothing stands out to fix yet.', text: 'You are at or above most players on every signal with enough evidence behind it.' });
+        lines.push({ lead: this.$t('Nothing stands out to fix yet.'), text: this.$t('You are at or above most players on every signal with enough evidence behind it.') });
       }
       if (best) {
-        lines.push({ lead: 'Keep it up: ' + best.name.toLowerCase() + '.', text: this.standingText(best) + '.' });
+        lines.push({ lead: this.$t('Keep it up: :signal.', { signal: best.name.toLowerCase() }), text: this.standingText(best) + '.' });
       }
       if (this.mine.games < 10) {
-        lines.push({ lead: 'Early read:', text: 'only ' + this.mine.games + ' games so far, so this will firm up as more are processed.' });
+        lines.push({ lead: this.$t('Early read:'), text: this.$t('only :count games so far, so this will firm up as more are processed.', { count: this.mine.games }) });
       }
       return lines;
     },
@@ -535,16 +568,16 @@ export default {
     comparison(key, stat) {
       const c = this.compare[key];
       if (c && Number(c.players) >= 20) {
-        return { percentiles: c.player_percentiles.map(Number), basis: Number(c.players).toLocaleString('en-US') + ' players with 5+ games on these filters' };
+        return { percentiles: c.player_percentiles.map(Number), basis: this.$t(':count players with 5+ games on these filters', { count: Number(c.players).toLocaleString('en-US') }) };
       }
       if (c && Number(c.game_n) >= 50) {
-        return { percentiles: c.game_percentiles.map(Number), basis: Number(c.game_n).toLocaleString('en-US') + ' games on these filters (too few players for a per-player comparison)' };
+        return { percentiles: c.game_percentiles.map(Number), basis: this.$t(':count games on these filters (too few players for a per-player comparison)', { count: Number(c.game_n).toLocaleString('en-US') }) };
       }
       // Unfiltered, or a result from before the filtered comparison existed
       if ((!this.filtered || !this.data.compare) && stat.percentiles) {
-        return { percentiles: stat.percentiles.map(Number), basis: 'players with 10+ games' };
+        return { percentiles: stat.percentiles.map(Number), basis: this.$t('players with 10+ games') };
       }
-      return { percentiles: [], basis: this.filtered ? 'nothing yet: not enough global games on these filters' : '' };
+      return { percentiles: [], basis: this.filtered ? this.$t('nothing yet: not enough global games on these filters') : '' };
     },
     format(signal, value) {
       if (value === null || value === undefined || isNaN(value)) {
@@ -554,12 +587,12 @@ export default {
         return this.round(value * 100, 1) + '%';
       }
       if (signal.seconds) {
-        return Math.round(value) + ' s';
+        return this.$t(':count s', { count: Math.round(value) });
       }
       if (signal.delta) {
-        return (value >= 0 ? '+' : '') + this.round(value * 100, 1) + ' pts';
+        return this.$t(':points pts', { points: (value >= 0 ? '+' : '') + this.round(value * 100, 1) });
       }
-      return this.round(value, 2) + ' / game';
+      return this.$t(':count / game', { count: this.round(value, 2) });
     },
     // Share of players doing better than you on this signal (ties count neither way)
     playersAhead(signal) {
@@ -578,22 +611,24 @@ export default {
       const ahead = this.playersAhead(signal);
       const behind = this.playersBehind(signal);
       const same = Math.max(0, 100 - ahead - behind);
-      const text = ahead > 50 ? ahead + '% of players are better than you' : 'Better than ' + behind + '% of players';
-      return same >= 10 ? text + ', ' + same + '% the same' : text;
+      const text = ahead > 50 ? this.$t(':share of players are better than you', { share: ahead + '%' }) : this.$t('Better than :share of players', { share: behind + '%' });
+      return same >= 10 ? text + this.$t(', :share the same', { share: same + '%' }) : text;
     },
     evidenceText(signal) {
       const s = signal.stat || {};
       const parts = [];
       if (s.early_effect_pts !== null && s.early_effect_pts !== undefined) {
-        parts.push('early-game effect on win rate ' + (s.early_effect_pts > 0 ? '+' : '') + this.round(s.early_effect_pts, 1) + ' pts');
+        parts.push(this.$t('early-game effect on win rate :points pts', { points: (s.early_effect_pts > 0 ? '+' : '') + this.round(s.early_effect_pts, 1) }));
       }
       if (s.partial_r !== null && s.partial_r !== undefined) {
-        parts.push('link to win rate beyond deaths r=' + this.round(s.partial_r, 2));
+        parts.push(this.$t('link to win rate beyond deaths r=:r', { r: this.round(s.partial_r, 2) }));
       }
       if (s.consistency_r !== null && s.consistency_r !== undefined) {
-        parts.push('habit consistency r=' + this.round(s.consistency_r, 2));
+        parts.push(this.$t('habit consistency r=:r', { r: this.round(s.consistency_r, 2) }));
       }
-      return parts.length ? 'Evidence: ' + parts.join(', ') + ' (' + Number(s.player_games || 0).toLocaleString('en-US') + ' player-games).' : 'Not enough data yet.';
+      return parts.length
+        ? this.$t('Evidence: :parts (:count player-games).', { parts: parts.join(', '), count: Number(s.player_games || 0).toLocaleString('en-US') })
+        : this.$t('Not enough data yet.');
     },
     setRecentCount(side) {
       this.recentCount = side === 'left' ? 3 : 5;
@@ -649,8 +684,8 @@ export default {
       const t = this.trend(row);
       return [
         // Each game's dot is teal for a win, red for a loss
-        { label: 'Each game (teal win, red loss)', data: t.values, color: 'teal', points: t.wins.map(win => (win ? 'teal' : 'red')) },
-        { label: '5-game average', data: t.rolling, color: 'yellow', dashed: true },
+        { label: this.$t('Each game (teal win, red loss)'), data: t.values, color: 'teal', points: t.wins.map(win => (win ? 'teal' : 'red')) },
+        { label: this.$t('5-game average'), data: t.rolling, color: 'yellow', dashed: true },
       ];
     },
     examples(signal) {
@@ -664,7 +699,7 @@ export default {
     // The signal a flagged moment belongs to
     eventSignal(event) {
       const signal = SIGNALS.find(s => s.events.includes(event.kind) && (!s.filter || s.filter(event)));
-      return signal ? signal.name : event.kind;
+      return signal ? this.signalText[signal.key].name : event.kind;
     },
     // game_date is when the game ended, in UTC
     formatDateTime(value) {

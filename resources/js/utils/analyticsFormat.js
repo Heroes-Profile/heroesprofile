@@ -11,8 +11,8 @@ export default {
       return this.game ? ['you', 'usual', 'global'] : ['you', 'global'];
     },
     whoLabel(who) {
-      if (who === 'you') return this.game ? 'This match' : 'You';
-      return who === 'usual' ? 'Your usual' : 'Global';
+      if (who === 'you') return this.game ? this.$t('This match') : this.$t('You');
+      return who === 'usual' ? this.$t('Your usual') : this.$t('Global');
     },
     whoColor(who) {
       return { you: 'teal', usual: 'blue', global: 'yellow' }[who];
@@ -49,7 +49,7 @@ export default {
     // One match: a share or count (1 or 0, true or false) as Yes / No
     yesNo(value) {
       if (value === null || value === undefined) return '-';
-      return Number(value) > 0 || value === true ? 'Yes' : 'No';
+      return Number(value) > 0 || value === true ? this.$t('Yes') : this.$t('No');
     },
     orDash(value) {
       return value === null || value === undefined ? '-' : value;
@@ -57,9 +57,9 @@ export default {
     // ", more than most players (21%)" style comparison for a one-line takeaway; empty without a global value
     versus(mine, global, unit = '', margin = 3) {
       if (global === null || global === undefined || mine === null || mine === undefined) return '';
-      if (mine > global + margin) return ', more than most players (' + this.round(global) + unit + ')';
-      if (mine < global - margin) return ', less than most players (' + this.round(global) + unit + ')';
-      return ', about the same as most players';
+      if (mine > global + margin) return this.$t(', more than most players (:value)', { value: this.round(global) + unit });
+      if (mine < global - margin) return this.$t(', less than most players (:value)', { value: this.round(global) + unit });
+      return this.$t(', about the same as most players');
     },
     // High / Medium / Low ratings (Coaching, Stacks)
     confidenceClass(level) {
@@ -67,11 +67,11 @@ export default {
     },
     heroName(id) {
       const hero = (this.heroes || []).find(h => h.code === Number(id));
-      return hero ? this.$heroName(hero.name) : 'Unknown hero';
+      return hero ? this.$heroName(hero.name) : this.$t('Unknown hero');
     },
     mapName(id) {
       const name = (this.maps || {})[id];
-      return name ? this.$mapName(name) : 'Map ' + id;
+      return name ? this.$mapName(name) : this.$t('Map :id', { id });
     },
     // The site's filters name maps; the analytics data uses map ids
     mapId(name) {

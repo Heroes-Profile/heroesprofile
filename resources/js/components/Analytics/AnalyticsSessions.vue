@@ -110,14 +110,23 @@ export default {
   },
   data() {
     return {
-      dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-      positionLabels: ['Game 1', 'Game 2', 'Game 3', 'Game 4', 'Game 5', 'Game 6+'],
+      dayNames: [this.$t('Sun'), this.$t('Mon'), this.$t('Tue'), this.$t('Wed'), this.$t('Thu'), this.$t('Fri'), this.$t('Sat')],
+      positionLabels: [this.$t('Game 1'), this.$t('Game 2'), this.$t('Game 3'), this.$t('Game 4'), this.$t('Game 5'), this.$t('Game 6+')],
       lengthBuckets: [
-        { label: 'Under 15 min', min: 0, max: 900, color: 'teal' },
-        { label: '15-20 min', min: 900, max: 1200, color: 'blue' },
-        { label: '20-25 min', min: 1200, max: 1500, color: 'yellow' },
-        { label: '25+ min', min: 1500, max: Infinity, color: 'red' },
+        { label: this.$t('Under 15 min'), min: 0, max: 900, color: 'teal' },
+        { label: this.$t('15-20 min'), min: 900, max: 1200, color: 'blue' },
+        { label: this.$t('20-25 min'), min: 1200, max: 1500, color: 'yellow' },
+        { label: this.$t('25+ min'), min: 1500, max: Infinity, color: 'red' },
       ],
+      // SESSION_MEASURES' labels in the chosen language
+      measureLabels: {
+        fight_presence: this.$t('Fight presence'),
+        objective_presence: this.$t('Objective presence'),
+        time_dead: this.$t('Time dead'),
+        deaths: this.$t('Deaths'),
+        overstay: this.$t('Overstaying lost fights'),
+        caught_first: this.$t('Caught first'),
+      },
     };
   },
   computed: {
@@ -162,7 +171,7 @@ export default {
     },
     positionShareSeries() {
       return [
-        { label: 'Win rate', data: this.bySessionPosition.map(games => this.winRatePercent(games)), color: 'teal', n: this.bySessionPosition.map(games => games.length) },
+        { label: this.$t('Win rate'), data: this.bySessionPosition.map(games => this.winRatePercent(games)), color: 'teal', n: this.bySessionPosition.map(games => games.length) },
         ...SESSION_MEASURES.filter(m => m.kind === 'share').map(m => this.measureSeries(m)),
       ];
     },
@@ -174,21 +183,22 @@ export default {
       const early = this.bySessionPosition.slice(0, 2).flat();
       const late = this.bySessionPosition.slice(3).flat();
       if (early.length < DROP_MIN_GAMES || late.length < DROP_MIN_GAMES) {
-        return 'Not enough long sessions yet: this needs ' + DROP_MIN_GAMES + ' games from the 4th game of a session on.';
+        return this.$t('Not enough long sessions yet: this needs :count games from the 4th game of a session on.', { count: DROP_MIN_GAMES });
       }
       const changes = [];
       const winDrop = this.winRatePercent(early) - this.winRatePercent(late);
-      if (winDrop >= 5) changes.push('win rate ' + this.winRatePercent(early) + '% to ' + this.winRatePercent(late) + '%');
+      if (winDrop >= 5) changes.push(this.$t('win rate :from to :to', { from: this.winRatePercent(early) + '%', to: this.winRatePercent(late) + '%' }));
       SESSION_MEASURES.forEach(m => {
         const [a, b] = [this.measureValue(early, m), this.measureValue(late, m)];
         if (a === null || b === null) return;
         const change = (b - a) * m.worse;
         if (m.kind === 'share' ? change >= m.gap : a > 0 && change / a >= m.gap) {
-          changes.push(m.label.toLowerCase() + ' ' + this.measureText(a, m) + ' to ' + this.measureText(b, m) + (m.kind === 'rate' ? ' per 10 min' : ''));
+          const params = { measure: this.measureLabels[m.key].toLowerCase(), from: this.measureText(a, m), to: this.measureText(b, m) };
+          changes.push(m.kind === 'rate' ? this.$t(':measure :from to :to per 10 min', params) : this.$t(':measure :from to :to', params));
         }
       });
-      if (!changes.length) return 'No drop-off: from your 4th game of a session on you play about as well as in your first two.';
-      return 'From your 4th game of a session on, compared with your first two: ' + changes.join(', ') + '.';
+      if (!changes.length) return this.$t('No drop-off: from your 4th game of a session on you play about as well as in your first two.');
+      return this.$t('From your 4th game of a session on, compared with your first two: :changes.', { changes: changes.join(', ') });
     },
     hourBuckets() {
       return [0, 4, 8, 12, 16, 20].map(start => ({
@@ -200,10 +210,10 @@ export default {
       return this.dayNames.map((label, i) => ({ label, games: this.games.filter(g => g.date.getDay() === i) }));
     },
     hourSeries() {
-      return [{ label: 'You', data: this.hourBuckets.map(b => this.winRatePercent(b.games)), color: 'teal', n: this.hourBuckets.map(b => b.games.length) }];
+      return [{ label: this.$t('You'), data: this.hourBuckets.map(b => this.winRatePercent(b.games)), color: 'teal', n: this.hourBuckets.map(b => b.games.length) }];
     },
     daySeries() {
-      return [{ label: 'You', data: this.dayBuckets.map(b => this.winRatePercent(b.games)), color: 'teal', n: this.dayBuckets.map(b => b.games.length) }];
+      return [{ label: this.$t('You'), data: this.dayBuckets.map(b => this.winRatePercent(b.games)), color: 'teal', n: this.dayBuckets.map(b => b.games.length) }];
     },
     byMap() {
       const groups = {};
@@ -228,25 +238,27 @@ export default {
       if (!after.win.length || !after.loss.length) return null;
       const [win, loss] = [this.winRatePercent(after.win), this.winRatePercent(after.loss)];
       const gap = this.round(Math.abs(win - loss));
-      if (gap < 1) return 'You win about as often after a loss (' + loss + '%) as after a win.';
-      return 'You win ' + loss + '% after a loss, ' + gap + ' points ' + (loss < win ? 'lower' : 'higher') + ' than after a win.';
+      if (gap < 1) return this.$t('You win about as often after a loss (:share) as after a win.', { share: loss + '%' });
+      return loss < win
+        ? this.$t('You win :share after a loss, :gap points lower than after a win.', { share: loss + '%', gap })
+        : this.$t('You win :share after a loss, :gap points higher than after a win.', { share: loss + '%', gap });
     },
     timeTakeaway() {
       const hour = this.best(this.hourBuckets);
       const day = this.best(this.dayBuckets);
       if (!hour || !day) return null;
-      return 'You win most from ' + hour.label + ' (' + this.winRatePercent(hour.games) + '%) and on ' + day.label + ' (' + this.winRatePercent(day.games) + '%).';
+      return this.$t('You win most from :hours (:hourShare) and on :day (:dayShare).', { hours: hour.label, hourShare: this.winRatePercent(hour.games) + '%', day: day.label, dayShare: this.winRatePercent(day.games) + '%' });
     },
     lengthTakeaway() {
       const buckets = this.lengthBuckets.map(b => ({ label: b.label, games: this.inBucket(this.games, b) }));
       const best = this.best(buckets);
       const worst = this.best(buckets, true);
       if (!best || !worst || best === worst) return null;
-      return 'Across all maps you win most in ' + best.label + ' games (' + this.winRatePercent(best.games) + '%) and least in ' + worst.label + ' games (' + this.winRatePercent(worst.games) + '%).';
+      return this.$t('Across all maps you win most in :best games (:bestShare) and least in :worst games (:worstShare).', { best: best.label, bestShare: this.winRatePercent(best.games) + '%', worst: worst.label, worstShare: this.winRatePercent(worst.games) + '%' });
     },
     dcTakeaway() {
       if (!this.dc.mate_dc_games || this.dc.win_rate_no_dc === null || this.dc.win_rate_no_dc === undefined) return null;
-      return 'When a teammate disconnects you win ' + this.percent(this.dc.win_rate_mate_dc) + ' of games, against ' + this.percent(this.dc.win_rate_no_dc) + ' when nobody does.';
+      return this.$t('When a teammate disconnects you win :share of games, against :normal when nobody does.', { share: this.percent(this.dc.win_rate_mate_dc), normal: this.percent(this.dc.win_rate_no_dc) });
     },
   },
   methods: {
@@ -263,7 +275,7 @@ export default {
     },
     measureSeries(m) {
       return {
-        label: m.label,
+        label: this.measureLabels[m.key],
         data: this.bySessionPosition.map(games => {
           const value = this.measureValue(games, m);
           return value === null ? null : this.round(value, m.kind === 'share' ? 1 : 2);

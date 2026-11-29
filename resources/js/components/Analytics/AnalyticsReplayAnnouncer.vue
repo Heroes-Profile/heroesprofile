@@ -44,6 +44,7 @@
 <script>
 import analytics from '../../utils/analyticsFormat.js';
 import { teamColor } from '../../utils/mapAssets.js';
+import { translate } from '../../utils/translate';
 
 // Win chance for the replay viewer's announcer. A logistic model over the game state at one moment,
 // always from Blue's side (positive favours Blue). The nightly BigQuery job retrains it on the global
@@ -158,7 +159,7 @@ const CALLED = ['kills', 'multikills', 'wipes', 'structures'];
 
 function buildAnnouncer(data, events, model = MODEL) {
   const ctx = buildContext(data);
-  const side = t => (t === 0 ? 'Blue' : 'Red');
+  const side = t => (t === 0 ? translate('Blue') : translate('Red'));
   const chance = [];
   const state = [];
   for (let t = 0; t <= data.length_s; t++) {
@@ -174,7 +175,8 @@ function buildAnnouncer(data, events, model = MODEL) {
   const odds = p => (p >= 0.5 ? p : 1 - p);
   const reasons = (t, team) => why(state[t], team, model);
 
-  say(ctx.gates, 'The gates are open on ' + (data.game_map || 'this map') + '. Nothing separates the teams yet.');
+  const mapName = data.game_map ? (window.gameStrings?.maps?.[data.game_map] ?? data.game_map) : translate('this map');
+  say(ctx.gates, translate('The gates are open on :map. Nothing separates the teams yet.', { map: mapName }));
 
   let lastLine = ctx.gates;
   let lastSwing = -Infinity;
@@ -202,7 +204,9 @@ function buildAnnouncer(data, events, model = MODEL) {
         const team = [0, 1].find(k => state[t]._levels[k] >= level);
         if (team !== undefined) {
           firstTo[level] = team;
-          say(t, side(team) + ' hit level ' + level + ' first' + (level === 10 ? '; heroics are online.' : '; the final talents are in.'));
+          say(t, level === 10
+            ? translate(':team hit level 10 first; heroics are online.', { team: side(team) })
+            : translate(':team hit level 20 first; the final talents are in.', { team: side(team) }));
           lastLine = t;
         }
       }
@@ -216,7 +220,10 @@ function buildAnnouncer(data, events, model = MODEL) {
       const from = gainer === 0 ? before : 1 - before;
       const to = gainer === 0 ? p : 1 - p;
       // Reasons only when the swing put them in front; otherwise they'd describe the other team's lead
-      say(t, 'Big swing to ' + side(gainer) + (cause ? ' after ' + cause : '') + ': ' + pct(from) + ' to ' + pct(to) + '.', favourite(p) === gainer ? reasons(t, gainer) : null);
+      const swing = cause
+        ? translate('Big swing to :team after :cause: :from to :to.', { team: side(gainer), cause, from: pct(from), to: pct(to) })
+        : translate('Big swing to :team: :from to :to.', { team: side(gainer), from: pct(from), to: pct(to) });
+      say(t, swing, favourite(p) === gainer ? reasons(t, gainer) : null);
       lastSwing = t;
       lastLine = t;
     }
@@ -225,7 +232,7 @@ function buildAnnouncer(data, events, model = MODEL) {
     const now = Math.abs(p - 0.5) < 0.03 ? null : favourite(p);
     if (now !== null && now !== leader && t >= ctx.gates + 10 && favourite(chance[t - 10]) === now && Math.abs(chance[t - 10] - 0.5) >= 0.03) {
       if (leader !== null) {
-        say(t, side(now) + ' are now favoured at ' + pct(odds(p)) + '.', reasons(t, now));
+        say(t, translate(':team are now favoured at :chance.', { team: side(now), chance: pct(odds(p)) }), reasons(t, now));
         lastLine = t;
       }
       leader = now;
@@ -235,7 +242,9 @@ function buildAnnouncer(data, events, model = MODEL) {
     if (t - lastLine >= QUIET) {
       const team = favourite(p);
       const r = reasons(t, team);
-      say(t, odds(p) < 0.55 ? 'Still close: ' + side(0) + ' ' + pct(p) + ', ' + side(1) + ' ' + pct(1 - p) + '.' : side(team) + ' favoured at ' + pct(odds(p)) + '.', r);
+      say(t, odds(p) < 0.55
+        ? translate('Still close: :blue :blueChance, :red :redChance.', { blue: side(0), blueChance: pct(p), red: side(1), redChance: pct(1 - p) })
+        : translate(':team favoured at :chance.', { team: side(team), chance: pct(odds(p)) }), r);
       lastLine = t;
     }
   }
@@ -249,7 +258,7 @@ function causeOf(events, from, to, team) {
   for (const type of CAUSE_ORDER) {
     const hit = recent.filter(e => e.type === type);
     if (hit.length === 0) continue;
-    if (type === 'kills') return hit.length === 1 ? 'a kill' : hit.length + ' kills';
+    if (type === 'kills') return hit.length === 1 ? translate('a kill') : translate(':count kills', { count: hit.length });
     return hit[hit.length - 1].label;
   }
   return null;
@@ -264,12 +273,12 @@ function why(f, team, model = MODEL) {
     grouped[key] = (grouped[key] || 0) + c.value * sign;
   }
   const phrase = {
-    level_diff: () => plural(Math.abs(f.level_diff), 'level') + ' ahead',
-    xp_diff_k: () => (Math.abs(f.xp_diff_k)).toFixed(1) + 'k XP ahead',
-    forts_diff: () => plural(Math.abs(f.forts_diff), 'more fort') + ' taken',
-    keeps_diff: () => plural(Math.abs(f.keeps_diff), 'more keep') + ' taken',
-    dead_diff: () => plural(Math.abs(f.dead_diff), 'more enemy hero', 'more enemy heroes') + ' dead right now',
-    takedown_diff: () => plural(Math.abs(f.takedown_diff), 'more takedown'),
+    level_diff: () => plural(Math.abs(f.level_diff), translate('1 level ahead'), translate(':count levels ahead')),
+    xp_diff_k: () => translate(':xpk XP ahead', { xp: Math.abs(f.xp_diff_k).toFixed(1) }),
+    forts_diff: () => plural(Math.abs(f.forts_diff), translate('1 more fort taken'), translate(':count more forts taken')),
+    keeps_diff: () => plural(Math.abs(f.keeps_diff), translate('1 more keep taken'), translate(':count more keeps taken')),
+    dead_diff: () => plural(Math.abs(f.dead_diff), translate('1 more enemy hero dead right now'), translate(':count more enemy heroes dead right now')),
+    takedown_diff: () => plural(Math.abs(f.takedown_diff), translate('1 more takedown'), translate(':count more takedowns')),
   };
   const top = Object.entries(grouped)
     .filter(([key, value]) => value > 0.05 && phrase[key])
@@ -279,8 +288,9 @@ function why(f, team, model = MODEL) {
   return top.length ? top.join(', ') : null;
 }
 
-function plural(n, word, many = null) {
-  return n + ' ' + (n === 1 ? word : many ?? word + 's');
+// one: the phrase for 1, already translated; many: the phrase with :count, already translated
+function plural(n, one, many) {
+  return n === 1 ? one : many.replaceAll(':count', n);
 }
 
 // "Heroes Profile", the replay announcer: each team's chance to win as the game goes, and a line

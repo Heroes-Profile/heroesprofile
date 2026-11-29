@@ -186,6 +186,7 @@
 <script>
 import { markRaw } from 'vue';
 import analytics from '../../utils/analyticsFormat.js';
+import { translate } from '../../utils/translate';
 import { buildTracks, positionAt } from '../../utils/replayTracks.js';
 import { loadWalkable, minimapFor, teamColor, MAP_SHORTCUT_EXITS, MAP_REGIONS } from '../../utils/mapAssets.js';
 import { loadWalkGrid } from '../../utils/replayPathing.js';
@@ -195,37 +196,39 @@ import { loadWalkGrid } from '../../utils/replayPathing.js';
 // team it helps (null when neither, e.g. a disconnect).
 
 const EVENT_TYPES = [
-  { code: 'kills', name: 'Kills', on: true },
-  { code: 'multikills', name: 'First blood & multi-kills', on: true },
-  { code: 'wipes', name: 'Team wipes', on: true },
-  { code: 'structures', name: 'Forts, keeps & cores', on: true },
-  { code: 'defenses', name: 'Towers, walls, gates & wells', on: false },
-  { code: 'camps', name: 'Merc camps', on: true },
-  { code: 'objectives', name: 'Map objectives', on: true },
-  { code: 'levels', name: 'Talent levels', on: true },
-  { code: 'talents', name: 'Talent picks', on: true },
-  { code: 'xp', name: 'XP lead swaps', on: true },
-  { code: 'globes', name: 'Regen globes', on: false },
-  { code: 'disconnects', name: 'Disconnects', on: true },
+  { code: 'kills', name: translate('Kills'), on: true },
+  { code: 'multikills', name: translate('First blood & multi-kills'), on: true },
+  { code: 'wipes', name: translate('Team wipes'), on: true },
+  { code: 'structures', name: translate('Forts, keeps & cores'), on: true },
+  { code: 'defenses', name: translate('Towers, walls, gates & wells'), on: false },
+  { code: 'camps', name: translate('Merc camps'), on: true },
+  { code: 'objectives', name: translate('Map objectives'), on: true },
+  { code: 'levels', name: translate('Talent levels'), on: true },
+  { code: 'talents', name: translate('Talent picks'), on: true },
+  { code: 'xp', name: translate('XP lead swaps'), on: true },
+  { code: 'globes', name: translate('Regen globes'), on: false },
+  { code: 'disconnects', name: translate('Disconnects'), on: true },
 ];
 
 const TIERS = [4, 7, 10, 13, 16, 20];
 const FIGHT_GAP = 10; // seconds between deaths that still count as the same fight
 const STRUCTURE = [
-  [/^TownTownHallL2/, 'fort', 'structures'],
-  [/^TownTownHallL3/, 'keep', 'structures'],
-  [/^(KingsCore|VanndarStormpike|DrekThar)/, 'core', 'structures'],
-  [/^TownCannonTower/, 'tower', 'defenses'],
-  [/^TownWall/, 'wall', 'defenses'],
-  [/^TownGate/, 'gate', 'defenses'],
-  [/^TownMoonwell/, 'healing well', 'defenses'],
+  [/^TownTownHallL2/, translate('fort'), 'structures'],
+  [/^TownTownHallL3/, translate('keep'), 'structures'],
+  [/^(KingsCore|VanndarStormpike|DrekThar)/, translate('core'), 'structures'],
+  [/^TownCannonTower/, translate('tower'), 'defenses'],
+  [/^TownWall/, translate('wall'), 'defenses'],
+  [/^TownGate/, translate('gate'), 'defenses'],
+  [/^TownMoonwell/, translate('healing well'), 'defenses'],
 ];
-const STREAK = { 3: 'triple', 4: 'quadruple', 5: 'quintuple' };
+const STREAK = { 3: translate('triple takedown'), 4: translate('quadruple takedown'), 5: translate('quintuple takedown') };
 
 function buildEvents(data, clock) {
-  const hero = idx => data.players[idx]?.hero ?? '?';
+  // Hero names in the chosen language, as $heroName does
+  const heroName = name => window.gameStrings?.heroes?.[name] ?? name;
+  const hero = idx => (data.players[idx] ? heroName(data.players[idx].hero) : '?');
   const team = idx => data.players[idx]?.team ?? 0;
-  const side = t => (t === 0 ? 'Blue' : 'Red');
+  const side = t => (t === 0 ? translate('Blue') : translate('Red'));
   const names = list => list.map(hero).join(', ');
   const events = [];
   const add = (t, type, color, label, helps = null) => events.push({ t, type, color, label, team: helps });
@@ -234,8 +237,8 @@ function buildEvents(data, clock) {
   // Kills, first blood
   deaths.forEach((d, i) => {
     const color = teamColor(1 - team(d.v));
-    add(d.t, 'kills', color, (names(d.k) || 'Something') + ' killed ' + hero(d.v), 1 - team(d.v));
-    if (i === 0) add(d.t, 'multikills', color, 'First blood: ' + hero(d.v) + ' died', 1 - team(d.v));
+    add(d.t, 'kills', color, translate(':killers killed :hero', { killers: names(d.k) || translate('Something'), hero: hero(d.v) }), 1 - team(d.v));
+    if (i === 0) add(d.t, 'multikills', color, translate('First blood: :hero died', { hero: hero(d.v) }), 1 - team(d.v));
   });
 
   // Multi-takedowns: three or more of a hero's takedowns with no more than FIGHT_GAP between them (doubles
@@ -244,7 +247,8 @@ function buildEvents(data, clock) {
     const times = deaths.filter(d => d.k.includes(p.idx)).map(d => d.t);
     chains(times).forEach(chain => {
       if (chain.length >= 3) {
-        add(chain[chain.length - 1], 'multikills', teamColor(p.team), p.hero + ': ' + (STREAK[chain.length] ?? chain.length) + ' takedown', p.team);
+        const streak = STREAK[chain.length] ?? translate(':count takedowns', { count: chain.length });
+        add(chain[chain.length - 1], 'multikills', teamColor(p.team), heroName(p.hero) + ': ' + streak, p.team);
       }
     });
   });
@@ -253,8 +257,8 @@ function buildEvents(data, clock) {
   [0, 1].forEach(t => {
     const times = deaths.filter(d => team(d.v) === t).map(d => d.t);
     chains(times).forEach(chain => {
-      if (chain.length >= 5) add(chain[chain.length - 1], 'wipes', teamColor(1 - t), 'Ace: ' + side(t) + ' wiped', 1 - t);
-      else if (chain.length >= 3) add(chain[chain.length - 1], 'wipes', teamColor(1 - t), side(t) + ' lost ' + chain.length + ' heroes in a fight', 1 - t);
+      if (chain.length >= 5) add(chain[chain.length - 1], 'wipes', teamColor(1 - t), translate('Ace: :team wiped', { team: side(t) }), 1 - t);
+      else if (chain.length >= 3) add(chain[chain.length - 1], 'wipes', teamColor(1 - t), translate(':team lost :count heroes in a fight', { team: side(t), count: chain.length }), 1 - t);
     });
   });
 
@@ -262,12 +266,14 @@ function buildEvents(data, clock) {
   data.structures.buildings.forEach(b => {
     const match = STRUCTURE.find(([pattern]) => pattern.test(b.name));
     if (!match) return;
-    const by = b.killer >= 0 ? ' by ' + hero(b.killer) : '';
-    add(b.t, match[2], match[2] === 'structures' ? '#bbbbbb' : '#888888', side(b.team) + ' ' + match[1] + ' destroyed' + by, 1 - b.team);
+    const label = b.killer >= 0
+      ? translate(':team :structure destroyed by :hero', { team: side(b.team), structure: match[1], hero: hero(b.killer) })
+      : translate(':team :structure destroyed', { team: side(b.team), structure: match[1] });
+    add(b.t, match[2], match[2] === 'structures' ? '#bbbbbb' : '#888888', label, 1 - b.team);
   });
 
   data.camps.forEach(c => {
-    add(c.t, 'camps', '#d98c40', side(c.team) + ' took a ' + c.type.toLowerCase(), c.team);
+    add(c.t, 'camps', '#d98c40', translate(':team took a :camp', { team: side(c.team), camp: c.type.toLowerCase() }), c.team);
   });
 
   // Map objectives: the game reports several stats for one moment, so they're joined into one line
@@ -284,12 +290,13 @@ function buildEvents(data, clock) {
   moments.forEach(m => add(m.t, 'objectives', teamColor(m.team), side(m.team) + ': ' + m.parts.join('; '), m.team));
 
   data.team_levels.filter(l => TIERS.includes(l.lvl)).forEach(l => {
-    add(l.t, 'levels', '#f2b134', side(l.team) + ' reached level ' + l.lvl, l.team);
+    add(l.t, 'levels', '#f2b134', translate(':team reached level :level', { team: side(l.team), level: l.lvl }), l.team);
   });
 
   data.talents.forEach(pick => {
     const level = pick.talent?.level ?? [1, 4, 7, 10, 13, 16, 20][pick.tier];
-    add(pick.t, 'talents', teamColor(team(pick.p)), hero(pick.p) + ' took ' + (pick.talent?.title ?? 'a talent') + ' (level ' + level + ')', team(pick.p));
+    const talent = pick.talent ? (pick.talent.localized_name || pick.talent.title) : translate('a talent');
+    add(pick.t, 'talents', teamColor(team(pick.p)), translate(':hero took :talent (level :level)', { hero: hero(pick.p), talent, level }), team(pick.p));
   });
 
   // XP lead swaps, from the periodic team XP totals
@@ -304,20 +311,20 @@ function buildEvents(data, clock) {
     if (blue === null || red === null || blue === red) return;
     const now = blue > red ? 0 : 1;
     if (leader !== null && now !== leader) {
-      add(t, 'xp', teamColor(now), side(now) + ' took the XP lead (+' + Math.abs(blue - red).toLocaleString('en-US') + ')', now);
+      add(t, 'xp', teamColor(now), translate(':team took the XP lead (+:xp)', { team: side(now), xp: Math.abs(blue - red).toLocaleString('en-US') }), now);
     }
     leader = now;
   });
 
   data.globe_points.forEach(([t, p]) => {
-    add(t, 'globes', teamColor(team(p)), hero(p) + ' picked up a regen globe', team(p));
+    add(t, 'globes', teamColor(team(p)), translate(':hero picked up a regen globe', { hero: hero(p) }), team(p));
   });
 
   // Leaving in the last few seconds is just the game ending
   data.disconnects.forEach(d => {
     if (d.left >= data.length_s - 10) return;
-    add(d.left, 'disconnects', '#b33616', hero(d.p) + ' disconnected');
-    if (d.rejoined !== null) add(d.rejoined, 'disconnects', '#008b8b', hero(d.p) + ' reconnected (' + clock(d.rejoined - d.left) + ' later)');
+    add(d.left, 'disconnects', '#b33616', translate(':hero disconnected', { hero: hero(d.p) }));
+    if (d.rejoined !== null) add(d.rejoined, 'disconnects', '#008b8b', translate(':hero reconnected (:time later)', { hero: hero(d.p), time: clock(d.rejoined - d.left) }));
   });
 
   return events.sort((a, b) => a.t - b.t);
@@ -371,8 +378,8 @@ export default {
       walkGrid: null,
       mode: 'follow',
       modeOptions: [
-        { key: 'follow', label: 'Follow move orders' },
-        { key: 'smooth', label: 'Smooth' },
+        { key: 'follow', label: this.$t('Follow move orders') },
+        { key: 'smooth', label: this.$t('Smooth') },
       ],
       t: 0,
       playing: false,
@@ -410,12 +417,12 @@ export default {
       }
     } catch (e) {
       this.error = e.message === 'free limit'
-        ? 'Nobody has processed this replay yet, and you have used the ' + this.freeLimit + ' free games for this stage. Subscribe on Patreon or link a paid API plan to process more.'
+        ? this.$t('Nobody has processed this replay yet, and you have used the :limit free games for this stage. Subscribe on Patreon or link a paid API plan to process more.', { limit: this.freeLimit })
         : e.message === 'could not start'
-        ? 'Could not start preparing this replay. Please try again in a minute.'
+        ? this.$t('Could not start preparing this replay. Please try again in a minute.')
         : this.preparing
-          ? 'This replay is taking longer than usual to prepare. Please try again in a few minutes.'
-          : 'Could not load this game. Please try again in a minute.';
+          ? this.$t('This replay is taking longer than usual to prepare. Please try again in a few minutes.')
+          : this.$t('Could not load this game. Please try again in a minute.');
     } finally {
       this.loading = false;
     }
@@ -505,8 +512,8 @@ export default {
         return value;
       });
       const lead = at[0] - at[1];
-      if (lead === 0) return 'even';
-      return (lead > 0 ? 'Blue' : 'Red') + ' ahead by ' + Math.abs(lead).toLocaleString('en-US');
+      if (lead === 0) return this.$t('even');
+      return this.$t(':team ahead by :xp', { team: lead > 0 ? this.$t('Blue') : this.$t('Red'), xp: Math.abs(lead).toLocaleString('en-US') });
     },
   },
   methods: {
@@ -531,9 +538,9 @@ export default {
             // Retried on the next check
           }
         }
-        this.error = 'Updating this game is taking longer than usual. Please try again in a few minutes.';
+        this.error = this.$t('Updating this game is taking longer than usual. Please try again in a few minutes.');
       } catch (e) {
-        this.error = 'Could not start updating this game. Please try again in a minute.';
+        this.error = this.$t('Could not start updating this game. Please try again in a minute.');
       } finally {
         this.updating = false;
       }

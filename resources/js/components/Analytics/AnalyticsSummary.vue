@@ -59,15 +59,15 @@ export default {
   data() {
     return {
       sections: [
-        { tab: 'deaths', title: 'Deaths', icon: 'fas fa-skull', text: 'Where and when you die, who kills you, whether you were ganked or lost a teamfight, and how often you die on the enemy half.' },
-        { tab: 'map', title: 'Map & Positions', icon: 'fas fa-map', text: 'Heatmaps of where you spend your time on each map and where you send your hero, and how you split your time between lanes.' },
-        { tab: 'positioning', title: 'Positioning', icon: 'fas fa-crosshairs', text: 'Whether your positioning is good: how you use lanes all game, where you stand when fights start, and whether you get to objectives and camps in time.' },
-        { tab: 'timelines', title: 'Timelines & Objectives', icon: 'fas fa-stream', text: 'How your games unfold: level leads, comebacks, talent tier races, objectives, camps and forts, experience sources and kill participation.' },
-        { tab: 'activity', title: 'Activity', icon: 'fas fa-mouse-pointer', text: 'How busy you are over a game, when you pick talents, and how you use each of your hero\'s abilities.' },
-        { tab: 'sessions', title: 'Sessions', icon: 'fas fa-clock', text: 'Whether you play worse the longer you play, how you do after a win or a loss, by time of day, game length and disconnects.' },
-        { tab: 'coaching', title: 'Coaching', icon: 'fas fa-chalkboard-teacher', text: 'Habits that go with winning and losing, like overstaying lost fights or missing objectives, with what to work on and examples from your replays.' },
-        { tab: 'stacks', title: 'Stacks', icon: 'fas fa-users', text: 'How you do solo and in a party, against premade stacks, and what the teams that beat bigger stacks do differently.' },
-        { tab: 'games', title: 'Match History', icon: 'fas fa-list', text: 'Every season match, with a replay viewer for each one and a button to see all of Analytics for that single match.' },
+        { tab: 'deaths', title: this.$t('Deaths'), icon: 'fas fa-skull', text: this.$t('Where and when you die, who kills you, whether you were ganked or lost a teamfight, and how often you die on the enemy half.') },
+        { tab: 'map', title: this.$t('Map & Positions'), icon: 'fas fa-map', text: this.$t('Heatmaps of where you spend your time on each map and where you send your hero, and how you split your time between lanes.') },
+        { tab: 'positioning', title: this.$t('Positioning'), icon: 'fas fa-crosshairs', text: this.$t('Whether your positioning is good: how you use lanes all game, where you stand when fights start, and whether you get to objectives and camps in time.') },
+        { tab: 'timelines', title: this.$t('Timelines & Objectives'), icon: 'fas fa-stream', text: this.$t('How your games unfold: level leads, comebacks, talent tier races, objectives, camps and forts, experience sources and kill participation.') },
+        { tab: 'activity', title: this.$t('Activity'), icon: 'fas fa-mouse-pointer', text: this.$t('How busy you are over a game, when you pick talents, and how you use each of your hero\'s abilities.') },
+        { tab: 'sessions', title: this.$t('Sessions'), icon: 'fas fa-clock', text: this.$t('Whether you play worse the longer you play, how you do after a win or a loss, by time of day, game length and disconnects.') },
+        { tab: 'coaching', title: this.$t('Coaching'), icon: 'fas fa-chalkboard-teacher', text: this.$t('Habits that go with winning and losing, like overstaying lost fights or missing objectives, with what to work on and examples from your replays.') },
+        { tab: 'stacks', title: this.$t('Stacks'), icon: 'fas fa-users', text: this.$t('How you do solo and in a party, against premade stacks, and what the teams that beat bigger stacks do differently.') },
+        { tab: 'games', title: this.$t('Match History'), icon: 'fas fa-list', text: this.$t('Every season match, with a replay viewer for each one and a button to see all of Analytics for that single match.') },
       ],
     };
   },

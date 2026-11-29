@@ -101,7 +101,7 @@ export default {
   emits: ['pick-map'],
   data() {
     return {
-      phaseLabels: ['0-5 min', '5-10 min', '10-15 min', '15-20 min', '20+ min'],
+      phaseLabels: [this.$t('0-5 min'), this.$t('5-10 min'), this.$t('10-15 min'), this.$t('15-20 min'), this.$t('20+ min')],
     };
   },
   computed: {
@@ -141,9 +141,9 @@ export default {
     },
     deathLegend() {
       return [
-        { key: 'ganked', label: 'Ganked (1-2 killers)', color: '#008b8b' },
-        { key: 'teamfight', label: 'Teamfight (3+)', color: '#b33616' },
-        { key: 'none', label: 'No hero killer', color: '#aaa' },
+        { key: 'ganked', label: this.$t('Ganked (1-2 killers)'), color: '#008b8b' },
+        { key: 'teamfight', label: this.$t('Teamfight (3+)'), color: '#b33616' },
+        { key: 'none', label: this.$t('No hero killer'), color: '#aaa' },
       ];
     },
     deathPoints() {
@@ -156,7 +156,7 @@ export default {
             y: p.y,
             group,
             color: this.deathLegend.find(l => l.key === group).color,
-            title: this.clock(p.t_s) + (p.enemy_half ? ' - enemy half' : ''),
+            title: p.enemy_half ? this.$t(':time - enemy half', { time: this.clock(p.t_s) }) : this.clock(p.t_s),
           };
         });
     },
@@ -164,9 +164,9 @@ export default {
       const row = r => [r.ganked, r.teamfight, r.no_hero_killer].map(n => (r.deaths ? this.round((100 * Number(n)) / Number(r.deaths), 1) : null));
       const rows = this.whos().map(w => row(this.pick(this.data.death_context, w)));
       return [
-        { label: 'Ganked (1-2)', data: rows.map(r => r[0]), color: 'teal' },
-        { label: 'Teamfight (3+)', data: rows.map(r => r[1]), color: 'red' },
-        { label: 'No hero', data: rows.map(r => r[2]), color: 'gray' },
+        { label: this.$t('Ganked (1-2)'), data: rows.map(r => r[0]), color: 'teal' },
+        { label: this.$t('Teamfight (3+)'), data: rows.map(r => r[1]), color: 'red' },
+        { label: this.$t('No hero'), data: rows.map(r => r[2]), color: 'gray' },
       ];
     },
     levelSplit() {
@@ -176,58 +176,71 @@ export default {
       };
       const rows = this.whos().map(w => row(this.pick(this.data.death_context, w)));
       return [
-        { label: 'Behind', data: rows.map(r => r[0]), color: 'red' },
-        { label: 'Even', data: rows.map(r => r[1]), color: 'yellow' },
-        { label: 'Ahead', data: rows.map(r => r[2]), color: 'teal' },
+        { label: this.$t('Behind'), data: rows.map(r => r[0]), color: 'red' },
+        { label: this.$t('Even'), data: rows.map(r => r[1]), color: 'yellow' },
+        { label: this.$t('Ahead'), data: rows.map(r => r[2]), color: 'teal' },
       ];
     },
     levelTitle() {
-      return "Your team's level when you died";
+      return this.$t("Your team's level when you died");
     },
     nemesisChart() {
       const rows = (this.data.nemesis_heroes || []).slice(0, 10);
-      return { labels: rows.map(r => this.heroName(r.hero_id)), series: [{ label: 'Your deaths', data: rows.map(r => r.n), color: 'red' }] };
+      return { labels: rows.map(r => this.heroName(r.hero_id)), series: [{ label: this.$t('Your deaths'), data: rows.map(r => r.n), color: 'red' }] };
     },
     victimChart() {
       const rows = (this.data.victim_heroes || []).slice(0, 10);
-      return { labels: rows.map(r => this.heroName(r.hero_id)), series: [{ label: 'Your kills', data: rows.map(r => r.n), color: 'teal' }] };
+      return { labels: rows.map(r => this.heroName(r.hero_id)), series: [{ label: this.$t('Your kills'), data: rows.map(r => r.n), color: 'teal' }] };
     },
     mapTakeaway() {
       if (this.game) {
         const n = this.deathPoints.length;
-        return n ? 'You died ' + n + (n === 1 ? ' time' : ' times') + ' this match.' : 'No deaths this match.';
+        return n ? (n === 1 ? this.$t('You died once this match.') : this.$t('You died :count times this match.', { count: n })) : this.$t('No deaths this match.');
       }
-      if (!this.mapsWithDeaths.length) return 'No deaths with a position yet.';
-      return this.shownMap === null ? 'You die most on ' + this.mapName(this.mapsWithDeaths[0]) + '.' : null;
+      if (!this.mapsWithDeaths.length) return this.$t('No deaths with a position yet.');
+      return this.shownMap === null ? this.$t('You die most on :map.', { map: this.mapName(this.mapsWithDeaths[0]) }) : null;
     },
     contextTakeaway() {
       if (!this.you.deaths) return null;
       const ganked = (100 * Number(this.you.ganked)) / Number(this.you.deaths);
       const global = this.base.deaths ? (100 * Number(this.base.ganked)) / Number(this.base.deaths) : null;
-      return this.round(ganked) + '% of your deaths ' + (this.game ? 'were' : 'are') + ' ganks by 1-2 heroes' + this.versus(ganked, global, '%') + '.';
+      const share = this.round(ganked) + '%';
+      return (this.game
+        ? this.$t(':share of your deaths were ganks by 1-2 heroes', { share })
+        : this.$t(':share of your deaths are ganks by 1-2 heroes', { share })) + this.versus(ganked, global, '%') + '.';
     },
     timingTakeaway() {
       const you = this.phases(this.youTiming);
       if (!you.some(v => v)) return null;
       const worst = you.indexOf(Math.max(...you));
-      if (this.game) return 'Your deadliest stretch was ' + this.phaseLabels[worst] + ' (' + you[worst] + (you[worst] === 1 ? ' death' : ' deaths') + ').';
-      return 'Your deadliest stretch is ' + this.phaseLabels[worst] + ' (' + you[worst] + ' deaths per game).';
+      const stretch = this.phaseLabels[worst];
+      if (this.game) {
+        return you[worst] === 1
+          ? this.$t('Your deadliest stretch was :stretch (1 death).', { stretch })
+          : this.$t('Your deadliest stretch was :stretch (:count deaths).', { stretch, count: you[worst] });
+      }
+      return this.$t('Your deadliest stretch is :stretch (:count deaths per game).', { stretch, count: you[worst] });
     },
     nemesisTakeaway() {
       const top = (this.data.nemesis_heroes || [])[0];
       const victim = (this.data.victim_heroes || [])[0];
       if (!top) return null;
-      if (this.game) return this.heroName(top.hero_id) + ' killed you most (' + top.n + (top.n === 1 ? ' time' : ' times') + ')' + (victim ? '; you killed ' + this.heroName(victim.hero_id) + ' most (' + victim.n + ').' : '.');
-      return this.heroName(top.hero_id) + ' has killed you most (' + top.n + ' times)' + (victim ? '; you kill ' + this.heroName(victim.hero_id) + ' most (' + victim.n + ').' : '.');
+      const hero = this.heroName(top.hero_id);
+      if (this.game) {
+        const killer = this.$t(':hero killed you most (:count)', { hero, count: top.n });
+        return killer + (victim ? this.$t('; you killed :hero most (:count).', { hero: this.heroName(victim.hero_id), count: victim.n }) : '.');
+      }
+      const killer = this.$t(':hero has killed you most (:count times)', { hero, count: top.n });
+      return killer + (victim ? this.$t('; you kill :hero most (:count).', { hero: this.heroName(victim.hero_id), count: victim.n }) : '.');
     },
     nemesisLists() {
       const heroRows = rows => rows.map(r => ({ label: this.heroName(r.hero_id), n: r.n }));
-      const playerRows = rows => rows.map(r => ({ label: r.battletag || 'Hidden player', n: r.n }));
+      const playerRows = rows => rows.map(r => ({ label: r.battletag || this.$t('Hidden player'), n: r.n }));
       return [
-        { title: 'Heroes that kill you most', column: 'Hero', info: 'How many of your deaths this enemy hero got kill credit for, assists included. Top 15.', rows: heroRows(this.data.nemesis_heroes) },
-        { title: 'Heroes you kill most', column: 'Hero', info: 'How many times this hero died with you credited for the kill, assists included. Top 15.', rows: heroRows(this.data.victim_heroes) },
-        { title: 'Players that kill you most', column: 'Player', info: 'How many of your deaths this player got kill credit for, assists included. Top 10.', rows: playerRows(this.data.nemesis_players) },
-        { title: 'Players you kill most', column: 'Player', info: 'How many times this player died with you credited for the kill, assists included. Top 10.', rows: playerRows(this.data.victim_players) },
+        { title: this.$t('Heroes that kill you most'), column: this.$t('Hero'), info: this.$t('How many of your deaths this enemy hero got kill credit for, assists included. Top 15.'), rows: heroRows(this.data.nemesis_heroes) },
+        { title: this.$t('Heroes you kill most'), column: this.$t('Hero'), info: this.$t('How many times this hero died with you credited for the kill, assists included. Top 15.'), rows: heroRows(this.data.victim_heroes) },
+        { title: this.$t('Players that kill you most'), column: this.$t('Player'), info: this.$t('How many of your deaths this player got kill credit for, assists included. Top 10.'), rows: playerRows(this.data.nemesis_players) },
+        { title: this.$t('Players you kill most'), column: this.$t('Player'), info: this.$t('How many times this player died with you credited for the kill, assists included. Top 10.'), rows: playerRows(this.data.victim_players) },
       ];
     },
   },

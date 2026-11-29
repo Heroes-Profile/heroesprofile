@@ -35,7 +35,7 @@
                 <div class="text-sm p-2 text-left">{{ $t('Built only from estimated points: the target spots of your move and ability orders, at most one per second. It shows where you send your hero and aim, not where your hero stood.') }}</div>
               </round-image>
             </h4>
-            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="['Fewer clicks', 'Most clicks']" heat-unit="clicks"></analytics-map-view>
+            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="[$t('Fewer clicks'), $t('Most clicks')]" heat-unit="clicks"></analytics-map-view>
           </div>
         </div>
       </template>
@@ -112,12 +112,12 @@ export default {
       if (this.leftTeam === null) {
         return [
           { key: 0, label: 'As Team 1' },
-          { key: 1, label: 'As Team 2' },
+          { key: 1, label: this.$t('As Team 2') },
         ];
       }
       return [
-        { key: this.leftTeam, label: 'Left base' },
-        { key: 1 - this.leftTeam, label: 'Right base' },
+        { key: this.leftTeam, label: this.$t('Left base') },
+        { key: 1 - this.leftTeam, label: this.$t('Right base') },
       ];
     },
     cells() {
@@ -160,12 +160,15 @@ export default {
     },
     mapTakeaway() {
       if (this.game) return null;
-      if (!this.mapsPlayed.length) return 'No recorded positions yet.';
-      return this.selectedMap === null ? 'You have the most recorded positions on ' + this.mapName(this.mapsPlayed[0]) + '.' : null;
+      if (!this.mapsPlayed.length) return this.$t('No recorded positions yet.');
+      return this.selectedMap === null ? this.$t('You have the most recorded positions on :map.', { map: this.mapName(this.mapsPlayed[0]) }) : null;
     },
     laneTakeaway() {
       if (!this.mainLane) return null;
-      return 'On ' + this.mapName(this.selectedMap) + (this.game ? ' you spent' : ' you spend') + ' most of your time in the ' + this.mainLane.label.toLowerCase() + ' third (' + this.mainLane.value + '%).';
+      const params = { map: this.mapName(this.selectedMap), lane: this.mainLane.label.toLowerCase(), share: this.mainLane.value + '%' };
+      return this.game
+        ? this.$t('On :map you spent most of your time in the :lane third (:share).', params)
+        : this.$t('On :map you spend most of your time in the :lane third (:share).', params);
     },
   },
 };

@@ -237,16 +237,16 @@ export default {
       pollTimer: null,
       error: '',
       tabs: [
-        { key: 'deaths', label: 'Deaths' },
-        { key: 'map', label: 'Map & Positions' },
-        { key: 'positioning', label: 'Positioning' },
-        { key: 'objectives', label: 'Objectives & Bosses' },
-        { key: 'timelines', label: 'Timelines & Objectives' },
-        { key: 'activity', label: 'Activity' },
-        { key: 'sessions', label: 'Sessions' },
-        { key: 'coaching', label: 'Coaching' },
-        { key: 'stacks', label: 'Stacks' },
-        { key: 'games', label: 'Match History' },
+        { key: 'deaths', label: this.$t('Deaths') },
+        { key: 'map', label: this.$t('Map & Positions') },
+        { key: 'positioning', label: this.$t('Positioning') },
+        { key: 'objectives', label: this.$t('Objectives & Bosses') },
+        { key: 'timelines', label: this.$t('Timelines & Objectives') },
+        { key: 'activity', label: this.$t('Activity') },
+        { key: 'sessions', label: this.$t('Sessions') },
+        { key: 'coaching', label: this.$t('Coaching') },
+        { key: 'stacks', label: this.$t('Stacks') },
+        { key: 'games', label: this.$t('Match History') },
       ],
       // The section comes from the page's path (/Analytics/Deaths...); the sample still uses ?tab=
       activeTab: this.sample
@@ -318,9 +318,9 @@ export default {
       const left = this.status.free ? this.status.free.left : null;
       const pending = this.status.total - this.status.done;
       if (this.status.outdated > 0) {
-        return 'Rebuild all games to latest analytics';
+        return this.$t('Rebuild all games to latest analytics');
       }
-      return left !== null && left < pending ? 'Process my latest ' + left + ' games' : 'Process my games';
+      return left !== null && left < pending ? this.$t('Process my latest :count games', { count: left }) : this.$t('Process my games');
     },
     percent() {
       return this.status.total > 0 ? Math.floor((this.status.done / this.status.total) * 100) : 0;
@@ -370,7 +370,7 @@ export default {
       if (this.game) return this.tabs.filter(t => !ONE_GAME_HIDDEN.includes(t.key) && t.key !== 'games');
       // Older samples were captured before Positioning, so show only the tabs a sample has
       if (this.sample) return this.tabs.filter(t => this.sample.tabs ? this.sample.tabs.includes(t.key) || t.key === 'games' : t.key !== 'positioning');
-      return [{ key: 'summary', label: 'Summary' }, ...this.tabs];
+      return [{ key: 'summary', label: this.$t('Summary') }, ...this.tabs];
     },
     // The filters, written plainly like the other pages' URLs (game_type=sl,qm); game types only when not the
     // player's default. The sample keeps its section in ?tab=
@@ -502,16 +502,16 @@ export default {
       try {
         const response = await this.$axios.post('/Analytics/Request');
         if (response.data.limit_reached) {
-          this.error = 'You have used your free processing for this stage. Subscribe on Patreon or link a paid API plan to process the rest.';
+          this.error = this.$t('You have used your free processing for this stage. Subscribe on Patreon or link a paid API plan to process the rest.');
         } else if (response.data.already_requested) {
-          this.error = 'Your games were already requested in the last 10 minutes. Try again in a few minutes if they are not processing.';
+          this.error = this.$t('Your games were already requested in the last 10 minutes. Try again in a few minutes if they are not processing.');
         } else if (response.data.queued === 0 && response.data.updated === 0) {
-          this.error = 'There are no games to process or update.';
+          this.error = this.$t('There are no games to process or update.');
         } else {
           this.startPolling();
         }
       } catch (e) {
-        this.error = 'Could not start processing. Please try again in a minute.';
+        this.error = this.$t('Could not start processing. Please try again in a minute.');
       } finally {
         this.requesting = false;
       }
