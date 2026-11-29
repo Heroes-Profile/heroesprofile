@@ -78,7 +78,7 @@ return [
         'timeframe' => [
             'required' => true,
             'multi' => true,
-            'description' => 'One patch or build, or several comma-separated. One request covers at most one major patch: a single `major` timeframe, or builds and sub patches that all belong to the same one. For two months after a new major patch, it can be combined with the one before it.',
+            'description' => 'One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two.',
             'example' => '2.55.17.97771',
         ],
         'game_type' => [
@@ -797,7 +797,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
                 ],
                 'timeframe' => [
                     'multi' => true,
-                    'description' => 'One patch or build, or several comma-separated, all within one major patch. Defaults to the current patch.',
+                    'description' => 'One patch or build, or several comma-separated, within at most two major patches. Defaults to the current patch.',
                     'example' => '2.55.17.97771',
                 ],
                 'game_type' => [

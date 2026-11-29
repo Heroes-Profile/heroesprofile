@@ -1254,8 +1254,8 @@
         this.selectedGameDate = null;
         delete this.selectedSingleFilters["From Date"];
       },
-      // Timeframes can only be picked together within one major patch. While a major
-      // patch is new, it and the one before it count as one group.
+      // Timeframes can only be picked together within one major patch, except the
+      // current and previous major patches, which count as one group.
       timeframeGroupOf(timeframe) {
         const major = String(timeframe).split('.').slice(0, 2).join('.');
 
