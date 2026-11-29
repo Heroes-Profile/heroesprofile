@@ -1,0 +1,89 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "death_points": {
+                "*": {
+                    "game_map": null,
+                    "x": null,
+                    "y": null,
+                    "t_s": null,
+                    "killers": null,
+                    "enemy_half": null
+                }
+            },
+            "death_timing": {
+                "*": {
+                    "who": null,
+                    "games": null,
+                    "p0": null,
+                    "p1": null,
+                    "p2": null,
+                    "p3": null,
+                    "p4": null,
+                    "avg_first_death": null,
+                    "deathless_share": null
+                }
+            },
+            "death_context": {
+                "*": {
+                    "who": null,
+                    "deaths": null,
+                    "no_hero_killer": null,
+                    "ganked": null,
+                    "teamfight": null,
+                    "level_behind": null,
+                    "level_even": null,
+                    "level_ahead": null,
+                    "enemy_half": null
+                }
+            },
+            "overextension": {
+                "*": {
+                    "who": null,
+                    "phase": null,
+                    "deaths": null,
+                    "enemy_half": null
+                }
+            },
+            "nemesis_heroes": {
+                "*": {
+                    "hero_id": null,
+                    "n": null
+                }
+            },
+            "nemesis_players": {
+                "*": {
+                    "blizz_id": null,
+                    "n": null,
+                    "battletag": null
+                }
+            },
+            "victim_heroes": {
+                "*": {
+                    "hero_id": null,
+                    "n": null
+                }
+            },
+            "victim_players": {
+                "*": {
+                    "blizz_id": null,
+                    "n": null,
+                    "battletag": null
+                }
+            },
+            "layout": {
+                "*": {
+                    "game_map": null,
+                    "kind": null,
+                    "type": null,
+                    "team": null,
+                    "x": null,
+                    "y": null,
+                    "seen": null
+                }
+            }
+        }
+    }
+}

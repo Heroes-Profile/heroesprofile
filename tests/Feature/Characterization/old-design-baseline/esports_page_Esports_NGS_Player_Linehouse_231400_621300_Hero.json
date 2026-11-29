@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "view": "Player.Heroes.allHeroesData",
+    "shape": {
+        "view_data_keys": {
+            "account_level": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "battletag": null,
+            "bladeGlobals": null,
+            "blizz_id": null,
+            "esport": null,
+            "esportfilters": null,
+            "filters": null,
+            "game_map": null,
+            "game_type": null,
+            "gametypedefault": null,
+            "main_search_account": null,
+            "patreon": null,
+            "playerloadsetting": null,
+            "region": null,
+            "season": null
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "view": "matchSearch",
+    "shape": {
+        "view_data_keys": {
+            "advancedfiltering": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "analyticsCutover": null,
+            "bladeGlobals": null,
+            "filters": null,
+            "gametypedefault": null,
+            "main_search_account": null,
+            "oldestdate": null,
+            "playermatchtablestyle": null,
+            "replayDownloadBlocked": null
+        }
+    }
+}

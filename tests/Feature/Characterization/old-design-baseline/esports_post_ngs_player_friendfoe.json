@@ -1,0 +1,85 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "filters": {
+                "seasons": {
+                    "*": {
+                        "code": null,
+                        "name": null
+                    }
+                },
+                "divisions": {
+                    "*": {
+                        "code": null,
+                        "name": null
+                    }
+                },
+                "teams": {
+                    "*": null
+                }
+            },
+            "friend": {
+                "*": {
+                    "blizz_id": null,
+                    "battletag": null,
+                    "link": null,
+                    "hero": null,
+                    "hero_games": null,
+                    "heroData": {
+                        "hero": {
+                            "id": null,
+                            "name": null,
+                            "short_name": null,
+                            "alt_name": null,
+                            "role": null,
+                            "new_role": null,
+                            "type": null,
+                            "release_date": null,
+                            "rework_date": null,
+                            "last_change_patch_version": null,
+                            "attribute_id": null,
+                            "build_copy_name": null,
+                            "last_updated": null
+                        }
+                    },
+                    "total_wins": null,
+                    "total_losses": null,
+                    "total_games_played": null,
+                    "win_rate": null
+                }
+            },
+            "enemy": {
+                "*": {
+                    "blizz_id": null,
+                    "battletag": null,
+                    "link": null,
+                    "hero": null,
+                    "hero_games": null,
+                    "heroData": {
+                        "hero": {
+                            "id": null,
+                            "name": null,
+                            "short_name": null,
+                            "alt_name": null,
+                            "role": null,
+                            "new_role": null,
+                            "type": null,
+                            "release_date": null,
+                            "rework_date": null,
+                            "last_change_patch_version": null,
+                            "attribute_id": null,
+                            "build_copy_name": null,
+                            "last_updated": null
+                        }
+                    },
+                    "total_wins": null,
+                    "total_losses": null,
+                    "total_games_played": null,
+                    "win_rate": null
+                }
+            }
+        }
+    }
+}

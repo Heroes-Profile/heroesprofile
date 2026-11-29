@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "view": "api.docs",
+    "shape": {
+        "view_data_keys": {
+            "account": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "authenticated": null,
+            "main_search_account": null,
+            "spec": null,
+            "variables": null
+        }
+    }
+}

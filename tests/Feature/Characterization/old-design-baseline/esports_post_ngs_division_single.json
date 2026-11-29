@@ -1,0 +1,211 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "vengeances": null,
+            "escapes": null,
+            "hero_damage": null,
+            "siege_damage": null,
+            "healing": null,
+            "time_spent_dead": null,
+            "takedowns": null,
+            "kills": null,
+            "assists": null,
+            "total_games": null,
+            "length_to_30": null,
+            "avg_game_length": null,
+            "matches": {
+                "*": {
+                    "replayID": null,
+                    "game_date": null,
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game": null,
+                    "round": null,
+                    "team_0_name": null,
+                    "team_1_name": null,
+                    "winner": null,
+                    "heroes": {
+                        "*": {
+                            "hero": {
+                                "id": null,
+                                "name": null,
+                                "short_name": null,
+                                "alt_name": null,
+                                "role": null,
+                                "new_role": null,
+                                "type": null,
+                                "release_date": null,
+                                "rework_date": null,
+                                "last_change_patch_version": null,
+                                "attribute_id": null,
+                                "build_copy_name": null,
+                                "last_updated": null
+                            }
+                        }
+                    }
+                }
+            },
+            "teams": {
+                "*": {
+                    "team_name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "image": null
+                }
+            },
+            "heroes": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "hero_top_three_most_played": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "hero_top_three_highest_win_rate": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "hero_top_three_lowest_win_rate": {
+                "*": {
+                    "hero_id": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "maps": {
+                "*": {
+                    "map_id": null,
+                    "map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "name": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "map_top_three_most_played": {
+                "*": null
+            },
+            "map_top_three_highest_win_rate": {
+                "*": null
+            },
+            "map_top_three_lowest_win_rate": {
+                "*": null
+            },
+            "seasons": {
+                "*": {
+                    "code": null,
+                    "name": null
+                }
+            }
+        }
+    }
+}

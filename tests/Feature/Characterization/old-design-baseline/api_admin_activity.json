@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "activity": {
+                "*": {
+                    "id": null,
+                    "name": null,
+                    "email": null,
+                    "status": null,
+                    "started_at": null,
+                    "changed_at": null,
+                    "ends_at": null
+                }
+            }
+        }
+    }
+}

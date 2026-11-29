@@ -5,7 +5,7 @@
     <p>If you want to access your profile, you need to log in through Battle.net.</p>
     
     <div class="flex items-end my-20 justify-center">
-      <single-select-filter :values="filters.regions" :text="'Region'" v-model="selectedRegion" @input-changed="handleInputChange"></single-select-filter>
+      <single-select-filter :values="regions" :text="'Region'" v-model="selectedRegion" @input-changed="handleInputChange"></single-select-filter>
 
       <custom-button class="m-2" :href="'/redirect/authenticate/battlenet'" :text="'Login with Battle.net'" :alt="'Login with Battle.net'" :size="'medium'" :color="'blue'" :disabled="!selectedRegion"></custom-button>
     </div>
@@ -22,15 +22,15 @@
     name: 'BattlenetAuthenticate',
     components: {
     },
-    props: {
-      filters: {
-        type: Object,
-        required: true
-      },
-    },
     data(){
       return {
         selectedRegion: null,
+        regions: [
+          { code: 'NA', name: 'NA' },
+          { code: 'EU', name: 'EU' },
+          { code: 'KR', name: 'KR' },
+          { code: 'CN', name: 'CN' },
+        ],
       }
     },
     created(){

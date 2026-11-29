@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "blizz_id": null,
+            "battletag": null,
+            "region": null,
+            "account_level": null,
+            "profile": null
+        }
+    }
+}

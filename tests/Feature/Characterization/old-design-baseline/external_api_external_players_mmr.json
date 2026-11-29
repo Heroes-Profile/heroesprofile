@@ -1,0 +1,48 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "battletag": null,
+            "region": null,
+            "ratings": {
+                "Quick Match": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                },
+                "Unranked Draft": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                },
+                "Hero League": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                },
+                "Team League": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                },
+                "Storm League": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                },
+                "ARAM": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                }
+            }
+        }
+    }
+}

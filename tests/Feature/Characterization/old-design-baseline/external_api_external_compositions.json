@@ -1,0 +1,41 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "composition_id": null,
+                "wins": null,
+                "losses": null,
+                "win_rate": null,
+                "games_played": null,
+                "popularity": null,
+                "role_one": {
+                    "mmr_type_table_id": null,
+                    "mmr_type_id": null,
+                    "name": null
+                },
+                "role_two": {
+                    "mmr_type_table_id": null,
+                    "mmr_type_id": null,
+                    "name": null
+                },
+                "role_three": {
+                    "mmr_type_table_id": null,
+                    "mmr_type_id": null,
+                    "name": null
+                },
+                "role_four": {
+                    "mmr_type_table_id": null,
+                    "mmr_type_id": null,
+                    "name": null
+                },
+                "role_five": {
+                    "mmr_type_table_id": null,
+                    "mmr_type_id": null,
+                    "name": null
+                }
+            }
+        }
+    }
+}

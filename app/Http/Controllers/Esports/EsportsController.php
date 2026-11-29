@@ -95,7 +95,6 @@ class EsportsController extends Controller
             'esport' => $esport,
             'filters' => $this->globalDataService->getFilterData(),
             'season' => $request['season'],
-            'tournament' => $request['tournament'],
         ]);
     }
 

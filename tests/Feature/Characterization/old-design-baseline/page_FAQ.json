@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "view": "faq",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "awards": null,
+            "bladeGlobals": null,
+            "faqCategories": null,
+            "faqPages": null,
+            "faqStopwords": null,
+            "main_search_account": null,
+            "patchHistory": null,
+            "recaptchaSiteKey": null,
+            "seasonDates": null
+        }
+    }
+}

@@ -1,0 +1,37 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "patches": {
+                "*": {
+                    "id": null,
+                    "season": null,
+                    "game_version": null,
+                    "major": null,
+                    "minor": null,
+                    "patch": null,
+                    "build": null,
+                    "date_added": null,
+                    "valid_globals": null,
+                    "patch_notes_url": null
+                }
+            },
+            "oldest_patch": {
+                "heroes/stats": null,
+                "heroes/maps": null,
+                "heroes/matchups": null,
+                "heroes/matchups/talents": null,
+                "heroes/talents/details": null,
+                "heroes/talents/builds": null,
+                "heroes/talents/builds/all": null,
+                "heroes/talents/builder": null,
+                "heroes/talents/builder/replays": null,
+                "compositions": null,
+                "compositions/heroes": null,
+                "draft": null,
+                "party": null
+            }
+        }
+    }
+}

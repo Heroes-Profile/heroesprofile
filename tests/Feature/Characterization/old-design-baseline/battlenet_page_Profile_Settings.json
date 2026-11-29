@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "view": "Profile.profileSettings",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "availableFlair": null,
+            "bladeGlobals": null,
+            "filters": null,
+            "main_search_account": null,
+            "user": null
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "maps": {
+                "*": {
+                    "map_id": null,
+                    "name": null,
+                    "short_name": null,
+                    "type": null,
+                    "ranked_rotation": null,
+                    "playable": null,
+                    "sanitized_map_name": null
+                }
+            }
+        }
+    }
+}

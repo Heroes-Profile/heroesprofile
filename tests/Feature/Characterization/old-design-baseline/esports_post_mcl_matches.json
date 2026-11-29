@@ -1,0 +1,80 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "data": {
+                "*": {
+                    "replayID": null,
+                    "game_date": null,
+                    "game_map": {
+                        "map_id": null,
+                        "name": null,
+                        "short_name": null,
+                        "type": null,
+                        "ranked_rotation": null,
+                        "playable": null,
+                        "sanitized_map_name": null
+                    },
+                    "game": null,
+                    "round": null,
+                    "team_0_name": null,
+                    "team_1_name": null,
+                    "heroes": {
+                        "*": {
+                            "id": null,
+                            "name": null,
+                            "short_name": null,
+                            "alt_name": null,
+                            "role": null,
+                            "new_role": null,
+                            "type": null,
+                            "release_date": null,
+                            "rework_date": null,
+                            "last_change_patch_version": null,
+                            "attribute_id": null,
+                            "build_copy_name": null,
+                            "last_updated": null
+                        }
+                    },
+                    "teams": {
+                        "*": {
+                            "*": {
+                                "hero": {
+                                    "id": null,
+                                    "name": null,
+                                    "short_name": null,
+                                    "alt_name": null,
+                                    "role": null,
+                                    "new_role": null,
+                                    "type": null,
+                                    "release_date": null,
+                                    "rework_date": null,
+                                    "last_change_patch_version": null,
+                                    "attribute_id": null,
+                                    "build_copy_name": null,
+                                    "last_updated": null
+                                },
+                                "battletag": null,
+                                "blizz_id": null
+                            }
+                        }
+                    },
+                    "team_images": {
+                        "*": null
+                    },
+                    "side_names": {
+                        "*": null
+                    },
+                    "winner": null
+                }
+            },
+            "pagination": {
+                "current_page": null,
+                "per_page": null,
+                "total": null,
+                "last_page": null
+            }
+        }
+    }
+}

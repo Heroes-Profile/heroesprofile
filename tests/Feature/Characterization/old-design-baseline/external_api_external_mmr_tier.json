@@ -1,0 +1,11 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "game_type": null,
+            "mmr": null,
+            "tier": null
+        }
+    }
+}

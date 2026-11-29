@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "data": {
+                "game_type": {
+                    "*": null
+                },
+                "timeframe_type": null,
+                "timeframe": {
+                    "*": null
+                },
+                "region": null,
+                "statfilter": null,
+                "hero_level": null,
+                "role": null,
+                "game_map": null,
+                "league_tier": null,
+                "hero_league_tier": null,
+                "role_league_tier": null,
+                "mirror": null
+            },
+            "status": null
+        }
+    }
+}

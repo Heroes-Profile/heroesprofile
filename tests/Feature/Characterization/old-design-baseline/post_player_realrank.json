@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "current": null,
+            "season": null,
+            "periods": {
+                "*": null
+            },
+            "current_season": null
+        }
+    }
+}

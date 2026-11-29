@@ -1,0 +1,52 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "rank": null,
+                "leaderboard_group": null,
+                "min_games_required": null,
+                "battletag": null,
+                "split_battletag": null,
+                "blizz_id": null,
+                "region": null,
+                "win_rate": null,
+                "games_played": null,
+                "conservative_rating": null,
+                "rating": null,
+                "normalized_rating": null,
+                "most_played_hero": {
+                    "id": null,
+                    "name": null,
+                    "short_name": null,
+                    "alt_name": null,
+                    "role": null,
+                    "new_role": null,
+                    "type": null,
+                    "release_date": null,
+                    "rework_date": null,
+                    "last_change_patch_version": null,
+                    "attribute_id": null,
+                    "build_copy_name": null,
+                    "last_updated": null
+                },
+                "level_one": null,
+                "level_four": null,
+                "level_seven": null,
+                "level_ten": null,
+                "level_thirteen": null,
+                "level_sixteen": null,
+                "level_twenty": null,
+                "hero_build_games_played": null,
+                "patreon": null,
+                "hp_owner": null,
+                "mmr": null,
+                "tier": null,
+                "tier_id": null,
+                "region_id": null,
+                "hero": null
+            }
+        }
+    }
+}

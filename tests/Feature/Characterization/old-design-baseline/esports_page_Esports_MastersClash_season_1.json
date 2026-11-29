@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": "Esports.MastersClash.mastersClashMain",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "bladeGlobals": null,
+            "defaultseason": null,
+            "filters": null,
+            "heroes": null,
+            "main_search_account": null,
+            "talentimages": null,
+            "urlparameters": null
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "status": 422,
+    "view": null,
+    "shape": {
+        "json": {
+            "message": null,
+            "errors": {
+                "battletag": {
+                    "*": null
+                },
+                "email": {
+                    "*": null
+                },
+                "message": {
+                    "*": null
+                }
+            }
+        }
+    }
+}

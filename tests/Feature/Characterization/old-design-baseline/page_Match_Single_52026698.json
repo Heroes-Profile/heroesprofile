@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": "singleMatch",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "analyticsCutover": null,
+            "bladeGlobals": null,
+            "esport": null,
+            "main_search_account": null,
+            "replayID": null,
+            "replayViewerAllowed": null,
+            "tournament": null
+        }
+    }
+}

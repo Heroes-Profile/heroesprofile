@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "pending": {
+                "*": {
+                    "id": null,
+                    "email": null,
+                    "project_name": null,
+                    "project_updated_at": null,
+                    "approved_at": null
+                }
+            }
+        }
+    }
+}

@@ -14,7 +14,7 @@ use Symfony\Component\Process\Process;
 class RunTests extends Command
 {
     protected $signature = 'hp:test
-        {suite=full : full, user, backend, unit or schema}
+        {suite=full : full, user, backend, unit, schema or old}
         {--filter= : Only tests whose name matches this (PHPUnit --filter)}
         {--update-snapshots : Re-record the response snapshots instead of comparing them}';
 
@@ -26,6 +26,7 @@ class RunTests extends Command
         'backend' => 'Background machinery and writes with external services simulated: global stats through Cloud Tasks, Deep Analytics on BigQuery, API portal and admin, billing on Stripe, help chat on Claude',
         'unit' => 'Pure logic (support classes, input rules). No database needed',
         'schema' => 'Every model\'s table exists in the migrated database',
+        'old' => 'The user suite\'s requests, checked against what the old design reads: the same status and view, and every view variable and JSON key in its baseline still there (--update-snapshots records the baseline, on develop)',
     ];
 
     private const COMPOSE_FILE = 'docker-compose/docker-compose.testing.yaml';
@@ -52,6 +53,10 @@ class RunTests extends Command
             return self::FAILURE;
         }
 
+        if ($suite === 'old') {
+            $env['OLD_DESIGN_CHECK'] = '1';
+        }
+
         if ($this->option('update-snapshots')) {
             $env['UPDATE_SNAPSHOTS'] = '1';
         }
@@ -59,7 +64,7 @@ class RunTests extends Command
         $command = [PHP_BINARY, '-d', 'memory_limit=10G', base_path('vendor/bin/phpunit')];
 
         if ($suite !== 'full') {
-            array_push($command, '--testsuite', $suite);
+            array_push($command, '--testsuite', $suite === 'old' ? 'user' : $suite);
         }
 
         if ($filter = $this->option('filter')) {

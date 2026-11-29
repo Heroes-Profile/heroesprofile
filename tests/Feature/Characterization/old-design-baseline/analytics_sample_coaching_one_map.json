@@ -1,0 +1,117 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "signals": {
+                "*": {
+                    "signal": null,
+                    "rules_v": null,
+                    "computed_at": null,
+                    "player_games": null,
+                    "early_effect_pts": null,
+                    "early_n": null,
+                    "consistency_r": null,
+                    "players_10": null,
+                    "r_win": null,
+                    "partial_r": null,
+                    "percentiles": {
+                        "*": null
+                    },
+                    "confidence": null
+                }
+            },
+            "not_yet": {
+                "*": {
+                    "games": null
+                }
+            },
+            "mine": {
+                "*": {
+                    "games": null,
+                    "wins": null,
+                    "fights": null,
+                    "fights_present": null,
+                    "lost_absent": null,
+                    "lost_absent_costly": null,
+                    "deaths": null,
+                    "picked_alone": null,
+                    "caught_first": null,
+                    "overstay": null,
+                    "tier_down_present": null,
+                    "tier_down_lost": null,
+                    "obj_events": null,
+                    "obj_present": null,
+                    "heroic_delay": null,
+                    "heroic_games": null,
+                    "repeat_deaths": null,
+                    "matchups_unadapted": null,
+                    "camp_duty": null,
+                    "camp_games": null,
+                    "bush_deaths": null,
+                    "bush_games": null,
+                    "unmounted_share": null,
+                    "travel_games": null
+                }
+            },
+            "recent": {
+                "*": {
+                    "replay_id": null,
+                    "game_date": null,
+                    "win": null,
+                    "hero_id": null,
+                    "game_map": null,
+                    "overstay": null,
+                    "lost_absent": null,
+                    "lost_absent_costly": null,
+                    "objective_presence": null,
+                    "tier_down_present": null,
+                    "caught_first": null,
+                    "picked_alone": null,
+                    "fight_presence": null,
+                    "heroic_delay_s": null,
+                    "unmounted_travel": null,
+                    "camp_duty": null,
+                    "repeat_deaths": null,
+                    "matchups_unadapted": null,
+                    "bush_deaths": null
+                }
+            },
+            "compare": {
+                "*": {
+                    "signal": null,
+                    "game_percentiles": {
+                        "*": null
+                    },
+                    "game_n": null,
+                    "player_percentiles": {
+                        "*": null
+                    },
+                    "players": null
+                }
+            },
+            "events": {
+                "*": {
+                    "kind": null,
+                    "replay_id": null,
+                    "t_s": null,
+                    "detail": null,
+                    "hero_id": null,
+                    "ref_hero_id": null,
+                    "game_map": null,
+                    "game_date": null
+                }
+            },
+            "last_events": {
+                "*": {
+                    "kind": null,
+                    "replay_id": null,
+                    "t_s": null,
+                    "detail": null,
+                    "hero_id": null,
+                    "ref_hero_id": null
+                }
+            }
+        }
+    }
+}
