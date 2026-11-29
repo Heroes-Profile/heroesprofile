@@ -1,43 +1,53 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <!-- The answers first (one match is one map, so no map counts) -->
-    <div class="flex flex-wrap justify-center gap-4 mb-8">
-      <stat-box v-if="!game" class="w-[30%] max-md:w-[48%]" :title="'Most Played Map'" :value="mapsPlayed.length ? mapName(mapsPlayed[0]) : '-'" color="teal"></stat-box>
-      <stat-box v-if="!game" class="w-[30%] max-md:w-[48%]" :title="'Maps with Positions'" :value="mapsPlayed.length" color="yellow"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Most Time In'" :value="mainLane ? mainLane.label + ' (' + mainLane.value + '%)' : '-'" color="teal"></stat-box>
+    <div :class="['grid gap-4', game ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3']">
+      <stat-box v-if="!game" :inline="true" class="!m-0 !min-w-0" :title="'Most Played Map'" :value="mapsPlayed.length ? mapName(mapsPlayed[0]) : '-'"></stat-box>
+      <stat-box v-if="!game" :inline="true" class="!m-0 !min-w-0" :title="'Maps with Positions'" :value="mapsPlayed.length"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0" :title="'Most Time In'" :value="mainLane ? mainLane.label + ' (' + mainLane.value + '%)' : '-'"></stat-box>
     </div>
 
     <!-- Heatmaps -->
     <analytics-heading :title="'Where you are on the map'" :takeaway="mapTakeaway">
-      {{ $t("Two heatmaps of your games on the selected map. A replay only records your hero's real position every several seconds, plus the spots where you died or picked up a regen globe. Most other recorded points are estimates: the spot you clicked to move or aim an ability. The first map uses only real positions, so it shows where your hero actually was. The second uses only the click targets. Each side of the map has its own heatmaps, since you start in a different base; the map with the most data is selected first.") }}
+      <template #info>
+        {{ $t("Two heatmaps of your games on the selected map. A replay only records your hero's real position every several seconds, plus the spots where you died or picked up a regen globe. Most other recorded points are estimates: the spot you clicked to move or aim an ability. The first map uses only real positions, so it shows where your hero actually was. The second uses only the click targets. Each side of the map has its own heatmaps, since you start in a different base; the map with the most data is selected first.") }}
+      </template>
+      <analytics-map-list v-if="selectedMap === null" unit="positions" :badge="$t('Most time')" :rows="positionsByMap" :prompt="$t('Pick a map to see where you are on it. Everything on this tab then shows that map only.')" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
+      <template v-else>
+        <p v-if="(selectedMaps || []).length > 1" class="text-sm text-subtext">{{ $t('Showing :mapname, your most played of the maps you picked.', { mapname: mapName(selectedMap) }) }}</p>
+        <div class="flex">
+          <tab-button :key="teamOptions.map(o => o.key).join()" :tabs="teamOptions.map(o => ({ key: String(o.key), text: o.label }))" :dark="true" :overridedefaultside="String(team)" :ignoreclick="true" @tab-click="team = Number($event)"></tab-button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-surface-1 rounded-control p-4 min-w-0">
+            <h4 class="text-sm font-semibold mb-3 flex items-center gap-2">
+              {{ $t('Where you stand') }}
+              <round-image class="text-xs" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                <div class="text-sm p-2 text-left">{{ $t('Each square is 4 by 4 map units; brighter means more real positions recorded there across your games. Real positions are sparse, so quick stretches like walking between lanes show up less.') }}</div>
+              </round-image>
+            </h4>
+            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="cells"></analytics-map-view>
+          </div>
+          <div class="bg-surface-1 rounded-control p-4 min-w-0">
+            <h4 class="text-sm font-semibold mb-3 flex items-center gap-2">
+              {{ $t('Where you click') }}
+              <round-image class="text-xs" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                <div class="text-sm p-2 text-left">{{ $t('Built only from estimated points: the target spots of your move and ability orders, at most one per second. It shows where you send your hero and aim, not where your hero stood.') }}</div>
+              </round-image>
+            </h4>
+            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="['Fewer clicks', 'Most clicks']" heat-unit="clicks"></analytics-map-view>
+          </div>
+        </div>
+      </template>
     </analytics-heading>
-    <analytics-map-list v-if="selectedMap === null" class="mb-8" unit="positions" :rows="positionsByMap" :prompt="'Pick a map to see where you are on it. Everything on this tab then shows that map only.'" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
-    <template v-else>
-    <p v-if="(selectedMaps || []).length > 1" class="text-center text-sm mb-2">{{ $t('Showing :mapname, your most played of the maps you picked.', { mapname: mapName(selectedMap) }) }}</p>
-    <div class="flex flex-wrap justify-center items-center gap-4 mb-4">
-      <multi-tab-button :options="teamOptions" v-model="team"></multi-tab-button>
-    </div>
-    <div class="grid md:grid-cols-2 gap-6 mb-8">
-      <div>
-        <analytics-heading :title="'Where you stand'">
-          {{ $t('Each square is 4 by 4 map units; brighter means more real positions recorded there across your games. Real positions are sparse, so quick stretches like walking between lanes show up less.') }}
-        </analytics-heading>
-        <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="cells"></analytics-map-view>
-      </div>
-      <div>
-        <analytics-heading :title="'Where you click'">
-          {{ $t('Built only from estimated points: the target spots of your move and ability orders, at most one per second. It shows where you send your hero and aim, not where your hero stood.') }}
-        </analytics-heading>
-        <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="['Fewer clicks', 'Most clicks']" heat-unit="clicks"></analytics-map-view>
-      </div>
-    </div>
 
     <!-- Rough lane split: the map's height cut into thirds -->
-    <analytics-heading :title="'Lane split'" :takeaway="laneTakeaway">
-      {{ $t("Share of your real positions in each third of the selected map, on the selected side. The map is cut into three equal horizontal bands between its highest and lowest structures and camps. The bands don't follow the real lane paths, so treat this as a rough guide on three-lane maps.") }}
+    <analytics-heading v-if="selectedMap !== null" :title="'Lane split'" :takeaway="laneTakeaway">
+      <template #info>
+        {{ $t("Share of your real positions in each third of the selected map, on the selected side. The map is cut into three equal horizontal bands between its highest and lowest structures and camps. The bands don't follow the real lane paths, so treat this as a rough guide on three-lane maps.") }}
+      </template>
+      <multi-series-chart type="bar" :horizontal="true" :stacked="true" :min="0" :max="100" format="percent" :labels="['You']" :title="'Share of your time in each third'" :series="laneSplit"></multi-series-chart>
     </analytics-heading>
-    <multi-series-chart type="bar" :horizontal="true" :stacked="true" :min="0" :max="100" format="percent" :labels="['You']" :title="'Share of your time in each third'" :series="laneSplit"></multi-series-chart>
-    </template>
   </div>
 </template>
 

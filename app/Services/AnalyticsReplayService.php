@@ -172,7 +172,8 @@ class AnalyticsReplayService
             ->get(array_merge([
                 'replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner',
                 'player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change',
-                'player.role_conservative_rating', 'player.role_change', 'replay_deep.replayID as processed_id',
+                'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change',
+                'replay_deep.replayID as processed_id',
             ], array_map(fn ($level) => 'talents.'.$level, $levels)))
             ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels) {
                 $game = [
@@ -189,6 +190,9 @@ class AnalyticsReplayService
                     'hero_change' => $row->hero_change,
                     'role_mmr' => round(1800 + (40 * $row->role_conservative_rating)),
                     'role_change' => $row->role_change,
+                    // A game whose MMR is not calculated yet has no map rating
+                    'map_mmr' => $row->map_conservative_rating === null ? null : round(1800 + (40 * $row->map_conservative_rating)),
+                    'map_change' => $row->map_conservative_rating === null ? null : $row->map_change,
                     'processed' => $row->processed_id !== null,
                 ];
                 foreach ($levels as $level) {

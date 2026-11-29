@@ -1,296 +1,303 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <analytics-heading :title="'Coaching (experimental)'">
-      {{ $t('Coaching looks for 14 habits (signals) in your processed games, like dying after a fight is already lost or walking without mounting, and compares your rate with other players under the same filters. Each signal has two ratings. Signal says how strongly that habit goes with winning or losing across all players: High means strong evidence, Medium some, Low not enough yet. Your sample says how many of your games back your number: High is 30+, Medium 10-29, Low under 10. The tips focus on signals that are both rated Medium or High and where most players do better than you. Click any signal for recent examples, each linked into the replay viewer.') }}
-    </analytics-heading>
-    <p v-if="computedAt" class="text-sm text-gray-light mb-4">{{ $t('Signal ratings updated :computedat.', { computedat: computedAt }) }}</p>
-
-    <p v-if="!mine.games" class="text-center text-gray-light">{{ $t("No coaching data for these filters yet. It's built nightly from processed games.") }}</p>
-
-    <template v-else>
+      <template #info>
+        {{ $t('Coaching looks for 14 habits (signals) in your processed games, like dying after a fight is already lost or walking without mounting, and compares your rate with other players under the same filters. Each signal has two ratings. Signal says how strongly that habit goes with winning or losing across all players: High means strong evidence, Medium some, Low not enough yet. Your sample says how many of your games back your number: High is 30+, Medium 10-29, Low under 10. The tips focus on signals that are both rated Medium or High and where most players do better than you. Click any signal for recent examples, each linked into the replay viewer.') }}
+      </template>
+      <p v-if="computedAt" class="text-sm text-subtext">{{ $t('Signal ratings updated :computedat.', { computedat: computedAt }) }}</p>
+      <p v-if="!mine.games" class="text-subtext">{{ $t("No coaching data for these filters yet. It's built nightly from processed games.") }}</p>
       <!-- The replay viewer's announcer, summing up what to work on -->
-      <analytics-speech-bubble class="mb-6" :talking="talking" @done="talking = false">
+      <analytics-speech-bubble v-else :talking="talking" @done="talking = false">
         <div v-for="(line, index) in summary" :key="index" :class="{ 'mt-1': index > 0 }">
           <span class="font-bold">{{ line.lead }}</span> {{ line.text }}
         </div>
       </analytics-speech-bubble>
+    </analytics-heading>
+
+    <template v-if="mine.games">
 
       <!-- Your last game: this one game's signals against your usual, and its flagged moments -->
       <template v-if="lastGame">
         <analytics-heading :title="game ? $t('This match') : $t('Your last game')" :takeaway="lastGameTakeaway">
-          {{ $t('Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. Coaching is rebuilt overnight, so a game you just played shows up here the day after it is processed. Check the game below is the one you expect.') }}
-        </analytics-heading>
-        <!-- Coaching is rebuilt once a day, so the newest games can be missing -->
-        <p v-if="notYet > 0 && !game" class="text-sm bg-darken rounded p-3 mb-2 border-l-4 border-yellow">
-          {{ $t("This isn't your most recent game: :notyet newer :t been added to coaching yet. Coaching updates once a day; check back after :nextupdate.", { notyet: notYet, t: notYet === 1 ? "game hasn't" : "games haven't", nextupdate: nextUpdate }) }}
-        </p>
-        <div class="flex flex-wrap items-center justify-between gap-4 bg-darken rounded p-3 mb-2">
-          <div>
-            <span class="font-bold">{{ heroName(lastGame.hero_id) }}</span> on {{ mapName(lastGame.game_map) }}
-            &middot; <span :class="isWin(lastGame) ? 'text-teal' : 'text-red'">{{ isWin(lastGame) ? $t('Win') : $t('Loss') }}</span>
-            <div class="text-sm text-gray-light">Game ended {{ formatDateTime(lastGame.game_date) }} &middot; Replay {{ lastGame.replay_id }}</div>
+          <template #info>
+            {{ $t('Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. Coaching is rebuilt overnight, so a game you just played shows up here the day after it is processed. Check the game below is the one you expect.') }}
+          </template>
+          <!-- Coaching is rebuilt once a day, so the newest games can be missing -->
+          <p v-if="notYet > 0 && !game" class="text-sm bg-surface-1 rounded-control p-3 border-l-4 border-yellow">
+            {{ $t("This isn't your most recent game: :notyet newer :t been added to coaching yet. Coaching updates once a day; check back after :nextupdate.", { notyet: notYet, t: notYet === 1 ? "game hasn't" : "games haven't", nextupdate: nextUpdate }) }}
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-1 rounded-control p-3">
+            <div>
+              <span class="font-bold">{{ heroName(lastGame.hero_id) }}</span> on {{ mapName(lastGame.game_map) }}
+              &middot; <span :class="isWin(lastGame) ? 'text-teal' : 'text-red'">{{ isWin(lastGame) ? $t('Win') : $t('Loss') }}</span>
+              <div class="text-sm text-subtext">Game ended {{ formatDateTime(lastGame.game_date) }} &middot; Replay {{ lastGame.replay_id }}</div>
+            </div>
+            <custom-button
+              v-if="replayLink(lastGame.replay_id)"
+              :href="replayLink(lastGame.replay_id)"
+              :text="'Watch this game'"
+              :alt="'Open this game in the replay viewer'"
+              size="small"
+            ></custom-button>
           </div>
-          <custom-button
-            v-if="replayLink(lastGame.replay_id)"
-            :href="replayLink(lastGame.replay_id)"
-            :text="'Watch this game'"
-            :alt="'Open this game in the replay viewer'"
-            size="small"
-          ></custom-button>
-        </div>
-        <table class="min-w-0 w-full mb-4">
-          <thead>
-            <tr>
-              <th>{{ $t('Signal') }}</th>
-              <th>{{ $t('This game') }}</th>
-              <th>
-                <span class="inline-flex items-center gap-1">
-                  {{ $t('Your usual') }}
-                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                    <slot><p class="text-sm p-2 text-left">{{ $t('Your average over your earlier games under these filters (up to 200). Needs at least 5 earlier games.') }}</p></slot>
-                  </round-image>
-                </span>
-              </th>
-              <th>{{ $t('Global median') }}</th>
-              <th>
-                <span class="inline-flex items-center gap-1">
-                  {{ $t('Against your usual') }}
-                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                    <slot><p class="text-sm p-2 text-left">{{ $t('Better or Worse when this game is further from your usual than one game normally swings (the spread of your earlier games). Otherwise Typical.') }}</p></slot>
-                  </round-image>
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in lastGameRows" :key="row.key">
-              <td>{{ row.name }}</td>
-              <td>{{ format(row, row.game) }}</td>
-              <td>{{ format(row, row.usual) }}</td>
-              <td>{{ format(row, row.median) }}</td>
-              <td><span :class="verdictClass(row.direction)">{{ row.verdict }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <p v-if="!lastEvents.length" class="text-sm text-gray-light mb-8">{{ $t('Nothing flagged in this game.') }}</p>
-        <table v-else class="min-w-0 w-full mb-8">
-          <thead>
-            <tr>
-              <th>{{ $t('Time') }}</th>
-              <th>{{ $t('Signal') }}</th>
-              <th>{{ $t('What happened') }}</th>
-              <th>{{ $t('Replay') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(event, index) in lastEvents" :key="index">
-              <td>{{ clock(event.t_s) }}</td>
-              <td>{{ eventSignal(event) }}</td>
-              <td>{{ event.detail }}<template v-if="event.ref_hero_id"> ({{ heroName(event.ref_hero_id) }})</template></td>
-              <td>
-                <custom-button
-                  v-if="replayLink(event.replay_id)"
-                  :href="replayLink(event.replay_id) + '?t=' + event.t_s"
-                  :text="'Watch'"
-                  :alt="'Watch this moment in the replay viewer'"
-                  size="small"
-                ></custom-button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr>
+                <th>{{ $t('Signal') }}</th>
+                <th>{{ $t('This game') }}</th>
+                <th>
+                  <span class="inline-flex items-center gap-1">
+                    {{ $t('Your usual') }}
+                    <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                      <slot><p class="text-sm p-2 text-left">{{ $t('Your average over your earlier games under these filters (up to 200). Needs at least 5 earlier games.') }}</p></slot>
+                    </round-image>
+                  </span>
+                </th>
+                <th>{{ $t('Global median') }}</th>
+                <th>
+                  <span class="inline-flex items-center gap-1">
+                    {{ $t('Against your usual') }}
+                    <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                      <slot><p class="text-sm p-2 text-left">{{ $t('Better or Worse when this game is further from your usual than one game normally swings (the spread of your earlier games). Otherwise Typical.') }}</p></slot>
+                    </round-image>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in lastGameRows" :key="row.key">
+                <td>{{ row.name }}</td>
+                <td>{{ format(row, row.game) }}</td>
+                <td>{{ format(row, row.usual) }}</td>
+                <td>{{ format(row, row.median) }}</td>
+                <td><span :class="verdictClass(row.direction)">{{ row.verdict }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="!lastEvents.length" class="text-sm text-subtext">{{ $t('Nothing flagged in this game.') }}</p>
+          <table v-else class="min-w-0 w-full">
+            <thead>
+              <tr>
+                <th>{{ $t('Time') }}</th>
+                <th>{{ $t('Signal') }}</th>
+                <th>{{ $t('What happened') }}</th>
+                <th>{{ $t('Replay') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(event, index) in lastEvents" :key="index">
+                <td>{{ clock(event.t_s) }}</td>
+                <td>{{ eventSignal(event) }}</td>
+                <td>{{ event.detail }}<template v-if="event.ref_hero_id"> ({{ heroName(event.ref_hero_id) }})</template></td>
+                <td>
+                  <custom-button
+                    v-if="replayLink(event.replay_id)"
+                    :href="replayLink(event.replay_id) + '?t=' + event.t_s"
+                    :text="'Watch'"
+                    :alt="'Watch this moment in the replay viewer'"
+                    size="small"
+                  ></custom-button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </analytics-heading>
       </template>
 
       <!-- Are you improving: your last few games against your earlier ones, per signal (not for one game) -->
       <template v-if="!game">
-      <div class="flex flex-wrap items-start justify-between gap-4">
         <analytics-heading :title="'Are you improving?'" :takeaway="progressTakeaway">
-          {{ $t('Your average over your last :recentcount games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here the day after they are processed.', { recentcount: recentCount }) }}
-        </analytics-heading>
-        <tab-button :tab1text="'Last 3 games'" :tab2text="'Last 5 games'" :ignoreclick="true" @tab-click="setRecentCount" :overridedefaultside="recentCount === 3 ? 'left' : 'right'"></tab-button>
-      </div>
-      <p v-if="recentGames.length < recentCount + 5" class="text-center text-gray-light mb-8">
-        {{ $t('Not enough games yet: this needs at least :recentcount processed games under these filters (you have :recentgames).', { recentcount: recentCount + 5, recentgames: recentGames.length }) }}
-      </p>
-      <table v-else class="min-w-0 w-full mb-8">
-        <thead>
-          <tr>
-            <th>{{ $t('Signal') }}</th>
-            <th>{{ $t('Earlier games') }}</th>
-            <th>{{ $t('Last :recentcount', { recentcount: recentCount }) }}</th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Change') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('Last :recentcount minus earlier games. Whether up is good depends on the signal: for deaths and missed fights, a minus is better.', { recentcount: recentCount }) }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Verdict') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t("Improving or Worse when the change is bigger than your usual swing for :recentcount games (your earlier games' spread divided by the square root of :recentcount2). Otherwise About the same.", { recentcount: recentCount, recentcount2: recentCount }) }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="row in progressRows" :key="row.key">
-            <tr class="cursor-pointer" :class="{ 'font-bold': progressSelected === row.key }" @click="progressSelected = progressSelected === row.key ? null : row.key">
-              <td>
-                {{ row.name }}
-                <span v-if="row.focus" class="text-sm text-yellow ml-1">(working on)</span>
-              </td>
-              <td>{{ format(row, row.earlier) }}</td>
-              <td>{{ format(row, row.recent) }}</td>
-              <td>{{ changeText(row) }}</td>
-              <td>
-                <span :class="verdictClass(row.direction)">{{ row.verdict }}</span>
-                <div class="text-sm text-gray-light font-normal">{{ $t('usual swing :format', { format: format(row, row.swing) }) }}</div>
-              </td>
-            </tr>
-            <tr v-if="progressSelected === row.key">
-              <td colspan="5">
-                <multi-series-chart
-                  :labels="trend(row).labels"
-                  :yLabel="row.name"
-                  :series="trendSeries(row)"
-                ></multi-series-chart>
-                <p class="text-center text-sm text-gray-light">{{ $t('Your last :trend games under these filters, oldest to newest.', { trend: trend(row).labels.length }) }}</p>
-              </td>
-            </tr>
+          <template #info>
+            {{ $t('Your average over your last :recentcount games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here the day after they are processed.', { recentcount: recentCount }) }}
           </template>
-        </tbody>
-      </table>
+          <template #right>
+            <tab-button :dark="true" :tab1text="'Last 3 games'" :tab2text="'Last 5 games'" :ignoreclick="true" @tab-click="setRecentCount" :overridedefaultside="recentCount === 3 ? 'left' : 'right'"></tab-button>
+          </template>
+        <p v-if="recentGames.length < recentCount + 5" class="text-subtext">
+          {{ $t('Not enough games yet: this needs at least :recentcount processed games under these filters (you have :recentgames).', { recentcount: recentCount + 5, recentgames: recentGames.length }) }}
+        </p>
+        <table v-else class="min-w-0 w-full">
+          <thead>
+            <tr>
+              <th>{{ $t('Signal') }}</th>
+              <th>{{ $t('Earlier games') }}</th>
+              <th>{{ $t('Last :recentcount', { recentcount: recentCount }) }}</th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Change') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('Last :recentcount minus earlier games. Whether up is good depends on the signal: for deaths and missed fights, a minus is better.', { recentcount: recentCount }) }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Verdict') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t("Improving or Worse when the change is bigger than your usual swing for :recentcount games (your earlier games' spread divided by the square root of :recentcount2). Otherwise About the same.", { recentcount: recentCount, recentcount2: recentCount }) }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="row in progressRows" :key="row.key">
+              <tr class="cursor-pointer" :class="{ 'font-bold': progressSelected === row.key }" @click="progressSelected = progressSelected === row.key ? null : row.key">
+                <td>
+                  {{ row.name }}
+                  <span v-if="row.focus" class="text-sm text-yellow ml-1">(working on)</span>
+                </td>
+                <td>{{ format(row, row.earlier) }}</td>
+                <td>{{ format(row, row.recent) }}</td>
+                <td>{{ changeText(row) }}</td>
+                <td>
+                  <span :class="verdictClass(row.direction)">{{ row.verdict }}</span>
+                  <div class="text-sm text-gray-light font-normal">{{ $t('usual swing :format', { format: format(row, row.swing) }) }}</div>
+                </td>
+              </tr>
+              <tr v-if="progressSelected === row.key">
+                <td colspan="5">
+                  <multi-series-chart
+                    :labels="trend(row).labels"
+                    :yLabel="row.name"
+                    :series="trendSeries(row)"
+                  ></multi-series-chart>
+                  <p class="text-sm text-subtext">{{ $t('Your last :trend games under these filters, oldest to newest.', { trend: trend(row).labels.length }) }}</p>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        </analytics-heading>
       </template>
 
       <analytics-heading :title="'All signals'" :takeaway="allTakeaway">
-        {{ $t('Every signal, whatever its rating. Shares are a percentage of chances (fights, objectives, travel time); counts are per game; Camp duty is in percentage points above or below the norm for your hero. The Standing bar runs from worse (left) to better (right), with the global median marked in the middle. Click a signal for the numbers behind its ratings, who you are compared with, and recent examples.') }}
-      </analytics-heading>
-      <table class="min-w-0 w-full">
-        <thead>
-          <tr>
-            <th>{{ $t('Signal') }}</th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('You') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('Your rate across all your processed games under these filters.') }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Global median') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('The middle player in the global sample under these filters: half of players are above it, half below. Click a signal to see who it is compared with.') }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Standing') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('Where you rank among those players, taking into account which way is better for that signal (fewer deaths, more presence).') }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Signal') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('How strongly this habit goes with winning or losing across all players, re-checked nightly. High: it passes all three tests (linked to win rate beyond deaths, a 3+ point win-rate effect when it happens in the first 10 minutes, and consistent from game to game). Medium: one of the first two. Low: neither yet.') }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-            <th>
-              <span class="inline-flex items-center gap-1">
-                {{ $t('Your sample') }}
-                <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                  <slot><p class="text-sm p-2 text-left">{{ $t('How many of your games back your number. High: 30+, Medium: 10-29, Low: under 10. Some signals only count certain games (maps with bushes, games with mounts, strong camp heroes).') }}</p></slot>
-                </round-image>
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="signal in rows" :key="signal.key">
-            <tr class="cursor-pointer" :class="{ 'font-bold': selected === signal.key }" @click="selected = selected === signal.key ? null : signal.key">
-              <td>
-                <div>{{ signal.name }}</div>
-                <div class="text-sm text-gray-light">{{ signal.description }}</div>
-              </td>
-              <td>{{ format(signal, signal.value) }}</td>
-              <td>{{ signal.median === null ? '-' : format(signal, signal.median) }}</td>
-              <td :title="signal.basis">
-                <template v-if="signal.percentile === null">-</template>
-                <template v-else>
-                  <!-- Worse to better, median tick in the middle -->
-                  <div class="relative h-2 bg-lighten rounded min-w-[5rem] my-2" :title="standingText(signal)">
-                    <div class="absolute -top-1 h-4 w-px bg-gray-medium left-1/2"></div>
-                    <div class="absolute top-1/2 w-3 h-3 rounded-full -translate-x-1/2 -translate-y-1/2" :class="playersAhead(signal) > 50 ? 'bg-red' : 'bg-teal'" :style="{ left: standingPosition(signal) + '%' }"></div>
+        <template #info>
+          {{ $t('Every signal, whatever its rating. Shares are a percentage of chances (fights, objectives, travel time); counts are per game; Camp duty is in percentage points above or below the norm for your hero. The Standing bar runs from worse (left) to better (right), with the global median marked in the middle. Click a signal for the numbers behind its ratings, who you are compared with, and recent examples.') }}
+        </template>
+        <table class="min-w-0 w-full">
+          <thead>
+            <tr>
+              <th>{{ $t('Signal') }}</th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('You') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('Your rate across all your processed games under these filters.') }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Global median') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('The middle player in the global sample under these filters: half of players are above it, half below. Click a signal to see who it is compared with.') }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Standing') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('Where you rank among those players, taking into account which way is better for that signal (fewer deaths, more presence).') }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Signal') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('How strongly this habit goes with winning or losing across all players, re-checked nightly. High: it passes all three tests (linked to win rate beyond deaths, a 3+ point win-rate effect when it happens in the first 10 minutes, and consistent from game to game). Medium: one of the first two. Low: neither yet.') }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+              <th>
+                <span class="inline-flex items-center gap-1">
+                  {{ $t('Your sample') }}
+                  <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                    <slot><p class="text-sm p-2 text-left">{{ $t('How many of your games back your number. High: 30+, Medium: 10-29, Low: under 10. Some signals only count certain games (maps with bushes, games with mounts, strong camp heroes).') }}</p></slot>
+                  </round-image>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="signal in rows" :key="signal.key">
+              <tr class="cursor-pointer" :class="{ 'font-bold': selected === signal.key }" @click="selected = selected === signal.key ? null : signal.key">
+                <td>
+                  <div>{{ signal.name }}</div>
+                  <div class="text-sm text-subtext">{{ signal.description }}</div>
+                </td>
+                <td>{{ format(signal, signal.value) }}</td>
+                <td>{{ signal.median === null ? '-' : format(signal, signal.median) }}</td>
+                <td :title="signal.basis">
+                  <template v-if="signal.percentile === null">-</template>
+                  <template v-else>
+                    <!-- Worse to better, median tick in the middle -->
+                    <div class="relative h-2 bg-lighten rounded min-w-[5rem] my-2" :title="standingText(signal)">
+                      <div class="absolute -top-1 h-4 w-px bg-gray-medium left-1/2"></div>
+                      <div class="absolute top-1/2 w-3 h-3 rounded-full -translate-x-1/2 -translate-y-1/2" :class="playersAhead(signal) > 50 ? 'bg-red' : 'bg-teal'" :style="{ left: standingPosition(signal) + '%' }"></div>
+                    </div>
+                    <div class="text-sm">{{ standingText(signal) }}</div>
+                  </template>
+                </td>
+                <td :title="evidenceText(signal)">
+                  <span :class="confidenceClass(signal.confidence)">{{ signal.confidence }}</span>
+                </td>
+                <td :title="$t(':count games', { count: signal.sampleGames })">
+                  <span :class="confidenceClass(signal.sample)">{{ signal.sample }}</span>
+                </td>
+              </tr>
+              <tr v-if="selected === signal.key">
+                <td colspan="6">
+                  <p v-if="signal.caveat" class="text-sm text-subtext mb-2">{{ signal.caveat }}</p>
+                  <div class="text-sm text-subtext mb-2">
+                    <span class="inline-flex items-center gap-1">
+                      {{ evidenceText(signal) }}
+                      <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                        <slot><p class="text-sm p-2 text-left">{{ $t("Early-game effect: how much win rate changes when this happens in the first 10 minutes, in games that were equally close on deaths at that point (3+ points counts). Link beyond deaths: how closely players' rate tracks their win rate once deaths per game are accounted for (r from -1 to 1; 0.15+ in either direction counts). Habit consistency: how similar a player's odd and even games are (0.2+ counts).") }}</p></slot>
+                      </round-image>
+                    </span>
                   </div>
-                  <div class="text-sm">{{ standingText(signal) }}</div>
-                </template>
-              </td>
-              <td :title="evidenceText(signal)">
-                <span :class="confidenceClass(signal.confidence)">{{ signal.confidence }}</span>
-              </td>
-              <td :title="$t(':count games', { count: signal.sampleGames })">
-                <span :class="confidenceClass(signal.sample)">{{ signal.sample }}</span>
-              </td>
-            </tr>
-            <tr v-if="selected === signal.key">
-              <td colspan="6">
-                <p v-if="signal.caveat" class="text-sm text-gray-light mb-2">{{ signal.caveat }}</p>
-                <div class="text-sm text-gray-light mb-2">
-                  <span class="inline-flex items-center gap-1">
-                    {{ evidenceText(signal) }}
-                    <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                      <slot><p class="text-sm p-2 text-left">{{ $t("Early-game effect: how much win rate changes when this happens in the first 10 minutes, in games that were equally close on deaths at that point (3+ points counts). Link beyond deaths: how closely players' rate tracks their win rate once deaths per game are accounted for (r from -1 to 1; 0.15+ in either direction counts). Habit consistency: how similar a player's odd and even games are (0.2+ counts).") }}</p></slot>
-                    </round-image>
-                  </span>
-                </div>
-                <p v-if="signal.basis" class="text-sm text-gray-light mb-2">{{ $t('Compared with :basis.', { basis: signal.basis }) }}</p>
-                <p class="text-sm text-gray-light mb-2">{{ $t('Your sample: :samplegames games.', { samplegames: signal.sampleGames || 0 }) }}</p>
-                <p v-if="!examples(signal).length" class="text-sm">{{ $t('No recent examples.') }}</p>
-                <table v-if="examples(signal).length" class="min-w-0 w-full">
-                  <thead>
-                    <tr>
-                      <th>{{ $t('Date') }}</th>
-                      <th>{{ $t('Map') }}</th>
-                      <th>{{ $t('Hero') }}</th>
-                      <th>{{ $t('Time') }}</th>
-                      <th>{{ $t('What happened') }}</th>
-                      <th>{{ $t('Replay') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(event, index) in examples(signal)" :key="index">
-                      <td>{{ formatDate(event.game_date) }}</td>
-                      <td>{{ mapName(event.game_map) }}</td>
-                      <td>{{ heroName(event.hero_id) }}</td>
-                      <td>{{ clock(event.t_s) }}</td>
-                      <td>{{ event.detail }}<template v-if="event.ref_hero_id"> ({{ heroName(event.ref_hero_id) }})</template></td>
-                      <td>
-                        <custom-button
-                          v-if="replayLink(event.replay_id)"
-                          :href="replayLink(event.replay_id) + '?t=' + event.t_s"
-                          :text="'Watch'"
-                          :alt="'Watch this moment in the replay viewer'"
-                          size="small"
-                        ></custom-button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
+                  <p v-if="signal.basis" class="text-sm text-subtext mb-2">{{ $t('Compared with :basis.', { basis: signal.basis }) }}</p>
+                  <p class="text-sm text-subtext mb-2">{{ $t('Your sample: :samplegames games.', { samplegames: signal.sampleGames || 0 }) }}</p>
+                  <p v-if="!examples(signal).length" class="text-sm">{{ $t('No recent examples.') }}</p>
+                  <table v-if="examples(signal).length" class="min-w-0 w-full">
+                    <thead>
+                      <tr>
+                        <th>{{ $t('Date') }}</th>
+                        <th>{{ $t('Map') }}</th>
+                        <th>{{ $t('Hero') }}</th>
+                        <th>{{ $t('Time') }}</th>
+                        <th>{{ $t('What happened') }}</th>
+                        <th>{{ $t('Replay') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(event, index) in examples(signal)" :key="index">
+                        <td>{{ formatDate(event.game_date) }}</td>
+                        <td>{{ mapName(event.game_map) }}</td>
+                        <td>{{ heroName(event.hero_id) }}</td>
+                        <td>{{ clock(event.t_s) }}</td>
+                        <td>{{ event.detail }}<template v-if="event.ref_hero_id"> ({{ heroName(event.ref_hero_id) }})</template></td>
+                        <td>
+                          <custom-button
+                            v-if="replayLink(event.replay_id)"
+                            :href="replayLink(event.replay_id) + '?t=' + event.t_s"
+                            :text="'Watch'"
+                            :alt="'Watch this moment in the replay viewer'"
+                            size="small"
+                          ></custom-button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </analytics-heading>
     </template>
   </div>
 </template>

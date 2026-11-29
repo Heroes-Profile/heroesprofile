@@ -1,29 +1,27 @@
 <template>
-  <!-- Laid out like the Match History page: Compact / Expanded toggle and pager, then the rows or the cards.
-       A whole row (or card) picks that match. -->
-  <div>
-    <!-- `compact` means the game cards, labelled Expanded, as on Match History -->
-    <div class="flex flex-wrap justify-end items-center gap-4">
-      <tab-button :tab1text="'Compact'" :tab2text="'Expanded'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
-      <pagination-bar :current="page" :last="pages" @page="setPage"></pagination-bar>
+  <!-- Laid out like the Match History page: Compact / Expanded toggle and pager in the header, then the rows or the
+       cards. A whole row (or card) picks that match. -->
+  <panel-box :title="'Pick a match to see it on its own'" :subtitle="'Every other tab then shows that single game, compared with your usual on the same hero.'" :divider="false">
+    <template #right>
+      <div class="flex flex-wrap items-center gap-4">
+        <!-- `compact` means the game cards, labelled Expanded, as on Match History -->
+        <tab-button :tab1text="'Compact'" :tab2text="'Expanded'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
+        <pagination-bar :current="page" :last="pages" @page="setPage"></pagination-bar>
+      </div>
+    </template>
+    <!-- The rows link to the match page; here they pick the match instead -->
+    <div v-if="compact">
+      <game-summary-header></game-summary-header>
+      <game-summary-box v-for="game in shown" :key="game.replayID" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
     </div>
-    <div class="py-4">
-      <panel-box>
-        <!-- The rows link to the match page; here they pick the match instead -->
-        <div v-if="compact">
-          <game-summary-header></game-summary-header>
-          <game-summary-box v-for="game in shown" :key="game.replayID" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
-        </div>
-        <!-- Wide rows scroll sideways on narrow screens -->
-        <div v-else class="overflow-x-auto">
-          <div class="md:min-w-max w-full">
-            <game-summary-header :compact="true"></game-summary-header>
-            <game-summary-box v-for="game in shown" :key="game.replayID" :compact="true" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
-          </div>
-        </div>
-      </panel-box>
+    <!-- Wide rows scroll sideways on narrow screens -->
+    <div v-else class="overflow-x-auto">
+      <div class="md:min-w-max w-full">
+        <game-summary-header :compact="true"></game-summary-header>
+        <game-summary-box v-for="game in shown" :key="game.replayID" :compact="true" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
+      </div>
     </div>
-  </div>
+  </panel-box>
 </template>
 
 <script>

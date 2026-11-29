@@ -1,108 +1,119 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <!-- The answers first -->
-    <div class="flex flex-wrap justify-center gap-4 mb-8">
-      <stat-box class="w-[23%] max-md:w-[48%]" :title="'First to 10'" :value="game ? yesNo(tiers.you.first_to_10) : share(tiers.you.first_to_10, tiers.you.games)" :secondstat="share(tiers.base.first_to_10, tiers.base.games)" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box v-if="game" class="w-[23%] max-md:w-[48%]" :title="'At 15 Min'" :value="stateAt15" color="yellow"></stat-box>
-      <stat-box v-else class="w-[23%] max-md:w-[48%]" :title="'Comeback Win %'" :value="comebackRate('you', 15, 'behind')" :secondstat="comebackRate('global', 15, 'behind')" :secondcaption="'global'" color="yellow"></stat-box>
-      <stat-box class="w-[23%] max-md:w-[48%]" :title="'Lead at 15 Min'" :value="signed(leadAt('you', 15, 'lead'))" :secondstat="signed(leadAt('global', 15, 'lead'))" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box v-if="game" class="w-[23%] max-md:w-[48%]" :title="'First Objective'" :value="yesNo(objectives.you.win_rate_first_objective !== null && objectives.you.win_rate_first_objective !== undefined)" color="yellow"></stat-box>
-      <stat-box v-else class="w-[23%] max-md:w-[48%]" :title="'Objective Win %'" :value="percent(objectives.you.win_rate_first_objective)" :secondstat="percent(objectives.base.win_rate_first_objective)" :secondcaption="'global'" color="yellow"></stat-box>
+    <div class="flex flex-wrap gap-4">
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First to 10'" :value="game ? yesNo(tiers.you.first_to_10) : share(tiers.you.first_to_10, tiers.you.games)" :secondstat="share(tiers.base.first_to_10, tiers.base.games)" :secondcaption="'global'"></stat-box>
+      <stat-box v-if="game" :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'At 15 Min'" :value="stateAt15"></stat-box>
+      <stat-box v-else :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Comeback Win %'" :value="comebackRate('you', 15, 'behind')" :secondstat="comebackRate('global', 15, 'behind')" :secondcaption="'global'"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Lead at 15 Min'" :value="signed(leadAt('you', 15, 'lead'))" :secondstat="signed(leadAt('global', 15, 'lead'))" :secondcaption="'global'"></stat-box>
+      <stat-box v-if="game" :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First Objective'" :value="yesNo(objectives.you.win_rate_first_objective !== null && objectives.you.win_rate_first_objective !== undefined)"></stat-box>
+      <stat-box v-else :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Objective Win %'" :value="percent(objectives.you.win_rate_first_objective)" :secondstat="percent(objectives.base.win_rate_first_objective)" :secondcaption="'global'"></stat-box>
     </div>
 
     <!-- Level lead -->
     <analytics-heading :title="'Level lead over the game'" :takeaway="leadTakeaway">
-      {{ $t('How your games unfold over time: team levels, talent tier races, objectives, experience and kills. Each number is your average over the games matching the filters, next to a global sample of all players on the same filters. Team level and experience are shared by the whole team, so most of these reflect your team, not just you.') }}
-      <br /><br />
-      {{ $t("This chart is your team's level minus the enemy team's level at each minute, averaged over the games still running at that minute. Above 0 means ahead. Late minutes come from fewer, longer games, so they jump around more.") }}
+      <template #info>
+        {{ $t('How your games unfold over time: team levels, talent tier races, objectives, experience and kills. Each number is your average over the games matching the filters, next to a global sample of all players on the same filters. Team level and experience are shared by the whole team, so most of these reflect your team, not just you.') }}
+        <br /><br />
+        {{ $t("This chart is your team's level minus the enemy team's level at each minute, averaged over the games still running at that minute. Above 0 means ahead. Late minutes come from fewer, longer games, so they jump around more.") }}
+      </template>
+      <multi-series-chart
+        :labels="leadMinutes"
+        :title="'Level lead over the game'"
+        :yLabel="'Levels ahead'"
+        :reference="0"
+        :referenceLabel="'Even'"
+        :series="leadSeries"
+      ></multi-series-chart>
     </analytics-heading>
-    <multi-series-chart
-      class="max-w-[75rem] mx-auto mb-8"
-      :labels="leadMinutes"
-      :yLabel="'Levels ahead'"
-      :reference="0"
-      :referenceLabel="'Even'"
-      :series="leadSeries"
-    ></multi-series-chart>
 
     <!-- Comebacks -->
     <analytics-heading :title="'Win rate by level state'" :takeaway="comebackTakeaway">
-      {{ $t('At 10, 15 and 20 minutes each game is marked behind, even or ahead in team level. Each bar is the win rate from that state; hover for the number of games. Games that ended before the checkpoint are left out.') }}
+      <template #info>
+        {{ $t('At 10, 15 and 20 minutes each game is marked behind, even or ahead in team level. Each bar is the win rate from that state; hover for the number of games. Games that ended before the checkpoint are left out.') }}
+      </template>
+      <multi-series-chart
+        type="bar"
+        format="percent"
+        :title="'Win rate by level state'"
+        :reference="50"
+        :referenceLabel="'50%'"
+        :labels="comebackChart.labels"
+        :series="comebackChart.series"
+      ></multi-series-chart>
+      <analytics-numbers>
+        <table class="min-w-0 w-full">
+          <thead>
+            <tr><th>{{ $t('At') }}</th><th>{{ $t('Behind (you)') }}</th><th>{{ $t('Behind (global)') }}</th><th>{{ $t('Even (you)') }}</th><th>{{ $t('Even (global)') }}</th><th>{{ $t('Ahead (you)') }}</th><th>{{ $t('Ahead (global)') }}</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="minute in checkpoints" :key="minute">
+              <td>{{ $t(':minute min', { minute: minute }) }}</td>
+              <template v-for="state in states" :key="state">
+                <td>{{ comeback('you', minute, state) }}</td>
+                <td>{{ comeback('global', minute, state) }}</td>
+              </template>
+            </tr>
+          </tbody>
+        </table>
+      </analytics-numbers>
     </analytics-heading>
-    <multi-series-chart
-      class="max-w-[75rem] mx-auto"
-      type="bar"
-      format="percent"
-      :reference="50"
-      :referenceLabel="'50%'"
-      :labels="comebackChart.labels"
-      :series="comebackChart.series"
-    ></multi-series-chart>
-    <analytics-numbers>
-      <table class="min-w-0 w-full">
-        <thead>
-          <tr><th>{{ $t('At') }}</th><th>{{ $t('Behind (you)') }}</th><th>{{ $t('Behind (global)') }}</th><th>{{ $t('Even (you)') }}</th><th>{{ $t('Even (global)') }}</th><th>{{ $t('Ahead (you)') }}</th><th>{{ $t('Ahead (global)') }}</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="minute in checkpoints" :key="minute">
-            <td>{{ $t(':minute min', { minute: minute }) }}</td>
-            <template v-for="state in states" :key="state">
-              <td>{{ comeback('you', minute, state) }}</td>
-              <td>{{ comeback('global', minute, state) }}</td>
-            </template>
-          </tr>
-        </tbody>
-      </table>
-    </analytics-numbers>
 
     <!-- Talent tier windows -->
     <analytics-heading :title="'Talent tier races'" :takeaway="tierTakeaway">
-      {{ $t('First to 10 / 20: share of games where your team reached level 10 (or 20) before the enemy; reaching it at the same second does not count. Win %: your win rate in those games. Time ahead: how long your team had the level before the enemy got it (or the game ended), averaged over games where your team reached it; negative means the enemy usually got there first.') }}
+      <template #info>
+        {{ $t('First to 10 / 20: share of games where your team reached level 10 (or 20) before the enemy; reaching it at the same second does not count. Win %: your win rate in those games. Time ahead: how long your team had the level before the enemy got it (or the game ended), averaged over games where your team reached it; negative means the enemy usually got there first.') }}
+      </template>
+      <div class="flex flex-wrap gap-4">
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First to 10'" :value="game ? yesNo(tiers.you.first_to_10) : share(tiers.you.first_to_10, tiers.you.games)" :secondstat="share(tiers.base.first_to_10, tiers.base.games)" :secondcaption="'global'"></stat-box>
+        <stat-box v-if="!game" :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First-10 Win %'" :value="percent(tiers.you.win_rate_first_to_10)" :secondstat="percent(tiers.base.win_rate_first_to_10)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Ahead to 10'" :value="signedClock(tiers.you.avg_seconds_ahead_10)" :secondstat="signedClock(tiers.base.avg_seconds_ahead_10)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First to 20'" :value="game ? yesNo(tiers.you.first_to_20) : share(tiers.you.first_to_20, tiers.you.games)" :secondstat="share(tiers.base.first_to_20, tiers.base.games)" :secondcaption="'global'"></stat-box>
+        <stat-box v-if="!game" :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'First-20 Win %'" :value="percent(tiers.you.win_rate_first_to_20)" :secondstat="percent(tiers.base.win_rate_first_to_20)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Ahead to 20'" :value="signedClock(tiers.you.avg_seconds_ahead_20)" :secondstat="signedClock(tiers.base.avg_seconds_ahead_20)" :secondcaption="'global'"></stat-box>
+      </div>
     </analytics-heading>
-    <div class="flex flex-wrap justify-center gap-4 mb-8">
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'First to 10'" :value="game ? yesNo(tiers.you.first_to_10) : share(tiers.you.first_to_10, tiers.you.games)" :secondstat="share(tiers.base.first_to_10, tiers.base.games)" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box v-if="!game" class="w-[30%] max-md:w-[48%]" :title="'First-10 Win %'" :value="percent(tiers.you.win_rate_first_to_10)" :secondstat="percent(tiers.base.win_rate_first_to_10)" :secondcaption="'global'" color="yellow"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Ahead to 10'" :value="signedClock(tiers.you.avg_seconds_ahead_10)" :secondstat="signedClock(tiers.base.avg_seconds_ahead_10)" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'First to 20'" :value="game ? yesNo(tiers.you.first_to_20) : share(tiers.you.first_to_20, tiers.you.games)" :secondstat="share(tiers.base.first_to_20, tiers.base.games)" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box v-if="!game" class="w-[30%] max-md:w-[48%]" :title="'First-20 Win %'" :value="percent(tiers.you.win_rate_first_to_20)" :secondstat="percent(tiers.base.win_rate_first_to_20)" :secondcaption="'global'" color="yellow"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Ahead to 20'" :value="signedClock(tiers.you.avg_seconds_ahead_20)" :secondstat="signedClock(tiers.base.avg_seconds_ahead_20)" :secondcaption="'global'" color="teal"></stat-box>
-    </div>
 
     <!-- Objectives -->
     <analytics-heading :title="'Objectives, camps and forts'" :takeaway="objectiveTakeaway">
-      {{ $t("Times are the average game time of your team's first map objective, first mercenary camp capture and first enemy fort destroyed, in games where it happened. Win % is your win rate in games where your team got it before the enemy. Objectives differ by map, so filter to one map for a fair comparison.") }}
+      <template #info>
+        {{ $t("Times are the average game time of your team's first map objective, first mercenary camp capture and first enemy fort destroyed, in games where it happened. Win % is your win rate in games where your team got it before the enemy. Objectives differ by map, so filter to one map for a fair comparison.") }}
+      </template>
+      <div class="grid md:grid-cols-2 gap-4">
+        <multi-series-chart type="bar" format="mmss" :labels="objectiveLabels" :title="'When your team gets it first'" :yLabel="'Game time'" :series="objectiveTimes"></multi-series-chart>
+        <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :labels="objectiveLabels" :title="'Win % when your team gets it first'" :series="objectiveWins"></multi-series-chart>
+      </div>
     </analytics-heading>
-    <div class="grid md:grid-cols-2 gap-6 mb-8">
-      <multi-series-chart type="bar" format="mmss" :labels="objectiveLabels" :title="'When your team gets it first'" :yLabel="'Game time'" :series="objectiveTimes"></multi-series-chart>
-      <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :labels="objectiveLabels" :title="'Win % when your team gets it first'" :series="objectiveWins"></multi-series-chart>
-    </div>
 
     <!-- XP sources -->
     <analytics-heading :title="'Team XP sources at game end'" :takeaway="xpTakeaway">
-      {{ $t("Your team's total experience at the end of the game, split by where it came from. Passive is the experience every team gains automatically over time. Averaged separately for wins and losses.") }}
+      <template #info>
+        {{ $t("Your team's total experience at the end of the game, split by where it came from. Passive is the experience every team gains automatically over time. Averaged separately for wins and losses.") }}
+      </template>
+      <div class="grid md:grid-cols-2 gap-4">
+        <multi-series-chart type="bar" :labels="xpLabels" :title="'Wins'" :yLabel="'Experience'" :series="xpWon"></multi-series-chart>
+        <multi-series-chart type="bar" :labels="xpLabels" :title="'Losses'" :yLabel="'Experience'" :series="xpLost"></multi-series-chart>
+      </div>
     </analytics-heading>
-    <div class="grid md:grid-cols-2 gap-6 mb-8">
-      <multi-series-chart type="bar" :labels="xpLabels" :title="'Wins'" :yLabel="'Experience'" :series="xpWon"></multi-series-chart>
-      <multi-series-chart type="bar" :labels="xpLabels" :title="'Losses'" :yLabel="'Experience'" :series="xpLost"></multi-series-chart>
-    </div>
 
     <!-- Takedowns -->
     <analytics-heading :title="'Takedown participation'" :takeaway="takedownTakeaway">
-      {{ $t("Participation is the share of your team's kills on enemy heroes that you were credited in (kill or assist). Takedowns / Game counts those kills; Solo Kills / Game counts kills where you were the only hero credited. The chart splits participation by game phase.") }}
+      <template #info>
+        {{ $t("Participation is the share of your team's kills on enemy heroes that you were credited in (kill or assist). Takedowns / Game counts those kills; Solo Kills / Game counts kills where you were the only hero credited. The chart splits participation by game phase.") }}
+      </template>
+      <div class="flex flex-wrap gap-4">
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Participation'" :value="percent(takedowns.you.participation)" :secondstat="percent(takedowns.base.participation)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Takedowns') : $t('Takedowns/Game')" :value="round(takedowns.you.takedowns)" :secondstat="round(takedowns.base.takedowns)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Solo Kills') : $t('Solo Kills/Game')" :value="round(takedowns.you.solo_kills, 2)" :secondstat="round(takedowns.base.solo_kills, 2)" :secondcaption="'global'"></stat-box>
+      </div>
+      <multi-series-chart
+        type="bar"
+        format="percent"
+        :labels="phaseLabels"
+        :title="'Share of enemy deaths you take part in, by game phase'"
+        :series="takedownSeries"
+      ></multi-series-chart>
     </analytics-heading>
-    <div class="flex flex-wrap justify-center gap-4 mb-4">
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Participation'" :value="percent(takedowns.you.participation)" :secondstat="percent(takedowns.base.participation)" :secondcaption="'global'" color="teal"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="game ? $t('Takedowns') : $t('Takedowns/Game')" :value="round(takedowns.you.takedowns)" :secondstat="round(takedowns.base.takedowns)" :secondcaption="'global'" color="yellow"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="game ? $t('Solo Kills') : $t('Solo Kills/Game')" :value="round(takedowns.you.solo_kills, 2)" :secondstat="round(takedowns.base.solo_kills, 2)" :secondcaption="'global'" color="teal"></stat-box>
-    </div>
-    <multi-series-chart
-      class="max-w-[75rem] mx-auto mb-8"
-      type="bar"
-      format="percent"
-      :labels="phaseLabels"
-      :title="'Share of enemy deaths you take part in, by game phase'"
-      :series="takedownSeries"
-    ></multi-series-chart>
   </div>
 </template>
 

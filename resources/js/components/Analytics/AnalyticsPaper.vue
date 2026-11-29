@@ -1,43 +1,45 @@
 <template>
   <!-- The methodology for the open tab: abstract always shown, the rest on request -->
-  <article class="max-w-[68.75rem] mx-auto mt-16 mb-10 px-4">
-    <header class="border-t border-gray-light pt-6 mb-4">
-      <p class="text-xs uppercase text-gray-light mb-1">{{ $t('Methodology') }}</p>
+  <article class="bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-4">
+    <header>
+      <p class="text-xs uppercase text-teal font-semibold mb-1">{{ $t('Methodology') }}</p>
       <h2 class="text-2xl font-bold mb-1">{{ paper.title }}</h2>
-      <p class="text-sm text-gray-light">Heroes Profile Analytics &middot; {{ paper.version }}</p>
+      <p class="text-sm text-subtext">Heroes Profile Analytics &middot; {{ paper.version }}</p>
     </header>
 
-    <section class="mb-4">
+    <section class="max-w-[60rem]">
       <h3 class="text-lg font-bold mb-1">{{ $t('Abstract') }}</h3>
-      <p class="text-sm leading-relaxed">{{ paper.abstract }}</p>
+      <p class="text-sm leading-relaxed text-subtext">{{ paper.abstract }}</p>
     </section>
 
+    <div v-if="open" class="max-w-[60rem] flex flex-col gap-6">
+      <section v-for="(section, index) in sections" :key="index">
+        <h3 class="text-lg font-bold mb-2">{{ index + 1 }}. {{ section.heading }}</h3>
+        <template v-for="(block, b) in section.body" :key="b">
+          <p v-if="typeof block === 'string'" class="text-sm leading-relaxed text-subtext mb-2">{{ block }}</p>
+          <p v-else-if="block.formula" class="text-sm bg-surface-1 rounded-control px-3 py-2 mb-2 overflow-x-auto">{{ block.formula }}</p>
+          <p v-else-if="block.parts" class="text-sm leading-relaxed text-subtext mb-2">
+            <template v-for="(part, i) in block.parts" :key="i">
+              <a v-if="part.href" :href="part.href" target="_blank" class="link">{{ part.label }}</a>
+              <template v-else>{{ part }}</template>
+            </template>
+          </p>
+          <ul v-else-if="block.list" class="list-disc ml-6 text-sm leading-relaxed text-subtext mb-2">
+            <li v-for="(item, i) in block.list" :key="i">{{ item }}</li>
+          </ul>
+        </template>
+      </section>
+    </div>
+
+    <!-- After the sections, so Hide is where the reading ends -->
     <custom-button
+      class="self-start"
       @click="open = !open"
       :text="open ? $t('Hide the methodology') : $t('Read the full methodology')"
       :alt="open ? $t('Hide the methodology') : $t('Read the full methodology')"
       size="small"
       :ignoreclick="true"
     ></custom-button>
-
-    <div v-if="open" class="mt-6">
-      <section v-for="(section, index) in sections" :key="index" class="mb-6">
-        <h3 class="text-lg font-bold mb-2">{{ index + 1 }}. {{ section.heading }}</h3>
-        <template v-for="(block, b) in section.body" :key="b">
-          <p v-if="typeof block === 'string'" class="text-sm leading-relaxed mb-2">{{ block }}</p>
-          <p v-else-if="block.formula" class="text-sm bg-darken rounded px-3 py-2 mb-2 overflow-x-auto">{{ block.formula }}</p>
-          <p v-else-if="block.parts" class="text-sm leading-relaxed mb-2">
-            <template v-for="(part, i) in block.parts" :key="i">
-              <a v-if="part.href" :href="part.href" target="_blank" class="link">{{ part.label }}</a>
-              <template v-else>{{ part }}</template>
-            </template>
-          </p>
-          <ul v-else-if="block.list" class="list-disc ml-6 text-sm leading-relaxed mb-2">
-            <li v-for="(item, i) in block.list" :key="i">{{ item }}</li>
-          </ul>
-        </template>
-      </section>
-    </div>
   </article>
 </template>
 

@@ -1,72 +1,82 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <p v-if="!games.length" class="text-center text-gray-light">{{ $t('No games match the current filters.') }}</p>
 
     <template v-else>
       <!-- The answers first -->
-      <div class="flex flex-wrap justify-center gap-4 mb-8">
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Sessions'" :value="sessions.length" color="teal"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Games per Session'" :value="round(sessions.reduce((sum, s) => sum + s.length, 0) / Math.max(1, sessions.length))" color="yellow"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Win Rate After a Win'" :value="winRate(afterResult(true))" color="teal"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Win Rate After a Loss'" :value="winRate(afterResult(false))" color="red"></stat-box>
+      <div class="flex flex-wrap gap-4">
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Sessions'" :value="sessions.length"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Games per Session'" :value="round(sessions.reduce((sum, s) => sum + s.length, 0) / Math.max(1, sessions.length))"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate After a Win'" :value="winRate(afterResult(true))"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate After a Loss'" :value="winRate(afterResult(false))"></stat-box>
       </div>
 
       <!-- Sessions: does your play drop off the longer you play -->
       <analytics-heading :title="'Do you play worse the longer you play?'" :takeaway="dropTakeaway">
-        {{ $t("A session is a run of games with no break longer than 30 minutes between the end of one game and the start of the next. Sessions are built from all your games, then only the games matching the current filters are counted, at their place in the session. Each point is your 1st, 2nd, 3rd... game of a session; Game 6+ combines every later game. Besides win rate, it shows how you played: deaths, overstaying lost fights and being caught first per 10 minutes of game, time spent dead, and your presence at fights and at your team's objectives. These come from the nightly coaching run, so games processed today join tomorrow. The answer compares your first two games of a session with your 4th game on.") }}
+        <template #info>
+          {{ $t("A session is a run of games with no break longer than 30 minutes between the end of one game and the start of the next. Sessions are built from all your games, then only the games matching the current filters are counted, at their place in the session. Each point is your 1st, 2nd, 3rd... game of a session; Game 6+ combines every later game. Besides win rate, it shows how you played: deaths, overstaying lost fights and being caught first per 10 minutes of game, time spent dead, and your presence at fights and at your team's objectives. These come from the nightly coaching run, so games processed today join tomorrow. The answer compares your first two games of a session with your 4th game on.") }}
+        </template>
+        <div class="grid md:grid-cols-2 gap-4">
+          <multi-series-chart type="line" format="percent" :min="0" :max="100" :reference="50" :labels="positionLabels" :title="'Win rate and presence by game number in a session'" :series="positionShareSeries"></multi-series-chart>
+          <multi-series-chart type="line" format="number" :labels="positionLabels" :title="'Per 10 minutes, by game number in a session'" :series="positionRateSeries"></multi-series-chart>
+        </div>
       </analytics-heading>
-      <div class="grid md:grid-cols-2 gap-6 mb-8">
-        <multi-series-chart type="line" format="percent" :min="0" :max="100" :reference="50" :labels="positionLabels" :title="'Win rate and presence by game number in a session'" :series="positionShareSeries"></multi-series-chart>
-        <multi-series-chart type="line" format="number" :labels="positionLabels" :title="'Per 10 minutes, by game number in a session'" :series="positionRateSeries"></multi-series-chart>
-      </div>
 
       <!-- Tilt -->
       <analytics-heading :title="'After a win or a loss'" :takeaway="sessionTakeaway">
-        {{ $t('Win Rate After a Win (or Loss) uses only games whose previous game in the same session was a win (or loss), so the first game of each session is not counted. A low after-a-loss rate can be a sign of tilt.') }}
+        <template #info>
+          {{ $t('Win Rate After a Win (or Loss) uses only games whose previous game in the same session was a win (or loss), so the first game of each session is not counted. A low after-a-loss rate can be a sign of tilt.') }}
+        </template>
       </analytics-heading>
 
       <!-- Time of day -->
       <analytics-heading :title="'When you play'" :takeaway="timeTakeaway">
-        {{ $t("Win rate by the hour and weekday each game started, in your browser's local time zone. Time of day is grouped into four-hour blocks.") }}
+        <template #info>
+          {{ $t("Win rate by the hour and weekday each game started, in your browser's local time zone. Time of day is grouped into four-hour blocks.") }}
+        </template>
+        <div class="grid md:grid-cols-2 gap-4">
+          <multi-series-chart type="bar" format="percent" :reference="50" :labels="hourBuckets.map(b => b.label)" :title="'Win rate by time of day'" :series="hourSeries"></multi-series-chart>
+          <multi-series-chart type="bar" format="percent" :reference="50" :labels="dayNames" :title="'Win rate by day of week'" :series="daySeries"></multi-series-chart>
+        </div>
       </analytics-heading>
-      <div class="grid md:grid-cols-2 gap-6 mb-8">
-        <multi-series-chart type="bar" format="percent" :reference="50" :labels="hourBuckets.map(b => b.label)" :title="'Win rate by time of day'" :series="hourSeries"></multi-series-chart>
-        <multi-series-chart type="bar" format="percent" :reference="50" :labels="dayNames" :title="'Win rate by day of week'" :series="daySeries"></multi-series-chart>
-      </div>
 
       <!-- Game length -->
       <analytics-heading :title="'Game length'" :takeaway="lengthTakeaway">
-        {{ $t('Your win rate on each map split by how long the game lasted. Hover a bar for how many of your games fall in that length range.') }}
+        <template #info>
+          {{ $t('Your win rate on each map split by how long the game lasted. Hover a bar for how many of your games fall in that length range.') }}
+        </template>
+        <multi-series-chart type="bar" format="percent" :reference="50" :labels="byMap.map(row => mapName(row.map))" :title="'Win rate by game length on each map'" :series="lengthSeries"></multi-series-chart>
+        <analytics-numbers>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr><th>{{ $t('Map') }}</th><th>{{ $t('Games') }}</th><th><span class="inline-flex items-center gap-1">{{ $t('Average length') }} <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true"><slot><p class="text-sm p-2 text-left">{{ $t('Mean game length on that map, in minutes and seconds.') }}</p></slot></round-image></span></th><th v-for="b in lengthBuckets" :key="b.label">{{ b.label }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in byMap" :key="row.map">
+                <td>{{ mapName(row.map) }}</td>
+                <td>{{ row.games.length }}</td>
+                <td>{{ clock(row.games.reduce((sum, g) => sum + g.length_s, 0) / row.games.length) }}</td>
+                <td v-for="b in lengthBuckets" :key="b.label">{{ bucketWinRate(row.games, b) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-2 text-gray-light">{{ $t('The number in brackets is how many of your games fall in that length range; - means none.') }}</p>
+        </analytics-numbers>
       </analytics-heading>
-      <multi-series-chart type="bar" format="percent" :reference="50" :labels="byMap.map(row => mapName(row.map))" :title="'Win rate by game length on each map'" :series="lengthSeries"></multi-series-chart>
-      <analytics-numbers>
-        <table class="min-w-0 w-full">
-          <thead>
-            <tr><th>{{ $t('Map') }}</th><th>{{ $t('Games') }}</th><th><span class="inline-flex items-center gap-1">{{ $t('Average length') }} <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true"><slot><p class="text-sm p-2 text-left">{{ $t('Mean game length on that map, in minutes and seconds.') }}</p></slot></round-image></span></th><th v-for="b in lengthBuckets" :key="b.label">{{ b.label }}</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in byMap" :key="row.map">
-              <td>{{ mapName(row.map) }}</td>
-              <td>{{ row.games.length }}</td>
-              <td>{{ clock(row.games.reduce((sum, g) => sum + g.length_s, 0) / row.games.length) }}</td>
-              <td v-for="b in lengthBuckets" :key="b.label">{{ bucketWinRate(row.games, b) }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="mt-2 text-gray-light">{{ $t('The number in brackets is how many of your games fall in that length range; - means none.') }}</p>
-      </analytics-numbers>
 
       <!-- Disconnects -->
       <analytics-heading :title="'Disconnects'" :takeaway="dcTakeaway">
-        {{ $t('Each box is your win rate in those games, with how many games it covers. A disconnect (DC) is any player leaving more than 30 seconds before the game ended, even if they rejoined later. Leaving in the last 30 seconds is treated as the normal end-of-game exit. "You disconnected" counts games where you disconnected, "a teammate disconnected" games where another player on your team did, and "an enemy disconnected" games where anyone on the enemy team did. A game can count in more than one. No disconnects uses only games where nobody disconnected.') }}
+        <template #info>
+          {{ $t('Each box is your win rate in those games, with how many games it covers. A disconnect (DC) is any player leaving more than 30 seconds before the game ended, even if they rejoined later. Leaving in the last 30 seconds is treated as the normal end-of-game exit. "You disconnected" counts games where you disconnected, "a teammate disconnected" games where another player on your team did, and "an enemy disconnected" games where anyone on the enemy team did. A game can count in more than one. No disconnects uses only games where nobody disconnected.') }}
+        </template>
+        <div class="flex flex-wrap gap-4">
+          <!-- Each is your win rate in those games, with how many games beside it -->
+          <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" title="You DC'd" :value="percent(dc.win_rate_you_dc)" :secondstat="orDash(dc.you_dc_games)" :secondcaption="'games'"></stat-box>
+          <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" title="Teammate DC'd" :value="percent(dc.win_rate_mate_dc)" :secondstat="orDash(dc.mate_dc_games)" :secondcaption="'games'"></stat-box>
+          <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" title="Enemy DC'd" :value="percent(dc.win_rate_enemy_dc)" :secondstat="orDash(dc.enemy_dc_games)" :secondcaption="'games'"></stat-box>
+          <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'No DCs'" :value="percent(dc.win_rate_no_dc)"></stat-box>
+        </div>
       </analytics-heading>
-      <div class="flex flex-wrap justify-center gap-4">
-        <!-- Each is your win rate in those games, with how many games beside it -->
-        <stat-box class="w-[23%] max-md:w-[48%]" title="You DC'd" :value="percent(dc.win_rate_you_dc)" :secondstat="orDash(dc.you_dc_games)" :secondcaption="'games'" color="red"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" title="Teammate DC'd" :value="percent(dc.win_rate_mate_dc)" :secondstat="orDash(dc.mate_dc_games)" :secondcaption="'games'" color="red"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" title="Enemy DC'd" :value="percent(dc.win_rate_enemy_dc)" :secondstat="orDash(dc.enemy_dc_games)" :secondcaption="'games'" color="teal"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'No DCs'" :value="percent(dc.win_rate_no_dc)" color="yellow"></stat-box>
-      </div>
     </template>
   </div>
 </template>

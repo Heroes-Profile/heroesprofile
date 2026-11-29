@@ -75,19 +75,24 @@
     </div>
 
     <!-- Esports games: a Win/Loss tag and the team they played, where a ranked game shows MMR -->
-    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start px-4 w-[26.875rem] shrink-0">
+    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start px-4 w-full 2xl:w-[31rem] shrink-0">
       <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase tracking-wider', data.winner === 1 ? 'bg-teal/20 text-lteal' : 'bg-loss/20 text-loss']">{{ data.winner === 1 ? $t('Win') : $t('Loss') }}</span>
       <span class="text-sm text-subtext truncate max-w-full">{{ $t('vs :team', { team: $ngsTeam(data.opponent_team).name }) }}</span>
     </div>
-    <div v-else class="relative flex gap-5 items-center px-4 w-[26.875rem] shrink-0">
-      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-none w-[7.375rem] min-w-0">
-        <span class="text-base font-medium text-subtext whitespace-nowrap">{{ $t(stat.title) }}</span>
-        <span class="text-2xl font-semibold">{{ stat.value.toLocaleString('en-US') }}</span>
-        <span v-if="stat.change !== null" class="text-sm font-medium" :class="stat.change >= 0 ?'text-win' : 'text-loss'">{{ stat.change > 0 ? '+' : '' }}{{ stat.change.toFixed(2) }}</span>
+    <!-- Player, hero, role and map MMR; a game whose map rating is not calculated yet leaves its slot empty so the columns
+         stay lined up row to row. Narrower than 2xl the row stacks into a card and the four share its width -->
+
+    <div v-else class="relative flex gap-3 md:gap-4 items-center px-4 w-full 2xl:w-[31rem] shrink-0">
+      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-1 min-w-0 2xl:flex-none 2xl:w-[6.5rem]">
+        <template v-if="stat.value !== null && stat.value !== undefined">
+          <span class="text-sm 2xl:text-base font-medium text-subtext whitespace-nowrap truncate" :title="$t(stat.title)">{{ $t(stat.title) }}</span>
+          <span class="text-xl md:text-2xl font-semibold">{{ stat.value.toLocaleString('en-US') }}</span>
+          <span v-if="stat.change !== null && stat.change !== undefined" class="text-sm font-medium" :class="stat.change >= 0 ?'text-win' : 'text-loss'">{{ stat.change > 0 ? '+' : '' }}{{ Number(stat.change).toFixed(2) }}</span>
+        </template>
       </div>
     </div>
 
-    <div class="relative w-[8.75rem] shrink-0 flex flex-col gap-0.5 items-center text-center max-md:mx-4">
+    <div class="relative w-[8.75rem] max-md:w-full shrink-0 flex flex-col gap-0.5 items-center text-center">
       <template v-if="data.kills !== undefined">
         <!-- Same grid as the header's icons, 7.375rem wide in the middle of the column, deaths in a one-digit slot that widens for the odd 10+, the whole grid growing evenly both ways when it no longer fits. Kills right-align against the first bar so their
              ones digits line up row to row; deaths sit centred; assists start right after the second bar. -->
@@ -232,6 +237,7 @@ import { siteLocale } from '../utils/translate';
           { title: 'Player MMR', value: this.data.player_mmr, change: hasChange ? this.data.player_change : null },
           { title: 'Hero MMR', value: this.data.hero_mmr, change: hasChange ? this.data.hero_change : null },
           { title: 'Role MMR', value: this.data.role_mmr, change: hasChange ? this.data.role_change : null },
+          { title: 'Map MMR', value: this.data.map_mmr, change: hasChange ? this.data.map_change : null },
         ];
       },
       kda(){

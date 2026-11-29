@@ -50,7 +50,7 @@ return [
     // already processed are free.
     'free_games' => 100,
 
-    'trial_stage' => 'Pre-alpha',
+    'trial_stage' => 'Alpha',
 
     // Blizz IDs allowed to use it until access is opened up, comma-separated.
     'allowlist' => array_values(array_filter(array_map('intval', explode(',', (string) env('DEEP_ANALYTICS_ALLOWLIST', '67280'))))),

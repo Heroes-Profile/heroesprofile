@@ -54,12 +54,12 @@
     </div>
 
     <!-- Esports: the Win/Loss tag and the team they played -->
-    <div v-if="esport" class="flex flex-col gap-1.5 justify-center items-start px-4 w-full 2xl:w-[26.875rem] shrink-0">
+    <div v-if="esport" class="flex flex-col gap-1.5 justify-center items-start px-4 w-full 2xl:w-[31rem] shrink-0">
       <skeleton-box class="w-10 h-4"></skeleton-box>
       <skeleton-box class="w-40 h-4"></skeleton-box>
     </div>
-    <div v-else class="flex gap-5 items-center px-4 w-full 2xl:w-[26.875rem] shrink-0">
-      <div v-for="stat in 3" :key="stat" class="flex flex-col gap-2 flex-1 min-w-0 2xl:flex-none 2xl:w-[7.375rem]">
+    <div v-else class="flex gap-4 items-center px-4 w-full 2xl:w-[31rem] shrink-0">
+      <div v-for="stat in 4" :key="stat" class="flex flex-col gap-2 flex-1 min-w-0 2xl:flex-none 2xl:w-[6.5rem]">
         <skeleton-box class="w-20 h-4"></skeleton-box>
         <skeleton-box class="w-16 h-6"></skeleton-box>
         <skeleton-box class="w-12 h-3"></skeleton-box>

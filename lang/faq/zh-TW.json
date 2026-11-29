@@ -311,9 +311,9 @@
             "q": "我要如何支持 Heroes Profile？",
             "a": "支持我們的最佳方式有：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 上贊助（任何金額都能享有無廣告、網站標誌與<a href=\"/Analytics\" class=\"link\">玩家分析</a>）</li><li>向其他玩家介紹本站——口耳相傳是我們成長最大的動力</li><li>持續上傳你的重播，幫助擴充資料庫</li><li>在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/issues\" target=\"_blank\" class=\"link\">GitHub</a> 上提交錯誤回報與意見回饋</li></ul>"
         },
-        "52de9f21d698303e": {
+        "8696d4c378839536": {
             "q": "我要如何取得玩家分析？",
-            "a": "<a href=\"/Analytics\" class=\"link\">玩家分析</a>目前為預覽測試版。每個 Battle.net 帳號都可以在分析頁面開始免費試用；試用會在你按下按鈕時開始，並處理你最近的 100 場比賽。每個新的開發階段（alpha、beta 及之後）都會提供新的免費試用。試用結束後若要繼續使用，可以在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 上以任一方案贊助並連結到你的 Heroes Profile 帳號，或持有任一付費 <a href=\"/Api\" class=\"link\">API 方案</a>，並在你的 <a href=\"/Api/Account#analytics\" class=\"link\">API 帳號頁面</a>連結你的 Battle.net 帳號。已處理的比賽會在試用與贊助之間保留。"
+            "a": "<a href=\"/Analytics\" class=\"link\">玩家分析</a>目前為Alpha 測試版。每個 Battle.net 帳號都可以在分析頁面開始免費試用；試用會在你按下按鈕時開始，並處理你最近的 100 場比賽。每個新的開發階段（alpha、beta 及之後）都會提供新的免費試用。試用結束後若要繼續使用，可以在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 上以任一方案贊助並連結到你的 Heroes Profile 帳號，或持有任一付費 <a href=\"/Api\" class=\"link\">API 方案</a>，並在你的 <a href=\"/Api/Account#analytics\" class=\"link\">API 帳號頁面</a>連結你的 Battle.net 帳號。已處理的比賽會在試用與贊助之間保留。"
         },
         "e19915550dcb29d8": {
             "q": "Heroes Profile 是開源的嗎？",

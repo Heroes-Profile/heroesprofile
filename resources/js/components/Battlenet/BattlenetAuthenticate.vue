@@ -15,10 +15,10 @@
       <div class="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
         <div class="flex-1 min-w-0 flex flex-col gap-2">
           <span class="text-lg text-subtext">{{ $t('Region') }}</span>
-          <single-select-filter :values="regions" :text="'Region'" :compact="true" :hidelabel="true" :nosearch="true" placeholder="Choose your region" @input-changed="handleInputChange"></single-select-filter>
+          <single-select-filter :values="regions" :text="'Region'" :compact="true" :large="true" :hidelabel="true" :nosearch="true" placeholder="Choose your region" @input-changed="handleInputChange"></single-select-filter>
         </div>
         <!-- Battle.net can take a moment to open, so the button and the line below show it's on its way -->
-        <custom-button class="text-center" :href="'/redirect/authenticate/battlenet'" :text="'Login with Battle.net'" :alt="'Login with Battle.net'" :color="'blue'" :disabled="!selectedRegion" :loading="redirecting" @click="selectedRegion && setRedirecting(true)"></custom-button>
+        <custom-button class="text-center h-[3.125rem] py-0 px-8 min-w-[7.5rem] text-xl font-bold" :href="'/redirect/authenticate/battlenet'" :text="'Login with Battle.net'" :alt="'Login with Battle.net'" :color="'blue'" :disabled="!selectedRegion" :loading="redirecting" @click="selectedRegion && setRedirecting(true)"></custom-button>
       </div>
       <p v-if="redirecting" class="flex items-center gap-2 text-sm text-lteal" role="status"><img class="logo-spin h-5 w-auto shrink-0" src="/images/logo/heroesprofilelogo.png" alt="">{{ $t('Logging in with Battle.net...') }}</p>
       <p v-else class="flex items-center gap-2 text-sm text-subtext"><basil-icon name="info"></basil-icon>{{ $t('Choose the region your account plays on.') }}</p>

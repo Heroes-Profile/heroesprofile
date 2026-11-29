@@ -1,143 +1,151 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <p v-if="data.games.length === 0" class="text-center">{{ $t('No season games match these filters.') }}</p>
 
-    <div v-if="data.games.length" class="max-w-[1500px] mx-auto px-4 flex flex-wrap justify-center gap-4 mb-8">
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Games'" :value="data.games.length.toLocaleString('en-US')" color="teal"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Wins - Losses'" :value="wins + ' - ' + (data.games.length - wins)" color="yellow"></stat-box>
-      <stat-box class="w-[30%] max-md:w-[48%]" :title="'Win Rate'" :value="share(wins, data.games.length)" color="teal"></stat-box>
+    <div v-if="data.games.length" class="flex flex-wrap gap-4">
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Games'" :value="data.games.length.toLocaleString('en-US')"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Wins - Losses'" :value="wins + ' - ' + (data.games.length - wins)"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate'" :value="share(wins, data.games.length)"></stat-box>
     </div>
 
     <!-- Same place and size as the Talent Builder's layout toggle -->
-    <div v-else class="flex justify-end max-w-[93.75rem] mx-auto mb-2">
+    <div v-else class="flex justify-end">
       <span class="flex items-center gap-4">
         <tab-button :tab1text="'Table'" :tab2text="'Compact'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
       </span>
     </div>
 
     <!-- Same cards and table as Player Match History, chosen by the same setting and toggle -->
-    <div v-if="data.games.length && compact">
-      <div class="p-10 max-md:px-4 max-w-[90em] ml-auto mr-auto">
-        <div v-for="game in data.games" :key="game.replayID">
-          <game-summary-box :data="game"></game-summary-box>
-          <div class="flex justify-end gap-2 mt-1">
-            <custom-button
-              v-if="isProcessed(game) && (!sample || game.replayID === sampleMatch)"
-              :text="'Analyze'"
-              :alt="'See every Analytics section for this match'"
-              size="small"
-              :ignoreclick="true"
-              @click="$emit('analyze', game.replayID)"
-            ></custom-button>
-            <custom-button
-              v-if="isProcessed(game) && replayLink(game.replayID)"
-              :href="replayLink(game.replayID)"
-              :text="'Watch Replay'"
-              :alt="'Watch this game in the replay viewer'"
-              size="small"
-            ></custom-button>
-            <custom-button
-              v-else-if="!sample"
-              :text="processButtonText(game)"
-              :alt="'Process this game'"
-              size="small"
-              color="teal"
-              :loading="isQueued(game)"
-              :disabled="isQueued(game)"
-              :ignoreclick="true"
-              @click="process(game)"
-            ></custom-button>
+    <analytics-heading v-if="data.games.length" :title="'Processed games'" :takeaway="$t('Every season game processed for Analytics that matches the filters. Every other tab is computed from exactly these games.')">
+      <div v-if="compact">
+        <div>
+          <div v-for="game in data.games" :key="game.replayID">
+            <game-summary-box :data="game"></game-summary-box>
+            <div class="flex justify-end gap-2 mt-1">
+              <custom-button
+                v-if="isProcessed(game) && (!sample || game.replayID === sampleMatch)"
+                :text="'Analyze'"
+                :alt="'See every Analytics section for this match'"
+                size="small"
+                :ignoreclick="true"
+                @click="$emit('analyze', game.replayID)"
+              ></custom-button>
+              <custom-button
+                v-if="isProcessed(game) && replayLink(game.replayID)"
+                :href="replayLink(game.replayID)"
+                :text="'Watch Replay'"
+                :alt="'Watch this game in the replay viewer'"
+                size="small"
+              ></custom-button>
+              <custom-button
+                v-else-if="!sample"
+                :text="processButtonText(game)"
+                :alt="'Process this game'"
+                size="small"
+                color="teal"
+                :loading="isQueued(game)"
+                :disabled="isQueued(game)"
+                :ignoreclick="true"
+                @click="process(game)"
+              ></custom-button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div v-else-if="data.games.length">
-      <div id="table-container" ref="tablecontainer" class="w-[100vw] 2xl:mx-auto">
-        <table id="responsive-table" class="relative 2xl:w-auto 2xl:min-w-[93.75rem]" ref="responsivetable">
-          <thead>
-            <tr>
-              <th>{{ $t('Match ID') }}</th>
-              <th>{{ $t('Game Date') }}</th>
-              <th>{{ $t('Game Type') }}</th>
-              <th>{{ $t('Game Map') }}</th>
-              <th>{{ $t('Hero') }}</th>
-              <th>{{ $t('Result') }}</th>
-              <th>{{ $t('Player MMR') }}</th>
-              <th>{{ $t('Talents') }}</th>
-              <th>{{ $t('Replay') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in data.games" :key="row.replayID">
-              <td>
-                <a v-if="replayLink(row.replayID)" :href="replayLink(row.replayID)" class="inline-flex items-center link-row">{{ row.replayID }}</a>
-                <template v-else>{{ row.replayID }}</template>
-              </td>
-              <td>
-                {{ formatDate(row.game_date) }}
-              </td>
-              <td>
-                {{ row.game_type ? $t(row.game_type.name) : '' }}
-              </td>
-              <td>
-                {{ row.game_map ? row.game_map.name : '' }}
-              </td>
-              <td class="py-2 px-3  flex items-center gap-1">
-                <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ $heroName(row.hero) }}</span>
-              </td>
-              <td>
-                <span :class="row.winner == 1 ? 'text-teal' : 'text-red'">{{ row.winner == 1 ? $t('Win') : $t('Loss') }}</span>
-              </td>
-              <td>
-                {{ row.player_mmr.toLocaleString('en-US') }}
-                <span v-if="row.player_change !== null" class="text-sm" :class="row.player_change >= 0 ? 'text-teal' : 'text-red'">({{ (row.player_change >= 0 ? '+' : '') + Number(row.player_change).toFixed(2) }})</span>
-              </td>
-              <td>
-                <div class="flex gap-x-1 mx-2 items-center">
-                  <talent-image-wrapper v-if="row.level_one && row.level_one !=0" :talent="row.level_one" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_four && row.level_four !=0" :talent="row.level_four" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_seven && row.level_seven !=0" :talent="row.level_seven" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_ten && row.level_ten !=0" :talent="row.level_ten" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_thirteen && row.level_thirteen !=0" :talent="row.level_thirteen" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_sixteen && row.level_sixteen !=0" :talent="row.level_sixteen" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_twenty && row.level_twenty !=0" :talent="row.level_twenty" :size="'small'"></talent-image-wrapper>
-                </div>
-              </td>
-              <td>
-                <custom-button
-                  v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
-                  class="mr-1"
-                  :text="'Analyze'"
-                  :alt="'See every Analytics section for this match'"
-                  size="small"
-                  :ignoreclick="true"
-                  @click="$emit('analyze', row.replayID)"
-                ></custom-button>
-                <custom-button
-                  v-if="isProcessed(row) && replayLink(row.replayID)"
-                  :href="replayLink(row.replayID)"
-                  :text="'Watch'"
-                  :alt="'Watch this game in the replay viewer'"
-                  size="small"
-                ></custom-button>
-                <custom-button
-                  v-else-if="!sample"
-                  :text="processButtonText(row)"
-                  :alt="'Process this game'"
-                  size="small"
-                  color="teal"
-                  :loading="isQueued(row)"
-                  :disabled="isQueued(row)"
-                  :ignoreclick="true"
-                  @click="process(row)"
-                ></custom-button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else>
+        <div ref="tablecontainer" class="overflow-x-auto">
+          <!-- As the Figma's Processed games table: 15px rows, the match ID bold, the result and MMR change in win/loss colours -->
+          <table class="w-full text-[0.9375rem] whitespace-nowrap" ref="responsivetable">
+            <thead>
+              <tr>
+                <th class="px-4">{{ $t('Match ID') }}</th>
+                <th class="px-4 text-center">{{ $t('Game Date') }}</th>
+                <th class="px-4 text-center">{{ $t('Game Type') }}</th>
+                <th class="px-4 text-center">{{ $t('Game Map') }}</th>
+                <th class="px-4 text-center">{{ $t('Hero') }}</th>
+                <th class="px-4 text-center">{{ $t('Result') }}</th>
+                <th class="px-4 text-center">{{ $t('Player MMR') }}</th>
+                <th class="px-4 text-center">{{ $t('Map MMR') }}</th>
+                <th class="px-4">{{ $t('Talents') }}</th>
+                <th class="px-4 text-center">{{ $t('Replay') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in data.games" :key="row.replayID">
+                <td class="px-4 py-3 font-semibold">
+                  <a v-if="replayLink(row.replayID)" :href="replayLink(row.replayID)" class="inline-flex items-center link-row">{{ row.replayID }}</a>
+                  <template v-else>{{ row.replayID }}</template>
+                </td>
+                <td class="px-4 py-3 text-center">{{ formatDate(row.game_date) }}</td>
+                <td class="px-4 py-3 text-center">{{ row.game_type ? $t(row.game_type.name) : '' }}</td>
+                <td class="px-4 py-3 text-center">{{ row.game_map ? $mapName(row.game_map.name) : '' }}</td>
+                <td class="px-4 py-3">
+                  <span class="flex items-center justify-center gap-2">
+                    <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ $heroName(row.hero) }}</span>
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <span :class="row.winner == 1 ? 'text-win' : 'text-loss'">{{ row.winner == 1 ? $t('Win') : $t('Loss') }}</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  {{ row.player_mmr.toLocaleString('en-US') }}
+                  <span v-if="row.player_change !== null" :class="row.player_change >= 0 ? 'text-win' : 'text-loss'">({{ (row.player_change >= 0 ? '+' : '') + Number(row.player_change).toFixed(2) }})</span>
+                </td>
+                <!-- A game whose MMR is not calculated yet has none -->
+                <td class="px-4 py-3 text-center">
+                  <template v-if="row.map_mmr !== null && row.map_mmr !== undefined">
+                    {{ row.map_mmr.toLocaleString('en-US') }}
+                    <span v-if="row.map_change !== null && row.map_change !== undefined" :class="row.map_change >= 0 ? 'text-win' : 'text-loss'">({{ (row.map_change >= 0 ? '+' : '') + Number(row.map_change).toFixed(2) }})</span>
+                  </template>
+                  <template v-else>-</template>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-1 items-center">
+                    <template v-for="level in ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty']" :key="level">
+                      <talent-image-wrapper v-if="row[level] && row[level] != 0" :talent="row[level]" :size="'small'"></talent-image-wrapper>
+                    </template>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-center gap-2">
+                    <custom-button
+                      v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
+                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+                      :text="'Analyze'"
+                      :alt="'See every Analytics section for this match'"
+                      size="small"
+                      :ignoreclick="true"
+                      @click="$emit('analyze', row.replayID)"
+                    ></custom-button>
+                    <custom-button
+                      v-if="isProcessed(row) && replayLink(row.replayID)"
+                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+                      :href="replayLink(row.replayID)"
+                      :text="'Watch'"
+                      :alt="'Watch this game in the replay viewer'"
+                      size="small"
+                    ></custom-button>
+                    <custom-button
+                      v-else-if="!sample"
+                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+                      :text="processButtonText(row)"
+                      :alt="'Process this game'"
+                      size="small"
+                      color="teal"
+                      :loading="isQueued(row)"
+                      :disabled="isQueued(row)"
+                      :ignoreclick="true"
+                      @click="process(row)"
+                    ></custom-button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </analytics-heading>
   </div>
 </template>
 

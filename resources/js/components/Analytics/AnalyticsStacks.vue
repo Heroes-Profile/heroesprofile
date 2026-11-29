@@ -1,121 +1,129 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <analytics-heading :title="'Stacks (experimental)'">
-      {{ $t("How you do with and against premade parties. A team's stack is its biggest party: a team with a duo and three solo players is a 2-stack. Facing a stack means the enemy's biggest party was 3 or more and bigger than your team's. Global numbers come from the global sample under the same filters. Win rate differences are in percentage points (pts): 55% against a global 50% is +5 pts. Games where anyone's party size isn't known yet are left out.") }}
-    </analytics-heading>
-
-    <p v-if="!hasData" class="text-center text-gray-light">{{ $t('Party data is still being loaded for your games. Check back soon.') }}</p>
-
-    <template v-else>
-      <analytics-speech-bubble class="mb-6" :talking="talking" @done="talking = false">
+      <template #info>
+        {{ $t("How you do with and against premade parties. A team's stack is its biggest party: a team with a duo and three solo players is a 2-stack. Facing a stack means the enemy's biggest party was 3 or more and bigger than your team's. Global numbers come from the global sample under the same filters. Win rate differences are in percentage points (pts): 55% against a global 50% is +5 pts. Games where anyone's party size isn't known yet are left out.") }}
+      </template>
+      <p v-if="!hasData" class="text-subtext">{{ $t('Party data is still being loaded for your games. Check back soon.') }}</p>
+      <analytics-speech-bubble v-else :talking="talking" @done="talking = false">
         <div v-for="(line, index) in summary" :key="index" :class="{ 'mt-1': index > 0 }">
           <span class="font-bold">{{ line.lead }}</span> {{ line.text }}
         </div>
       </analytics-speech-bubble>
+    </analytics-heading>
+    <template v-if="hasData">
 
       <!-- Enemy stacks -->
       <analytics-heading :title="'Against enemy stacks'" :takeaway="enemyTakeaway">
-        {{ $t('Win rate by the largest group that queued together on the enemy team; no party means all five queued alone. Global is players in the global sample in the same kind of game, under the same filters. Difference is your win rate minus the global one, in percentage points: positive means you win more than players overall in these games.') }}
+        <template #info>
+          {{ $t('Win rate by the largest group that queued together on the enemy team; no party means all five queued alone. Global is players in the global sample in the same kind of game, under the same filters. Difference is your win rate minus the global one, in percentage points: positive means you win more than players overall in these games.') }}
+        </template>
+        <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate against enemy stacks'" :labels="enemyChart.labels" :yLabel="'Win rate'" :series="enemyChart.series"></multi-series-chart>
+        <analytics-numbers>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr>
+                <th>{{ $t("Enemy's biggest party") }}</th>
+                <th>{{ $t('Your games') }}</th>
+                <th>{{ $t('Your win rate') }}</th>
+                <th>{{ $t('Global win rate') }}</th>
+                <th>{{ $t('Difference') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in enemyPlayed" :key="row.size">
+                <td>{{ partyLabel(row.size, true) }}</td>
+                <td>{{ row.you.games }}</td>
+                <td>{{ percent(row.you.win_rate) }}</td>
+                <td>{{ row.global ? percent(row.global.win_rate) : '-' }}</td>
+                <td>{{ difference(row) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </analytics-numbers>
       </analytics-heading>
-      <multi-series-chart class="max-w-[75rem] mx-auto" type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :labels="enemyChart.labels" :yLabel="'Win rate'" :series="enemyChart.series"></multi-series-chart>
-      <analytics-numbers>
-        <table class="min-w-0 w-full">
-          <thead>
-            <tr>
-              <th>{{ $t("Enemy's biggest party") }}</th>
-              <th>{{ $t('Your games') }}</th>
-              <th>{{ $t('Your win rate') }}</th>
-              <th>{{ $t('Global win rate') }}</th>
-              <th>{{ $t('Difference') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in enemyPlayed" :key="row.size">
-              <td>{{ partyLabel(row.size, true) }}</td>
-              <td>{{ row.you.games }}</td>
-              <td>{{ percent(row.you.win_rate) }}</td>
-              <td>{{ row.global ? percent(row.global.win_rate) : '-' }}</td>
-              <td>{{ difference(row) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </analytics-numbers>
 
       <!-- Stack advantage -->
       <analytics-heading :title="'Stack advantage'" :takeaway="advantageTakeaway">
-        {{ $t("Win rate by how much bigger the enemy's biggest party was than your team's. +3 is, say, a 5-stack against your duo; -2 is your 3-stack against an all-solo team. Even means both teams' biggest parties were the same size. Gaps beyond 3 count as ±3.") }}
+        <template #info>
+          {{ $t("Win rate by how much bigger the enemy's biggest party was than your team's. +3 is, say, a 5-stack against your duo; -2 is your 3-stack against an all-solo team. Even means both teams' biggest parties were the same size. Gaps beyond 3 count as ±3.") }}
+        </template>
+        <multi-series-chart
+          type="bar"
+          format="percent"
+          :title="'Win rate by stack advantage'"
+          :reference="50"
+          :referenceLabel="'50%'"
+          :labels="advantageLabels"
+          :xLabel="advantageAxis"
+          :yLabel="'Win rate'"
+          :series="advantageSeries"
+        ></multi-series-chart>
       </analytics-heading>
-      <multi-series-chart
-        class="max-w-[75rem] mx-auto mb-8"
-        type="bar"
-        format="percent"
-        :reference="50"
-        :referenceLabel="'50%'"
-        :labels="advantageLabels"
-        :xLabel="advantageAxis"
-        :yLabel="'Win rate'"
-        :series="advantageSeries"
-      ></multi-series-chart>
 
       <!-- Your party -->
       <analytics-heading :title="'Your party size'" :takeaway="partyTakeaway">
-        {{ $t("The size of the party you queued in yourself, not your team's biggest party. Global compares players who queued in the same size of party. Difference is your win rate minus the global one, in percentage points.") }}
+        <template #info>
+          {{ $t("The size of the party you queued in yourself, not your team's biggest party. Global compares players who queued in the same size of party. Difference is your win rate minus the global one, in percentage points.") }}
+        </template>
+        <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate by your party size'" :labels="partyChart.labels" :yLabel="'Win rate'" :series="partyChart.series"></multi-series-chart>
+        <analytics-numbers>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr>
+                <th>{{ $t('You queued') }}</th>
+                <th>{{ $t('Your games') }}</th>
+                <th>{{ $t('Your win rate') }}</th>
+                <th>{{ $t('Global win rate') }}</th>
+                <th>{{ $t('Difference') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in partyPlayed" :key="row.size">
+                <td>{{ partyLabel(row.size, false) }}</td>
+                <td>{{ row.you.games }}</td>
+                <td>{{ percent(row.you.win_rate) }}</td>
+                <td>{{ row.global ? percent(row.global.win_rate) : '-' }}</td>
+                <td>{{ difference(row) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </analytics-numbers>
       </analytics-heading>
-      <multi-series-chart class="max-w-[75rem] mx-auto" type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :labels="partyChart.labels" :yLabel="'Win rate'" :series="partyChart.series"></multi-series-chart>
-      <analytics-numbers>
-        <table class="min-w-0 w-full">
-          <thead>
-            <tr>
-              <th>{{ $t('You queued') }}</th>
-              <th>{{ $t('Your games') }}</th>
-              <th>{{ $t('Your win rate') }}</th>
-              <th>{{ $t('Global win rate') }}</th>
-              <th>{{ $t('Difference') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in partyPlayed" :key="row.size">
-              <td>{{ partyLabel(row.size, false) }}</td>
-              <td>{{ row.you.games }}</td>
-              <td>{{ percent(row.you.win_rate) }}</td>
-              <td>{{ row.global ? percent(row.global.win_rate) : '-' }}</td>
-              <td>{{ difference(row) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </analytics-numbers>
 
       <!-- What winners did -->
       <analytics-heading :title="'How teams beat bigger stacks'" :takeaway="beatTakeaway">
-        {{ $t('Global teams that faced a bigger enemy stack of 3+: how the teams that won played compared with the teams that lost. These are differences in what winning teams did, not proof that each one causes the win. Each number is a team average per player (per game, or a share where shown with %). Difference is how much better the winners were, relative to the losers: winners dying 30% less than losers shows as +30%. Only behaviours where the winners did better are listed, biggest gap first. Confidence: High is a gap of 20%+ with at least 300 winning and 300 losing teams, Medium 10%+ with at least 100 each, Low anything less, so treat it as a hint. The last two columns are your own averages in games facing a stack and in all your other games (including ones where your team had the bigger or equal stack), so you can see where your play slips. The winner and loser columns always use every hero, even with a hero filter, because they need a large sample; your own columns follow the filters.') }}
+        <template #info>
+          {{ $t('Global teams that faced a bigger enemy stack of 3+: how the teams that won played compared with the teams that lost. These are differences in what winning teams did, not proof that each one causes the win. Each number is a team average per player (per game, or a share where shown with %). Difference is how much better the winners were, relative to the losers: winners dying 30% less than losers shows as +30%. Only behaviours where the winners did better are listed, biggest gap first. Confidence: High is a gap of 20%+ with at least 300 winning and 300 losing teams, Medium 10%+ with at least 100 each, Low anything less, so treat it as a hint. The last two columns are your own averages in games facing a stack and in all your other games (including ones where your team had the bigger or equal stack), so you can see where your play slips. The winner and loser columns always use every hero, even with a hero filter, because they need a large sample; your own columns follow the filters.') }}
+        </template>
+        <table class="min-w-0 w-full">
+          <thead>
+            <tr>
+              <th>{{ $t('Suggestion') }}</th>
+              <th>{{ $t('Teams that won') }}</th>
+              <th>{{ $t('Teams that lost') }}</th>
+              <th>{{ $t('Difference') }}</th>
+              <th>{{ $t('Confidence') }}</th>
+              <th>{{ $t('You vs stacks') }}</th>
+              <th>{{ $t('You otherwise') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in suggestions" :key="row.key">
+              <td>
+                <div>{{ row.advice }}</div>
+                <div class="text-sm text-subtext">{{ row.name }}</div>
+              </td>
+              <td>{{ format(row, row.won) }}</td>
+              <td>{{ format(row, row.lost) }}</td>
+              <td>{{ (row.relative > 0 ? '+' : '') + round(row.relative * 100, 0) + '%' }}</td>
+              <td><span :class="confidenceClass(row.confidence)">{{ row.confidence }}</span></td>
+              <td>{{ mineVs.facing ? format(row, mineVs.facing[row.key]) : '-' }}</td>
+              <td>{{ mineVs.other ? format(row, mineVs.other[row.key]) : '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
       </analytics-heading>
-      <table class="min-w-0 w-full mb-6">
-        <thead>
-          <tr>
-            <th>{{ $t('Suggestion') }}</th>
-            <th>{{ $t('Teams that won') }}</th>
-            <th>{{ $t('Teams that lost') }}</th>
-            <th>{{ $t('Difference') }}</th>
-            <th>{{ $t('Confidence') }}</th>
-            <th>{{ $t('You vs stacks') }}</th>
-            <th>{{ $t('You otherwise') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in suggestions" :key="row.key">
-            <td>
-              <div>{{ row.advice }}</div>
-              <div class="text-sm text-gray-light">{{ row.name }}</div>
-            </td>
-            <td>{{ format(row, row.won) }}</td>
-            <td>{{ format(row, row.lost) }}</td>
-            <td>{{ (row.relative > 0 ? '+' : '') + round(row.relative * 100, 0) + '%' }}</td>
-            <td><span :class="confidenceClass(row.confidence)">{{ row.confidence }}</span></td>
-            <td>{{ mineVs.facing ? format(row, mineVs.facing[row.key]) : '-' }}</td>
-            <td>{{ mineVs.other ? format(row, mineVs.other[row.key]) : '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
     </template>
   </div>
 </template>

@@ -1,5 +1,14 @@
 <template>
-  <div :class="[
+  <!-- inline: the label over a large value with its comparison beside it ("global 26.1"), as the Figma's KPI cards.
+       A card on the page, or with inner one level up for a card inside a panel -->
+  <div v-if="inline" :class="['flex flex-col gap-1.5 min-w-0 text-left', inner ? 'bg-surface-1 rounded-control px-5 py-4' : 'bg-surface rounded-panel px-6 py-5']">
+    <span class="text-sm text-subtext truncate" :title="$t(title)">{{ $t(title) }}</span>
+    <div class="flex items-baseline gap-3 min-w-0 whitespace-nowrap">
+      <span :class="['text-[1.75rem] font-bold leading-normal truncate', valueClass || 'text-header']">{{ value }}</span>
+      <span v-if="secondstat !== undefined && secondstat !== null && secondstat !== ''" class="text-sm text-subtext">{{ secondcaption }} <span :class="['font-semibold', secondtype === 'mmrchange' ? changeClass : 'text-white']">{{ formattedChange }}</span></span>
+    </div>
+  </div>
+  <div v-else :class="[
     'inline-block m-1 max-md:mx-0 min-w-[10em] rounded px-3 py-2 text-left',
     tier ? '' : 'bg-surface-1',
     accentClass,
@@ -61,6 +70,10 @@ const ACCENTS = {
       // A small line under the value, and a colour for the value itself
       caption: String,
       valueClass: String,
+      // The KPI card layout: comparison beside the value, not in its own column
+      inline: Boolean,
+      // With inline, a card inside a panel
+      inner: Boolean,
     },
     methods: {
       tierStyle,

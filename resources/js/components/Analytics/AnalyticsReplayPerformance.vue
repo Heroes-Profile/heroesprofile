@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-darken rounded p-3 mt-4">
-    <analytics-heading :title="'How each player played'" :takeaway="allowed ? takeaway : null">
+  <analytics-heading class="mt-4" :title="'How each player played'" :takeaway="allowed ? takeaway : null">
+    <template #info>
       {{ $t("Each player's numbers from this game, against the same hero on the same map in our global sample of games with the same result: a loss against losses, a win against wins, so a good game on a losing team still rates well. 50 is a typical game; higher is better. Each area weights its numbers by how much they go with winning on that hero. Winners usually is the middle half of that hero's wins on the map, to show how far a number is from a winning game.") }}
-    </analytics-heading>
+    </template>
 
     <!-- Part of Analytics: everyone else gets a greyed-out preview and the way in -->
     <div v-if="!allowed" class="relative">
@@ -60,7 +60,8 @@
       </table>
 
       <div v-if="current" ref="breakdown" class="scroll-mt-4">
-        <analytics-heading :title="currentName" :takeaway="playerTakeaway"></analytics-heading>
+        <h3 class="text-xl font-bold">{{ currentName }}</h3>
+        <p v-if="playerTakeaway" class="text-sm text-subtext mt-1 mb-3">{{ playerTakeaway }}</p>
         <multi-tab-button :options="areaOptions" v-model="area" class="mb-3"></multi-tab-button>
         <p v-if="fellBack" class="text-sm mb-2">{{ $t("Some of these compare with :hero's games on every map, because the sample has too few on this one.", { hero: $heroName(current.player.hero) }) }}</p>
         <table class="min-w-0 w-full mb-4">
@@ -101,7 +102,7 @@
       </div>
       <p v-else class="text-center text-gray-light">{{ $t('Pick a player for their breakdown.') }}</p>
     </template>
-  </div>
+  </analytics-heading>
 </template>
 
 <script>

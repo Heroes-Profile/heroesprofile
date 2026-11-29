@@ -1,10 +1,10 @@
 <template>
-  <details class="bg-lighten rounded text-sm mt-2 mb-8 group">
-    <summary class="px-4 py-2 flex justify-between items-center cursor-pointer list-none">
-      <span>{{ label }}</span>
-      <basil-icon name="arrow" class="rotate-90 transition-transform group-open:-rotate-90"></basil-icon>
+  <details class="text-sm group">
+    <summary class="inline-flex items-center gap-3 bg-surface-1 hover:bg-surface-2 transition-colors rounded-control px-3 py-2 cursor-pointer list-none select-none">
+      <span>{{ $t(label) }}</span>
+      <basil-icon name="arrow" class="rotate-90 transition-transform group-open:-rotate-90 text-xs"></basil-icon>
     </summary>
-    <div class="px-4 pb-4">
+    <div class="pt-4">
       <slot></slot>
     </div>
   </details>

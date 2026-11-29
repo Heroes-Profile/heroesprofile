@@ -72,7 +72,7 @@ class HelpDigestBuilder
         '/Tools/AutoBattler' => ['Auto Battler', 'Build two AI teams of five heroes with full talent builds, then download the AI build files and watch them battle it out in the Veteran Introduction.'],
         '/Match/Single/{replay ID}' => ['Single Match', null],
         '/PreMatch/Results' => ['PreMatch', null],
-        '/Analytics' => ['Analytics (Pre-Alpha)', 'Deep replay analysis of your own season games. Pre-alpha: this is in very early development. Numbers, views and features will change, and some may be wrong or missing.'],
+        '/Analytics' => ['Analytics (Alpha)', 'Deep replay analysis of your own season games. Alpha: this is in early development. Numbers, views and features will change, and some may be wrong or missing.'],
         '/Profile/Settings' => ['Settings', null],
         '/Upload' => ['Upload Replays', 'Upload replays from your browser, or install the uploader and have it done for you as you play.'],
         '/Contact' => ['Contact', 'If you find an issue on the website, or have general questions, please use the contact form or email us.'],

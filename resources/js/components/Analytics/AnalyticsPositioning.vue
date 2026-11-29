@@ -1,72 +1,78 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-6">
     <p v-if="!rowFor('you', 'all').games" class="text-center text-gray-light mb-8">
       {{ $t('Positioning is worked out overnight, so :appear here the day after :are processed.', { appear: game ? $t('this match appears') : $t('your newest games appear'), are: game ? $t('it is') : $t('they are') }) }}
     </p>
 
     <template v-else>
       <!-- The answers first -->
-      <div class="flex flex-wrap justify-center gap-4 mb-8">
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Lane Time'" :value="percent(rowFor('you', 'all').lane_share)" :secondstat="percent(rowFor('global', 'all').lane_share)" :secondcaption="'global'" color="teal"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Laning Alone'" :value="percent(rowFor('you', 'all').solo_lane_share)" :secondstat="percent(rowFor('global', 'all').solo_lane_share)" :secondcaption="'global'" color="yellow"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Front Deaths / 10 Min'" :value="orDash(round(fights('you').front_deaths_10, 2))" :secondstat="orDash(round(fights('global').front_deaths_10, 2))" :secondcaption="'global'" color="red"></stat-box>
-        <stat-box class="w-[23%] max-md:w-[48%]" :title="'Objective Arrival'" :value="arrival('you')" :secondstat="arrival('global')" :secondcaption="'global'" color="teal"></stat-box>
+      <div class="flex flex-wrap gap-4">
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Lane Time'" :value="percent(rowFor('you', 'all').lane_share)" :secondstat="percent(rowFor('global', 'all').lane_share)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Laning Alone'" :value="percent(rowFor('you', 'all').solo_lane_share)" :secondstat="percent(rowFor('global', 'all').solo_lane_share)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Front Deaths / 10 Min'" :value="orDash(round(fights('you').front_deaths_10, 2))" :secondstat="orDash(round(fights('global').front_deaths_10, 2))" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Objective Arrival'" :value="arrival('you')" :secondstat="arrival('global')" :secondcaption="'global'"></stat-box>
       </div>
 
       <!-- Laning -->
       <analytics-heading :title="'Laning'" :takeaway="laningTakeaway">
-        Laning runs all game, so it is measured across the whole game and split into early (to 10:00), mid (10:00-20:00) and late (20:00 on). It uses the game's exact hero positions only, not estimates, and only your "open" time: not in a fight (10 s before its first death to 5 s after its last) and not at base. In a lane means within 8 map units of the lane's minion path. Laning alone means no teammate within 15 units. How far up the lane runs from 0 at your core to 1 at the enemy's, so 0.5 is the middle.
+        <template #info>
+          Laning runs all game, so it is measured across the whole game and split into early (to 10:00), mid (10:00-20:00) and late (20:00 on). It uses the game's exact hero positions only, not estimates, and only your "open" time: not in a fight (10 s before its first death to 5 s after its last) and not at base. In a lane means within 8 map units of the lane's minion path. Laning alone means no teammate within 15 units. How far up the lane runs from 0 at your core to 1 at the enemy's, so 0.5 is the middle.
+        </template>
+        <div class="grid md:grid-cols-2 gap-4">
+          <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="phaseLabels" :title="'Share of open time in a lane'" :series="phaseSeries('lane_share')"></multi-series-chart>
+          <multi-series-chart type="bar" :horizontal="true" :stacked="true" :min="0" :max="100" format="percent" :labels="whos().map(whoLabel)" :title="'Where your open time goes'" :series="timeSplit"></multi-series-chart>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="phaseLabels" :title="'Share of lane time alone'" :series="phaseSeries('solo_lane_share')"></multi-series-chart>
+          <multi-series-chart type="bar" format="number" :min="0" :max="1" :reference="0.5" :referenceLabel="'Middle'" :labels="phaseLabels" :title="'How far up the lane (0 your core, 1 theirs)'" :series="phaseSeries('lane_push', 2)"></multi-series-chart>
+        </div>
+        <analytics-numbers>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr><th>{{ $t('Phase') }}</th><th v-for="w in whos()" :key="w">{{ $t(':wholabel: in lane / at camps / elsewhere', { wholabel: whoLabel(w) }) }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(phase, i) in phases" :key="phase">
+                <td>{{ phaseLabels[i] }}</td>
+                <td v-for="w in whos()" :key="w">
+                  {{ percent(rowFor(w, phase).lane_share) }} / {{ percent(rowFor(w, phase).camp_share) }} / {{ percent(rowFor(w, phase).away_share) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="min-w-0 w-full">
+            <thead>
+              <tr><th>{{ $t('Whole game') }}</th><th v-for="w in whos()" :key="w">{{ whoLabel(w) }}</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>{{ $t('Time in your main lane') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').main_lane_share) }}</td></tr>
+              <tr><td>{{ $t('Lane changes per 10 min') }}</td><td v-for="w in whos()" :key="w">{{ orDash(round(rowFor(w, 'all').switches_10, 1)) }}</td></tr>
+              <tr><td>{{ $t('Lane time past the middle') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').enemy_side_share) }}</td></tr>
+              <tr><td>{{ $t('Main lane') }}</td><td v-for="w in whos()" :key="w">{{ mainLanes(w) }}</td></tr>
+            </tbody>
+          </table>
+        </analytics-numbers>
       </analytics-heading>
-      <div class="grid md:grid-cols-2 gap-6 mb-4">
-        <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="phaseLabels" :title="'Share of open time in a lane'" :series="phaseSeries('lane_share')"></multi-series-chart>
-        <multi-series-chart type="bar" :horizontal="true" :stacked="true" :min="0" :max="100" format="percent" :labels="whos().map(whoLabel)" :title="'Where your open time goes'" :series="timeSplit"></multi-series-chart>
-      </div>
-      <div class="grid md:grid-cols-2 gap-6 mb-4">
-        <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="phaseLabels" :title="'Share of lane time alone'" :series="phaseSeries('solo_lane_share')"></multi-series-chart>
-        <multi-series-chart type="bar" format="number" :min="0" :max="1" :reference="0.5" :referenceLabel="'Middle'" :labels="phaseLabels" :title="'How far up the lane (0 your core, 1 theirs)'" :series="phaseSeries('lane_push', 2)"></multi-series-chart>
-      </div>
-      <analytics-numbers>
-        <table class="min-w-0 w-full mb-4">
-          <thead>
-            <tr><th>{{ $t('Phase') }}</th><th v-for="w in whos()" :key="w">{{ $t(':wholabel: in lane / at camps / elsewhere', { wholabel: whoLabel(w) }) }}</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="(phase, i) in phases" :key="phase">
-              <td>{{ phaseLabels[i] }}</td>
-              <td v-for="w in whos()" :key="w">
-                {{ percent(rowFor(w, phase).lane_share) }} / {{ percent(rowFor(w, phase).camp_share) }} / {{ percent(rowFor(w, phase).away_share) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <table class="min-w-0 w-full">
-          <thead>
-            <tr><th>{{ $t('Whole game') }}</th><th v-for="w in whos()" :key="w">{{ whoLabel(w) }}</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>{{ $t('Time in your main lane') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').main_lane_share) }}</td></tr>
-            <tr><td>{{ $t('Lane changes per 10 min') }}</td><td v-for="w in whos()" :key="w">{{ orDash(round(rowFor(w, 'all').switches_10, 1)) }}</td></tr>
-            <tr><td>{{ $t('Lane time past the middle') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').enemy_side_share) }}</td></tr>
-            <tr><td>{{ $t('Main lane') }}</td><td v-for="w in whos()" :key="w">{{ mainLanes(w) }}</td></tr>
-          </tbody>
-        </table>
-      </analytics-numbers>
 
       <!-- Teamfights -->
       <analytics-heading :title="'Teamfights'" :takeaway="fightTakeaway">
-        {{ $t("A fight is two or more hero deaths with no more than 15 s between them. For each fight you were at, your position is your average over the 10 s before its first death, compared with your team's centre along the line towards the enemy team's centre (only teammates at the fight count). Front and back of the team need at least 3 teammates there. Arrived late means you were first within 25 units of where the fight's deaths happened only after it started. Front deaths are times you were your team's furthest-forward death in a fight where your team lost two or more. Positions in fights are mostly estimated from move orders, which players give constantly in fights. Games with fewer than 3 such fights are left out.") }}
+        <template #info>
+          {{ $t("A fight is two or more hero deaths with no more than 15 s between them. For each fight you were at, your position is your average over the 10 s before its first death, compared with your team's centre along the line towards the enemy team's centre (only teammates at the fight count). Front and back of the team need at least 3 teammates there. Arrived late means you were first within 25 units of where the fight's deaths happened only after it started. Front deaths are times you were your team's furthest-forward death in a fight where your team lost two or more. Positions in fights are mostly estimated from move orders, which players give constantly in fights. Games with fewer than 3 such fights are left out.") }}
+        </template>
+        <div class="grid md:grid-cols-2 gap-4">
+          <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="['Front of your team', 'Back of your team', 'Arrived late']" :title="'Where you are when fights start'" :series="fightSeries"></multi-series-chart>
+          <multi-series-chart type="bar" format="number" :labels="['Ahead of your team (units)', 'Front deaths / 10 min']" :title="'How far forward'" :series="forwardSeries"></multi-series-chart>
+        </div>
+        <p v-if="heroNote" class="text-sm text-subtext">{{ heroNote }}</p>
       </analytics-heading>
-      <div class="grid md:grid-cols-2 gap-6 mb-4">
-        <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="['Front of your team', 'Back of your team', 'Arrived late']" :title="'Where you are when fights start'" :series="fightSeries"></multi-series-chart>
-        <multi-series-chart type="bar" format="number" :labels="['Ahead of your team (units)', 'Front deaths / 10 min']" :title="'How far forward'" :series="forwardSeries"></multi-series-chart>
-      </div>
-      <p v-if="heroNote" class="text-center text-sm mb-8">{{ heroNote }}</p>
 
       <!-- Objectives -->
       <analytics-heading :title="'Objectives and camps'" :takeaway="objectiveTakeaway">
-        {{ $t("Objective and camp presence: the share of your team's camp captures and enemy structure kills (and of camps alone) you were at, as on the Coaching tab. Arrival: at the ones you were at, how many seconds before the capture you were first within 30 units, looking back up to 60 s. Contesting: the share of the enemy team's camp captures you were within 30 units of, from 15 s before to 5 s after. Map objectives (tributes, shrines, altars) aren't in this yet: the replay doesn't say where or when they start.") }}
+        <template #info>
+          {{ $t("Objective and camp presence: the share of your team's camp captures and enemy structure kills (and of camps alone) you were at, as on the Coaching tab. Arrival: at the ones you were at, how many seconds before the capture you were first within 30 units, looking back up to 60 s. Contesting: the share of the enemy team's camp captures you were within 30 units of, from 15 s before to 5 s after. Map objectives (tributes, shrines, altars) aren't in this yet: the replay doesn't say where or when they start.") }}
+        </template>
+        <multi-series-chart type="bar" format="percent" :min="0" :max="100" :labels="['Objectives you were at', 'Camps you were at', 'Enemy camps contested']" :title="'Being there'" :series="objectiveSeries"></multi-series-chart>
       </analytics-heading>
-      <multi-series-chart class="mb-8" type="bar" format="percent" :min="0" :max="100" :labels="['Objectives you were at', 'Camps you were at', 'Enemy camps contested']" :title="'Being there'" :series="objectiveSeries"></multi-series-chart>
     </template>
   </div>
 </template>
