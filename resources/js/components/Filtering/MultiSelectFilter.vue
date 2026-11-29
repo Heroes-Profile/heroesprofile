@@ -36,11 +36,12 @@
             @tab-click="handleToggle"
           ></tab-button>
         </div>
-        <div class="whitespace-nowrap">
+        <!-- None on grouped lists (Timeframes), where it would pass the group limit -->
+        <div v-if="!groupby" class="whitespace-nowrap">
           <input 
           type="checkbox" 
           id="select-all" 
-          :checked="selectedOptions.length === selectableValues.length"
+          :checked="selectedOptions.length === values.length"
           @click="toggleAll"
           class="form-checkbox h-5 w-5 text-indigo-600"
           >
@@ -70,8 +71,8 @@
         <h3 class="text-lg font-bold mb-4 text-center">{{ pendingSelection.title }}</h3>
         <p class="mb-6 text-center">{{ pendingSelection.text }}</p>
         <div class="flex flex-wrap justify-center gap-3">
-          <custom-button :ignoreclick="true" :alt="'Cancel'" @click="pendingSelection = null">Cancel</custom-button>
-          <custom-button class="font-semibold" :ignoreclick="true" :alt="'Continue'" @click="confirmSelection">Continue</custom-button>
+          <custom-button :text="'Cancel'" :alt="'Cancel'" color="lblue" :ignoreclick="true" @click="pendingSelection = null"></custom-button>
+          <custom-button class="font-semibold" :text="'Continue'" :alt="'Continue'" color="teal" :ignoreclick="true" @click="confirmSelection"></custom-button>
         </div>
       </div>
     </div>
@@ -235,17 +236,10 @@
         this.setSelection(this.selectedOptions.includes(code) ? this.selectedOptions.filter(picked => picked !== code) : [...this.selectedOptions, code], event);
       },
       toggleAll() {
-        let selectable = this.selectableValues;
-
-        // Nothing picked yet, so Select All takes the first option's group
-        if(this.groupby && this.selectedOptions.length === 0 && this.values.length > 0){
-          selectable = this.valuesInGroup(this.groupby(this.values[0].code));
-        }
-
-        if (this.selectedOptions.length === selectable.length) {
+        if (this.selectedOptions.length === this.values.length) {
           this.selectedOptions = [];
         } else {
-          this.selectedOptions = selectable.map(value => value.code);
+          this.selectedOptions = this.values.map(value => value.code);
         }
       },
     }
