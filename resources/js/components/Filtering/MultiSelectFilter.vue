@@ -47,18 +47,31 @@
           <label for="select-all" class="ml-2 text-sm variable-text">Select All</label>
         </div>
         <div class="max-h-80 overflow-y-auto"> 
-          <div v-for="value in values" :key="value.code" class="whitespace-nowrap" :class="{ 'md:flex md:items-center md:py-[3px]': hasPatchDates, 'opacity-40': !isSelectable(value.code) }">
+          <div v-for="value in values" :key="value.code" class="whitespace-nowrap" :class="{ 'md:flex md:items-center md:py-[3px]': hasPatchDates, 'opacity-40': !isSelectable(value.code) }" :title="!isSelectable(value.code) ? grouplimittext : null">
             <input
             type="checkbox"
             :id="value.code"
             :value="value.code"
-            v-model="selectedOptions"
-            :disabled="!isSelectable(value.code)"
+            :checked="selectedOptions.includes(value.code)"
+            @change="toggleOption(value.code, $event)"
             class="form-checkbox h-5 w-5 text-indigo-600"
             >
             <label :for="value.code" class="ml-2 text-sm variable-text">{{ value.name }}</label>
             <span v-if="value.date_added" class="max-md:hidden ml-auto pl-4 pr-1 text-xs variable-text opacity-60" :title="'Added ' + patchDate(value.date_added)">{{ patchAge(value.date_added) }}</span>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asked before a pick reaches a second group, or swaps out the first group picked -->
+    <!-- The site's popup look (LeaderboardPopup's modal-mask and modal-container) -->
+    <div v-if="pendingSelection" class="fixed inset-0 z-[9998] h-[100dvh] bg-[rgba(0,0,0,0.9)] flex items-center justify-center p-5" @click.self="pendingSelection = null">
+      <div class="bg-blue rounded-lg p-10 max-md:p-4 max-w-[34rem] w-[90%] text-sm shadow-[0_2px_8px_rgba(0,0,0,0.33)]">
+        <h3 class="text-lg font-bold mb-4 text-center">{{ pendingSelection.title }}</h3>
+        <p class="mb-6 text-center">{{ pendingSelection.text }}</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <custom-button :ignoreclick="true" :alt="'Cancel'" @click="pendingSelection = null">Cancel</custom-button>
+          <custom-button class="font-semibold" :ignoreclick="true" :alt="'Continue'" @click="confirmSelection">Continue</custom-button>
         </div>
       </div>
     </div>
@@ -82,6 +95,14 @@
       infolink: String,
       // Returns an option's group from its code. Once one is picked, the other groups grey out.
       groupby: Function,
+      // How many groups can be picked from at once
+      maxgroups: { type: Number, default: 1 },
+      // Hover text on a greyed-out option
+      grouplimittext: String,
+      // Confirmation text when a greyed-out pick deselects the first group picked; given that group
+      groupswaptext: Function,
+      // When set, picking into a second group asks for confirmation with this text
+      groupwarningtext: String,
       // Name sent with input-changed when it differs from the label
       field: String,
       // Two labels for a switch at the top of the dropdown; flipping it clears the selection and emits toggle-click
@@ -92,6 +113,8 @@
       return {
         showOptions: false,
         selectedOptions: this.defaultValue || [],
+        // A pick waiting on the second-group warning
+        pendingSelection: null,
       }
     },
     created(){
@@ -124,11 +147,16 @@
         return (this.values || []).some(value => value.date_added);
       },
       selectableValues() {
-        if(!this.groupby || this.selectedOptions.length === 0){
+        if(!this.groupby){
           return this.values;
         }
 
-        return this.valuesInGroup(this.groupby(this.selectedOptions[0]));
+        const groups = this.groupsOf(this.selectedOptions);
+        if(groups.length < this.maxgroups){
+          return this.values;
+        }
+
+        return this.values.filter(value => groups.includes(this.groupby(value.code)));
       },
       inputWidth() {
         return this.selectedOptions.length > 3 ? 'auto' : '200px';
@@ -171,6 +199,40 @@
       },
       isSelectable(code) {
         return this.selectableValues.some(value => value.code === code);
+      },
+      groupsOf(codes) {
+        return [...new Set(codes.map(code => this.groupby(code)))];
+      },
+      // Holds a pick that reaches a second group, or one past maxgroups (which deselects the
+      // first group picked), until it's confirmed; the clicked checkbox goes back until then
+      setSelection(next, event) {
+        let pending = null;
+        if(this.groupby && this.groupsOf(next).length > this.maxgroups){
+          const first = this.groupby(this.selectedOptions[0]);
+          pending = {
+            title: 'Too many major patches',
+            text: this.groupswaptext ? this.groupswaptext(first) : this.grouplimittext,
+            selection: next.filter(code => this.groupby(code) !== first),
+          };
+        } else if(this.groupwarningtext && this.groupby && this.groupsOf(next).length > 1 && this.groupsOf(this.selectedOptions).length <= 1){
+          pending = { title: 'Lots of data', text: this.groupwarningtext, selection: next };
+        }
+
+        if(pending){
+          if(event){
+            event.target.checked = !event.target.checked;
+          }
+          this.pendingSelection = pending;
+          return;
+        }
+        this.selectedOptions = next;
+      },
+      confirmSelection() {
+        this.selectedOptions = this.pendingSelection.selection;
+        this.pendingSelection = null;
+      },
+      toggleOption(code, event) {
+        this.setSelection(this.selectedOptions.includes(code) ? this.selectedOptions.filter(picked => picked !== code) : [...this.selectedOptions, code], event);
       },
       toggleAll() {
         let selectable = this.selectableValues;

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\AbilityLink;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -143,23 +142,8 @@ class AnalyticsReplayService
         ];
     }
 
-    /** @param  ?Carbon  $nightlyAt  When the nightly coaching job last ran (AnalyticsQueryService::nightlyBuiltAt) */
-    public function gameInNightly(int $replayId, ?Carbon $nightlyAt): bool
-    {
-        return $this->inNightly(DB::connection('heroesprofile')->table('replay_deep')->where('replayID', $replayId)->value('loaded_at'), $nightlyAt);
-    }
-
-    /**
-     * Whether a processed game is in the nightly coaching tables yet: loaded before the job last ran. Until
-     * then Coaching, Sessions, Positioning and Objectives leave it out.
-     */
-    private function inNightly(?string $loadedAt, ?Carbon $nightlyAt): bool
-    {
-        return $loadedAt !== null && $nightlyAt !== null && Carbon::parse($loadedAt, 'UTC')->lte($nightlyAt);
-    }
-
-    /** @param  ?Carbon  $nightlyAt  When the nightly coaching job last ran (AnalyticsQueryService::nightlyBuiltAt) */
-    public function games(int $blizzId, int $region, array $filters, ?Carbon $nightlyAt = null): array
+    /** @param  array<int, true>  $nightly  The player's games in the nightly coaching tables (AnalyticsQueryService::nightlyReplays) */
+    public function games(int $blizzId, int $region, array $filters, array $nightly = []): array
     {
         $heroes = $this->globalDataService->getHeroes()->keyBy('id');
         $maps = $this->globalDataService->getAllMapsKeyed();
@@ -190,9 +174,9 @@ class AnalyticsReplayService
                 'replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner',
                 'player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change',
                 'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change',
-                'replay_deep.replayID as processed_id', 'replay_deep.loaded_at',
+                'replay_deep.replayID as processed_id',
             ], array_map(fn ($level) => 'talents.'.$level, $levels)))
-            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $nightlyAt) {
+            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $nightly) {
                 $game = [
                     'replayID' => (int) $row->replayID,
                     'game_date' => $row->game_date,
@@ -211,8 +195,9 @@ class AnalyticsReplayService
                     'map_mmr' => $row->map_conservative_rating === null ? null : round(1800 + (40 * $row->map_conservative_rating)),
                     'map_change' => $row->map_conservative_rating === null ? null : $row->map_change,
                     'processed' => $row->processed_id !== null,
-                    // Null until processed
-                    'in_nightly' => $row->processed_id === null ? null : $this->inNightly($row->loaded_at, $nightlyAt),
+                    // Null until processed; false until a nightly run has taken it in (Coaching, Sessions,
+                    // Positioning and Objectives leave it out until then)
+                    'in_nightly' => $row->processed_id === null ? null : isset($nightly[(int) $row->replayID]),
                 ];
                 foreach ($levels as $level) {
                     $game[$level] = $row->{$level} ? ($talentData[$row->{$level}] ?? null) : null;
