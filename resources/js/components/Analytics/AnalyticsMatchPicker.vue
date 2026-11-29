@@ -1,32 +1,36 @@
 <template>
-  <!-- Laid out like the Match History page: Compact / Expanded toggle and pager in the header, then the rows or the
-       cards. A whole row (or card) picks that match. -->
+  <!-- The same table as Match History, 10 to a page with the pager in the header; Analyze picks that match -->
   <panel-box :title="'Pick a match to see it on its own'" :subtitle="'Every other tab then shows that single game, compared with your usual on the same hero.'" :divider="false">
     <template #right>
       <div class="flex flex-wrap items-center gap-4">
-        <!-- `compact` means the game cards, labelled Expanded, as on Match History -->
-        <tab-button :tab1text="'Compact'" :tab2text="'Expanded'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
         <pagination-bar :current="page" :last="pages" @page="setPage"></pagination-bar>
         <button type="button" class="w-9 h-9 flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :title="$t('Close')" :aria-label="$t('Close')" @click="$emit('close')"><basil-icon name="cross" class="text-xl"></basil-icon></button>
       </div>
     </template>
-    <!-- The rows link to the match page; here they pick the match instead -->
-    <div v-if="compact">
-      <game-summary-header></game-summary-header>
-      <game-summary-box v-for="game in shown" :key="game.replayID" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
-    </div>
-    <!-- Wide rows scroll sideways on narrow screens -->
-    <div v-else class="overflow-x-auto">
-      <div class="md:min-w-max w-full">
-        <game-summary-header :compact="true"></game-summary-header>
-        <game-summary-box v-for="game in shown" :key="game.replayID" :compact="true" :data="game" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)"></game-summary-box>
-      </div>
-    </div>
+    <analytics-games-table :games="shown" :replay-link="replayLink" :row-class="row => ({ 'opacity-60': row.replayID === selected })">
+      <template #actions="{ row }">
+        <custom-button
+          class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+          :text="'Analyze'"
+          :alt="'See every Analytics section for this match'"
+          size="small"
+          :ignoreclick="true"
+          @click="$emit('select', row.replayID)"
+        ></custom-button>
+        <custom-button
+          v-if="replayLink(row.replayID)"
+          class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+          :href="replayLink(row.replayID)"
+          :text="'Watch'"
+          :alt="'Watch this game in the replay viewer'"
+          size="small"
+        ></custom-button>
+      </template>
+    </analytics-games-table>
   </panel-box>
 </template>
 
 <script>
-import Cookies from 'js-cookie';
 
 const PER_PAGE = 10;
 
@@ -36,14 +40,12 @@ export default {
   props: {
     games: Array,
     selected: { type: Number, default: null },
-    playermatchtablestyle: { type: [String, Boolean, Number] },
-    authenticated: Boolean,
+    replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
   },
   emits: ['select', 'close'],
   data() {
     return {
       page: 1,
-      compact: this.playermatchtablestyle == 1,
     };
   },
   computed: {
@@ -55,14 +57,6 @@ export default {
     },
   },
   methods: {
-    // Same as Match History: a cookie for everyone, and the account setting when logged in
-    setStyle(side) {
-      this.compact = side === 'right';
-      Cookies.set('playerhistorytable', this.compact ? '1' : '0', { expires: 365, path: '/' });
-      if (this.authenticated) {
-        this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.compact }).catch(() => {});
-      }
-    },
     setPage(page) {
       if (page >= 1 && page <= this.pages) {
         this.page = page;

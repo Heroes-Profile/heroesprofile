@@ -101,8 +101,7 @@
           v-if="pickerOpen && pickerGames.length && !game"
           :games="pickerGames"
           :selected="game"
-          :playermatchtablestyle="playermatchtablestyle"
-          :authenticated="!sample"
+          :replay-link="replayLink"
           @select="selectGame"
           @close="pickerOpen = false"
         ></analytics-match-picker>
@@ -131,8 +130,7 @@
           v-if="pickerOpen && pickerGames.length && game"
           :games="pickerGames"
           :selected="game"
-          :playermatchtablestyle="playermatchtablestyle"
-          :authenticated="!sample"
+          :replay-link="replayLink"
           @select="selectGame"
           @close="pickerOpen = false"
         ></analytics-match-picker>
@@ -142,7 +140,8 @@
 
         <analytics-summary v-if="activeTab === 'summary'" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
 
-        <p v-if="tabError" class="text-center text-red">{{ tabError }}</p>
+        <!-- A tab that failed to load: the site's error card, with Try again -->
+        <error-card v-if="tabError" :status="tabError.status" :message="tabError.message" @retry="tabError.retry"></error-card>
         <analytics-skeleton v-if="isLoading && activeTab !== 'summary'" :tab="activeTab" :map-picked="!!game || gamemap.length > 0"></analytics-skeleton>
         <template v-else-if="tabData">
           <analytics-deaths v-if="activeTab === 'deaths'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="gamemap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-deaths>
@@ -159,8 +158,6 @@
             :data="tabData"
             :maps="maps"
             :heroes="filters.heroes"
-            :playermatchtablestyle="playermatchtablestyle"
-            :authenticated="!sample"
             :sample="!!sample"
             :sample-match="sampleMatch"
             :replay-link="replayLink"
@@ -262,7 +259,7 @@ export default {
       // The match list, opened from the Match filter
       pickerOpen: false,
       tabCache: {},
-      tabError: '',
+      tabError: null,
       isLoading: false,
       gametype: this.gametypedefault,
       gamemap: [],
@@ -458,7 +455,7 @@ export default {
     },
     async loadTab() {
       const key = this.cacheKey();
-      this.tabError = '';
+      this.tabError = null;
       if (this.activeTab === 'summary') {
         return;
       }
@@ -477,7 +474,7 @@ export default {
         const [response] = await Promise.all([this.$axios.post(this.dataUrl + this.activeTab, this.filterParams), this.loadGameOptions()]);
         this.tabCache = { ...this.tabCache, [key]: response.data };
       } catch (e) {
-        this.tabError = 'Could not load this tab. Please try again in a minute.';
+        this.tabError = this.$loadError(e, () => this.loadTab());
       } finally {
         this.isLoading = false;
       }

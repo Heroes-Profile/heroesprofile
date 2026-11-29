@@ -14,7 +14,7 @@
     <!-- Embedded, the table starts right at the top with no padding for the tab to overlap, so the tab sits fully above it -->
     <loading-component v-if="phase === 'searching'" :class="{ 'md:!bottom-full': embedded }" :compact="true" :tab="true" :textoverride="true" :overrideimage="loaderImage">{{ $t('Searching for :query...', { query: query }) }}</loading-component>
     <div class="relative overflow-clip">
-      <table class="min-w-0 w-full rounded-table relative">
+      <table class="w-full rounded-table relative">
         <thead>
           <tr>
             <th :class="['py-2 px-3 text-left text-sm leading-4', { 'w-[41%]': standalone }]">{{ $t('Player') }}</th>

@@ -8,145 +8,49 @@
       <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate'" :value="share(wins, data.games.length)"></stat-box>
     </div>
 
-    <!-- Same place and size as the Talent Builder's layout toggle -->
-    <div v-else class="flex justify-end">
-      <span class="flex items-center gap-4">
-        <tab-button :tab1text="'Table'" :tab2text="'Compact'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
-      </span>
-    </div>
-
-    <!-- Same cards and table as Player Match History, chosen by the same setting and toggle -->
-    <analytics-heading v-if="data.games.length" :title="'Matches'" :takeaway="$t('Every season game processed for Analytics that matches the filters. Every other tab is computed from exactly these games.')">
-      <div v-if="compact">
-        <div>
-          <div v-for="game in data.games" :key="game.replayID">
-            <!-- Still processing: grey until it's in -->
-            <game-summary-skeleton v-if="isPending(game)"></game-summary-skeleton>
-            <game-summary-box v-else :data="game"></game-summary-box>
-            <div v-if="!isPending(game)" class="flex justify-end gap-2 mt-1">
-              <custom-button
-                v-if="isProcessed(game) && (!sample || game.replayID === sampleMatch)"
-                :text="'Analyze'"
-                :alt="'See every Analytics section for this match'"
-                size="small"
-                :ignoreclick="true"
-                @click="$emit('analyze', game.replayID)"
-              ></custom-button>
-              <custom-button
-                v-if="isProcessed(game) && replayLink(game.replayID)"
-                :href="replayLink(game.replayID)"
-                :text="'Watch Replay'"
-                :alt="'Watch this game in the replay viewer'"
-                size="small"
-              ></custom-button>
-              <custom-button
-                v-else-if="!sample"
-                :text="processButtonText(game)"
-                :alt="'Process this game'"
-                size="small"
-                color="teal"
-                :loading="isQueued(game)"
-                :disabled="isQueued(game)"
-                :ignoreclick="true"
-                @click="process(game)"
-              ></custom-button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-else>
-        <div ref="tablecontainer" class="overflow-x-auto">
-          <!-- As the Figma's Processed games table: 15px rows, the match ID bold, the result in win/loss colours -->
-          <table class="w-full text-[0.9375rem] whitespace-nowrap" ref="responsivetable">
-            <thead>
-              <tr>
-                <th class="px-4">{{ $t('Match ID') }}</th>
-                <th class="px-4 text-center">{{ $t('Game Date') }}</th>
-                <th class="px-4 text-center">{{ $t('Game Type') }}</th>
-                <th class="px-4 text-center">{{ $t('Game Map') }}</th>
-                <th class="px-4">{{ $t('Hero') }}</th>
-                <th class="px-4 text-center">{{ $t('Result') }}</th>
-                <th class="px-4">{{ $t('Talents') }}</th>
-                <th class="px-4 text-center">{{ $t('Replay') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <template v-for="row in data.games" :key="row.replayID">
-              <!-- Still processing: grey until it's in -->
-              <tr v-if="isPending(row)">
-                <td v-for="index in 8" :key="index" class="px-4 py-3"><skeleton-box class="h-8 w-full min-w-[3rem]"></skeleton-box></td>
-              </tr>
-              <tr v-else>
-                <td class="px-4 py-3 font-semibold">
-                  <a v-if="replayLink(row.replayID)" :href="replayLink(row.replayID)" class="inline-flex items-center link-row">{{ row.replayID }}</a>
-                  <template v-else>{{ row.replayID }}</template>
-                </td>
-                <td class="px-4 py-3 text-center">{{ formatDate(row.game_date) }}</td>
-                <td class="px-4 py-3 text-center">{{ row.game_type ? $t(row.game_type.name) : '' }}</td>
-                <td class="px-4 py-3 text-center">{{ row.game_map ? $mapName(row.game_map.name) : '' }}</td>
-                <td class="px-4 py-3">
-                  <span class="flex items-center gap-2">
-                    <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ $heroName(row.hero) }}</span>
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <span :class="row.winner == 1 ? 'text-win' : 'text-loss'">{{ row.winner == 1 ? $t('Win') : $t('Loss') }}</span>
-                </td>
-                <td class="px-4 py-3">
-                  <div class="flex gap-1 items-center">
-                    <template v-for="level in ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty']" :key="level">
-                      <talent-image-wrapper v-if="row[level] && row[level] != 0" :talent="row[level]" :size="'small'"></talent-image-wrapper>
-                    </template>
-                  </div>
-                </td>
-                <td class="px-4 py-3">
-                  <div class="flex items-center justify-center gap-2">
-                    <custom-button
-                      v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
-                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
-                      :text="'Analyze'"
-                      :alt="'See every Analytics section for this match'"
-                      size="small"
-                      :ignoreclick="true"
-                      @click="$emit('analyze', row.replayID)"
-                    ></custom-button>
-                    <custom-button
-                      v-if="isProcessed(row) && replayLink(row.replayID)"
-                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
-                      :href="replayLink(row.replayID)"
-                      :text="'Watch'"
-                      :alt="'Watch this game in the replay viewer'"
-                      size="small"
-                    ></custom-button>
-                    <custom-button
-                      v-else-if="!sample"
-                      class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
-                      :text="processButtonText(row)"
-                      :alt="'Process this game'"
-                      size="small"
-                      color="teal"
-                      :loading="isQueued(row)"
-                      :disabled="isQueued(row)"
-                      :ignoreclick="true"
-                      @click="process(row)"
-                    ></custom-button>
-                  </div>
-                </td>
-              </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
+    <!-- Always the Figma's table; the Match picker uses the same one -->
+    <analytics-heading v-if="data.games.length" :title="'Processed games'" :takeaway="$t('Every season game processed for Analytics that matches the filters. Every other tab is computed from exactly these games.')">
+      <div>
+        <analytics-games-table :games="data.games" :replay-link="replayLink" :pending="isPending">
+          <template #actions="{ row }">
+            <custom-button
+              v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
+              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+              :text="'Analyze'"
+              :alt="'See every Analytics section for this match'"
+              size="small"
+              :ignoreclick="true"
+              @click="$emit('analyze', row.replayID)"
+            ></custom-button>
+            <custom-button
+              v-if="isProcessed(row) && replayLink(row.replayID)"
+              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+              :href="replayLink(row.replayID)"
+              :text="'Watch'"
+              :alt="'Watch this game in the replay viewer'"
+              size="small"
+            ></custom-button>
+            <custom-button
+              v-else-if="!sample"
+              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+              :text="isPending(row) ? 'Processing' : processButtonText(row)"
+              :alt="'Process this game'"
+              size="small"
+              color="teal"
+              :loading="isPending(row)"
+              loading-label="Processing"
+              :disabled="isPending(row)"
+              :ignoreclick="true"
+              @click="process(row)"
+            ></custom-button>
+          </template>
+        </analytics-games-table>
       </div>
     </analytics-heading>
   </div>
 </template>
 
 <script>
-import { formatGameDate } from '../../utils/formatGameDate';
-import { scaleTableToFit } from '../../utils/scaleTable';
-import Cookies from 'js-cookie';
 import analytics from '../../utils/analyticsFormat.js';
 
 export default {
@@ -156,10 +60,6 @@ export default {
     data: Object,
     maps: Object,
     heroes: Array,
-    playermatchtablestyle: {
-      type: [String, Boolean, Number],
-    },
-    authenticated: Boolean,
     // The public sample: nothing to process, and only its one game has a replay
     sample: Boolean,
     // The sample's one match that has an Analyze view, if it was captured
@@ -174,17 +74,12 @@ export default {
       // replayID: 'queued' while a Process request runs, 'ready' once it's done, 'error' if it failed
       processState: {},
       processTimer: null,
-      windowWidth: window.innerWidth,
-      compact: this.playermatchtablestyle == 1,
     };
   },
   computed: {
     wins() {
       return this.data.games.filter(g => g.winner == 1).length;
     },
-  },
-  mounted() {
-    this.$nextTick(() => this.scaleTable());
   },
   beforeUnmount() {
     clearInterval(this.processTimer);
@@ -238,25 +133,6 @@ export default {
           }
         }
       }, 5000);
-    },
-    // Like the Talent Builder's layout toggle: a cookie for everyone, and the account setting when logged in
-    setStyle(side) {
-      this.compact = side === 'right';
-      Cookies.set('playerhistorytable', this.compact ? '1' : '0', { expires: 365, path: '/' });
-      if (this.authenticated) {
-        this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.compact }).catch(() => {});
-      }
-      this.$nextTick(() => this.scaleTable());
-    },
-    // Narrow screens scale the table to fit, as on Match History
-    scaleTable() {
-      const responsivetable = this.$refs.responsivetable;
-      if (responsivetable && this.windowWidth < 1500) {
-        scaleTableToFit(responsivetable, this.$refs.tablecontainer);
-      }
-    },
-    formatDate(dateString) {
-      return formatGameDate(dateString);
     },
   },
 };

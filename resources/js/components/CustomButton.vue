@@ -17,13 +17,15 @@
       @click.prevent="handleClick"
       >
      <span v-if="!loading"><slot>{{ $t(text) }}</slot></span>
-      <span v-else class="loading-text">
-        <span v-for="(letter, index) in loadingText" :key="index" :style="{ animationDelay: index * 0.5 + 's' }">{{ letter }}</span>
-      </span>
+      <!-- The word stays put; the dots fill in one at a time and start over. Every dot is always there (unseen until
+           its turn), so the button keeps its full width -->
+      <span v-else>{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
     </a>
 </template>
 
 <script>
+  const MAX_DOTS = 10;
+
   export default {
 
     name: 'CustomButton',
@@ -42,12 +44,32 @@
       targetblank: Boolean,
       ignoreclick: Boolean,
       loading: Boolean,
+      // The word shown while loading, before the dots
+      loadingLabel: { type: String, default: 'Loading' },
     },
     data(){
       return {
         staticClasses: 'btn',
-
+        dots: 0,
+        maxDots: MAX_DOTS,
+        dotTimer: null,
       }
+    },
+    watch: {
+      loading: {
+        immediate: true,
+        handler(loading) {
+          this.stopDots();
+          if (loading) {
+            this.dotTimer = setInterval(() => {
+              this.dots = this.dots >= MAX_DOTS ? 0 : this.dots + 1;
+            }, 500);
+          }
+        },
+      },
+    },
+    beforeUnmount() {
+      this.stopDots();
     },
     created(){
     },
@@ -65,13 +87,12 @@
         const defaultClass = 'bg-blue hover:bg-lblue';
         return colorToClassMap[this.color] || defaultClass;
       },
-      loadingText() {
-        return this.loading ? 'Loading...............'.split('') : [];
-      },
-    },
-    watch: {
     },
     methods: {
+      stopDots() {
+        clearInterval(this.dotTimer);
+        this.dots = 0;
+      },
       handleClick() {
         if (this.ignoreclick || this.disabled) return;
 
@@ -87,7 +108,7 @@
 </script>
 
 <style>
-.loading-text span {
+.loading-dot {
   display: inline-block;
   opacity: 0;
   transform: translateY(-1em);

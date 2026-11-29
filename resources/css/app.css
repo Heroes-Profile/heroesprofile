@@ -576,6 +576,41 @@ input[type="radio"].form-checkbox:checked{
   z-index: 1;
   background-color: inherit;
 }
+/* A row still being processed: its cells fade back and forth between their content and a skeleton block
+   (the cell's padding, in the skeleton's grey) until it's done. Each cell's content needs to be in an element;
+   a processing-keep cell (its Processing button) stays as it is. */
+.processing-swap td{
+  position: relative;
+}
+.processing-swap td:not(.processing-keep) > *{
+  animation: processing-swap-content 6s ease-in-out infinite;
+}
+.processing-swap td:not(.processing-keep)::after{
+  content: '';
+  position: absolute;
+  inset: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  pointer-events: none;
+  @apply bg-surface-3;
+  animation: processing-swap-skeleton 6s ease-in-out infinite;
+}
+/* Each fade takes 1.5s, with 1.5s on each side in between */
+@keyframes processing-swap-content{
+  0%, 25%, 100% { opacity: 1; }
+  50%, 75% { opacity: 0; }
+}
+@keyframes processing-swap-skeleton{
+  0%, 25%, 100% { opacity: 0; }
+  50%, 75% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce){
+  .processing-swap td > *, .processing-swap td::after{
+    animation: none;
+  }
+  .processing-swap td::after{
+    opacity: 0.5;
+  }
+}
 /* Words in a loading skeleton: the text keeps its exact size but is hidden under a grey block, like skeleton-box */
 .skeleton-text{
   @apply bg-surface-3 rounded-[0.25rem] animate-pulse;

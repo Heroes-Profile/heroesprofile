@@ -6,7 +6,7 @@
       <panel-box v-for="(division, divisionName) in shownData" :key="divisionName" :title="$t('Division :divisionname', { divisionname: divisionName })" :subtitle="divisionSummary(division)" link-text="View stats" :link-href="'/Esports/NGS/Division/' + divisionName" :divider="false">
         <!-- Shrinks to fit a phone's card instead of running past it -->
         <div ref="tablecontainers" class="overflow-clip">
-        <table ref="tables" class="min-w-0 w-full rounded-table max-md:text-xs">
+        <table ref="tables" class="w-full rounded-table max-md:text-xs">
           <thead>
             <tr>
               <th class="py-2 px-3 text-center text-sm leading-4 w-12">#</th>

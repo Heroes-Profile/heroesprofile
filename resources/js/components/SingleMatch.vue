@@ -89,7 +89,7 @@
       <!-- relative: paints over the map art, which runs past the team cards -->
       <div class="relative max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
         <panel-box v-if="esport && esport != 'Other'" :title="$t('Series Games')" :divider="false">
-          <table class="min-w-0 w-full rounded-table">
+          <table class="w-full rounded-table">
             <thead>
               <tr>
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Match ID') }}</th>

@@ -17,7 +17,7 @@
     </div>
   </div>
   <div id="table-container2" ref="tablecontainer2" class="min-w-0 max-md:hidden">
-    <table class="min-w-0 w-full rounded-table" ref="responsivetable2">
+    <table class="w-full rounded-table" ref="responsivetable2">
       <thead>
         <tr>
           <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Build') }}</th>

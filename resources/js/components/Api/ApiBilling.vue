@@ -147,7 +147,7 @@
 
         <p v-if="!invoices.length" class="text-sm text-gray-medium">{{ $t('No invoices yet.') }}</p>
 
-        <table v-else class="min-w-0 w-full">
+        <table v-else class="w-full rounded-table">
           <thead>
             <tr>
               <th class="py-2 px-3 text-left text-sm">{{ $t('Date') }}</th>

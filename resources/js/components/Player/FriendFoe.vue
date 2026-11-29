@@ -48,7 +48,7 @@
       <panel-box>
       <div class="flex gap-6 max-md:flex-col">
       <div ref="friendcontainer" class="flex-1 min-w-0 max-md:overflow-clip">
-        <table ref="friendtable" class="w-full min-w-[36rem] table-fixed">
+        <table ref="friendtable" class="w-full rounded-table min-w-[36rem] table-fixed">
           <!-- The same column widths in both tables, so their columns line up -->
           <colgroup>
             <col class="w-[27%]">
@@ -106,7 +106,7 @@
         </table>
       </div>
       <div ref="enemycontainer" class="flex-1 min-w-0 max-md:overflow-clip">
-        <table ref="enemytable" class="w-full min-w-[36rem] table-fixed">
+        <table ref="enemytable" class="w-full rounded-table min-w-[36rem] table-fixed">
           <!-- The same column widths in both tables, so their columns line up -->
           <colgroup>
             <col class="w-[27%]">
@@ -180,7 +180,7 @@
         <!-- The loaded tables themselves: titles as text, the column names as grey blocks their size, and grey rows the same height -->
         <div class="flex gap-6 max-md:flex-col">
           <div v-for="side in [{ title: 'Friends', games: 'Games With', rate: 'Win Rate With' }, { title: 'Foes', games: 'Games Against', rate: 'Win Rate Against' }]" :key="side.title" ref="skeletoncontainer" class="flex-1 min-w-0 max-md:overflow-clip">
-            <table ref="skeletontable" class="w-full min-w-[36rem] table-fixed">
+            <table ref="skeletontable" class="w-full rounded-table min-w-[36rem] table-fixed">
               <colgroup>
                 <col class="w-[27%]">
                 <col class="w-[22%]">

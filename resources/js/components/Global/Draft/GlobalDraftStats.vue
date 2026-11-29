@@ -67,7 +67,7 @@
           </template>
           <div id="table-container" ref="tablecontainer" class="overflow-clip">
             <!-- Fixed columns never overflow, so on phones it's laid out wide and scaleTableToFit shrinks it -->
-            <table id="responsive-table" class="min-w-0 max-md:min-w-[60rem] w-full rounded-table table-fixed" ref="responsivetable">
+            <table class="max-md:min-w-[60rem] w-full rounded-table table-fixed" ref="responsivetable">
               <colgroup v-if="showWinRateChange">
                 <col class="w-[15%]">
                 <col class="w-[33%]">
@@ -146,7 +146,7 @@
             </span>
           </template>
           <!-- The real table with grey cells: the same phases and slots, so nothing moves when the numbers arrive -->
-          <table class="min-w-0 w-full rounded-table table-fixed">
+          <table class="w-full rounded-table table-fixed">
             <colgroup>
               <col class="w-[15%]">
               <col class="w-[33%]">

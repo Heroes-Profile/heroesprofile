@@ -54,7 +54,7 @@
 
         <panel-box title="Map win rates" :subtitle="$t('Win rate for :hero on each map. Click a column to sort.', { hero: $heroName(selectedHero) })">
           <div id="table-container" ref="tablecontainer" class="overflow-clip max-sm:text-xs">
-            <table id="responsive-table" class="w-full rounded-table relative" ref="responsivetable">
+            <table class="w-full rounded-table relative" ref="responsivetable">
               <thead>
                 <tr>
                   <th

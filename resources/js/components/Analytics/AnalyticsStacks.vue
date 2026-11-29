@@ -20,7 +20,7 @@
         </template>
         <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate against enemy stacks'" :labels="enemyChart.labels" :yLabel="'Win rate'" :series="enemyChart.series"></multi-series-chart>
         <analytics-numbers>
-          <table class="min-w-0 w-full">
+          <table class="w-full rounded-table">
             <thead>
               <tr>
                 <th>{{ $t("Enemy's biggest party") }}</th>
@@ -68,7 +68,7 @@
         </template>
         <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate by your party size'" :labels="partyChart.labels" :yLabel="'Win rate'" :series="partyChart.series"></multi-series-chart>
         <analytics-numbers>
-          <table class="min-w-0 w-full">
+          <table class="w-full rounded-table">
             <thead>
               <tr>
                 <th>{{ $t('You queued') }}</th>
@@ -96,7 +96,7 @@
         <template #info>
           {{ $t('Global teams that faced a bigger enemy stack of 3+: how the teams that won played compared with the teams that lost. These are differences in what winning teams did, not proof that each one causes the win. Each number is a team average per player (per game, or a share where shown with %). Difference is how much better the winners were, relative to the losers: winners dying 30% less than losers shows as +30%. Only behaviours where the winners did better are listed, biggest gap first. Confidence: High is a gap of 20%+ with at least 300 winning and 300 losing teams, Medium 10%+ with at least 100 each, Low anything less, so treat it as a hint. The last two columns are your own averages in games facing a stack and in all your other games (including ones where your team had the bigger or equal stack), so you can see where your play slips. The winner and loser columns always use every hero, even with a hero filter, because they need a large sample; your own columns follow the filters.') }}
         </template>
-        <table class="min-w-0 w-full">
+        <table class="w-full rounded-table">
           <thead>
             <tr>
               <th>{{ $t('Suggestion') }}</th>

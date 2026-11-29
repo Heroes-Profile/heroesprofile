@@ -62,7 +62,7 @@
         <pre class="p-5 font-mono text-sm leading-relaxed text-white overflow-x-auto" v-html="highlight(listenerSnippet)"></pre>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full">
+        <table class="w-full rounded-table">
           <thead>
             <tr>
               <th class="py-2 px-3 text-left text-sm">type</th>

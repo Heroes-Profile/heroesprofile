@@ -45,7 +45,7 @@
         </div>
         <multi-series-chart type="bar" :horizontal="true" :labels="hero.chart.labels" :title="$t(':hero · presses and casts per game', { hero: heroName(hero.id) })" :series="hero.chart.series"></multi-series-chart>
         <analytics-numbers :label="'Show every ability; click one for its usage over the game'">
-          <table class="min-w-0 w-full">
+          <table class="w-full rounded-table">
             <thead>
               <tr>
                 <th>{{ $t('Ability') }}</th>

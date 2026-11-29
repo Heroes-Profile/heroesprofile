@@ -88,7 +88,7 @@
                 <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate against this hero', { hero: $heroName(selectedHero) }) }}</span>
               </div>
             </div>
-            <table id="responsive-table" ref="responsivetable" class="min-w-0 w-full rounded-table table-fixed max-md:text-xs">
+            <table ref="responsivetable" class="w-full rounded-table table-fixed max-md:text-xs">
               <colgroup>
                 <col class="w-[18%]">
                 <col class="w-[12%]">
@@ -174,7 +174,7 @@
               <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate against this hero', { hero: $heroName(selectedHero) }) }}</span>
             </div>
           </div>
-          <table class="min-w-0 w-full rounded-table table-fixed max-md:text-xs">
+          <table class="w-full rounded-table table-fixed max-md:text-xs">
             <colgroup>
               <col class="w-[18%]">
               <col class="w-[12%]">
