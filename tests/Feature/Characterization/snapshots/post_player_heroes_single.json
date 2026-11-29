@@ -996,6 +996,8 @@
                     "hero_change": -21.62,
                     "role_conservative_rating": 26.2390442842571,
                     "role_change": -3.91,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 0,
                     "kills": 1,
                     "assists": 8,
@@ -1156,7 +1158,8 @@
                     },
                     "player_mmr": 2925,
                     "hero_mmr": 2408,
-                    "role_mmr": 2850
+                    "role_mmr": 2850,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 51800453,
@@ -1199,6 +1202,8 @@
                     "hero_change": -39.36,
                     "role_conservative_rating": 26.2496948893515,
                     "role_change": -3.85,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 0,
                     "kills": 0,
                     "assists": 8,
@@ -1359,7 +1364,8 @@
                     },
                     "player_mmr": 2935,
                     "hero_mmr": 2430,
-                    "role_mmr": 2850
+                    "role_mmr": 2850,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 46675881,
@@ -1402,6 +1408,8 @@
                     "hero_change": 26.62,
                     "role_conservative_rating": 26.3090093156058,
                     "role_change": 4.4,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 1,
                     "kills": 2,
                     "assists": 22,
@@ -1562,7 +1570,8 @@
                     },
                     "player_mmr": 2947,
                     "hero_mmr": 2469,
-                    "role_mmr": 2852
+                    "role_mmr": 2852,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 46530186,
@@ -1605,6 +1614,8 @@
                     "hero_change": -19.56,
                     "role_conservative_rating": 26.3639675918004,
                     "role_change": -6.05,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 0,
                     "kills": 0,
                     "assists": 10,
@@ -1744,7 +1755,8 @@
                     "level_twenty": null,
                     "player_mmr": 2961,
                     "hero_mmr": 2443,
-                    "role_mmr": 2855
+                    "role_mmr": 2855,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 45977341,
@@ -1787,6 +1799,8 @@
                     "hero_change": -26.08,
                     "role_conservative_rating": 26.950567891164,
                     "role_change": -9.76,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 0,
                     "kills": 1,
                     "assists": 14,
@@ -1947,7 +1961,8 @@
                     },
                     "player_mmr": 2986,
                     "hero_mmr": 2462,
-                    "role_mmr": 2878
+                    "role_mmr": 2878,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 45694129,
@@ -1990,6 +2005,8 @@
                     "hero_change": 34.16,
                     "role_conservative_rating": 27.0222248166678,
                     "role_change": 2.81,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 1,
                     "kills": 3,
                     "assists": 37,
@@ -2129,7 +2146,8 @@
                     "level_twenty": null,
                     "player_mmr": 3016,
                     "hero_mmr": 2488,
-                    "role_mmr": 2881
+                    "role_mmr": 2881,
+                    "map_mmr": null
                 },
                 {
                     "replayID": 45573765,
@@ -2172,6 +2190,8 @@
                     "hero_change": 41.37,
                     "role_conservative_rating": 26.5391578775456,
                     "role_change": 8.36,
+                    "map_conservative_rating": null,
+                    "map_change": null,
                     "winner": 1,
                     "kills": 0,
                     "assists": 32,
@@ -2332,7 +2352,8 @@
                     },
                     "player_mmr": 3026,
                     "hero_mmr": 2454,
-                    "role_mmr": 2862
+                    "role_mmr": 2862,
+                    "map_mmr": null
                 }
             ],
             "top_build": {

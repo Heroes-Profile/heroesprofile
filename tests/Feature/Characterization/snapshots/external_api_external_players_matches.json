@@ -44,6 +44,8 @@
                 "hero_change": 36.2722654764129,
                 "role_conservative_rating": 18.8988275276972,
                 "role_change": 6.2182281689179,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 451,
@@ -244,7 +246,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 1854,
-                "role_mmr": 2556
+                "role_mmr": 2556,
+                "map_mmr": null
             },
             {
                 "replayID": 51987324,
@@ -286,6 +289,8 @@
                 "hero_change": 67.4342317613105,
                 "role_conservative_rating": 28.4918565789597,
                 "role_change": 3.53304830022216,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1264,
@@ -486,7 +491,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2916,
                 "hero_mmr": 2432,
-                "role_mmr": 2940
+                "role_mmr": 2940,
+                "map_mmr": null
             },
             {
                 "replayID": 51986971,
@@ -528,6 +534,8 @@
                 "hero_change": -37.5298520916194,
                 "role_conservative_rating": 28.4035303714542,
                 "role_change": -2.55647453055644,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1302,
@@ -707,7 +715,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2911,
                 "hero_mmr": 1932,
-                "role_mmr": 2936
+                "role_mmr": 2936,
+                "map_mmr": null
             },
             {
                 "replayID": 51986763,
@@ -749,6 +758,8 @@
                 "hero_change": 23.1785287226376,
                 "role_conservative_rating": 28.4674422347181,
                 "role_change": 1.70804505975684,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 650,
@@ -907,7 +918,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2914,
                 "hero_mmr": 2379,
-                "role_mmr": 2939
+                "role_mmr": 2939,
+                "map_mmr": null
             },
             {
                 "replayID": 51986620,
@@ -949,6 +961,8 @@
                 "hero_change": -31.7688418803264,
                 "role_conservative_rating": 18.7433718234743,
                 "role_change": -7.57275904999551,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 1572,
@@ -1149,7 +1163,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2912,
                 "hero_mmr": 2563,
-                "role_mmr": 2550
+                "role_mmr": 2550,
+                "map_mmr": null
             },
             {
                 "replayID": 51986355,
@@ -1191,6 +1206,8 @@
                 "hero_change": -31.4573930699421,
                 "role_conservative_rating": 20.2094335925799,
                 "role_change": -8.36425696499782,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 5337,
@@ -1391,7 +1408,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2916,
                 "hero_mmr": 1814,
-                "role_mmr": 2608
+                "role_mmr": 2608,
+                "map_mmr": null
             },
             {
                 "replayID": 51986175,
@@ -1433,6 +1451,8 @@
                 "hero_change": 49.8271418670288,
                 "role_conservative_rating": 18.9326907997242,
                 "role_change": 12.6396555967331,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 1219,
@@ -1612,7 +1632,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 2330,
-                "role_mmr": 2557
+                "role_mmr": 2557,
+                "map_mmr": null
             },
             {
                 "replayID": 51977659,
@@ -1654,6 +1675,8 @@
                 "hero_change": -22.8633798944047,
                 "role_conservative_rating": 28.4247411082242,
                 "role_change": -5.25442597394613,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1254,
@@ -1854,7 +1877,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2920,
                 "hero_mmr": 2364,
-                "role_mmr": 2937
+                "role_mmr": 2937,
+                "map_mmr": null
             },
             {
                 "replayID": 51976986,
@@ -1896,6 +1920,8 @@
                 "hero_change": -41.9665811334423,
                 "role_conservative_rating": 10.1459029421215,
                 "role_change": -10.5047542754583,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Melee Assassin",
                 "level_one": {
                     "talent_id": 694,
@@ -2096,7 +2122,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2924,
                 "hero_mmr": 1758,
-                "role_mmr": 2206
+                "role_mmr": 2206,
+                "map_mmr": null
             },
             {
                 "replayID": 51976638,
@@ -2138,6 +2165,8 @@
                 "hero_change": 39.1915285301538,
                 "role_conservative_rating": 28.5561017575728,
                 "role_change": 1.34394081996834,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 311,
@@ -2338,7 +2367,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 2437,
-                "role_mmr": 2942
+                "role_mmr": 2942,
+                "map_mmr": null
             },
             {
                 "replayID": 51976580,
@@ -2380,6 +2410,8 @@
                 "hero_change": -23.6004086156502,
                 "role_conservative_rating": 18.6166994098059,
                 "role_change": -15.2179915107067,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 106,
@@ -2580,7 +2612,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 1678,
-                "role_mmr": 2545
+                "role_mmr": 2545,
+                "map_mmr": null
             },
             {
                 "replayID": 51976244,
@@ -2622,6 +2655,8 @@
                 "hero_change": 26.5352719706752,
                 "role_conservative_rating": 28.5225032370736,
                 "role_change": 7.35966550255216,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2582,
@@ -2822,7 +2857,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2929,
                 "hero_mmr": 2751,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51964730,
@@ -2864,6 +2900,8 @@
                 "hero_change": 98.1347807086363,
                 "role_conservative_rating": 28.3385115995098,
                 "role_change": 1.75531897117799,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 727,
@@ -3043,7 +3081,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2925,
                 "hero_mmr": 2316,
-                "role_mmr": 2934
+                "role_mmr": 2934,
+                "map_mmr": null
             },
             {
                 "replayID": 51964603,
@@ -3085,6 +3124,8 @@
                 "hero_change": 54.1033508344349,
                 "role_conservative_rating": 26.3921437940096,
                 "role_change": 4.02978225607285,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 981,
@@ -3285,7 +3326,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2924,
                 "hero_mmr": 2074,
-                "role_mmr": 2856
+                "role_mmr": 2856,
+                "map_mmr": null
             },
             {
                 "replayID": 51964572,
@@ -3327,6 +3369,8 @@
                 "hero_change": 21.4412411244648,
                 "role_conservative_rating": 28.2946286252303,
                 "role_change": 1.87759702290168,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 690,
@@ -3506,7 +3550,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 2594,
-                "role_mmr": 2932
+                "role_mmr": 2932,
+                "map_mmr": null
             },
             {
                 "replayID": 51964507,
@@ -3548,6 +3593,8 @@
                 "hero_change": -26.6194939760844,
                 "role_conservative_rating": 26.2913992376078,
                 "role_change": -3.81722402158675,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1974,
@@ -3706,7 +3753,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2916,
                 "hero_mmr": 2123,
-                "role_mmr": 2852
+                "role_mmr": 2852,
+                "map_mmr": null
             },
             {
                 "replayID": 51948336,
@@ -3748,6 +3796,8 @@
                 "hero_change": -51.3233912925139,
                 "role_conservative_rating": 18.9971491975735,
                 "role_change": -5.55740254704733,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 474,
@@ -3948,7 +3998,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 1898,
-                "role_mmr": 2560
+                "role_mmr": 2560,
+                "map_mmr": null
             },
             {
                 "replayID": 51948221,
@@ -3990,6 +4041,8 @@
                 "hero_change": -50.4803644331575,
                 "role_conservative_rating": 28.2476886996578,
                 "role_change": -4.8017471361336,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1353,
@@ -4169,7 +4222,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 1804,
-                "role_mmr": 2930
+                "role_mmr": 2930,
+                "map_mmr": null
             },
             {
                 "replayID": 51946126,
@@ -4211,6 +4265,8 @@
                 "hero_change": 13.4217592103068,
                 "role_conservative_rating": 26.3868298381475,
                 "role_change": 5.91142215561422,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1011,
@@ -4411,7 +4467,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 2472,
-                "role_mmr": 2855
+                "role_mmr": 2855,
+                "map_mmr": null
             },
             {
                 "replayID": 51946022,
@@ -4453,6 +4510,8 @@
                 "hero_change": 20.7699639711036,
                 "role_conservative_rating": 20.4185400167048,
                 "role_change": 19.8485522829251,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 1739,
@@ -4632,7 +4691,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2367,
-                "role_mmr": 2617
+                "role_mmr": 2617,
+                "map_mmr": null
             },
             {
                 "replayID": 51945975,
@@ -4674,6 +4734,8 @@
                 "hero_change": -34.9565013835395,
                 "role_conservative_rating": 28.3677323780611,
                 "role_change": -5.79366413158095,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 503,
@@ -4874,7 +4936,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2921,
                 "hero_mmr": 2276,
-                "role_mmr": 2935
+                "role_mmr": 2935,
+                "map_mmr": null
             },
             {
                 "replayID": 51945693,
@@ -4916,6 +4979,8 @@
                 "hero_change": -21.6214674318026,
                 "role_conservative_rating": 26.2390442842571,
                 "role_change": -3.90906701803124,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 407,
@@ -5116,7 +5181,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2925,
                 "hero_mmr": 2408,
-                "role_mmr": 2850
+                "role_mmr": 2850,
+                "map_mmr": null
             },
             {
                 "replayID": 51945231,
@@ -5158,6 +5224,8 @@
                 "hero_change": 61.0450711763581,
                 "role_conservative_rating": 28.5125739813507,
                 "role_change": 3.05736220444942,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1353,
@@ -5337,7 +5405,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 1854,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51941039,
@@ -5379,6 +5448,8 @@
                 "hero_change": 49.7056388308824,
                 "role_conservative_rating": 26.3367709597079,
                 "role_change": 1.22040300448543,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1011,
@@ -5558,7 +5629,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 2458,
-                "role_mmr": 2853
+                "role_mmr": 2853,
+                "map_mmr": null
             },
             {
                 "replayID": 51848012,
@@ -5600,6 +5672,8 @@
                 "hero_change": 24.6728153052131,
                 "role_conservative_rating": 28.4361399262394,
                 "role_change": 1.8670056734868,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 965,
@@ -5800,7 +5874,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2394,
-                "role_mmr": 2937
+                "role_mmr": 2937,
+                "map_mmr": null
             },
             {
                 "replayID": 51847956,
@@ -5842,6 +5917,8 @@
                 "hero_change": -47.730056372945,
                 "role_conservative_rating": 28.3894647844023,
                 "role_change": -5.45942766039207,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1181,
@@ -6042,7 +6119,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2918,
                 "hero_mmr": 2419,
-                "role_mmr": 2936
+                "role_mmr": 2936,
+                "map_mmr": null
             },
             {
                 "replayID": 51847880,
@@ -6084,6 +6162,8 @@
                 "hero_change": -19.7248238965406,
                 "role_conservative_rating": 28.5259504759121,
                 "role_change": -5.32695719011781,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 622,
@@ -6263,7 +6343,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 1897,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51847567,
@@ -6305,6 +6386,8 @@
                 "hero_change": -54.3284325743875,
                 "role_conservative_rating": 26.3062608845958,
                 "role_change": -5.05455775790233,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 998,
@@ -6505,7 +6588,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 2409,
-                "role_mmr": 2852
+                "role_mmr": 2852,
+                "map_mmr": null
             },
             {
                 "replayID": 51847519,
@@ -6547,6 +6631,8 @@
                 "hero_change": -37.7811006346178,
                 "role_conservative_rating": 13.1187770596394,
                 "role_change": -25.2615275465037,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 1168,
@@ -6726,7 +6812,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2931,
                 "hero_mmr": 1848,
-                "role_mmr": 2325
+                "role_mmr": 2325,
+                "map_mmr": null
             },
             {
                 "replayID": 51801002,
@@ -6768,6 +6855,8 @@
                 "hero_change": 25.5737853632936,
                 "role_conservative_rating": 26.4326248285433,
                 "role_change": 13.1181219726523,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 998,
@@ -6968,7 +7057,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2934,
                 "hero_mmr": 2463,
-                "role_mmr": 2857
+                "role_mmr": 2857,
+                "map_mmr": null
             },
             {
                 "replayID": 51800680,
@@ -7010,6 +7100,8 @@
                 "hero_change": -31.8174672786067,
                 "role_conservative_rating": 26.104671779227,
                 "role_change": -5.80092440498174,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 2852,
@@ -7189,7 +7281,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2930,
                 "hero_mmr": 2038,
-                "role_mmr": 2844
+                "role_mmr": 2844,
+                "map_mmr": null
             },
             {
                 "replayID": 51800453,
@@ -7231,6 +7324,8 @@
                 "hero_change": -39.3621326045186,
                 "role_conservative_rating": 26.2496948893515,
                 "role_change": -3.85253168849067,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 407,
@@ -7431,7 +7526,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2935,
                 "hero_mmr": 2430,
-                "role_mmr": 2850
+                "role_mmr": 2850,
+                "map_mmr": null
             },
             {
                 "replayID": 51800233,
@@ -7473,6 +7569,8 @@
                 "hero_change": 44.8692397753643,
                 "role_conservative_rating": 28.659124405665,
                 "role_change": 3.86275324228973,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2122,
@@ -7673,7 +7771,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2939,
                 "hero_mmr": 2375,
-                "role_mmr": 2946
+                "role_mmr": 2946,
+                "map_mmr": null
             },
             {
                 "replayID": 51799943,
@@ -7715,6 +7814,8 @@
                 "hero_change": 17.8912501789173,
                 "role_conservative_rating": 28.5625555746078,
                 "role_change": 2.15295233766983,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 965,
@@ -7915,7 +8016,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2935,
                 "hero_mmr": 2370,
-                "role_mmr": 2943
+                "role_mmr": 2943,
+                "map_mmr": null
             },
             {
                 "replayID": 51799762,
@@ -7957,6 +8059,8 @@
                 "hero_change": 46.1188731946322,
                 "role_conservative_rating": 28.508731766166,
                 "role_change": 2.65317442058631,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1254,
@@ -8157,7 +8261,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2932,
                 "hero_mmr": 2387,
-                "role_mmr": 2940
+                "role_mmr": 2940,
+                "map_mmr": null
             },
             {
                 "replayID": 51799553,
@@ -8199,6 +8304,8 @@
                 "hero_change": -24.3718076497998,
                 "role_conservative_rating": 28.4424024056514,
                 "role_change": -3.55191161065795,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2033,
@@ -8399,7 +8506,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2929,
                 "hero_mmr": 2389,
-                "role_mmr": 2938
+                "role_mmr": 2938,
+                "map_mmr": null
             },
             {
                 "replayID": 51769098,
@@ -8441,6 +8549,8 @@
                 "hero_change": -38.7031674058956,
                 "role_conservative_rating": 19.9223262096317,
                 "role_change": -15.1374053701338,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 3863,
@@ -8641,7 +8751,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2932,
                 "hero_mmr": 1794,
-                "role_mmr": 2597
+                "role_mmr": 2597,
+                "map_mmr": null
             },
             {
                 "replayID": 51768597,
@@ -8683,6 +8794,8 @@
                 "hero_change": 50.5221861610444,
                 "role_conservative_rating": 26.3460081815638,
                 "role_change": 2.13594235204891,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1122,
@@ -8883,7 +8996,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2936,
                 "hero_mmr": 2640,
-                "role_mmr": 2854
+                "role_mmr": 2854,
+                "map_mmr": null
             },
             {
                 "replayID": 51768536,
@@ -8925,6 +9039,8 @@
                 "hero_change": -16.070913552599,
                 "role_conservative_rating": 28.5312001959178,
                 "role_change": -6.3767188967895,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 792,
@@ -9125,7 +9241,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2935,
                 "hero_mmr": 2130,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51768477,
@@ -9167,6 +9284,8 @@
                 "hero_change": 21.6377582052396,
                 "role_conservative_rating": 28.6906181683376,
                 "role_change": 2.0772779469321,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 807,
@@ -9367,7 +9486,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2939,
                 "hero_mmr": 2392,
-                "role_mmr": 2948
+                "role_mmr": 2948,
+                "map_mmr": null
             },
             {
                 "replayID": 51762588,
@@ -9409,6 +9529,8 @@
                 "hero_change": -32.8567484569485,
                 "role_conservative_rating": 26.2926096227626,
                 "role_change": -3.7047299208607,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1855,
@@ -9609,7 +9731,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2938,
                 "hero_mmr": 2245,
-                "role_mmr": 2852
+                "role_mmr": 2852,
+                "map_mmr": null
             },
             {
                 "replayID": 51762533,
@@ -9651,6 +9774,8 @@
                 "hero_change": -16.5582703431546,
                 "role_conservative_rating": 26.3852278707841,
                 "role_change": -3.74656899151796,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1615,
@@ -9851,7 +9976,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2940,
                 "hero_mmr": 2343,
-                "role_mmr": 2855
+                "role_mmr": 2855,
+                "map_mmr": null
             },
             {
                 "replayID": 51762462,
@@ -9893,6 +10019,8 @@
                 "hero_change": -23.9854956656368,
                 "role_conservative_rating": 28.6386862196643,
                 "role_change": -4.96877922617932,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 209,
@@ -10093,7 +10221,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2943,
                 "hero_mmr": 2706,
-                "role_mmr": 2946
+                "role_mmr": 2946,
+                "map_mmr": null
             },
             {
                 "replayID": 51762404,
@@ -10135,6 +10264,8 @@
                 "hero_change": -42.3533529408951,
                 "role_conservative_rating": 13.750315248302,
                 "role_change": -29.6707240782825,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 2054,
@@ -10335,7 +10466,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2947,
                 "hero_mmr": 2113,
-                "role_mmr": 2350
+                "role_mmr": 2350,
+                "map_mmr": null
             },
             {
                 "replayID": 51746930,
@@ -10377,6 +10509,8 @@
                 "hero_change": -76.6273584450687,
                 "role_conservative_rating": 19.1360842612497,
                 "role_change": -3.75804587894982,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 750,
@@ -10577,7 +10711,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2950,
                 "hero_mmr": 1908,
-                "role_mmr": 2565
+                "role_mmr": 2565,
+                "map_mmr": null
             },
             {
                 "replayID": 51746895,
@@ -10619,6 +10754,8 @@
                 "hero_change": 58.5116779486666,
                 "role_conservative_rating": 28.7629057003187,
                 "role_change": 2.33982856220473,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 658,
@@ -10819,7 +10956,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2952,
                 "hero_mmr": 2356,
-                "role_mmr": 2951
+                "role_mmr": 2951,
+                "map_mmr": null
             },
             {
                 "replayID": 51746783,
@@ -10861,6 +10999,8 @@
                 "hero_change": 33.8992515631653,
                 "role_conservative_rating": 28.7044099862636,
                 "role_change": 4.47844253942412,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 807,
@@ -11061,7 +11201,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2950,
                 "hero_mmr": 2370,
-                "role_mmr": 2948
+                "role_mmr": 2948,
+                "map_mmr": null
             },
             {
                 "replayID": 51746562,
@@ -11103,6 +11244,8 @@
                 "hero_change": 77.5114985397545,
                 "role_conservative_rating": 26.4788920955721,
                 "role_change": 5.14235388341604,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 981,
@@ -11303,7 +11446,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2947,
                 "hero_mmr": 2020,
-                "role_mmr": 2859
+                "role_mmr": 2859,
+                "map_mmr": null
             },
             {
                 "replayID": 51745826,
@@ -11345,6 +11489,8 @@
                 "hero_change": 63.2397129445576,
                 "role_conservative_rating": 14.4920833502591,
                 "role_change": 47.7851912263322,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 2054,
@@ -11524,7 +11670,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2943,
                 "hero_mmr": 2156,
-                "role_mmr": 2380
+                "role_mmr": 2380,
+                "map_mmr": null
             },
             {
                 "replayID": 51745753,
@@ -11566,6 +11713,8 @@
                 "hero_change": 24.3852580587286,
                 "role_conservative_rating": 28.592448922778,
                 "role_change": 3.89998838444944,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2122,
@@ -11766,7 +11915,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2941,
                 "hero_mmr": 2330,
-                "role_mmr": 2944
+                "role_mmr": 2944,
+                "map_mmr": null
             },
             {
                 "replayID": 51714865,
@@ -11808,6 +11958,8 @@
                 "hero_change": 29.8287741710847,
                 "role_conservative_rating": 28.4949492131668,
                 "role_change": 3.77619778303824,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 503,
@@ -12008,7 +12160,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2936,
                 "hero_mmr": 2311,
-                "role_mmr": 2940
+                "role_mmr": 2940,
+                "map_mmr": null
             },
             {
                 "replayID": 51714783,
@@ -12050,6 +12203,8 @@
                 "hero_change": -13.7557862504873,
                 "role_conservative_rating": 28.4005442685908,
                 "role_change": -4.78995610414358,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 209,
@@ -12250,7 +12405,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2932,
                 "hero_mmr": 2730,
-                "role_mmr": 2936
+                "role_mmr": 2936,
+                "map_mmr": null
             },
             {
                 "replayID": 51714733,
@@ -12292,6 +12448,8 @@
                 "hero_change": -44.4279257873686,
                 "role_conservative_rating": 26.3503332484867,
                 "role_change": -6.19503016895669,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 978,
@@ -12471,7 +12629,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2937,
                 "hero_mmr": 1943,
-                "role_mmr": 2854
+                "role_mmr": 2854,
+                "map_mmr": null
             },
             {
                 "replayID": 51714313,
@@ -12513,6 +12672,8 @@
                 "hero_change": 14.0762429339134,
                 "role_conservative_rating": 26.5052090027106,
                 "role_change": 2.01971511806369,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 998,
@@ -12692,7 +12853,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2939,
                 "hero_mmr": 2437,
-                "role_mmr": 2860
+                "role_mmr": 2860,
+                "map_mmr": null
             },
             {
                 "replayID": 51693658,
@@ -12734,6 +12896,8 @@
                 "hero_change": 46.2831712570683,
                 "role_conservative_rating": 28.5202931711944,
                 "role_change": 3.42039287648095,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 5439,
@@ -12934,7 +13098,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2937,
                 "hero_mmr": 2320,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51693500,
@@ -12976,6 +13141,8 @@
                 "hero_change": 14.2155752381423,
                 "role_conservative_rating": 26.454716124759,
                 "role_change": 2.86056516933058,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1615,
@@ -13176,7 +13343,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2932,
                 "hero_mmr": 2359,
-                "role_mmr": 2858
+                "role_mmr": 2858,
+                "map_mmr": null
             },
             {
                 "replayID": 51693458,
@@ -13218,6 +13386,8 @@
                 "hero_change": 23.9621203620409,
                 "role_conservative_rating": 28.4347833492824,
                 "role_change": 0.58530415502446,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2122,
@@ -13418,7 +13588,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 2306,
-                "role_mmr": 2937
+                "role_mmr": 2937,
+                "map_mmr": null
             },
             {
                 "replayID": 51693404,
@@ -13460,6 +13631,8 @@
                 "hero_change": 133.711774739473,
                 "role_conservative_rating": 28.4201507454068,
                 "role_change": 1.64085639082441,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1794,
@@ -13660,7 +13833,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 1832,
-                "role_mmr": 2937
+                "role_mmr": 2937,
+                "map_mmr": null
             },
             {
                 "replayID": 51685304,
@@ -13702,6 +13876,8 @@
                 "hero_change": 84.0381715700928,
                 "role_conservative_rating": 13.2974535696008,
                 "role_change": 42.6976097662,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 1168,
@@ -13902,7 +14078,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 1886,
-                "role_mmr": 2332
+                "role_mmr": 2332,
+                "map_mmr": null
             },
             {
                 "replayID": 51684570,
@@ -13944,6 +14121,8 @@
                 "hero_change": -26.8956239527802,
                 "role_conservative_rating": 28.3791293356362,
                 "role_change": -5.40921298103922,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 767,
@@ -14123,7 +14302,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2924,
                 "hero_mmr": 2567,
-                "role_mmr": 2935
+                "role_mmr": 2935,
+                "map_mmr": null
             },
             {
                 "replayID": 51684281,
@@ -14165,6 +14345,8 @@
                 "hero_change": 38.0635462884948,
                 "role_conservative_rating": 26.3832019955257,
                 "role_change": 9.95605314070917,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1400,
@@ -14365,7 +14547,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2929,
                 "hero_mmr": 2369,
-                "role_mmr": 2855
+                "role_mmr": 2855,
+                "map_mmr": null
             },
             {
                 "replayID": 51605482,
@@ -14407,6 +14590,8 @@
                 "hero_change": 26.8297412000165,
                 "role_conservative_rating": 26.134300667008,
                 "role_change": 1.05751528473638,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1615,
@@ -14607,7 +14792,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 2345,
-                "role_mmr": 2845
+                "role_mmr": 2845,
+                "map_mmr": null
             },
             {
                 "replayID": 51605421,
@@ -14649,6 +14835,8 @@
                 "hero_change": -18.669042929688,
                 "role_conservative_rating": 28.5143596601621,
                 "role_change": -5.10779891863649,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1794,
@@ -14849,7 +15037,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 1698,
-                "role_mmr": 2941
+                "role_mmr": 2941,
+                "map_mmr": null
             },
             {
                 "replayID": 51605281,
@@ -14891,6 +15080,8 @@
                 "hero_change": 50.8912467109317,
                 "role_conservative_rating": 20.3007613438851,
                 "role_change": 11.3278556903642,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 5337,
@@ -15091,7 +15282,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 1845,
-                "role_mmr": 2612
+                "role_mmr": 2612,
+                "map_mmr": null
             },
             {
                 "replayID": 51567174,
@@ -15133,6 +15325,8 @@
                 "hero_change": 52.3259599902362,
                 "role_conservative_rating": 20.017564951626,
                 "role_change": 12.8959440766075,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 5102,
@@ -15333,7 +15527,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2323,
-                "role_mmr": 2601
+                "role_mmr": 2601,
+                "map_mmr": null
             },
             {
                 "replayID": 51567018,
@@ -15375,6 +15570,8 @@
                 "hero_change": -23.1298311102682,
                 "role_conservative_rating": 19.2300354082234,
                 "role_change": -13.5835306602698,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 111,
@@ -15575,7 +15772,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2921,
                 "hero_mmr": 1701,
-                "role_mmr": 2569
+                "role_mmr": 2569,
+                "map_mmr": null
             },
             {
                 "replayID": 51566957,
@@ -15617,6 +15815,8 @@
                 "hero_change": 38.5184330519905,
                 "role_conservative_rating": 26.1078627848896,
                 "role_change": 5.78325205877945,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1400,
@@ -15817,7 +16017,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2927,
                 "hero_mmr": 2331,
-                "role_mmr": 2844
+                "role_mmr": 2844,
+                "map_mmr": null
             },
             {
                 "replayID": 51566801,
@@ -15859,6 +16060,8 @@
                 "hero_change": 96.3709815016505,
                 "role_conservative_rating": 28.6420546331281,
                 "role_change": 1.85499339224862,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1661,
@@ -16059,7 +16262,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2924,
                 "hero_mmr": 1945,
-                "role_mmr": 2946
+                "role_mmr": 2946,
+                "map_mmr": null
             },
             {
                 "replayID": 51566723,
@@ -16101,6 +16305,8 @@
                 "hero_change": 47.3210389480801,
                 "role_conservative_rating": 25.9632814834201,
                 "role_change": 1.78976322958852,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 1855,
@@ -16301,7 +16507,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2278,
-                "role_mmr": 2839
+                "role_mmr": 2839,
+                "map_mmr": null
             },
             {
                 "replayID": 51558188,
@@ -16343,6 +16550,8 @@
                 "hero_change": 46.775428886901,
                 "role_conservative_rating": 19.6951663497108,
                 "role_change": 17.7988258744208,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 5102,
@@ -16543,7 +16752,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 2270,
-                "role_mmr": 2588
+                "role_mmr": 2588,
+                "map_mmr": null
             },
             {
                 "replayID": 51558103,
@@ -16585,6 +16795,8 @@
                 "hero_change": -55.470716875559,
                 "role_conservative_rating": 19.2501957028502,
                 "role_change": -11.8452907674018,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 1948,
@@ -16764,7 +16976,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2914,
                 "hero_mmr": 1851,
-                "role_mmr": 2570
+                "role_mmr": 2570,
+                "map_mmr": null
             },
             {
                 "replayID": 51558019,
@@ -16806,6 +17019,8 @@
                 "hero_change": -30.6111057480857,
                 "role_conservative_rating": 25.9185374026804,
                 "role_change": -4.04533268446812,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 271,
@@ -16985,7 +17200,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 2306,
-                "role_mmr": 2837
+                "role_mmr": 2837,
+                "map_mmr": null
             },
             {
                 "replayID": 51557980,
@@ -17027,6 +17243,8 @@
                 "hero_change": 50.3329008860374,
                 "role_conservative_rating": 28.5956797983218,
                 "role_change": 1.47745919881891,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 767,
@@ -17227,7 +17445,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 2594,
-                "role_mmr": 2944
+                "role_mmr": 2944,
+                "map_mmr": null
             },
             {
                 "replayID": 51557947,
@@ -17269,6 +17488,8 @@
                 "hero_change": 29.1478295494562,
                 "role_conservative_rating": 28.5587433183514,
                 "role_change": 4.26743072005684,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2582,
@@ -17448,7 +17669,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2920,
                 "hero_mmr": 2724,
-                "role_mmr": 2942
+                "role_mmr": 2942,
+                "map_mmr": null
             },
             {
                 "replayID": 51550225,
@@ -17490,6 +17712,8 @@
                 "hero_change": -36.0518734038403,
                 "role_conservative_rating": 19.5696236747302,
                 "role_change": -14.147060487448,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 4723,
@@ -17690,7 +17914,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2918,
                 "hero_mmr": 1951,
-                "role_mmr": 2583
+                "role_mmr": 2583,
+                "map_mmr": null
             },
             {
                 "replayID": 51549934,
@@ -17732,6 +17957,8 @@
                 "hero_change": 64.2125566695645,
                 "role_conservative_rating": 19.5463279720353,
                 "role_change": 11.4966495094777,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 2445,
@@ -17932,7 +18159,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2252,
-                "role_mmr": 2582
+                "role_mmr": 2582,
+                "map_mmr": null
             },
             {
                 "replayID": 51549604,
@@ -17974,6 +18202,8 @@
                 "hero_change": -64.0578832103304,
                 "role_conservative_rating": 12.2300133254458,
                 "role_change": -22.0399508728146,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 1168,
@@ -18174,7 +18404,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2921,
                 "hero_mmr": 1802,
-                "role_mmr": 2289
+                "role_mmr": 2289,
+                "map_mmr": null
             },
             {
                 "replayID": 51549321,
@@ -18216,6 +18447,8 @@
                 "hero_change": 43.9883871439142,
                 "role_conservative_rating": 28.4520575503499,
                 "role_change": 3.07138435859042,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1254,
@@ -18395,7 +18628,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 2341,
-                "role_mmr": 2938
+                "role_mmr": 2938,
+                "map_mmr": null
             },
             {
                 "replayID": 51549117,
@@ -18437,6 +18671,8 @@
                 "hero_change": -14.0698491154535,
                 "role_conservative_rating": 28.3752729413852,
                 "role_change": -3.84237023900687,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 807,
@@ -18637,7 +18873,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2336,
-                "role_mmr": 2935
+                "role_mmr": 2935,
+                "map_mmr": null
             },
             {
                 "replayID": 51548714,
@@ -18679,6 +18916,8 @@
                 "hero_change": 24.5583794232825,
                 "role_conservative_rating": 28.4713321973604,
                 "role_change": 3.0678494122626,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 807,
@@ -18879,7 +19118,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2925,
                 "hero_mmr": 2350,
-                "role_mmr": 2939
+                "role_mmr": 2939,
+                "map_mmr": null
             },
             {
                 "replayID": 51548307,
@@ -18921,6 +19161,8 @@
                 "hero_change": 89.9725255039323,
                 "role_conservative_rating": 12.7810120972662,
                 "role_change": 53.4430897363991,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Support",
                 "level_one": {
                     "talent_id": 2054,
@@ -19121,7 +19363,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2092,
-                "role_mmr": 2311
+                "role_mmr": 2311,
+                "map_mmr": null
             },
             {
                 "replayID": 51539742,
@@ -19163,6 +19406,8 @@
                 "hero_change": 49.216251970081,
                 "role_conservative_rating": 28.3946359620538,
                 "role_change": 3.76848998928062,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 209,
@@ -19363,7 +19608,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2916,
                 "hero_mmr": 2744,
-                "role_mmr": 2936
+                "role_mmr": 2936,
+                "map_mmr": null
             },
             {
                 "replayID": 51522762,
@@ -19405,6 +19651,8 @@
                 "hero_change": 85.9808441716523,
                 "role_conservative_rating": 26.0196707197921,
                 "role_change": 3.24016882018077,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 885,
@@ -19605,7 +19853,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2914,
                 "hero_mmr": 1990,
-                "role_mmr": 2841
+                "role_mmr": 2841,
+                "map_mmr": null
             },
             {
                 "replayID": 51521224,
@@ -19647,6 +19896,8 @@
                 "hero_change": -49.8102100481292,
                 "role_conservative_rating": 19.2589117342983,
                 "role_change": -3.50349474971836,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 1989,
@@ -19847,7 +20098,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2911,
                 "hero_mmr": 1920,
-                "role_mmr": 2570
+                "role_mmr": 2570,
+                "map_mmr": null
             },
             {
                 "replayID": 51520398,
@@ -19889,6 +20141,8 @@
                 "hero_change": -31.2238783081252,
                 "role_conservative_rating": 28.3004237123218,
                 "role_change": -2.51093395468297,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2582,
@@ -20089,7 +20343,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2914,
                 "hero_mmr": 2695,
-                "role_mmr": 2932
+                "role_mmr": 2932,
+                "map_mmr": null
             },
             {
                 "replayID": 51344991,
@@ -20131,6 +20386,8 @@
                 "hero_change": -30.9173420126544,
                 "role_conservative_rating": 19.3464991030413,
                 "role_change": -6.72976882967168,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 2445,
@@ -20331,7 +20588,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 2188,
-                "role_mmr": 2574
+                "role_mmr": 2574,
+                "map_mmr": null
             },
             {
                 "replayID": 50705451,
@@ -20373,6 +20631,8 @@
                 "hero_change": 42.0535092544087,
                 "role_conservative_rating": 19.9233001869164,
                 "role_change": 15.0667503200675,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 1572,
@@ -20573,7 +20833,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 2595,
-                "role_mmr": 2597
+                "role_mmr": 2597,
+                "map_mmr": null
             },
             {
                 "replayID": 50705396,
@@ -20615,6 +20876,8 @@
                 "hero_change": -62.1223529779481,
                 "role_conservative_rating": 28.3631970611888,
                 "role_change": -7.48513129627509,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1181,
@@ -20815,7 +21078,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2918,
                 "hero_mmr": 2466,
-                "role_mmr": 2935
+                "role_mmr": 2935,
+                "map_mmr": null
             },
             {
                 "replayID": 50686132,
@@ -20857,6 +21121,8 @@
                 "hero_change": 19.578407117911,
                 "role_conservative_rating": 25.9386664992876,
                 "role_change": 7.28443173571395,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 58,
@@ -21036,7 +21302,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2923,
                 "hero_mmr": 2324,
-                "role_mmr": 2838
+                "role_mmr": 2838,
+                "map_mmr": null
             },
             {
                 "replayID": 50685996,
@@ -21078,6 +21345,8 @@
                 "hero_change": -74.8760209166335,
                 "role_conservative_rating": 19.5466314289147,
                 "role_change": -12.1222629729937,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Tank",
                 "level_one": {
                     "talent_id": 155,
@@ -21257,7 +21526,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2919,
                 "hero_mmr": 1763,
-                "role_mmr": 2582
+                "role_mmr": 2582,
+                "map_mmr": null
             },
             {
                 "replayID": 50685904,
@@ -21299,6 +21569,8 @@
                 "hero_change": -26.9424582156505,
                 "role_conservative_rating": 25.7565557058947,
                 "role_change": -3.14600669182346,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 981,
@@ -21499,7 +21771,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 1987,
-                "role_mmr": 2830
+                "role_mmr": 2830,
+                "map_mmr": null
             },
             {
                 "replayID": 50614969,
@@ -21541,6 +21814,8 @@
                 "hero_change": -26.7964718269291,
                 "role_conservative_rating": 28.5503253435957,
                 "role_change": -3.3320943066019,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 209,
@@ -21741,7 +22016,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2925,
                 "hero_mmr": 2694,
-                "role_mmr": 2942
+                "role_mmr": 2942,
+                "map_mmr": null
             },
             {
                 "replayID": 50614785,
@@ -21783,6 +22059,8 @@
                 "hero_change": 47.0955736309165,
                 "role_conservative_rating": 25.8352058731903,
                 "role_change": 5.2108290459646,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 2472,
@@ -21983,7 +22261,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 2260,
-                "role_mmr": 2833
+                "role_mmr": 2833,
+                "map_mmr": null
             },
             {
                 "replayID": 50614664,
@@ -22025,6 +22304,8 @@
                 "hero_change": 97.3899873327086,
                 "role_conservative_rating": 19.5147433237831,
                 "role_change": 7.97642469929906,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Bruiser",
                 "level_one": {
                     "talent_id": 1948,
@@ -22225,7 +22506,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2924,
                 "hero_mmr": 1906,
-                "role_mmr": 2581
+                "role_mmr": 2581,
+                "map_mmr": null
             },
             {
                 "replayID": 50614610,
@@ -22267,6 +22549,8 @@
                 "hero_change": -16.5735193075789,
                 "role_conservative_rating": 28.6336277012608,
                 "role_change": -3.69444230503359,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 1661,
@@ -22467,7 +22751,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2922,
                 "hero_mmr": 1849,
-                "role_mmr": 2945
+                "role_mmr": 2945,
+                "map_mmr": null
             },
             {
                 "replayID": 50614559,
@@ -22509,6 +22794,8 @@
                 "hero_change": -42.0424214905665,
                 "role_conservative_rating": 25.7049351470412,
                 "role_change": -3.97913581586636,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 998,
@@ -22709,7 +22996,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2925,
                 "hero_mmr": 2423,
-                "role_mmr": 2828
+                "role_mmr": 2828,
+                "map_mmr": null
             },
             {
                 "replayID": 50614466,
@@ -22751,6 +23039,8 @@
                 "hero_change": -52.2458381575343,
                 "role_conservative_rating": 25.8044135424379,
                 "role_change": -2.12804702691255,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 58,
@@ -22951,7 +23241,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2928,
                 "hero_mmr": 2304,
-                "role_mmr": 2832
+                "role_mmr": 2832,
+                "map_mmr": null
             },
             {
                 "replayID": 50613716,
@@ -22993,6 +23284,8 @@
                 "hero_change": 76.3484466635819,
                 "role_conservative_rating": 28.7259887588866,
                 "role_change": 3.46139127592187,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2122,
@@ -23193,7 +23486,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2931,
                 "hero_mmr": 2282,
-                "role_mmr": 2949
+                "role_mmr": 2949,
+                "map_mmr": null
             },
             {
                 "replayID": 50613675,
@@ -23235,6 +23529,8 @@
                 "hero_change": -27.6252575567166,
                 "role_conservative_rating": 25.8576147181107,
                 "role_change": -5.20371047180379,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Healer",
                 "level_one": {
                     "talent_id": 981,
@@ -23435,7 +23731,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2926,
                 "hero_mmr": 2014,
-                "role_mmr": 2834
+                "role_mmr": 2834,
+                "map_mmr": null
             },
             {
                 "replayID": 50599786,
@@ -23477,6 +23774,8 @@
                 "hero_change": 25.2313138262643,
                 "role_conservative_rating": 28.6394539769886,
                 "role_change": 4.6566144799458,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "role": "Ranged Assassin",
                 "level_one": {
                     "talent_id": 2122,
@@ -23677,7 +23976,8 @@
                 "game_type_id": 6,
                 "player_mmr": 2929,
                 "hero_mmr": 2206,
-                "role_mmr": 2946
+                "role_mmr": 2946,
+                "map_mmr": null
             }
         ],
         "first_page_url": "http://localhost/api/external/v1/players/matches?battletag=Zemill%23194&region=NA&pagination_page=1",
