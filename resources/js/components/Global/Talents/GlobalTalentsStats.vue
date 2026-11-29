@@ -95,6 +95,10 @@
         <div v-if="talentdetaildata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
           <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
           <panel-box title="Talent stats" subtitle="Win rate, popularity and games for every talent. The best win rate on each tier is highlighted.">
+            <!-- The builds are below a long talent list, on phones most of all -->
+            <template v-if="talentbuilddata" #right>
+              <button type="button" class="text-header whitespace-nowrap link-more" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+            </template>
             <compact-talent-grid :talent-data="talentdetaildata" :stat-filter="statfilter" :layout-style="talentstatsstyle"></compact-talent-grid>
           </panel-box>
         </div>
@@ -299,6 +303,10 @@
     watch: {
     },
     methods: {
+      // The Talent stats panel's link down to the builds
+      scrollToBuilds() {
+        document.getElementById('builds')?.scrollIntoView({ behavior: 'smooth' });
+      },
       clickedHero(hero) {
         this.selectedHero = hero;
         this.talentdetaildata = null;

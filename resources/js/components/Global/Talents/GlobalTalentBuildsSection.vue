@@ -5,7 +5,8 @@
   <div class="md:hidden flex flex-col gap-2">
     <div v-for="(row, index) in talentbuilddata" :key="index" class="rounded-control bg-surface-3 p-3 flex flex-col gap-3 min-w-0">
       <div ref="mobiletalents" class="min-w-0 overflow-clip"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
-      <div class="grid grid-cols-3 gap-2 text-sm">
+      <!-- Packed to the left, not spread over the card: inside the Global Hero table the card is as wide as the table -->
+      <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Games') }}</span><span class="font-semibold tabular-nums">{{ getValueLocal(row.games_played) }}</span></span>
         <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Win chance') }}</span><span class="font-semibold tabular-nums">{{ (Number(row.win_rate) || 0).toFixed(2) }}%</span></span>
         <span v-if="heroWinRate != null" class="flex flex-col"><span class="text-xs text-subtext">{{ $t('vs hero avg') }}</span><span :class="['font-semibold tabular-nums', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</span></span>
