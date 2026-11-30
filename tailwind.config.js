@@ -41,7 +41,7 @@ module.exports = {
       'surface-2' : '#2c2f3b',
       'surface-3' : '#303340',
       'surface-4' : '#393e4d',
-      'field' : '#2b2e3a', // input backgrounds: header hue, a little lighter
+      'field' : '#303340', // input backgrounds: the UI Kit's Text-input and Search (level 3)
       'header' : '#deffff',
       'subtext' : '#a1a9b5',
       'soft' : '#c9cdd6',

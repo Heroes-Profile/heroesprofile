@@ -149,6 +149,41 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
   .btn{
     @apply flex items-center justify-center text-white text-center whitespace-nowrap rounded px-4 py-3 transition-colors cursor-pointer disabled:cursor-default;
   }
+  /* A dropdown that opens text under its header, as the UI Kit's Dropdown - secondary: open, the header turns level 4
+     and its body hangs from it as one piece (header's bottom corners and body's top corners square, no gap) */
+  .dropdown-head.is-open{
+    @apply bg-surface-4 rounded-b-none relative z-[1];
+  }
+  /* A bar that opens its card under it as a tab (Global Hero's Tier List and Patch Notes): the open bar loses its
+     bottom corners and runs into the card, and from md up a curve fills the corner where the tab meets the card's top.
+     tab-open-left / -right: which side of the card the tab sits on, so the curve goes on its inner side */
+  .tab-open{
+    position: relative;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  /* The curve only where the bars sit side by side; on phones the tab is as wide as its card */
+  @media (min-width: 768px){
+    .tab-open::after{
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 1rem;
+      height: 1rem;
+    }
+    .tab-open-left::after{
+      right: -1rem;
+      background: radial-gradient(circle at 100% 0, transparent 1rem, #23252f calc(1rem + 0.5px));
+    }
+    .tab-open-right::after{
+      left: -1rem;
+      background: radial-gradient(circle at 0 0, transparent 1rem, #23252f calc(1rem + 0.5px));
+    }
+  }
+  .dropdown-body{
+    @apply bg-surface-4 rounded rounded-t-none p-4;
+    box-shadow: 0 2px 8px rgba(20, 23, 37, 0.4), 0 0 30px rgba(35, 37, 47, 0.4);
+  }
 }
 
 /* Filter option panels: the select boxes' colour in both modes; width comes from w-max on the element */
@@ -229,6 +264,11 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
 }
 .dark-mode input{
   @apply text-white bg-field;
+}
+/* A focused text field gets the UI Kit's 2px teal border, drawn inside so nothing shifts */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus, textarea:focus{
+  outline: none;
+  box-shadow: inset 0 0 0 2px #008b8b;
 }
 
 body{

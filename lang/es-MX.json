@@ -2315,6 +2315,7 @@
     "Influence": "Influencia",
     "Influence :value": "Influencia :value",
     "Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.": "La influencia es un número entero de -5000 a 5000 que combina la tasa de victorias, la tasa de selección y la tasa de baneo para determinar el impacto que tendrá un héroe en un equipo.",
+    "Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.": "La influencia es qué tan lejos está la tasa de victorias del 50 %, ponderada por qué tan seguido se elige al héroe cuando no está vetado.",
     "Influence: :influence": "Influencia: :influence",
     "Info": "Información",
     "info": "info",

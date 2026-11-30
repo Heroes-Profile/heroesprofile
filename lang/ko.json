@@ -2315,6 +2315,7 @@
     "Influence": "영향력",
     "Influence :value": "영향력 :value",
     "Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.": "영향력은 승률, 선택률, 금지율을 종합해 영웅이 특정 팀에 미칠 영향을 나타내는 -5000에서 5000 사이의 정수입니다.",
+    "Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.": "영향력은 승률이 50%에서 얼마나 벗어나는지를, 금지되지 않았을 때 영웅이 선택되는 빈도로 가중한 값입니다.",
     "Influence: :influence": "영향력: :influence",
     "Info": "정보",
     "info": "정보",

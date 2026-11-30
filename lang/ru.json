@@ -2315,6 +2315,7 @@
     "Influence": "Влияние",
     "Influence :value": "Влияние :value",
     "Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.": "Влияние — целое число от -5000 до 5000, которое объединяет процент побед, выбора и банов и показывает, насколько герой влияет на команду.",
+    "Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.": "Влияние — это отклонение доли побед от 50%, взвешенное по тому, как часто героя выбирают, когда он не забанен.",
     "Influence: :influence": "Влияние: :influence",
     "Info": "Информация",
     "info": "инфо",

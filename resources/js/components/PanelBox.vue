@@ -20,6 +20,8 @@
         <slot name="right"></slot>
         <img v-if="loading" class="logo-spin h-7 w-auto shrink-0 ml-auto self-center" src="/images/logo/heroesprofilelogo.png" alt="Loading" />
       </div>
+      <!-- Under the whole header row, so a long note doesn't push the header's right side onto its own line -->
+      <p v-if="note" class="text-sm text-subtext -mt-3">{{ note }}</p>
       <div v-if="divider" class="h-px bg-gray-dark"></div>
     </template>
     <slot></slot>
@@ -33,6 +35,8 @@ export default {
     title: String,
     // A line of grey text under the title
     subtitle: String,
+    // A second grey line under the subtitle, already translated (what a chosen stat means)
+    note: String,
     linkText: String,
     // A loading skeleton's card: the link becomes a grey block its size
     skeleton: Boolean,

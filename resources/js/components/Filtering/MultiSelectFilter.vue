@@ -53,7 +53,7 @@
           ></tab-button>
         </div>
         <!-- Heading checkboxes stand in for Select All -->
-        <label v-if="!headings && !groupbyyear" for="select-all" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer">
+        <label v-if="!headings && !groupbyyear" for="select-all" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
           <input 
           type="checkbox" 
           id="select-all" 
@@ -67,7 +67,7 @@
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
         <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
-          <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
+          <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
             <span class="flex items-center gap-3">
             <input
             type="checkbox"
@@ -86,7 +86,7 @@
               <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
             </button>
           </label>
-          <label v-else :for="row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
+          <label v-else :for="row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
             <span class="flex items-center gap-3">
             <input
             type="checkbox"

@@ -71,12 +71,12 @@
             </h2>
             <!-- On the right beside Your HP Rating, its panel opening under it over the table. On phones it follows the group
                  heading and opens in place, pushing Your HP Rating down -->
-            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" class="max-md:w-full relative ml-auto z-40">
-              <button type="button" class="bg-surface rounded px-4 py-3 text-sm font-bold flex items-center gap-3 hover:bg-surface-1 transition-colors" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
+            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" :class="['max-md:w-full relative ml-auto z-40', { 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
+              <button type="button" :class="['dropdown-head w-full bg-surface rounded px-4 py-3 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
                 {{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" :class="['text-xs transition-transform', showLeaderboardRequirements ? '-rotate-90' : 'rotate-90']"></basil-icon>
               </button>
               <transition name="drop">
-              <div v-if="showLeaderboardRequirements" class="md:absolute z-40 md:right-0 md:top-full mt-2 w-full md:w-[40rem] md:max-w-[calc(100vw-2rem)] md:max-h-[75vh] md:overflow-y-auto bg-surface rounded p-6 shadow-lg flex flex-col gap-4 text-sm">
+              <div v-if="showLeaderboardRequirements" class="dropdown-body md:absolute z-40 md:right-0 md:top-full w-full md:max-h-[75vh] md:overflow-y-auto flex flex-col gap-4 text-sm">
                 <h3 class="font-bold text-base">{{ leaderboardtype == 'Match Prediction' ? $t('To be eligible for Match Prediction leaderboards, the following conditions must be met:') : $t('To be eligible for leaderboards, the following conditions must be met:') }}</h3>
                 <ol v-if="leaderboardtype != 'Match Prediction'" class="list-disc ml-5 space-y-1">
                   <li>{{ $t('Account level must be greater than or equal to 250.') }}</li>

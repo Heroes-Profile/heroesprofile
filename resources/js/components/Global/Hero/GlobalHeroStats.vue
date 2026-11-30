@@ -66,30 +66,40 @@
     <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="this.data.data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <!-- Tier List and Patch Notes bars side by side; the open one's card shows full width below, and opening one closes the other -->
-      <div :class="['grid gap-6', { 'md:grid-cols-2': patchNotesUrl }]">
-        <panel-box title="Tier List" :divider="false" class="relative md:!py-4 cursor-pointer" @click="toggleTierList">
+      <!-- Tier List and Patch Notes bars side by side, staying put; opening one closes the other. The open bar is a tab
+           joined to its full-width card below (tab-open), the card's corner under it square; the closed bar keeps the
+           row's gap above the card. On phones the bars stack, so each card opens straight under its own bar (the row is
+           display: contents there, and order puts each card after its bar) -->
+      <div class="flex flex-col gap-6">
+      <!-- With the Tier List open, Patch Notes' bar shrinks to its title, so the Tier List's tabs have room -->
+      <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (!tierTabOpen ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
+        <!-- Open, what the tiers are grouped by sits under the title, like the patch date under Patch Notes -->
+        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
           <template #right>
-            <button type="button" class="absolute top-4 right-4 md:right-6 h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="!tierListCollapsed" @click.stop="toggleTierList">
-              {{ tierListCollapsed ? $t('Show') : $t('Hide') }}
-              <basil-icon name="arrow-small" :class="['text-xs transition-transform', tierListCollapsed ? 'rotate-90' : '-rotate-90']"></basil-icon>
+            <!-- Open, the role and stat tabs on the title's line, left of Hide (wrapping under the title when the bar is narrow) -->
+            <div v-if="tierTabOpen" class="ml-auto self-start flex flex-wrap items-center justify-end gap-4" @click.stop>
+              <tab-button :small="true" :tabs="tierRoleTabs" :ignoreclick="true" :overridedefaultside="tierRole" :key="'role' + tierRoleTabs.length" @tab-click="tierRole = $event"></tab-button>
+              <tab-button :small="true" :tabs="tierStatTabs" :ignoreclick="true" :overridedefaultside="tierStat" :key="tierStatTabs.length" @tab-click="tierStat = $event"></tab-button>
+              <button type="button" class="h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="true" @click="toggleTierList">
+                {{ $t('Hide') }}
+                <basil-icon name="arrow-small" class="text-xs -rotate-90"></basil-icon>
+              </button>
+            </div>
+            <button v-else type="button" class="absolute top-4 right-4 md:right-6 h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="false" @click.stop="toggleTierList">
+              {{ $t('Show') }}
+              <basil-icon name="arrow-small" class="text-xs rotate-90"></basil-icon>
             </button>
           </template>
         </panel-box>
-        <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]" body-target="#hero-stats-open-card" :expanded="patchNotesOpen" @toggle="patchNotesToggled"></patch-notes-panel>
+        <patch-notes-panel v-if="patchNotesUrl" :compact="tierTabOpen" :class="['!max-w-none max-md:order-3', patchTabOpen ? 'tab-open tab-open-right !mb-0' : tierTabOpen ? '!mb-0 md:!mb-6' : '!mb-0']" :version="timeframe[0]" body-target="#hero-stats-open-card" :expanded="patchNotesOpen" @toggle="patchNotesToggled" @closed="patchTabOpen = false"></patch-notes-panel>
       </div>
-      <!-- display: contents, so it adds no gap while empty -->
-      <div id="hero-stats-open-card" class="contents"></div>
+      <!-- The open Patch Notes card, joined to its tab; display: contents while empty, so it adds no gap -->
+      <div id="hero-stats-open-card" :class="patchTabOpen ? '-mt-6 max-md:order-4 max-md:[&>*]:!rounded-t-none max-md:[&>*]:!pt-0 md:[&>*]:!rounded-tr-none' : 'contents'"></div>
 
-      <transition name="drop">
-      <panel-box v-if="!tierListCollapsed">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <p class="text-sm text-subtext">{{ $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() }) }}</p>
-          <div class="flex flex-wrap items-center gap-4">
-            <tab-button :small="true" :tabs="tierRoleTabs" :ignoreclick="true" :overridedefaultside="tierRole" :key="'role' + tierRoleTabs.length" @tab-click="tierRole = $event"></tab-button>
-            <tab-button :small="true" :tabs="tierStatTabs" :ignoreclick="true" :overridedefaultside="tierStat" :key="tierStatTabs.length" @tab-click="tierStat = $event"></tab-button>
-          </div>
-        </div>
+      <!-- The bar stays a tab until the card has finished closing. Influence's note line takes the card's top padding, so
+           switching to it doesn't change the card's height -->
+      <transition name="drop" @after-leave="tierTabOpen = false">
+      <panel-box v-if="!tierListCollapsed" :class="['-mt-6 max-md:order-2 max-md:!rounded-t-none', patchNotesUrl ? 'md:!rounded-tl-none max-md:!pt-0' : 'md:!rounded-t-none !pt-0', { 'md:!pt-0': tierStat === 'influence' }]">
         <div class="flex flex-col gap-2">
           <div v-for="tier in tiers" :key="tier.letter" class="flex rounded-control bg-surface-1 overflow-hidden min-w-0">
             <div class="w-[8.5rem] md:w-[10.625rem] shrink-0 bg-surface-2 px-4 md:px-5 py-3 flex flex-col justify-center">
@@ -106,6 +116,7 @@
         </div>
       </panel-box>
       </transition>
+      </div>
 
       <dynamic-banner-ad v-if="!tierListCollapsed" :patreon-user="patreonUser" :index="1" :mobile-override="false"></dynamic-banner-ad>
 
@@ -232,33 +243,32 @@
     </div>
     <!-- The same layout in grey while the stats load, the message on a tab of the first panel -->
     <div v-else-if="isLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <!-- The two bars, as loaded -->
-      <div :class="['grid gap-6', { 'md:grid-cols-2': patchNotesUrl }]">
-        <panel-box title="Tier List" :skeleton="true" :divider="false" class="relative md:!py-4">
+      <!-- The bars, as loaded -->
+      <div class="flex flex-col gap-6">
+      <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (tierListCollapsed ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
+        <panel-box title="Tier List" :subtitle="tierListCollapsed ? null : 'Heroes grouped by win rate'" :skeleton="true" :divider="false" :class="['relative md:!py-4 max-md:order-1', { 'tab-open': !tierListCollapsed, 'tab-open-left': !tierListCollapsed && patchNotesUrl }]">
           <template #right>
-            <span class="absolute top-4 right-4 md:right-6 h-8 flex items-center"><span class="text-sm skeleton-text">{{ tierListCollapsed ? $t('Show') : $t('Hide') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
+            <div v-if="!tierListCollapsed" class="ml-auto self-start flex flex-wrap items-center justify-end gap-4">
+              <div class="relative">
+                <tab-button class="invisible" :small="true" :tabs="skeletonRoleTabs" aria-hidden="true"></tab-button>
+                <skeleton-box class="absolute inset-0"></skeleton-box>
+              </div>
+              <div class="relative">
+                <tab-button class="invisible" :small="true" :tabs="tierStatTabs" aria-hidden="true"></tab-button>
+                <skeleton-box class="absolute inset-0"></skeleton-box>
+              </div>
+              <span class="h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Hide') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
+            </div>
+            <span v-else class="absolute top-4 right-4 md:right-6 h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
           </template>
         </panel-box>
-        <panel-box v-if="patchNotesUrl" title="Patch Notes" :skeleton="true" :divider="false" class="md:!py-4">
+        <panel-box v-if="patchNotesUrl" title="Patch Notes" :skeleton="true" :divider="false" :class="['md:!py-4 max-md:order-3', { 'md:mb-6': !tierListCollapsed }]">
           <template #right>
             <span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span>
           </template>
         </panel-box>
       </div>
-      <panel-box v-if="!tierListCollapsed" :skeleton="true">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <p class="text-sm"><span class="skeleton-text">Heroes grouped by win rate</span></p>
-          <div class="flex flex-wrap items-center gap-4">
-            <div class="relative">
-              <tab-button class="invisible" :small="true" :tabs="skeletonRoleTabs" aria-hidden="true"></tab-button>
-              <skeleton-box class="absolute inset-0"></skeleton-box>
-            </div>
-            <div class="relative">
-              <tab-button class="invisible" :small="true" :tabs="tierStatTabs" aria-hidden="true"></tab-button>
-              <skeleton-box class="absolute inset-0"></skeleton-box>
-            </div>
-          </div>
-        </div>
+      <panel-box v-if="!tierListCollapsed" :skeleton="true" :class="['-mt-6 max-md:order-2 max-md:!rounded-t-none', patchNotesUrl ? 'md:!rounded-tl-none max-md:!pt-0' : 'md:!rounded-t-none !pt-0']">
         <div class="flex flex-col gap-2">
           <div v-for="(count, tier) in tierSkeletonCounts" :key="tier" class="flex rounded-control bg-surface-1 overflow-hidden min-w-0">
             <div class="w-[8.5rem] md:w-[10.625rem] shrink-0 bg-surface-2 px-4 md:px-5 py-3 flex flex-col justify-center items-start">
@@ -272,6 +282,7 @@
           </div>
         </div>
       </panel-box>
+      </div>
 
       <!-- The table is what's loading, so the message sits on its tab -->
       <panel-box title="Hero Win Rates" subtitle="Popularity = pick rate + ban rate. Change is compared to the previous patch." :skeleton="true" class="relative md:!rounded-tl-none">
@@ -339,6 +350,9 @@ export default {
       // Collapsed unless it was opened before
       tierListCollapsed: Cookies.get('heroTierListCollapsed') !== 'false',
       patchNotesOpen: false,
+      // The bars' tab look: on as a card opens, off only once it has finished closing, so the bar doesn't change under it
+      tierTabOpen: Cookies.get('heroTierListCollapsed') === 'false',
+      patchTabOpen: false,
       toggletalentbuilds: {},
       talentbuilddata: {},
       selectedbuildtype: null,
@@ -764,6 +778,9 @@ export default {
       if (document.querySelector('.expandable-dropdown')) return;
       this.tierListCollapsed = !this.tierListCollapsed;
       if (!this.tierListCollapsed) {
+        this.tierTabOpen = true;
+        // Switching over: the other bar stops being a tab now, not after its card fades
+        this.patchTabOpen = false;
         this.patchNotesOpen = false;
       }
       Cookies.set('heroTierListCollapsed', this.tierListCollapsed ? 'true' : 'false', { expires: 365, path: '/' });
@@ -772,6 +789,8 @@ export default {
     patchNotesToggled(open) {
       this.patchNotesOpen = open;
       if (open) {
+        this.patchTabOpen = true;
+        this.tierTabOpen = false;
         this.tierListCollapsed = true;
       }
     },

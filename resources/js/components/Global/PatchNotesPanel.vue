@@ -8,11 +8,12 @@
       <div class="flex-1 min-w-0 flex flex-col gap-1">
         <div class="flex flex-wrap items-center gap-3">
           <h3 class="text-2xl font-bold">{{ $t('Patch Notes') }}</h3>
-          <span class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-teal text-[0.8125rem] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
+          <!-- Compact, no chip, so the bar is only as tall and wide as its title -->
+          <span v-if="!compact" class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-teal text-[0.8125rem] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
         </div>
-        <span v-if="open && notes && notes.version === version && notes.date" class="text-subtext">{{ notes.date }}</span>
+        <span v-if="open && notes && notes.version === version && notes.date" class="text-sm text-subtext">{{ notes.date }}</span>
       </div>
-      <div class="max-md:hidden flex items-center gap-4 whitespace-nowrap">
+      <div v-if="!compact" class="max-md:hidden flex items-center gap-4 whitespace-nowrap">
         <span v-for="(badge, type) in usedBadges" :key="type" class="flex items-center gap-1">
           <span :class="['text-xs font-bold', badge.color]">{{ badge.glyph }}</span><span class="text-sm text-subtext">{{ $t(badge.label) }}</span>
         </span>
@@ -24,7 +25,7 @@
     </div>
 
     <Teleport defer :to="bodyTarget" :disabled="!bodyTarget">
-    <transition name="drop">
+    <transition name="drop" @after-leave="$emit('closed')">
     <component :is="bodyTarget ? 'panel-box' : 'div'" v-if="open" class="text-gray-light">
     <div v-if="loading" class="text-center py-4">{{ $t('Loading patch notes...') }}</div>
 
@@ -138,13 +139,16 @@ export default {
       type: String,
       default: null
     },
+    // Just the title and Show; no patch chip or legend (Global Hero, while the Tier List beside it is open)
+    compact: Boolean,
     // Lets the page close it (another card opened)
     expanded: {
       type: Boolean,
       default: null
     },
   },
-  emits: ['toggle'],
+  // closed: the notes have finished closing (their animation done)
+  emits: ['toggle', 'closed'],
   data() {
     return {
       open: false,

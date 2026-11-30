@@ -363,7 +363,7 @@
         </div>
         <!-- The advanced filters toggle and Filter, one item of the row. The toggle is lit while they're open; the dot means
              an advanced filter is set while they're hidden -->
-        <div v-if="!compact" :class="['filter-actions flex items-end gap-2 p-2', leaderboardOrder('Filter')]">
+        <div v-if="!compact" :class="['filter-actions flex items-end gap-4 p-2', leaderboardOrder('Filter')]">
           <!-- Hovering the toggle says what it does and that advanced filters can be slow -->
           <icon-with-hover v-if="!hideadvancedfilteringbutton" class="shrink-0" popupsize="fit">
             <template #trigger>
@@ -1121,6 +1121,12 @@
         // Rows: Filter counts as a box, and stays last
         const perRowMax = Math.max(1, Math.floor(width / minBox));
         const perRow = Math.ceil(items.length / Math.ceil(items.length / perRowMax));
+        // Still one line: the boxes share what Filter leaves, rather than squeezing Filter to a box's width
+        if(perRow >= items.length && actions){
+          boxes.forEach(item => size(item, '1 1 0', '0'));
+          size(actions, '0 0 auto');
+          return;
+        }
         items.forEach(item => size(item, `1 1 calc(${100 / perRow}% - 0.1px)`, '0', '100%'));
         // With no Filter button (filters that apply themselves) the toggle takes only its own width; the boxes grow into the rest
         if(actions && this.autoapply){
