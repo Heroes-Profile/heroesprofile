@@ -122,11 +122,15 @@ export function initNavMenuAim() {
         const target = event.target;
         if (!target.classList || !desktop()) return;
 
-        if (hasDropdown(target)) {
-            // Into another menu, any other one closes now; back into this one, it stays
+        // Onto another top-level item, with a menu or a plain link (Leaderboards), any other open menu closes now;
+        // back into its own, it stays
+        if (hasDropdown(target) || target.classList.contains('nav-item')) {
             document.querySelectorAll('.group.nav-open').forEach(group => {
                 if (group !== target && !group.contains(target)) closeGroup(group);
             });
+        }
+
+        if (hasDropdown(target)) {
             clearTimeout(closeTimers.get(target));
             closeTimers.delete(target);
             target.classList.add('nav-open');
