@@ -32,13 +32,13 @@
 
         <!-- The section being read is marked (activeId, kept by the observer in mounted) -->
         <div v-if="!search" class="flex flex-col gap-0.5">
-          <a href="#getting-started" :class="navRowClass('getting-started')">{{ $t('Getting started') }}</a>
-          <a v-if="variables.length" href="#variables" :class="navRowClass('variables')">{{ $t('Variables') }}</a>
+          <a href="#getting-started" :class="navRowClass('getting-started')" @click="pickSection('getting-started')">{{ $t('Getting started') }}</a>
+          <a v-if="variables.length" href="#variables" :class="navRowClass('variables')" @click="pickSection('variables')">{{ $t('Variables') }}</a>
         </div>
 
         <div v-for="group in groups" :key="group.name" class="flex flex-col gap-0.5">
           <h3 class="pl-3 pb-1.5 text-xs leading-[1.17] font-bold uppercase tracking-[0.08em] text-subtext">{{ $t(group.name) }}</h3>
-          <a v-for="op in group.operations" :key="op.id" :href="'#' + op.id" :class="[navRowClass(op.id), 'font-mono !leading-[1.33] break-all']">{{ op.path }}</a>
+          <a v-for="op in group.operations" :key="op.id" :href="'#' + op.id" @click="pickSection(op.id)" :class="[navRowClass(op.id), 'font-mono !leading-[1.33] break-all']">{{ op.path }}</a>
         </div>
       </nav>
 
@@ -344,9 +344,17 @@ export default {
   },
   mounted() {
     this.watchSections();
+    // Scrolling by hand hands the mark back, and the next scroll re-picks: the section now at the top may have been
+    // there all along, so the observer has nothing new to report
+    this.release = () => { this.picked = false; };
+    this.onScroll = () => this.updateActive();
+    ['wheel', 'touchstart', 'keydown'].forEach(type => window.addEventListener(type, this.release, { passive: true }));
+    window.addEventListener('scroll', this.onScroll, { passive: true });
   },
   beforeUnmount() {
     if (this.sectionObserver) this.sectionObserver.disconnect();
+    ['wheel', 'touchstart', 'keydown'].forEach(type => window.removeEventListener(type, this.release));
+    window.removeEventListener('scroll', this.onScroll);
   },
   watch: {
     // Filtering adds and removes endpoints, so the observer starts over on what's shown
@@ -468,16 +476,28 @@ export default {
         this.activeId === id ? 'bg-surface-1 font-semibold text-teal' : 'text-white hover:bg-surface-1'];
     },
 
+    updateActive() {
+      if (this.picked || !this.visibleSections) return;
+      const top = [...this.visibleSections].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      if (top) this.activeId = top.id;
+    },
+
+    // A clicked row is marked even when its section can't reach the top (the last endpoints, at the end of the
+    // page), and stays marked until the page is scrolled by hand
+    pickSection(id) {
+      this.activeId = id;
+      this.picked = true;
+    },
+
     // The topmost section crossing the upper part of the screen is the one being read
     watchSections() {
       if (this.sectionObserver) this.sectionObserver.disconnect();
       if (!window.IntersectionObserver) return;
 
-      const visible = new Set();
+      this.visibleSections = new Set();
       this.sectionObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
-        const top = [...visible].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-        if (top) this.activeId = top.id;
+        entries.forEach(entry => (entry.isIntersecting ? this.visibleSections.add(entry.target) : this.visibleSections.delete(entry.target)));
+        this.updateActive();
       }, { rootMargin: '0px 0px -70% 0px' });
 
       this.$el.querySelectorAll('#getting-started, #variables, article[id]:not([id^="variable-"])')
