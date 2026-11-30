@@ -74,7 +74,7 @@
       <!-- With the Tier List open, Patch Notes' bar shrinks to its title, so the Tier List's tabs have room -->
       <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (!tierTabOpen ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
         <!-- Open, what the tiers are grouped by sits under the title, like the patch date under Patch Notes -->
-        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
+        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
           <template #right>
             <!-- Open, the role and stat tabs on the title's line, left of Hide (wrapping under the title when the bar is narrow) -->
             <div v-if="tierTabOpen" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4" @click.stop>

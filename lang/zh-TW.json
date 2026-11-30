@@ -2315,7 +2315,6 @@
     "Influence": "影響力",
     "Influence :value": "影響力 :value",
     "Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.": "影響力是介於 -5000 到 5000 的整數，綜合勝率、選取率與禁用率，用來衡量英雄對特定隊伍的影響。",
-    "Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.": "影響力是勝率偏離 50% 的程度，並按英雄在未被禁用時的選用頻率加權。",
     "Influence: :influence": "影響力：:influence",
     "Info": "資訊",
     "info": "資訊",
