@@ -463,7 +463,7 @@ nav .search-component{
 
 /* Desktop: teal marks the open path - the top-level item, the hovered row, and a row whose flyout is open */
 @media (min-width:1024px){
-  /* 8px: the default 12px reads as a pill on a row this short (Figma's are about 8px on a taller row) */
+  /* 8px, like the top-level labels: the default 12px reads as a pill on a row this short */
   .nav-dropdown-inner-wrapper a{
     @apply mx-1.5 rounded-lg;
   }
@@ -499,7 +499,7 @@ nav .search-component{
   /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow */
   .main-navigation-wrapper .nav-item > a,
   .main-navigation-wrapper a.nav-item > span{
-    @apply px-2.5 py-1.5 -mx-2.5 -my-1.5 rounded transition-colors;
+    @apply px-2.5 py-1.5 -mx-2.5 -my-1.5 rounded-lg transition-colors;
   }
   .main-navigation-wrapper .nav-item:hover > a,
   .main-navigation-wrapper a.nav-item:hover > span{
