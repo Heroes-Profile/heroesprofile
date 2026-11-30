@@ -63,6 +63,8 @@ class ProfileController extends Controller
             'flair_hide_patreon' => 'nullable|boolean',
             'flair_hide_void_eye' => 'nullable|boolean',
             'avatar_border' => 'nullable|in:owner,patreon,void_eye,none',
+            // Week day and time of day win rates shown to everyone viewing the profile, not only its owner (redesign)
+            'public_weekday' => 'nullable|boolean',
         ];
 
         $validator = Validator::make($request->all(), $validationRules);
@@ -225,6 +227,13 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'avatar_border'],
                 ['value' => $request['avatar_border']]
+            );
+        }
+
+        if (! is_null($request['public_weekday'])) {
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'public_weekday'],
+                ['value' => $request['public_weekday'] ? 1 : 0]
             );
         }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
+use App\Models\BattlenetAccount;
 use App\Models\Battletag;
 use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Models\GameType;
@@ -108,11 +109,12 @@ class PlayerController extends Controller
             ];
         }
 
-        // The weekday breakdown is the owner's only. Set here, so a request can't claim it, and carried to the async job,
-        // which has no viewer
-        $request->merge(['is_owner' => Auth::check()
+        // The weekday breakdown is the owner's, unless they show it to everyone (Profile Settings). Set here, so a request
+        // can't claim it, and carried to the async job, which has no viewer
+        $isOwner = Auth::check()
             && Auth::user()->blizz_id == $request['blizz_id']
-            && Auth::user()->region == $request['region']]);
+            && Auth::user()->region == $request['region'];
+        $request->merge(['show_weekday' => $isOwner || $this->weekdayPublic($request['blizz_id'], $request['region'])]);
 
         if (! $this->globalDataService->usesProductionCaching()) {
             return $this->executePlayerData($request);
@@ -132,12 +134,22 @@ class PlayerController extends Controller
         }
 
         return app(GlobalQueryService::class)->dispatchAsync(
-            'PlayerProfile|'.$params['hash'].'|'.(int) $request['is_owner'],
+            'PlayerProfile|'.$params['hash'].'|'.(int) $request['show_weekday'],
             static::class,
             'executePlayerData',
             $request->all(),
             self::CACHE_TTL_SECONDS
         );
+    }
+
+    // The profile's owner turned on "Show my week day and time of day win rates" in Profile Settings
+    private function weekdayPublic($blizzId, $region): bool
+    {
+        return BattlenetAccount::without(['patreonAccount', 'userSettings'])
+            ->where('blizz_id', $blizzId)
+            ->where('region', $region)
+            ->whereHas('userSettings', fn ($query) => $query->where('setting', 'public_weekday')->where('value', 1))
+            ->exists();
     }
 
     public function executePlayerData(Request $request)
@@ -218,7 +230,7 @@ class PlayerController extends Controller
                 ->update(['data' => json_encode($profile->getAttributes())]);
         }
 
-        $profile->weekday_data = $request['is_owner'] ? $profile->weekday_data : null;
+        $profile->weekday_data = $request['show_weekday'] ? $profile->weekday_data : null;
 
         return $this->formatCache($profile, $params['blizz_id'], $params['region'], $request['battletag']);
     }

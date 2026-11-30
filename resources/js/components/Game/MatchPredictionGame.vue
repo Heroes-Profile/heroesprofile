@@ -104,7 +104,8 @@
                 </div>
               </div>
 
-              <custom-button v-if="!userchoiceresult" :color="team === 0 ? 'teal' : 'blue'" class="font-semibold text-center" :ignoreclick="true" :disabled="choosing && userchoiceteam !== team" :alt="'Team won'" @click="chooseWinner(team)">
+              <!-- Kept, hidden, once a team is picked, so the cards keep their height -->
+              <custom-button :color="team === 0 ? 'teal' : 'blue'" :class="['font-semibold text-center', { 'invisible pointer-events-none': userchoiceresult }]" :aria-hidden="userchoiceresult ? 'true' : null" :tabindex="userchoiceresult ? -1 : null" :ignoreclick="true" :disabled="choosing && userchoiceteam !== team" :alt="'Team won'" @click="chooseWinner(team)">
                 <span v-if="choosing && userchoiceteam === team" class="inline-flex items-center gap-2"><img class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="">{{ $t('Checking who won...') }}</span>
                 <template v-else>{{ $t('Team :team won', { team: team + 1 }) }}</template>
               </custom-button>

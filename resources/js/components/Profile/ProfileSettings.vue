@@ -26,6 +26,20 @@
               </div>
               <tab-button class="shrink-0 self-start sm:self-auto" tab1text="Public" tab2text="Private" :small="true" :ignoreclick="true" @tab-click="accountvisibilitysetting" :overridedefaultside="accountVisibility === 'true' ? 'right' : 'left'"></tab-button>
             </div>
+            <!-- Who sees the profile's Week Day / Time of Day win rates; a picture of the panel shows what's shared -->
+            <div class="flex max-sm:flex-col sm:items-start justify-between gap-x-6 gap-y-2">
+              <div class="min-w-0 flex flex-col gap-3">
+                <div>
+                  <h4 class="font-medium">{{ $t('Week Day and Time of Day Win Rates') }}</h4>
+                  <p class="text-sm text-subtext">{{ $t('Choose who sees your win rates by day of the week and by hour on your profile.') }}</p>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 max-w-[40rem]">
+                  <img class="w-full rounded-control" src="/images/settings/weekday-preview.png" :alt="$t('Week Day Win Rates panel')" loading="lazy">
+                  <img class="w-full rounded-control" src="/images/settings/time-of-day-preview.png" :alt="$t('Time of Day Win Rates panel')" loading="lazy">
+                </div>
+              </div>
+              <tab-button class="shrink-0 self-start" tab1text="Only me" tab2text="Everyone" :small="true" :ignoreclick="true" @tab-click="weekdayvisibilitysetting" :overridedefaultside="publicWeekday ? 'right' : 'left'"></tab-button>
+            </div>
             <div class="flex max-sm:flex-col sm:items-center justify-between gap-x-6 gap-y-2">
               <div class="min-w-0">
                 <h4 class="font-medium">{{ $t('Language') }}</h4>
@@ -355,6 +369,7 @@ export default {
       customgames: false,
       design: 'new',
       accountVisibility: 'false',
+      publicWeekday: false,
 
       playerdataloadstyles: [
         { code: 'true',  name: 'Standard' },
@@ -364,6 +379,7 @@ export default {
   },
   created() {
     this.accountVisibility = this.user.private == 1 ? 'true' : 'false';
+    this.publicWeekday = this.user.user_settings.find(item => item.setting === 'public_weekday')?.value == 1;
     this.usergametype = this.defaultGameType;
     this.playermultigametype = this.defaultPlayerMultiGameType;
     this.saveplayermultigametype = this.playermultigametype;
@@ -528,6 +544,10 @@ export default {
       this.withSaveState(() => this.$axios.post('/api/v1/profile/set/account/visibility', {
         accountVisibility: this.accountVisibility,
       }));
+    },
+    weekdayvisibilitysetting(side) {
+      this.publicWeekday = side === 'right';
+      this.withSaveState(() => this.$axios.post('/api/v1/profile/save/settings', { public_weekday: this.publicWeekday }));
     },
     // Shows "Removing Patreon..." in the card until the page reloads with the account unlinked
     async removePatreon() {

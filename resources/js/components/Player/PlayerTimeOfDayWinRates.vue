@@ -67,14 +67,16 @@ export default {
       const min = rates.length ? Math.max(0, Math.floor((Math.min(...rates) - 5) / 5) * 5) : 0;
       const max = rates.length ? Math.min(100, Math.ceil((Math.max(...rates) + 5) / 5) * 5) : 100;
 
-      // The plot as a slightly rounded box, edge to edge like the rank chart
+      // The plot as a slightly rounded box, edge to edge like the rank chart. It reaches PAD past the axis's ends, so
+      // an hour at 0% or 100% (and its label) has room instead of sitting on the edge
+      const PAD = 10;
       const backdrop = {
         id: 'backdrop',
         beforeDraw(chart) {
           const { ctx, width, chartArea: { top, bottom } } = chart;
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(0, top, width, bottom - top, 6);
+          ctx.roundRect(0, top - PAD, width, bottom - top + PAD * 2, 6);
           ctx.fillStyle = '#303340';
           ctx.fill();
           ctx.restore();
@@ -94,6 +96,9 @@ export default {
             fill: 'start',
             spanGaps: true,
             tension: 0.25,
+            // Smooth without curving past a real value, and the dots draw past the plot's edge instead of being cut
+            cubicInterpolationMode: 'monotone',
+            clip: false,
             pointRadius: 4,
             pointHoverRadius: 6,
             pointBackgroundColor: '#1f2229',
@@ -104,6 +109,7 @@ export default {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: PAD } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -121,7 +127,7 @@ export default {
             x: {
               grid: { display: false },
               border: { display: false },
-              ticks: { color: '#9ca3af', font: { size: 11 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
+              ticks: { padding: PAD + 4, color: '#9ca3af', font: { size: 11 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
             },
             y: {
               position: 'right',
