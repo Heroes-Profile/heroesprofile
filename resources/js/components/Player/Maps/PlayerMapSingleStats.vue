@@ -85,6 +85,8 @@
               </a>
             </div>
           </div>
+
+          <p class="flex flex-wrap gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ totalTimePlayed }}</span></p>
         </panel-box>
 
         <div class="flex-1 flex flex-col gap-6 min-w-0">
@@ -188,6 +190,8 @@
                 <skeleton-box v-for="tile in 40" :key="tile" class="w-16 h-16 rounded"></skeleton-box>
               </div>
             </div>
+
+            <p class="flex flex-wrap items-center gap-2"><span class="skeleton-text">{{ $t('Total Time Played:') }}</span><skeleton-box class="h-4 w-36"></skeleton-box></p>
           </panel-box>
 
           <div class="flex-1 flex flex-col gap-6 min-w-0">
@@ -222,6 +226,8 @@
 </template>
 
 <script>
+import { formatDuration } from '../../../utils/formatDuration';
+
 export default {
   name: 'PlayerHeroSingleStats',
   components: {
@@ -282,6 +288,9 @@ export default {
     }
   },
   computed: {
+    totalTimePlayed() {
+      return formatDuration(this.data.sum_game_length);
+    },
     overviewStats() {
       return [
         { label: 'Wins', value: this.data.wins.toLocaleString('en-US') },

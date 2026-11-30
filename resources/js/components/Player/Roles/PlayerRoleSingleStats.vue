@@ -102,6 +102,7 @@
               </div>
             </template>
 
+            <p class="flex flex-wrap gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ totalTimePlayed }}</span></p>
           </div>
         </panel-box>
 
@@ -218,6 +219,8 @@
                   </div>
                 </div>
               </template>
+
+              <p class="flex flex-wrap items-center gap-2"><span class="skeleton-text">{{ $t('Total Time Played:') }}</span><skeleton-box class="h-4 w-36"></skeleton-box></p>
             </div>
           </panel-box>
 
@@ -264,6 +267,8 @@
 </template>
 
 <script>
+  import { formatDuration } from '../../../utils/formatDuration';
+
   export default {
     name: 'PlayerRoleSingleStats',
     components: {
@@ -323,6 +328,9 @@
       }
     },
     computed: {
+      totalTimePlayed() {
+        return formatDuration(this.data.sum_game_length);
+      },
       overviewStats() {
         return [
           { label: 'Wins', value: this.data.wins.toLocaleString('en-US') },

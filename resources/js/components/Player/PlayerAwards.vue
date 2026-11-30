@@ -40,11 +40,11 @@
         <p v-if="filteredAwards.length == 0" class="text-subtext">{{ awardSearch ? $t('No awards match ":awardsearch".', { awardsearch: awardSearch }) : $t('No awards earned for these filters.') }}</p>
         <!-- Click an award to list its games below -->
         <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <button v-for="award in shownAwards" :key="award.award_id" type="button" @click="selectAward(award)" :title="$t('Show :award games', { award: award.title })"
+          <button v-for="award in shownAwards" :key="award.award_id" type="button" @click="selectAward(award)" :title="$t('Show :award games', { award: $t(award.title) })"
             :class="['flex gap-4 p-5 rounded-control text-left transition-colors min-w-0', selectedAward && selectedAward.award_id == award.award_id ? 'bg-surface-2 ring-2 ring-inset ring-teal' : 'bg-surface-1 hover:bg-surface-2']">
-            <img :src="`/images/awards/${award.icon}_blue.png`" :alt="award.title" class="w-14 h-14 shrink-0" />
+            <img :src="`/images/awards/${award.icon}_blue.png`" :alt="$t(award.title)" class="w-14 h-14 shrink-0" />
             <div class="flex-1 min-w-0 flex flex-col gap-1">
-              <span class="text-lg font-medium text-header leading-tight">{{ award.title }}</span>
+              <span class="text-lg font-medium text-header leading-tight">{{ $t(award.title) }}</span>
               <span v-if="award.description" class="text-sm text-subtext">{{ award.description }}</span>
               <!-- The bar is against the most-earned award, so the top one fills it -->
               <stat-bar class="mt-auto pt-2" :value="maxRate ? (award.rate / maxRate) * 100 : 0" :display-text="award.rate.toFixed(2)" suffix="%" color="teal"></stat-bar>
@@ -59,8 +59,8 @@
 
       <div ref="gamestable" class="scroll-mt-4">
         <!-- Recent Awards loads after the cards above, so while its rows are grey the loading tab sits on this panel -->
-        <panel-box :class="{ 'relative md:!rounded-tl-none': awardGamesLoading || !awardGames }" :title="selectedAward ? $t(':award Games', { award: selectedAward.title }) : $t('Recent Awards')" :subtitle="selectedAward ? null : $t('Awards from your latest matches.')">
-          <loading-component v-if="awardGamesLoading || !awardGames" :compact="true" :tab="true" :textoverride="true">{{ selectedAward ? $t('Loading :award games...', { award: selectedAward.title }) : $t('Loading recent awards...') }}</loading-component>
+        <panel-box :class="{ 'relative md:!rounded-tl-none': awardGamesLoading || !awardGames }" :title="selectedAward ? $t(':award Games', { award: $t(selectedAward.title) }) : $t('Recent Awards')" :subtitle="selectedAward ? null : $t('Awards from your latest matches.')">
+          <loading-component v-if="awardGamesLoading || !awardGames" :compact="true" :tab="true" :textoverride="true">{{ selectedAward ? $t('Loading :award games...', { award: $t(selectedAward.title) }) : $t('Loading recent awards...') }}</loading-component>
           <template #right>
             <div class="flex flex-wrap items-center gap-4">
               <custom-button v-if="selectedAward" @click="clearAward" :text="'Show Recent Awards'" :alt="'Show Recent Awards'" size="small" :ignoreclick="true"></custom-button>
@@ -68,7 +68,7 @@
             </div>
           </template>
 
-          <p v-if="awardGames && !awardGamesLoading && awardGames.data.length == 0" class="text-subtext">{{ selectedAward ? 'No ' + selectedAward.title + ' games' : $t('No awards') }} for the selected filters.</p>
+          <p v-if="awardGames && !awardGamesLoading && awardGames.data.length == 0" class="text-subtext">{{ selectedAward ? $t('No :award games', { award: $t(selectedAward.title) }) : $t('No awards') }} for the selected filters.</p>
           <div v-else class="min-w-0 max-md:overflow-clip">
             <table class="w-full 2xl:min-w-[93.75rem] rounded-table table-fixed">
               <colgroup>
@@ -111,8 +111,8 @@
                     <td class="max-md:hidden py-2 px-3 text-center"><a class="inline-flex items-center link-row" :href="'/Match/Single/' + row.replayID">{{ row.replayID }}</a></td>
                     <td class="py-2 px-3">
                       <div class="flex items-center gap-3">
-                        <img :src="`/images/awards/${row.award.icon}_${row.winner == 1 ? 'blue' : 'red'}.png`" :alt="row.award.title" class="w-9 h-9 shrink-0" />
-                        <span class="font-medium">{{ row.award.title }}</span>
+                        <img :src="`/images/awards/${row.award.icon}_${row.winner == 1 ? 'blue' : 'red'}.png`" :alt="$t(row.award.title)" class="w-9 h-9 shrink-0" />
+                        <span class="font-medium">{{ $t(row.award.title) }}</span>
                       </div>
                     </td>
                   </tr>
@@ -281,7 +281,7 @@ import { siteLocale } from '../../utils/translate';
         if(!search){
           return awards;
         }
-        return awards.filter(award => award.title.toLowerCase().includes(search) || (award.description || '').toLowerCase().includes(search));
+        return awards.filter(award => award.title.toLowerCase().includes(search) || this.$t(award.title).toLowerCase().includes(search) || (award.description || '').toLowerCase().includes(search));
       },
       // While searching every match shows; otherwise the first rows until Show all
       shownAwards(){

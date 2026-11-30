@@ -75,6 +75,10 @@ export default {
       return this.markers.filter(marker => labels.includes(marker.label));
     },
   },
+  created() {
+    // The point whose x label is enlarged; kept off Vue's reactivity, Chart.js reads it when drawing
+    this.hoverTick = null;
+  },
   mounted() {
     const markerLines = {
       id: 'markerLines',
@@ -222,11 +226,21 @@ export default {
           axis.ticks.push({ value });
         }
       },
+      // The axis keeps its unhovered height, so the larger label doesn't move the plot
+      afterFit: (scale) => {
+        if (this.hoverTick == null) {
+          this.xAxisHeight = scale.height;
+        } else if (this.xAxisHeight) {
+          scale.height = this.xAxisHeight;
+        }
+      },
       ticks: {
         autoSkip: false,
         maxRotation: 0,
-        color: (context) => dim(context.tick.value) ? 'rgba(161, 169, 181, 0.4)' : '#a1a9b5',
-        font: { size: 11 },
+        // The hovered point's label grows and turns white, so it can be read
+        color: (context) => context.tick?.value === this.hoverTick ? '#ffffff' : dim(context.tick.value) ? 'rgba(161, 169, 181, 0.4)' : '#a1a9b5',
+        // Also read once with no tick, for the axis's tick limit
+        font: (context) => ({ size: context.tick && context.tick.value === this.hoverTick ? 13 : 11 }),
         callback: value => Number.isInteger(value) ? this.data[value]?.x_label ?? '' : '',
       },
     } : {
@@ -371,8 +385,10 @@ export default {
     showTooltip({ chart, tooltip }) {
       if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
         this.tip.visible = false;
+        this.setHoverTick(null);
         return;
       }
+      this.setHoverTick(this.visibleCount ? tooltip.dataPoints[0].parsed.x : null);
       const x = tooltip.caretX;
       const y = tooltip.caretY;
       const horizontal = x < chart.width * 0.15 ? '0%' : x > chart.width * 0.85 ? '-100%' : '-50%';
@@ -385,6 +401,18 @@ export default {
         title: (tooltip.title || []).join(' '),
         lines: (tooltip.body || []).flatMap(part => part.lines),
       };
+    },
+    // Only the x labels are re-read (their size and colour), then the canvas is redrawn; a full update
+    // from inside Chart.js's event handling rebuilt the points mid-hover
+    setHoverTick(index) {
+      if (index === this.hoverTick) return;
+      this.hoverTick = index;
+      requestAnimationFrame(() => {
+        const x = this.chart?.scales?.x;
+        if (!x) return;
+        x._labelItems = null;
+        this.chart.draw();
+      });
     },
     tooltipTitle(label) {
       if (typeof label !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(label)) {

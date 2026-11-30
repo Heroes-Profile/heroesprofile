@@ -154,9 +154,9 @@
         <panel-box id="awards" title="Match Awards" subtitle="End-of-match awards and what each one is for." :divider="false" class="scroll-mt-4" data-faq-topic>
           <div class="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
             <div v-for="award in (showAllAwards ? awards : awards.slice(0, 9))" :key="award.award_id + '-' + award.title" class="flex items-center gap-3 rounded-control bg-surface-1 p-3 min-w-0">
-              <img :src="`/images/awards/${award.icon}_blue.png`" :alt="award.title" class="w-10 h-10 shrink-0" />
+              <img :src="`/images/awards/${award.icon}_blue.png`" :alt="$t(award.title)" class="w-10 h-10 shrink-0" />
               <span class="flex flex-col min-w-0">
-                <span class="font-semibold">{{ award.title }}</span>
+                <span class="font-semibold">{{ $t(award.title) }}</span>
                 <span class="text-sm text-subtext">{{ award.description }}</span>
               </span>
             </div>

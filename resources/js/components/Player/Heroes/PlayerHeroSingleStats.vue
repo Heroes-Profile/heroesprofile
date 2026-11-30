@@ -106,6 +106,7 @@
             <p v-else-if="topBuild === null" class="text-subtext">{{ $t('No complete talent builds :filters.', { filters: buildThisSeason ? $t('this season') : $t('for these filters') }) }}</p>
           </div>
 
+          <p class="flex flex-wrap gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ totalTimePlayed }}</span></p>
         </panel-box>
 
         <div class="flex-1 flex flex-col gap-6 min-w-0">
@@ -258,6 +259,8 @@
                 </div>
               </div>
             </div>
+
+            <p class="flex flex-wrap items-center gap-2"><span class="skeleton-text">{{ $t('Total Time Played:') }}</span><skeleton-box class="h-4 w-36"></skeleton-box></p>
           </panel-box>
 
           <div v-if="esport" class="flex-1 flex flex-col gap-6 min-w-0">
@@ -481,6 +484,9 @@
         const data = {};
         ['one', 'two', 'three', 'four', 'five'].forEach(key => { data[`stack_size_${key}_wins`] = 0; data[`stack_size_${key}_losses`] = 0; data[`stack_size_${key}_win_rate`] = 0; });
         return data;
+      },
+      totalTimePlayed() {
+        return formatDuration(this.data.sum_game_length);
       },
       overviewStats() {
         return [

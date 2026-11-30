@@ -253,7 +253,7 @@ export default {
         this.hpowner && { key: 'owner', label: this.$t('Heroes Profile Owner'), class: 'bg-lblue' },
         this.ispatreon && { key: 'patreon', label: this.$t('Patreon Subscriber'), class: 'bg-red' },
         this.voideye && { key: 'void', label: this.$t('Marked by the Void'), class: 'bg-[#4c1d95]' },
-        this.award && { key: 'award', label: this.award.title, class: 'bg-teal', icon: this.awardicon, description: this.award.description },
+        this.award && { key: 'award', label: this.$t(this.award.title), class: 'bg-teal', icon: this.awardicon, description: this.award.description },
       ].filter(Boolean);
     },
     isInfoIcon() {

@@ -149,7 +149,9 @@ export default {
     rangeLabel(){
       const span = this.chartWindow;
       if(this.range == 'season' || !span){
-        return this.data?.season;
+        // Seasons are named "2026 Season 3"
+        const season = String(this.data?.season ?? '').match(/^(\d{4}) Season (.+)$/);
+        return season ? this.$t(':year Season :season', { year: season[1], season: season[2] }) : this.data?.season;
       }
       const first = span.start;
       const last = span.end;
@@ -354,6 +356,8 @@ export default {
             tooltip: {
               backgroundColor: '#393e4d',
               padding: 12,
+              titleFont: { size: 14 },
+              bodyFont: { size: 14 },
               displayColors: false,
               callbacks: {
                 title: (items) => formatLocalDate(days[items[0].dataIndex].day),
@@ -365,7 +369,7 @@ export default {
             x: {
               grid: { display: false },
               border: { display: false },
-              ticks: { color: '#9ca3af', font: { size: 11 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
+              ticks: { color: '#9ca3af', font: { size: 13 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
             },
             y: {
               position: 'right',

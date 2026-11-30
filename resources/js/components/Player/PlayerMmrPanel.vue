@@ -8,7 +8,7 @@
       </round-image>
     </template>
     <div class="flex flex-col gap-2">
-      <div class="flex gap-12 items-center font-medium text-subtext max-md:hidden">
+      <div class="flex gap-12 items-center font-medium leading-[1.17] text-subtext max-md:hidden">
         <span class="w-[12.5rem] shrink-0"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Game mode') }}</span></span>
         <span class="flex-1"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Win Rate') }}</span></span>
         <span v-if="tiers" class="flex-1 max-w-[12.5rem]"><span :class="{ 'skeleton-text': skeleton }">{{ $t('HP Rank Tier') }}</span></span>
