@@ -1,9 +1,10 @@
 <div id="mobile-header" class="md:hidden max-md:bg-surface max-md:sticky max-md:top-0 max-md:order-first max-md:z-40 max-md:w-full">
     <div class="relative flex items-center py-2 px-4 justify-center">
-{{-- The logo's words sit in boxes as wide as they are in the logo font, and the image has its size, so nothing moves while they load --}}
+{{-- The logo's words sit in boxes as wide as they are in the logo font, and the image has its size, so nothing moves while they load.
+     decoding="sync": the image is decoded before the page is drawn, so the fade between pages doesn't catch a frame without it --}}
 <a id="mobile-logo" class="flex shrink-0 items-center whitespace-nowrap font-logo text-xl sm:text-2xl md:hidden" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
-                <img class="w-11 sm:w-12 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" width="486" height="432" alt="{{ __('Heroes Profile Logo') }}" />
+                <img class="w-11 sm:w-12 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" width="486" height="432" decoding="sync" fetchpriority="high" alt="{{ __('Heroes Profile Logo') }}" />
                 <span class="inline-block w-[4.32em] text-center">Profile</span>
         </a>
         <button  id="mobile-toggle" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 bg-blue rounded w-11 h-11 flex items-center justify-center text-2xl leading-none" aria-label="{{ __('Open menu') }}">=</button>
@@ -22,7 +23,7 @@
              <div class="flex justify-start items-start flex-wrap max-md:flex-col max-md:items-stretch grow mr-auto max-md:mr-0 max-md:w-full max-md:justify-center">
             <a id="nav-logo" class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.375rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
-                <img class="w-10 max-md:w-11 sm:max-md:w-12 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" width="486" height="432" alt="{{ __('Heroes Profile Logo') }}" />
+                <img class="w-10 max-md:w-11 sm:max-md:w-12 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" width="486" height="432" decoding="sync" fetchpriority="high" alt="{{ __('Heroes Profile Logo') }}" />
                 <span class="inline-block w-[4.32em] text-center">Profile</span>
             </a>
             <div id="nav-content" class="ml-auto flex justify-between flex-wrap  text-sm md:flex-1 max-md:flex-col max-md:ml-0 max-md:w-full">

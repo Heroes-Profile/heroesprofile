@@ -22,7 +22,7 @@
 <div id="mobile-header" class="md:hidden max-md:bg-surface max-md:sticky max-md:top-0 max-md:z-40 max-md:w-full border-b-2 border-teal">
   <div class="relative flex items-center py-2 px-4 justify-center">
     <a href="/Api" class="flex shrink-0 items-center gap-3 whitespace-nowrap h-11">
-      <img class="w-9 shrink-0" src="/images/logo/heroesprofilelogo.png" width="486" height="432" alt="{{ __('Heroes Profile Logo') }}" />
+      <img class="w-9 shrink-0" src="/images/logo/heroesprofilelogo.png" width="486" height="432" decoding="sync" fetchpriority="high" alt="{{ __('Heroes Profile Logo') }}" />
       <span class="text-xl font-bold">Heroes Profile</span>
       <span class="text-sm font-bold tracking-[0.06em] text-teal bg-teal/[0.18] rounded-[0.375rem] px-2 py-0.5">API</span>
     </a>
