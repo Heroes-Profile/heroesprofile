@@ -36,7 +36,7 @@
                 <div id="nav-links" class="flex md:space-x-5 md:mx-auto md:px-8 flex-wrap md:flex-nowrap max-md:flex-col max-md:w-full ">
                     
                     <div id="nav-global-stats" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class=" cursor-pointer">{{ __('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                 {{-- ... (Global Hero Stats dropdown items) --}}
@@ -76,7 +76,7 @@
                     <a id="nav-leaderboards" class="nav-item max-md:relative" href="/Global/Leaderboard"><span>{{ __('Leaderboards') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
 
                     <div id="nav-tools" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Tools') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class=" cursor-pointer">{{ __('Tools') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class=" nav-dropdown-inner-wrapper ">
                                 <span class="nav-dropdown-label">{{ __('Tools') }}</span>
@@ -109,7 +109,7 @@
                     <a id="nav-esports" class="nav-item max-md:relative" href="/Esports"><span>{{ __('Community Esports') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
 
                     <div id="nav-help" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Help') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class=" cursor-pointer">{{ __('Help') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                  <a href="https://github.com/Heroes-Profile/heroesprofile/issues/new?assignees=&labels=&projects=&template=bug_report.md" target="_blank" >{{ __('Submit an Issue') }}</a>
@@ -130,7 +130,7 @@
                     
 
                     <div id="nav-donate" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Donate') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class=" cursor-pointer">{{ __('Donate') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                  <a href="https://www.patreon.com/c/heroesprofile" target="_blank" >{{ __('Patreon') }}</a>
@@ -152,7 +152,7 @@
                             @else
                                 ({{ __('Region not found, log out and back in') }})
                             @endif
-                            <basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon>
+                            <basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon>
                             </a>
                             <div class="nav-dropdown  ">
                                 <div class="nav-dropdown-inner-wrapper ">

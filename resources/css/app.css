@@ -501,8 +501,10 @@ nav .search-component{
   .main-navigation-wrapper a.nav-item > span{
     @apply px-2.5 py-1.5 -mx-2.5 -my-1.5 rounded-lg transition-colors;
   }
+  /* Also while its menu is held open (nav-open, utils/navMenuAim.js) with the pointer outside it */
   .main-navigation-wrapper .nav-item:hover > a,
-  .main-navigation-wrapper a.nav-item:hover > span{
+  .main-navigation-wrapper a.nav-item:hover > span,
+  .main-navigation-wrapper .nav-item.nav-open > a{
     @apply bg-teal;
   }
   /* Dropdown edge lines up with the pill's edge, not the label's */
