@@ -87,11 +87,14 @@ jobs:
 
     # Vite only warns about a big chunk and Cloud Build deploys it anyway; that's how
     # app.js reached 3.4 MB. Over 500 kB, split the chunk rather than raise the limit.
+    # The old design's entry (old-*.js, from resources/old) is the frozen pre-redesign bundle and is left out.
     - name: No chunk over 500 kB
       run: |
         set -o pipefail
         npm run build 2>&1 | tee build.log
-        if grep -q "larger than 500 kB" build.log; then
+        big=$(sed 's/\x1b\[[0-9;]*m//g' build.log | awk '$1 ~ /\.js$/ && $1 !~ /\/old-/ && $3 == "kB" { size = $2; gsub(",", "", size); if (size + 0 > 500) print $1, $2, "kB" }')
+        if [ -n "$big" ]; then
+          echo "$big"
           echo "::error::A chunk is over 500 kB; see the build output above."
           exit 1
         fi

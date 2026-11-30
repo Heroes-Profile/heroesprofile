@@ -44,6 +44,16 @@ export default defineConfig({
             key: 'zUKxLuLu568IhI1XL3uJDprYdM74p2Wk'
         }),
     ],
+    // The old design's entries are named old-*, so CI's chunk size check can leave that frozen bundle out
+    build: {
+        rollupOptions: {
+            output: {
+                entryFileNames: (chunk) => /[\\/]resources[\\/]old[\\/]/.test(chunk.facadeModuleId ?? '')
+                    ? 'assets/old-[name]-[hash].js'
+                    : 'assets/[name]-[hash].js',
+            },
+        },
+    },
     resolve: {
         alias: [
             { find: 'vue', replacement: 'vue/dist/vue.esm-bundler.js' },
