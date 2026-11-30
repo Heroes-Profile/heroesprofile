@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Anthropic\Client;
 use Anthropic\Messages\RawContentBlockDeltaEvent;
 use Anthropic\Messages\TextDelta;
+use App\Console\Commands\Concerns\SelectsGlossary;
 use App\Http\Controllers\Api\External\MatchController;
 use App\Services\Api\ApiResponseLocalizer;
 use App\Services\GlobalQueryService;
@@ -21,6 +22,8 @@ use Symfony\Component\Finder\Finder;
  */
 class TranslateStrings extends Command
 {
+    use SelectsGlossary;
+
     protected $signature = 'translations:strings {locale?* : Locales to fill (default: every supported locale)} {--dry-run : Only list what is missing} {--check : List what is missing and fail if anything is (CI)}';
 
     protected $description = 'Machine-translate missing site text into lang/{locale}.json';
@@ -77,11 +80,8 @@ class TranslateStrings extends Command
                 continue;
             }
 
-            // The starting file as glossary for every batch, so the cached prompt stays the same
-            $glossary = $strings;
-
             foreach (array_chunk($missing, self::BATCH) as $batch) {
-                $translated = $this->request($client, $locale, $glossary, $batch);
+                $translated = $this->request($client, $locale, $this->glossaryFor($strings, implode("\n", $batch)), $batch);
 
                 foreach ($batch as $key) {
                     $value = $translated[$key] ?? null;
@@ -250,7 +250,7 @@ class TranslateStrings extends Command
             ."Don't translate BattleTags, product names (Heroes Profile, Patreon, Battle.net, GitHub, Discord, Twitch), or hero, map and talent names.\n"
             ."These are short UI labels, headings and help text: keep them concise and natural for a site UI. Use Blizzard's official {$language} terms for game concepts.\n"
             .'Some keys are sentence fragments that run straight into a link or a value on the page (they often end without punctuation, e.g. "Create your own builds at"); translate them so they still read naturally when followed by it.'."\n"
-            ."The site's existing translations follow; match their wording for anything they share.\n\n"
+            ."The site's existing translations of terms in these strings follow; match their wording.\n\n"
             .json_encode($existing, JSON_UNESCAPED_UNICODE);
 
         $text = '';

@@ -31,6 +31,10 @@
             "q": "如何讓我的統計資料出現在 Heroes Profile 上？",
             "a": "你需要上傳你的重播檔案。最簡單的方法是下載 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile Uploader</a>，它會在背景運行，並在每場比賽結束後自動上傳重播。你也可以<a href=\"/Upload\" class=\"link\">手動上傳重播</a>。上傳後，請等待 5–10 分鐘讓系統處理。"
         },
+        "1784061c5e512b03": {
+            "q": "Heroes Profile 上傳工具安全嗎？",
+            "a": "安全。上傳工具完全開放原始碼，你可以在 GitHub 上查看完整原始碼：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>。它不含廣告或垃圾軟體，除了基本的頁面分析外也不會進行任何追蹤。如果你願意，也可以改為手動上傳重播。<br><br>Windows 與 Mac 安裝程式已進行程式碼簽署，Linux 下載檔則附有簽署的校驗碼。如果防毒軟體或瀏覽器仍將下載檔標記為可疑，那是誤判，你可以自行查看開放原始碼加以確認。如果你仍不放心，請改用<a href=\"/Upload\" class=\"link\">手動上傳頁面</a>。"
+        },
         "be6aba0fe5a58edc": {
             "q": "為什麼我的比賽沒有全部顯示？",
             "a": "Heroes Profile 只收錄已上傳到我們系統的比賽。如果你沒有上傳過重播，或最近才開始上傳，較早的比賽就不會出現。你可以<a href=\"/Upload\" class=\"link\">手動上傳過去的重播檔案</a>，或使用 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile Uploader</a> 在之後自動上傳。《暴雪英霸》會將重播檔案儲存在你的「文件」資料夾中。"
@@ -50,10 +54,6 @@
         "a1eb614636680760": {
             "q": "如何將我的個人檔案設為不公開？",
             "a": "使用你的 Battle.net 帳號登入，前往<a href=\"/Profile/Settings\" class=\"link\">個人檔案設定</a>，將帳號可見性設為不公開。你的 BattleTag 仍會出現在其他玩家的比賽紀錄中（因為它是重播檔案的一部分），但你的個人檔案頁面將不會公開。"
-        },
-        "1784061c5e512b03": {
-            "q": "Heroes Profile 上傳工具安全嗎？",
-            "a": "安全。上傳工具完全開放原始碼，你可以在 GitHub 上查看完整原始碼：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>。它不含廣告或垃圾軟體，除了基本的頁面分析外也不會進行任何追蹤。如果你願意，也可以改為手動上傳重播。<br><br>Windows 與 Mac 安裝程式已進行程式碼簽署，Linux 下載檔則附有簽署的校驗碼。如果防毒軟體或瀏覽器仍將下載檔標記為可疑，那是誤判，你可以自行查看開放原始碼加以確認。如果你仍不放心，請改用<a href=\"/Upload\" class=\"link\">手動上傳頁面</a>。"
         },
         "c4b452b25e56c717": {
             "q": "Heroes Profile 的 MMR 是如何運作的？",
@@ -127,10 +127,6 @@
             "q": "「影響力」統計代表什麼？",
             "a": "影響力是介於 -5000 到 5000 之間的數值，用來衡量英雄實際上對比賽結果的影響程度。計算方式是取英雄勝率高於或低於 50% 的幅度，乘以該英雄在未被禁用的比賽中被選取的頻率。勝率高但很少被選的英雄，影響力會低於勝率稍低但大多數比賽都會被選的英雄，因為後者實際上左右了更多比賽。你可以把它想成依重要性加權的勝率。"
         },
-        "75272c1b5272fed6": {
-            "q": "勝率旁邊的 ± 數字是什麼意思？",
-            "a": "<p>這是勝率的 95% 信賴區間，單位是百分點。顯示為 55% ±3 的英雄，真實勝率很可能在 52% 到 58% 之間。場次越多，區間越窄；因此場次很少的英雄可能顯示很高的勝率，但 ± 很大，表示這個數字還遠不可靠。</p>"
-        },
         "baef60d089cdea87": {
             "q": "在哪裡可以查看英雄的技能、天賦和基礎屬性？",
             "a": "<a href=\"/Heroes\" class=\"link\">英雄</a>頁面（也位於頂部選單的「工具」下）為每位英雄都提供了專屬頁面，例如 <a href=\"/Heroes/Abathur\" class=\"link\">Abathur</a>。這些頁面根據目前版本的遊戲檔案建立，分為三個分頁：<strong>簡介</strong>（職責、難度、描述、評分、基礎屬性與背景故事）、<strong>技能</strong>和<strong>天賦</strong>。將滑鼠移到或點擊技能或天賦圖示即可查看完整說明。等級滑桿可將生命值、攻擊傷害與技能數值換算至 1 到 30 的任何等級，隨等級成長的數值會標示每級成長率，例如 62（每級 +4%）。分頁下方的連結可在統計頁面（例如天賦統計和天賦建構器）中開啟該英雄，查看勝率與組合。"
@@ -139,9 +135,21 @@
             "q": "什麼是天賦建構器？",
             "a": "<a href=\"/Global/Talents/Builder\" class=\"link\">天賦建構器</a>讓你建立特定的天賦組合，並查看該組合確切的勝率資料。非常適合用真實比賽資料直接比較兩個組合。"
         },
+        "131c7f95c7434b69": {
+            "q": "現在哪個英雄最強？",
+            "a": "打開<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>。這裡列出最新修正檔中每個英雄的勝率、熱門度、選取率和禁用率，頂部還可以展開強度榜。依<strong>勝率</strong>排序，並留意場次：場次少的英雄可能看起來比實際更強。用<strong>遊戲模式</strong>和<strong>HP 玩家段位</strong>篩選，可以查看風暴聯賽或你所在段位中最強的英雄。英雄的最佳天賦和組合請看<a href=\"/Global/Talents\" class=\"link\">天賦</a>。"
+        },
         "970140e24d9bb059": {
             "q": "某位英雄的最佳組合是什麼？",
             "a": "在<a href=\"/Global/Talents\" class=\"link\">天賦</a>中開啟該英雄，例如 <a href=\"/Global/Talents/Valla\" class=\"link\">/Global/Talents/Valla</a>。預設顯示最新版本。組合表格列出 1 級到 20 級的完整組合；請依<strong>勝利機率</strong>排序並查看場次，因為場次少的組合可能看起來比實際更好。<strong>天賦組合類型</strong>可在最常用組合與不同的前期路線之間切換。上方的天賦表格顯示各天賦單獨的勝率，這與完整組合並不相同。若要測試你自己的天賦搭配，請使用<a href=\"/Global/Talents/Builder\" class=\"link\">天賦建構器</a>。"
+        },
+        "2989200632165596": {
+            "q": "± 數字（勝率信賴度）代表什麼意思？",
+            "a": "<p>這是 95% 信賴區間，單位為百分點。若英雄顯示為 55% ±3，其真實勝率很可能介於 52% 到 58% 之間。場次越少，區間就越寬，因此勝率高但 ± 值很大時，結果仍相當不確定。</p><p class=\"mt-2\">它會顯示在<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>的勝率旁邊，也會以「信賴度」欄位出現在<a href=\"/Global/Talents\" class=\"link\">天賦</a>頁面組合表格中的勝利機率旁，並以「勝率信賴度」顯示於<a href=\"/Drafter\" class=\"link\">選角助手</a>的彈出視窗中。</p>"
+        },
+        "6c642fa09a76b4d6": {
+            "q": "熱度、選取率和禁用率有什麼差別？",
+            "a": "在<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>中，選取率是英雄被選擇的場次比例，禁用率則是英雄被禁用的場次比例。熱度是兩者相加，因此會計入該英雄出現在選角階段的每一場比賽。英雄的熱度可能很高，但主要來自禁用。依選取率排序，即可查看英雄實際上場的頻率。"
         },
         "2df01fc91ad6f6f6": {
             "q": "篩選功能怎麼用？",
@@ -166,14 +174,6 @@
         "4209fedfeb72deca": {
             "q": "英雄與職責篩選有什麼作用？",
             "a": "這兩個篩選可將資料限定為單一英雄或單一職責。在<a href=\"/Match/Search\" class=\"link\">重播搜尋</a>中，你可以選擇多位英雄，並選擇<strong>或</strong>（包含其中任一位英雄的比賽）或<strong>且</strong>（包含所有所選英雄的比賽）。"
-        },
-        "3a3626551cb58f7f": {
-            "q": "HP 玩家段位、HP 英雄段位與 HP 職責段位篩選有什麼作用？",
-            "a": "這些篩選會使用 Heroes Profile 自己的 MMR 依實力進行篩選，分別依據玩家的整體 MMR、該玩家使用該英雄的 MMR，或該玩家在該英雄所屬職責上的 MMR。段位分級與遊戲內相同，但採用我們的公式計算，因此不會與遊戲內段位一致。「MMR 與排名」分類有說明我們的 MMR 如何運作。"
-        },
-        "48e670ac975a3e5d": {
-            "q": "玩家段位上的 HP／遊戲內切換是什麼？",
-            "a": "在英雄統計與天賦頁面中，玩家段位可以使用 Heroes Profile MMR 段位（HP），或 Blizzard 在載入畫面顯示的風暴聯賽段位（遊戲內）。遊戲內段位由使用 Heroes Profile 上傳工具、並選擇開啟段位讀取功能的玩家讀取，每位玩家都依進入該場比賽時的段位計算。只有段位被讀取的玩家才會計入，因此樣本數較小，而且時間範圍中只會列出段位讀取功能推出後的版本。"
         },
         "ceb307666ee1a707": {
             "q": "英雄等級篩選有什麼作用？",
@@ -210,6 +210,14 @@
         "dd2e2fa841409455": {
             "q": "電競頁面有哪些篩選？",
             "a": "電競頁面改用該聯賽專屬的篩選，例如賽季、分組、隊伍或錦標賽，實際項目取決於該聯賽記錄的內容。"
+        },
+        "187cff47b4d2d8f4": {
+            "q": "「HP 玩家段位」、「HP 英雄段位」和「HP 職責段位」篩選有什麼作用？",
+            "a": "這些篩選會依據 Heroes Profile 自有的 MMR 來篩選技術水準，分別是玩家的整體 MMR、玩家在該英雄上的 MMR，以及玩家在該英雄職責上的 MMR。段位分級與遊戲內相同，但採用我們的公式計算，因此不會與遊戲內段位相符。「MMR &amp; 排名」區段說明了我們的 MMR 運作方式。在「英雄統計」與「天賦」頁面中，玩家的段位篩選稱為 <strong>玩家段位</strong>，與主要篩選放在一起，並附有 HP / 遊戲內 切換開關。"
+        },
+        "eab8ec94b0e4d251": {
+            "q": "玩家段位上的 HP / 遊戲內 切換開關是什麼？",
+            "a": "在「英雄統計」與「天賦」頁面中，玩家段位可以使用 Heroes Profile MMR 分級（HP），也可以使用 Blizzard 在載入畫面上顯示的風暴聯賽段位（遊戲內）。若要查看某位英雄在特定遊戲內聯賽（例如白銀）的勝率，請切換至「遊戲內」，選擇聯賽後點擊「篩選」。遊戲內段位由使用 Heroes Profile 上傳工具段位讀取功能（需自行選擇啟用）的玩家讀取，每位玩家會以該場比賽開始前的段位計入。只有段位已被讀取的玩家才會計入，因此樣本數較小，且「時間範圍」中只會列出段位讀取功能推出後的版本。"
         },
         "955526a9d6ed7f17": {
             "q": "什麼是 PreMatch 功能？",
@@ -251,6 +259,10 @@
             "q": "說明助手如何運作？",
             "a": "右下角的說明助手使用 Anthropic 開發的 AI 模型 Claude Haiku 5.5。它會根據本常見問題、網站頁面清單，以及主要統計頁面預設檢視（最新版本、風暴聯賽、所有段位）的每日快照來回答。快照頁面是透過比對你問題中的字詞來挑選；它不使用向量搜尋，也無法即時查詢任何資料，因此看不到你的統計或任何篩選後的檢視。遇到這類問題時，它會提供相關頁面的連結。使用助手需要以 Battle.net 登入，每天可提問 20 次，Patreon 贊助者為 25 次。"
         },
+        "975204029891004e": {
+            "q": "我可以下載重播檔案嗎？",
+            "a": "是。從比賽紀錄、重播搜尋或任意比賽列表開啟該場比賽的頁面，然後點擊地圖和比賽時長旁邊的<strong>下載重播</strong>。你需要以 Battle.net 帳號登入，且行動裝置上不會顯示此按鈕。你每天最多可下載 100 個重播，次數於 UTC 午夜重置。重播檔案只會保留一段時間，因此較舊的比賽可能不會顯示此按鈕。"
+        },
         "7fceba2017cd384d": {
             "q": "如何使用選角助手？",
             "a": "<p>選角助手無法完美預測選角結果。它的用途是研究與評估陣容，請把它當成你自身選角知識的補充。</p><ol class=\"list-decimal pl-6 mt-2 flex flex-col gap-2\"><li>開啟<a href=\"/Drafter\" class=\"link\">選角助手</a>並設定篩選條件。選角助手的資料僅來自風暴聯賽最近五個版本。篩選範圍太窄時可能只剩少量比賽，請留意英雄彈出視窗中的比賽場次、禁用場次與勝率信賴度。</li><li>選擇由哪支隊伍先選。隊伍 1 在左側，隊伍 2 在右側。這只會影響選角畫面的排列方式，請依遊戲內的選角情況設定。</li><li>點擊<strong>開始選角</strong>。選角助手會載入目前這一手禁用或選擇的最佳選項，並由左至右、由上至下依優劣排序。在該位置特別強勢的英雄會標上星號。將游標移到英雄上即可查看其統計。</li><li>點擊英雄即可禁用或選擇。選角過程中，選角助手會自動在隊伍 1 與隊伍 2 之間切換，<strong>復原</strong>可退回上一手。</li></ol><p class=\"mt-2\">搜尋框與職責圖示可縮小顯示的英雄範圍，但不會改變排序。<strong>顯示篩選</strong>讓你在選角的任何時刻更改篩選條件，目前這一手的建議會依新條件重新載入。</p><p class=\"mt-2\"><strong>無資料選角</strong>讓你在沒有任何建議的情況下進行選角，所有英雄依字母順序列出。</p><p class=\"mt-2\">選角助手最適合在電腦上使用。行動裝置也能使用，但要顯示的資訊相當多。</p>"
@@ -267,13 +279,13 @@
             "q": "什麼是選角順序選取率？",
             "a": "<p>在某英雄被禁用或選擇的所有比賽中，選角順序選取率表示這些禁用或選擇發生在選角各個位置的頻率。以下是 Li-Ming 的範例：</p><table class=\"my-3 text-sm\"><thead><tr><th class=\"px-2 text-left\">選角位置</th><th class=\"px-2 text-left\">禁用或選擇</th><th class=\"px-2 text-left\">比例</th></tr></thead><tbody><tr><td class=\"px-2\">1</td><td class=\"px-2\">禁用</td><td class=\"px-2\">7%</td></tr><tr><td class=\"px-2\">2</td><td class=\"px-2\">禁用</td><td class=\"px-2\">7%</td></tr><tr><td class=\"px-2\">3</td><td class=\"px-2\">禁用</td><td class=\"px-2\">10%</td></tr><tr><td class=\"px-2\">4</td><td class=\"px-2\">禁用</td><td class=\"px-2\">10%</td></tr><tr><td class=\"px-2\">5</td><td class=\"px-2\">選擇</td><td class=\"px-2\">15%</td></tr><tr><td class=\"px-2\">6</td><td class=\"px-2\">選擇</td><td class=\"px-2\">12%</td></tr><tr><td class=\"px-2\">7</td><td class=\"px-2\">選擇</td><td class=\"px-2\">7%</td></tr><tr><td class=\"px-2\">8</td><td class=\"px-2\">選擇</td><td class=\"px-2\">5%</td></tr><tr><td class=\"px-2\">9</td><td class=\"px-2\">選擇</td><td class=\"px-2\">4%</td></tr><tr><td class=\"px-2\">10</td><td class=\"px-2\">禁用</td><td class=\"px-2\">6%</td></tr><tr><td class=\"px-2\">11</td><td class=\"px-2\">禁用</td><td class=\"px-2\">5%</td></tr><tr><td class=\"px-2\">12</td><td class=\"px-2\">選擇</td><td class=\"px-2\">3%</td></tr><tr><td class=\"px-2\">13</td><td class=\"px-2\">選擇</td><td class=\"px-2\">3%</td></tr><tr><td class=\"px-2\">14</td><td class=\"px-2\">選擇</td><td class=\"px-2\">2%</td></tr><tr><td class=\"px-2\">15</td><td class=\"px-2\">選擇</td><td class=\"px-2\">2%</td></tr><tr><td class=\"px-2\">16</td><td class=\"px-2\">選擇</td><td class=\"px-2\">2%</td></tr></tbody></table><p>在此範例中，Li-Ming 最常在第 5 個位置（第一個英雄選擇）被選走，而在最後三個位置最少。</p><p class=\"mt-2\">每位英雄都有各自的分布，選角助手會用它把各英雄的 HP 選角值調整到選角目前的時間點。通常較早被選走的英雄會在前期排到前面，之後則往下掉。例如，Li-Ming 常以強勢的前期選擇出現，而 Tychus 則會在選角接近尾聲時排到前面。</p>"
         },
-        "13924ed966ec1eef": {
-            "q": "選角助手彈出視窗中的統計代表什麼？",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>HP 選角值</strong>：英雄排序所依據的數值。禁用與選擇的計算方式不同（如上所述），並經過縮放，使目前位置的最佳選項為 100。</li><li><strong>比賽場次 / 禁用場次</strong>：該英雄被使用或被禁用的總場次。</li><li><strong>影響力</strong>：介於 -5000 到 5000 的數值，表示英雄的相對強度。<code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>，其中 Adjusted Pick Rate（調整後選取率）為 <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>。</li><li><strong>禁用率</strong>：<code>Games Banned / Total Games * 100</code>。</li><li><strong>勝率</strong>：<code>Wins / Games Played</code>。</li><li><strong>勝率信賴度</strong>：將勝率加上或減去此數值，即可得到該英雄真實勝率的範圍。<code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>。</li><li><strong>選角選取順序率</strong>：該英雄在目前位置的選角順序選取率。</li></ul>"
-        },
         "541b245993b1fbbc": {
             "q": "選角助手的篩選條件有什麼作用？",
             "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>時間範圍</strong>：要納入最近五個版本中的哪些版本。</li><li><strong>地區</strong>：只納入所選地區的比賽。</li><li><strong>英雄等級</strong>：只納入玩家英雄等級符合所選範圍的比賽，例如只看所有玩家英雄等級皆為 40 到 60 的選角。</li><li><strong>地圖</strong>：只納入所選地圖的比賽。</li><li><strong>玩家段位、英雄段位與職責段位</strong>：依 Heroes Profile 自有的 MMR 按實力篩選，分別針對玩家整體、特定英雄或職責。段位層級與遊戲內相同，但以我們的公式計算，因此不會與遊戲內段位一致。</li></ul>"
+        },
+        "5b3a1beecf20d5f4": {
+            "q": "選角助手彈出視窗中的統計數據代表什麼意思？",
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>HP 選角數值</strong>：英雄排序所依據的數值。如上所述，禁用與選擇的計算方式不同，並經過縮放，使目前位置的最佳選項為 100。</li><li><strong>比賽場次 / 被禁用場次</strong>：該英雄被使用或被禁用的總場次。</li><li><strong>影響力</strong>：介於 -5000 到 5000 之間的數值，顯示英雄的相對強度。<code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>，其中 Adjusted Pick Rate（調整後選取率）為 <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>。</li><li><strong>禁用率</strong>：<code>Games Banned / Total Games * 100</code>。</li><li><strong>勝率</strong>：<code>Wins / Games Played</code>。</li><li><strong>勝率信賴度</strong>（與英雄統計中顯示的 ± 相同）：將勝率加上或減去此數值，即可得到該英雄真實勝率的範圍。<code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>。</li><li><strong>選角順序率</strong>：該英雄在目前位置的選角順序選取率。</li></ul>"
         },
         "d0239e003a57d18b": {
             "q": "要登上排行榜需要符合哪些條件？",
@@ -326,10 +338,6 @@
         "f9ae99a59d56f8f0": {
             "q": "Heroes Profile 有提供 API 嗎？",
             "a": "有，我們提供公開 API。說明文件請見 <a href=\"/Api/Docs\" class=\"link\">heroesprofile.com/Api/Docs</a>。API 設有請求頻率限制，僅供合理使用，不得用於大量下載整個重播資料庫。任一付費 API 方案也包含<a href=\"/Analytics\" class=\"link\">玩家分析</a>，適用於你在 API 帳號頁面連結的一個 Battle.net 帳號。"
-        },
-        "131c7f95c7434b69": {
-            "q": "現在哪個英雄最強？",
-            "a": "打開<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>。這裡列出最新修正檔中每個英雄的勝率、熱門度、選取率和禁用率，頂部還可以展開強度榜。依<strong>勝率</strong>排序，並留意場次：場次少的英雄可能看起來比實際更強。用<strong>遊戲模式</strong>和<strong>HP 玩家段位</strong>篩選，可以查看風暴聯賽或你所在段位中最強的英雄。英雄的最佳天賦和組合請看<a href=\"/Global/Talents\" class=\"link\">天賦</a>。"
         }
     }
 }

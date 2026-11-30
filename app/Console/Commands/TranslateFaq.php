@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Anthropic\Client;
 use Anthropic\Messages\RawContentBlockDeltaEvent;
 use Anthropic\Messages\TextDelta;
+use App\Console\Commands\Concerns\SelectsGlossary;
 use App\Services\LocalizedFaq;
 use Illuminate\Console\Command;
 
@@ -14,6 +15,8 @@ use Illuminate\Console\Command;
  */
 class TranslateFaq extends Command
 {
+    use SelectsGlossary;
+
     protected $signature = 'translations:faq {locale?* : Locales to fill (default: every supported locale)} {--fresh : Translate every item again}';
 
     protected $description = 'Machine-translate the FAQ into lang/faq/{locale}.json';
@@ -112,7 +115,8 @@ class TranslateFaq extends Command
     private function request(Client $client, string $locale, string $language, array $payload): ?array
     {
         // The site's own translations keep terms (roles, game modes, page names) consistent with the rest of the page
-        $glossary = json_decode((string) @file_get_contents(lang_path($locale.'.json')), true) ?: [];
+        $strings = json_decode((string) @file_get_contents(lang_path($locale.'.json')), true) ?: [];
+        $glossary = $this->glossaryFor($strings, $payload['category'].' '.collect((array) $payload['items'])->map(fn ($item) => $item['q'].' '.$item['a'])->implode(' '));
 
         $system = "You translate the FAQ of Heroes Profile, a Heroes of the Storm statistics site, from English into {$language} ({$locale}).\n"
             ."Return only JSON with the same shape as the input: {\"category\": \"...\", \"items\": {\"<key>\": {\"q\": \"...\", \"a\": \"...\"}}}, with every key kept.\n"

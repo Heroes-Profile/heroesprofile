@@ -3,7 +3,7 @@
         "Getting Started": "Erste Schritte",
         "Uploading Replays": "Replays hochladen",
         "MMR & Rankings": "MMR und Ranglisten",
-        "Global Stats & Data": "Globale Statistiken und Daten",
+        "Global Stats & Data": "Globale Statistiken & Daten",
         "Filters": "Filter",
         "Site Features": "Funktionen der Website",
         "Drafter": "Draft-Helfer",
@@ -31,6 +31,10 @@
             "q": "Wie kommen meine Statistiken auf Heroes Profile?",
             "a": "Du musst deine Replay-Dateien hochladen. Am einfachsten lädst du den <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile Uploader</a> herunter. Er läuft im Hintergrund und lädt Replays nach jedem Spiel automatisch hoch. Du kannst <a href=\"/Upload\" class=\"link\">Replays auch manuell hochladen</a>. Nach dem Hochladen dauert die Verarbeitung 5–10 Minuten."
         },
+        "1784061c5e512b03": {
+            "q": "Ist der Heroes Profile Uploader sicher?",
+            "a": "Ja. Der Uploader ist vollständig Open Source – du kannst den gesamten Quellcode auf GitHub einsehen: <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>. Er enthält keine Werbung, keine Bloatware und kein Tracking über einfache Seitenanalysen hinaus. Wenn du möchtest, kannst du Replays stattdessen auch manuell hochladen.<br><br>Die Installationsprogramme für Windows und Mac sind codesigniert, und die Linux-Downloads haben signierte Prüfsummen. Wenn ein Antivirenprogramm oder Browser einen Download trotzdem als gefährlich markiert, handelt es sich um einen Fehlalarm – das kannst du selbst überprüfen, indem du dir den Open-Source-Code ansiehst. Wenn du dich damit nicht wohlfühlst, nutze stattdessen die <a href=\"/Upload\" class=\"link\">Seite zum manuellen Hochladen</a>."
+        },
         "be6aba0fe5a58edc": {
             "q": "Warum werden nicht alle meine Spiele angezeigt?",
             "a": "Heroes Profile enthält nur Spiele, die in unser System hochgeladen wurden. Wenn du deine Replays nicht hochgeladen hast oder erst vor Kurzem damit angefangen hast, erscheinen ältere Spiele nicht. Du kannst <a href=\"/Upload\" class=\"link\">ältere Replay-Dateien manuell hochladen</a> oder künftig mit dem <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile Uploader</a> automatisch hochladen. Heroes of the Storm speichert Replay-Dateien in deinem Dokumente-Ordner."
@@ -50,10 +54,6 @@
         "a1eb614636680760": {
             "q": "Wie mache ich mein Profil privat?",
             "a": "Melde dich mit deinem Battle.net-Account an, öffne die <a href=\"/Profile/Settings\" class=\"link\">Profileinstellungen</a> und stelle die Sichtbarkeit des Accounts auf „Privat“. Dein BattleTag erscheint weiterhin im Spielverlauf anderer Spieler, da er Teil der Replay-Datei ist. Deine eigene Profilseite ist dann aber nicht mehr öffentlich zugänglich."
-        },
-        "1784061c5e512b03": {
-            "q": "Ist der Heroes Profile Uploader sicher?",
-            "a": "Ja. Der Uploader ist vollständig Open Source – du kannst den gesamten Quellcode auf GitHub einsehen: <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>. Er enthält keine Werbung, keine Bloatware und kein Tracking über einfache Seitenanalysen hinaus. Wenn du möchtest, kannst du Replays stattdessen auch manuell hochladen.<br><br>Die Installationsprogramme für Windows und Mac sind codesigniert, und die Linux-Downloads haben signierte Prüfsummen. Wenn ein Antivirenprogramm oder Browser einen Download trotzdem als gefährlich markiert, handelt es sich um einen Fehlalarm – das kannst du selbst überprüfen, indem du dir den Open-Source-Code ansiehst. Wenn du dich damit nicht wohlfühlst, nutze stattdessen die <a href=\"/Upload\" class=\"link\">Seite zum manuellen Hochladen</a>."
         },
         "c4b452b25e56c717": {
             "q": "Wie funktioniert MMR auf Heroes Profile?",
@@ -127,9 +127,13 @@
             "q": "Was bedeutet die Statistik „Einfluss“?",
             "a": "Einfluss ist ein Wert zwischen -5000 und 5000, der misst, wie stark ein Held den Ausgang von Spielen tatsächlich beeinflusst. Dafür wird berechnet, wie weit die Siegesrate des Helden über oder unter 50 % liegt, und das mit der Häufigkeit multipliziert, mit der der Held in Spielen gewählt wird, in denen er nicht gebannt ist. Ein Held mit hoher Siegesrate, der selten gewählt wird, hat einen niedrigeren Einflusswert als ein Held mit etwas niedrigerer Siegesrate, der in den meisten Spielen gewählt wird – denn der zweite Held prägt tatsächlich mehr Spiele. Stell es dir als Siegesrate gewichtet nach Relevanz vor."
         },
-        "75272c1b5272fed6": {
-            "q": "Was bedeutet die ±-Zahl neben einer Siegesrate?",
-            "a": "<p>Das ist der 95-%-Konfidenzbereich der Siegesrate in Prozentpunkten. Ein Held mit 55 % ±3 hat sehr wahrscheinlich eine tatsächliche Siegesrate zwischen 52 % und 58 %. Der Bereich wird mit mehr Spielen enger. Ein Held mit wenigen Spielen kann also eine hohe Siegesrate mit einem breiten ± zeigen, was bedeutet, dass der Wert noch alles andere als sicher ist.</p>"
+        "2989200632165596": {
+            "q": "Was bedeutet der ±-Wert (Konfidenz der Siegesrate)?",
+            "a": "<p>Er ist der 95-%-Konfidenzbereich in Prozentpunkten. Ein Held, der mit 55 % ±3 angezeigt wird, hat sehr wahrscheinlich eine tatsächliche Siegesrate zwischen 52 % und 58 %. Weniger Spiele bedeuten einen breiteren Bereich, eine hohe Siegesrate mit einem großen ±-Wert ist also alles andere als sicher.</p><p class=\"mt-2\">Er erscheint neben den Siegesraten unter <a href=\"/Global/Hero\" class=\"link\">Heldenstatistiken</a>, als Konfidenz-Spalte für die Siegeschance in der Build-Tabelle unter <a href=\"/Global/Talents\" class=\"link\">Talente</a> und als Konfidenz der Siegesrate in den Pop-ups des <a href=\"/Drafter\" class=\"link\">Draft-Helfers</a>.</p>"
+        },
+        "6c642fa09a76b4d6": {
+            "q": "Was ist der Unterschied zwischen Beliebtheit, Pickrate und Bannrate?",
+            "a": "Unter <a href=\"/Global/Hero\" class=\"link\">Heldenstatistiken</a> ist die Pickrate der Anteil der Spiele, in denen ein Held gewählt wurde, und die Bannrate der Anteil, in denen er gebannt wurde. Die Beliebtheit addiert beides und zählt damit jedes Spiel, in dem der Held Teil des Drafts war. Ein Held kann also vor allem durch Banns sehr beliebt sein. Sortiere nach Pickrate, um zu sehen, wie oft er tatsächlich gespielt wird."
         },
         "baef60d089cdea87": {
             "q": "Wo sehe ich die Fähigkeiten, Talente und Basiswerte eines Helden?",
@@ -138,6 +142,10 @@
         "da9672cbf4c59a90": {
             "q": "Was ist der Talent-Planer?",
             "a": "Mit dem <a href=\"/Global/Talents/Builder\" class=\"link\">Talent-Planer</a> stellst du einen bestimmten Talent-Build zusammen und siehst Siegesratendaten für genau diese Kombination. Damit kannst du zwei Builds anhand echter Spieldaten direkt miteinander vergleichen."
+        },
+        "131c7f95c7434b69": {
+            "q": "Welcher Held ist gerade der beste?",
+            "a": "Öffne <a href=\"/Global/Hero\" class=\"link\">Heldenstatistiken</a>. Dort stehen Siegesrate, Beliebtheit, Pickrate und Bannrate jedes Helden für den neuesten Patch, oben mit einer Tierliste zum Aufklappen. Sortiere nach <strong>Siegesrate</strong> und achte auf die Zahl der Spiele, denn ein Held mit wenigen Spielen kann besser aussehen, als er ist. Die Filter <strong>Spielmodus</strong> und <strong>HP-Spielerrang</strong> zeigen, was in der Sturmliga oder auf deinem Rang am stärksten ist. Die besten Talente und Builds eines Helden findest du unter <a href=\"/Global/Talents\" class=\"link\">Talente</a>."
         },
         "970140e24d9bb059": {
             "q": "Was ist der beste Build für einen Helden?",
@@ -167,13 +175,13 @@
             "q": "Was bewirken die Filter „Helden“ und „Rolle“?",
             "a": "Sie beschränken die Daten auf einen Helden oder eine Rolle. In der <a href=\"/Match/Search\" class=\"link\">Replay-Suche</a> kannst du mehrere Helden wählen und dich für <strong>ODER</strong> (Spiele mit einem beliebigen dieser Helden) oder <strong>UND</strong> (Spiele mit allen diesen Helden) entscheiden."
         },
-        "3a3626551cb58f7f": {
-            "q": "Was bewirken die Filter „HP-Spielerrang“, „HP-Heldenrang“ und „HP-Rollenrang“?",
-            "a": "Sie filtern nach Können und nutzen dafür den eigenen MMR von Heroes Profile. Das ist entweder der Gesamt-MMR des Spielers, sein MMR auf diesem Helden oder sein MMR in der Rolle dieses Helden. Die Stufen orientieren sich an denen im Spiel, beruhen aber auf unserer Formel und stimmen daher nicht mit den Rängen im Spiel überein. Wie unser MMR funktioniert, erklärt der Abschnitt „MMR &amp; Ranglisten“."
+        "187cff47b4d2d8f4": {
+            "q": "Was bewirken die Filter HP-Spielerrang, HP-Heldenrang und HP-Rollenrang?",
+            "a": "Sie filtern nach Können anhand des eigenen MMR von Heroes Profile: der Gesamt-MMR des Spielers, sein MMR mit diesem bestimmten Helden oder sein MMR in der Rolle dieses Helden. Die Stufen orientieren sich an denen im Spiel, nutzen aber unsere Formel und entsprechen daher nicht den Rängen im Spiel. Wie unser MMR funktioniert, erklärt der Abschnitt „MMR &amp; Ranglisten“. Bei Heldenstatistiken und Talenten heißt der Spielerfilter <strong>Spielerrang</strong> und steht bei den Hauptfiltern, mit einem Schalter HP / Im Spiel."
         },
-        "48e670ac975a3e5d": {
-            "q": "Was ist der Schalter „HP / Im Spiel“ beim Spielerrang?",
-            "a": "Auf den Seiten Heldenstatistiken und Talente kann der Spielerrang entweder die MMR-Stufen von Heroes Profile (HP) nutzen oder den Sturmliga-Rang, den Blizzard auf dem Ladebildschirm zeigt (Im Spiel). Der Rang im Spiel wird von Spielern ausgelesen, die den optionalen Rangleser des Heroes-Profile-Uploaders nutzen. Jeder Spieler zählt in dem Rang, den er vor dem jeweiligen Spiel hatte. Nur Spieler mit ausgelesenem Rang zählen, daher sind die Stichproben kleiner. Unter „Zeiträume“ erscheinen außerdem nur Patches seit dem Start des Ranglesers."
+        "eab8ec94b0e4d251": {
+            "q": "Was ist der Schalter HP / Im Spiel beim Spielerrang?",
+            "a": "Bei Heldenstatistiken und Talenten kann der Spielerrang entweder die MMR-Stufen von Heroes Profile (HP) oder den Sturmliga-Rang nutzen, den Blizzard auf dem Ladebildschirm zeigt (Im Spiel). Um die Siegesrate eines Helden in einer Liga im Spiel zu sehen, etwa Silber, stelle den Schalter auf Im Spiel, wähle die Liga und klicke auf Filtern. Der Rang im Spiel wird von Spielern ausgelesen, die den optionalen Rangleser des Heroes-Profile-Uploaders nutzen, und jeder Spieler zählt in dem Rang, den er vor dem Spiel hatte. Nur Spieler mit ausgelesenem Rang zählen, daher sind die Stichproben kleiner, und unter Zeiträume werden nur Patches seit dem Start des Ranglesers aufgeführt."
         },
         "ceb307666ee1a707": {
             "q": "Was bewirkt der Filter „Heldenstufe“?",
@@ -223,6 +231,10 @@
             "q": "Was ist die Seite „Auszeichnungen“?",
             "a": "Die Seite „Auszeichnungen“ in deinem Spielerprofil zeigt, wie oft du jede Auszeichnung am Spielende erhältst, etwa MVP, Schmerzbringer oder Hauptheiler, als Anteil deiner Spiele. Ein Beispiel ist <a href=\"/Player/Zemill/67280/1/Awards\" class=\"link\">diese Seite „Auszeichnungen“</a>. Klicke auf eine Auszeichnung, um alle Spiele aufzulisten, in denen du sie erhalten hast. Auszeichnungen werden nur für Spiele gezählt, die gespielt wurden, nachdem Heroes Profile mit ihrer Erfassung begonnen hat. Sehr alte Replays sind daher nicht enthalten. Alle Auszeichnungen und wofür sie vergeben werden, findest du unten unter <a href=\"#awards\" class=\"link\">Spielauszeichnungen</a>."
         },
+        "975204029891004e": {
+            "q": "Kann ich eine Replay-Datei herunterladen?",
+            "a": "Ja. Öffne die Spielseite des Spiels, über den Spielverlauf, die Replay-Suche oder eine beliebige Spielliste, und klicke neben der Karte und der Spieldauer auf <strong>Replay herunterladen</strong>. Du musst mit Battle.net angemeldet sein, und auf Mobilgeräten wird die Schaltfläche nicht angezeigt. Du kannst bis zu 100 Replays pro Tag herunterladen; das Limit wird um Mitternacht UTC zurückgesetzt. Replay-Dateien werden nur eine begrenzte Zeit aufbewahrt, daher fehlt die Schaltfläche bei sehr alten Spielen eventuell."
+        },
         "77eb65776c03f5b4": {
             "q": "Was ist die Replay-Suche und wie nutze ich sie?",
             "a": "Die <a href=\"/Match/Search\" class=\"link\">Replay-Suche</a> findet aktuelle Spiele, die auf Heroes Profile hochgeladen wurden. Wähle deine Filter, klicke auf „Filtern“, und jedes Ergebnis verlinkt auf die vollständige Spielseite.<p class=\"mt-2\"><b>Was durchsucht wird</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li>Spiele der aktuellen und der vorherigen Saison, die neuesten zuerst.</li><li>Schnelles Spiel, Sturmliga und ARAM. Für Draft ohne Rang, Heldenliga und Teamliga gibt es in diesem Zeitraum keine Spiele.</li><li>Ergebnisse kommen jeweils in 1000er-Schritten. Mit <b>1000 weitere laden</b> siehst du ältere Spiele.</li></ul><p class=\"mt-2\"><b>Filter</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>Spielmodus, Regionen, Karte, Spielversion, Von/Bis Datum</b>: grenzen die Suche auf diese Spiele ein. Unter Spielversion stehen nur Patches aus dem Suchzeitraum.</li><li><b>Helden</b>: wähle einen oder mehrere. Bei mehreren legt der Schalter <b>ODER / UND</b> fest, ob Spiele mit einem beliebigen davon oder Spiele mit allen davon gesucht werden, egal in welchem Team.</li><li><b>Spieler</b>: gib einen BattleTag ein und klicke auf „Hinzufügen“. Passen mehrere Accounts, wähle den richtigen aus. Private Profile können nicht gesucht werden. Bei mehreren Spielern funktioniert <b>ODER / UND</b> genauso wie bei Helden.</li></ul><p class=\"mt-2\"><b>Erweiterte Filter</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>HP-Spieler-, HP-Helden- und HP-Rollen-MMR</b> als Minimum und Maximum, basierend auf der Wertung, die jeder Spieler in diesem Spiel hatte.</li><li><b>HP-Spieler-, HP-Helden- und HP-Rollenrang</b> (Bronze bis Meister). Die Ränge nutzen die aktuellen Ligagrenzen des jeweiligen Spielmodus. Der HP-Heldenrang erscheint, sobald du einen Helden wählst, da jeder Held eigene Grenzen hat.</li><li>Alle MMR- und Rangfilter müssen für <em>denselben</em> Spieler gelten. Ohne gewählte Helden kann das jeder im Spiel sein. Mit Helden auf ODER ist es der Spieler, der einen dieser Helden spielt. Mit Helden auf UND muss der Spieler auf jedem gewählten Helden die Filter erfüllen.</li></ul><p class=\"mt-2\"><b>Warum steht dort „Weitersuchen“?</b></p><p class=\"mt-1\">Seltene Kombinationen, etwa mehrere Helden alle auf Meister, können lange dauern. Die Replay-Suche durchsucht jeweils Spiele für einige Sekunden, zeigt, was sie bisher gefunden hat und wie weit sie zurück gesucht hat, und du kannst mit <b>Weitersuchen</b> fortfahren. „Keine Replays passen zu diesen Filtern.“ erscheint erst, wenn der gesamte Suchzeitraum geprüft wurde.</p><p class=\"mt-2\"><b>Begrenzungen</b></p><p class=\"mt-1\">Damit die Website für alle schnell bleibt, sind Suchen auf 10 pro Minute begrenzt, und jedes „Mehr laden“ oder „Weitersuchen“ zählt als eine Suche. Wenn du das Limit erreichst, warte eine Minute und versuche es erneut.</p>"
@@ -267,9 +279,9 @@
             "q": "Was ist die Pickrate nach Draft-Reihenfolge?",
             "a": "<p>Die Pickrate nach Draft-Reihenfolge gibt an, wie oft ein Held an jeder Position im Draft gebannt oder gewählt wurde. Grundlage sind alle Spiele, in denen er gebannt oder gewählt wurde. Hier ein Beispiel für Li-Ming:</p><table class=\"my-3 text-sm\"><thead><tr><th class=\"px-2 text-left\">Draft-Position</th><th class=\"px-2 text-left\">Bann oder Pick</th><th class=\"px-2 text-left\">Rate</th></tr></thead><tbody><tr><td class=\"px-2\">1</td><td class=\"px-2\">Bann</td><td class=\"px-2\">7 %</td></tr><tr><td class=\"px-2\">2</td><td class=\"px-2\">Bann</td><td class=\"px-2\">7 %</td></tr><tr><td class=\"px-2\">3</td><td class=\"px-2\">Bann</td><td class=\"px-2\">10 %</td></tr><tr><td class=\"px-2\">4</td><td class=\"px-2\">Bann</td><td class=\"px-2\">10 %</td></tr><tr><td class=\"px-2\">5</td><td class=\"px-2\">Pick</td><td class=\"px-2\">15 %</td></tr><tr><td class=\"px-2\">6</td><td class=\"px-2\">Pick</td><td class=\"px-2\">12 %</td></tr><tr><td class=\"px-2\">7</td><td class=\"px-2\">Pick</td><td class=\"px-2\">7 %</td></tr><tr><td class=\"px-2\">8</td><td class=\"px-2\">Pick</td><td class=\"px-2\">5 %</td></tr><tr><td class=\"px-2\">9</td><td class=\"px-2\">Pick</td><td class=\"px-2\">4 %</td></tr><tr><td class=\"px-2\">10</td><td class=\"px-2\">Bann</td><td class=\"px-2\">6 %</td></tr><tr><td class=\"px-2\">11</td><td class=\"px-2\">Bann</td><td class=\"px-2\">5 %</td></tr><tr><td class=\"px-2\">12</td><td class=\"px-2\">Pick</td><td class=\"px-2\">3 %</td></tr><tr><td class=\"px-2\">13</td><td class=\"px-2\">Pick</td><td class=\"px-2\">3 %</td></tr><tr><td class=\"px-2\">14</td><td class=\"px-2\">Pick</td><td class=\"px-2\">2 %</td></tr><tr><td class=\"px-2\">15</td><td class=\"px-2\">Pick</td><td class=\"px-2\">2 %</td></tr><tr><td class=\"px-2\">16</td><td class=\"px-2\">Pick</td><td class=\"px-2\">2 %</td></tr></tbody></table><p>In diesem Beispiel wird Li-Ming am häufigsten an Position 5 (dem ersten Heldenpick) genommen und am seltensten an den letzten drei Positionen.</p><p class=\"mt-2\">Jeder Held hat seine eigene Verteilung. Der Draft-Helfer nutzt sie, um den HP-Draft-Wert jedes Helden an den aktuellen Zeitpunkt im Draft anzupassen. Helden, die meist früh genommen werden, steigen früh nach oben und fallen später zurück. So taucht Li-Ming meist als starker früher Pick auf, während Tychus gegen Ende des Drafts vorne liegt.</p>"
         },
-        "13924ed966ec1eef": {
-            "q": "Was bedeuten die Statistiken in den Pop-ups des Draft-Helfers?",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>HP-Draft-Wert</strong>: der Wert, nach dem die Helden sortiert werden. Er wird für Banns und Picks unterschiedlich berechnet, wie oben beschrieben, und so skaliert, dass die beste Option an der aktuellen Position 100 ergibt.</li><li><strong>Gespielte Spiele / Gebannte Spiele</strong>: die Gesamtzahl der Spiele, in denen der Held gespielt oder gebannt wurde.</li><li><strong>Einfluss</strong>: ein Wert von -5000 bis 5000, der die relative Stärke eines Helden zeigt. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, wobei die angepasste Pickrate (Adjusted Pick Rate) <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code> ist.</li><li><strong>Bannrate</strong>: <code>Games Banned / Total Games * 100</code>.</li><li><strong>Siegesrate</strong>: <code>Wins / Games Played</code>.</li><li><strong>Konfidenz der Siegesrate</strong>: Addiere diesen Wert zur Siegesrate oder ziehe ihn ab, um einen Bereich für die tatsächliche Siegesrate des Helden zu erhalten. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Pick-Reihenfolge-Rate im Draft</strong>: die Pickrate nach Draft-Reihenfolge des Helden an der aktuellen Position.</li></ul>"
+        "5b3a1beecf20d5f4": {
+            "q": "Was bedeuten die Werte in den Pop-ups des Draft-Helfers?",
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>HP-Draft-Wert</strong>: der Wert, nach dem die Helden sortiert werden. Er wird für Banns und Picks unterschiedlich berechnet, wie oben beschrieben, und so skaliert, dass die beste Option an der aktuellen Position 100 ist.</li><li><strong>Gespielte Spiele / Spiele gebannt</strong>: die Gesamtzahl der Spiele, in denen der Held gespielt bzw. gebannt wurde.</li><li><strong>Einfluss</strong>: ein Wert von −5000 bis 5000, der die relative Stärke eines Helden zeigt. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, wobei die angepasste Pickrate <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code> ist.</li><li><strong>Bannrate</strong>: <code>Games Banned / Total Games * 100</code>.</li><li><strong>Siegesrate</strong>: <code>Wins / Games Played</code>.</li><li><strong>Konfidenz der Siegesrate</strong> (dasselbe ±, das in den Heldenstatistiken angezeigt wird): Addiere oder subtrahiere diesen Wert von der Siegesrate, um einen Bereich für die tatsächliche Siegesrate des Helden zu erhalten. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Rate nach Pick-Reihenfolge</strong>: die Pickrate des Helden in der Draft-Reihenfolge an der aktuellen Position.</li></ul>"
         },
         "541b245993b1fbbc": {
             "q": "Was bewirken die Filter des Draft-Helfers?",
@@ -326,10 +338,6 @@
         "f9ae99a59d56f8f0": {
             "q": "Hat Heroes Profile eine API?",
             "a": "Ja, wir bieten eine öffentliche API an. Die Dokumentation findest du unter <a href=\"/Api/Docs\" class=\"link\">heroesprofile.com/Api/Docs</a>. Die API hat Ratenbegrenzungen und ist für eine angemessene Nutzung gedacht – nicht für das massenhafte Herunterladen der gesamten Replay-Datenbank. Jeder bezahlte API-Plan enthält außerdem <a href=\"/Analytics\" class=\"link\">Spieleranalysen</a> für einen Battle.net-Account, den du auf deiner API-Kontoseite verknüpfst."
-        },
-        "131c7f95c7434b69": {
-            "q": "Welcher Held ist gerade der beste?",
-            "a": "Öffne <a href=\"/Global/Hero\" class=\"link\">Heldenstatistiken</a>. Dort stehen Siegesrate, Beliebtheit, Pickrate und Bannrate jedes Helden für den neuesten Patch, oben mit einer Tierliste zum Aufklappen. Sortiere nach <strong>Siegesrate</strong> und achte auf die Zahl der Spiele, denn ein Held mit wenigen Spielen kann besser aussehen, als er ist. Die Filter <strong>Spielmodus</strong> und <strong>HP-Spielerrang</strong> zeigen, was in der Sturmliga oder auf deinem Rang am stärksten ist. Die besten Talente und Builds eines Helden findest du unter <a href=\"/Global/Talents\" class=\"link\">Talente</a>."
         }
     }
 }
