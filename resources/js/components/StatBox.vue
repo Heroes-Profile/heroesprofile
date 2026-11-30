@@ -3,10 +3,12 @@
        A card on the page, or with inner one level up for a card inside a panel -->
   <div v-if="inline" :class="['flex flex-col gap-1.5 min-w-0 text-left', inner ? 'bg-surface-1 rounded-control px-5 py-4' : 'bg-surface rounded-panel px-6 py-5']">
     <span class="text-sm text-subtext truncate" :title="$t(title)">{{ $t(title) }}</span>
-    <div class="flex items-baseline gap-3 min-w-0 whitespace-nowrap">
+    <!-- When the value and its comparison don't both fit (half-width cards on phones), the comparison wraps under the
+         value rather than the value being cut short -->
+    <div class="flex flex-wrap items-baseline gap-x-3 min-w-0">
       <!-- #value: something in the value's place, e.g. a dropdown to change it -->
-      <slot name="value"><span :class="['text-[1.75rem] font-bold leading-normal truncate', valueClass || 'text-header']">{{ value }}</span></slot>
-      <span v-if="secondstat !== undefined && secondstat !== null && secondstat !== ''" class="text-sm text-subtext">{{ $t(secondcaption) }} <span :class="['font-semibold', secondtype === 'mmrchange' ? changeClass : 'text-white']">{{ formattedChange }}</span></span>
+      <slot name="value"><span :class="['text-[1.75rem] font-bold leading-normal whitespace-nowrap truncate max-w-full', valueClass || 'text-header']">{{ value }}</span></slot>
+      <span v-if="secondstat !== undefined && secondstat !== null && secondstat !== ''" class="text-sm text-subtext whitespace-nowrap">{{ $t(secondcaption) }} <span :class="['font-semibold', secondtype === 'mmrchange' ? changeClass : 'text-white']">{{ formattedChange }}</span></span>
     </div>
   </div>
   <div v-else :class="[
