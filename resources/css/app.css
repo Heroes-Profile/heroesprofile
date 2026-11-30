@@ -595,7 +595,8 @@ input.form-checkbox{
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 9.25l2.25 2.25 4.75-5'/%3E%3C/svg%3E");
 }
 /* Some of what it covers ticked (a patch heading with only some builds picked): a dash instead of the tick */
-.form-checkbox:indeterminate{
+/* Checkboxes only: the browser also calls every radio in a group indeterminate while none is picked */
+input[type="checkbox"].form-checkbox:indeterminate{
   @apply bg-teal;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M5.5 9h7'/%3E%3C/svg%3E");
 }
