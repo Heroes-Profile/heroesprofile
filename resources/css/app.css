@@ -463,8 +463,9 @@ nav .search-component{
 
 /* Desktop: teal marks the open path - the top-level item, the hovered row, and a row whose flyout is open */
 @media (min-width:1024px){
+  /* 8px: the default 12px reads as a pill on a row this short (Figma's are about 8px on a taller row) */
   .nav-dropdown-inner-wrapper a{
-    @apply mx-1.5 rounded;
+    @apply mx-1.5 rounded-lg;
   }
   .nav-dropdown-inner-wrapper a:not([class*="bg-"]):hover,
   .nav-flyout-wrapper:hover > a:not([class*="bg-"]){
