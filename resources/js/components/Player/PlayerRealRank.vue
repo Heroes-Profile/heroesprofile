@@ -39,9 +39,9 @@
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <stat-box v-if="peak" class="!m-0 !min-w-0" :tier="rankName(peak)" :value-first="true" :title="'Peak'" :value="localRankName(peak)"></stat-box>
-        <stat-box class="!m-0 !min-w-0" :tier="data.current.league == 'unranked' ? null : rankName(data.current)" :value-first="true" :title="'Current'" :value="localRankName(data.current)"></stat-box>
-        <stat-box class="!m-0 !min-w-0" :value-first="true" :title="'Games'" :value="games.toLocaleString('en-US')"></stat-box>
-        <stat-box class="!m-0 !min-w-0" :value-first="true" :title="'Last seen'" :value="formatDay(data.current.last_game_date)"></stat-box>
+        <stat-box class="!m-0 !min-w-0" :inner="true" :tier="data.current.league == 'unranked' ? null : rankName(data.current)" :value-first="true" :title="'Current'" :value="localRankName(data.current)"></stat-box>
+        <stat-box class="!m-0 !min-w-0" :inner="true" :value-first="true" :title="'Games'" :value="games.toLocaleString('en-US')"></stat-box>
+        <stat-box class="!m-0 !min-w-0" :inner="true" :value-first="true" :title="'Last seen'" :value="formatDay(data.current.last_game_date)"></stat-box>
       </div>
     </template>
 

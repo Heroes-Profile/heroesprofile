@@ -1,5 +1,18 @@
 <template>
-  <div class="flex flex-col gap-3">
+  <!-- skeleton: the days' shape with no numbers, while loading or when the days aren't shown -->
+  <div v-if="skeleton" class="flex flex-col gap-3" aria-hidden="true">
+    <div v-for="day in dayNames" :key="day" class="flex flex-col gap-1.5">
+      <div class="flex justify-between">
+        <span class="skeleton-text w-fit">{{ $t(day) }}</span>
+        <span class="skeleton-text w-fit">{{ $t('Games: :value', { value: '0,000' }) }}</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="skeleton-text flex-1 h-4"></div>
+        <span class="skeleton-text font-semibold leading-none tabular-nums">00.00%</span>
+      </div>
+    </div>
+  </div>
+  <div v-else class="flex flex-col gap-3">
     <div v-for="day in computedDays" :key="day.label" class="flex flex-col gap-1.5">
       <div class="flex justify-between">
         <span class="text-header">{{ day.label }}</span>
@@ -19,6 +32,10 @@ export default {
   name: 'PlayerWeekdayWinRates',
   props: {
     data: Object,
+    skeleton: Boolean,
+  },
+  data() {
+    return { dayNames: DAY_NAMES };
   },
   computed: {
     computedDays() {

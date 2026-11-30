@@ -127,15 +127,7 @@
               <span class="text-subtext">{{ $t("Only shown to the profile's owner") }}</span>
             </template>
             <!-- Not loading, so the blocks hold still -->
-            <div class="flex flex-col gap-3" aria-hidden="true">
-              <div v-for="day in 7" :key="day" class="flex flex-col gap-1.5">
-                <div class="flex justify-between">
-                  <skeleton-box class="w-24 h-5 !animate-none"></skeleton-box>
-                  <skeleton-box class="w-20 h-5 !animate-none"></skeleton-box>
-                </div>
-                <skeleton-box class="h-4 !animate-none"></skeleton-box>
-              </div>
-            </div>
+            <player-weekday-win-rates class="flex-1 justify-between [&_.skeleton-text]:!animate-none" :skeleton="true"></player-weekday-win-rates>
           </panel-box>
         </panel-box>
       </div>
@@ -215,11 +207,14 @@
       </panel-box>
 
       <div class="grid xl:grid-cols-2 gap-6">
-        <!-- The rank card's shape with no rank read (its box and the "How to get your rank" button); the week days stretch beside it -->
+        <!-- The rank card's shape with no rank read (its box and the "How to get your rank" button); the week days' rows stretch beside it -->
         <panel-box v-for="title in ['Storm League Rank', 'Week Day Win Rates']" :key="title">
           <panel-box class="flex-1" :inner="true" :title="title">
-            <skeleton-box class="flex-1 min-h-[24.125rem]"></skeleton-box>
-            <skeleton-box v-if="title == 'Storm League Rank'" class="h-[3.25rem] w-[26rem] max-w-full rounded"></skeleton-box>
+            <template v-if="title == 'Storm League Rank'">
+              <skeleton-box class="flex-1 min-h-[24.125rem]"></skeleton-box>
+              <skeleton-box class="h-[3.25rem] w-[26rem] max-w-full rounded"></skeleton-box>
+            </template>
+            <player-weekday-win-rates v-else class="flex-1 justify-between" :skeleton="true"></player-weekday-win-rates>
           </panel-box>
         </panel-box>
       </div>

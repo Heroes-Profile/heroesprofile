@@ -42,10 +42,14 @@ app.config.globalProperties.$redirectToProfile = function (battletag, blizz_id, 
     ];
 
     const accountIndex = existingAccounts.findIndex((account) => {
-      return account && account.battletag === data.battletag && account.blizz_id === data.blizz_id;
+      // As text: RememberViewedPlayer stores a number, links often pass a string. BattleTags in any case, and a
+      // league's entry (stored by RememberViewedPlayer for esports pages) is a separate one
+      return account && String(account.battletag).toLowerCase() === String(data.battletag).toLowerCase() && String(account.blizz_id) === String(data.blizz_id)
+        && !account.league;
     });
 
       if (accountIndex >= 0) {
+        existingAccounts[accountIndex].battletag = battletag;
         existingAccounts[accountIndex].region = region;
         existingAccounts[accountIndex].date = data.date;
       } else {

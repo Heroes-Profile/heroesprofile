@@ -13,7 +13,7 @@
   </div>
   <div v-else :class="[
     'inline-block m-1 max-md:mx-0 min-w-[10em] rounded px-3 py-2 text-left',
-    tier ? '' : 'bg-surface-1',
+    tier ? '' : inner ? 'bg-surface' : 'bg-surface-1',
     accentClass,
     {
       'min-w-[16em]' : secondstat
@@ -75,7 +75,7 @@ const ACCENTS = {
       valueClass: String,
       // The KPI card layout: comparison beside the value, not in its own column
       inline: Boolean,
-      // With inline, a card inside a panel
+      // With inline, a card inside a panel; otherwise a box on an inner card (panel-box inner), a level darker than it
       inner: Boolean,
     },
     methods: {

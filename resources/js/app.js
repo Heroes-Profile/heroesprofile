@@ -76,7 +76,8 @@ function followableLink(target) {
   if (url.pathname === window.location.pathname && url.search === window.location.search) {
     return null;
   }
-  if (/\/(Authenticate|Logout|logout|Download)/.test(url.pathname)) {
+  // Any case: the Battle.net login is /redirect/authenticate/battlenet, and prefetching it starts a second sign-in
+  if (/\/(authenticate|logout|download)\b/i.test(url.pathname)) {
     return null;
   }
   return url;
@@ -254,14 +255,15 @@ function rememberSearchAccount(data) {
   ];
 
   const accountIndex = existingAccounts.findIndex((account) => {
-    // As text: RememberViewedPlayer stores a number, links often pass a string
-    return account && account.battletag === data.battletag && String(account.blizz_id) === String(data.blizz_id)
+    // As text: RememberViewedPlayer stores a number, links often pass a string. BattleTags in any case
+    return account && String(account.battletag).toLowerCase() === String(data.battletag).toLowerCase() && String(account.blizz_id) === String(data.blizz_id)
       && (account.league || null) === (data.league || null)
       && (account.tournament || null) === (data.tournament || null)
       && (account.series || null) === (data.series || null);
   });
 
   if (accountIndex >= 0) {
+    existingAccounts[accountIndex].battletag = data.battletag;
     existingAccounts[accountIndex].region = data.region;
     existingAccounts[accountIndex].date = data.date;
   } else {

@@ -10,7 +10,7 @@
       <div class="w-full rounded bg-surface-1 p-4 text-left text-sm flex flex-col gap-2">
         <span class="font-semibold">{{ $t('This usually happens when:') }}</span>
         <ul class="flex flex-col gap-1.5 text-subtext">
-          <li v-for="reason in reasons" :key="reason" class="flex gap-2"><span class="text-red">•</span>{{ $t(reason) }}</li>
+          <li v-for="reason in reasons" :key="reason" class="flex items-start gap-3"><span class="shrink-0 mt-[0.4375rem] w-1.5 h-1.5 rounded-full bg-red"></span>{{ $t(reason) }}</li>
         </ul>
       </div>
 

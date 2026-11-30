@@ -192,7 +192,6 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
   }
   .dropdown-body{
     @apply bg-surface-4 rounded rounded-t-none p-4;
-    box-shadow: 0 2px 8px rgba(20, 23, 37, 0.4), 0 0 30px rgba(35, 37, 47, 0.4);
   }
 }
 
