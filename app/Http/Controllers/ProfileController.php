@@ -53,6 +53,8 @@ class ProfileController extends Controller
             'talentbuilderload' => 'nullable|in:auto,filter',
             'talentStatsLayout' => 'nullable|in:table,compact',
             'locale' => ['nullable', Rule::in(array_keys(config('app.supported_locales')))],
+            // The classic design's light/dark toggle; the redesign is always dark
+            'darkmode' => 'nullable|boolean',
             'playerhistorytable' => 'nullable|boolean',
             'customgames' => 'nullable|boolean',
             'design' => 'nullable|in:new,classic',
@@ -188,6 +190,15 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'locale'],
                 ['value' => $request['locale']]
+            );
+        }
+
+        if (! is_null($request['darkmode'])) {
+            $darkmode = $request['darkmode'];
+
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'darkmode'],
+                ['value' => $darkmode]
             );
         }
 
