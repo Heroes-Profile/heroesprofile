@@ -12,7 +12,10 @@
           <span>{{ $t('vs builds that reach the same level') }}</span>
         </span>
       </div>
-      <div class="relative w-full" :style="{ aspectRatio: `${width} / ${height}` }">
+      <!-- The icons and labels keep their size while the lines scale, so on phones the diagram keeps room for them and
+           scrolls sideways -->
+      <div class="overflow-x-auto">
+      <div class="relative w-full min-w-[40rem]" :style="{ aspectRatio: `${width} / ${height}` }">
         <svg class="absolute inset-0 w-full h-full" :viewBox="`0 0 ${width} ${height}`">
           <path v-for="line in lines" :key="line.key" :d="line.d" fill="none" stroke-linecap="round" stroke-opacity="0.7" :stroke="line.colour" :stroke-width="line.width">
             <title>{{ $t(':rate% win rate · :played games · :versus:versus2% vs average', { rate: line.win_rate.toFixed(2), played: line.games_played.toLocaleString('en-US'), versus: line.versus >= 0 ? '+' : '', versus2: line.versus.toFixed(2) }) }}</title>
@@ -24,6 +27,7 @@
             <talent-image-wrapper :talent="talent" size="small"></talent-image-wrapper>
           </div>
         </template>
+      </div>
       </div>
     </div>
   </div>
