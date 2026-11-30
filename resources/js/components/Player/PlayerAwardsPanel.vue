@@ -85,7 +85,7 @@ export default {
       this.cancelTokenSource?.cancel('Request canceled');
       this.cancelTokenSource = this.$axios.CancelToken.source();
       try {
-        const response = await this.$globalAsyncPost('/api/v1/player/awards', {
+        const response = await this.$globalAsyncPost('/api/v2/player/awards', {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

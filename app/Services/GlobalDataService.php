@@ -55,6 +55,12 @@ class GlobalDataService
     /** Minutes without a new game before parsing counts as offline (backend banner and the home page notice). */
     public const PARSING_STALE_MINUTES = 60;
 
+    /** How far behind the newest date_added incremental player caches count, so every replay they count is fully written */
+    public const COUNT_LAG_SECONDS = 300;
+
+    // Past this many replays added site-wide since a cache's cutoff, the check for newer games walks the player's own games
+    private const NEWER_REPLAY_WINDOW = 250000;
+
     /**
      * Oldest patch the globals filters offer. Older data exists but is not
      * offered: it predates changes that make it not worth comparing against.
@@ -1400,6 +1406,45 @@ class GlobalDataService
                 ->tap(fn ($q) => $this->excludeDuplicateReplays($q))
                 ->max('replay.replayID');
         });
+    }
+
+    /**
+     * The date_added up to which every replay is fully written: the newest date_added less COUNT_LAG_SECONDS. The parser
+     * inserts replay, then player, scores and talents without a transaction, and replayIDs land out of order (parallel
+     * parsing, retries keep their old ID), so incremental player caches count by date_added up to this cutoff.
+     */
+    public function countCutoff(): ?string
+    {
+        $newest = DB::table('replay')->max('date_added');
+
+        return $newest ? Carbon::parse($newest)->subSeconds(self::COUNT_LAG_SECONDS)->toDateTimeString() : null;
+    }
+
+    /**
+     * Whether the player has a game added after $since and up to $until. $filters gets the replay ⨝ player query (game
+     * type, season, map...). With few replays added site-wide since $since it walks those through dateAdded; past
+     * NEWER_REPLAY_WINDOW, the player's own games are cheaper.
+     */
+    public function hasGamesAddedBetween(int $blizz_id, int $region, string $since, string $until, callable $filters): bool
+    {
+        $addedSince = DB::query()
+            ->fromSub(DB::table('replay')->where('date_added', '>', $since)->select(DB::raw(1))->limit(self::NEWER_REPLAY_WINDOW + 1), 'recent')
+            ->count();
+
+        if ($addedSince === 0) {
+            return false;
+        }
+
+        return DB::table('replay')
+            ->when($addedSince <= self::NEWER_REPLAY_WINDOW, fn ($query) => $query->forceIndex('dateAdded'))
+            ->join('player', 'player.replayID', '=', 'replay.replayID')
+            ->where('player.blizz_id', $blizz_id)
+            ->where('replay.region', $region)
+            ->where('replay.date_added', '>', $since)
+            ->where('replay.date_added', '<=', $until)
+            ->tap($filters)
+            ->tap(fn ($query) => $this->excludeDuplicateReplays($query))
+            ->exists();
     }
 
     public function getSeasonFromDate($date)

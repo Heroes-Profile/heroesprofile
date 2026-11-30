@@ -446,7 +446,7 @@
         }
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/player/role/single", {
+          const response = await this.$globalAsyncPost("/api/v2/player/role/single", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,

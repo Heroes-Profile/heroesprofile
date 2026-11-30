@@ -581,7 +581,7 @@
         }
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/player/heroes/single", {
+          const response = await this.$globalAsyncPost("/api/v2/player/heroes/single", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,
@@ -653,7 +653,7 @@
         this.matchLookupText = `Finding replay with max ${stat.replace(/_/g, ' ')} for hero ${this.hero}`;
         this.matchIsLoading = true;
         try{
-          const response = await this.$axios.post("/api/v1/player/find/max/stat/match", {
+          const response = await this.$axios.post("/api/v2/player/find/max/stat/match", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,

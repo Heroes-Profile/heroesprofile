@@ -114,7 +114,7 @@ export default {
 
       try {
         const response = await this.$globalAsyncPost(
-          "/api/v1/player/party",
+          "/api/v2/player/party",
           {
             blizz_id: this.blizzid,
             region: this.region,

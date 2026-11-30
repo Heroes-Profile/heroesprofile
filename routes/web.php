@@ -47,17 +47,6 @@ use App\Http\Controllers\HeroesController;
 use App\Http\Controllers\MainPageController;
 use App\Http\Controllers\MatchPredictionGameController;
 use App\Http\Controllers\MatchSearchController;
-use App\Http\Controllers\Player\FriendFoeController;
-use App\Http\Controllers\Player\PlayerAwardsController;
-use App\Http\Controllers\Player\PlayerController;
-use App\Http\Controllers\Player\PlayerHeroesController;
-use App\Http\Controllers\Player\PlayerMapsController;
-use App\Http\Controllers\Player\PlayerMatchHistory;
-use App\Http\Controllers\Player\PlayerMatchupsController;
-use App\Http\Controllers\Player\PlayerMMRController;
-use App\Http\Controllers\Player\PlayerPartyController;
-use App\Http\Controllers\Player\PlayerRolesController;
-use App\Http\Controllers\Player\PlayerTalentsController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PreMatchController;
 use App\Http\Controllers\PrivacyPolicyController;
@@ -73,6 +62,7 @@ use App\Http\Controllers\Tools\RandomizeMeController;
 use App\Http\Controllers\TwitchPageController;
 use App\Http\Controllers\UploadController;
 use App\Http\Controllers\XalatathRecapController;
+use App\Support\ClassicDesign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -226,22 +216,26 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('DeepAnalytics/Replay/{replayID}', fn (string $replayID) => redirect('/Analytics/Match/Single/'.$replayID.'/Replay', 301))->whereNumber('replayID');
 
     // Player data
-    Route::get('Player/{battletag}/{blizz_id}/{region}', [PlayerController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/FriendFoe', [FriendFoeController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Party', [PlayerPartyController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Hero', [PlayerHeroesController::class, 'showAll'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Hero/{hero}', [PlayerHeroesController::class, 'showSingle'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Matchups', [PlayerMatchupsController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Role', [PlayerRolesController::class, 'showAll'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Role/{role}', [PlayerRolesController::class, 'showSingle'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Map', [PlayerMapsController::class, 'showAll'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Map/{map}', [PlayerMapsController::class, 'showSingle'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Talents', [PlayerTalentsController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Talents/{hero}', [PlayerTalentsController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/MMR', [PlayerMMRController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Awards', [PlayerAwardsController::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Match/History', [PlayerMatchHistory::class, 'show'])->middleware('checkIfPrivateProfilePage');
-    Route::get('Player/{battletag}/{blizz_id}/{region}/Match/Latest', [PlayerMatchHistory::class, 'showLatest'])->middleware('checkIfPrivateProfilePage');
+    // Player pages: the classic design (old.* hosts) on the V1 controllers, the redesign on V2. Picked when the routes
+    // load, so this needs the routes uncached (no route:cache)
+    $player = fn (string $controller) => 'App\\Http\\Controllers\\'.(ClassicDesign::active() ? 'V1' : 'V2').'\\Player\\'.$controller;
+
+    Route::get('Player/{battletag}/{blizz_id}/{region}', [$player('PlayerController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/FriendFoe', [$player('FriendFoeController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Party', [$player('PlayerPartyController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Hero', [$player('PlayerHeroesController'), 'showAll'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Hero/{hero}', [$player('PlayerHeroesController'), 'showSingle'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Matchups', [$player('PlayerMatchupsController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Role', [$player('PlayerRolesController'), 'showAll'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Role/{role}', [$player('PlayerRolesController'), 'showSingle'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Map', [$player('PlayerMapsController'), 'showAll'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Map/{map}', [$player('PlayerMapsController'), 'showSingle'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Talents', [$player('PlayerTalentsController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Talents/{hero}', [$player('PlayerTalentsController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/MMR', [$player('PlayerMMRController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Awards', [$player('PlayerAwardsController'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Match/History', [$player('PlayerMatchHistory'), 'show'])->middleware('checkIfPrivateProfilePage');
+    Route::get('Player/{battletag}/{blizz_id}/{region}/Match/Latest', [$player('PlayerMatchHistory'), 'showLatest'])->middleware('checkIfPrivateProfilePage');
 
     Route::get('Match/Search', [MatchSearchController::class, 'show']);
 

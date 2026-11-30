@@ -431,7 +431,7 @@ export default {
 
       try {
         const response = await this.$globalAsyncPost(
-          "/api/v1/player/friendfoe",
+          "/api/v2/player/friendfoe",
           {
             type: type,
             blizz_id: this.blizzid,

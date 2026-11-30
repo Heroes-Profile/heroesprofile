@@ -8,6 +8,7 @@ use App\Models\Api\ApiAccount;
 use App\Models\Api\CashierSubscription;
 use App\Models\Api\CashierSubscriptionItem;
 use App\Services\Api\ApiKeyResolver;
+use App\Support\ClassicDesign;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -33,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // old.* hosts get the pre-redesign frontend from resources/old (old-design:snapshot).
         // A view it doesn't have falls back to the current one.
-        $oldDesign = str_starts_with(request()->getHost(), 'old.') && is_dir(resource_path('old/views'));
+        $oldDesign = ClassicDesign::active();
         if ($oldDesign) {
             View::getFinder()->prependLocation(resource_path('old/views'));
         }

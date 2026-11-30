@@ -227,7 +227,7 @@ export default {
       }
       this.cancelTokenSource = this.$axios.CancelToken.source();
       try{
-        const response = await this.$globalAsyncPost("/api/v1/player/match/history", {
+        const response = await this.$globalAsyncPost("/api/v2/player/match/history", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

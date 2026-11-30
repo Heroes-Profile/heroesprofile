@@ -155,10 +155,11 @@
       <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
     </div>
     <!-- The page's layout with grey blocks while it loads; the nav logo spins meanwhile -->
-    <div v-else-if="isLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-8 md:mt-0 space-y-8">
+    <div v-else-if="isLoading || asyncLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-8 md:mt-0 space-y-8">
       <!-- The cards start where the loaded ones do; the message sits on a tab of the panel above them -->
       <panel-box class="relative md:!rounded-tl-none">
-        <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient. Loading data...') }}</loading-component>
+        <loading-component v-if="asyncLoading" :compact="true" :tab="true" :textoverride="true">{{ $t('This is taking longer than expected. A background task is computing your results. Please be patient.') }}</loading-component>
+        <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient. Loading data...') }}</loading-component>
         <!-- Built from the loaded cards' own parts (the same labels, bars and boxes, empty), so nothing moves when the data arrives -->
         <div class="flex flex-col xl:flex-row gap-6">
           <panel-box :inner="true" class="!gap-8 xl:shrink-0">
@@ -293,6 +294,7 @@ function cardFonts() {
         loadError: null,
         cancelTokenSource: null,
         isLoading: false,
+        asyncLoading: false,
         data: null,
         modifiedgametype: null,
         modifiedseason: null,
@@ -414,7 +416,7 @@ function cardFonts() {
         this.cancelTokenSource = this.$axios.CancelToken.source();
 
         try{
-          const response = await this.$axios.post("/api/v1/player", {
+          const response = await this.$globalAsyncPost("/api/v2/player", {
             blizz_id: this.blizzid,
             region: this.region,
             battletag: this.battletag,
@@ -425,6 +427,11 @@ function cardFonts() {
           },
           {
             cancelToken: this.cancelTokenSource.token,
+            onLoadStatus: (status, meta) => {
+              if (meta.phase === 'polling') {
+                this.asyncLoading = true;
+              }
+            },
           });
           this.data = response.data;
         }catch(error){
@@ -432,6 +439,7 @@ function cardFonts() {
         }finally {
           this.cancelTokenSource = null;
           this.isLoading = false;
+          this.asyncLoading = false;
           this.disableFilterInput = false;
         }
       },

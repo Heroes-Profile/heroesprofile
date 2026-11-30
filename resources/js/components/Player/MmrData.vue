@@ -460,7 +460,7 @@ export default {
       this.cancelTokenSource = this.$axios.CancelToken.source();
 
       try{
-        const response = await this.$axios.post("/api/v1/player/mmr", {
+        const response = await this.$axios.post("/api/v2/player/mmr", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

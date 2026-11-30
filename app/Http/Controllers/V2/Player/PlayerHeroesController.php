@@ -1,24 +1,26 @@
 <?php
 
-namespace App\Http\Controllers\Player;
+namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
 use App\Models\Battletag;
 use App\Models\BattletagNotAllowedDownloadReplay;
-use App\Rules\RoleInputValidation;
+use App\Rules\HeroInputValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
-class PlayerRolesController extends Controller
+class PlayerHeroesController extends Controller
 {
     public function showAll(Request $request, $battletag, $blizz_id, $region)
     {
-        $validator = \Validator::make(compact('battletag', 'blizz_id', 'region'), [
+        $validationRules = [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
             'region' => 'required|integer',
-        ]);
+        ];
+
+        $validator = Validator::make(compact('battletag', 'blizz_id', 'region'), $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -42,54 +44,55 @@ class PlayerRolesController extends Controller
             $account_level = $account_level_data->account_level;
         }
 
-        return view('Player.Roles.allRoleData')->with([
+        return view('Player.Heroes.allHeroesData')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'playerloadsetting' => $this->globalDataService->getPlayerLoadSettings(),
-
             'battletag' => $battletag,
-            'blizz_id' => $blizz_id,
             'account_level' => $account_level,
+            'blizz_id' => $blizz_id,
             'region' => $region,
             'filters' => $this->globalDataService->getFilterData(),
             'patreon' => $this->globalDataService->checkIfSiteFlair($blizz_id, $region),
             'gametypedefault' => $this->globalDataService->getPlayerGameTypeDefault(),
-
         ]);
+
     }
 
-    public function showSingle(Request $request, $battletag, $blizz_id, $region, $role)
+    public function showSingle(Request $request, $battletag, $blizz_id, $region, $hero)
     {
         $validationRules = [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
             'region' => 'required|integer',
-            'role' => ['required', new RoleInputValidation],
+            'hero' => ['required', new HeroInputValidation],
         ];
 
-        $validator = Validator::make(compact('battletag', 'blizz_id', 'region', 'role'), $validationRules);
+        $validator = Validator::make(compact('battletag', 'blizz_id', 'region', 'hero'), $validationRules);
 
         if ($validator->fails()) {
             return [
-                'data' => compact('battletag', 'blizz_id', 'region', 'role'),
+                'data' => compact('battletag', 'blizz_id', 'region', 'hero'),
+                'errors' => $validator->errors()->all(),
                 'status' => 'failure to validate inputs',
             ];
         }
 
-        return view('Player.Roles.singleRoleData')->with([
+        return view('Player.Heroes.singleHeroData')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'playerloadsetting' => $this->globalDataService->getPlayerLoadSettings(),
 
             'battletag' => $battletag,
             'blizz_id' => $blizz_id,
             'region' => $region,
-            'role' => $role,
+            'hero' => $hero,
+            'heroObject' => $this->globalDataService->getHeroModel($hero),
+            'heroes' => $this->globalDataService->getHeroes(),
             'filters' => $this->globalDataService->getFilterData(),
             'patreon' => $this->globalDataService->checkIfSiteFlair($blizz_id, $region),
             'gametypedefault' => $this->globalDataService->getPlayerGameTypeDefault(),
             'replayViewerAllowed' => Auth::check(),
             'analyticsCutover' => config('analytics.cutover'),
             'replayDownloadBlocked' => Auth::check() && BattletagNotAllowedDownloadReplay::where('battletag', Auth::user()->battletag)->exists(),
-
         ]);
     }
 }

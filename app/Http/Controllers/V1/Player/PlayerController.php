@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Player;
+namespace App\Http\Controllers\V1\Player;
 
 use App\Http\Controllers\Controller;
 use App\Models\Battletag;

@@ -15,6 +15,7 @@ class PlayerStatsCache extends Model
         'region',
         'params_hash',
         'latest_replayID',
+        'counted_until',
         'data',
     ];
 }

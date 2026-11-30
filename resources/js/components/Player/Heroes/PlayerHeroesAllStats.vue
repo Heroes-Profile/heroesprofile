@@ -454,7 +454,7 @@ async getData(type){
       this.cancelTokenSource = this.$axios.CancelToken.source();
 
       try{
-        const response = await this.$globalAsyncPost("/api/v1/player/heroes/all", {
+        const response = await this.$globalAsyncPost("/api/v2/player/heroes/all", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,
@@ -571,7 +571,7 @@ async getData(type){
       this.matchLookupText = `Finding replay with ${stat.replace(/_/g, ' ')} for hero ${hero.name}`;
       this.matchIsLoading = true;
       try{
-        const response = await this.$axios.post("/api/v1/player/find/max/stat/match", {
+        const response = await this.$axios.post("/api/v2/player/find/max/stat/match", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

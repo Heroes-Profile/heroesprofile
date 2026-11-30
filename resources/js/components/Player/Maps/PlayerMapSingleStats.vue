@@ -395,7 +395,7 @@ export default {
       }
 
       try{
-        const response = await this.$globalAsyncPost("/api/v1/player/maps/single", {
+        const response = await this.$globalAsyncPost("/api/v2/player/maps/single", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

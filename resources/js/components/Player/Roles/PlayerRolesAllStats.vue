@@ -422,7 +422,7 @@ methods: {
     this.cancelTokenSource = this.$axios.CancelToken.source();
 
     try{
-      const response = await this.$globalAsyncPost("/api/v1/player/roles/all", {
+      const response = await this.$globalAsyncPost("/api/v2/player/roles/all", {
         battletag: this.battletag,
         blizz_id: this.blizzid,
         region: this.region,
@@ -475,7 +475,7 @@ methods: {
     this.matchLookupText = `Finding replay with ${stat.replace(/_/g, ' ')} for role ${name}`;
     this.matchIsLoading = true;
     try {
-      const response = await this.$axios.post("/api/v1/player/find/max/stat/match", {
+      const response = await this.$axios.post("/api/v2/player/find/max/stat/match", {
         battletag: this.battletag,
         blizz_id: this.blizzid,
         region: this.region,

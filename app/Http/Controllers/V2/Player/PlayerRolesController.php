@@ -1,27 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\Player;
+namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
 use App\Models\Battletag;
 use App\Models\BattletagNotAllowedDownloadReplay;
-use App\Models\Map;
-use App\Rules\GameMapInputValidation;
+use App\Rules\RoleInputValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
-class PlayerMapsController extends Controller
+class PlayerRolesController extends Controller
 {
     public function showAll(Request $request, $battletag, $blizz_id, $region)
     {
-        $validationRules = [
+        $validator = \Validator::make(compact('battletag', 'blizz_id', 'region'), [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
             'region' => 'required|integer',
-        ];
-
-        $validator = Validator::make(compact('battletag', 'blizz_id', 'region'), $validationRules);
+        ]);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -45,7 +42,7 @@ class PlayerMapsController extends Controller
             $account_level = $account_level_data->account_level;
         }
 
-        return view('Player.Maps.allMapData')->with([
+        return view('Player.Roles.allRoleData')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'playerloadsetting' => $this->globalDataService->getPlayerLoadSettings(),
 
@@ -60,40 +57,32 @@ class PlayerMapsController extends Controller
         ]);
     }
 
-    public function showSingle(Request $request, $battletag, $blizz_id, $region, $map)
+    public function showSingle(Request $request, $battletag, $blizz_id, $region, $role)
     {
         $validationRules = [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
             'region' => 'required|integer',
-            'map' => ['required', new GameMapInputValidation],
+            'role' => ['required', new RoleInputValidation],
         ];
 
-        $validator = Validator::make(compact('battletag', 'blizz_id', 'region', 'map'), $validationRules);
+        $validator = Validator::make(compact('battletag', 'blizz_id', 'region', 'role'), $validationRules);
 
         if ($validator->fails()) {
-            if (config('app.env') === 'production') {
-                return \Redirect::to('/');
-            } else {
-                return [
-                    'data' => $request->all(),
-                    'status' => 'failure to validate inputs',
-                ];
-            }
+            return [
+                'data' => compact('battletag', 'blizz_id', 'region', 'role'),
+                'status' => 'failure to validate inputs',
+            ];
         }
 
-        $map = $request['map'];
-        $mapobject = Map::where('name', $map)->first();
-
-        return view('Player.Maps.singleMapData')->with([
+        return view('Player.Roles.singleRoleData')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'playerloadsetting' => $this->globalDataService->getPlayerLoadSettings(),
 
             'battletag' => $battletag,
             'blizz_id' => $blizz_id,
             'region' => $region,
-            'map' => $map,
-            'mapobject' => $mapobject,
+            'role' => $role,
             'filters' => $this->globalDataService->getFilterData(),
             'patreon' => $this->globalDataService->checkIfSiteFlair($blizz_id, $region),
             'gametypedefault' => $this->globalDataService->getPlayerGameTypeDefault(),

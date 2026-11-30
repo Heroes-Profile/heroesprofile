@@ -316,7 +316,7 @@ import { siteLocale } from '../../utils/translate';
         this.cancelTokenSource = this.$axios.CancelToken.source();
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/player/awards", {
+          const response = await this.$globalAsyncPost("/api/v2/player/awards", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,
@@ -371,7 +371,7 @@ import { siteLocale } from '../../utils/translate';
         this.cancelTokenSource = this.$axios.CancelToken.source();
 
         try{
-          const response = await this.$axios.post("/api/v1/player/awards/games", {
+          const response = await this.$axios.post("/api/v2/player/awards/games", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,

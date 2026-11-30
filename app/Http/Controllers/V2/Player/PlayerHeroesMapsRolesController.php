@@ -1,0 +1,1212 @@
+<?php
+
+namespace App\Http\Controllers\V2\Player;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
+use App\Models\GameType;
+use App\Models\Map;
+use App\Models\MasterMMRDataAR;
+use App\Models\MasterMMRDataHL;
+use App\Models\MasterMMRDataQM;
+use App\Models\MasterMMRDataSL;
+use App\Models\MasterMMRDataTL;
+use App\Models\MasterMMRDataUD;
+use App\Models\MMRTypeID;
+use App\Models\Player;
+use App\Models\PlayerStatsCache;
+use App\Models\Replay;
+use App\Rules\DateInputValidation;
+use App\Rules\GameMapInputValidation;
+use App\Rules\GameTypeInputValidation;
+use App\Rules\HeroInputValidation;
+use App\Rules\RoleInputValidation;
+use App\Rules\SeasonInputValidation;
+use App\Services\GlobalQueryService;
+use App\Support\GameLength;
+use App\Support\GlobalCacheKey;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+class PlayerHeroesMapsRolesController extends Controller
+{
+    use IncrementalPlayerCache;
+
+    private const CACHE_TTL_SECONDS = 1200;
+
+    // Bump when the stored state changes shape or maths
+    private const CACHE_VERSION = 1;
+
+    /** The Max columns the player pages offer, and the only columns findMatch may search. */
+    private const FINDABLE_STATS = [
+        'assists', 'clutch_heals', 'creep_damage', 'damage_taken', 'deaths', 'escapes',
+        'experience_contribution', 'first_to_ten', 'game_length', 'healing', 'hero_damage',
+        'highest_kill_streak', 'kills', 'merc_camp_captures', 'minion_damage', 'multikill',
+        'outnumbered_deaths', 'physical_damage', 'protection_allies', 'regen_globes',
+        'rooting_enemies', 'self_healing', 'siege_damage', 'silencing_enemies', 'spell_damage',
+        'structure_damage', 'stunning_enemies', 'summon_damage', 'takedowns',
+        'teamfight_damage_taken', 'teamfight_escapes', 'teamfight_healing',
+        'teamfight_hero_damage', 'time_cc_enemy_heroes', 'time_on_fire', 'time_spent_dead',
+        'town_kills', 'vengeance', 'watch_tower_captures', 'meta_experience',
+    ];
+
+    /** Summed, averaged and maxed per group, in the order the response lists them. */
+    private const STATS = [
+        'kills', 'assists', 'takedowns', 'deaths', 'highest_kill_streak', 'hero_damage', 'siege_damage',
+        'structure_damage', 'minion_damage', 'creep_damage', 'summon_damage', 'time_cc_enemy_heroes', 'healing',
+        'self_healing', 'damage_taken', 'experience_contribution', 'town_kills', 'time_spent_dead',
+        'merc_camp_captures', 'watch_tower_captures', 'meta_experience', 'protection_allies', 'silencing_enemies',
+        'rooting_enemies', 'stunning_enemies', 'clutch_heals', 'escapes', 'vengeance', 'outnumbered_deaths',
+        'teamfight_escapes', 'teamfight_healing', 'teamfight_damage_taken', 'teamfight_hero_damage', 'multikill',
+        'physical_damage', 'spell_damage', 'regen_globes', 'first_to_ten', 'time_on_fire', 'game_length',
+    ];
+
+    // Solo is stored as stack_size 0 or 1
+    private const STACK_SIZES = ['one' => [0, 1], 'two' => [2], 'three' => [3], 'four' => [4], 'five' => [5]];
+
+    /** What latestGames keeps of a game, in the order it lists them. */
+    private const LATEST_GAME_FIELDS = [
+        'replayID', 'hero', 'game_date', 'game_map', 'game_type', 'game_length', 'new_role',
+        'player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change',
+        'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change',
+        'winner', 'kills', 'assists', 'deaths',
+        'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty',
+    ];
+
+    private const TALENT_LEVELS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
+
+    private const LATEST_GAMES = 7;
+
+    public function getData(Request $request)
+    {
+        $validationRules = [
+            'battletag' => 'required|string',
+            'blizz_id' => 'required|integer',
+            'region' => 'required|integer',
+            'minimumgames' => 'integer',
+            'type' => 'required|in:all,single',
+            'page' => 'required|in:hero,map,role',
+            'game_type' => ['sometimes', 'nullable', new GameTypeInputValidation],
+            'hero' => ['sometimes', 'nullable', new HeroInputValidation],
+            'role' => ['sometimes', 'nullable', new RoleInputValidation],
+            'game_map' => ['sometimes', 'nullable', new GameMapInputValidation],
+            'season' => ['sometimes', 'nullable', new SeasonInputValidation],
+            'start_date' => ['sometimes', 'nullable', new DateInputValidation],
+            'end_date' => ['sometimes', 'nullable', new DateInputValidation],
+        ];
+
+        $validator = Validator::make($request->all(), $validationRules);
+
+        if ($validator->fails()) {
+            if (config('app.env') === 'production') {
+                return \Redirect::to('/');
+            } else {
+                return [
+                    'data' => $request->all(),
+                    'status' => 'failure to validate inputs',
+                ];
+            }
+        }
+
+        if (! $this->globalDataService->usesProductionCaching()) {
+            return response()->json($this->executeGetData($request));
+        }
+
+        $filters = $this->filters($request);
+        $paramsHash = $this->paramsHash($request);
+
+        $state = $this->currentState(
+            $paramsHash,
+            (int) $request['blizz_id'],
+            (int) $request['region'],
+            $this->newGamesFilter($filters, true),
+            fn ($since, $until) => $this->fetchGames($filters, $since, $until),
+            fn ($state, $rows) => $this->mergeGames($state, $rows, $filters)
+        );
+
+        if ($state !== null) {
+            $state = $this->refreshPendingRatings($paramsHash, $state, $request['blizz_id']);
+
+            return response()->json($this->respond($request, $filters, $state, $this->seasonHistoryState($request, $filters)));
+        }
+
+        // minimumgames is applied when serving, so each value waits on its own job
+        $cacheKey = 'PlayerStatsData|'.$paramsHash.'|'.$request['minimumgames'];
+
+        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
+            return response()->json($this->executeGetData($request));
+        }
+
+        return app(GlobalQueryService::class)->dispatchAsync(
+            $cacheKey,
+            static::class,
+            'executeGetData',
+            $request->all(),
+            self::CACHE_TTL_SECONDS
+        );
+    }
+
+    /** Counts every game in full, stores the state and answers from it. */
+    public function executeGetData(Request $request)
+    {
+        $filters = $this->filters($request);
+
+        $state = $this->buildState(
+            $this->paramsHash($request),
+            (int) $request['blizz_id'],
+            (int) $request['region'],
+            fn ($since, $until) => $this->fetchGames($filters, $since, $until),
+            fn ($state, $rows) => $this->mergeGames($state, $rows, $filters)
+        );
+
+        return $this->respond($request, $filters, $state, $this->seasonHistoryState($request, $filters));
+    }
+
+    /** The request's filters as the queries use them. */
+    private function filters(Request $request): array
+    {
+        $type = $request['type'];
+        $page = $request['page'];
+
+        // The single map page names its one map; every other page's map filter is a
+        // multi-select.
+        if ($type == 'single' && $page == 'map') {
+            $game_map = $request['game_map'] ? Map::where('name', $request['game_map'])->pluck('map_id')->first() : null;
+        } else {
+            $game_map = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
+        }
+
+        return [
+            'blizz_id' => $request['blizz_id'],
+            'region' => $request['region'],
+            'type' => $type,
+            'page' => $page,
+            'game_type' => $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray() : null,
+            'hero' => $request['hero'] ? $this->globalDataService->getHeroes()->keyBy('name')[$request['hero']]->id : null,
+            'role' => $request['role'],
+            'game_map' => $game_map,
+            'season' => $request['season'],
+            'start_date' => $request['start_date'],
+            'end_date' => $request['end_date'],
+        ];
+    }
+
+    private function roleFiltered(array $filters): bool
+    {
+        return ($filters['type'] == 'single' && $filters['page'] == 'role') || ($filters['type'] == 'all' && $filters['role']);
+    }
+
+    /** Game type, hero, role and map. */
+    private function applyPageFilters($query, array $filters): void
+    {
+        $query->where(function ($query) use ($filters) {
+            if (is_null($filters['game_type'])) {
+                $query->whereNot('game_type', 0);
+            } else {
+                $query->whereIn('game_type', $filters['game_type']);
+            }
+        })
+            ->when(($filters['type'] == 'single' && $filters['page'] == 'hero') || ($filters['type'] == 'all' && $filters['hero']), function ($query) use ($filters) {
+                return $query->where('hero', $filters['hero']);
+            })
+            ->when($this->roleFiltered($filters), function ($query) use ($filters) {
+                return $query->where('new_role', $filters['role']);
+            })
+            ->when($filters['game_map'], function ($query) use ($filters) {
+                return is_array($filters['game_map'])
+                    ? $query->whereIn('game_map', $filters['game_map'])
+                    : $query->where('game_map', $filters['game_map']);
+            });
+    }
+
+    /** Everything but the season and date range, which the season history ignores. */
+    private function applyFilters($query, array $filters): void
+    {
+        $query->where('region', $filters['region'])
+            ->where('blizz_id', $filters['blizz_id']);
+        $this->applyPageFilters($query, $filters);
+        $this->globalDataService->excludeDuplicateReplays($query);
+    }
+
+    private function addedBetween($query, ?string $since, string $until): void
+    {
+        $query->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
+            ->where('replay.date_added', '<=', $until);
+    }
+
+    /** The page's filters for the check for newer games, which has replay ⨝ player only. */
+    private function newGamesFilter(array $filters, bool $withSeason): callable
+    {
+        return function ($query) use ($filters, $withSeason) {
+            if ($this->roleFiltered($filters)) {
+                $query->join('heroes', 'heroes.id', '=', 'player.hero');
+            }
+
+            $this->applyPageFilters($query, $filters);
+
+            if ($withSeason) {
+                $this->globalDataService->applySeasonsOrDateRange($query, $filters['season'], $filters['start_date'], $filters['end_date']);
+            }
+        };
+    }
+
+    private function fetchGames(array $filters, ?string $since, string $until)
+    {
+        return Replay::join('player', 'player.replayID', '=', 'replay.replayID')
+            ->join('scores', function ($join) {
+                $join->on('scores.replayID', '=', 'replay.replayID')
+                    ->on('scores.battletag', '=', 'player.battletag');
+            })
+            ->join('talents', function ($join) {
+                $join->on('talents.replayID', '=', 'replay.replayID')
+                    ->on('talents.battletag', '=', 'player.battletag');
+            })
+            ->join('heroes', 'heroes.id', '=', 'player.hero')
+            ->tap(fn ($query) => $this->applyFilters($query, $filters))
+            ->tap(fn ($query) => $this->globalDataService->applySeasonsOrDateRange($query, $filters['season'], $filters['start_date'], $filters['end_date']))
+            ->tap(fn ($query) => $this->addedBetween($query, $since, $until))
+            ->select([
+                'replay.replayID',
+                'hero',
+                'hero_level',
+                'game_date',
+                'game_map',
+                'game_type',
+                DB::raw(GameLength::playedSql('game_length', 'game_type').' as game_length'),
+                'stack_size',
+                'mastery_taunt',
+                'new_role',
+                'player_conservative_rating',
+                'player_change',
+                'hero_conservative_rating',
+                'hero_change',
+                'role_conservative_rating',
+                'role_change',
+                'map_conservative_rating',
+                'map_change',
+                'winner',
+                'kills',
+                'assists',
+                'takedowns',
+                'deaths',
+                'highest_kill_streak',
+                'hero_damage',
+                'siege_damage',
+                'structure_damage',
+                'minion_damage',
+                'creep_damage',
+                'summon_damage',
+                'time_cc_enemy_heroes',
+                'healing',
+                'self_healing',
+                'damage_taken',
+                'experience_contribution',
+                'town_kills',
+                'time_spent_dead',
+                'merc_camp_captures',
+                'watch_tower_captures',
+                'meta_experience',
+                'protection_allies',
+                'silencing_enemies',
+                'rooting_enemies',
+                'stunning_enemies',
+                'clutch_heals',
+                'escapes',
+                'vengeance',
+                'outnumbered_deaths',
+                'teamfight_escapes',
+                'teamfight_healing',
+                'teamfight_damage_taken',
+                'teamfight_hero_damage',
+                'multikill',
+                'physical_damage',
+                'spell_damage',
+                'regen_globes',
+                'first_to_ten',
+                'time_on_fire',
+                'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty',
+            ])
+            ->toBase()
+            ->get();
+    }
+
+    /**
+     * Adds games to the state. Per group (hero, map or role): results, stack sizes and per stat the sum, non-null
+     * count and max. Single pages also keep the map and hero side tables, per-season counts, the newest games and
+     * build counts. Counts follow the Collection calls they replace (loose where(), strict === for seasons).
+     */
+    private function mergeGames(?array $state, $rows, array $filters): array
+    {
+        $single = $filters['type'] == 'single';
+        $heroPage = $single && $filters['page'] == 'hero';
+        $groupBy = ['hero' => 'hero', 'map' => 'game_map', 'role' => 'new_role'][$filters['page']];
+
+        $state ??= ['groups' => [], 'maps' => [], 'heroes' => [], 'seasons' => [], 'latest' => [], 'builds' => [], 'season_builds' => []];
+
+        $seasons = $this->globalDataService->getSeasonsData();
+        $currentSeason = collect($seasons)->first();
+
+        foreach ($rows as $row) {
+            $group = &$state['groups'][$row->$groupBy ?? ''];
+            $group ??= [
+                'hero' => $row->hero,
+                'game_map' => $row->game_map,
+                'new_role' => $row->new_role,
+                'wins' => 0,
+                'losses' => 0,
+                'stacks' => array_fill_keys(array_keys(self::STACK_SIZES), [0, 0]),
+                'stats' => array_fill_keys(self::STATS, [0, 0, null]),
+            ];
+            $this->addToGroup($group, $row);
+            unset($group);
+
+            if (! $single) {
+                continue;
+            }
+
+            $this->addToSideTable($state['maps'][$row->game_map], $row);
+            $this->addToSideTable($state['heroes'][$row->hero], $row);
+
+            $seasonId = null;
+            foreach ($seasons as $season) {
+                if ($row->game_date >= $season->start_date && $row->game_date <= $season->end_date) {
+                    $seasonId = $season->id;
+                    break;
+                }
+            }
+            $seasonCounts = &$state['seasons'][$seasonId ?? ''];
+            $seasonCounts ??= [0, 0, 0];
+            $seasonCounts[0]++;
+            $seasonCounts[1] += $row->winner === 1 ? 1 : 0;
+            $seasonCounts[2] += $row->winner === 0 ? 1 : 0;
+            unset($seasonCounts);
+
+            $state['latest'][] = array_intersect_key((array) $row, array_flip(self::LATEST_GAME_FIELDS));
+
+            if ($heroPage) {
+                $talents = array_map(fn ($level) => $row->$level, self::TALENT_LEVELS);
+
+                if (! in_array(0, $talents)) {
+                    $build = implode('|', $talents);
+                    $this->addBuild($state['builds'][$build], $row);
+
+                    if ($row->game_date >= $currentSeason->start_date && $row->game_date <= $currentSeason->end_date) {
+                        $this->addBuild($state['season_builds'][$build], $row);
+                    }
+                }
+            }
+        }
+
+        if ($single) {
+            $state['latest'] = collect($state['latest'])->sortByDesc('game_date')->take(self::LATEST_GAMES)->values()->all();
+        }
+
+        return $state;
+    }
+
+    private function addToGroup(array &$group, $row): void
+    {
+        $group['wins'] += $row->winner == 1 ? 1 : 0;
+        $group['losses'] += $row->winner == 0 ? 1 : 0;
+
+        foreach (self::STACK_SIZES as $size => $stackSizes) {
+            if (in_array($row->stack_size, $stackSizes)) {
+                $group['stacks'][$size][0] += $row->winner == 1 ? 1 : 0;
+                $group['stacks'][$size][1] += $row->winner == 0 ? 1 : 0;
+                break;
+            }
+        }
+
+        foreach (self::STATS as $stat) {
+            $value = $row->$stat;
+            $totals = &$group['stats'][$stat];
+            $totals[0] = $totals[0] + $value;
+            $totals[1] += is_null($value) ? 0 : 1;
+            $totals[2] = is_null($totals[2]) || $value > $totals[2] ? $value : $totals[2];
+            unset($totals);
+        }
+    }
+
+    /** [games, wins, losses, latest game_date] */
+    private function addToSideTable(?array &$counts, $row): void
+    {
+        $counts ??= [0, 0, 0, null];
+        $counts[0]++;
+        $counts[1] += $row->winner == 1 ? 1 : 0;
+        $counts[2] += $row->winner == 0 ? 1 : 0;
+        $counts[3] = is_null($counts[3]) || $row->game_date > $counts[3] ? $row->game_date : $counts[3];
+    }
+
+    /** [games, wins], as talentBuilds counts them */
+    private function addBuild(?array &$counts, $row): void
+    {
+        $counts ??= [0, 0];
+        $counts[0]++;
+        $counts[1] += $row->winner == 1 ? 1 : 0;
+    }
+
+    /** The response, built from the state with today's MMR, rank tiers and minimum games. */
+    private function respond(Request $request, array $filters, array $state, ?array $seasonHistoryTotals): array
+    {
+        $battletag = $request['battletag'];
+        $blizz_id = $request['blizz_id'];
+        $region = $request['region'];
+        $type = $filters['type'];
+        $page = $filters['page'];
+        $hero = $filters['hero'];
+        $role = $filters['role'];
+        $game_type = $filters['game_type'];
+        $minimum_games = $request['minimumgames'];
+
+        $heroData = $this->globalDataService->getHeroes();
+        $heroData = $heroData->keyBy('id');
+
+        $maps = $this->globalDataService->getAllMapsKeyed();
+
+        $talentData = $this->globalDataService->getAllTalentsKeyed();
+
+        $gameTypes = $this->globalDataService->getGameTypeIDtoString();
+
+        $qm_mmr_data = null;
+        $ud_mmr_data = null;
+        $hl_mmr_data = null;
+        $tl_mmr_data = null;
+        $sl_mmr_data = null;
+        $ar_mmr_data = null;
+
+        $seasonData = $this->globalDataService->getSeasonsData();
+        $newSeasonData = null;
+        $seasonHistory = null;
+        $latestGames = null;
+        $topBuild = null;
+        $topBuildSeason = null;
+        $mapWinRateFiltered = null;
+        $heroWinRateFiltered = null;
+
+        $mapData = null;
+        $heroDataStats = null;
+
+        if ($type == 'single') {
+            $filterByType = $hero;
+            if ($page == 'role') {
+                $filterByType = MMRTypeID::select('mmr_type_id')->filterByName($role)->first()->mmr_type_id;
+            } elseif ($page == 'map') {
+                // Brawl maps have no map rating, so no rows
+                $filterByType = $this->globalDataService->getMMRTypeValue($request['game_map']);
+            }
+
+            $qm_mmr_data = MasterMMRDataQM::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(1)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+            if ($qm_mmr_data) {
+                $qm_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(1, $filterByType), $qm_mmr_data->mmr);
+            }
+
+            $ud_mmr_data = MasterMMRDataUD::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(2)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+            if ($ud_mmr_data) {
+                $ud_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(2, $filterByType), $ud_mmr_data->mmr);
+            }
+
+            $hl_mmr_data = MasterMMRDataHL::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(3)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+            if ($hl_mmr_data) {
+                $hl_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(3, $filterByType), $hl_mmr_data->mmr);
+            }
+
+            $tl_mmr_data = MasterMMRDataTL::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(4)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+            if ($tl_mmr_data) {
+                $tl_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(4, $filterByType), $tl_mmr_data->mmr);
+            }
+
+            $sl_mmr_data = MasterMMRDataSL::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(5)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+            if ($sl_mmr_data) {
+                $sl_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(5, $filterByType), $sl_mmr_data->mmr);
+            }
+            $ar_mmr_data = MasterMMRDataAR::select('conservative_rating', 'win', 'loss')->filterByType($filterByType)->filterByGametype(6)->filterByBlizzID($blizz_id)->filterByRegion($region)->first();
+
+            if ($ar_mmr_data) {
+                $ar_mmr_data->rank_tier = $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers(6, $filterByType), $ar_mmr_data->mmr);
+            }
+
+            if ($page == 'hero') {
+                $topBuild = $this->topBuild($state['builds'], $heroData[$hero], $talentData);
+
+                // The same from this season's games only
+                $topBuildSeason = $this->topBuild($state['season_builds'], $heroData[$hero], $talentData);
+            }
+
+            $latestGames = collect($state['latest'])->map(function ($game) use ($heroData, $maps, $talentData, $gameTypes) {
+                $game['game_type'] = $gameTypes[$game['game_type']];
+                $game['hero'] = $heroData[$game['hero']];
+                $game['game_map'] = $maps[$game['game_map']];
+                foreach (self::TALENT_LEVELS as $level) {
+                    $game[$level] = $game[$level] && isset($talentData[$game[$level]]) ? $talentData[$game[$level]] : null;
+                }
+
+                $game['player_mmr'] = round(1800 + 40 * $game['player_conservative_rating']);
+                $game['hero_mmr'] = round(1800 + 40 * $game['hero_conservative_rating']);
+                $game['role_mmr'] = round(1800 + 40 * $game['role_conservative_rating']);
+
+                $game['player_change'] = round($game['player_change'], 2);
+                $game['hero_change'] = round($game['hero_change'], 2);
+                $game['role_change'] = round($game['role_change'], 2);
+
+                // A game whose MMR is not calculated yet has no map rating
+                $game['map_mmr'] = $game['map_conservative_rating'] === null ? null : round(1800 + 40 * $game['map_conservative_rating']);
+                $game['map_change'] = $game['map_conservative_rating'] === null ? null : round($game['map_change'], 2);
+
+                return $game;
+            });
+
+            // Games outside every season count under no id, labelled with the oldest season's year
+            $oldestSeason = collect($seasonData)->last();
+            $newSeasonData = collect($state['seasons'])->map(function ($counts, $id) use ($seasonData, $oldestSeason) {
+                [$gamesPlayed, $wins, $losses] = $counts;
+                $season = $id === '' ? null : collect($seasonData)->first(fn ($season) => $season->id == $id);
+
+                $winRate = ($wins / $gamesPlayed) * 100;
+
+                return [
+                    'id' => $season?->id,
+                    'x_label' => ($season ?? $oldestSeason)->year.' Season '.$season?->season,
+                    'season' => $season?->season,
+                    'year' => ($season ?? $oldestSeason)->year,
+                    'wins' => $wins,
+                    'losses' => $losses,
+                    'games_played' => $gamesPlayed,
+                    'win_rate' => round($winRate, 2),
+                ];
+            })->sortBy('id');
+
+            $seasonHistory = $this->seasonHistory($seasonHistoryTotals ?? [], $seasonData);
+
+            $mapData = collect($state['maps'])->map(function ($counts, $map) use ($battletag, $blizz_id, $region, $maps) {
+                [$gamesPlayed, $wins, $losses, $latestGameDate] = $counts;
+                $winRate = ($gamesPlayed > 0) ? ($wins / $gamesPlayed) * 100 : 0;
+
+                return [
+                    'battletag' => $battletag,
+                    'blizz_id' => $blizz_id,
+                    'region' => $region,
+
+                    'name' => $maps[$map]['name'],
+                    'game_map' => $maps[$map],
+                    'games_played' => $gamesPlayed,
+                    'latest_game' => $latestGameDate,
+                    'wins' => $wins,
+                    'losses' => $losses,
+                    'win_rate' => round($winRate, 2),
+                ];
+
+            });
+
+            $mapWinRateFiltered = $mapData->filter(function ($data) {
+                return $data['games_played'] > 5;
+            });
+
+            if ($mapWinRateFiltered->count() < 3) {
+                $mapWinRateFiltered = $mapData->filter(function ($data) {
+                    return $data['games_played'] > 2;
+                });
+            }
+
+            if ($mapWinRateFiltered->count() < 3) {
+                $mapWinRateFiltered = $mapData->filter(function ($data) {
+                    return $data['games_played'] > 0;
+                });
+            }
+
+            $heroDataStats = collect($state['heroes'])->map(function ($counts, $hero) use ($battletag, $blizz_id, $region, $heroData) {
+                [$gamesPlayed, $wins, $losses, $latestGameDate] = $counts;
+                $winRate = ($gamesPlayed > 0) ? ($wins / $gamesPlayed) * 100 : 0;
+
+                return [
+                    'battletag' => $battletag,
+                    'blizz_id' => $blizz_id,
+                    'region' => $region,
+
+                    'name' => $heroData[$hero]['name'],
+                    'hero' => $heroData[$hero],
+                    'games_played' => $gamesPlayed,
+                    'latest_game' => $latestGameDate,
+                    'wins' => $wins,
+                    'losses' => $losses,
+                    'win_rate' => round($winRate, 2),
+                ];
+
+            });
+
+            $heroWinRateFiltered = $heroDataStats->filter(function ($data) {
+                return $data['games_played'] > 5;
+            });
+
+            if ($heroWinRateFiltered->count() < 3) {
+                $heroWinRateFiltered = $heroDataStats->filter(function ($data) {
+                    return $data['games_played'] > 2;
+                });
+            }
+
+            if ($heroWinRateFiltered->count() < 3) {
+                $heroWinRateFiltered = $heroDataStats->filter(function ($data) {
+                    return $data['games_played'] > 0;
+                });
+            }
+
+        } else {
+
+            if (in_array(1, $game_type)) {
+                $qm_mmr_data = MasterMMRDataQM::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_qm.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(1)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+
+            if (in_array(2, $game_type)) {
+
+                $ud_mmr_data = MasterMMRDataUD::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_ud.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(2)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+
+            if (in_array(3, $game_type)) {
+
+                $hl_mmr_data = MasterMMRDataHL::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_hl.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(3)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+
+            if (in_array(4, $game_type)) {
+
+                $tl_mmr_data = MasterMMRDataTL::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_tl.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(4)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+
+            if (in_array(5, $game_type)) {
+
+                $sl_mmr_data = MasterMMRDataSL::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_sl.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(5)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+
+            if (in_array(6, $game_type)) {
+
+                $ar_mmr_data = MasterMMRDataAR::select('name', 'conservative_rating', 'win', 'loss')
+                    ->join('mmr_type_ids', 'mmr_type_ids.mmr_type_id', '=', 'master_mmr_data_ar.type_value')
+                    ->whereIn('type_value', function ($query) {
+                        $query->select('mmr_type_id')
+                            ->from('heroesprofile.mmr_type_ids')
+                            ->whereIn('name', function ($subQuery) {
+                                $subQuery->select('name')
+                                    ->from('heroesprofile.heroes');
+                            });
+                    })
+                    ->filterByGametype(6)
+                    ->filterByBlizzID($blizz_id)
+                    ->filterByRegion($region)
+                    ->get();
+            }
+        }
+
+        $returnData = collect($state['groups'])->map(function ($group) use ($type, $battletag, $blizz_id, $region, $heroData, $qm_mmr_data, $ud_mmr_data, $hl_mmr_data, $tl_mmr_data, $sl_mmr_data, $ar_mmr_data, $newSeasonData, $seasonHistory, $mapData, $mapWinRateFiltered, $latestGames, $topBuild, $topBuildSeason, $page, $heroWinRateFiltered, $heroDataStats, $maps) {
+            $stats = $group['stats'];
+            $sum = fn ($stat) => $stats[$stat][0];
+            // Collection avg(): nulls skipped, null with no values (rounds to 0)
+            $avg = fn ($stat) => $stats[$stat][1] ? $stats[$stat][0] / $stats[$stat][1] : null;
+
+            $deaths = $sum('deaths');
+
+            $wins = $group['wins'];
+            $losses = $group['losses'];
+            $games_played = $wins + $losses;
+
+            $combined_healing = $avg('healing') + $avg('self_healing');
+
+            if ($page == 'hero') {
+                $name = $heroData[$group['hero']]['name'];
+            } elseif ($page == 'map') {
+                $name = $maps[$group['game_map']]['name'];
+            } elseif ($page == 'role') {
+                $name = $group['new_role'];
+            }
+
+            $groupHero = $heroData[$group['hero']];
+
+            $data = [
+                'battletag' => $battletag,
+                'blizz_id' => $blizz_id,
+                'region' => $region,
+
+                'name' => $name,
+                'hero' => $groupHero,
+                'game_map' => $maps[$group['game_map']],
+                'wins' => $wins,
+                'losses' => $losses,
+                'games_played' => $games_played,
+                'kda' => $deaths > 0 ? round($sum('takedowns') / $deaths, 2) : $sum('takedowns'),
+                'kdr' => $deaths > 0 ? round($sum('kills') / $deaths, 2) : $sum('kills'),
+                'win_rate' => $games_played > 0 ? round(($wins / $games_played) * 100, 2) : 0,
+                'qm_mmr_data' => $type == 'single' ? $qm_mmr_data : $this->getHeroDataForAll($groupHero, $qm_mmr_data),
+                'ud_mmr_data' => $type == 'single' ? $ud_mmr_data : $this->getHeroDataForAll($groupHero, $ud_mmr_data),
+                'hl_mmr_data' => $type == 'single' ? $hl_mmr_data : $this->getHeroDataForAll($groupHero, $hl_mmr_data),
+                'tl_mmr_data' => $type == 'single' ? $tl_mmr_data : $this->getHeroDataForAll($groupHero, $tl_mmr_data),
+                'sl_mmr_data' => $type == 'single' ? $sl_mmr_data : $this->getHeroDataForAll($groupHero, $sl_mmr_data),
+                'ar_mmr_data' => $type == 'single' ? $ar_mmr_data : $this->getHeroDataForAll($groupHero, $ar_mmr_data),
+                'qm_rank_tier' => $type == 'single' ? ($qm_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $qm_mmr_data, 1),
+                'ud_rank_tier' => $type == 'single' ? ($ud_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $ud_mmr_data, 2),
+                'hl_rank_tier' => $type == 'single' ? ($hl_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $hl_mmr_data, 3),
+                'tl_rank_tier' => $type == 'single' ? ($tl_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $tl_mmr_data, 4),
+                'sl_rank_tier' => $type == 'single' ? ($sl_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $sl_mmr_data, 5),
+                'ar_rank_tier' => $type == 'single' ? ($ar_mmr_data->rank_tier ?? null) : $this->getHeroDataForAllRankTier($groupHero, $ar_mmr_data, 6),
+            ];
+
+            foreach ($group['stacks'] as $size => [$stackWins, $stackLosses]) {
+                $total = $stackWins + $stackLosses;
+                $data["stack_size_{$size}_wins"] = $stackWins;
+                $data["stack_size_{$size}_losses"] = $stackLosses;
+                $data["stack_size_{$size}_total"] = $total;
+                $data["stack_size_{$size}_win_rate"] = $total > 0 ? round(($stackWins / $total) * 100, 2) : 0;
+            }
+
+            foreach (self::STATS as $stat) {
+                $data['max_'.$stat] = $stats[$stat][2];
+            }
+
+            $data['combined_healing'] = round($combined_healing, 2);
+            foreach (self::STATS as $stat) {
+                $data['avg_'.$stat] = round($avg($stat) ?? 0, 2);
+            }
+
+            foreach (self::STATS as $stat) {
+                $data['sum_'.$stat] = $sum($stat);
+            }
+
+            return $data + [
+                'season_win_rate_data' => $newSeasonData,
+                'season_history' => $seasonHistory,
+
+                'map_data' => $mapData ? $mapData->sortBy('name')->values() : null,
+                'map_data_top_played' => $mapData ? $mapData->sortByDesc('games_played')->values() : null,
+                'map_data_top_win_rate' => $mapWinRateFiltered ? $mapWinRateFiltered->sortByDesc('win_rate')->values() : null,
+                'map_data_top_latest_played' => $mapData ? $mapData->sortByDesc('latest_game')->values() : null,
+
+                'hero_data_top_played' => $heroDataStats ? $heroDataStats->sortByDesc('games_played')->values() : null,
+                'hero_data_top_win_rate' => $heroWinRateFiltered ? $heroWinRateFiltered->sortByDesc('win_rate')->values() : null,
+                'hero_data_top_latest_played' => $heroDataStats ? $heroDataStats->sortByDesc('latest_game')->values() : null,
+                'hero_data_all_heroes' => $heroDataStats ? $heroDataStats->sortBy('name')->values() : null,
+
+                'latestGames' => $latestGames,
+                'top_build' => $topBuild,
+                'top_build_season' => $topBuildSeason,
+            ];
+        })->values()->sortBy('name')->values()->all();
+
+        if ($minimum_games && $minimum_games > 0) {
+            $filteredData = array_filter($returnData, function ($item) use ($minimum_games) {
+                return $item['games_played'] >= $minimum_games;
+            });
+
+            $returnData = array_values($filteredData);
+        }
+
+        return $returnData;
+    }
+
+    /** The most played build as talentBuilds()[0] gives it: the first counted wins a tie. */
+    private function topBuild(array $builds, $hero, $talentData): ?array
+    {
+        $top = null;
+
+        foreach ($builds as $build => [$games, $wins]) {
+            $talents = explode('|', $build);
+
+            foreach ($talents as $talent) {
+                if (! $talentData->has($talent)) {
+                    continue 2;
+                }
+            }
+
+            if (! $top || $games > $top[1]) {
+                $top = [$talents, $games, $wins];
+            }
+        }
+
+        if (! $top) {
+            return null;
+        }
+
+        [$talents, $games, $wins] = $top;
+        $data = ['wins' => $wins, 'losses' => $games - $wins, 'games_played' => $games];
+
+        foreach (self::TALENT_LEVELS as $index => $level) {
+            $data[$level] = $talentData[$talents[$index]];
+        }
+
+        $data['win_rate'] = round(($wins / $games) * 100, 2);
+        $data['hero'] = $hero;
+
+        return $data;
+    }
+
+    /**
+     * latestGames can hold games stored before their MMR was calculated, at 1800. Swaps in the calculated ratings once
+     * they exist, as the profile does, so each is looked up until it lands.
+     */
+    private function refreshPendingRatings(string $paramsHash, array $state, $blizz_id): array
+    {
+        $pending = array_filter($state['latest'] ?? [], fn ($game) => round(1800 + 40 * $game['player_conservative_rating']) == 1800);
+
+        if (! $pending) {
+            return $state;
+        }
+
+        $ratings = Player::select('replayID', 'player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change')
+            ->whereIn('replayID', array_column($pending, 'replayID'))
+            ->where('blizz_id', $blizz_id)
+            ->get()
+            ->reject(fn ($rating) => round(1800 + 40 * $rating->player_conservative_rating) == 1800)
+            ->keyBy('replayID');
+
+        if ($ratings->isEmpty()) {
+            return $state;
+        }
+
+        $apply = function (array $state) use ($ratings) {
+            foreach ($state['latest'] as &$game) {
+                if (! $rating = $ratings->get($game['replayID'])) {
+                    continue;
+                }
+
+                foreach (['player', 'hero', 'role', 'map'] as $type) {
+                    $game["{$type}_conservative_rating"] = $rating->{"{$type}_conservative_rating"};
+                    $game["{$type}_change"] = $rating->{"{$type}_change"};
+                }
+            }
+            unset($game);
+
+            return $state;
+        };
+
+        // Under the state lock and onto the stored row, so games added meanwhile aren't overwritten
+        $this->withStateLock($paramsHash, function () use ($paramsHash, $apply) {
+            $row = PlayerStatsCache::where('params_hash', $paramsHash)->first();
+
+            if ($row) {
+                $row->update(['data' => json_encode($apply(json_decode($row->data, true)))]);
+            }
+        });
+
+        return $apply($state);
+    }
+
+    /**
+     * Season history ignores the season and date filters, so it is its own row, shared by every season filter.
+     * Totals per season id: ['games' => n, 'wins' => n]. Null for all pages.
+     */
+    private function seasonHistoryState(Request $request, array $filters): ?array
+    {
+        if ($filters['type'] != 'single') {
+            return null;
+        }
+
+        $paramsHash = $this->seasonHistoryHash($request);
+        $fetch = fn ($since, $until) => Replay::join('player', 'player.replayID', '=', 'replay.replayID')
+            ->join('heroes', 'heroes.id', '=', 'player.hero')
+            ->tap(fn ($query) => $this->applyFilters($query, $filters))
+            ->tap(fn ($query) => $this->addedBetween($query, $since, $until))
+            ->select('game_date', 'winner')
+            ->toBase()
+            ->get();
+        $merge = fn ($totals, $games) => $this->mergeSeasonHistory($totals, $games);
+
+        return $this->currentState($paramsHash, (int) $request['blizz_id'], (int) $request['region'], $this->newGamesFilter($filters, false), $fetch, $merge)
+            ?? $this->buildState($paramsHash, (int) $request['blizz_id'], (int) $request['region'], $fetch, $merge);
+    }
+
+    private function mergeSeasonHistory(?array $totals, $games): array
+    {
+        $totals ??= [];
+        $seasons = collect($this->globalDataService->getSeasonsData())->sortBy('id')->values();
+
+        foreach ($games as $game) {
+            $season = $seasons->first(fn ($season) => $game->game_date >= $season->start_date && $game->game_date <= $season->end_date);
+            if (! $season) {
+                continue;
+            }
+            $totals[$season->id]['games'] = ($totals[$season->id]['games'] ?? 0) + 1;
+            $totals[$season->id]['wins'] = ($totals[$season->id]['wins'] ?? 0) + ($game->winner == 1 ? 1 : 0);
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Win rate per season over all of the player's seasons, ignoring the season and date
+     * filters. Runs from their first season to their latest; seasons in between with no
+     * games have a null win rate.
+     */
+    private function seasonHistory(array $totals, $seasons): array
+    {
+        $seasons = collect($seasons)->sortBy('id')->values();
+
+        if (! $totals) {
+            return [];
+        }
+
+        return $seasons
+            ->whereBetween('id', [min(array_keys($totals)), max(array_keys($totals))])
+            ->map(function ($season) use ($totals) {
+                $games = $totals[$season->id]['games'] ?? 0;
+                $wins = $totals[$season->id]['wins'] ?? 0;
+
+                return [
+                    'id' => $season->id,
+                    'x_label' => 'S'.$season->season.' '.$season->year,
+                    'games_played' => $games,
+                    'wins' => $wins,
+                    'losses' => $games - $wins,
+                    'win_rate' => $games ? round($wins / $games * 100, 2) : null,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    private function paramsHash(Request $request): string
+    {
+        return hash('sha256', json_encode(GlobalCacheKey::normalize([
+            'blizz_id' => $request['blizz_id'],
+            'region' => $request['region'],
+            'type' => $request['type'],
+            'page' => $request['page'],
+            'game_type' => $request['game_type'],
+            'hero' => $request['hero'],
+            'role' => $request['role'],
+            'game_map' => $request['game_map'],
+            'season' => $request['season'],
+            'start_date' => $request['start_date'],
+            'end_date' => $request['end_date'],
+            'version' => self::CACHE_VERSION,
+            'seasons' => $this->seasonDatesKey(),
+        ])));
+    }
+
+    private function seasonHistoryHash(Request $request): string
+    {
+        return hash('sha256', json_encode(GlobalCacheKey::normalize([
+            'part' => 'season_history',
+            'blizz_id' => $request['blizz_id'],
+            'region' => $request['region'],
+            'type' => $request['type'],
+            'page' => $request['page'],
+            'game_type' => $request['game_type'],
+            'hero' => $request['hero'],
+            'role' => $request['role'],
+            'game_map' => $request['game_map'],
+            'version' => self::CACHE_VERSION,
+            'seasons' => $this->seasonDatesKey(),
+        ])));
+    }
+
+    /** Games are counted into seasons when they're added, so a change to the season dates starts new rows. */
+    private function seasonDatesKey(): string
+    {
+        return md5(json_encode(collect($this->globalDataService->getSeasonsData())
+            ->map(fn ($season) => [$season->id, $season->start_date, $season->end_date])
+            ->values()));
+    }
+
+    public function getHeroDataForAll($hero, $data, $field = 'mmr')
+    {
+        if (! is_null($data) && $hero) {
+            $mmrDataset = $data->where('name', $hero->name)->first();
+            if (! is_null($mmrDataset) && isset($mmrDataset->{$field})) {
+                return $mmrDataset->{$field};
+            }
+
+            if (! is_null($mmrDataset) && $field === 'mmr') {
+                return $mmrDataset->mmr;
+            }
+        }
+
+        return null;
+    }
+
+    public function getHeroDataForAllRankTier($hero, $data, $gameType)
+    {
+        if (! is_null($data) && $hero) {
+            $mmrDataset = $data->where('name', $hero->name)->first();
+            if (! is_null($mmrDataset)) {
+                $mmr = $mmrDataset->mmr;
+
+                return $this->globalDataService->calculateSubTier($this->globalDataService->getRankTiers($gameType, $hero->id), $mmr);
+            }
+        }
+
+        return null;
+    }
+
+    public function findMatch(Request $request)
+    {
+        // return response()->json($request->all());
+
+        $validationRules = [
+            'battletag' => 'required|string',
+            'blizz_id' => 'required|integer',
+            'region' => 'required|integer',
+            'game_type' => ['sometimes', 'nullable', new GameTypeInputValidation],
+            'hero' => ['sometimes', 'nullable', new HeroInputValidation],
+            'game_map' => ['sometimes', 'nullable', new GameMapInputValidation],
+            'season' => ['sometimes', 'nullable', new SeasonInputValidation],
+            'start_date' => ['sometimes', 'nullable', new DateInputValidation],
+            'end_date' => ['sometimes', 'nullable', new DateInputValidation],
+            // Used as a column name, so only the stats the page offers.
+            'role' => ['sometimes', 'nullable', new RoleInputValidation],
+            'stat' => ['required', 'string', Rule::in(array_map(fn ($stat) => 'max_'.$stat, self::FINDABLE_STATS))],
+            'value' => 'required|integer',
+        ];
+
+        $validator = Validator::make($request->all(), $validationRules);
+
+        if ($validator->fails()) {
+            return [
+                'data' => $request->all(),
+                'errors' => $validator->errors()->all(),
+                'status' => 'failure to validate inputs',
+            ];
+        }
+
+        $battletag = $request['battletag'];
+        $blizz_id = $request['blizz_id'];
+        $region = $request['region'];
+        $type = $request['type'];
+
+        if ($type == 'all') {
+            $game_type = $request['game_type'] ? GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray() : null;
+        } else {
+            $game_type = $request['game_type'] ? GameType::where('short_name', $request['game_type'])->pluck('type_id')->first() : null;
+        }
+
+        $hero = $request['hero'] ? $this->globalDataService->getHeroes()->keyBy('name')[$request['hero']]->id : null;
+        $minimum_games = $request['minimumgames'];
+        $page = $request['page'];
+        $role = $request['role'];
+        // The single map page names its one map; the other pages send the multi-select
+        if ($type == 'single' && $page == 'map') {
+            $game_map = $request['game_map'] ? Map::where('name', $request['game_map'])->pluck('map_id')->first() : null;
+        } else {
+            $game_map = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
+        }
+        $season = $request['season'];
+        $startDate = $request['start_date'];
+        $endDate = $request['end_date'];
+        $stat = str_replace('max_', '', $request['stat']);
+        $value = (int) $request['value'];
+
+        $result = Replay::join('player', 'player.replayID', '=', 'replay.replayID')
+            ->join('scores', function ($join) {
+                $join->on('scores.replayID', '=', 'replay.replayID')
+                    ->on('scores.battletag', '=', 'player.battletag');
+            })
+            ->where('region', $region)
+            ->where(function ($query) use ($game_type, $type) {
+                if (is_null($game_type)) {
+                    $query->whereNot('game_type', 0);
+                } else {
+                    if ($type == 'all') {
+                        $query->whereIn('game_type', $game_type);
+                    } else {
+                        $query->where('game_type', $game_type);
+                    }
+                }
+            })
+            ->where('blizz_id', $blizz_id)
+            ->when($type == 'single' && $page == 'hero', function ($query) use ($hero) {
+                return $query->where('hero', $hero);
+            })
+            ->when($role, function ($query) use ($role) {
+                return $query->join('heroes', 'heroes.id', '=', 'player.hero')
+                    ->where('heroes.new_role', $role);
+            })
+            ->when($game_map, function ($query) use ($game_map) {
+                return is_array($game_map)
+                    ? $query->whereIn('game_map', $game_map)
+                    : $query->where('game_map', $game_map);
+            })
+            ->tap(function ($query) use ($season, $startDate, $endDate) {
+                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
+                $this->globalDataService->excludeDuplicateReplays($query);
+            })
+            ->when(! is_null($hero), function ($query) use ($hero) {
+                return $query->where('hero', $hero);
+            })
+            ->when($stat === 'game_length', function ($query) use ($value) {
+                // Pages show the in-game length (see the select above)
+                return $query->whereRaw(GameLength::playedSql('game_length', 'game_type').' = ?', [$value]);
+            }, function ($query) use ($stat, $value) {
+                return $query->where($stat, $value);
+            })
+            ->select('replay.replayID')
+            // ->toSql();
+            ->first();
+
+        if ($result) {
+            return $result->replayID;
+        } else {
+            return null;
+        }
+    }
+}

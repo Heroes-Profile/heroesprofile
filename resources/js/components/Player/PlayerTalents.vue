@@ -271,7 +271,7 @@ export default {
 
         const response = this.esport
           ? await this.$axios.post(`${this.league.api}/talents`, this.ngsParams({ hero: this.selectedHero.name }), { cancelToken: this.cancelTokenSource.token })
-          : await this.$axios.post("/api/v1/player/talents", {
+          : await this.$axios.post("/api/v2/player/talents", {
           hero: this.selectedHero.name,
           battletag: this.battletag,
           region: this.region,
@@ -320,7 +320,7 @@ export default {
       try{
         const response = this.esport
           ? await this.$axios.post(`${this.league.api}/talents/builds`, this.ngsParams(), { cancelToken: source.token })
-          : await this.$axios.post("/api/v1/player/talents/build/heroes", params, { cancelToken: source.token });
+          : await this.$axios.post("/api/v2/player/talents/build/heroes", params, { cancelToken: source.token });
         if (this.esport) {
           this.ngsFilterOptions = response.data.filters;
         }
@@ -340,7 +340,7 @@ export default {
           while (queue.length && this.buildsRun === run) {
             const hero = queue.shift();
             try {
-              const builds = await this.$axios.post("/api/v1/player/talents/build/hero", { ...params, hero: hero.name }, { cancelToken: source.token });
+              const builds = await this.$axios.post("/api/v2/player/talents/build/hero", { ...params, hero: hero.name }, { cancelToken: source.token });
               if (this.buildsRun === run && builds.data && Object.keys(builds.data).length && !builds.data.status) {
                 this.talentbuilddataall = { ...this.talentbuilddataall, [hero.name]: builds.data };
               }

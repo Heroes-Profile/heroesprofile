@@ -168,7 +168,7 @@ app.config.globalProperties.$loadMatchDetails = async function (games, blizzid, 
     return;
   }
   try {
-    const response = await axios.post('/api/v1/player/match/history/details', {
+    const response = await axios.post('/api/v2/player/match/history/details', {
       blizz_id: blizzid,
       region: region,
       replayIDs: games.map(game => game.replayID),

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Player;
+namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\GameType;
-use App\Models\PlayerStatsCache;
 use App\Rules\DateInputValidation;
 use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
@@ -19,7 +19,11 @@ use Illuminate\Support\Facades\Validator;
 
 class PlayerPartyController extends Controller
 {
+    use IncrementalPlayerCache;
+
     private const CACHE_TTL_SECONDS = 1200;
+
+    private const CACHE_VERSION = 2;
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
@@ -84,14 +88,17 @@ class PlayerPartyController extends Controller
 
         $paramsHash = $this->paramsHash($request);
 
-        $dbCache = PlayerStatsCache::where('params_hash', $paramsHash)->first();
+        $state = $this->currentState(
+            $paramsHash,
+            (int) $request['blizz_id'],
+            (int) $request['region'],
+            fn ($query) => $this->applyFilters($query, $request, 'player'),
+            $this->fetchRows($request),
+            $this->mergeCombos(...)
+        );
 
-        if ($dbCache) {
-            $latestReplayId = $this->getLatestReplayId($request);
-
-            if (! $latestReplayId || $dbCache->latest_replayID >= $latestReplayId) {
-                return response()->json(json_decode($dbCache->data, true));
-            }
+        if ($state !== null) {
+            return response()->json($this->partyResponse($state));
         }
 
         if (! $this->globalDataService->isGlobalAsyncEnabled()) {
@@ -109,34 +116,39 @@ class PlayerPartyController extends Controller
 
     public function executePartyData(Request $request)
     {
-        $blizz_id = $request['blizz_id'];
-        $region = $request['region'];
-        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
-        $season = $request['season'];
-        $startDate = $request['start_date'];
-        $endDate = $request['end_date'];
-        $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
-        $hero = $request['hero'];
+        $state = $this->buildState(
+            $this->paramsHash($request),
+            (int) $request['blizz_id'],
+            (int) $request['region'],
+            $this->fetchRows($request),
+            $this->mergeCombos(...)
+        );
 
-        // One row per player in each of the player's games.
-        $rows = DB::table('replay')
-            ->select('replay.replayID', 'self.team AS self_team', 'self.winner', 'everyone.team', 'everyone.stack_size')
-            ->join('player AS self', 'self.replayID', '=', 'replay.replayID')
-            ->join('player AS everyone', 'everyone.replayID', '=', 'replay.replayID')
-            ->where('self.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->whereIn('game_type', $gameType)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('self.hero', $hero);
-            })
-            ->get();
+        return $this->partyResponse($state);
+    }
+
+    // One row per player in each of the player's games added after $since up to $until
+    private function fetchRows(Request $request): callable
+    {
+        return function (?string $since, string $until) use ($request) {
+            return DB::table('replay')
+                ->select('replay.replayID', 'self.team AS self_team', 'self.winner', 'everyone.team', 'everyone.stack_size')
+                ->join('player AS self', 'self.replayID', '=', 'replay.replayID')
+                ->join('player AS everyone', 'everyone.replayID', '=', 'replay.replayID')
+                ->where('self.blizz_id', $request['blizz_id'])
+                ->where('replay.region', $request['region'])
+                ->tap(fn ($query) => $this->applyFilters($query, $request, 'self'))
+                ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
+                ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
+                ->where('replay.date_added', '<=', $until)
+                ->get();
+        };
+    }
+
+    // ['ally combo|enemy combo' => [wins|losses => games]]
+    private function mergeCombos(?array $state, $rows): array
+    {
+        $state ??= [];
 
         // Players per group size on each team, as 5-stack, 4, 3, 2, solo.
         $games = [];
@@ -149,7 +161,7 @@ class PlayerPartyController extends Controller
             ];
 
             // Old replays have no party data. Leaving those players out means
-            // the team won't add up to five, so the game is skipped below.
+            // the team won't add up to five, so the game is skipped on read.
             if ($row->stack_size === null || $row->stack_size === '') {
                 unset($game);
 
@@ -163,13 +175,38 @@ class PlayerPartyController extends Controller
             }
             unset($game);
         }
-        unset($rows);
-
-        $returnData = [];
 
         foreach ($games as $game) {
-            $allyCombo = implode('', $game['teams'][$game['self_team']]);
-            $enemyCombo = implode('', $game['teams'][1 - $game['self_team']]);
+            $combo = implode('', $game['teams'][$game['self_team']]).'|'.implode('', $game['teams'][1 - $game['self_team']]);
+            $result = $game['winner'] == 1 ? 'wins' : 'losses';
+
+            $state[$combo][$result] = ($state[$combo][$result] ?? 0) + 1;
+        }
+
+        return $state;
+    }
+
+    private function applyFilters($query, Request $request, string $player)
+    {
+        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
+        $hero = $request['hero'];
+
+        return $query
+            ->whereIn('replay.game_type', $gameType)
+            ->tap(function ($query) use ($request) {
+                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
+            })
+            ->when(! is_null($gameMap), fn ($query) => $query->whereIn('replay.game_map', $gameMap))
+            ->when(! is_null($hero), fn ($query) => $query->where($player.'.hero', $hero));
+    }
+
+    private function partyResponse(array $state): array
+    {
+        $returnData = [];
+
+        foreach ($state as $combo => $counts) {
+            [$allyCombo, $enemyCombo] = explode('|', $combo);
 
             // Games whose party sizes don't add up to a known setup are left out.
             $comboType = PartyCombinations::SECTIONS[$allyCombo] ?? null;
@@ -177,18 +214,14 @@ class PlayerPartyController extends Controller
                 continue;
             }
 
-            $combo = $allyCombo.'|'.$enemyCombo;
-
-            $returnData[$comboType][$combo] ??= [
+            $returnData[$comboType][$combo] = [
                 'ally_combo' => $allyCombo,
                 'enemy_combo' => $enemyCombo,
-                'wins' => 0,
-                'losses' => 0,
+                'wins' => $counts['wins'] ?? 0,
+                'losses' => $counts['losses'] ?? 0,
                 'win_rate' => 0,
                 'stack_size_name' => PartyCombinations::name($enemyCombo),
             ];
-
-            $returnData[$comboType][$combo][$game['winner'] == 1 ? 'wins' : 'losses']++;
         }
 
         // Same section order as the global endpoint, solo first.
@@ -204,16 +237,6 @@ class PlayerPartyController extends Controller
         }
         unset($combos);
 
-        PlayerStatsCache::updateOrCreate(
-            ['params_hash' => $this->paramsHash($request)],
-            [
-                'blizz_id' => $request['blizz_id'],
-                'region' => $request['region'],
-                'latest_replayID' => $this->getLatestReplayId($request) ?? 0,
-                'data' => json_encode($returnData),
-            ]
-        );
-
         return $returnData;
     }
 
@@ -221,6 +244,7 @@ class PlayerPartyController extends Controller
     {
         return hash('sha256', json_encode(GlobalCacheKey::normalize([
             'page' => 'party',
+            'version' => self::CACHE_VERSION,
             'blizz_id' => $request['blizz_id'],
             'region' => $request['region'],
             'game_type' => $request['game_type'],
@@ -230,17 +254,5 @@ class PlayerPartyController extends Controller
             'hero' => $request['hero'],
             'game_map' => $request['game_map'],
         ])));
-    }
-
-    private function getLatestReplayId(Request $request): ?int
-    {
-        return $this->globalDataService->latestPlayerReplayId(
-            $request['blizz_id'],
-            $request['region'],
-            $request['game_type'],
-            $request['season'],
-            $request['start_date'],
-            $request['end_date']
-        );
     }
 }

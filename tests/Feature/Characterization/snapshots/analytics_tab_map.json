@@ -402,12 +402,14 @@
                 "n": 1
             }
         ],
+        "map_games": [],
         "layout": []
     },
     "bigquery": [
         {
             "queries": {
-                "heatmap": "4deff39d6b9525f05bc7d980957679574d6d1982"
+                "heatmap": "4deff39d6b9525f05bc7d980957679574d6d1982",
+                "map_games": "9bcaa1775adb1cdcee7702534a218f75c30d8cb3"
             },
             "params": {
                 "blizz": 900010,
