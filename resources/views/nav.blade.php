@@ -2,6 +2,9 @@
      image decodes, so a file flashed in on every page; this small one is there on the first paint --}}
 @php
     $navLogo = once(fn () => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/logo/heroesprofilelogo-nav.png'))));
+    // A shorter wording for the nav where a language has one ("Nav: Global Hero Stats" in its lang file), so long
+    // languages keep the nav on one row; the string is shared with other pages, which keep the full wording
+    $navLabel = fn (string $text) => Lang::has('Nav: '.$text) ? Lang::get('Nav: '.$text) : __($text);
 @endphp
 <div id="mobile-header" class="md:hidden max-md:bg-surface max-md:sticky max-md:top-0 max-md:order-first max-md:z-40 max-md:w-full">
     <div class="relative flex items-center py-2 px-4 justify-center">
@@ -36,7 +39,7 @@
                 <div id="nav-links" class="flex md:space-x-5 md:mx-auto md:px-8 flex-wrap md:flex-nowrap max-md:flex-col max-md:w-full ">
                     
                     <div id="nav-global-stats" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class=" cursor-pointer">{{ $navLabel('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                 {{-- ... (Global Hero Stats dropdown items) --}}
@@ -106,7 +109,7 @@
                         </div>
                     </div>
 
-                    <a id="nav-esports" class="nav-item max-md:relative" href="/Esports"><span>{{ __('Community Esports') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
+                    <a id="nav-esports" class="nav-item max-md:relative" href="/Esports"><span>{{ $navLabel('Community Esports') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
 
                     <div id="nav-help" class="relative group inline-block nav-item">
                         <a class=" cursor-pointer">{{ __('Help') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
@@ -242,7 +245,7 @@
                 {{-- Phones: flat full-width rows under the menu, below the logged-in player's row, with a chevron like a menu link --}}
                 <div id="nav-buttons" class="flex gap-3 max-md:gap-0 max-md:w-full max-md:flex-col">
                     <custom-button id="nav-api-button" class="btn bg-teal hover:bg-lteal inline-flex items-center min-h-11 font-semibold max-md:relative max-md:w-full max-md:justify-center max-md:rounded-none max-md:border-b max-md:border-white/20 max-md:text-sm max-md:px-4 max-md:py-1.5" :href="'/Api'" :text="'API'" :alt="'API'" :color="'teal'">{{ __('API') }}<basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></custom-button>
-                    <custom-button id="nav-uploader-button" class="btn bg-teal hover:bg-lteal inline-flex items-center min-h-11 font-semibold max-md:relative max-md:w-full max-md:justify-center max-md:rounded-none max-md:border-b max-md:border-white/20 max-md:text-sm max-md:px-4 max-md:py-1.5" :href="'/Upload'" :text="'Replay Uploader'" :alt="'Replay Uploader'" :color="'teal'">{{ __('Replay Uploader') }}<basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></custom-button>
+                    <custom-button id="nav-uploader-button" class="btn bg-teal hover:bg-lteal inline-flex items-center min-h-11 font-semibold max-md:relative max-md:w-full max-md:justify-center max-md:rounded-none max-md:border-b max-md:border-white/20 max-md:text-sm max-md:px-4 max-md:py-1.5" :href="'/Upload'" :text="'Replay Uploader'" :alt="'Replay Uploader'" :color="'teal'">{{ $navLabel('Replay Uploader') }}<basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></custom-button>
                     <custom-button id="nav-patreon-button" class="btn bg-red hover:bg-lred inline-flex items-center min-h-11 font-semibold max-md:relative max-md:w-full max-md:justify-center max-md:rounded-none max-md:border-b max-md:border-white/20 max-md:text-sm max-md:px-4 max-md:py-1.5" :href="'https://www.patreon.com/heroesprofile'" :targetblank="true" :text="'Remove Ads / Patreon'" :alt="'Patreon'" :color="'red'">{{ __('Remove Ads / Patreon') }}<basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></custom-button>
                 </div>
 
