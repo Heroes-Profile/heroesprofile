@@ -104,9 +104,14 @@ html{background-color:#141725; font-family: 'Roboto', 'Roboto Fallback', var(--l
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Menus and dropdown panels fade in when they open (they switch on with display, so they can't fade out) */
-  .nav-dropdown, .nav-flyout, .expandable-dropdown {
+  /* Dropdown panels fade in when they open (they switch on with display, so they can't fade out) */
+  .expandable-dropdown {
     animation: hover-fade-in 150ms ease;
+  }
+  /* Nav menus and their flyouts drop in like the cards below (a flyout's flip is only set a frame after it opens,
+     so one direction for both keeps that from restarting it) */
+  .nav-dropdown, .nav-flyout {
+    animation: nav-drop-in 200ms ease-out;
   }
   /* <transition name="drop">: a card that opens on a click drops in */
   .drop-enter-active {
@@ -128,6 +133,11 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
 @keyframes hover-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+/* The same 0.5rem and timing as <transition name="drop"> */
+@keyframes nav-drop-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Shared button look. Colour stays on the element (e.g. bg-teal hover:bg-lteal); utilities on the element override this. */
@@ -465,6 +475,26 @@ nav .search-component{
   .esport-nav-dropdown .nav-dropdown-inner-wrapper a:not([class*="bg-"]):hover,
   .esport-nav-dropdown .nav-flyout-wrapper:hover > a:not([class*="bg-"]){
     background: var(--esport-hover);
+  }
+  /* Kept open by utils/navMenuAim.js while in use: a row's flyout, also while the pointer heads into it, and a menu
+     (with its open flyout) for a moment after the pointer overshoots it. The held row stays marked */
+  .nav-flyout-wrapper.nav-flyout-held > .nav-flyout,
+  .group.nav-open > .nav-dropdown{
+    display: block;
+  }
+  .nav-flyout-wrapper.nav-flyout-held > a:not([class*="bg-"]){
+    @apply bg-teal;
+  }
+  .esport-nav-dropdown .nav-flyout-wrapper.nav-flyout-held > a:not([class*="bg-"]){
+    background: var(--esport-hover);
+  }
+  /* On the way into a held flyout, the rows crossed neither open their flyout nor light up */
+  .nav-dropdown.nav-aiming .nav-flyout-wrapper:not(.nav-flyout-held):hover > .nav-flyout{
+    display: none;
+  }
+  .nav-dropdown.nav-aiming .nav-dropdown-inner-wrapper a:not([class*="bg-"]):hover,
+  .nav-dropdown.nav-aiming .nav-flyout-wrapper:not(.nav-flyout-held):hover > a:not([class*="bg-"]){
+    background: transparent;
   }
   /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow */
   .main-navigation-wrapper .nav-item > a,

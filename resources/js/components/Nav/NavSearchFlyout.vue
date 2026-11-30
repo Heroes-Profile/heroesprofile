@@ -1,8 +1,9 @@
 <template>
-  <div class="nav-flyout-wrapper" @mouseenter="open = true" @mouseleave="open = false">
+  <!-- Opens on hover from app.css, like the menu's other flyouts, so utils/navMenuAim.js can hold it open -->
+  <div class="nav-flyout-wrapper">
     <a :href="headingUrl || baseUrl + query" class="flex justify-between items-center">{{ $t(label) }} <span class="nav-flyout-arrow ml-2">›</span></a>
 
-    <div v-show="open" class="nav-flyout">
+    <div class="nav-flyout">
       <div class="nav-dropdown-inner-wrapper !pt-0 rounded-b rounded-r flex flex-col" style="max-height: 26.25rem;">
         <div class="px-2 pt-2 pb-1 ">
           <input
@@ -49,7 +50,6 @@ export default {
   },
   data() {
     return {
-      open: false,
       search: '',
     };
   },

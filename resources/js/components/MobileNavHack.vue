@@ -2,6 +2,8 @@
 </template>
 
 <script>
+import { initNavMenuAim } from '../utils/navMenuAim';
+
 export default {
   name: 'MobileNavHack',
   components: {
@@ -31,6 +33,9 @@ export default {
           panel.classList.add(flipClass);
         }
       }
+
+      // Holds a flyout open on the way into it, and a menu for a moment after the pointer overshoots it
+      initNavMenuAim();
 
       // mouseenter does not bubble, so it is caught on the way down
       document.addEventListener('mouseenter', function (event) {
