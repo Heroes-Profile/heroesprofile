@@ -22,6 +22,8 @@ return [
     'allowed_origins' => [
         'https://www.heroesprofile.com',
         'https://heroesprofile.com',
+        // The classic design (resources/old); its data requests come from there
+        'https://old.heroesprofile.com',
         'https://develop.heroesprofile.com',
     ],
 
