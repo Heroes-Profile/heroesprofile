@@ -49,6 +49,7 @@ class BrowserPagesTest extends FeatureTestCase
         'NGS' => 'redirects to Esports/NGS',
         'Event/Xalatath' => 'the event ended; redirects',
         'Search' => 'redirects',
+        'Design' => 'saves the design choice and redirects to the other host',
         'api/' => 'JSON',
     ];
 
