@@ -74,7 +74,7 @@
                         <div class="nav-dropdown ">
                             <div class=" nav-dropdown-inner-wrapper ">
                                 <span class="nav-dropdown-label">{{ __('Tools') }}</span>
-                                <a href="/Analytics" >{{ __('Analytics - Pre Alpha') }}</a>
+                                <a href="/Analytics" >{{ __('Analytics - Alpha') }}</a>
                                 <a href="/Drafter" >{{ __('Drafter') }}</a>
                                 <a href="/Match/Search" >{{ __('Replay Search') }}</a>
                                 <a href="/Upload" >{{ __('Replay Uploader') }}</a>

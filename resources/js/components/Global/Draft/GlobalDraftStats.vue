@@ -50,10 +50,10 @@
         <patch-notes-panel v-if="patchNotesUrl" :version="timeframe[0]" class="!max-w-none !mb-0"></patch-notes-panel>
 
         <!-- Headline tiles -->
-        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div v-for="tile in summaryTiles" :key="tile.label" :class="['bg-surface rounded-panel p-6 flex flex-col gap-1 min-w-0 border-l-4', tile.border]">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6">
+          <div v-for="tile in summaryTiles" :key="tile.label" :class="['bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-1 min-w-0 border-l-4', tile.border]">
             <span class="text-sm text-subtext">{{ $t(tile.label) }}</span>
-            <span class="text-3xl font-semibold leading-[1.2]">{{ tile.value }}</span>
+            <span class="text-2xl md:text-3xl font-semibold leading-[1.2]">{{ tile.value }}</span>
             <span class="text-sm text-subtext">{{ tile.caption }}</span>
           </div>
         </div>
@@ -130,10 +130,10 @@
             <span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span>
           </template>
         </panel-box>
-        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div v-for="tile in 4" :key="tile" class="bg-surface rounded-panel p-6 flex flex-col gap-1 min-w-0 border-l-4 border-surface-3">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6">
+          <div v-for="tile in 4" :key="tile" class="bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-1 min-w-0 border-l-4 border-surface-3">
             <span class="text-sm skeleton-text w-fit">Banned most at</span>
-            <span class="text-3xl font-semibold leading-[1.2] skeleton-text w-fit">Ban 1</span>
+            <span class="text-2xl md:text-3xl font-semibold leading-[1.2] skeleton-text w-fit">Ban 1</span>
             <span class="text-sm skeleton-text w-fit">00.00% of drafts</span>
           </div>
         </div>
