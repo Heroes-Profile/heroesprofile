@@ -69,6 +69,8 @@ module.exports = {
       // --lang-font is the page language's own font (app.css), for the characters Roboto doesn't have
       'sans' : ['Roboto', 'Roboto Fallback', 'var(--lang-font)', 'sans-serif'],
       'logo' : ['Ruslan Display', 'sans-serif'],
+      // Tailwind's own stack: setting fontFamily here (not under extend) had dropped it, so font-mono did nothing
+      'mono' : ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace'],
     },
     // Tailwind's sizes, times a scale from app.css: 1 normally, larger for Korean and Chinese.
     // xs and sm (labels, captions) use --text-scale-small, which grows more, since small characters

@@ -1,56 +1,55 @@
 <template>
-  <div>
+  <!-- 60px above the header, as the Figma; the main site gets it from the saved-players bar, which the API has none of -->
+  <div class="md:pt-[3.75rem] pb-16">
     <scroll-to-top></scroll-to-top>
 
-    <page-heading
-      heading="Docs"
-      :infoText1="'Every endpoint, generated from the routes themselves — so this page cannot describe an endpoint that does not exist.'"
-    ></page-heading>
+    <page-heading heading="Docs" subheading="Every endpoint, generated from the routes"></page-heading>
 
     <div v-if="!spec" class="mx-auto max-w-[56.25rem] px-4 mt-8">
-      <div class="bg-lighten p-6">
+      <div class="bg-surface rounded-panel p-8">
         <h2 class="text-lg mb-2">{{ $t('The specification has not been built yet') }}</h2>
         <p class="text-sm mb-4">{{ $t('Run') }} <code class="text-lteal">php artisan api:build-spec</code> {{ $t('and reload.') }}</p>
       </div>
     </div>
 
-    <div v-else class="mx-auto max-w-[112.5rem] px-4 mt-6 flex gap-8 items-start">
+    <!-- As the Figma's API Docs: a sidebar card beside the main column, both on the page's 120rem grid -->
+    <div v-else class="max-w-[120rem] mx-auto mt-2 px-4 md:px-8 flex gap-8 items-start">
 
       <!--
         Bounded to the viewport and scrollable in its own right. Sticky alone
         pins it, and anything past the fold then has nothing left to scroll.
       -->
-      <nav class="hidden md:block shrink-0 sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-2">
-        <input
-          v-model="search"
-          type="text"
-          :placeholder="$t('Filter endpoints')"
-          class="w-full text-black rounded p-2 text-sm mb-3"
-        />
+      <nav class="hidden md:flex flex-col gap-5 w-[23.75rem] shrink-0 sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto bg-surface rounded-panel px-4 py-6">
+        <label class="flex items-center gap-3 h-[3.75rem] w-full max-w-[20rem] px-4 rounded bg-surface-3 shrink-0 cursor-text">
+          <basil-icon name="search" class="text-2xl text-teal"></basil-icon>
+          <input
+            v-model="search"
+            type="text"
+            :placeholder="$t('Filter endpoints')"
+            class="min-w-0 flex-1 bg-transparent text-xl text-white placeholder:text-subtext outline-none"
+          />
+        </label>
 
-        <ul v-if="!search" class="text-sm mb-4 space-y-1">
-          <li><a href="#getting-started" class="hover:text-lteal">{{ $t('Getting started') }}</a></li>
-          <li v-if="variables.length"><a href="#variables" class="hover:text-lteal">{{ $t('Variables') }}</a></li>
-        </ul>
+        <!-- The section being read is marked (activeId, kept by the observer in mounted) -->
+        <div v-if="!search" class="flex flex-col gap-0.5">
+          <a href="#getting-started" :class="navRowClass('getting-started')">{{ $t('Getting started') }}</a>
+          <a v-if="variables.length" href="#variables" :class="navRowClass('variables')">{{ $t('Variables') }}</a>
+        </div>
 
-        <div v-for="group in groups" :key="group.name" class="mb-4">
-          <h3 class="text-lteal text-sm uppercase mb-1">{{ $t(group.name) }}</h3>
-          <ul class="text-sm space-y-1">
-            <li v-for="op in group.operations" :key="op.id">
-              <a :href="'#' + op.id" class="hover:text-lteal break-all">{{ op.path }}</a>
-            </li>
-          </ul>
+        <div v-for="group in groups" :key="group.name" class="flex flex-col gap-0.5">
+          <h3 class="pl-3 pb-1.5 text-xs leading-[1.17] font-bold uppercase tracking-[0.08em] text-subtext">{{ $t(group.name) }}</h3>
+          <a v-for="op in group.operations" :key="op.id" :href="'#' + op.id" :class="[navRowClass(op.id), 'font-mono !leading-[1.33] break-all']">{{ op.path }}</a>
         </div>
       </nav>
 
-      <div class="grow min-w-0">
+      <div class="grow min-w-0 flex flex-col gap-8">
 
         <!--
           Admins only. Both switches exist on the account page too; they are
           mirrored here because this is where calls are actually run, and going
           back and forth to change what a call returns is the whole friction.
         -->
-        <div v-if="state && state.admin" class="bg-lighten p-4 mb-6 flex flex-wrap items-center gap-6">
+        <div v-if="state && state.admin" class="bg-surface rounded-panel p-6 flex flex-wrap items-center gap-6">
           <div>
             <div class="text-sm mb-1">{{ $t('Admin mode') }}</div>
             <tab-button
@@ -89,32 +88,32 @@
 
         <p v-if="!groups.length" class="text-sm text-gray-medium">{{ $t('Nothing matches ":search".', { search: search }) }}</p>
 
-        <section v-if="!search" id="getting-started" class="bg-lighten p-6 mb-10 scroll-mt-4">
-          <h2 class="text-2xl mb-4">{{ $t('Getting started') }}</h2>
+        <section v-if="!search" id="getting-started" class="bg-surface rounded-panel p-8 flex flex-col gap-5 scroll-mt-4 text-[1.0625rem] leading-[1.55] text-subtext">
+          <h2 class="text-3xl font-bold text-white leading-[1.17]">{{ $t('Getting started') }}</h2>
 
-          <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Base URL') }}</h3>
-          <p class="text-sm mb-2">
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Base URL') }}</h3>
+          <p>
             {{ $t('Every endpoint on this page is relative to') }}
-            <code class="text-lteal break-all">{{ baseUrl }}</code>.
+            <code class="font-mono text-base text-teal break-all">{{ baseUrl }}</code>.
           </p>
-          <p class="text-sm mb-4">
-            <code>/heroes</code> {{ $t('means') }} <code class="break-all">{{ baseUrl }}/heroes</code> {{ $t('— not') }}
-            <code class="break-all">https://www.heroesprofile.com/heroes</code>{{ $t(', which is the website.') }}
+          <p>
+            <code class="font-mono text-base text-white">/heroes</code> {{ $t('means') }} <code class="font-mono text-base text-white break-all">{{ baseUrl }}/heroes</code> {{ $t('— not') }}
+            <code class="font-mono text-base text-white break-all">https://www.heroesprofile.com/heroes</code>{{ $t(', which is the website.') }}
           </p>
 
-          <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Authentication') }}</h3>
-          <p class="text-sm mb-4">
-            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link-text">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="bg-yellow text-black rounded px-2 py-1 text-xs">{{ $t('no key needed') }}</span>
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Authentication') }}</h3>
+          <p>
+            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link-text text-teal hover:text-lteal">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="font-mono text-base text-teal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="text-base font-semibold text-quest">{{ $t('no key needed') }}</span>
             {{ $t('are the exception.') }}
           </p>
 
-          <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Language') }}</h3>
-          <p class="text-sm mb-4">
-            {{ $t('Add') }} <code class="text-lteal">lang</code> {{ $t('to any call, such as') }} <code class="text-lteal">?lang=ko</code>{{ $t(', for names and error messages in that language. Hero, map, talent, role, game type and award names keep their English field and gain a') }} <code class="text-lteal">_localized</code> {{ $t('one beside it, such as') }} <code class="text-lteal">hero</code> {{ $t('and') }} <code class="text-lteal">hero_localized</code>{{ $t('. Send the English names back as parameters. Error codes never change.') }}
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Language') }}</h3>
+          <p>
+            {{ $t('Add') }} <code class="font-mono text-base text-teal">lang</code> {{ $t('to any call, such as') }} <code class="font-mono text-base text-teal">?lang=ko</code>{{ $t(', for names and error messages in that language. Hero, map, talent, role, game type and award names keep their English field and gain a') }} <code class="font-mono text-base text-teal">_localized</code> {{ $t('one beside it, such as') }} <code class="font-mono text-base text-teal">hero</code> {{ $t('and') }} <code class="font-mono text-base text-teal">hero_localized</code>{{ $t('. Send the English names back as parameters. Error codes never change.') }}
           </p>
 
-          <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Example') }}</h3>
-          <pre class="bg-darken p-3 text-xs overflow-x-auto">curl -H "Authorization: Bearer &lt;key&gt;"   "{{ baseUrl }}/heroes"</pre>
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
+          <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
         </section>
 
         <api-variables
@@ -123,22 +122,23 @@
           :linked-from="linkedFrom"
         ></api-variables>
 
-        <section v-for="group in groups" :key="group.name" class="mb-10">
-          <h2 class="text-2xl mb-4">{{ $t(group.name) }}</h2>
+        <!-- Endpoints aren't in the Figma yet: each group is a card like Variables, each endpoint a card inside it -->
+        <section v-for="group in groups" :key="group.name" class="bg-surface rounded-panel p-8 flex flex-col gap-5">
+          <h2 class="text-3xl leading-[1.17] font-bold">{{ $t(group.name) }}</h2>
 
           <article
             v-for="op in group.operations"
             :key="op.id"
             :id="op.id"
-            class="bg-lighten p-6 mb-4 scroll-mt-4"
+            class="bg-surface-1 rounded-control px-7 py-6 scroll-mt-4"
           >
             <div class="flex flex-wrap items-baseline gap-3 mb-2">
-              <span class="bg-teal text-white rounded px-2 py-1 text-xs uppercase">{{ op.method }}</span>
-              <code class="text-lg break-all">{{ baseUrl }}{{ op.path }}</code>
-              <span v-if="!op.secured" class="bg-yellow text-black rounded px-2 py-1 text-xs">{{ $t('no key needed') }}</span>
+              <span class="bg-teal text-white rounded-md px-2.5 py-[0.1875rem] text-[0.8125rem] font-medium uppercase">{{ op.method }}</span>
+              <code class="font-mono font-medium text-lg text-white break-all">{{ baseUrl }}{{ op.path }}</code>
+              <span v-if="!op.secured" class="text-base font-semibold text-quest">{{ $t('no key needed') }}</span>
             </div>
 
-            <p class="text-sm mb-4">{{ $t(op.summary) }}</p>
+            <p class="text-[1.0625rem] leading-[1.55] text-subtext mb-4">{{ $t(op.summary) }}</p>
 
             <!-- The page this endpoint answers for. Faster than any description at
                  showing what the data is — go and look at it.
@@ -168,7 +168,7 @@
             </p>
 
             <template v-if="op.parameters.length">
-              <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Parameters') }}</h3>
+              <h3 class="text-xl font-bold mb-3">{{ $t('Parameters') }}</h3>
               <table class="w-full rounded-table mb-4">
                 <thead>
                   <tr>
@@ -281,13 +281,13 @@
                       <basil-icon :name="copied === op.id ? 'check' : 'share'"></basil-icon>
                     </button>
 
-                    <pre class="bg-darken p-3 pr-20 text-xs overflow-x-auto max-h-96">{{ pretty(results[op.id].body) }}</pre>
+                    <pre class="bg-surface border border-surface-3 rounded-control p-4 pr-20 font-mono text-xs overflow-x-auto max-h-96">{{ pretty(results[op.id].body) }}</pre>
                   </div>
                 </div>
               </template>
             </div>
 
-            <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Responses') }}</h3>
+            <h3 class="text-xl font-bold mb-3">{{ $t('Responses') }}</h3>
             <div v-for="response in op.responses" :key="response.status" class="mb-3">
               <div class="flex flex-wrap items-baseline gap-2 text-sm">
                 <span :class="response.status.startsWith('2') ? 'text-lteal' : 'text-yellow'">{{ response.status }}</span>
@@ -338,7 +338,21 @@ export default {
       copied: null,
       // Local copy: the switches below change it without a page reload.
       state: this.account,
+      // The section or endpoint at the top of the screen, marked in the sidebar
+      activeId: 'getting-started',
     }
+  },
+  mounted() {
+    this.watchSections();
+  },
+  beforeUnmount() {
+    if (this.sectionObserver) this.sectionObserver.disconnect();
+  },
+  watch: {
+    // Filtering adds and removes endpoints, so the observer starts over on what's shown
+    search() {
+      this.$nextTick(() => this.watchSections());
+    },
   },
   created() {
     // Seed only what a call cannot go without: the required parameters, plus the
@@ -448,6 +462,28 @@ export default {
     },
   },
   methods: {
+    // A sidebar row; the section being read gets the Figma's lvl-2 fill and teal text
+    navRowClass(id) {
+      return ['block px-3 py-[0.4375rem] rounded-lg text-[0.9375rem] leading-[1.2] transition-colors',
+        this.activeId === id ? 'bg-surface-1 font-semibold text-teal' : 'text-white hover:bg-surface-1'];
+    },
+
+    // The topmost section crossing the upper part of the screen is the one being read
+    watchSections() {
+      if (this.sectionObserver) this.sectionObserver.disconnect();
+      if (!window.IntersectionObserver) return;
+
+      const visible = new Set();
+      this.sectionObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+        const top = [...visible].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+        if (top) this.activeId = top.id;
+      }, { rootMargin: '0px 0px -70% 0px' });
+
+      this.$el.querySelectorAll('#getting-started, #variables, article[id]:not([id^="variable-"])')
+        .forEach(element => this.sectionObserver.observe(element));
+    },
+
     // Long enums are listed once in Variables instead of in every table.
     listedInVariables(p) {
       return p.schema.enum.length > 10 && this.variables.some(variable => variable.name === p.name);

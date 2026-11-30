@@ -858,6 +858,70 @@ h1{
   }
 }
 
+/* API guide pages written as prose (Migrating): the Figma's text, code, lists and tables without a class on every
+   <code>. :where() keeps these as weak as a utility, so a colour on the element (text-teal) still wins */
+@layer components {
+  .api-guide section > p,
+  .api-guide-list > li {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: theme('colors.subtext');
+  }
+  .api-guide :where(code) {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.9412em;
+    color: #ffffff;
+  }
+  .api-guide :where(strong) {
+    font-weight: 700;
+    color: #ffffff;
+  }
+  /* Bullets: a small teal dot level with the first line */
+  .api-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .api-guide-list > li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .api-guide-list > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: theme('colors.teal');
+  }
+  /* Our usual rounded-table, with the Figma's cells: names in white monospace, the explanation in grey */
+  /* Through .api-guide too, to outweigh the site's own th size */
+  .api-guide .api-guide-table th {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.17;
+    font-weight: 600;
+    text-align: left;
+  }
+  .api-guide-table td {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: theme('colors.subtext');
+  }
+  .api-guide-table td:not(:last-child) {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.875rem;
+    color: #ffffff;
+  }
+  /* A value such as status: not_found stays on one line */
+  .api-guide-table code {
+    white-space: nowrap;
+  }
+}
+
 /* Links inside a sentence: underlined, no chevron and no space kept for one, so the words around it sit normally.
    White on hover; in components so a colour added after the class (hover:text-lteal) still wins */
 @layer components {
