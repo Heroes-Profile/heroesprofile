@@ -6,7 +6,7 @@
       <a href="/" :aria-label="$t('Take me home')">
         <img class="w-full h-full object-cover" src="/images/miscellaneous/404.png" alt="Town Portal">
       </a>
-      <round-image class="!absolute bottom-3 right-3" size="small" icon="fas fa-info" title="info" popupsize="large">
+      <round-image class="image-info !absolute bottom-3 right-3" size="small" icon="fas fa-info" title="info" popupsize="large" :popup-hoverable="true">
         <p class="font-normal">{{ $t('Image from the Heroes of the Storm comic Secrets of the Storm.') }}</p>
         <a href="https://static.heroesofthestorm.com/comics/secrets-of-the-storm/en-us-09ab7fb85c.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center mt-2 font-normal link-more">{{ $t('View the comic') }}</a>
       </round-image>

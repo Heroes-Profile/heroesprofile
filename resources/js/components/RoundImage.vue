@@ -67,11 +67,12 @@
     <!-- The info icon, Basil's rounded square with the "i" cut out. In headers it's the dark tint with a white "i" (a white
          block behind shows through the cut-out), darker while pinned open; beside a page title (.page-title-info,
          PageHeading) it's larger and white, light grey while hovered or pinned. The glyph fills 80% of its box, so it's
-         drawn at 125% to fill the slot. Other icons keep the round badge. -->
-    <span v-if="icon && isInfoIcon" :class="['relative text-sm w-[1.15em] h-[1.15em] [.page-title-info_&]:w-[1.3em] [.page-title-info_&]:h-[1.3em] flex justify-center items-center transition-colors',
+         drawn at 125% to fill the slot. Over art (.image-info, the error card) it's larger and keeps its hover tint so it stands out.
+         Other icons keep the round badge. -->
+    <span v-if="icon && isInfoIcon" :class="['relative text-sm [.image-info_&]:text-2xl w-[1.15em] h-[1.15em] [.page-title-info_&]:w-[1.3em] [.page-title-info_&]:h-[1.3em] flex justify-center items-center transition-colors',
       pinned
         ? 'text-surface-3 [.page-title-info_&]:text-soft'
-        : 'text-surface-4 hover:text-[#4a4f5f] [.page-title-info_&]:text-white [.page-title-info_&]:hover:text-soft']">
+        : 'text-surface-4 hover:text-[#4a4f5f] [.image-info_&]:text-[#4a4f5f] [.page-title-info_&]:text-white [.page-title-info_&]:hover:text-soft']">
       <span class="absolute inset-x-[38%] inset-y-[16%] bg-white [.page-title-info_&]:hidden" aria-hidden="true"></span>
       <basil-icon name="info" class="relative !w-[125%] !h-[125%]"></basil-icon>
     </span>
