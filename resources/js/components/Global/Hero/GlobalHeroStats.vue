@@ -77,7 +77,7 @@
         <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is how far the win rate is from 50%, weighted by how often the hero is picked when not banned.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
           <template #right>
             <!-- Open, the role and stat tabs on the title's line, left of Hide (wrapping under the title when the bar is narrow) -->
-            <div v-if="tierTabOpen" class="ml-auto self-start flex flex-wrap items-center justify-end gap-4" @click.stop>
+            <div v-if="tierTabOpen" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4" @click.stop>
               <tab-button :small="true" :tabs="tierRoleTabs" :ignoreclick="true" :overridedefaultside="tierRole" :key="'role' + tierRoleTabs.length" @tab-click="tierRole = $event"></tab-button>
               <tab-button :small="true" :tabs="tierStatTabs" :ignoreclick="true" :overridedefaultside="tierStat" :key="tierStatTabs.length" @tab-click="tierStat = $event"></tab-button>
               <button type="button" class="h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="true" @click="toggleTierList">
@@ -248,7 +248,7 @@
       <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (tierListCollapsed ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
         <panel-box title="Tier List" :subtitle="tierListCollapsed ? null : 'Heroes grouped by win rate'" :skeleton="true" :divider="false" :class="['relative md:!py-4 max-md:order-1', { 'tab-open': !tierListCollapsed, 'tab-open-left': !tierListCollapsed && patchNotesUrl }]">
           <template #right>
-            <div v-if="!tierListCollapsed" class="ml-auto self-start flex flex-wrap items-center justify-end gap-4">
+            <div v-if="!tierListCollapsed" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4">
               <div class="relative">
                 <tab-button class="invisible" :small="true" :tabs="skeletonRoleTabs" aria-hidden="true"></tab-button>
                 <skeleton-box class="absolute inset-0"></skeleton-box>
