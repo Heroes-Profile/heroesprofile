@@ -75,7 +75,7 @@
         <h2 class="text-lg">{{ $t('Problems?') }}</h2>
         <p>
           {{ $t('Open an issue on the') }}
-          <a class="link" href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues" target="_blank" rel="noopener">uploader's GitHub</a>
+          <a class="link-text" href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues" target="_blank" rel="noopener">uploader's GitHub</a>
           and include the log. <strong>{{ $t('Show log') }}</strong> in the uploader opens the folder.
         </p>
       </div>

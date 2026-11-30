@@ -35,14 +35,14 @@
     <template #data-source>
       <p>
         {{ $t('All statistics and player data displayed on this Site are derived from replay files voluntarily uploaded by the community through the') }}
-        <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a>{{ $t('. By uploading replays, users grant Heroes Profile permission to store, process, and display the data contained in those replays. Replay uploads are subject to the') }}
-        <a class="link" href="/Api/Terms">{{ $t('Heroes Profile API Terms of Service') }}</a>.
+        <a class="link-text" href="/Api">{{ $t('Heroes Profile API') }}</a>{{ $t('. By uploading replays, users grant Heroes Profile permission to store, process, and display the data contained in those replays. Replay uploads are subject to the') }}
+        <a class="link-text" href="/Api/Terms">{{ $t('Heroes Profile API Terms of Service') }}</a>.
       </p>
     </template>
     <template #profiles>
       <p>
         {{ $t('Player profiles are generated automatically from uploaded replay data and are publicly visible by default. Players who wish to hide their profile may set their account visibility to Private in their') }}
-        <a class="link" href="/Profile/Settings">{{ $t('Profile Settings') }}</a>
+        <a class="link-text" href="/Profile/Settings">{{ $t('Profile Settings') }}</a>
         {{ $t('after logging in with Battle.net.') }}
       </p>
     </template>
@@ -87,8 +87,8 @@
     <template #contact>
       <p>
         {{ $t('If you have any questions about these Terms, please contact us via the') }}
-        <a class="link" href="/Contact">{{ $t('Contact page') }}</a>
-        {{ $t('or email') }} <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>.
+        <a class="link-text" href="/Contact">{{ $t('Contact page') }}</a>
+        {{ $t('or email') }} <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>.
       </p>
         <custom-button class="self-start font-semibold" href="/Contact" text="Contact us" alt="Contact us" color="teal"></custom-button>
     </template>

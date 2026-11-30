@@ -90,11 +90,11 @@
         <div v-for="fact in facts" :key="fact.title" class="rounded-control bg-surface-1 p-5 flex flex-col gap-1">
           <span class="text-3xl font-bold text-white">{{ $t(fact.value) }}</span>
           <span class="font-semibold text-white">{{ $t(fact.title) }}</span>
-          <p class="text-sm mt-1"><template v-for="(part, index) in codeParts($t(fact.text))" :key="index"><a v-if="part.link" href="/Upload" class="link">{{ part.text }}</a><template v-else>{{ part.text }}</template></template></p>
+          <p class="text-sm mt-1"><template v-for="(part, index) in codeParts($t(fact.text))" :key="index"><a v-if="part.link" href="/Upload" class="link-text">{{ part.text }}</a><template v-else>{{ part.text }}</template></template></p>
         </div>
       </div>
       <div class="rounded-control bg-surface-1 p-4 md:pl-5 flex flex-wrap items-center justify-between gap-4 text-sm">
-        <p>{{ $t('Questions, or a larger integration in mind? Write to') }} <a href="mailto:zemill@heroesprofile.com" class="link">zemill@heroesprofile.com</a></p>
+        <p>{{ $t('Questions, or a larger integration in mind? Write to') }} <a href="mailto:zemill@heroesprofile.com" class="link-text">zemill@heroesprofile.com</a></p>
         <custom-button href="/Contact" color="teal" class="font-semibold" :alt="'Contact us'">{{ $t('Contact us') }}</custom-button>
       </div>
     </template>

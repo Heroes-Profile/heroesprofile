@@ -3,7 +3,7 @@
   <div id="twitch" class="bg-lighten p-6 mb-8 scroll-mt-4">
     <h2 class="text-lg mb-2">{{ $t('Twitch Extension') }} <span class="ml-1 px-2 py-0.5 rounded bg-yellow text-xs font-semibold align-middle">{{ $t('BETA') }}</span></h2>
     <div class="bg-darken border-l-4 border-yellow p-3 mb-4 text-sm">
-      <strong>{{ $t('Beta:') }}</strong> {{ $t('this tool is still in testing and you may encounter issues. Report problems at') }} <a href="/Contact" class="link">heroesprofile.com/Contact</a> {{ $t('or zemill@heroesprofile.com.') }}
+      <strong>{{ $t('Beta:') }}</strong> {{ $t('this tool is still in testing and you may encounter issues. Report problems at') }} <a href="/Contact" class="link-text">heroesprofile.com/Contact</a> {{ $t('or zemill@heroesprofile.com.') }}
     </div>
     <p class="text-sm text-gray-medium mb-4">
       {{ $t('Show your viewers the lobby, heroes, talents and player stats of the game you are playing, live on your Twitch stream. Included with any paid plan, with a free month to try it.') }}
@@ -53,7 +53,7 @@
           <p class="text-sm">{{ accessText }}</p>
           <p v-if="!entitled" class="text-sm mt-3">
             {{ $t('Any paid API plan, or a linked Patreon pledge of $5 or more, includes the Twitch extension.') }}
-            <a href="/Api/Account/Billing" class="link">{{ $t('Choose a plan') }}</a>
+            <a href="/Api/Account/Billing" class="link-text">{{ $t('Choose a plan') }}</a>
             {{ $t('or link Patreon in the Patreon section above.') }}
           </p>
         </div>
@@ -189,7 +189,7 @@
         <div class="bg-darken p-4 mb-4">
           <h3 class="font-semibold mb-4">{{ $t('5. Heroes Profile Streamer Page') }}</h3>
           <p class="text-sm text-gray-medium mb-4">
-            {{ $t('List your channel on') }} <a href="/Twitch" class="link">heroesprofile.com/Twitch</a>{{ $t(', where viewers can find streamers using the extension. Live channels are shown first. Your channel appears once you have played a game with the uploader running, and drops off after :listingdays days without one.', { listingdays: listingdays }) }}
+            {{ $t('List your channel on') }} <a href="/Twitch" class="link-text">heroesprofile.com/Twitch</a>{{ $t(', where viewers can find streamers using the extension. Live channels are shown first. Your channel appears once you have played a game with the uploader running, and drops off after :listingdays days without one.', { listingdays: listingdays }) }}
           </p>
 
           <div v-if="listingPending" class="bg-darken border-l-4 border-yellow p-3 mb-4 text-sm">
@@ -213,7 +213,7 @@
             <input type="checkbox" v-model="acceptTerms" class="mt-1" />
             <span>
               {{ $t('I have read and agree to the') }}
-              <a href="/Twitch/Guidelines" target="_blank" rel="noopener" class="link">{{ $t('streamer code of conduct') }}</a>{{ $t(': no racism, sexism or misogyny, homophobia or transphobia, hate speech or harassment, and I follow Twitch\'s Community Guidelines. Heroes Profile may remove my listing at any time.') }}
+              <a href="/Twitch/Guidelines" target="_blank" rel="noopener" class="link-text">{{ $t('streamer code of conduct') }}</a>{{ $t(': no racism, sexism or misogyny, homophobia or transphobia, hate speech or harassment, and I follow Twitch\'s Community Guidelines. Heroes Profile may remove my listing at any time.') }}
             </span>
           </label>
 
@@ -230,7 +230,7 @@
         <div class="bg-darken p-4">
           <h3 class="font-semibold mb-4">{{ $t('6. Turn It On in Twitch') }}</h3>
           <ol class="text-sm list-decimal list-inside space-y-1">
-            <li>{{ $t('Open the') }} <a href="https://dashboard.twitch.tv/extensions/chu7yxvts476q2ys0pben0ij8iagsk-2.0.0" target="_blank" rel="noopener" class="link">{{ $t('Heroes Profile extension on Twitch') }}</a>{{ $t(', or in your Twitch Creator Dashboard open') }} <strong>{{ $t('Extensions') }}</strong> {{ $t('and search for') }} <strong>Heroes Profile</strong>.</li>
+            <li>{{ $t('Open the') }} <a href="https://dashboard.twitch.tv/extensions/chu7yxvts476q2ys0pben0ij8iagsk-2.0.0" target="_blank" rel="noopener" class="link-text">{{ $t('Heroes Profile extension on Twitch') }}</a>{{ $t(', or in your Twitch Creator Dashboard open') }} <strong>{{ $t('Extensions') }}</strong> {{ $t('and search for') }} <strong>Heroes Profile</strong>.</li>
             <li>{{ $t('Install it and activate it as a') }} <strong>{{ $t('Video Component') }}</strong>.</li>
             <li>{{ $t('In the Heroes Profile Uploader, paste your uploader key and tick') }} <strong>{{ $t('Twitch Extension') }}</strong>.</li>
             <li>{{ $t('Start a game. Your viewers will see the lobby, heroes and talents as they are picked.') }}</li>

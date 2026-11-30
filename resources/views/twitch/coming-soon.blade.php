@@ -10,7 +10,7 @@
       you are playing. It is with Twitch for review, so it cannot be added to a channel yet.
     </p>
     <p>
-      We will announce it here and on <a href="/Api/Account" class="link">the API portal</a> as soon
+      We will announce it here and on <a href="/Api/Account" class="link-text">the API portal</a> as soon
       as it is approved.
     </p>
   </div>

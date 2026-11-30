@@ -104,7 +104,7 @@
 
           <h3 class="text-sm uppercase text-lteal mb-2">{{ $t('Authentication') }}</h3>
           <p class="text-sm mb-4">
-            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="bg-yellow text-black rounded px-2 py-1 text-xs">{{ $t('no key needed') }}</span>
+            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link-text">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="bg-yellow text-black rounded px-2 py-1 text-xs">{{ $t('no key needed') }}</span>
             {{ $t('are the exception.') }}
           </p>
 
@@ -223,7 +223,7 @@
 
             <div class="mb-4">
               <div v-if="!authenticated" class="text-sm text-gray-medium">
-                <a href="/Api/Login" class="link">{{ $t('Sign in') }}</a> {{ $t('to run this endpoint from here.') }}
+                <a href="/Api/Login" class="link-text">{{ $t('Sign in') }}</a> {{ $t('to run this endpoint from here.') }}
               </div>
 
               <!-- The Try endpoint only issues GET. -->

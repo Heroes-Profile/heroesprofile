@@ -29,7 +29,7 @@
         </p>
 
         <p class="text-sm text-gray-medium">
-          {{ $t('Write to') }} <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
+          {{ $t('Write to') }} <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
           {{ $t('if you think this is wrong, or you are not sure what we are asking for.') }}
         </p>
 
@@ -204,7 +204,7 @@
 
         <h3 class="mt-8 mb-2">{{ $t('Change Password') }}</h3>
         <p class="text-sm text-gray-medium mb-4">
-          {{ $t('Forgotten it?') }} <a class="link" href="/Api/Password/Forgot">{{ $t('Reset it by email') }}</a> {{ $t('instead.') }}
+          {{ $t('Forgotten it?') }} <a class="link-text" href="/Api/Password/Forgot">{{ $t('Reset it by email') }}</a> {{ $t('instead.') }}
         </p>
 
         <label class="block text-sm mb-1" for="current-password">{{ $t('Current password') }}</label>
@@ -256,7 +256,7 @@
           <template v-else>{{ $t('Until you do, calls made with your keys are refused.') }}</template>
         </p>
         <p class="text-sm text-gray-medium mb-4">
-          {{ $t('What you are building with the API. Required before subscribing, and it is the project the licence in our') }} <a class="link" href="/Api/Terms">{{ $t('terms') }}</a> {{ $t('covers — if it changes significantly, update it here. The website is optional: a site, an overlay, a bot\'s page — anywhere our data ends up.') }}
+          {{ $t('What you are building with the API. Required before subscribing, and it is the project the licence in our') }} <a class="link-text" href="/Api/Terms">{{ $t('terms') }}</a> {{ $t('covers — if it changes significantly, update it here. The website is optional: a site, an overlay, a bot\'s page — anywhere our data ends up.') }}
         </p>
 
         <label class="block text-sm mb-1" for="project-name">{{ $t('Project name') }}</label>
@@ -330,7 +330,7 @@
         <h2 class="text-lg mb-2">{{ $t('Player Analytics') }}</h2>
         <p class="text-sm text-gray-medium mb-4">
           {{ $t('Any paid plan, or a Patreon pledge that includes API access, also unlocks') }}
-          <a href="/Analytics" class="link">{{ $t('Player Analytics') }}</a> {{ $t('on heroesprofile.com for one Battle.net account: deep replay analysis of that player\'s season games. Link the account you play on.') }}
+          <a href="/Analytics" class="link-text">{{ $t('Player Analytics') }}</a> {{ $t('on heroesprofile.com for one Battle.net account: deep replay analysis of that player\'s season games. Link the account you play on.') }}
         </p>
 
         <div v-if="analyticserror" class="bg-red p-3 mb-4">{{ analyticserror }}</div>

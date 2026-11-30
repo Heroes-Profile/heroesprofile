@@ -21,7 +21,7 @@
               </p>
               <p v-else class="font-normal">
                 {{ $t('Only users who upload replays through an approved automatic uploader will be able to rank on the leaderboards.') }}
-                <template v-for="(part, index) in $t('The :link works on Windows, macOS and Linux.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases" target="_blank" rel="noopener noreferrer" class="link">{{ $t('Heroes Profile Uploader') }}</a></template></template>
+                <template v-for="(part, index) in $t('The :link works on Windows, macOS and Linux.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases" target="_blank" rel="noopener noreferrer" class="link-text">{{ $t('Heroes Profile Uploader') }}</a></template></template>
                 {{ $t('For any questions, please contact :email.', { email: 'zemill@heroesprofile.com' }) }}
               </p>
             </round-image>
@@ -194,7 +194,7 @@
                       <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" @click.stop>
                         <p class="font-normal normal-case">
                           {{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season, each measured against the other players on this leaderboard. Games played is capped relative to the top players, so playing lots of games alone can't carry someone to the top.") }}
-                          <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link">{{ $t('FAQ') }}</a></template></template>
+                          <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
                         </p>
                       </round-image>
                     </span>

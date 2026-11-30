@@ -65,8 +65,8 @@
             {{ $t('For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.') }}
           </p>
           <p class="bg-surface-1 rounded-control p-4 text-xs text-subtext">
-            {{ $t('Building something with our data? Any paid') }} <a class="link" href="/Api">{{ $t('Heroes Profile API') }}</a> {{ $t('plan includes Player Analytics too: link your Battle.net account on your') }}
-            <a class="link" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
+            {{ $t('Building something with our data? Any paid') }} <a class="link-text" href="/Api">{{ $t('Heroes Profile API') }}</a> {{ $t('plan includes Player Analytics too: link your Battle.net account on your') }}
+            <a class="link-text" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
           </p>
         </panel-box>
       </div>

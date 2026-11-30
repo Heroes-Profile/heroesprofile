@@ -26,8 +26,8 @@
 
     <p v-if="links" class="text-xs text-gray-medium">
       {{ $t('All files are on the') }}
-      <a class="link" :href="repository + '/releases/latest'" target="_blank" rel="noopener">{{ $t('latest release') }}</a>{{ $t(', with') }}
-      <a class="link" :href="repository + '/blob/master/packaging/INSTALL.md'" target="_blank" rel="noopener">{{ $t('install instructions') }}</a>.
+      <a class="link-text" :href="repository + '/releases/latest'" target="_blank" rel="noopener">{{ $t('latest release') }}</a>{{ $t(', with') }}
+      <a class="link-text" :href="repository + '/blob/master/packaging/INSTALL.md'" target="_blank" rel="noopener">{{ $t('install instructions') }}</a>.
     </p>
   </div>
 </template>

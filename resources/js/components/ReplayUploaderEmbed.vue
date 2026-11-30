@@ -20,7 +20,7 @@
 
       <p class="text-xs text-subtext">
         Upload every game automatically with the
-        <a class="link" href="/Upload" target="_blank" rel="noopener">Heroes Profile desktop uploader</a>.
+        <a class="link-text" href="/Upload" target="_blank" rel="noopener">Heroes Profile desktop uploader</a>.
       </p>
     </div>
   </div>

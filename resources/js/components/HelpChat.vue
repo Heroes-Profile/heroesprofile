@@ -357,7 +357,7 @@ export default {
         } catch (e) {
           // A stray % that isn't an escape: show the path as written
         }
-        return `${lead}<a href="${trimmed}" class="link"${external ? ' target="_blank" rel="noopener"' : ''}>${shown}</a>${rest}`;
+        return `${lead}<a href="${trimmed}" class="link-text"${external ? ' target="_blank" rel="noopener"' : ''}>${shown}</a>${rest}`;
       });
 
       // Runs of "- " lines become a list, styled like the FAQ's

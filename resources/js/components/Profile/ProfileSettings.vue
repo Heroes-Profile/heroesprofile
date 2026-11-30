@@ -295,9 +295,9 @@
 
     <div class="text-center text-sm text-subtext">
       To request new settings, please contact us directly at
-      <a href="mailto:Zemill@heroesprofile.com" class="link">Zemill@heroesprofile.com</a>,
+      <a href="mailto:Zemill@heroesprofile.com" class="link-text">Zemill@heroesprofile.com</a>,
       or open a discussion on
-      <a href="https://github.com/Heroes-Profile/heroesprofile/discussions" target="_blank" class="link">GitHub</a>.
+      <a href="https://github.com/Heroes-Profile/heroesprofile/discussions" target="_blank" class="link-text">GitHub</a>.
     </div>
   </div>
   </div>

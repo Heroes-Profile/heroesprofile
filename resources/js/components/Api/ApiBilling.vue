@@ -17,7 +17,7 @@
         <p class="text-sm">
           <strong>{{ $t('Your API calls are returning example data.') }}</strong>
           {{ $t('Subscribing does not change that on its own — live data is switched on from your') }}
-          <a href="/Api/Account" class="link hover:text-lteal">{{ $t('account page') }}</a>{{ $t('. Responses carry') }} <code class="text-lteal">X-HP-Data-Source: fixture</code> {{ $t('while this is the case.') }}
+          <a href="/Api/Account" class="link-text hover:text-lteal">{{ $t('account page') }}</a>{{ $t('. Responses carry') }} <code class="text-lteal">X-HP-Data-Source: fixture</code> {{ $t('while this is the case.') }}
         </p>
       </div>
 
@@ -25,7 +25,7 @@
         <p class="text-sm">
           <strong>{{ $t('The Twitch extension is not live yet.') }}</strong>
           {{ $t('It is waiting on review by Twitch. Please do not subscribe just for the extension until we announce it, or until its settings appear on your') }}
-          <a href="/Api/Account" class="link hover:text-lteal">{{ $t('account page') }}</a>{{ $t('. Once it is live it comes with a free trial, so you can try it there before paying.') }}
+          <a href="/Api/Account" class="link-text hover:text-lteal">{{ $t('account page') }}</a>{{ $t('. Once it is live it comes with a free trial, so you can try it there before paying.') }}
         </p>
       </div>
 

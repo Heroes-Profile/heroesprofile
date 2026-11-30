@@ -84,7 +84,7 @@
                   <td class="py-3 px-4 whitespace-nowrap">
                     <a v-if="!page.url.includes('{')" :href="page.url" class="inline-flex items-center text-header link-row">{{ page.url }}</a>
                     <span v-else>{{ page.url }}</span>
-                    <div v-if="page.hero_url" class="text-xs text-subtext">{{ $t('One hero:') }} <a :href="page.hero_url.replace('{hero}', 'Abathur')" class="link">{{ page.hero_url.replace('{hero}', 'Abathur') }}</a></div>
+                    <div v-if="page.hero_url" class="text-xs text-subtext">{{ $t('One hero:') }} <a :href="page.hero_url.replace('{hero}', 'Abathur')" class="link-text">{{ page.hero_url.replace('{hero}', 'Abathur') }}</a></div>
                   </td>
                   <td class="py-3 px-4 text-subtext">{{ page.description }}</td>
                 </tr>

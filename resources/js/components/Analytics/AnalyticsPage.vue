@@ -65,7 +65,7 @@
         <p v-if="trialDaysLeft !== null" class="text-subtext">
           {{ $t(':trialstage free trial: :trialdaysleft :days left.', { trialstage: trialStage, trialdaysleft: trialDaysLeft, days: trialDaysLeft === 1 ? $t('day') : $t('days') }) }}
           <template v-if="trialDaysLeft <= 2">
-            {{ $t('To keep Analytics after that,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a> {{ $t('and link it to your account.') }}
+            {{ $t('To keep Analytics after that,') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a> {{ $t('and link it to your account.') }}
           </template>
         </p>
         <!-- Games processed before a newer version: what they're missing; the button above updates them -->
@@ -76,8 +76,8 @@
         <p v-if="status.free && !locked" class="text-subtext">
           {{ $t('Your :trialstage free processing covers :limit games, newest first, including games processed in the replay viewer: :left left.', { trialstage: trialStage, limit: status.free.limit, left: status.free.left }) }}
           <template v-if="status.free.left < status.total - status.done">
-            {{ $t('To process the rest,') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a>
-            {{ $t('or link a paid') }} <a class="link" href="/Api">{{ $t('API plan') }}</a>.
+            {{ $t('To process the rest,') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a>
+            {{ $t('or link a paid') }} <a class="link-text" href="/Api">{{ $t('API plan') }}</a>.
           </template>
         </p>
         <p v-if="error" class="text-red">{{ error }}</p>

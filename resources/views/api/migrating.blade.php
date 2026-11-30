@@ -17,7 +17,7 @@
       </p>
       <p class="text-sm mt-2">
         {{ __('If v1 does not cover something you rely on today,') }}
-        <a href="#missing" class="link">{{ __('tell us before you activate') }}</a> {{ __('— not after.') }}
+        <a href="#missing" class="link-text">{{ __('tell us before you activate') }}</a> {{ __('— not after.') }}
       </p>
     </div>
 
@@ -28,7 +28,7 @@
       </li>
       <li>{{ __('Send your key as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code> {{ __('instead of') }} <code>?api_token=</code></li>
       <li>{{ __('Create a new key here — old keys do not carry over, and this one is shown once') }}</li>
-      <li>{{ __('Most paths changed shape. The') }} <a href="/Api/Docs" class="link">{{ __('docs') }}</a> {{ __('list every one') }}</li>
+      <li>{{ __('Most paths changed shape. The') }} <a href="/Api/Docs" class="link-text">{{ __('docs') }}</a> {{ __('list every one') }}</li>
       <li>{{ __('Global statistics can answer') }} <code class="text-lteal">202</code> {{ __('with a job to poll instead of data') }}</li>
     </ul>
 
@@ -46,7 +46,7 @@
 
     <h2 class="text-2xl mb-3">{{ __('Authentication') }}</h2>
     <p class="text-sm mb-3">
-      {{ __('Create a new key on your') }} <a href="/Api/Account" class="link">{{ __('account page') }}</a> {{ __('— old keys do not carry over. It is shown once, so copy it then; if you lose it, revoke it and make another.') }}
+      {{ __('Create a new key on your') }} <a href="/Api/Account" class="link-text">{{ __('account page') }}</a> {{ __('— old keys do not carry over. It is shown once, so copy it then; if you lose it, revoke it and make another.') }}
     </p>
     <p class="text-sm mb-3">
       {{ __('Send it as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code>.
@@ -61,7 +61,7 @@
 
     <h2 class="text-2xl mb-3">{{ __('Where each endpoint went') }}</h2>
     <p class="text-sm mb-4">
-      {{ __('Read the notes, not just the paths. The old API answered almost everything with a flat array of database rows; v1 answers with named objects, and several are sectioned or paginated.') }} <strong>{{ __('Most integrations will need their parsing changed, not only their URLs.') }}</strong> {{ __('The') }} <a href="/Api/Docs" class="link">{{ __('docs') }}</a> {{ __('carry the exact shape of every response, taken from real output.') }}
+      {{ __('Read the notes, not just the paths. The old API answered almost everything with a flat array of database rows; v1 answers with named objects, and several are sectioned or paginated.') }} <strong>{{ __('Most integrations will need their parsing changed, not only their URLs.') }}</strong> {{ __('The') }} <a href="/Api/Docs" class="link-text">{{ __('docs') }}</a> {{ __('carry the exact shape of every response, taken from real output.') }}
     </p>
     <table class="w-full rounded-table mb-4">
       <thead>
@@ -105,7 +105,7 @@
       </tbody>
     </table>
     <p class="text-sm text-gray-medium mb-8">
-      {{ __('v1 also adds endpoints the old API never had — compositions, draft, party, per-map and per-role player breakdowns, friend/foe, matchups, leaderboards and the talent builder, and for NGS standings, teams, divisions, player search and match histories. The') }} <a href="/Api/Docs" class="link">{{ __('docs') }}</a> {{ __('list them all.') }}
+      {{ __('v1 also adds endpoints the old API never had — compositions, draft, party, per-map and per-role player breakdowns, friend/foe, matchups, leaderboards and the talent builder, and for NGS standings, teams, divisions, player search and match histories. The') }} <a href="/Api/Docs" class="link-text">{{ __('docs') }}</a> {{ __('list them all.') }}
     </p>
 
     <h2 class="text-2xl mb-3">{{ __('New in v1') }}</h2>
@@ -175,7 +175,7 @@
         </tr>
         <tr>
           <td class="py-2 px-3">/NGS/Games/Delete</td>
-          <td class="py-2 px-3">{{ __('No longer available with an NGS key. If a game needs removing,') }} <a href="#missing" class="link">{{ __('get in touch') }}</a>.</td>
+          <td class="py-2 px-3">{{ __('No longer available with an NGS key. If a game needs removing,') }} <a href="#missing" class="link-text">{{ __('get in touch') }}</a>.</td>
         </tr>
         <tr>
           <td class="py-2 px-3">/ML/Games/Upload</td>
@@ -296,7 +296,7 @@ HTTP/1.1 200 OK              done — this is the data
     <p class="text-sm mb-6">
       {{ __('Some old endpoints took a hero id and others a name. v1 takes a') }}
       <strong>{{ __('name') }}</strong> {{ __('everywhere and translates internally. The') }}
-      <a href="/Api/Docs#variables" class="link">{{ __('Variables') }}</a> {{ __('section lists every accepted value for every parameter.') }}
+      <a href="/Api/Docs#variables" class="link-text">{{ __('Variables') }}</a> {{ __('section lists every accepted value for every parameter.') }}
     </p>
 
     <h3 class="text-lg mb-2">{{ __('Older patches are no longer queryable') }}</h3>
@@ -308,10 +308,10 @@ HTTP/1.1 200 OK              done — this is the data
 
     <h2 class="text-2xl mb-3">{{ __('Testing before you switch') }}</h2>
     <p class="text-sm mb-3">
-      {{ __('A new account receives') }} <strong>{{ __('example data') }}</strong> {{ __('until you activate live data: real response shapes with placeholder values, costing no quota. Build against that, then activate when you are ready. You can switch back to example data at any time from your') }} <a href="/Api/Account" class="link">{{ __('account page') }}</a>.
+      {{ __('A new account receives') }} <strong>{{ __('example data') }}</strong> {{ __('until you activate live data: real response shapes with placeholder values, costing no quota. Build against that, then activate when you are ready. You can switch back to example data at any time from your') }} <a href="/Api/Account" class="link-text">{{ __('account page') }}</a>.
     </p>
     <p class="text-sm mb-8">
-      {{ __('Every read endpoint can also be run from the') }} <a href="/Api/Docs" class="link">{{ __('docs') }}</a>
+      {{ __('Every read endpoint can also be run from the') }} <a href="/Api/Docs" class="link-text">{{ __('docs') }}</a>
       {{ __('with your own key, which is the quickest way to see a real response shape. The ones that change data — uploads — cannot.') }}
     </p>
 
@@ -320,12 +320,12 @@ HTTP/1.1 200 OK              done — this is the data
       {{ __('v1 is a rewrite, not a port, and a few things the old API returned were dropped deliberately. If you depend on something that is gone, or a field you used is not in the new response,') }} <strong>{{ __('get in touch before you activate live data') }}</strong>.
     </p>
     <p class="text-sm mb-3">
-      {{ __('The timing matters. Activating expires your old key immediately, so finding the gap afterwards leaves you with no working key on either API until it is resolved. Check the') }} <a href="/Api/Docs" class="link">{{ __('docs') }}</a> {{ __('against what you actually use first, and raise anything missing while your old key still works.') }}
+      {{ __('The timing matters. Activating expires your old key immediately, so finding the gap afterwards leaves you with no working key on either API until it is resolved. Check the') }} <a href="/Api/Docs" class="link-text">{{ __('docs') }}</a> {{ __('against what you actually use first, and raise anything missing while your old key still works.') }}
     </p>
     <p class="text-sm mb-3">
-      {{ __('Email') }} <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
+      {{ __('Email') }} <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
       {{ __('or open an issue on') }}
-      <a class="link" href="https://github.com/Heroes-Profile/heroesprofile/issues/new" target="_blank" rel="noopener">{{ __('GitHub') }}</a>{{ __('. Either is fine — GitHub is easier to track, email is fine if the details are private.') }}
+      <a class="link-text" href="https://github.com/Heroes-Profile/heroesprofile/issues/new" target="_blank" rel="noopener">{{ __('GitHub') }}</a>{{ __('. Either is fine — GitHub is easier to track, email is fine if the details are private.') }}
     </p>
     <p class="text-sm">
       {{ __('Tell us which endpoint and field, and what you use it for. The second part is the useful one: it is often available under a different name or shape, and knowing the purpose is what lets us point you at it — or decide it is worth adding back.') }}

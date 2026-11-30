@@ -20,7 +20,7 @@
           <p v-else-if="block.formula" class="text-sm bg-surface-1 rounded-control px-3 py-2 mb-2 overflow-x-auto">{{ block.formula }}</p>
           <p v-else-if="block.parts" class="text-sm leading-relaxed text-subtext mb-2">
             <template v-for="(part, i) in block.parts" :key="i">
-              <a v-if="part.href" :href="part.href" target="_blank" class="link">{{ part.label }}</a>
+              <a v-if="part.href" :href="part.href" target="_blank" class="link-text">{{ part.label }}</a>
               <template v-else>{{ part }}</template>
             </template>
           </p>

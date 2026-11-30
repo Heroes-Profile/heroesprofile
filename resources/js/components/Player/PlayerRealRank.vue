@@ -61,7 +61,7 @@
           <li>{{ $t("Play Storm League. Once a game's replay is uploaded, the ranks read from its loading screen show up here, for you and for everyone else in that game.") }}</li>
         </ol>
         <p>{{ $t('Rank reading is off until you turn it on.') }}
-          <a class="link" href="/Upload/Uploader#rank-reading">{{ $t('How rank reading works') }}</a>.
+          <a class="link-text" href="/Upload/Uploader#rank-reading">{{ $t('How rank reading works') }}</a>.
         </p>
         <custom-button href="/Upload" text="Get The Uploader" alt="Download the Heroes Profile replay uploader" color="blue"></custom-button>
       </div>

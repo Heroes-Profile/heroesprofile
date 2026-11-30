@@ -21,7 +21,7 @@
 
       <p class="mb-6">
         {{ $t('Skill Tree Development, LLC (referred to as Heroes Profile in this document) operates the Heroes Profile API. These terms cover the API and the developer portal. Use of the rest of www.heroesprofile.com is covered by the') }}
-        <a class="link" href="/Terms/Of/Service">{{ $t('site terms of service') }}</a>.
+        <a class="link-text" href="/Terms/Of/Service">{{ $t('site terms of service') }}</a>.
       </p>
 
       <h3 class="text-xl mb-2">{{ $t('1. Terms') }}</h3>
@@ -34,11 +34,11 @@
 
       <h3 class="text-xl mb-2">{{ $t('2. Subscriptions') }}</h3>
       <p class="mb-3">
-        {{ $t('In order to access the API, you are required to register for an account and provide additional information, such as contact information and a valid email address. We will contact you at this email address only with important information about your account. Heroes Profile (Skill Tree Development, LLC) will store this information in accordance with our') }} <a class="link" href="/Api/Privacy">{{ $t('privacy policy') }}</a>.
+        {{ $t('In order to access the API, you are required to register for an account and provide additional information, such as contact information and a valid email address. We will contact you at this email address only with important information about your account. Heroes Profile (Skill Tree Development, LLC) will store this information in accordance with our') }} <a class="link-text" href="/Api/Privacy">{{ $t('privacy policy') }}</a>.
       </p>
       <p class="mb-3">
         {{ $t('A subscription is required in order to use the API, apart from the keyless replay upload endpoints described in section 1. Pricing is listed on the') }}
-        <a class="link" href="/Api">{{ $t('API home page') }}</a>{{ $t('. We may change pricing or features of pricing tiers at any time, but will give you advance notice of 30 days via email if changes will affect your monthly subscription costs.') }}
+        <a class="link-text" href="/Api">{{ $t('API home page') }}</a>{{ $t('. We may change pricing or features of pricing tiers at any time, but will give you advance notice of 30 days via email if changes will affect your monthly subscription costs.') }}
       </p>
       <p class="mb-3">
         {{ $t('Access we grant directly, or through a Patreon pledge, counts as a subscription for these terms. It starts when we grant it and ends when we withdraw it or the pledge stops.') }}
@@ -48,8 +48,8 @@
       </p>
       <p class="mb-3">
         {{ $t('By making payment to us for a subscription plan, you authorize us to charge your payment method monthly at the subscription cost for the plan you chose. Your subscription will auto-renew until terminated. You can cancel your membership at any time from the') }}
-        <a class="link" href="/Api/Account/Billing">{{ $t('billing page') }}</a> {{ $t('or by emailing us at') }}
-        <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>{{ $t('. You must cancel before the subscription renews in order to avoid fees for the next month. Your past invoices are listed on the billing page.') }}
+        <a class="link-text" href="/Api/Account/Billing">{{ $t('billing page') }}</a> {{ $t('or by emailing us at') }}
+        <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>{{ $t('. You must cancel before the subscription renews in order to avoid fees for the next month. Your past invoices are listed on the billing page.') }}
       </p>
       <p class="mb-3">
         {{ $t('Some payment methods may incur additional fees from your payment provider; we are not responsible for any additional fees.') }}
@@ -181,7 +181,7 @@
         </li>
         <li>
           {{ $t('Developer Tier is intended for large dataset-driven analysis and similar high-scale use cases. Access requires independent') }}
-          <a class="link" href="/Api/DeveloperTier">{{ $t('review and approval of your project') }}</a>
+          <a class="link-text" href="/Api/DeveloperTier">{{ $t('review and approval of your project') }}</a>
           {{ $t('by Heroes Profile. Approval is for the project described on your account page (section 2). A significant change to that project needs approval again, and we may ask you how you store and use the data.') }}
         </li>
         <li>

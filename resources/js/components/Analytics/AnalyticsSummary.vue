@@ -19,7 +19,7 @@
         </div>
         <div class="bg-surface-1 rounded-control p-5">
           <h3 class="font-semibold mb-2">{{ $t('Keeping Analytics') }}</h3>
-          <p class="text-subtext">{{ $t('Analytics is in alpha, with a free trial for every Battle.net account, and a new one with each stage of development. To keep it, subscribe on') }} <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">Patreon</a> {{ $t('at any tier, or hold any paid') }} <a class="link" href="/Api">{{ $t('API plan') }}</a> {{ $t('and link your Battle.net account on your API account page.') }}</p>
+          <p class="text-subtext">{{ $t('Analytics is in alpha, with a free trial for every Battle.net account, and a new one with each stage of development. To keep it, subscribe on') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">Patreon</a> {{ $t('at any tier, or hold any paid') }} <a class="link-text" href="/Api">{{ $t('API plan') }}</a> {{ $t('and link your Battle.net account on your API account page.') }}</p>
         </div>
       </div>
     </analytics-heading>

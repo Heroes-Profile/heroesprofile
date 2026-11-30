@@ -55,12 +55,12 @@
           </div>
           <p v-if="currentRow" class="text-sm text-subtext -mt-2">{{ $t(':tier · :gametype league tier', { tier: $t(currentTier), gametype: gameTypeName }) }}</p>
 
-          <!-- One row per league, best first; yours names your division -->
-          <div class="flex flex-col gap-1.5">
+          <!-- One row per league, best first; yours names your division. The rows share the height the chart beside gives the card -->
+          <div class="flex-1 flex flex-col gap-1.5">
             <span class="text-xs font-bold uppercase text-subtext">{{ $t('League tier breakdown') }}</span>
             <template v-for="league in leagues" :key="league.tier">
               <button type="button" :disabled="!league.divisions.length" :aria-expanded="!!openLeagues[league.tier]" @click="openLeagues = openLeagues[league.tier] ? {} : { [league.tier]: true }"
-                :class="['flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors', league.current ? 'bg-surface-2 font-bold' : 'bg-surface-1', league.divisions.length ? 'hover:bg-surface-3 cursor-pointer' : 'cursor-default']">
+                :class="['flex-1 flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors', league.current ? 'bg-surface-2 font-bold' : 'bg-surface-1', league.divisions.length ? 'hover:bg-surface-3 cursor-pointer' : 'cursor-default']">
                 <span class="px-2.5 py-0.5 rounded-lg text-xs font-medium" :style="tierStyle(league.label)">{{ $t(league.label) }}</span>
                 <span class="flex items-center gap-2 text-sm tabular-nums">
                   {{ league.range }}
@@ -187,9 +187,9 @@
             <span class="text-4xl font-bold leading-none skeleton-text">0,000</span>
           </div>
           <p class="text-sm -mt-2"><span class="skeleton-text">Diamond 3 · Storm League league tier</span></p>
-          <div class="flex flex-col gap-1.5">
+          <div class="flex-1 flex flex-col gap-1.5">
             <span class="text-xs font-bold uppercase skeleton-text w-fit">{{ $t('League tier breakdown') }}</span>
-            <div v-for="row in 6" :key="row" class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 bg-surface-1">
+            <div v-for="row in 6" :key="row" class="flex-1 flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 bg-surface-1">
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-medium skeleton-text">Platinum</span>
               <span class="text-sm skeleton-text">0,000 – 0,000</span>
             </div>

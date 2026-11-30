@@ -586,7 +586,7 @@
           </div>
         </div>
         <div v-else class="xalatath-recap-card p-4">
-          <a class="link" href="/Authenticate/Battlenet">{{ $t('Log in with Battle.net') }}</a> {{ $t('to see how much you fed the Void.') }}
+          <a class="link-text" href="/Authenticate/Battlenet">{{ $t('Log in with Battle.net') }}</a> {{ $t('to see how much you fed the Void.') }}
         </div>
         <div class="flex flex-wrap items-center gap-3 mt-4 text-sm">
           <span class="opacity-75">{{ $t('Spread the word:') }}</span>

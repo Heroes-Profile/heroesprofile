@@ -58,7 +58,7 @@
 
       <p class="text-sm text-gray-medium">
         {{ $t('NGS replay upload is granted per organisation rather than sold, so it is not listed here.') }}
-        <a class="link" href="/Api">{{ $t('Back to plans') }}</a>.
+        <a class="link-text" href="/Api">{{ $t('Back to plans') }}</a>.
       </p>
     </div>
   </div>

@@ -8,7 +8,7 @@
 
       <p class="mb-6">
         {{ $t('Skill Tree Development, LLC (referred to as Heroes Profile in this document) operates the Heroes Profile API. This policy covers the API developer portal and API accounts. Cookies and analytics on the rest of www.heroesprofile.com are covered by the') }}
-        <a class="link" href="/Privacy/Policy">{{ $t('site privacy policy') }}</a>.
+        <a class="link-text" href="/Privacy/Policy">{{ $t('site privacy policy') }}</a>.
       </p>
 
       <h3 class="text-xl mb-2">{{ $t('1. Account Information') }}</h3>
@@ -56,7 +56,7 @@
       </p>
       <p class="mb-3">
         {{ $t('Players can hide their profile by setting it to private in') }}
-        <a class="link" href="/Profile/Settings">{{ $t('Profile Settings') }}</a>{{ $t('. The API will not serve data for a private player: player endpoints refuse the request, and match endpoints remove the player from the response.') }}
+        <a class="link-text" href="/Profile/Settings">{{ $t('Profile Settings') }}</a>{{ $t('. The API will not serve data for a private player: player endpoints refuse the request, and match endpoints remove the player from the response.') }}
       </p>
       <p class="mb-6">
         {{ $t('We do not link your API account information with BattleTags or with anything else returned by the API. Your account and the data you retrieve are held separately.') }}
@@ -67,7 +67,7 @@
         {{ $t('When you retrieve player data through the API and display or store it, you decide why and how that data is used on your own surfaces. You are not acting on our behalf when you do, and we are not responsible for what you do with it. Meeting whatever obligations apply to your own project is down to you.') }}
       </p>
       <p class="mb-6">
-        {{ $t('The') }} <a class="link" href="/Api/Terms">{{ $t('API terms of service') }}</a> {{ $t('also require you to poll our privacy change feed and to remove a player\'s data within 24 hours of them going private. This policy describes what we do with data; it does not cover what you do with it once you have retrieved it.') }}
+        {{ $t('The') }} <a class="link-text" href="/Api/Terms">{{ $t('API terms of service') }}</a> {{ $t('also require you to poll our privacy change feed and to remove a player\'s data within 24 hours of them going private. This policy describes what we do with data; it does not cover what you do with it once you have retrieved it.') }}
       </p>
 
       <h3 class="text-xl mb-2">{{ $t('8. Security And Breaches') }}</h3>
@@ -82,7 +82,7 @@
 
       <h3 class="text-xl mb-2">{{ $t('10. Contact') }}</h3>
       <p class="mb-6">
-        {{ $t('If you have any questions or concerns, please contact us at') }} <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>.
+        {{ $t('If you have any questions or concerns, please contact us at') }} <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>.
       </p>
 
       <div class="copyright text-sm text-gray-medium">{{ $t('Skill Tree Development, LLC | Heroes Profile') }}</div>

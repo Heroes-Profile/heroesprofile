@@ -855,6 +855,19 @@ h1{
   }
 }
 
+/* Links inside a sentence: underlined, no chevron and no space kept for one, so the words around it sit normally.
+   White on hover; in components so a colour added after the class (hover:text-lteal) still wins */
+@layer components {
+  .link-text {
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 150ms;
+  }
+  .link-text:hover {
+    color: #ffffff;
+  }
+}
+
 .link {
   text-decoration: underline;
   cursor: pointer;
