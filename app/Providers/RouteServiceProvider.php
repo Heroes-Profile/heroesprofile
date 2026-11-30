@@ -50,7 +50,7 @@ class RouteServiceProvider extends ServiceProvider
             // Calls a page makes on its own after the one that counted: polling a job it
             // started, and the Talents page's per-hero builds that its hero list granted
             if ($request->is('api/v1/global/status/*')
-                || ($request->is('api/v1/player/talents/build/hero') && TalentBuildAllowance::consume($request))) {
+                || ($request->is('api/v1/player/talents/build/hero', 'api/v2/player/talents/build/hero') && TalentBuildAllowance::consume($request))) {
                 return Limit::none();
             }
 
