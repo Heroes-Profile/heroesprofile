@@ -1,0 +1,861 @@
+<template>
+  <div>
+    <page-heading :infoText1="infoText" heading="Account"></page-heading>
+
+    <div class="mx-auto max-w-[1000px] p-4">
+      <!-- Above everything else: if access has been withdrawn, nothing further down
+           the page explains why the keys stopped working. -->
+      <div
+        v-if="currentStanding"
+        class="bg-lighten border-l-4 p-6 mb-8"
+        :class="currentStanding.type === 'warning' ? 'border-yellow' : 'border-red'"
+      >
+        <h2 class="text-lg mb-2">{{ standingHeading }}</h2>
+
+        <div class="text-sm mb-3 standing-text" v-html="currentStanding.reason"></div>
+
+        <p v-if="currentStanding.respond_by" class="text-sm text-yellow mb-3">
+          Please sort this out by {{ currentStanding.respond_by }}.
+        </p>
+
+        <p v-if="currentStanding.type === 'warning'" class="text-sm text-gray-medium mb-3">
+          Nothing has been restricted. Your keys are working normally.
+        </p>
+        <p v-else-if="currentStanding.type === 'suspension'" class="text-sm text-gray-medium mb-3">
+          Your keys have stopped working. Your subscription is still running and nothing has
+          been deleted — access comes straight back once this is resolved.
+        </p>
+        <p v-else class="text-sm text-gray-medium mb-3">
+          Your keys have stopped working and your subscription has been cancelled. Section 3
+          of the terms asks you to stop using data you have already retrieved.
+        </p>
+
+        <p class="text-sm text-gray-medium">
+          Write to <a class="link" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
+          if you think this is wrong, or you are not sure what we are asking for.
+        </p>
+
+        <button
+          v-if="currentStanding.dismissible"
+          @click="dismissStanding"
+          :disabled="dismissing"
+          class="mt-4 transition-colors text-white rounded bg-teal hover:bg-lteal py-2 px-4 disabled:bg-gray-medium"
+        >
+          {{ dismissing ? 'Saving…' : 'Got it' }}
+        </button>
+      </div>
+
+      <div v-if="receivesTestData" class="bg-lighten border-l-4 border-yellow p-4 mb-8">
+        <h2 class="text-lg mb-2">You Are Receiving Test Data</h2>
+        <p class="text-sm mb-2">
+          Calls to the API return fixed example responses with the correct shape but
+          placeholder values. They do not count against your quota, so you can build and
+          test freely. Rate limits still apply.
+        </p>
+        <p v-if="!migrated" class="text-sm text-gray-medium">
+          Activating live data will expire your existing API key on the old site. Do that
+          once your integration is ready.
+        </p>
+      </div>
+
+      <div v-if="account.admin" class="bg-lighten border-l-4 border-teal p-6 mb-8">
+        <h2 class="text-lg mb-2">Admin Mode <span class="text-sm text-lteal">{{ adminMode ? 'on' : 'off' }}</span></h2>
+        <p class="text-sm text-gray-medium mb-4">
+          While on, calls ignore quota, need no key, and are not held back by migration
+          status. Turn it off to be treated as an ordinary account — the grant stays, so
+          you can switch back.
+        </p>
+        <tab-button
+          tab1text="On"
+          tab2text="Off"
+          tab1alt="Ignore quota, keys and migration status"
+          tab2alt="Be treated as an ordinary account"
+          :ignoreclick="true"
+          :overridedefaultside="adminMode ? 'left' : 'right'"
+          @tab-click="setAdminMode"
+        ></tab-button>
+      </div>
+
+      <!-- Admins see this whether or not they have migrated: admin mode ignores
+           the migration gate, so the live/test switch is meaningful either way. -->
+      <div v-if="migrated || account.admin" class="bg-lighten p-6 mb-8">
+        <h2 class="text-lg mb-2">Data Mode</h2>
+
+        <template v-if="account.can_use_live_data">
+          <p class="text-sm text-gray-medium mb-4">
+            Switch to test data whenever you are building or debugging. Responses become
+            fixed examples and stop counting against your weekly quota.
+          </p>
+          <tab-button
+            tab1text="Live Data"
+            tab2text="Test Data"
+            tab1alt="Return real data and use quota"
+            tab2alt="Return example data and use no quota"
+            :ignoreclick="true"
+            :overridedefaultside="testMode ? 'right' : 'left'"
+            @tab-click="setTestMode"
+          ></tab-button>
+        </template>
+
+        <template v-else>
+          <p class="text-sm text-gray-medium mb-4">
+            You are on test data. Responses are fixed examples and cost no quota, so you can
+            build against the API before paying for it.
+            <strong class="text-white">Live data needs an active subscription</strong> — this
+            switch unlocks once you have one.
+          </p>
+          <a href="/Api/Account/Billing" class="inline-block bg-blue hover:bg-lblue transition-colors text-white rounded py-2 px-4">
+            Choose a plan
+          </a>
+        </template>
+      </div>
+
+      <div v-if="!migrated" class="bg-lighten border-l-4 border-teal p-6 mb-8">
+        <h2 class="text-lg mb-2">{{ activateHeading }}</h2>
+        <p class="text-sm mb-2">
+          Your calls currently return example data. Activating switches them to real
+          results, and every call starts counting against your weekly quota.
+        </p>
+        <p v-if="account.has_legacy_token" class="text-sm text-yellow mb-3">
+          This immediately expires your existing key on the old API site. It cannot be
+          undone. Do it once your integration is ready to move.
+        </p>
+        <p v-else class="text-sm text-gray-medium mb-3">
+          You can switch back to example data at any time using the test data toggle.
+        </p>
+
+        <button
+          :disabled="!keys.length || activating"
+          @click="activate"
+          class="transition-colors text-white rounded bg-teal hover:bg-lteal py-2 px-4 disabled:bg-gray-medium"
+        >
+          {{ activating ? 'Activating…' : activateHeading }}
+        </button>
+
+        <p v-if="!keys.length" class="text-sm text-gray-medium mt-2">
+          Create an API key below first — activating expires your old one.
+        </p>
+      </div>
+
+      <div v-if="linkerror" class="bg-red p-3 mb-4">{{ linkerror }}</div>
+      <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
+      <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
+
+      <div id="details" class="bg-lighten p-6 mb-8">
+        <h2 class="text-lg mb-4">Account Details</h2>
+
+        <table class="min-w-0 w-full responsive-table mb-6">
+          <tbody>
+            <tr>
+              <td class="py-2 px-3 text-sm">Email</td>
+              <td class="py-2 px-3">
+                {{ account.email }}
+                <span v-if="account.email_verified" class="text-sm text-lteal ml-2">Verified</span>
+                <template v-else>
+                  <span class="text-sm text-yellow ml-2">Not verified</span>
+                  <button
+                    v-if="!verificationSent"
+                    @click="resendVerification"
+                    :disabled="sendingVerification"
+                    class="link text-sm ml-2"
+                  >
+                    {{ sendingVerification ? 'Sending…' : 'Resend verification email' }}
+                  </button>
+                  <span v-else class="text-sm text-lteal ml-2">Sent. Check your inbox.</span>
+                </template>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 text-sm">Member since</td>
+              <td class="py-2 px-3">{{ account.member_since || 'Unknown' }}</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 text-sm">Plan</td>
+              <td class="py-2 px-3">
+                {{ account.plans.length ? account.plans.join(', ') : 'None' }}
+                <a class="link text-sm ml-2" href="/Api/Account/Billing">Billing</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="verificationError" class="text-sm text-red mb-4">{{ verificationError }}</p>
+
+        <label class="block text-sm mb-1" for="account-name">Name</label>
+        <input
+          id="account-name"
+          v-model="name"
+          type="text"
+          maxlength="255"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <button
+          @click="saveName"
+          :disabled="savingName"
+          class="transition-colors text-white rounded bg-teal hover:bg-lteal py-2 px-4 disabled:bg-gray-medium"
+        >
+          {{ savingName ? 'Saving…' : 'Save' }}
+        </button>
+
+        <p v-if="nameError" class="text-sm text-red mt-2">{{ nameError }}</p>
+        <p v-if="nameSaved" class="text-sm text-lteal mt-2">Saved.</p>
+
+        <label class="block text-sm mt-6 mb-1" for="header-display">Show in header</label>
+        <select
+          id="header-display"
+          v-model="headerDisplay"
+          @change="saveHeaderDisplay"
+          :disabled="savingHeaderDisplay"
+          class="text-black p-2 rounded"
+        >
+          <option value="email">Email</option>
+          <option value="name">Name</option>
+          <option value="none">Nothing</option>
+        </select>
+
+        <p v-if="headerDisplayError" class="text-sm text-red mt-2">{{ headerDisplayError }}</p>
+        <p v-if="headerDisplaySaved" class="text-sm text-lteal mt-2">Saved. The header updates on your next page load.</p>
+
+        <h3 class="mt-8 mb-2">Change Password</h3>
+        <p class="text-sm text-gray-medium mb-4">
+          Forgotten it? <a class="link" href="/Api/Password/Forgot">Reset it by email</a> instead.
+        </p>
+
+        <label class="block text-sm mb-1" for="current-password">Current password</label>
+        <input
+          id="current-password"
+          v-model="currentPassword"
+          type="password"
+          autocomplete="current-password"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <label class="block text-sm mb-1" for="new-password">New password</label>
+        <input
+          id="new-password"
+          v-model="newPassword"
+          type="password"
+          autocomplete="new-password"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <label class="block text-sm mb-1" for="new-password-confirmation">Confirm new password</label>
+        <input
+          id="new-password-confirmation"
+          v-model="newPasswordConfirmation"
+          type="password"
+          autocomplete="new-password"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <button
+          @click="changePassword"
+          :disabled="changingPassword"
+          class="transition-colors text-white rounded bg-teal hover:bg-lteal py-2 px-4 disabled:bg-gray-medium"
+        >
+          {{ changingPassword ? 'Saving…' : 'Change password' }}
+        </button>
+
+        <p v-if="passwordError" class="text-sm text-red mt-2">{{ passwordError }}</p>
+        <p v-if="passwordChanged" class="text-sm text-lteal mt-2">Password changed.</p>
+      </div>
+
+      <div id="project" class="bg-lighten p-6 mb-8" :class="{ 'border-l-4 border-yellow': projectRequired }">
+        <h2 class="text-lg mb-2">Your Project</h2>
+        <p v-if="projectRequired" class="mb-4">
+          Tell us about your project to carry on using the API.
+          <template v-if="account.project_enforce_from">
+            From {{ account.project_enforce_from }}, calls from accounts without a project
+            description are refused.
+          </template>
+          <template v-else>Until you do, calls made with your keys are refused.</template>
+        </p>
+        <p class="text-sm text-gray-medium mb-4">
+          What you are building with the API. Required before subscribing, and it is the project
+          the licence in our <a class="link" href="/Api/Terms">terms</a> covers — if it changes
+          significantly, update it here. The website is optional: a site, an overlay, a bot's
+          page — anywhere our data ends up.
+        </p>
+
+        <label class="block text-sm mb-1" for="project-name">Project name</label>
+        <input
+          id="project-name"
+          v-model="projectName"
+          type="text"
+          maxlength="100"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <label class="block text-sm mb-1" for="project-description">
+          What it does, who uses it, and how it uses our data
+        </label>
+        <textarea
+          id="project-description"
+          v-model="projectDescription"
+          rows="5"
+          maxlength="2000"
+          placeholder="For example: a Discord bot for our team's server that posts each member's recent Storm League matches after they play. Around 15 users, no ads, no paid features."
+          class="w-full p-2 bg-darken mb-4"
+        ></textarea>
+
+        <label class="block text-sm mb-1" for="project-website">Website (optional)</label>
+        <input
+          id="project-website"
+          v-model="website"
+          type="text"
+          placeholder="https://your-project.com"
+          class="w-full p-2 bg-darken mb-4"
+        />
+
+        <button
+          @click="saveProject"
+          :disabled="savingProject"
+          class="transition-colors text-white rounded bg-teal hover:bg-lteal py-2 px-4 disabled:bg-gray-medium"
+        >
+          {{ savingProject ? 'Saving…' : 'Save' }}
+        </button>
+
+        <p v-if="projectError" class="text-sm text-red mt-2">{{ projectError }}</p>
+        <p v-if="projectSaved" class="text-sm text-lteal mt-2">Saved.</p>
+      </div>
+
+      <div class="bg-lighten p-6 mb-8">
+        <h2 class="text-lg mb-4">Patreon</h2>
+
+        <template v-if="patreonLinked">
+          <p v-if="account.patreon_plan" class="text-sm mb-4">
+            Linked. Your pledge includes the <strong>{{ account.patreon_plan }}</strong> tier
+            at no extra cost — it stacks with any plan you buy, and each endpoint uses
+            whichever allowance is higher.
+          </p>
+          <p v-else class="text-sm text-gray-medium mb-4">
+            Linked, but your current pledge does not reach a tier that includes API access.
+          </p>
+
+          <custom-button @click="unlinkPatreon" :text="'Unlink Patreon'" :alt="'Unlink Patreon'" :size="'small'" :ignoreclick="true"></custom-button>
+        </template>
+
+        <template v-else>
+          <p class="text-sm text-gray-medium mb-4">
+            Already supporting Heroes Profile on Patreon? Link your account and your
+            pledge includes API access — no need to pay twice.
+          </p>
+
+          <a href="/Api/Patreon/Link" class="link">Link Patreon</a>
+        </template>
+      </div>
+
+      <!-- Player Analytics: any paid plan unlocks it for one linked Battle.net account. The
+           Battle.net sign-in returns to #analytics. -->
+      <div id="analytics" class="bg-lighten p-6 mb-8 scroll-mt-4">
+        <h2 class="text-lg mb-2">Player Analytics</h2>
+        <p class="text-sm text-gray-medium mb-4">
+          Any paid plan, or a Patreon pledge that includes API access, also unlocks
+          <a href="/Analytics" class="link">Player Analytics</a> on heroesprofile.com for one Battle.net account:
+          deep replay analysis of that player's season games. Link the account you play on.
+        </p>
+
+        <div v-if="analyticserror" class="bg-red p-3 mb-4">{{ analyticserror }}</div>
+        <div v-if="analyticsnotice" class="bg-teal p-3 mb-4">{{ analyticsnotice }}</div>
+
+        <template v-if="analyticsLink.battletag">
+          <p class="text-sm mb-2">
+            Linked to <strong>{{ analyticsLink.battletag }}</strong> ({{ analyticsLink.region_name }}).
+          </p>
+          <p class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-gray-medium'">
+            {{ analyticsLink.paid_plan
+              ? 'Player Analytics is unlocked for this account while your plan is active.'
+              : 'Player Analytics unlocks for this account once you hold a paid plan.' }}
+          </p>
+          <custom-button @click="unlinkAnalytics" :text="'Unlink Battle.net'" :alt="'Unlink Battle.net'" :size="'small'" :ignoreclick="true"></custom-button>
+        </template>
+
+        <template v-else>
+          <!-- No link here: the Battle.net account connected for the Twitch extension is used -->
+          <p v-if="analyticsLink.twitch_battletag" class="text-sm mb-2">
+            Using <strong>{{ analyticsLink.twitch_battletag }}</strong> ({{ analyticsLink.twitch_region_name }}), the Battle.net account
+            connected for your Twitch extension.
+          </p>
+          <p v-if="analyticsLink.twitch_battletag" class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-gray-medium'">
+            {{ analyticsLink.paid_plan
+              ? 'Player Analytics is unlocked for this account while your plan is active. To use a different account, link it below.'
+              : 'Player Analytics unlocks for this account once you hold a paid plan. To use a different account, link it below.' }}
+          </p>
+        <form action="/Api/Analytics/Battlenet/Link" method="GET" class="flex flex-wrap gap-2 items-end">
+          <div class="flex flex-col">
+            <label class="text-sm mb-1" for="analytics-region">Region you play in</label>
+            <select id="analytics-region" name="region" v-model="analyticsRegion" class="text-black p-2 rounded">
+              <option v-for="(name, id) in analyticsLink.regions" :key="id" :value="id">{{ name }}</option>
+            </select>
+          </div>
+          <button type="submit" class="transition-colors text-white rounded bg-blue hover:bg-lblue py-2 px-4">{{ analyticsLink.twitch_battletag ? 'Link a different Battle.net account' : 'Link Battle.net' }}</button>
+        </form>
+        </template>
+      </div>
+
+      <div v-if="newKey" class="bg-teal p-4 mb-8">
+        <h2 class="text-lg mb-2">Copy Your New Key Now</h2>
+        <p class="text-sm mb-3">
+          This is the only time it will be shown. We store a hash of it, so it cannot be
+          retrieved again. If you lose it, revoke the key and create another.
+        </p>
+        <div class="flex flex-wrap gap-2 items-center">
+          <code class="bg-darken p-2 break-all flex-grow">{{ newKey.plain_text }}</code>
+          <custom-button @click="copyKey" :text="copied ? 'Copied' : 'Copy'" :alt="'Copy key'" :size="'small'" :ignoreclick="true"></custom-button>
+        </div>
+      </div>
+
+      <div class="bg-lighten p-6 mb-8">
+        <h2 class="text-lg mb-4">API Keys</h2>
+
+        <form @submit.prevent="createKey" class="flex flex-wrap gap-2 items-end mb-6">
+          <div class="flex flex-col flex-grow">
+            <label for="keyname" class="text-sm mb-1">Name this key</label>
+            <input
+              class="form-control search-input text-black"
+              type="text"
+              id="keyname"
+              v-model="keyName"
+              placeholder="e.g. my-dashboard"
+              maxlength="255"
+              required
+            >
+          </div>
+          <button
+            :disabled="isLoading || !keyName"
+            type="submit"
+            class="transition-colors text-white rounded text-center bg-blue hover:bg-lblue py-2 px-4 my-2 disabled:bg-gray-medium"
+          >
+            Create Key
+          </button>
+        </form>
+
+        <p v-if="!keys.length" class="text-sm text-gray-medium">
+          You have no active keys. Create one above to start using the API.
+        </p>
+        <table  v-else class="min-w-0 w-full responsive-table">
+          <thead>
+            <tr>
+              <th class="py-2 px-3 text-left text-sm">Name</th>
+              <th class="py-2 px-3 text-left text-sm">Created</th>
+              <th class="py-2 px-3 text-left text-sm">Last Used</th>
+              <th class="py-2 px-3 text-left text-sm"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="key in keys" :key="key.id">
+              <td class="py-2 px-3">{{ key.name }}</td>
+              <td class="py-2 px-3">{{ key.created_at }}</td>
+              <td class="py-2 px-3">{{ key.last_used_at || 'Never' }}</td>
+              <td class="py-2 px-3 text-right">
+                <custom-button @click="revokeKey(key)" :text="'Revoke'" :alt="'Revoke key'" :size="'small'" :color="'red'" :ignoreclick="true"></custom-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-lighten p-6 mb-8">
+        <h2 class="text-lg mb-4">This Week's Usage</h2>
+        <api-usage-table :usage="usage" :compact="true"></api-usage-table>
+      </div>
+
+      <api-twitch-settings
+        v-if="twitch"
+        :initialchannel="twitch.channel"
+        :regions="twitch.regions"
+        :maxdelay="twitch.max_delay"
+        :listingdays="twitch.directory_active_days"
+        :notice="twitchnotice"
+        :linkerror="twitcherror"
+      ></api-twitch-settings>
+
+      <div v-else class="bg-lighten border-l-4 border-yellow p-6 mb-8">
+        <h2 class="text-lg mb-2">Twitch Extension — Coming Soon</h2>
+        <p class="text-sm mb-2">
+          Our Twitch extension is waiting on review by Twitch before it can go live.
+          Please do not subscribe just for the extension until we announce it, or until
+          its settings appear in this section.
+        </p>
+        <p class="text-sm text-gray-medium">
+          The extension comes with a free trial, so once it is live you will be able to
+          try it from here before paying.
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'ApiAccount',
+  components: {
+  },
+  props: {
+    account: {
+      type: Object,
+      required: true
+    },
+    initialkeys: {
+      type: Array,
+      default: () => [],
+    },
+    usage: {
+      type: Array,
+      default: () => [],
+    },
+    notice: {
+      type: String,
+      default: null,
+    },
+    // A warning, suspension or termination — at most one, and null when the account
+    // is in good standing.
+    standing: {
+      type: Object,
+      default: null,
+    },
+    linkerror: {
+      type: String,
+      default: null,
+    },
+    // The Twitch extension section: channel, regions and delay ceiling. Null while
+    // the extension is not open to everyone, which hides the section.
+    twitch: {
+      type: Object,
+      default: null,
+    },
+    twitchnotice: {
+      type: String,
+      default: null,
+    },
+    twitcherror: {
+      type: String,
+      default: null,
+    },
+    // The Player Analytics section: linked Battle.net account, regions, and whether a paid plan unlocks it
+    analytics: {
+      type: Object,
+      default: () => ({ regions: {} }),
+    },
+    analyticsnotice: {
+      type: String,
+      default: null,
+    },
+    analyticserror: {
+      type: String,
+      default: null,
+    },
+  },
+  data(){
+    return {
+      infoText: this.account.email,
+      keys: [...this.initialkeys],
+      keyName: '',
+      newKey: null,
+      isLoading: false,
+      copied: false,
+      error: null,
+      testMode: this.account.test_mode,
+      patreonLinked: this.account.patreon_linked,
+      analyticsLink: { ...this.analytics },
+      analyticsRegion: this.analytics.region ? String(this.analytics.region) : '1',
+      adminMode: this.account.admin_mode,
+      receivesTestData: this.account.receives_test_data,
+      migrated: this.account.migrated,
+      activating: false,
+      currentStanding: this.standing,
+      dismissing: false,
+      website: this.account.website || '',
+      projectName: this.account.project_name || '',
+      projectDescription: this.account.project_description || '',
+      projectRequired: this.account.project_required,
+      savingProject: false,
+      projectSaved: false,
+      projectError: null,
+      name: this.account.name || '',
+      savingName: false,
+      nameSaved: false,
+      nameError: null,
+      headerDisplay: this.account.header_display,
+      savingHeaderDisplay: false,
+      headerDisplaySaved: false,
+      headerDisplayError: null,
+      currentPassword: '',
+      newPassword: '',
+      newPasswordConfirmation: '',
+      changingPassword: false,
+      passwordChanged: false,
+      passwordError: null,
+      sendingVerification: false,
+      verificationSent: false,
+      verificationError: null,
+    }
+  },
+  computed: {
+    // Accounts registered here have no old key, so there is nothing to migrate.
+    activateHeading(){
+      return this.account.has_legacy_token ? 'Migrate Account' : 'Activate Live Data';
+    },
+    standingHeading(){
+      if(!this.currentStanding){
+        return '';
+      }
+
+      if(this.currentStanding.type === 'warning'){
+        return 'Action Needed';
+      }
+
+      return this.currentStanding.type === 'termination'
+        ? 'Your API Access Has Been Closed'
+        : 'Your API Access Is Suspended';
+    },
+  },
+  methods: {
+    async saveName(){
+      this.savingName = true;
+      this.nameError = null;
+      this.nameSaved = false;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/name', { name: this.name });
+        this.name = response.data.name;
+        this.nameSaved = true;
+      } catch (error) {
+        this.nameError = this.firstError(error);
+      } finally {
+        this.savingName = false;
+      }
+    },
+    async saveHeaderDisplay(){
+      this.savingHeaderDisplay = true;
+      this.headerDisplayError = null;
+      this.headerDisplaySaved = false;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/header-display', { header_display: this.headerDisplay });
+        this.headerDisplay = response.data.header_display;
+        this.headerDisplaySaved = true;
+      } catch (error) {
+        this.headerDisplayError = this.firstError(error);
+      } finally {
+        this.savingHeaderDisplay = false;
+      }
+    },
+    async changePassword(){
+      this.changingPassword = true;
+      this.passwordError = null;
+      this.passwordChanged = false;
+
+      try {
+        await this.$axios.post('/api/v1/account/password', {
+          current_password: this.currentPassword,
+          password: this.newPassword,
+          password_confirmation: this.newPasswordConfirmation,
+        });
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.newPasswordConfirmation = '';
+        this.passwordChanged = true;
+      } catch (error) {
+        this.passwordError = this.firstError(error);
+      } finally {
+        this.changingPassword = false;
+      }
+    },
+    async resendVerification(){
+      this.sendingVerification = true;
+      this.verificationError = null;
+
+      try {
+        await this.$axios.post('/api/v1/account/email/resend');
+        this.verificationSent = true;
+      } catch (error) {
+        this.verificationError = this.firstError(error);
+      } finally {
+        this.sendingVerification = false;
+      }
+    },
+    firstError(error){
+      if(error.response?.status === 429){
+        return 'Too many attempts. Wait a minute and try again.';
+      }
+
+      const errors = error.response?.data?.errors;
+
+      return errors
+        ? Object.values(errors).flat()[0]
+        : (error.response?.data?.error || 'Could not save that. Please try again.');
+    },
+    async saveProject(){
+      this.savingProject = true;
+      this.projectError = null;
+      this.projectSaved = false;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/project', {
+          project_name: this.projectName,
+          project_description: this.projectDescription,
+          website: this.website,
+        });
+        // Echoed back so the boxes show what was actually stored, trimming included.
+        this.projectName = response.data.project_name || '';
+        this.projectDescription = response.data.project_description || '';
+        this.website = response.data.website || '';
+        this.projectRequired = false;
+        this.projectSaved = true;
+      } catch (error) {
+        const errors = error.response?.data?.errors;
+        this.projectError = errors
+          ? Object.values(errors).flat()[0]
+          : (error.response?.data?.error || 'Could not save that. Please try again.');
+      } finally {
+        this.savingProject = false;
+      }
+    },
+    // Only warnings can be dismissed. The banner clears optimistically — a failed
+    // write means they see it again next visit, which is the harmless direction.
+    async dismissStanding(){
+      this.dismissing = true;
+
+      try {
+        await this.$axios.post('/api/v1/account/warning/acknowledge');
+        this.currentStanding = null;
+      } catch (error) {
+        this.error = 'Could not dismiss that. Please try again.';
+      } finally {
+        this.dismissing = false;
+      }
+    },
+    async unlinkAnalytics(){
+      this.error = null;
+
+      try {
+        await this.$axios.post('/Api/Analytics/Battlenet/Unlink');
+        this.analyticsLink = { ...this.analyticsLink, battletag: null, region: null, region_name: null };
+      } catch (error) {
+        this.error = 'Could not unlink Battle.net. Please try again.';
+      }
+    },
+    async unlinkPatreon(){
+      this.error = null;
+
+      try {
+        await this.$axios.post('/Api/Patreon/Unlink');
+        this.patreonLinked = false;
+        // The granted tier came from the pledge, so the page's copy is now wrong.
+        window.location.reload();
+      } catch (error) {
+        this.error = 'Could not unlink Patreon. Please try again.';
+      }
+    },
+    async activate(){
+      const warning = this.account.has_legacy_token
+        ? 'Activate live data? This expires your existing key on the old API site immediately and cannot be undone.'
+        : 'Activate live data? Calls will return real results and start using your weekly quota.';
+
+      if(!confirm(warning)){
+        return;
+      }
+
+      this.activating = true;
+      this.error = null;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/migrate');
+
+        this.migrated = response.data.migrated;
+        this.receivesTestData = response.data.receives_test_data;
+      } catch (e) {
+        this.error = e.response?.data?.error || 'Could not activate live data. Please try again.';
+      }
+
+      this.activating = false;
+    },
+    async setAdminMode(side) {
+      const enabled = side === 'left';
+
+      if (enabled === this.adminMode) {
+        return;
+      }
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/admin-mode', {
+          admin_mode: enabled,
+        });
+
+        this.adminMode = response.data.admin_mode;
+      } catch (error) {
+        // Left as it was; the switch reflects the server, not the click.
+      }
+    },
+
+    async setTestMode(side){
+      const enabled = side === 'right';
+
+      if(enabled === this.testMode){
+        return;
+      }
+
+      this.error = null;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/test-mode', {
+          test_mode: enabled,
+        });
+
+        this.testMode = response.data.test_mode;
+        this.receivesTestData = response.data.receives_test_data;
+      } catch (error) {
+        // The server refuses live data without a plan. Say why rather than
+        // offering a retry that cannot succeed.
+        this.error = error.response?.data?.error || 'Could not change data mode. Please try again.';
+      }
+    },
+    async createKey(){
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/keys', {
+          name: this.keyName,
+        });
+
+        this.newKey = response.data.key;
+        this.keys.unshift(response.data.key);
+        this.keyName = '';
+        this.copied = false;
+      } catch (error) {
+        this.error = error.response?.data?.error
+          || error.response?.data?.message
+          || 'Could not create the key. Please try again.';
+      }
+
+      this.isLoading = false;
+    },
+    async revokeKey(key){
+      if(!confirm('Revoke "' + key.name + '"? Anything using it will stop working immediately.')){
+        return;
+      }
+
+      this.error = null;
+
+      try {
+        await this.$axios.post('/api/v1/account/keys/revoke', { id: key.id });
+        this.keys = this.keys.filter(k => k.id !== key.id);
+
+        if(this.newKey && this.newKey.id === key.id){
+          this.newKey = null;
+        }
+      } catch (error) {
+        this.error = error.response?.data?.error || 'Could not revoke the key. Please try again.';
+      }
+    },
+    copyKey(){
+      navigator.clipboard.writeText(this.newKey.plain_text).then(() => {
+        this.copied = true;
+        setTimeout(() => { this.copied = false; }, 3000);
+      });
+    },
+  },
+}
+</script>
