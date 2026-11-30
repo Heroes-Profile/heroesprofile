@@ -65,7 +65,7 @@
         </label>
         <!-- pr-3 keeps the longest option clear of the scrollbar -->
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
-        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'md:grid md:grid-cols-[auto_auto_auto]': datesShown }">
+        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
           <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
             <span class="flex items-center gap-3">
@@ -82,7 +82,7 @@
             <!-- The dates its builds ran, as the age beside each build -->
             <span v-if="datesShown && headingRanges[row.key]" class="text-xs variable-text opacity-60" :title="headingRanges[row.key].title">{{ headingRanges[row.key].text }}</span>
             <!-- Folds the options under this heading away -->
-            <button type="button" :class="{ 'md:col-start-3': datesShown }" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
+            <button type="button" :class="{ 'col-start-3': datesShown }" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
               <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
             </button>
           </label>
@@ -301,7 +301,7 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         return this.hasPatchDates && !this.datesHidden;
       },
       rowColumnsClass() {
-        return this.datesShown ? 'md:grid md:grid-cols-subgrid md:col-span-3 md:gap-x-6' : '';
+        return this.datesShown ? 'grid grid-cols-subgrid col-span-3 gap-x-6' : '';
       },
       hasHeadingTypes() {
         return this.rows.some(row => row.heading && row.short);

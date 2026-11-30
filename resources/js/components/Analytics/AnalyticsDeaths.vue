@@ -19,7 +19,7 @@
       </template>
       <template v-if="shownMap !== null">
         <p v-if="(selectedMaps || []).length > 1" class="text-sm text-subtext">{{ $t('Showing :mapname, where you die most of the maps you picked.', { mapname: mapName(shownMap) }) }}</p>
-        <analytics-map-view :map-name="mapName(shownMap)" :layout="layoutFor(shownMap)" :points="deathPoints" :legend="deathLegend"></analytics-map-view>
+        <analytics-map-view :map-name="mapKey(shownMap)" :layout="layoutFor(shownMap)" :points="deathPoints" :legend="deathLegend"></analytics-map-view>
       </template>
       <analytics-map-list v-else :count-text="n => $t(':count deaths', { count: n })" :badge="$t('Most deaths')" :rows="deathsByMap" :prompt="$t('Pick a map to see where you die on it. Everything on this tab then shows that map only.')" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
     </analytics-heading>

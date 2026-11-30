@@ -91,7 +91,7 @@ export default {
   data() {
     return {
       phases: ['early', 'mid', 'late'],
-      phaseLabels: ['Early (to 10:00)', 'Mid (10-20 min)', 'Late (20:00 on)'],
+      phaseLabels: [this.$t('Early (to 10:00)'), this.$t('Mid (10-20 min)'), this.$t('Late (20:00 on)')],
     };
   },
   computed: {
@@ -99,9 +99,9 @@ export default {
       const rows = this.whos().map(w => this.rowFor(w, 'all'));
       const pct = v => (v === null || v === undefined ? null : this.round(100 * v, 1));
       return [
-        { label: 'In a lane', data: rows.map(r => pct(r.lane_share)), color: 'teal' },
-        { label: 'At camps', data: rows.map(r => pct(r.camp_share)), color: 'yellow' },
-        { label: 'Elsewhere', data: rows.map(r => pct(r.away_share)), color: 'gray' },
+        { label: this.$t('In a lane'), data: rows.map(r => pct(r.lane_share)), color: 'teal' },
+        { label: this.$t('At camps'), data: rows.map(r => pct(r.camp_share)), color: 'yellow' },
+        { label: this.$t('Elsewhere'), data: rows.map(r => pct(r.away_share)), color: 'gray' },
       ];
     },
     fightSeries() {

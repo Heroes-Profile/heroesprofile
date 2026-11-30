@@ -157,7 +157,7 @@ export default {
   data() {
     return {
       talking: true,
-      advantageLabels: ['-3', '-2', '-1', 'Even', '+1', '+2', '+3'],
+      advantageLabels: ['-3', '-2', '-1', this.$t('Even'), '+1', '+2', '+3'],
     };
   },
   computed: {

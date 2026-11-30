@@ -111,23 +111,11 @@ export default {
       return selected ? (selected.label || this.$t(selected.name)) : '';
     },
     filteredValues() {
+      const query = this.searchText(this.searchQuery);
       return this.values.filter(value => {
         if (value.name && typeof value.name === 'string') {
           // Translated heroes and maps match on either name
-          const text = `${value.name} ${value.label || this.$t(value.name)}`;
-          let normalizedValue = text;
-          // Check if normalize method is available and ICU support is present
-          if (String.prototype.normalize && typeof String.prototype.normalize === 'function') {
-            try {
-              normalizedValue = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-            } catch (error) {
-              normalizedValue = text.toLowerCase();
-            }
-          } else {
-            normalizedValue = text.toLowerCase();
-          }
-          
-          return normalizedValue.includes(this.searchQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+          return this.searchText(`${value.name} ${value.label || this.$t(value.name)}`).includes(query);
         }
         return false;
       });
@@ -150,6 +138,10 @@ export default {
     }
   },
   methods: {
+    // Lowercase, without accents or punctuation, so dva finds D.Va and etc finds E.T.C.
+    searchText(text) {
+      return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').toLowerCase();
+    },
     patchAge,
     patchDate,
     isChecked(value){

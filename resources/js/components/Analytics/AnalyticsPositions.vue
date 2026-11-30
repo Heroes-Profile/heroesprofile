@@ -46,7 +46,7 @@
                 <div class="text-sm p-2 text-left">{{ $t('Each square is 4 by 4 map units; brighter means more real positions recorded there across your games. Real positions are sparse, so quick stretches like walking between lanes show up less.') }}</div>
               </round-image>
             </h4>
-            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="cells"></analytics-map-view>
+            <analytics-map-view :map-name="mapKey(selectedMap)" :layout="layout" :heatmap="cells"></analytics-map-view>
           </div>
           <div class="bg-surface-1 rounded-control p-4 min-w-0">
             <h4 class="text-sm font-semibold mb-3 flex items-center gap-2">
@@ -55,7 +55,7 @@
                 <div class="text-sm p-2 text-left">{{ $t('Built only from estimated points: the target spots of your move and ability orders, at most one per second. It shows where you send your hero and aim, not where your hero stood.') }}</div>
               </round-image>
             </h4>
-            <analytics-map-view :map-name="mapName(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="[$t('Fewer clicks'), $t('Most clicks')]" :heat-count-text="n => $t(':count clicks', { count: n })"></analytics-map-view>
+            <analytics-map-view :map-name="mapKey(selectedMap)" :layout="layout" :heatmap="clickCells" heat-color="#f2b134" :heat-labels="[$t('Fewer clicks'), $t('Most clicks')]" :heat-count-text="n => $t(':count clicks', { count: n })"></analytics-map-view>
           </div>
         </div>
       </template>
@@ -208,9 +208,9 @@ export default {
     laneSplit() {
       const l = this.lanes || {};
       return [
-        { label: 'Top', data: [l.top ?? null], color: 'teal' },
-        { label: 'Middle', data: [l.middle ?? null], color: 'yellow' },
-        { label: 'Bottom', data: [l.bottom ?? null], color: 'red' },
+        { label: this.$t('Top'), data: [l.top ?? null], color: 'teal' },
+        { label: this.$t('Middle'), data: [l.middle ?? null], color: 'yellow' },
+        { label: this.$t('Bottom'), data: [l.bottom ?? null], color: 'red' },
       ];
     },
     mainLane() {
