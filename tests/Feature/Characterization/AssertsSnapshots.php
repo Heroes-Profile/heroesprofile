@@ -65,6 +65,12 @@ trait AssertsSnapshots
         if (isset($symfony->original) && $symfony->original instanceof View) {
             $snapshot['view'] = $symfony->original->name();
             $snapshot['view_data_keys'] = collect($symfony->original->getData())->keys()->sort()->values()->all();
+
+            // The old layout reads bladeGlobals' keys (darkmode, regions...), not just that it's there
+            $bladeGlobals = $symfony->original->getData()['bladeGlobals'] ?? null;
+            if (getenv('OLD_DESIGN_CHECK') && is_array($bladeGlobals)) {
+                $snapshot['blade_globals_keys'] = collect($bladeGlobals)->keys()->sort()->values()->all();
+            }
         }
 
         $content = $symfony instanceof StreamedResponse ? $response->streamedContent() : (string) $symfony->getContent();

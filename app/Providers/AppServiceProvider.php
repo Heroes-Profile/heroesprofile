@@ -31,11 +31,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // old.* hosts get the pre-redesign frontend from resources/old (old-design:snapshot).
+        // A view it doesn't have falls back to the current one.
+        $oldDesign = str_starts_with(request()->getHost(), 'old.') && is_dir(resource_path('old/views'));
+        if ($oldDesign) {
+            View::getFinder()->prependLocation(resource_path('old/views'));
+        }
+
         if (config('app.env') === 'production') {
             // Links in emails and redirects come from this deploy's APP_URL, never
-            // from the request's host.
-            \URL::forceRootUrl(config('app.url'));
+            // from the request's host. On old.* that's APP_URL's host with old. in front.
+            \URL::forceRootUrl($oldDesign ? $this->oldDesignUrl() : config('app.url'));
             \URL::forceScheme('https');
+
+            // Prod's ASSET_URL is www, and module scripts from another origin are blocked
+            if ($oldDesign) {
+                \URL::useAssetOrigin($this->oldDesignUrl());
+            }
         }
 
         Auth::viaRequest('api_key', fn ($request) => app(ApiKeyGuard::class)($request));
@@ -70,5 +82,14 @@ class AppServiceProvider extends ServiceProvider
             // session from theirs.
             $view->with('navImpersonating', session()->has(ImpersonationController::SESSION_KEY));
         });
+    }
+
+    // https://www.heroesprofile.com -> https://old.heroesprofile.com
+    private function oldDesignUrl(): string
+    {
+        $url = parse_url(config('app.url'));
+        $host = preg_replace('/^www\./', '', $url['host']);
+
+        return $url['scheme'].'://old.'.$host.(isset($url['port']) ? ':'.$url['port'] : '');
     }
 }

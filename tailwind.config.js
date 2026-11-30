@@ -1,9 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./resources/**/*.blade.php",
-    "./resources/**/*.js",
-    "./resources/**/*.vue",
+    // Not resources/old: the old design builds from tailwind.old.config.js
+    "./resources/views/**/*.blade.php",
+    "./resources/js/**/*.js",
+    "./resources/js/**/*.vue",
   ],
   theme: {
     colors: {
