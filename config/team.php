@@ -127,7 +127,7 @@ return [
     //   count    - how many of their issues count
     //   featured - true for the biggest contribution: a teal border and the award icon
     'bug_reporters' => [
-        ['github' => 'Elitesparkle', 'count' => 29, 'featured' => true],
+        ['github' => 'Elitesparkle', 'count' => 30, 'featured' => true],
         ['github' => 'StolltheStoll', 'count' => 5],
         ['github' => 'VirtueAvatar', 'count' => 5],
         ['github' => 'HenrikRaz', 'count' => 4],
