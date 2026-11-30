@@ -61,6 +61,7 @@ class EsportsController extends Controller
         return $this->showEsportPlayerPage($request, 'Esports.singlePlayerMatchHistory', [
             'filters' => $this->globalDataService->getFilterData(),
             'playermatchtablestyle' => $this->globalDataService->getPlayerMatchStyle(),
+            'season' => $request['season'],
         ]);
     }
 

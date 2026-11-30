@@ -45,8 +45,10 @@ trait ChecksOldDesignContract
     // The parts the old frontend reads: the view's variables and the JSON. The HTML is the new design's own
     private static function contractContent(array $actual): array
     {
-        if (isset($actual['view_data_keys'])) {
-            $actual['view_data_keys'] = array_fill_keys($actual['view_data_keys'], null);
+        foreach (['view_data_keys', 'blade_globals_keys'] as $keys) {
+            if (isset($actual[$keys])) {
+                $actual[$keys] = array_fill_keys($actual[$keys], null);
+            }
         }
 
         return array_diff_key($actual, array_flip(['status', 'content_type', 'view', 'body', 'location']));

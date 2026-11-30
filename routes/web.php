@@ -192,6 +192,9 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     // Logged in User Settings
     Route::get('Profile/Settings', [ProfileController::class, 'showSettings'])->middleware('ensureBattlenetAuth');
 
+    // The "Classic design" / "New design" links: saves the choice, then the same page on the other host
+    Route::get('Design/{design}', [ProfileController::class, 'switchDesign'])->whereIn('design', ['new', 'classic']);
+
     // Analytics for the logged-in account's own season games, and the replay viewer for any season
     // match (allowlisted for now)
     // Non-patrons and logged-out visitors get the info page
