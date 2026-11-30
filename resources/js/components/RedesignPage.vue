@@ -267,7 +267,7 @@
       <panel-box :divider="false">
         <h2 class="text-2xl font-bold">{{ $t('The classic design') }}</h2>
         <p class="max-w-[60rem]">{{ $t('The classic design stays up for a while, as it was, for anyone who still needs it. Every page has a link to its classic version in the footer.') }}</p>
-        <a href="https://old.heroesprofile.com" class="inline-flex items-center w-fit text-teal link-more">{{ $t('Open the classic design') }}</a>
+        <a href="/Design/classic" class="inline-flex items-center w-fit text-teal link-more">{{ $t('Open the classic design') }}</a>
       </panel-box>
 
       <!-- Credits -->
