@@ -40,7 +40,7 @@
               size="small"
             ></custom-button>
           </div>
-          <table class="w-full rounded-table">
+          <div class="overflow-x-auto"><table class="w-full rounded-table">
             <thead>
               <tr>
                 <th>{{ $t('Signal') }}</th>
@@ -73,9 +73,9 @@
                 <td><span :class="verdictClass(row.direction)">{{ row.verdict }}</span></td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
           <p v-if="!lastEvents.length" class="text-sm text-subtext">{{ $t('Nothing flagged in this game.') }}</p>
-          <table v-else class="w-full rounded-table">
+          <div v-else class="overflow-x-auto"><table class="w-full rounded-table">
             <thead>
               <tr>
                 <th>{{ $t('Time') }}</th>
@@ -100,7 +100,7 @@
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </analytics-heading>
       </template>
 
@@ -116,7 +116,7 @@
         <p v-if="recentGames.length < recentCount + 5" class="text-subtext">
           {{ $t('Not enough games yet: this needs at least :recentcount processed games under these filters (you have :recentgames).', { recentcount: recentCount + 5, recentgames: recentGames.length }) }}
         </p>
-        <table v-else class="w-full rounded-table">
+        <div v-else class="overflow-x-auto"><table class="w-full rounded-table">
           <thead>
             <tr>
               <th>{{ $t('Signal') }}</th>
@@ -167,7 +167,7 @@
               </tr>
             </template>
           </tbody>
-        </table>
+        </table></div>
         </analytics-heading>
       </template>
 
@@ -175,7 +175,7 @@
         <template #info>
           {{ $t('Every signal, whatever its rating. Shares are a percentage of chances (fights, objectives, travel time); counts are per game; Camp duty is in percentage points above or below the norm for your hero. The Standing bar runs from worse (left) to better (right), with the global median marked in the middle. Click a signal for the numbers behind its ratings, who you are compared with, and recent examples.') }}
         </template>
-        <table class="w-full rounded-table">
+        <div class="overflow-x-auto"><table class="w-full rounded-table">
           <thead>
             <tr>
               <th>{{ $t('Signal') }}</th>
@@ -262,7 +262,7 @@
                   <p v-if="signal.basis" class="text-sm text-subtext mb-2">{{ $t('Compared with :basis.', { basis: signal.basis }) }}</p>
                   <p class="text-sm text-subtext mb-2">{{ $t('Your sample: :samplegames games.', { samplegames: signal.sampleGames || 0 }) }}</p>
                   <p v-if="!examples(signal).length" class="text-sm">{{ $t('No recent examples.') }}</p>
-                  <table v-if="examples(signal).length" class="w-full rounded-table">
+                  <div v-if="examples(signal).length" class="overflow-x-auto"><table class="w-full rounded-table">
                     <thead>
                       <tr>
                         <th>{{ $t('Date') }}</th>
@@ -291,12 +291,12 @@
                         </td>
                       </tr>
                     </tbody>
-                  </table>
+                  </table></div>
                 </td>
               </tr>
             </template>
           </tbody>
-        </table>
+        </table></div>
       </analytics-heading>
     </template>
   </div>

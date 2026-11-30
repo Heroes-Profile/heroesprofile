@@ -70,7 +70,7 @@
         <div class="flex flex-wrap gap-6 justify-center">
           <div v-for="list in nemesisLists" :key="list.title" class="w-[45%] max-md:w-full">
             <h3 class="mb-2">{{ list.title }}</h3>
-            <table class="w-full rounded-table">
+            <div class="overflow-x-auto"><table class="w-full rounded-table">
               <thead><tr><th>{{ list.column }}</th><th>{{ $t('Times') }}</th></tr></thead>
               <tbody>
                 <tr v-for="row in list.rows" :key="list.title + row.label">
@@ -78,7 +78,7 @@
                   <td>{{ row.n }}</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
       </analytics-numbers>
