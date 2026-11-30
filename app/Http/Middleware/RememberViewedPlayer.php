@@ -13,7 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Puts the player whose page is being viewed into the header's recent players (alt_search_account1-3)
  * before the page renders, so they show on this load rather than the next one. Same slot rules as
  * rememberSearchAccount() in app.js: an existing entry is refreshed, otherwise the first empty slot,
- * otherwise the oldest.
+ * otherwise the oldest. The same player in two slots (left by older app.js, which told 67280 from "67280")
+ * is merged into one, keeping the newer.
  */
 class RememberViewedPlayer
 {
@@ -32,7 +33,11 @@ class RememberViewedPlayer
 
         // This render reads the request's cookies
         foreach ($slots as $name => $value) {
-            $request->cookies->set($name, $value);
+            if ($value === null) {
+                $request->cookies->remove($name);
+            } else {
+                $request->cookies->set($name, $value);
+            }
         }
 
         $response = $next($request);
@@ -41,7 +46,8 @@ class RememberViewedPlayer
         // Cookie::make would add the session's domain.
         if ($response->getStatusCode() === 200) {
             foreach ($slots as $name => $value) {
-                $response->headers->setCookie(new Cookie($name, $value, now()->addDays(90), '/', null, false, false, false, Cookie::SAMESITE_STRICT));
+                $expires = $value === null ? 1 : now()->addDays(90);
+                $response->headers->setCookie(new Cookie($name, $value, $expires, '/', null, false, false, false, Cookie::SAMESITE_STRICT));
             }
         }
 
@@ -93,7 +99,7 @@ class RememberViewedPlayer
         return ['battletag' => $battletag, 'blizz_id' => $blizzId, 'league' => $league, 'date' => $date];
     }
 
-    /** @return array<string, string> cookie name => JSON, for every filled slot */
+    /** @return array<string, ?string> cookie name => JSON, for every filled slot; null for a slot to clear */
     private function remember(Request $request, array $account): array
     {
         $existing = [];
@@ -102,22 +108,39 @@ class RememberViewedPlayer
             $existing[] = is_array($decoded) ? $decoded : null;
         }
 
-        $sameEntry = fn ($entry) => $entry
-            && ($entry['battletag'] ?? null) === $account['battletag']
-            && (string) ($entry['blizz_id'] ?? '') === (string) $account['blizz_id']
-            && ($entry['league'] ?? null) === ($account['league'] ?? null)
-            && ($entry['tournament'] ?? null) === ($account['tournament'] ?? null)
-            && ($entry['series'] ?? null) === ($account['series'] ?? null);
+        // BattleTags in any case and IDs as number or text, as app.js compares them
+        $sameEntry = fn ($a, $b) => $a && $b
+            && mb_strtolower((string) ($a['battletag'] ?? '')) === mb_strtolower((string) ($b['battletag'] ?? ''))
+            && (string) ($a['blizz_id'] ?? '') === (string) ($b['blizz_id'] ?? '')
+            && ($a['league'] ?? null) === ($b['league'] ?? null)
+            && ($a['tournament'] ?? null) === ($b['tournament'] ?? null)
+            && ($a['series'] ?? null) === ($b['series'] ?? null);
+
+        $cleared = [];
+        foreach ($existing as $i => $entry) {
+            for ($j = 0; $j < $i; $j++) {
+                if ($sameEntry($existing[$j], $entry)) {
+                    $older = strtotime($entry['date'] ?? '') < strtotime($existing[$j]['date'] ?? '') ? $i : $j;
+                    if ($older === $j) {
+                        $existing[$j] = $entry;
+                    }
+                    $existing[$i] = null;
+                    $cleared[] = $i;
+                    break;
+                }
+            }
+        }
 
         $index = null;
         foreach ($existing as $i => $entry) {
-            if ($sameEntry($entry)) {
+            if ($sameEntry($entry, $account)) {
                 $index = $i;
                 break;
             }
         }
 
         if ($index !== null) {
+            $existing[$index]['battletag'] = $account['battletag'];
             $existing[$index]['date'] = $account['date'];
             if (isset($account['region'])) {
                 $existing[$index]['region'] = $account['region'];
@@ -139,6 +162,8 @@ class RememberViewedPlayer
         foreach ($existing as $i => $entry) {
             if ($entry) {
                 $slots[self::SLOTS[$i]] = json_encode($entry);
+            } elseif (in_array($i, $cleared, true)) {
+                $slots[self::SLOTS[$i]] = null;
             }
         }
 
