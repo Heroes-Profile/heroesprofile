@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "history": {
+                "*": null
+            },
+            "league_tiers": {
+                "*": null
+            }
+        }
+    }
+}

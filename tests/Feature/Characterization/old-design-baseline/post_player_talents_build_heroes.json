@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "heroes": {
+                "*": null
+            },
+            "builds": {
+                "*": null
+            }
+        }
+    }
+}

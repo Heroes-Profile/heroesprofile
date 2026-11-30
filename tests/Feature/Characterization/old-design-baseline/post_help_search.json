@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "faq": {
+                "*": {
+                    "q": null,
+                    "a": null,
+                    "id": null
+                }
+            },
+            "pages": {
+                "*": {
+                    "name": null,
+                    "url": null,
+                    "description": null,
+                    "hero_url": null
+                }
+            },
+            "examples": null,
+            "persona": null
+        }
+    }
+}

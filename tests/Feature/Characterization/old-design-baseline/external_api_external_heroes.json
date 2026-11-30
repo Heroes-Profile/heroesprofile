@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "heroes": {
+                "*": {
+                    "id": null,
+                    "name": null,
+                    "short_name": null,
+                    "alt_name": null,
+                    "role": null,
+                    "new_role": null,
+                    "type": null,
+                    "release_date": null,
+                    "attribute_id": null,
+                    "build_copy_name": null
+                }
+            }
+        }
+    }
+}

@@ -42,7 +42,9 @@ class AnalyticsQueryService
         $threshold = $this->globalThreshold();
         // Coaching tables are rebuilt by a nightly BigQuery job (or by hand); refresh whenever they change
         $nightly = in_array($tab, ['coaching', 'sessions', 'positioning', 'objectives'], true) ? ':'.$this->coachingVersion() : '';
-        $key = 'analytics:tab:v'.config('analytics.latest_extract_v').'.13:'.$tab.':'.$region.':'.$blizzId.':'.$processed.':'.$threshold.$nightly.':'.md5(json_encode($filters));
+        // A tab's own version, raised when its data gains a field (map: map_games), so its old caches rebuild
+        $shape = ['map' => '.2'][$tab] ?? '';
+        $key = 'analytics:tab:v'.config('analytics.latest_extract_v').'.13:'.$tab.$shape.':'.$region.':'.$blizzId.':'.$processed.':'.$threshold.$nightly.':'.md5(json_encode($filters));
 
         return Cache::remember($key, now()->addDays(7), function () use ($tab, $blizzId, $region, $filters, $threshold) {
             $params = [
@@ -82,6 +84,29 @@ class AnalyticsQueryService
             $rows = $this->run(['v' => 'SELECT CAST(MAX(computed_at) AS STRING) AS computed_at FROM `{dataset}.coaching_signal_stats`'], []);
 
             return (string) ($rows['v'][0]['computed_at'] ?? 'none');
+        });
+    }
+
+    /**
+     * The player's games the nightly coaching tables have, by replay ID. A game processed or rebuilt since
+     * the last run keeps its older rows there, so only a game never through a run is missing. Cached until
+     * the tables change.
+     *
+     * @return array<int, true>
+     */
+    public function nightlyReplays(int $blizzId, int $region): array
+    {
+        $key = 'analytics:nightly_replays:'.$region.':'.$blizzId.':'.$this->coachingVersion();
+
+        return Cache::remember($key, now()->addDays(2), function () use ($blizzId, $region) {
+            $rows = $this->run(['ids' => 'SELECT DISTINCT replay_id FROM `{dataset}.coaching_player_game`
+                WHERE blizz_id = @blizz AND region = @region AND game_date >= @cutover'], [
+                'blizz' => $blizzId,
+                'region' => $region,
+                'cutover' => config('analytics.cutover'),
+            ]);
+
+            return array_fill_keys(array_map(fn ($row) => (int) $row['replay_id'], $rows['ids'] ?? []), true);
         });
     }
 
@@ -389,6 +414,13 @@ class AnalyticsQueryService
                     FROM `{dataset}.hero_positions` hp JOIN games g ON g.replay_id = hp.replay_id, UNNEST(hp.points) p
                     WHERE hp.game_date >= @cutover AND hp.blizz_id = @blizz AND p.est IS NOT NULL
                     GROUP BY hp.game_map, hp.team, p.est, x, y',
+
+                // Your games on each map, for the tab's stats when one map is picked
+                'map_games' => $this->ctes().'
+                    SELECT pm.game_map, COUNT(*) AS games
+                    FROM games g JOIN `{dataset}.player_match` pm
+                      ON pm.replay_id = g.replay_id AND pm.blizz_id = @blizz AND pm.game_date >= @cutover
+                    GROUP BY pm.game_map',
             ],
 
             'timelines' => [

@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "heatmap": {
+                "*": {
+                    "game_map": null,
+                    "team": null,
+                    "est": null,
+                    "x": null,
+                    "y": null,
+                    "n": null
+                }
+            },
+            "layout": {
+                "*": {
+                    "game_map": null,
+                    "kind": null,
+                    "type": null,
+                    "team": null,
+                    "x": null,
+                    "y": null,
+                    "seen": null
+                }
+            },
+            "game": {
+                "replay_id": null,
+                "hero_id": null,
+                "hero": null,
+                "game_map_id": null,
+                "game_map": null,
+                "game_type_id": null,
+                "game_type": null,
+                "game_date": null,
+                "winner": null
+            }
+        }
+    }
+}

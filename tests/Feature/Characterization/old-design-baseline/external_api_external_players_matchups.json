@@ -1,0 +1,105 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "tabledata": {
+                "*": {
+                    "name": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "ally_wins": null,
+                    "ally_losses": null,
+                    "ally_games_played": null,
+                    "enemy_wins": null,
+                    "enemy_losses": null,
+                    "enemy_games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "region": null,
+                    "enemy_win_rate": null,
+                    "ally_win_rate": null
+                }
+            },
+            "top_five_heroes": {
+                "*": {
+                    "name": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "ally_wins": null,
+                    "ally_losses": null,
+                    "ally_games_played": null,
+                    "enemy_wins": null,
+                    "enemy_losses": null,
+                    "enemy_games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "region": null,
+                    "ally_win_rate": null,
+                    "enemy_win_rate": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            },
+            "top_five_enemies": {
+                "*": {
+                    "name": null,
+                    "hero": {
+                        "id": null,
+                        "name": null,
+                        "short_name": null,
+                        "alt_name": null,
+                        "role": null,
+                        "new_role": null,
+                        "type": null,
+                        "release_date": null,
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": null,
+                        "build_copy_name": null,
+                        "last_updated": null
+                    },
+                    "ally_wins": null,
+                    "ally_losses": null,
+                    "ally_games_played": null,
+                    "enemy_wins": null,
+                    "enemy_losses": null,
+                    "enemy_games_played": null,
+                    "battletag": null,
+                    "blizz_id": null,
+                    "region": null,
+                    "enemy_win_rate": null,
+                    "ally_win_rate": null,
+                    "win_rate": null,
+                    "games_played": null
+                }
+            }
+        }
+    }
+}

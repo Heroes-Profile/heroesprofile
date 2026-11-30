@@ -1,0 +1,2694 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "1": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "16": null,
+                    "21": null,
+                    "22": null,
+                    "28": null,
+                    "34": null,
+                    "46": null,
+                    "48": null,
+                    "55": null,
+                    "57": null,
+                    "59": null,
+                    "60": null,
+                    "66": null,
+                    "80": null,
+                    "2": null,
+                    "26": null,
+                    "35": null,
+                    "70": null,
+                    "87": null,
+                    "88": null,
+                    "4": null,
+                    "36": null,
+                    "45": null,
+                    "78": null,
+                    "81": null,
+                    "91": null,
+                    "31": null,
+                    "39": null,
+                    "8": null,
+                    "3": null,
+                    "72": null,
+                    "30": null,
+                    "41": null,
+                    "40": null,
+                    "51": null,
+                    "6": null,
+                    "24": null,
+                    "33": null,
+                    "89": null,
+                    "69": null,
+                    "86": null,
+                    "90": null,
+                    "52": null,
+                    "49": null,
+                    "10": null,
+                    "13": null,
+                    "14": null,
+                    "25": null,
+                    "47": null,
+                    "61": null,
+                    "82": null,
+                    "7": null,
+                    "5": null,
+                    "15": null,
+                    "50": null,
+                    "19": null,
+                    "27": null,
+                    "37": null,
+                    "63": null,
+                    "43": null,
+                    "53": null,
+                    "73": null,
+                    "75": null,
+                    "44": null,
+                    "54": null,
+                    "74": null,
+                    "65": null,
+                    "64": null,
+                    "32": null,
+                    "20": null,
+                    "79": null,
+                    "84": null,
+                    "42": null,
+                    "85": null,
+                    "17": null,
+                    "29": null,
+                    "71": null,
+                    "12": null,
+                    "23": null,
+                    "77": null,
+                    "83": null,
+                    "67": null,
+                    "58": null,
+                    "62": null
+                }
+            },
+            "4": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "3": null,
+                    "4": null,
+                    "8": null,
+                    "10": null,
+                    "22": null,
+                    "23": null,
+                    "25": null,
+                    "26": null,
+                    "27": null,
+                    "30": null,
+                    "32": null,
+                    "39": null,
+                    "45": null,
+                    "52": null,
+                    "57": null,
+                    "59": null,
+                    "60": null,
+                    "61": null,
+                    "73": null,
+                    "80": null,
+                    "86": null,
+                    "87": null,
+                    "89": null,
+                    "9": null,
+                    "12": null,
+                    "15": null,
+                    "16": null,
+                    "41": null,
+                    "49": null,
+                    "50": null,
+                    "53": null,
+                    "65": null,
+                    "67": null,
+                    "70": null,
+                    "75": null,
+                    "81": null,
+                    "90": null,
+                    "91": null,
+                    "14": null,
+                    "17": null,
+                    "19": null,
+                    "21": null,
+                    "34": null,
+                    "36": null,
+                    "46": null,
+                    "54": null,
+                    "64": null,
+                    "77": null,
+                    "82": null,
+                    "84": null,
+                    "20": null,
+                    "79": null,
+                    "6": null,
+                    "72": null,
+                    "85": null,
+                    "35": null,
+                    "51": null,
+                    "5": null,
+                    "13": null,
+                    "37": null,
+                    "71": null,
+                    "47": null,
+                    "66": null,
+                    "74": null,
+                    "83": null,
+                    "11": null,
+                    "18": null,
+                    "29": null,
+                    "44": null,
+                    "7": null,
+                    "33": null,
+                    "31": null,
+                    "58": null,
+                    "62": null,
+                    "42": null,
+                    "43": null
+                }
+            },
+            "8": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "12": null,
+                    "25": null,
+                    "49": null,
+                    "4": null,
+                    "9": null,
+                    "50": null,
+                    "52": null,
+                    "64": null,
+                    "30": null,
+                    "65": null,
+                    "31": null,
+                    "37": null,
+                    "67": null,
+                    "29": null,
+                    "10": null,
+                    "85": null,
+                    "22": null,
+                    "46": null,
+                    "32": null,
+                    "70": null,
+                    "79": null,
+                    "14": null,
+                    "20": null,
+                    "59": null,
+                    "8": null,
+                    "82": null,
+                    "87": null,
+                    "17": null,
+                    "47": null,
+                    "91": null,
+                    "53": null,
+                    "73": null,
+                    "75": null,
+                    "45": null,
+                    "44": null,
+                    "6": null,
+                    "23": null,
+                    "27": null,
+                    "34": null,
+                    "80": null,
+                    "21": null,
+                    "61": null,
+                    "66": null,
+                    "86": null,
+                    "89": null,
+                    "36": null,
+                    "35": null,
+                    "33": null,
+                    "57": null,
+                    "62": null,
+                    "58": null,
+                    "42": null,
+                    "74": null,
+                    "81": null,
+                    "7": null,
+                    "41": null,
+                    "54": null,
+                    "71": null,
+                    "83": null,
+                    "13": null
+                }
+            },
+            "10": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "57": null,
+                    "91": null,
+                    "26": null,
+                    "32": null,
+                    "35": null,
+                    "81": null,
+                    "87": null,
+                    "75": null,
+                    "15": null,
+                    "20": null,
+                    "82": null,
+                    "30": null,
+                    "3": null,
+                    "84": null,
+                    "89": null,
+                    "25": null,
+                    "43": null,
+                    "44": null,
+                    "62": null,
+                    "90": null,
+                    "33": null,
+                    "72": null,
+                    "9": null,
+                    "46": null,
+                    "19": null,
+                    "53": null,
+                    "85": null,
+                    "14": null,
+                    "37": null,
+                    "54": null,
+                    "73": null,
+                    "79": null,
+                    "51": null,
+                    "8": null,
+                    "39": null,
+                    "10": null,
+                    "47": null,
+                    "50": null,
+                    "80": null,
+                    "23": null,
+                    "86": null,
+                    "17": null,
+                    "64": null,
+                    "21": null,
+                    "77": null,
+                    "36": null,
+                    "13": null,
+                    "74": null,
+                    "65": null,
+                    "83": null,
+                    "52": null,
+                    "18": null,
+                    "5": null,
+                    "6": null,
+                    "49": null,
+                    "4": null,
+                    "41": null,
+                    "59": null,
+                    "22": null,
+                    "58": null,
+                    "61": null,
+                    "70": null,
+                    "66": null,
+                    "27": null,
+                    "29": null,
+                    "12": null,
+                    "45": null,
+                    "16": null,
+                    "34": null,
+                    "31": null,
+                    "67": null,
+                    "60": null,
+                    "71": null
+                }
+            },
+            "11": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "32": null,
+                    "7": null,
+                    "19": null,
+                    "39": null,
+                    "48": null,
+                    "31": null,
+                    "22": null,
+                    "78": null,
+                    "2": null,
+                    "51": null,
+                    "27": null,
+                    "82": null,
+                    "88": null,
+                    "24": null,
+                    "25": null,
+                    "85": null,
+                    "87": null,
+                    "15": null,
+                    "69": null,
+                    "41": null,
+                    "5": null,
+                    "61": null,
+                    "8": null,
+                    "28": null,
+                    "45": null,
+                    "71": null,
+                    "77": null,
+                    "26": null,
+                    "33": null,
+                    "59": null,
+                    "73": null,
+                    "79": null,
+                    "90": null,
+                    "6": null,
+                    "17": null,
+                    "64": null,
+                    "84": null,
+                    "21": null,
+                    "34": null,
+                    "46": null,
+                    "40": null,
+                    "63": null,
+                    "70": null,
+                    "83": null,
+                    "53": null,
+                    "3": null,
+                    "12": null,
+                    "55": null,
+                    "54": null,
+                    "75": null,
+                    "43": null,
+                    "52": null,
+                    "16": null,
+                    "9": null,
+                    "18": null,
+                    "11": null,
+                    "62": null,
+                    "29": null,
+                    "72": null,
+                    "49": null,
+                    "35": null,
+                    "67": null,
+                    "60": null,
+                    "80": null,
+                    "36": null,
+                    "74": null,
+                    "58": null
+                }
+            },
+            "18": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "12": null,
+                    "35": null,
+                    "72": null,
+                    "73": null,
+                    "19": null,
+                    "32": null,
+                    "46": null,
+                    "58": null,
+                    "77": null,
+                    "3": null,
+                    "26": null,
+                    "39": null,
+                    "49": null,
+                    "61": null,
+                    "22": null,
+                    "53": null,
+                    "31": null,
+                    "51": null,
+                    "18": null,
+                    "5": null,
+                    "11": null,
+                    "59": null,
+                    "90": null,
+                    "9": null,
+                    "17": null,
+                    "25": null,
+                    "83": null,
+                    "15": null,
+                    "75": null,
+                    "71": null,
+                    "87": null,
+                    "8": null,
+                    "64": null,
+                    "52": null,
+                    "7": null,
+                    "54": null,
+                    "16": null,
+                    "21": null,
+                    "62": null,
+                    "27": null,
+                    "82": null,
+                    "41": null,
+                    "6": null,
+                    "34": null,
+                    "70": null,
+                    "29": null,
+                    "45": null,
+                    "80": null,
+                    "43": null,
+                    "36": null,
+                    "42": null,
+                    "85": null,
+                    "60": null,
+                    "23": null,
+                    "79": null,
+                    "84": null,
+                    "74": null,
+                    "67": null
+                }
+            },
+            "22": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "49": null,
+                    "60": null,
+                    "63": null,
+                    "78": null,
+                    "48": null,
+                    "2": null,
+                    "8": null,
+                    "27": null,
+                    "15": null,
+                    "16": null,
+                    "24": null,
+                    "28": null,
+                    "77": null,
+                    "79": null,
+                    "69": null,
+                    "53": null,
+                    "7": null,
+                    "22": null,
+                    "39": null,
+                    "52": null,
+                    "40": null,
+                    "5": null,
+                    "61": null,
+                    "88": null,
+                    "62": null,
+                    "41": null,
+                    "75": null,
+                    "9": null,
+                    "70": null,
+                    "25": null,
+                    "36": null,
+                    "55": null,
+                    "80": null,
+                    "90": null,
+                    "19": null,
+                    "31": null,
+                    "35": null,
+                    "29": null,
+                    "3": null,
+                    "54": null,
+                    "82": null,
+                    "17": null,
+                    "59": null,
+                    "34": null,
+                    "73": null
+                }
+            },
+            "25": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "15": null,
+                    "37": null,
+                    "39": null,
+                    "74": null,
+                    "30": null,
+                    "56": null,
+                    "61": null,
+                    "50": null,
+                    "68": null,
+                    "1": null,
+                    "34": null,
+                    "66": null,
+                    "75": null,
+                    "77": null,
+                    "85": null,
+                    "91": null,
+                    "20": null,
+                    "31": null,
+                    "44": null,
+                    "45": null,
+                    "72": null,
+                    "81": null,
+                    "84": null,
+                    "90": null,
+                    "26": null,
+                    "36": null,
+                    "4": null,
+                    "51": null,
+                    "87": null,
+                    "21": null,
+                    "38": null,
+                    "6": null,
+                    "32": null,
+                    "46": null,
+                    "57": null,
+                    "62": null,
+                    "89": null,
+                    "3": null,
+                    "86": null,
+                    "14": null,
+                    "5": null,
+                    "49": null,
+                    "52": null,
+                    "23": null,
+                    "8": null,
+                    "17": null,
+                    "10": null,
+                    "53": null,
+                    "22": null,
+                    "54": null,
+                    "25": null,
+                    "9": null,
+                    "33": null,
+                    "35": null,
+                    "19": null,
+                    "47": null,
+                    "7": null,
+                    "64": null,
+                    "60": null,
+                    "80": null,
+                    "13": null,
+                    "82": null,
+                    "65": null,
+                    "41": null,
+                    "70": null,
+                    "29": null,
+                    "83": null,
+                    "59": null
+                }
+            },
+            "26": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "46": null,
+                    "30": null,
+                    "86": null,
+                    "45": null,
+                    "65": null,
+                    "78": null,
+                    "2": null,
+                    "4": null,
+                    "25": null,
+                    "36": null,
+                    "82": null,
+                    "59": null,
+                    "6": null,
+                    "64": null,
+                    "50": null,
+                    "80": null,
+                    "75": null,
+                    "57": null,
+                    "88": null,
+                    "32": null,
+                    "52": null,
+                    "87": null,
+                    "44": null,
+                    "69": null,
+                    "13": null,
+                    "41": null,
+                    "17": null,
+                    "91": null,
+                    "7": null,
+                    "55": null,
+                    "81": null,
+                    "89": null,
+                    "20": null,
+                    "37": null,
+                    "72": null,
+                    "40": null,
+                    "28": null,
+                    "73": null,
+                    "12": null
+                }
+            },
+            "29": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "52": null,
+                    "56": null,
+                    "4": null,
+                    "8": null,
+                    "50": null,
+                    "68": null,
+                    "86": null,
+                    "65": null,
+                    "74": null,
+                    "81": null,
+                    "80": null,
+                    "62": null,
+                    "10": null,
+                    "14": null,
+                    "83": null,
+                    "30": null,
+                    "38": null,
+                    "7": null,
+                    "61": null,
+                    "87": null,
+                    "67": null,
+                    "32": null,
+                    "41": null,
+                    "53": null,
+                    "9": null,
+                    "34": null
+                }
+            },
+            "32": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "62": null,
+                    "50": null,
+                    "64": null,
+                    "13": null,
+                    "37": null,
+                    "52": null,
+                    "87": null,
+                    "59": null,
+                    "16": null,
+                    "31": null,
+                    "30": null,
+                    "39": null,
+                    "61": null,
+                    "26": null,
+                    "57": null,
+                    "74": null,
+                    "8": null,
+                    "32": null,
+                    "91": null,
+                    "51": null,
+                    "41": null,
+                    "81": null,
+                    "46": null,
+                    "66": null,
+                    "20": null,
+                    "14": null,
+                    "44": null,
+                    "75": null,
+                    "80": null,
+                    "84": null,
+                    "23": null,
+                    "4": null,
+                    "15": null,
+                    "60": null,
+                    "6": null,
+                    "53": null,
+                    "90": null,
+                    "36": null,
+                    "19": null,
+                    "83": null,
+                    "12": null,
+                    "17": null,
+                    "47": null,
+                    "65": null,
+                    "77": null,
+                    "82": null,
+                    "45": null,
+                    "86": null,
+                    "54": null,
+                    "5": null,
+                    "29": null,
+                    "22": null,
+                    "9": null,
+                    "58": null,
+                    "72": null,
+                    "89": null,
+                    "3": null,
+                    "7": null,
+                    "34": null,
+                    "73": null
+                }
+            },
+            "41": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "4": null,
+                    "5": null,
+                    "52": null,
+                    "19": null,
+                    "64": null,
+                    "65": null,
+                    "74": null,
+                    "16": null,
+                    "37": null,
+                    "53": null,
+                    "44": null,
+                    "27": null,
+                    "87": null,
+                    "86": null,
+                    "22": null,
+                    "89": null,
+                    "50": null,
+                    "82": null,
+                    "75": null,
+                    "90": null,
+                    "77": null,
+                    "72": null,
+                    "26": null,
+                    "11": null,
+                    "51": null,
+                    "79": null,
+                    "39": null,
+                    "57": null,
+                    "66": null,
+                    "15": null,
+                    "13": null,
+                    "45": null,
+                    "8": null,
+                    "10": null,
+                    "67": null,
+                    "36": null,
+                    "42": null,
+                    "70": null,
+                    "3": null,
+                    "33": null,
+                    "54": null,
+                    "20": null,
+                    "12": null,
+                    "46": null,
+                    "61": null,
+                    "17": null,
+                    "6": null,
+                    "85": null,
+                    "35": null,
+                    "30": null
+                }
+            },
+            "53": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "64": null,
+                    "61": null,
+                    "65": null,
+                    "46": null,
+                    "87": null,
+                    "85": null,
+                    "62": null,
+                    "29": null,
+                    "31": null,
+                    "50": null,
+                    "66": null,
+                    "36": null,
+                    "42": null,
+                    "80": null,
+                    "37": null,
+                    "34": null,
+                    "86": null,
+                    "81": null,
+                    "33": null,
+                    "44": null,
+                    "74": null,
+                    "6": null,
+                    "17": null,
+                    "89": null,
+                    "75": null,
+                    "4": null,
+                    "72": null,
+                    "32": null,
+                    "23": null,
+                    "83": null,
+                    "70": null,
+                    "10": null,
+                    "52": null,
+                    "8": null
+                }
+            },
+            "81": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "32": null,
+                    "22": null,
+                    "72": null,
+                    "41": null,
+                    "29": null,
+                    "65": null,
+                    "57": null,
+                    "62": null,
+                    "67": null,
+                    "6": null,
+                    "35": null,
+                    "37": null,
+                    "14": null,
+                    "64": null,
+                    "73": null,
+                    "8": null,
+                    "27": null,
+                    "46": null,
+                    "25": null,
+                    "81": null,
+                    "42": null,
+                    "31": null,
+                    "34": null,
+                    "52": null,
+                    "53": null,
+                    "85": null,
+                    "79": null,
+                    "33": null,
+                    "82": null,
+                    "12": null,
+                    "75": null,
+                    "17": null,
+                    "74": null,
+                    "23": null,
+                    "36": null,
+                    "4": null,
+                    "50": null,
+                    "61": null,
+                    "86": null,
+                    "70": null,
+                    "71": null,
+                    "59": null,
+                    "30": null,
+                    "9": null,
+                    "21": null,
+                    "91": null,
+                    "87": null
+                }
+            },
+            "95": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "48": null,
+                    "78": null,
+                    "69": null,
+                    "73": null,
+                    "55": null,
+                    "36": null,
+                    "62": null
+                }
+            },
+            "14": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "65": null,
+                    "78": null,
+                    "4": null,
+                    "23": null,
+                    "31": null,
+                    "45": null,
+                    "55": null,
+                    "73": null,
+                    "7": null,
+                    "25": null,
+                    "2": null,
+                    "67": null,
+                    "32": null,
+                    "87": null,
+                    "89": null,
+                    "24": null,
+                    "41": null,
+                    "83": null,
+                    "53": null,
+                    "86": null,
+                    "14": null,
+                    "54": null,
+                    "75": null,
+                    "91": null,
+                    "81": null,
+                    "6": null,
+                    "79": null,
+                    "70": null,
+                    "40": null,
+                    "74": null,
+                    "50": null,
+                    "63": null,
+                    "71": null,
+                    "72": null,
+                    "33": null,
+                    "28": null,
+                    "36": null,
+                    "88": null,
+                    "17": null,
+                    "20": null,
+                    "59": null,
+                    "21": null,
+                    "80": null,
+                    "64": null,
+                    "34": null,
+                    "22": null,
+                    "9": null,
+                    "52": null,
+                    "48": null,
+                    "82": null
+                }
+            },
+            "19": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "46": null,
+                    "54": null,
+                    "62": null,
+                    "64": null,
+                    "87": null,
+                    "83": null,
+                    "15": null,
+                    "29": null,
+                    "45": null,
+                    "52": null,
+                    "75": null,
+                    "82": null,
+                    "25": null,
+                    "19": null,
+                    "77": null,
+                    "70": null,
+                    "51": null,
+                    "32": null,
+                    "8": null,
+                    "21": null,
+                    "41": null,
+                    "74": null,
+                    "43": null,
+                    "39": null,
+                    "26": null,
+                    "61": null,
+                    "59": null,
+                    "7": null,
+                    "34": null,
+                    "35": null,
+                    "72": null,
+                    "90": null,
+                    "12": null,
+                    "36": null,
+                    "60": null,
+                    "80": null,
+                    "16": null,
+                    "33": null,
+                    "58": null,
+                    "27": null,
+                    "31": null,
+                    "71": null,
+                    "6": null,
+                    "67": null,
+                    "5": null,
+                    "9": null,
+                    "3": null,
+                    "79": null,
+                    "22": null,
+                    "73": null,
+                    "53": null,
+                    "84": null,
+                    "23": null
+                }
+            },
+            "20": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "2": null,
+                    "41": null,
+                    "19": null,
+                    "77": null,
+                    "63": null,
+                    "69": null,
+                    "33": null,
+                    "45": null,
+                    "78": null,
+                    "46": null,
+                    "15": null,
+                    "36": null,
+                    "8": null,
+                    "53": null,
+                    "60": null,
+                    "62": null,
+                    "34": null,
+                    "87": null,
+                    "75": null,
+                    "40": null,
+                    "88": null,
+                    "7": null,
+                    "39": null,
+                    "82": null,
+                    "6": null,
+                    "84": null,
+                    "26": null,
+                    "17": null,
+                    "70": null,
+                    "51": null,
+                    "64": null,
+                    "52": null,
+                    "27": null,
+                    "83": null,
+                    "54": null,
+                    "22": null,
+                    "12": null
+                }
+            },
+            "24": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "4": null,
+                    "37": null,
+                    "50": null,
+                    "54": null,
+                    "86": null,
+                    "30": null,
+                    "65": null,
+                    "6": null,
+                    "7": null,
+                    "14": null,
+                    "17": null,
+                    "80": null,
+                    "83": null,
+                    "10": null,
+                    "72": null,
+                    "64": null,
+                    "79": null,
+                    "46": null,
+                    "87": null,
+                    "52": null,
+                    "43": null,
+                    "91": null,
+                    "13": null,
+                    "81": null,
+                    "89": null,
+                    "53": null,
+                    "33": null,
+                    "66": null,
+                    "8": null,
+                    "29": null,
+                    "20": null,
+                    "74": null,
+                    "62": null,
+                    "57": null
+                }
+            },
+            "89": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "87": null,
+                    "2": null,
+                    "29": null,
+                    "80": null,
+                    "24": null,
+                    "62": null,
+                    "9": null,
+                    "41": null,
+                    "61": null,
+                    "73": null,
+                    "17": null,
+                    "72": null,
+                    "42": null
+                }
+            },
+            "113": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "91": null,
+                    "26": null,
+                    "86": null
+                }
+            },
+            "9": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "22": null,
+                    "65": null,
+                    "34": null,
+                    "79": null,
+                    "25": null,
+                    "41": null,
+                    "7": null,
+                    "46": null,
+                    "14": null,
+                    "83": null,
+                    "86": null,
+                    "74": null,
+                    "32": null,
+                    "87": null,
+                    "8": null,
+                    "20": null,
+                    "73": null,
+                    "80": null,
+                    "12": null,
+                    "52": null,
+                    "62": null,
+                    "66": null,
+                    "33": null,
+                    "72": null,
+                    "9": null,
+                    "27": null,
+                    "36": null,
+                    "4": null,
+                    "42": null,
+                    "50": null,
+                    "57": null,
+                    "17": null,
+                    "71": null,
+                    "61": null,
+                    "45": null,
+                    "89": null,
+                    "47": null,
+                    "81": null,
+                    "64": null,
+                    "70": null,
+                    "21": null,
+                    "54": null,
+                    "43": null,
+                    "23": null,
+                    "29": null,
+                    "67": null,
+                    "35": null,
+                    "10": null
+                }
+            },
+            "27": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "65": null,
+                    "1": null,
+                    "8": null,
+                    "38": null,
+                    "64": null,
+                    "75": null,
+                    "22": null,
+                    "83": null,
+                    "56": null,
+                    "34": null,
+                    "85": null,
+                    "67": null,
+                    "82": null,
+                    "68": null,
+                    "7": null,
+                    "52": null,
+                    "23": null,
+                    "25": null,
+                    "86": null,
+                    "4": null,
+                    "47": null,
+                    "87": null,
+                    "91": null,
+                    "20": null,
+                    "33": null,
+                    "17": null,
+                    "61": null,
+                    "73": null,
+                    "14": null,
+                    "6": null,
+                    "71": null,
+                    "41": null,
+                    "13": null,
+                    "80": null,
+                    "35": null,
+                    "45": null
+                }
+            },
+            "48": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "45": null,
+                    "68": null,
+                    "75": null,
+                    "1": null,
+                    "19": null,
+                    "46": null,
+                    "87": null,
+                    "77": null,
+                    "5": null,
+                    "29": null,
+                    "25": null,
+                    "9": null,
+                    "64": null,
+                    "26": null,
+                    "73": null,
+                    "36": null
+                }
+            },
+            "91": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "68": null,
+                    "34": null,
+                    "46": null,
+                    "48": null,
+                    "56": null,
+                    "9": null,
+                    "72": null,
+                    "61": null,
+                    "62": null,
+                    "78": null,
+                    "71": null,
+                    "58": null,
+                    "67": null
+                }
+            },
+            "188": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "52": null,
+                    "61": null
+                }
+            },
+            "120": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "78": null
+                }
+            },
+            "5": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "15": null,
+                    "35": null,
+                    "11": null,
+                    "16": null,
+                    "18": null,
+                    "33": null,
+                    "83": null,
+                    "64": null,
+                    "73": null,
+                    "75": null,
+                    "77": null,
+                    "80": null,
+                    "25": null,
+                    "52": null,
+                    "54": null,
+                    "59": null,
+                    "26": null,
+                    "27": null,
+                    "32": null,
+                    "17": null,
+                    "23": null,
+                    "19": null,
+                    "22": null,
+                    "41": null,
+                    "61": null,
+                    "87": null,
+                    "49": null,
+                    "85": null,
+                    "71": null,
+                    "79": null,
+                    "46": null,
+                    "7": null,
+                    "39": null,
+                    "45": null,
+                    "82": null,
+                    "67": null,
+                    "29": null,
+                    "58": null,
+                    "6": null,
+                    "53": null,
+                    "42": null,
+                    "51": null,
+                    "72": null,
+                    "3": null,
+                    "8": null,
+                    "84": null,
+                    "36": null,
+                    "43": null,
+                    "70": null,
+                    "9": null,
+                    "90": null,
+                    "5": null,
+                    "34": null,
+                    "31": null,
+                    "74": null,
+                    "12": null,
+                    "62": null,
+                    "21": null,
+                    "60": null
+                }
+            },
+            "98": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "16": null,
+                    "61": null,
+                    "73": null,
+                    "90": null,
+                    "74": null,
+                    "62": null,
+                    "26": null,
+                    "6": null,
+                    "23": null,
+                    "3": null,
+                    "15": null,
+                    "59": null,
+                    "29": null,
+                    "67": null,
+                    "64": null,
+                    "33": null,
+                    "87": null,
+                    "8": null
+                }
+            },
+            "144": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "37": null,
+                    "30": null,
+                    "66": null,
+                    "5": null,
+                    "6": null,
+                    "44": null,
+                    "26": null,
+                    "87": null,
+                    "14": null,
+                    "86": null
+                }
+            },
+            "104": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "28": null,
+                    "62": null,
+                    "26": null,
+                    "19": null,
+                    "16": null,
+                    "6": null,
+                    "4": null,
+                    "61": null,
+                    "72": null
+                }
+            },
+            "2": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "62": null,
+                    "2": null,
+                    "8": null,
+                    "26": null,
+                    "48": null,
+                    "46": null,
+                    "59": null,
+                    "29": null,
+                    "87": null,
+                    "61": null,
+                    "32": null,
+                    "16": null,
+                    "63": null,
+                    "82": null,
+                    "70": null,
+                    "6": null,
+                    "52": null,
+                    "15": null,
+                    "64": null,
+                    "84": null,
+                    "21": null,
+                    "55": null,
+                    "77": null,
+                    "80": null,
+                    "39": null,
+                    "60": null,
+                    "12": null,
+                    "90": null,
+                    "78": null,
+                    "3": null,
+                    "88": null,
+                    "85": null,
+                    "17": null,
+                    "34": null,
+                    "51": null,
+                    "69": null,
+                    "22": null,
+                    "74": null,
+                    "67": null,
+                    "83": null,
+                    "19": null,
+                    "72": null,
+                    "73": null,
+                    "31": null,
+                    "75": null,
+                    "25": null,
+                    "33": null,
+                    "27": null
+                }
+            },
+            "51": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "61": null,
+                    "64": null,
+                    "62": null,
+                    "69": null,
+                    "34": null,
+                    "44": null,
+                    "55": null,
+                    "87": null,
+                    "28": null,
+                    "81": null,
+                    "10": null,
+                    "27": null,
+                    "46": null,
+                    "8": null,
+                    "80": null,
+                    "74": null,
+                    "54": null,
+                    "13": null,
+                    "47": null,
+                    "75": null,
+                    "45": null
+                }
+            },
+            "80": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "19": null,
+                    "57": null,
+                    "65": null,
+                    "36": null,
+                    "68": null,
+                    "47": null,
+                    "91": null,
+                    "80": null,
+                    "4": null,
+                    "39": null,
+                    "10": null,
+                    "13": null,
+                    "16": null,
+                    "66": null
+                }
+            },
+            "13": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "29": null,
+                    "88": null,
+                    "38": null,
+                    "1": null,
+                    "36": null,
+                    "54": null,
+                    "59": null,
+                    "68": null,
+                    "84": null,
+                    "26": null,
+                    "62": null,
+                    "8": null,
+                    "22": null,
+                    "39": null,
+                    "24": null,
+                    "90": null,
+                    "46": null,
+                    "80": null,
+                    "5": null,
+                    "78": null,
+                    "19": null,
+                    "55": null,
+                    "56": null,
+                    "70": null,
+                    "48": null,
+                    "2": null,
+                    "71": null,
+                    "87": null,
+                    "27": null,
+                    "3": null,
+                    "6": null,
+                    "32": null,
+                    "51": null,
+                    "53": null,
+                    "16": null,
+                    "34": null,
+                    "72": null,
+                    "85": null,
+                    "67": null,
+                    "15": null,
+                    "12": null,
+                    "77": null,
+                    "31": null,
+                    "64": null,
+                    "45": null,
+                    "17": null
+                }
+            },
+            "133": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "16": null,
+                    "8": null,
+                    "30": null,
+                    "69": null,
+                    "78": null,
+                    "33": null
+                }
+            },
+            "151": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "61": null,
+                    "62": null,
+                    "52": null,
+                    "29": null,
+                    "78": null
+                }
+            },
+            "3": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "85": null,
+                    "87": null,
+                    "3": null,
+                    "21": null,
+                    "56": null,
+                    "75": null,
+                    "53": null,
+                    "16": null,
+                    "1": null,
+                    "8": null,
+                    "25": null,
+                    "39": null,
+                    "52": null,
+                    "15": null,
+                    "71": null,
+                    "11": null,
+                    "45": null,
+                    "22": null,
+                    "46": null,
+                    "7": null,
+                    "29": null,
+                    "64": null,
+                    "34": null,
+                    "70": null,
+                    "68": null,
+                    "19": null,
+                    "38": null,
+                    "54": null,
+                    "6": null,
+                    "51": null,
+                    "5": null,
+                    "83": null,
+                    "62": null,
+                    "72": null,
+                    "77": null,
+                    "84": null,
+                    "33": null,
+                    "23": null,
+                    "26": null,
+                    "35": null,
+                    "73": null,
+                    "74": null,
+                    "27": null,
+                    "17": null,
+                    "67": null,
+                    "90": null,
+                    "36": null,
+                    "59": null,
+                    "31": null,
+                    "82": null,
+                    "41": null,
+                    "80": null,
+                    "12": null,
+                    "32": null,
+                    "43": null
+                }
+            },
+            "178": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "4": null,
+                    "56": null,
+                    "65": null,
+                    "30": null
+                }
+            },
+            "31": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "7": null,
+                    "23": null,
+                    "61": null,
+                    "88": null,
+                    "2": null,
+                    "62": null,
+                    "6": null,
+                    "24": null,
+                    "69": null
+                }
+            },
+            "105": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "68": null,
+                    "86": null,
+                    "31": null,
+                    "54": null,
+                    "8": null,
+                    "46": null,
+                    "52": null,
+                    "75": null,
+                    "38": null,
+                    "89": null,
+                    "33": null,
+                    "81": null,
+                    "6": null,
+                    "83": null,
+                    "72": null,
+                    "14": null,
+                    "74": null,
+                    "80": null,
+                    "12": null,
+                    "62": null,
+                    "29": null
+                }
+            },
+            "58": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "49": null,
+                    "78": null,
+                    "65": null,
+                    "28": null,
+                    "53": null,
+                    "72": null,
+                    "88": null
+                }
+            },
+            "21": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "34": null,
+                    "78": null,
+                    "29": null,
+                    "39": null,
+                    "51": null,
+                    "55": null
+                }
+            },
+            "45": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "14": null,
+                    "86": null,
+                    "29": null,
+                    "65": null,
+                    "1": null
+                }
+            },
+            "54": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "48": null,
+                    "89": null,
+                    "63": null,
+                    "71": null,
+                    "85": null,
+                    "30": null
+                }
+            },
+            "79": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "36": null,
+                    "63": null,
+                    "39": null,
+                    "24": null,
+                    "65": null,
+                    "62": null,
+                    "26": null,
+                    "78": null,
+                    "3": null,
+                    "14": null,
+                    "2": null,
+                    "87": null,
+                    "52": null,
+                    "4": null
+                }
+            },
+            "44": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "1": null,
+                    "38": null,
+                    "51": null,
+                    "61": null,
+                    "25": null,
+                    "32": null,
+                    "80": null,
+                    "53": null,
+                    "56": null,
+                    "9": null,
+                    "19": null,
+                    "41": null,
+                    "34": null,
+                    "85": null
+                }
+            },
+            "28": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "64": null,
+                    "63": null,
+                    "82": null,
+                    "24": null,
+                    "65": null,
+                    "1": null,
+                    "56": null,
+                    "28": null,
+                    "44": null,
+                    "2": null,
+                    "38": null,
+                    "86": null,
+                    "66": null,
+                    "68": null,
+                    "75": null,
+                    "17": null,
+                    "36": null,
+                    "45": null,
+                    "34": null,
+                    "4": null,
+                    "73": null,
+                    "70": null,
+                    "87": null,
+                    "46": null,
+                    "14": null
+                }
+            },
+            "47": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "65": null,
+                    "88": null,
+                    "5": null,
+                    "4": null,
+                    "74": null,
+                    "89": null,
+                    "51": null
+                }
+            },
+            "117": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "6": null,
+                    "31": null,
+                    "52": null,
+                    "8": null
+                }
+            },
+            "65": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "22": null,
+                    "38": null,
+                    "71": null,
+                    "40": null,
+                    "91": null
+                }
+            },
+            "86": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "55": null,
+                    "78": null,
+                    "68": null,
+                    "50": null
+                }
+            },
+            "42": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "21": null,
+                    "38": null
+                }
+            },
+            "69": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "40": null,
+                    "78": null,
+                    "28": null,
+                    "34": null,
+                    "38": null
+                }
+            },
+            "97": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "62": null,
+                    "64": null,
+                    "82": null,
+                    "3": null,
+                    "38": null,
+                    "60": null,
+                    "80": null,
+                    "33": null,
+                    "70": null,
+                    "61": null
+                }
+            },
+            "40": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "18": null,
+                    "41": null,
+                    "11": null
+                }
+            },
+            "85": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "48": null
+                }
+            },
+            "61": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "64": null,
+                    "38": null,
+                    "87": null,
+                    "69": null
+                }
+            },
+            "60": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "28": null,
+                    "69": null
+                }
+            },
+            "17": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "90": null,
+                    "26": null,
+                    "64": null,
+                    "50": null,
+                    "39": null,
+                    "75": null,
+                    "27": null
+                }
+            },
+            "116": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "5": null
+                }
+            },
+            "55": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "87": null,
+                    "8": null,
+                    "58": null,
+                    "80": null,
+                    "59": null,
+                    "64": null,
+                    "71": null,
+                    "21": null,
+                    "46": null,
+                    "31": null,
+                    "41": null,
+                    "36": null
+                }
+            },
+            "76": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "19": null
+                }
+            },
+            "39": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "37": null,
+                    "73": null,
+                    "16": null,
+                    "32": null,
+                    "50": null,
+                    "14": null,
+                    "26": null,
+                    "45": null,
+                    "19": null,
+                    "27": null,
+                    "51": null,
+                    "53": null,
+                    "89": null,
+                    "70": null,
+                    "25": null,
+                    "59": null,
+                    "15": null,
+                    "20": null
+                }
+            },
+            "100": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "89": null,
+                    "80": null,
+                    "25": null
+                }
+            },
+            "168": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "27": null
+                }
+            },
+            "15": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "35": null,
+                    "73": null,
+                    "52": null,
+                    "54": null,
+                    "69": null,
+                    "59": null,
+                    "17": null,
+                    "32": null,
+                    "7": null,
+                    "34": null,
+                    "45": null,
+                    "2": null,
+                    "29": null,
+                    "12": null,
+                    "28": null,
+                    "78": null,
+                    "62": null,
+                    "79": null,
+                    "27": null,
+                    "23": null,
+                    "25": null,
+                    "80": null
+                }
+            },
+            "57": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "55": null,
+                    "54": null,
+                    "17": null
+                }
+            },
+            "59": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "70": null,
+                    "82": null,
+                    "22": null,
+                    "59": null,
+                    "9": null,
+                    "12": null,
+                    "8": null,
+                    "43": null,
+                    "72": null,
+                    "27": null,
+                    "45": null,
+                    "61": null,
+                    "23": null,
+                    "71": null,
+                    "41": null,
+                    "54": null,
+                    "79": null,
+                    "73": null,
+                    "33": null,
+                    "7": null,
+                    "64": null,
+                    "87": null,
+                    "62": null
+                }
+            },
+            "67": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "4": null,
+                    "19": null,
+                    "83": null,
+                    "20": null,
+                    "39": null,
+                    "59": null
+                }
+            },
+            "74": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "38": null,
+                    "12": null,
+                    "17": null,
+                    "9": null,
+                    "68": null,
+                    "8": null,
+                    "34": null,
+                    "42": null
+                }
+            },
+            "82": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "38": null,
+                    "5": null,
+                    "19": null,
+                    "2": null,
+                    "8": null,
+                    "88": null
+                }
+            },
+            "177": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "57": null,
+                    "86": null,
+                    "77": null,
+                    "51": null,
+                    "44": null,
+                    "91": null,
+                    "6": null,
+                    "8": null,
+                    "61": null,
+                    "16": null,
+                    "46": null
+                }
+            },
+            "195": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "44": null,
+                    "6": null,
+                    "61": null
+                }
+            },
+            "30": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "59": null,
+                    "51": null,
+                    "38": null,
+                    "3": null,
+                    "67": null,
+                    "71": null,
+                    "85": null
+                }
+            },
+            "83": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "2": null,
+                    "20": null,
+                    "9": null
+                }
+            },
+            "103": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "29": null,
+                    "86": null,
+                    "87": null
+                }
+            },
+            "112": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "52": null,
+                    "36": null,
+                    "60": null,
+                    "45": null,
+                    "46": null,
+                    "16": null,
+                    "62": null,
+                    "29": null,
+                    "87": null,
+                    "54": null
+                }
+            },
+            "147": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "15": null,
+                    "61": null,
+                    "31": null
+                }
+            },
+            "197": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "5": null,
+                    "45": null
+                }
+            },
+            "12": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "31": null
+                }
+            },
+            "72": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "10": null
+                }
+            },
+            "34": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "71": null,
+                    "7": null,
+                    "75": null,
+                    "14": null,
+                    "41": null,
+                    "54": null
+                }
+            },
+            "35": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "27": null,
+                    "69": null,
+                    "28": null,
+                    "89": null,
+                    "57": null,
+                    "25": null
+                }
+            },
+            "38": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "64": null,
+                    "32": null,
+                    "79": null,
+                    "43": null
+                }
+            },
+            "123": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "83": null,
+                    "29": null,
+                    "79": null,
+                    "31": null,
+                    "72": null,
+                    "82": null,
+                    "54": null,
+                    "21": null
+                }
+            },
+            "126": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "6": null,
+                    "41": null,
+                    "29": null,
+                    "67": null,
+                    "46": null,
+                    "12": null
+                }
+            },
+            "33": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "14": null,
+                    "68": null,
+                    "65": null
+                }
+            },
+            "73": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "63": null,
+                    "6": null,
+                    "24": null,
+                    "69": null,
+                    "70": null,
+                    "23": null
+                }
+            },
+            "87": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "16": null,
+                    "86": null,
+                    "64": null,
+                    "19": null
+                }
+            },
+            "109": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "85": null,
+                    "87": null,
+                    "83": null,
+                    "61": null,
+                    "74": null,
+                    "82": null
+                }
+            },
+            "136": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "34": null,
+                    "77": null
+                }
+            },
+            "145": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "13": null,
+                    "52": null,
+                    "46": null,
+                    "29": null
+                }
+            },
+            "16": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "45": null,
+                    "54": null,
+                    "7": null,
+                    "59": null
+                }
+            },
+            "37": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "45": null,
+                    "70": null,
+                    "66": null
+                }
+            },
+            "102": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "28": null,
+                    "70": null,
+                    "4": null,
+                    "88": null
+                }
+            },
+            "77": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "72": null,
+                    "85": null,
+                    "54": null,
+                    "21": null,
+                    "73": null
+                }
+            },
+            "78": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "2": null,
+                    "38": null,
+                    "88": null
+                }
+            },
+            "212": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "24": null
+                }
+            },
+            "52": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "57": null,
+                    "14": null
+                }
+            },
+            "46": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "27": null,
+                    "75": null
+                }
+            },
+            "6": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "65": null,
+                    "45": null,
+                    "83": null
+                }
+            },
+            "148": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "38": null,
+                    "31": null
+                }
+            },
+            "187": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "34": null
+                }
+            },
+            "231": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "8": null,
+                    "84": null
+                }
+            },
+            "130": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "52": null,
+                    "29": null
+                }
+            },
+            "201": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "62": null
+                }
+            },
+            "167": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "55": null
+                }
+            },
+            "92": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "56": null,
+                    "22": null
+                }
+            },
+            "194": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "88": null
+                }
+            },
+            "159": {
+                "roles": {
+                    "*": null
+                },
+                "games": null,
+                "heroes": {
+                    "7": null
+                }
+            }
+        }
+    }
+}

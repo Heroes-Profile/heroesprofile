@@ -65,6 +65,7 @@ php artisan hp:test user          # what a visitor or API client sees
 php artisan hp:test backend       # background processes, external services simulated
 php artisan hp:test unit          # pure logic, no database (seconds)
 php artisan hp:test schema        # every model's table exists in the migrated database
+php artisan hp:test old           # what the old design reads is still there
 ```
 
 | Suite | What it covers |
@@ -74,6 +75,7 @@ php artisan hp:test schema        # every model's table exists in the migrated d
 | `backend` | The machinery behind those pages, with outside services faked at their edges and our own code running for real: the global stats pipeline through Cloud Tasks; Player Analytics with BigQuery faked; the API portal, billing (Cashier on a faked Stripe API, signed webhooks) and the admin console; the site's own writes, including help chat with Claude faked; replay uploads and NGS ingest, the parser answering with its own output for real replays; the Twitch extension on a faked Helix API; the middleware rules (privacy, bans, origins, rate limits, portal gates, API keys, quotas, poison markers); and the artisan commands, each writing to a temp directory. |
 | `unit` | Support classes and input validation rules. |
 | `schema` | Every Eloquent model's table exists, on its own connection. |
+| `old` | The `user` suite's requests, checked against what the old design (`resources/old`, "Classic" to users) reads: the same status and view, and every view variable and JSON key in `tests/Feature/Characterization/old-design-baseline` still there. New keys are fine. Not part of `full`. |
 
 Options:
 
@@ -93,9 +95,15 @@ The test clock is frozen at 2024-02-10, a week after the seed data's newest game
 defaults land on seeded data. Values the tests rely on (player, heroes, patches, esports teams) are in
 `tests/Feature/Characterization/SeedFixtures.php`.
 
-GitHub Actions runs the full suite on every pull request and every push to `develop`
+GitHub Actions runs the full suite on pull requests labelled `browser-tests`, alongside the browser tests
 (`.github/workflows/tests.yaml`), in the same container, built and seeded from scratch each time. There a
 missing snapshot fails the test instead of being recorded, so new snapshots have to be committed.
+
+The `old` suite runs on every push to `develop` and `SiteRedesign` and on pull requests
+(`.github/workflows/old-design-contract.yaml`), and fails the run when something the old design reads has
+gone. Its baseline is recorded on `develop`, the old frontend's own branch, with
+`php artisan hp:test old --update-snapshots`; re-record it only when the old frontend itself changes. From
+go-live, when `resources/old` exists, its requests go to the `old.` host.
 
 ## Public API fixtures
 

@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "changes": {
+                "*": null
+            },
+            "next_since": null,
+            "next_after_id": null,
+            "has_more": null
+        }
+    }
+}

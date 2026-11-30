@@ -1,0 +1,60 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "apm": {
+                "*": {
+                    "who": null,
+                    "minute": null,
+                    "commands": null,
+                    "games": null
+                }
+            },
+            "talent_timing": {
+                "*": {
+                    "who": null,
+                    "tier": null,
+                    "avg_seconds": null,
+                    "picks": null
+                }
+            },
+            "hero_games": {
+                "*": {
+                    "who": null,
+                    "hero_id": null,
+                    "games": null
+                }
+            },
+            "ability_usage": {
+                "*": {
+                    "who": null,
+                    "hero_id": null,
+                    "ability_id": null,
+                    "name": null,
+                    "slot": null,
+                    "icon": null,
+                    "confidence": null,
+                    "generic": null,
+                    "games": null,
+                    "games_used": null,
+                    "uses": null,
+                    "casts": null,
+                    "casts_games": null,
+                    "avg_first_use": null
+                }
+            },
+            "game": {
+                "replay_id": null,
+                "hero_id": null,
+                "hero": null,
+                "game_map_id": null,
+                "game_map": null,
+                "game_type_id": null,
+                "game_type": null,
+                "game_date": null,
+                "winner": null
+            }
+        }
+    }
+}

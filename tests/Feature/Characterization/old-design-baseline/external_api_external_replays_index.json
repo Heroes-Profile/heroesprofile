@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "replays": {
+                "*": null
+            },
+            "next_after": null,
+            "max_replay_id": null
+        }
+    }
+}

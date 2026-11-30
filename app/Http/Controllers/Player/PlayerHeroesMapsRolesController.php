@@ -195,6 +195,8 @@ class PlayerHeroesMapsRolesController extends Controller
                 'hero_change',
                 'role_conservative_rating',
                 'role_change',
+                'map_conservative_rating',
+                'map_change',
                 'winner',
                 'kills',
                 'assists',
@@ -387,6 +389,10 @@ class PlayerHeroesMapsRolesController extends Controller
                 $game->player_change = round($game->player_change, 2);
                 $game->hero_change = round($game->hero_change, 2);
                 $game->role_change = round($game->role_change, 2);
+
+                // A game whose MMR is not calculated yet has no map rating
+                $game->map_mmr = $game->map_conservative_rating === null ? null : round(1800 + 40 * $game->map_conservative_rating);
+                $game->map_change = $game->map_conservative_rating === null ? null : round($game->map_change, 2);
 
                 return $game;
             });

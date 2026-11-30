@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "view": "Global.Leaderboard.globalLeaderboard",
+    "shape": {
+        "view_data_keys": {
+            "advancedfiltering": null,
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "bladeGlobals": null,
+            "defaultpredictionseason": null,
+            "defaultseason": null,
+            "filters": null,
+            "gametypedefault": null,
+            "main_search_account": null,
+            "matchpredictionweekssincestart": null,
+            "urlparameters": null,
+            "weekssincestart": null
+        }
+    }
+}

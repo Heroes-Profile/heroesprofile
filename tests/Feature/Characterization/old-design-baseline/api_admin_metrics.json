@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "accounts": null,
+            "migrated": null,
+            "subscriptions_by_status": {
+                "active": null
+            },
+            "active_keys": null,
+            "active_subscribers": null,
+            "mrr": null
+        }
+    }
+}

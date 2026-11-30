@@ -571,6 +571,8 @@
                 "hero_change": 36.27,
                 "role_conservative_rating": 18.9,
                 "role_change": 6.22,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 1,
                 "game_length": 865,
                 "kills": 5,
@@ -820,6 +822,7 @@
                 "player_mmr": 2919,
                 "hero_mmr": 1854,
                 "role_mmr": 2556,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -862,6 +865,8 @@
                 "hero_change": 67.43,
                 "role_conservative_rating": 28.49,
                 "role_change": 3.53,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 0,
                 "game_length": 844,
                 "kills": 5,
@@ -1109,6 +1114,7 @@
                 "player_mmr": 2916,
                 "hero_mmr": 2432,
                 "role_mmr": 2940,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -1151,6 +1157,8 @@
                 "hero_change": -37.53,
                 "role_conservative_rating": 28.4,
                 "role_change": -2.56,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 1,
                 "game_length": 710,
                 "kills": 4,
@@ -1433,6 +1441,7 @@
                 "player_mmr": 2911,
                 "hero_mmr": 1932,
                 "role_mmr": 2936,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -1475,6 +1484,8 @@
                 "hero_change": 23.18,
                 "role_conservative_rating": 28.47,
                 "role_change": 1.71,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 0,
                 "game_length": 375,
                 "kills": 7,
@@ -1626,6 +1637,7 @@
                 "player_mmr": 2914,
                 "hero_mmr": 2379,
                 "role_mmr": 2939,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -1668,6 +1680,8 @@
                 "hero_change": -31.77,
                 "role_conservative_rating": 18.74,
                 "role_change": -7.57,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 1,
                 "game_length": 926,
                 "kills": 0,
@@ -1944,6 +1958,7 @@
                 "player_mmr": 2912,
                 "hero_mmr": 2563,
                 "role_mmr": 2550,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -1986,6 +2001,8 @@
                 "hero_change": -31.46,
                 "role_conservative_rating": 20.21,
                 "role_change": -8.36,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 1,
                 "game_length": 877,
                 "kills": 3,
@@ -2235,6 +2252,7 @@
                 "player_mmr": 2916,
                 "hero_mmr": 1814,
                 "role_mmr": 2608,
+                "map_mmr": null,
                 "downloadable": true
             },
             {
@@ -2277,6 +2295,8 @@
                 "hero_change": 49.83,
                 "role_conservative_rating": 18.93,
                 "role_change": 12.64,
+                "map_conservative_rating": null,
+                "map_change": null,
                 "team": 1,
                 "game_length": 696,
                 "kills": 3,
@@ -2449,6 +2469,7 @@
                 "player_mmr": 2922,
                 "hero_mmr": 2330,
                 "role_mmr": 2557,
+                "map_mmr": null,
                 "downloadable": true
             }
         ],

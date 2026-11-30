@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 trait AssertsSnapshots
 {
+    use ChecksOldDesignContract;
+
     protected function assertResponseMatchesSnapshot(string $name, TestResponse $response): void
     {
         $this->assertMatchesSnapshot($name, $this->describeResponse($response));
@@ -19,6 +21,12 @@ trait AssertsSnapshots
 
     protected function assertMatchesSnapshot(string $name, array $actual): void
     {
+        if (getenv('OLD_DESIGN_CHECK')) {
+            $this->assertOldDesignContract($name, $actual);
+
+            return;
+        }
+
         $path = __DIR__.'/snapshots/'.$this->snapshotFileName($name);
         $encoded = json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)."\n";
 

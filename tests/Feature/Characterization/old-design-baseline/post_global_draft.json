@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "pick_number": null,
+                "wins": null,
+                "losses": null,
+                "games_played": null,
+                "popularity": null,
+                "win_rate": null
+            }
+        }
+    }
+}

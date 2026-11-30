@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "battletag": null,
+            "region": null,
+            "ratings": {
+                "Storm League": {
+                    "mmr": null,
+                    "games_played": null,
+                    "games_played_last_90_days": null,
+                    "league_tier": null
+                }
+            }
+        }
+    }
+}

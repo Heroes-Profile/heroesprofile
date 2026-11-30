@@ -1,0 +1,153 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "A East": {
+                "2": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "3": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "4": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "5": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "6": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "7": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "8": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "9": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "0": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "1": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                },
+                "10": {
+                    "standings_id": null,
+                    "season": null,
+                    "division": null,
+                    "rank": null,
+                    "team_id": null,
+                    "team_name": null,
+                    "points": null,
+                    "dominations": null,
+                    "games_won": null,
+                    "games_lost": null,
+                    "matches_played": null
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,92 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "level_lead": {
+                "*": {
+                    "who": null,
+                    "minute": null,
+                    "lead": null,
+                    "lead_won": null,
+                    "lead_lost": null,
+                    "games": null
+                }
+            },
+            "comebacks": {
+                "*": {
+                    "who": null,
+                    "minute": null,
+                    "state": null,
+                    "games": null,
+                    "win_rate": null
+                }
+            },
+            "tier_windows": {
+                "*": {
+                    "who": null,
+                    "games": null,
+                    "first_to_10": null,
+                    "win_rate_first_to_10": null,
+                    "first_to_20": null,
+                    "win_rate_first_to_20": null,
+                    "avg_seconds_ahead_10": null,
+                    "avg_seconds_ahead_20": null
+                }
+            },
+            "objective_timing": {
+                "*": {
+                    "who": null,
+                    "games": null,
+                    "avg_first_objective": null,
+                    "avg_first_camp": null,
+                    "avg_first_fort": null,
+                    "win_rate_first_objective": null,
+                    "win_rate_first_camp": null,
+                    "win_rate_first_fort": null
+                }
+            },
+            "xp_sources": {
+                "*": {
+                    "who": null,
+                    "winner": null,
+                    "games": null,
+                    "minion": null,
+                    "creep": null,
+                    "structure": null,
+                    "hero": null,
+                    "trickle": null
+                }
+            },
+            "takedowns": {
+                "*": {
+                    "who": null,
+                    "games": null,
+                    "enemy_deaths": null,
+                    "takedowns": null,
+                    "participation": null,
+                    "solo_kills": null
+                }
+            },
+            "takedown_phases": {
+                "*": {
+                    "who": null,
+                    "phase": null,
+                    "enemy_deaths": null,
+                    "takedowns": null
+                }
+            },
+            "game": {
+                "replay_id": null,
+                "hero_id": null,
+                "hero": null,
+                "game_map_id": null,
+                "game_map": null,
+                "game_type_id": null,
+                "game_type": null,
+                "game_date": null,
+                "winner": null
+            }
+        }
+    }
+}

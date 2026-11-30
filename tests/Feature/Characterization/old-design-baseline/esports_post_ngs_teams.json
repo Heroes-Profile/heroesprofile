@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "team_name": null,
+                "division": null,
+                "icon_url": null,
+                "wins": null,
+                "losses": null,
+                "games_played": null,
+                "win_rate": null
+            }
+        }
+    }
+}

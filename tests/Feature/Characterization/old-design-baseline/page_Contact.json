@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "view": "contact",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "bladeGlobals": null,
+            "main_search_account": null,
+            "recaptchaSiteKey": null
+        }
+    }
+}

@@ -82,17 +82,13 @@
 
           <!-- Timeframes -->
           <!-- Remounted on a rank source switch so a dropped pre-in-game timeframe isn't left selected -->
-          <single-select-filter :compact="compact" v-bind="autoApplyBindings" v-if="includetimeframemodified && timeframetype == 'major' && !combinableMajorPatches.length"
-            :key="rankSourceSL ? 'timeframe-sl' : 'timeframe-hp'"
-            :values="timeframes"
-            :text="'Timeframes'"
-            :defaultValue="timeframe[0]"
-            :disabledeselectfilters="true"
-            @input-changed="handleInputChange"
-          ></single-select-filter>
-          <multi-select-filter :compact="compact" v-bind="autoApplyBindings" v-else-if="includetimeframemodified"
+          <multi-select-filter :compact="compact" v-bind="autoApplyBindings" v-if="includetimeframemodified"
             :key="rankSourceSL ? 'timeframes-sl' : 'timeframes-hp'"
             :groupby="timeframeGroupOf"
+            :maxgroups="2"
+            :grouplimittext="'Only 2 major patches of data can be picked at a time. Picking this one deselects the first major patch you picked.'"
+            :groupswaptext="patch => 'Only 2 major patches of data can be picked at a time. Picking this one deselects ' + patch + ', the first major patch you picked.'"
+            :groupwarningtext="'Two major patches is a lot of data. Some of it may be years old, and it may take a while to process.'"
             :values="timeframes"
             :text="'Timeframes'"
             :defaultValue="timeframe"
@@ -821,9 +817,6 @@
         //updatedTimeframeTypes.push({ code: 'last_update', name: 'Last Update' });
         return updatedTimeframeTypes;
       },
-      combinableMajorPatches(){
-        return this.filters.combinable_major_patches || [];
-      },
       defaultTimeFrameType(){
         return this.filters.timeframe_type[1].code;
       },
@@ -1254,12 +1247,9 @@
         this.selectedGameDate = null;
         delete this.selectedSingleFilters["From Date"];
       },
-      // Timeframes can only be picked together within one major patch. While a major
-      // patch is new, it and the one before it count as one group.
+      // Timeframes can be picked from at most two major patches
       timeframeGroupOf(timeframe) {
-        const major = String(timeframe).split('.').slice(0, 2).join('.');
-
-        return this.combinableMajorPatches.includes(major) ? this.combinableMajorPatches.join('+') : major;
+        return String(timeframe).split('.').slice(0, 2).join('.');
       },
       // Whether a timeframe (build, sub patch or major patch) is on or after a minimum build: 2.57 counts for 2.57.0.98348
       atOrAfterPatch(timeframe, minimum) {

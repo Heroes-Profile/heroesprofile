@@ -440,6 +440,8 @@ class PlayerController extends Controller
                 'player.hero_change AS hero_change',
                 'player.role_conservative_rating AS role_conservative_rating',
                 'player.role_change AS role_change',
+                'player.map_conservative_rating AS map_conservative_rating',
+                'player.map_change AS map_change',
                 'player.team AS team',
                 'replay.date_added AS date_added',
                 DB::raw(GameLength::playedSql('replay.game_length', 'replay.game_type').' AS game_length'),
@@ -992,6 +994,11 @@ class PlayerController extends Controller
                 $match["{$type}_change"] = round($match["{$type}_change"], 2);
             }
 
+            // A game whose MMR is not calculated yet has no map rating
+            $mapRating = $match['map_conservative_rating'] ?? null;
+            $match['map_mmr'] = $mapRating === null ? null : round(1800 + 40 * $mapRating);
+            $match['map_change'] = $mapRating === null ? null : round($match['map_change'], 2);
+
             // Matches cached before these fields existed don't have them
             if (! empty($match['players'])) {
                 $match['players'] = $this->globalDataService->formatMatchPlayers($match['players'], $blizz_id, $region, $heroData);
@@ -1016,6 +1023,7 @@ class PlayerController extends Controller
             $match = (array) $match;
 
             return array_key_exists('players', $match)
+                && array_key_exists('map_conservative_rating', $match)
                 && (empty($match['players']) || array_key_exists('account_level', (array) $match['players'][0]));
         });
     }
@@ -1041,7 +1049,7 @@ class PlayerController extends Controller
                 continue;
             }
 
-            foreach (['player', 'hero', 'role'] as $type) {
+            foreach (['player', 'hero', 'role', 'map'] as $type) {
                 $matches[$key]["{$type}_conservative_rating"] = $updated->{"{$type}_conservative_rating"};
                 $matches[$key]["{$type}_change"] = $updated->{"{$type}_change"};
             }
@@ -1058,7 +1066,7 @@ class PlayerController extends Controller
 
     private function getUpdatedMMRValues($replayID, $blizz_id)
     {
-        return Player::select('player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change')
+        return Player::select('player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change')
             ->where('replayID', $replayID)
             ->where('blizz_id', $blizz_id)
             ->first();

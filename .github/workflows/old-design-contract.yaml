@@ -1,0 +1,62 @@
+# Keeps the old design working (resources/old, served on old.* hosts and shown to users as "Classic"): every
+# page, data and API request the user suite makes, checked against what the old frontend reads. The status
+# and view must stay the same, and every view variable and JSON key in
+# tests/Feature/Characterization/old-design-baseline must still be there; new ones are fine. Fails the run.
+# From go-live, when resources/old exists, the requests go to the old.* host. See php artisan hp:test old.
+
+name: Old design
+
+on:
+  push:
+    branches: [develop, SiteRedesign]
+  pull_request:
+    branches: [develop, master]
+
+concurrency:
+  group: old-design-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  old-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # Started first so MySQL initialises while dependencies install
+    - name: Start the test database
+      run: docker compose -f docker-compose/docker-compose.testing.yaml up -d
+
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        extensions: bcmath, intl, mbstring, pdo_mysql
+        coverage: none
+
+    - name: Composer cache directory
+      id: composer-cache
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v4
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+        restore-keys: ${{ runner.os }}-composer-
+
+    - name: Install dependencies
+      run: composer install --no-interaction --no-progress --prefer-dist
+
+    # Artisan needs an .env to boot, as in ci.yaml. hp:test keeps its values away from PHPUnit, which reads .env.testing
+    - name: Prepare the application
+      run: |
+        cp .env.example .env
+        php artisan key:generate
+
+    # Waits for the container, then migrates and seeds it (tests/bootstrap.php) before running
+    - name: Check what the old design reads
+      run: php artisan hp:test old
+
+    - name: Test database log on failure
+      if: failure()
+      run: docker compose -f docker-compose/docker-compose.testing.yaml logs --tail 200

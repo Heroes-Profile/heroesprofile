@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "view": "Player.talentData",
+    "shape": {
+        "view_data_keys": {
+            "alt_search_account1": null,
+            "alt_search_account2": null,
+            "alt_search_account3": null,
+            "battletag": null,
+            "bladeGlobals": null,
+            "blizz_id": null,
+            "filters": null,
+            "gametypedefault": null,
+            "heroes": null,
+            "main_search_account": null,
+            "patreon": null,
+            "playerloadsetting": null,
+            "region": null,
+            "talentimages": null,
+            "userinput": null
+        }
+    }
+}

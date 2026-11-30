@@ -1,0 +1,200 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "computed_at": null,
+            "min_games": null,
+            "players": {
+                "*": {
+                    "idx": null,
+                    "hero_id": null,
+                    "won": null,
+                    "areas": {
+                        "abilities": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    },
+                                    "ability_id": null,
+                                    "name": null,
+                                    "slot": null,
+                                    "icon": null
+                                }
+                            },
+                            "rating": null
+                        },
+                        "combat": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "survival": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "teamfights": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "objectives": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "positioning": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "movement": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        },
+                        "support": {
+                            "metrics": {
+                                "*": {
+                                    "metric": null,
+                                    "value": null,
+                                    "percentile": null,
+                                    "rating": null,
+                                    "better": null,
+                                    "weight": null,
+                                    "scope": null,
+                                    "games": null,
+                                    "winners": {
+                                        "p25": null,
+                                        "p50": null,
+                                        "p75": null,
+                                        "scope": null,
+                                        "games": null
+                                    }
+                                }
+                            },
+                            "rating": null
+                        }
+                    },
+                    "overall": null
+                }
+            }
+        }
+    }
+}

@@ -333,6 +333,8 @@ class PlayerMatchHistory extends Controller
                 'hero_change',
                 'role_conservative_rating',
                 'role_change',
+                'map_conservative_rating',
+                'map_change',
                 'heroes.new_role as role',
                 'talents.level_one AS level_one',
                 'talents.level_four AS level_four',
@@ -372,6 +374,9 @@ class PlayerMatchHistory extends Controller
             $item->hero_change = $item->hero_change;
             $item->role_mmr = round(1800 + (40 * $item->role_conservative_rating));
             $item->role_change = $item->role_change;
+            // A game whose MMR is not calculated yet has no map rating
+            $item->map_mmr = $item->map_conservative_rating === null ? null : round(1800 + (40 * $item->map_conservative_rating));
+            $item->map_change = $item->map_conservative_rating === null ? null : $item->map_change;
 
             if ($item->level_one) {
                 if ($item->level_one != 0) {

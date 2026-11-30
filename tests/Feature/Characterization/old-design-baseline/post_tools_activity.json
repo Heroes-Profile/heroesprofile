@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "*": {
+                "x_label": null,
+                "unique_players": null,
+                "previous_months_to_date": {
+                    "*": {
+                        "x_label": null,
+                        "unique_players": null
+                    }
+                }
+            }
+        }
+    }
+}

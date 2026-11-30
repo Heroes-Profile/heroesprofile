@@ -1,0 +1,37 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "games": {
+                "*": {
+                    "replay_id": null,
+                    "game_date": null,
+                    "length_s": null,
+                    "game_map": null,
+                    "hero_id": null,
+                    "winner": null,
+                    "in_filter": null,
+                    "deaths": null,
+                    "overstay": null,
+                    "caught_first": null,
+                    "fight_presence": null,
+                    "objective_presence": null,
+                    "time_dead": null
+                }
+            },
+            "disconnects": {
+                "*": {
+                    "games": null,
+                    "you_dc_games": null,
+                    "win_rate_you_dc": null,
+                    "mate_dc_games": null,
+                    "win_rate_mate_dc": null,
+                    "enemy_dc_games": null,
+                    "win_rate_enemy_dc": null,
+                    "win_rate_no_dc": null
+                }
+            }
+        }
+    }
+}
