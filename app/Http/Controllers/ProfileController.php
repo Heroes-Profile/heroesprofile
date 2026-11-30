@@ -294,10 +294,14 @@ class ProfileController extends Controller
             $to = '/';
         }
 
-        // www.heroesprofile.com <-> old.heroesprofile.com; locally localhost <-> old.localhost
+        // www.heroesprofile.com <-> old.heroesprofile.com; locally localhost <-> old.localhost (an IP has no old.)
         $base = preg_replace('/^(www|old)\./', '', $request->getHost());
-        $www = str_starts_with((string) parse_url(config('app.url'), PHP_URL_HOST), 'www.') ? 'www.' : '';
-        $host = ($design === 'classic' ? 'old.' : $www).$base;
+        if (filter_var($base, FILTER_VALIDATE_IP)) {
+            $base = 'localhost';
+        }
+        $appHost = (string) parse_url(config('app.url'), PHP_URL_HOST);
+        $new = preg_replace('/^www\./', '', $appHost) === $base ? $appHost : $base;
+        $host = $design === 'classic' ? 'old.'.$base : $new;
         $port = in_array($request->getPort(), [80, 443], true) ? '' : ':'.$request->getPort();
 
         return redirect()->away($request->getScheme().'://'.$host.$port.$to);
