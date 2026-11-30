@@ -10,6 +10,7 @@ use App\Services\GlobalDataService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Validator;
 
 class ProfileController extends Controller
@@ -272,5 +273,33 @@ class ProfileController extends Controller
         }
 
         return ['status' => 'success'];
+    }
+
+    // /Design/{new|classic}?to=/Player/... : remembered in a cookie both hosts read and, signed in, on the
+    // account, so RedirectToClassicDesign doesn't bounce a "New design" click straight back to old
+    public function switchDesign(Request $request, string $design)
+    {
+        if (Auth::check()) {
+            Auth::user()->userSettings()->updateOrCreate(
+                ['setting' => 'design'],
+                ['value' => $design]
+            );
+        }
+
+        Cookie::queue('design', $design, 60 * 24 * 365, '/', config('session.domain'));
+
+        // Same-site paths only
+        $to = (string) $request->query('to', '/');
+        if (! str_starts_with($to, '/') || str_starts_with($to, '//') || str_starts_with($to, '/\\')) {
+            $to = '/';
+        }
+
+        // www.heroesprofile.com <-> old.heroesprofile.com; locally localhost <-> old.localhost
+        $base = preg_replace('/^(www|old)\./', '', $request->getHost());
+        $www = str_starts_with((string) parse_url(config('app.url'), PHP_URL_HOST), 'www.') ? 'www.' : '';
+        $host = ($design === 'classic' ? 'old.' : $www).$base;
+        $port = in_array($request->getPort(), [80, 443], true) ? '' : ':'.$request->getPort();
+
+        return redirect()->away($request->getScheme().'://'.$host.$port.$to);
     }
 }
