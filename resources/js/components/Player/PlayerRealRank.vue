@@ -28,10 +28,10 @@
       <div class="flex flex-wrap items-center gap-4">
         <h3 class="text-2xl font-bold">{{ $t('Rank History') }}</h3>
         <tab-button tab1text="7 days" tab2text="30 days" tab3text="This Season" overridedefaultside="third" :ignoreclick="true" @tab-click="setRange"></tab-button>
+        <tab-button v-if="rankedPeriods.length && !oneDay" tab1text="Day's Peak" tab2text="End of Day" overridedefaultside="right" :ignoreclick="true" @tab-click="setDayRank"></tab-button>
       </div>
 
       <div v-if="rankedPeriods.length" class="relative h-[18.25rem]">
-        <tab-button v-if="!oneDay" class="absolute z-[1] -translate-y-[calc(100%+0.25rem)] !p-0.5 !rounded-[0.25rem] [&_a]:!rounded-[0.1875rem] [&_a]:!text-xs [&_a]:!px-1.5 [&_a]:!py-0.5" :style="{ left: plot.left + 'px', top: plot.top + 'px' }" :small="true" tab1text="Day's Peak" tab2text="End of Day" overridedefaultside="right" :ignoreclick="true" @tab-click="setDayRank"></tab-button>
         <canvas ref="chart"></canvas>
       </div>
       <div v-else class="text-subtext">{{ $t('Only an unranked badge has been read this season.') }}</div>
@@ -130,8 +130,6 @@ export default {
       // The "How to get your rank" panel
       showRankHelp: false,
       chart: null,
-      // Where the plot starts, so the toggle sits just above its top-left corner
-      plot: { left: 0, top: 0 },
     }
   },
   mounted() {
@@ -329,7 +327,7 @@ export default {
 
       this.chart = markRaw(new Chart(this.$refs.chart.getContext('2d'), {
         type: 'line',
-        plugins: [rankBands, roundedPlot, gmGroup, { id: 'plotCorner', afterLayout: (chart) => { this.plot = { left: 0, top: chart.chartArea.top }; } }],
+        plugins: [rankBands, roundedPlot, gmGroup],
         data: {
           labels: days.map(day => (day.day ? formatLocalDate(day.day, { day: '2-digit', month: 'short' }) : '')),
           datasets: [{
@@ -349,8 +347,8 @@ export default {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          // Room above for the Day's Peak / End of Day toggle, and right of the axis for the GM group label
-          layout: { padding: { top: 28, right: bracket && max >= 27 ? 36 : 0 } },
+          // Room right of the axis for the GM group label
+          layout: { padding: { right: bracket && max >= 27 ? 36 : 0 } },
           plugins: {
             legend: { display: false },
             tooltip: {

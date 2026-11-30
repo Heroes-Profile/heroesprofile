@@ -1,8 +1,8 @@
 <template>
-  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:min-w-[12.5rem]', { 'bg-red': highlighttimesframes }]" data-filter-kind="multi" :data-filter="field || text" :data-value="JSON.stringify(selectedOptions)">
+  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:min-w-[12.5rem]']" data-filter-kind="multi" :data-filter="field || text" :data-value="JSON.stringify(selectedOptions)">
     <!-- data-filter / data-value: the browser tests find each filter and read what it holds -->
     <div @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'">
-      <span v-if="!hidelabel" class="relative">
+      <span v-if="!hidelabel" :class="['relative transition-colors', { 'text-red': missingRequired }]">
         <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
         <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
           <round-image :popup-hoverable="true" v-if="infolink" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
@@ -23,13 +23,14 @@
 
 
       
-      <span :class="['h-[2.5rem] overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white p-2 flex items-center gap-2 relative min-w-0 w-full', { 'ring-1 ring-teal': showOptions }]">
+      <span :class="['h-[2.5rem] overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white p-2 flex items-center gap-2 relative min-w-0 w-full', missingRequired ? 'ring-1 ring-red' : { 'ring-1 ring-teal': showOptions }]">
         <span class="flex min-w-0 gap-1">
           <span v-if="toggletabs" class="whitespace-nowrap font-bold px-1 shrink-0">{{ $t(toggleside === 'right' ? toggletabs[1] : toggletabs[0]) }}</span>
           <!-- fit: the options and the "6 of 6 selected" summary sit invisibly in the same cell, so the box is as wide as the longest -->
           <span class="grid min-w-0">
-            <span v-if="selectedOptions.length" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ selectedlabel || (selectedOptions.length <= 3 ? selectedOptionsName.join(', ') : $t(':selected of :total selected', { selected: selectedOptions.length, total: values.length })) }}</span>
-            <span v-else-if="placeholder" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ $t(placeholder) }}</span>
+            <span v-if="selectedOptions.length" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ selectedlabel || (allSelected ? $t('All') : selectedOptions.length <= 3 ? selectedOptionsName.join(', ') : $t(':selected of :total selected', { selected: selectedOptions.length, total: values.length })) }}</span>
+            <!-- Nothing picked in a filter that needs a pick is none, not all -->
+            <span v-else-if="placeholder || missingRequired" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ $t(missingRequired ? 'None' : placeholder) }}</span>
             <template v-if="fit && !compact">
               <span v-for="label in fitLabels" :key="label" aria-hidden="true" class="font-bold px-1 whitespace-nowrap invisible h-0 [grid-area:1/1]">{{ label }}</span>
             </template>
@@ -101,6 +102,8 @@
             <span :class="['text-sm transition-colors', selectedOptions.includes(row.value.code) ? 'text-white' : 'text-subtext group-hover:text-white']">{{ groupbyyear ? seasonLabel(row.value.name) : (row.value.detail ? $t(row.value.detail) : (row.value.label || $t(row.value.name))) }}</span>
             </span>
             <span v-if="datesShown && row.value.date_added" class="pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
+            <!-- A season: the months it ran, as a timeframe heading's -->
+            <span v-else-if="datesShown && row.value.start_date" class="pr-1 text-xs variable-text opacity-60" :title="seasonRange(row.value).title">{{ seasonRange(row.value).text }}</span>
           </label>
           </template>
         </div>
@@ -202,12 +205,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       document.removeEventListener("click", this.handleClickOutside);
     },
     computed: {
-      // Something picked (for Game Type, anything short of every type, since clearing it picks them all).
-      // Emptying Timeframes is allowed: the box turns red and Filter waits for a pick
+      // Something picked. Emptying Timeframes or Game Type is allowed: they read None, turn red and Filter waits for a pick
       clearable() {
-        if (this.text === 'Game Type') {
-          return this.selectedOptions.length < this.selectableValues.length;
-        }
         return this.selectedOptions.length > 0;
       },
       rankInfo() {
@@ -228,13 +227,9 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
           return value.label || this.$t(value.name);
         });
       },
-      highlighttimesframes(){
-        if(this.text === "Timeframes" || this.text === "Game Type"){
-          if(this.selectedOptions.length == 0){
-            return true
-          }
-        }
-        return false;
+      // Timeframes and Game Type need at least one pick: empty, the label and box turn red and Filter is off
+      missingRequired(){
+        return (this.text === 'Timeframes' || this.text === 'Game Type') && this.selectedOptions.length == 0;
       },
       // Options with their headings in between, each heading holding the codes under it
       rows() {
@@ -307,7 +302,11 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         return this.rows.some(row => row.heading && row.short);
       },
       hasPatchDates() {
-        return (this.values || []).some(value => value.date_added);
+        return (this.values || []).some(value => value.date_added || value.start_date);
+      },
+      // Every option ticked reads All, not "6 of 6 selected"
+      allSelected() {
+        return (this.values || []).length > 1 && this.selectedOptions.length === this.values.length;
       },
       selectableValues() {
         if(!this.groupby){
@@ -431,6 +430,18 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         this.typesHidden = !this.typesHidden;
         Cookies.set('timeframeTypesHidden', this.typesHidden ? 'true' : 'false', { expires: 365, path: '/' });
       },
+      // Start to end month, or to Present while it runs
+      seasonRange(value) {
+        const start = new Date(value.start_date);
+        const end = value.end_date ? new Date(value.end_date) : null;
+        const running = !end || end > new Date();
+        const month = date => formatDate(date, { month: 'short', year: 'numeric' });
+        const day = date => formatDate(date, { dateStyle: 'long' });
+        return {
+          text: month(start) + ' – ' + (running ? this.$t('Present') : month(end)),
+          title: day(start) + ' – ' + (running ? this.$t('Present') : day(end)),
+        };
+      },
       toggleDates() {
         this.datesHidden = !this.datesHidden;
         Cookies.set('timeframeDatesHidden', this.datesHidden ? 'true' : 'false', { expires: 365, path: '/' });
@@ -443,9 +454,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
 
         this.setSelection([...this.selectedOptions, ...row.codes.filter(code => !this.selectedOptions.includes(code))], event);
       },
-      // Game Type has to keep a pick, so clearing it means every game type; the rest empty out
       clearSelection() {
-        this.selectedOptions = this.text === 'Game Type' ? this.selectableValues.map(value => value.code) : [];
+        this.selectedOptions = [];
       },
       toggleAll() {
         let selectable = this.selectableValues;

@@ -23,11 +23,12 @@
       </div>
     </panel-box>
 
-    <panel-box :title="$t('Party Matchups')" :subtitle="mode === 'global' ? 'Win rate of each party composition against every enemy composition, across all players.' : 'Your win rate for every combination of your party against the enemy party.'">
+    <panel-box :title="$t('Party Matchups')" :subtitle="mode === 'global' ? 'Win rate of each party composition against every enemy composition, across all players.' : 'Your win rate for every combination of your party against the enemy party.'" :divider="false">
+      <!-- On the description's line, as the Figma -->
       <template #right>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-subtext">
+        <div class="self-end flex flex-wrap items-center gap-x-6 gap-y-1 text-subtext">
           <span v-for="item in legend" :key="item.label" class="flex items-center gap-2">
-            <span :class="['w-3.5 h-3.5 rounded-[0.25rem]', item.swatch]"></span>
+            <span :class="['w-4 h-4 rounded-[0.25rem]', item.swatch]"></span>
             <span :class="{ 'skeleton-text': skeleton }">{{ $t(item.label, typeof item.value === 'object' ? item.value : { value: item.value }) }}</span>
           </span>
         </div>
@@ -35,11 +36,11 @@
 
       <!-- Wide enough for every column; on small screens it scrolls sideways, with the site's fade and arrow showing there's more -->
       <!-- snap: on phones a swipe or arrow moves one column at a time -->
-      <scroll-hint-container :snap="true">
+      <scroll-hint-container class="mt-2" :snap="true">
         <!-- Padded so the scroll box doesn't clip a focused row's or column's ring -->
         <div class="grid grid-cols-[minmax(13rem,1.4fr)_repeat(7,minmax(7.5rem,1fr))] gap-2 min-w-[70rem] p-1">
           <!-- Which side is which -->
-          <div class="snap-start flex items-center gap-2 py-2 text-sm font-bold uppercase tracking-wide">
+          <div class="snap-start mr-2 flex items-center gap-2 py-2 text-sm font-bold uppercase tracking-wide">
             <span class="w-2.5 h-2.5 rounded-full bg-teal shrink-0"></span>
             <span :class="{ 'skeleton-text': skeleton }">{{ $t('Your Team') }}</span>
             <span class="flex-1 h-px bg-gray-dark"></span>
@@ -66,10 +67,10 @@
             <span :class="{ 'skeleton-text': skeleton }">{{ $t(column.label) }}</span>
           </component>
 
-          <!-- Your party down the side, then a tile per enemy party -->
+          <!-- Your party down the side (16px from the tiles, as the Figma; mr-2 on top of the grid gap), then a tile per enemy party -->
           <template v-for="row in compositions" :key="row.code">
             <component :is="skeleton ? 'div' : 'button'" :type="skeleton ? null : 'button'" :title="skeleton ? null : $t('Focus this row')" data-party-focus
-              :class="['bg-surface-1 rounded-control px-4 py-3 flex items-center gap-4 min-w-0 text-left transition-[box-shadow,opacity]', { 'hover:bg-surface-3': !skeleton }, focusRow === row.code ? 'ring-2 ring-teal' : { 'opacity-40': focusRow }]"
+              :class="['mr-2 bg-surface-1 rounded-control px-4 py-3 flex items-center gap-4 min-w-0 text-left transition-[box-shadow,opacity]', { 'hover:bg-surface-3': !skeleton }, focusRow === row.code ? 'ring-2 ring-teal' : { 'opacity-40': focusRow }]"
               @click="!skeleton && toggleFocus('row', row.code)">
               <span :class="['inline-flex items-center gap-1 shrink-0', { 'skeleton-text': skeleton }]">
                 <span v-for="(size, index) in row.groups" :key="index" :class="['inline-flex gap-0.5 p-[0.1875rem] rounded-full', { 'bg-teal': size > 1 }, { invisible: skeleton }]">

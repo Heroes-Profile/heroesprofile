@@ -12,8 +12,8 @@
       <!-- A click on the header's empty space, not its text or controls, is reported (collapsible panels toggle on it) -->
       <div class="flex flex-wrap justify-between items-baseline gap-x-4 gap-y-1" @click="headerClicked">
         <div>
-          <h3 class="text-2xl font-bold flex items-center gap-2">{{ $t(title) }}<!-- An info icon sits raised at the top of the title; the wrapper hides itself when nothing is passed --><span class="self-start flex empty:hidden"><slot name="title"></slot></span></h3>
-          <p v-if="subtitle" class="text-sm text-subtext mt-1"><span :class="{ 'skeleton-text': skeleton }">{{ $t(subtitle) }}</span></p>
+          <h3 class="text-3xl font-bold flex items-center gap-2">{{ $t(title) }}<!-- An info icon sits raised at the top of the title; the wrapper hides itself when nothing is passed --><span class="self-start flex empty:hidden"><slot name="title"></slot></span></h3>
+          <p v-if="subtitle" class="text-lg text-subtext mt-1.5"><span :class="{ 'skeleton-text': skeleton }">{{ $t(subtitle) }}</span></p>
         </div>
         <a v-if="linkHref && !skeleton" class="text-header whitespace-nowrap link-more" :href="linkHref">{{ $t(linkText) }}</a>
         <span v-else-if="skeleton && linkText" class="skeleton-text whitespace-nowrap">{{ $t(linkText) }}<basil-icon name="arrow-small" class="text-sm ml-3"></basil-icon></span>

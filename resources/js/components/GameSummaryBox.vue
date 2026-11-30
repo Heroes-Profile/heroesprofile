@@ -103,7 +103,8 @@
       </template>
     </div>
 
-    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center px-4 w-[22.625rem] shrink-0">
+    <!-- As far from the row's right edge as the talents sit from its top and bottom -->
+    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center pl-4 pr-9 w-[23.875rem] shrink-0">
       <template v-for="level in talentLevels" :key="level">
         <talent-image-wrapper v-if="data[level]" :talent="data[level]" size="talent" :popup-hoverable="false"></talent-image-wrapper>
         <div v-else class="w-[2.625rem] h-[2.625rem] shrink-0 rounded bg-surface-3"></div>

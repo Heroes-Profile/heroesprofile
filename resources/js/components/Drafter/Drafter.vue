@@ -41,7 +41,7 @@
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- Whose turn it is, the whole ban and pick order, and the draft controls -->
-      <div class="bg-surface rounded-panel px-4 md:px-8 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="bg-surface rounded-panel px-4 md:px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div class="shrink-0 w-[15rem]">
           <span class="block text-xs font-semibold uppercase tracking-wider text-subtext">{{ $t('Now') }}</span>
           <span class="flex items-center gap-2.5 text-lg font-semibold">

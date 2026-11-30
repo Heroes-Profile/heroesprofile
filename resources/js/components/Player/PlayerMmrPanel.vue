@@ -21,11 +21,11 @@
           <a v-if="linkHref" class="max-md:flex-1 md:w-[12.5rem] shrink-0 font-semibold text-header truncate link-more" :href="modeHref(mode)">{{ $t(mode.label) }}</a>
           <span v-else class="max-md:flex-1 md:w-[12.5rem] shrink-0 font-semibold text-header truncate"><span :class="{ 'skeleton-text': skeleton }">{{ $t(mode.label) }}</span></span>
           <span class="md:hidden text-xs text-subtext">{{ $t('Win Rate') }}</span>
-          <!-- No games in this mode: the empty bar, without a 00.00% or an MMR of 0 -->
-          <stat-bar class="max-md:w-full md:flex-1 min-w-0" :value="mode.data ? mode.data.win_rate.toFixed(2) : '0.00'" suffix="%" :color="$winRateColor(mode.data ? mode.data.win_rate : 0)" :hide-value="!mode.data"></stat-bar>
-          <!-- An invisible pill holds the row's height when there's no tier, so every row lines up -->
-          <span v-if="tiers" class="md:flex-1 md:max-w-[12.5rem]"><rank-tier-pill align="left" :class="{ invisible: !mode.data }" :tier="mode.data ? mode.data.rank_tier : 'Unranked'" :aria-hidden="!mode.data || null"></rank-tier-pill></span>
-          <span class="md:flex-1 md:max-w-[6.25rem] md:text-center font-semibold max-md:ml-auto"><template v-if="mode.data"><span class="md:hidden text-xs text-subtext font-normal mr-2">{{ mmrLabel }}</span>{{ mode.data.mmr.toLocaleString('en-US') }}</template></span>
+          <!-- No games in this mode: 00.00%, an Unknown tier and an MMR of 0, as the Figma, so it doesn't look like it's still loading.
+               The loading skeleton keeps the empty bar, an invisible pill (holding the row's height) and no MMR -->
+          <stat-bar class="max-md:w-full md:flex-1 min-w-0" :value="mode.data ? mode.data.win_rate.toFixed(2) : '00.00'" suffix="%" :color="$winRateColor(mode.data ? mode.data.win_rate : 0)" :hide-value="skeleton"></stat-bar>
+          <span v-if="tiers" class="md:flex-1 md:max-w-[12.5rem]"><rank-tier-pill align="left" :class="{ invisible: skeleton }" :tier="mode.data ? mode.data.rank_tier : 'Unknown'" :aria-hidden="skeleton || null"></rank-tier-pill></span>
+          <span class="md:flex-1 md:max-w-[6.25rem] md:text-center font-semibold max-md:ml-auto"><template v-if="!skeleton"><span class="md:hidden text-xs text-subtext font-normal mr-2">{{ mmrLabel }}</span>{{ mode.data ? mode.data.mmr.toLocaleString('en-US') : 0 }}</template></span>
         </div>
       </template>
     </div>

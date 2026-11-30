@@ -13,6 +13,8 @@ export const TIER_COLORS = {
   Platinum: ['#ba79c4', '#fff2f7'],
   Diamond: ['#3668ad', '#def5ff'],
   Master: ['#7352c7', '#fff0ff'],
+  // No games in that mode yet
+  Unknown: ['#393e4d', '#a1a9b5'],
 };
 
 // Background and text colour for a tier or rank name ("Platinum 3", "Grand Master #2")

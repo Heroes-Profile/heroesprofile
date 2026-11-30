@@ -119,7 +119,8 @@
             <login-required-hover v-else-if="isWatchableGame" class="ml-auto self-center" message="You need to be logged in with Battle.net to see how each player played."><span class="text-sm opacity-60 cursor-pointer">{{ $t('How each player played') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></login-required-hover>
           </template>
           <scroll-hint-container>
-            <table class="w-full min-w-[60rem] rounded-table sticky-first-column">
+            <!-- auto-width-table: the Player column is as wide as its longest name, hover chevron included (link-row keeps its space) -->
+            <table class="w-full min-w-[60rem] rounded-table sticky-first-column auto-width-table">
               <thead>
                 <tr>
                   <th class="py-2 px-3 text-left text-sm leading-4">{{ $t('Player') }}</th>
@@ -138,8 +139,8 @@
                       <span class="inline-flex items-center gap-2.5 min-w-0">
                         <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                         <span class="flex flex-col items-start min-w-0">
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="truncate">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="whitespace-nowrap">{{ $heroName(player.hero) }}</span></a>
                         </span>
                       </span>
                     </td>
@@ -196,7 +197,7 @@
         <!-- HP MMR Change: before → after, and the change, for each player -->
         <panel-box v-if="!esport" :title="$t('HP MMR Change')" :subtitle="$t('Heroes Profile MMR before → after this match.')" :divider="false">
           <scroll-hint-container>
-            <table class="w-full min-w-[50rem] rounded-table sticky-first-column">
+            <table class="w-full min-w-[50rem] rounded-table sticky-first-column auto-width-table">
               <thead>
                 <tr>
                   <th class="py-2 px-3 text-left text-sm leading-4">{{ $t('Player') }}</th>
@@ -217,8 +218,8 @@
                       <span class="inline-flex items-center gap-2.5 min-w-0">
                         <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                         <span class="flex flex-col items-start min-w-0">
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="truncate">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="whitespace-nowrap">{{ $heroName(player.hero) }}</span></a>
                         </span>
                       </span>
                     </td>
