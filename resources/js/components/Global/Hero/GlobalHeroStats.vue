@@ -80,7 +80,8 @@
             <div v-if="tierTabOpen" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4" @click.stop>
               <tab-button :small="true" :tabs="tierRoleTabs" :ignoreclick="true" :overridedefaultside="tierRole" :key="'role' + tierRoleTabs.length" @tab-click="tierRole = $event"></tab-button>
               <tab-button :small="true" :tabs="tierStatTabs" :ignoreclick="true" :overridedefaultside="tierStat" :key="tierStatTabs.length" @tab-click="tierStat = $event"></tab-button>
-              <button type="button" class="h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="true" @click="toggleTierList">
+              <!-- On phones the tabs take the width, so Hide sits in the bar's top-right corner, where Show is -->
+              <button type="button" class="max-md:absolute max-md:top-4 max-md:right-4 h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="true" @click="toggleTierList">
                 {{ $t('Hide') }}
                 <basil-icon name="arrow-small" class="text-xs -rotate-90"></basil-icon>
               </button>
@@ -257,7 +258,7 @@
                 <tab-button class="invisible" :small="true" :tabs="tierStatTabs" aria-hidden="true"></tab-button>
                 <skeleton-box class="absolute inset-0"></skeleton-box>
               </div>
-              <span class="h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Hide') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
+              <span class="max-md:absolute max-md:top-4 max-md:right-4 h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Hide') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
             </div>
             <span v-else class="absolute top-4 right-4 md:right-6 h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
           </template>
