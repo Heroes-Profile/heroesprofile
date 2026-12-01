@@ -32,10 +32,11 @@ class SetGlobalDataValues
     private function shouldSkipGlobalDataWarmup(Request $request): bool
     {
         // The public API answers from its own caches and must stay cheap — a
-        // fixture response is supposed to touch nothing at all.
+        // fixture response is supposed to touch nothing at all. The site's own
+        // JSON calls (api/*, polls and the worker included) don't render the
+        // page shell these are for; one that needs a value fetches it itself.
         return $request->is(
-            'api/v1/global/status/*',
-            'api/v1/internal/global/process',
+            'api/*',
             config('api.path').'/*',
             'v1/*',
         );
