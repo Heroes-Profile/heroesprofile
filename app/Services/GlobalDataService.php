@@ -1965,8 +1965,10 @@ class GlobalDataService
             ['code' => '5 Players', 'name' => '5 Players'],
         ];
 
-        $filterData->seasons = SeasonDate::select('id', 'year', 'season')->orderBy('id', 'DESC')->get()->map(function ($data) {
-            return ['code' => $data->id, 'name' => $data->year.' Season '.$data->season];
+        // With the dates each season ran (UTC), which the Season dropdown shows beside it
+        $utc = fn ($date) => $date ? str_replace(' ', 'T', (string) $date).'Z' : null;
+        $filterData->seasons = SeasonDate::select('id', 'year', 'season', 'start_date', 'end_date')->orderBy('id', 'DESC')->get()->map(function ($data) use ($utc) {
+            return ['code' => $data->id, 'name' => $data->year.' Season '.$data->season, 'start_date' => $utc($data->start_date), 'end_date' => $utc($data->end_date)];
         });
 
         $filterData->match_prediction_seasons = MatchPredictionSeason::select('match_prediction_season_id', 'season', 'start_date')->orderBy('match_prediction_season_id', 'DESC')->get()->map(function ($data) {

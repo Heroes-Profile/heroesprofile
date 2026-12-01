@@ -17,6 +17,18 @@
             "main_search_account": null,
             "urlparameters": null,
             "userinput": null
+        },
+        "blade_globals_keys": {
+            "darkmode": null,
+            "headeralert": null,
+            "heroes": null,
+            "isBackendOff": null,
+            "latestGameDate": null,
+            "latestPatch": null,
+            "maps": null,
+            "maxReplayID": null,
+            "regions": null,
+            "xalatathRecapAvailable": null
         }
     }
 }

@@ -3,6 +3,12 @@ import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from 'tailwindcss'
 import flareSourcemapUploader from '@flareapp/vite';
+import fs from 'fs';
+
+// old.* hosts; present once `php artisan old-design:snapshot` has run
+const oldDesign = fs.existsSync('resources/old/js/app.js')
+    ? ['resources/old/css/app.css', 'resources/old/js/app.js']
+    : [];
 
 export default defineConfig({
     plugins: [
@@ -11,6 +17,7 @@ export default defineConfig({
                 //resources/scss/style.scss',
                 'resources/css/app.css',
                 'resources/js/app.js',
+                ...oldDesign,
             ],
             refresh: true,
         }),
