@@ -17,6 +17,7 @@ use App\Rules\StatFilterInputValidation;
 use App\Rules\TalentBuildTypeInputValidation;
 use App\Services\GlobalQueryService;
 use App\Services\LocalizedGameStrings;
+use App\Support\BuildWinChance;
 use App\Support\GameLength;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
@@ -824,69 +825,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 ];
             });
 
-        // A game that ended before level 20 counts towards a build by the share of players on its
-        // path who went on to pick that build's remaining talents, so it adds up to one game across
-        // every build it could have become rather than one game in each.
-        $buildDataMap = [];
-        foreach ($builds as $build) {
-            $fullBuildKey = $build->level_one.'-'.$build->level_four.'-'.$build->level_seven.'-'.
-                            $build->level_ten.'-'.$build->level_thirteen.'-'.$build->level_sixteen.'-'.
-                            $build->level_twenty;
-
-            $pathRows = $query->filter(fn ($row) => $row->level_one == $build->level_one &&
-                $row->level_four == $build->level_four &&
-                $row->level_seven == $build->level_seven &&
-                $row->level_ten == $build->level_ten);
-
-            $share = function ($picked, $reached) use ($pathRows) {
-                $reachedGames = $pathRows->filter($reached)->sum('games_played');
-
-                return $reachedGames > 0 ? $pathRows->filter($picked)->sum('games_played') / $reachedGames : 0;
-            };
-
-            $shareThirteen = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen,
-                fn ($row) => $row->level_thirteen != 0
-            );
-            $shareSixteen = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen,
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen != 0
-            );
-            $shareTwenty = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen && $row->level_twenty == $build->level_twenty,
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen && $row->level_twenty != 0
-            );
-
-            $buildDataMap[$fullBuildKey] = [
-                'wins' => 0,
-                'losses' => 0,
-                'total_filter_type' => 0,
-            ];
-
-            foreach ($pathRows as $row) {
-                if ($row->level_thirteen == 0) {
-                    $weight = $shareThirteen * $shareSixteen * $shareTwenty;
-                } elseif ($row->level_thirteen != $build->level_thirteen) {
-                    continue;
-                } elseif ($row->level_sixteen == 0) {
-                    $weight = $shareSixteen * $shareTwenty;
-                } elseif ($row->level_sixteen != $build->level_sixteen) {
-                    continue;
-                } elseif ($row->level_twenty == 0) {
-                    $weight = $shareTwenty;
-                } elseif ($row->level_twenty == $build->level_twenty) {
-                    $weight = 1;
-                } else {
-                    continue;
-                }
-
-                $buildDataMap[$fullBuildKey]['wins'] += $row->win_loss == 1 ? $row->games_played * $weight : 0;
-                $buildDataMap[$fullBuildKey]['losses'] += $row->win_loss == 0 ? $row->games_played * $weight : 0;
-                $buildDataMap[$fullBuildKey]['total_filter_type'] += $statFilter !== 'win_rate' ? ($row->total_filter_type ?? 0) * $weight : 0;
-            }
-        }
-
-        return $buildDataMap;
+        return BuildWinChance::compute($builds, $query, $statFilter !== 'win_rate');
     }
 
     /** Real SL tiers when the SL rank source is picked (empty for every tier), null for HP ranks. */

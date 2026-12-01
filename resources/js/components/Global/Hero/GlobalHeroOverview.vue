@@ -1,0 +1,612 @@
+<template>
+  <div>
+    <player-page-top>
+      <template #heading>
+        <page-heading scope="Global" :heading="$heroName(inputhero)" :subheading="'Hero overview'" :portrait-desktop-only="true">
+          <hero-image-wrapper :hero="inputhero" size="heading" :includehover="false"></hero-image-wrapper>
+          <template #headingText>
+            <hero-heading-select :heroes="heroes" :value="inputhero.id" textclass="" @hero-changed="changeHero"></hero-heading-select>
+          </template>
+        </page-heading>
+      </template>
+      <filters
+        :onFilter="filterData"
+        :filters="filters"
+        :isLoading="isLoading"
+        :gametypeinput="gametype"
+        :gametypedefault="gametypedefault"
+        :includegametype="true"
+        :includeregion="true"
+        :hideadvancedfilteringbutton="true"
+      ></filters>
+    </player-page-top>
+
+    <div v-if="data && patches.length" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <panel-box>
+        <div class="grid xl:grid-cols-2 gap-6">
+          <panel-box :inner="true" :title="$t('All-Time')" :subtitle="$t('Every patch since launch, mirror matches excluded')" link-text="Abilities & Talents" :link-href="'/Heroes/' + encodeURIComponent(inputhero.name)">
+            <overview-stats :win-rate="allTime.win_rate" :stats="allTimeStats"></overview-stats>
+          </panel-box>
+
+          <panel-box :inner="true" :title="$t('Latest Patch')" :subtitle="currentLabel">
+            <overview-stats :win-rate="current.win_rate" :stats="currentStats"></overview-stats>
+          </panel-box>
+        </div>
+      </panel-box>
+
+      <!-- Every patch, the latest on the right, a window at a time; the toggle picks what is charted -->
+      <panel-box :title="$t(selectedChart.title)" :subtitle="$t('Every patch since launch, for the selected game types')">
+        <template #right>
+          <tab-button :small="true" :tabs="chartTabs" :ignoreclick="true" :overridedefaultside="chartStat" @tab-click="chartStat = $event"></tab-button>
+        </template>
+        <div class="relative text-sm">
+          <line-chart :key="chartStat" :data="chartPatches" :visible-count="windowSize" :end-index="patchEnd" :aspect-ratio="3.1" :gridded="true" :dataAttribute="'value'" :y-min="chartFloor" :y-max="chartCeiling" top-attribute="games_played" :top-label="$t('Games')" :tooltip-label="$t(selectedChart.label)" :point-radius="3" :point-hover-radius="5" :percent="true" :title="selectedChart.title" @pan="patchWindowEnd = $event"></line-chart>
+          <template v-for="row in ['top-1', 'bottom-0']" :key="row">
+            <button v-if="patchEnd > windowSize" type="button" :class="['absolute left-0 text-subtext hover:text-white', row]" :aria-label="$t('Older patches')" @click="shiftPatches(-1)"><basil-icon name="arrow-small" class="rotate-180"></basil-icon></button>
+            <button v-if="patchEnd < patches.length" type="button" :class="['absolute right-0 text-subtext hover:text-white', row]" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
+          </template>
+        </div>
+      </panel-box>
+
+      <!-- Average stats: the latest patch against all time; the picked stat is charted per patch -->
+      <panel-box :title="$t('Average Stats')" :subtitle="$t('Per game, on the latest patch and over all time. Pick a stat to see it per patch.')">
+        <template #right>
+          <column-chooser :stats="stats" note="Pick a tile to chart it per patch" @apply="applyStats"></column-chooser>
+        </template>
+        <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-3">
+          <button v-for="stat in averageStats" :key="stat.key" type="button" @click="selectedStat = stat.key"
+            :class="['flex flex-col gap-1 p-4 rounded-control text-left transition-colors min-w-0', selectedStat === stat.key ? 'bg-surface-2 ring-2 ring-inset ring-teal' : 'bg-surface-1 hover:bg-surface-2']">
+            <span class="text-sm text-subtext truncate">{{ $t(stat.label) }}</span>
+            <span class="text-xl font-semibold text-header">{{ formatStat(stat.key, stat.current) }}</span>
+            <span class="text-xs text-subtext">{{ $t('All-time: :value', { value: formatStat(stat.key, stat.allTime) }) }}</span>
+          </button>
+        </div>
+        <div class="relative text-sm">
+          <line-chart :key="selectedStat" :data="statPatches" :visible-count="windowSize" :end-index="patchEnd" :aspect-ratio="3.6" :gridded="true" :dataAttribute="'value'" :tooltip-label="$t(selectedStatLabel)" :point-radius="3" :point-hover-radius="5" :title="selectedStatLabel" @pan="patchWindowEnd = $event"></line-chart>
+          <button v-if="patchEnd > windowSize" type="button" class="absolute left-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Older patches')" @click="shiftPatches(-1)"><basil-icon name="arrow-small" class="rotate-180"></basil-icon></button>
+          <button v-if="patchEnd < patches.length" type="button" class="absolute right-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
+        </div>
+      </panel-box>
+
+      <!-- Best and worst patches with at least 500 games -->
+      <div class="grid xl:grid-cols-2 gap-6">
+        <panel-box v-for="list in patchLists" :key="list.title" :title="$t(list.title)" :subtitle="$t('Patches with at least :games games', { games: '500' })">
+          <table class="w-full rounded-table">
+            <thead>
+              <tr>
+                <th class="text-left">{{ $t('Patch') }}</th>
+                <th>{{ $t('Win Rate') }}</th>
+                <th>{{ $t('Change') }}</th>
+                <th>{{ $t('Games') }}</th>
+              </tr>
+            </thead>
+            <tbody class="text-center">
+              <tr v-for="patch in list.patches" :key="patch.version">
+                <td class="text-left font-semibold">{{ patch.version }}</td>
+                <td><stat-bar :value="patch.win_rate.toFixed(2)" suffix="%" :color="$winRateColor(patch.win_rate)"></stat-bar></td>
+                <td :class="['whitespace-nowrap', patch.change > 0 ? 'text-win' : patch.change < 0 ? 'text-loss' : 'text-subtext']">
+                  <template v-if="patch.change === null">-</template>
+                  <template v-else-if="patch.change > 0">&#9650; +{{ patch.change.toFixed(2) }}</template>
+                  <template v-else>&#9660; {{ patch.change.toFixed(2) }}</template>
+                </td>
+                <td>{{ patch.games_played.toLocaleString('en-US') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </panel-box>
+      </div>
+
+      <!-- Draft order, party size and top builds: the latest patch against all time -->
+      <div class="grid xl:grid-cols-2 gap-6">
+        <panel-box :title="$t('Pick & ban order')" :subtitle="$t('How often :hero is picked or banned at each draft slot, and how the team does afterwards.', { hero: $heroName(inputhero) })" link-text="Latest Draft" :link-href="'/Global/Draft/' + encodeURIComponent(inputhero.name)">
+          <table class="w-full rounded-table">
+            <thead>
+              <tr>
+                <th class="text-left">{{ $t('Pick order') }}</th>
+                <th class="text-left">{{ $t('Pick / ban rate at position') }}</th>
+                <th>{{ $t('Team win rate') }}</th>
+                <th>{{ $t('All-Time') }}</th>
+              </tr>
+            </thead>
+            <tbody class="text-center">
+              <template v-for="phase in draftPhases" :key="phase.label">
+                <tr>
+                  <td colspan="4" class="px-4 pt-4 pb-2 text-left text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                </tr>
+                <tr v-for="row in phase.rows" :key="row.label">
+                  <td class="text-left">
+                    <span :class="['flex items-center gap-2 border-l-2 pl-2', row.ban ? 'border-red' : 'border-teal']">
+                      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
+                      <span class="font-semibold">{{ $t(row.ban ? 'Ban :number' : 'Pick :number', { number: row.number }) }}</span>
+                    </span>
+                  </td>
+                  <td><stat-bar :value="maxSlotRate ? (row.rate / maxSlotRate) * 100 : 0" :display-text="row.rate.toFixed(2)" suffix="%" :color="row.ban ? 'red' : 'teal'"></stat-bar></td>
+                  <td :class="['font-semibold tabular-nums', row.win_rate > 50 ? 'text-win' : '']">{{ percent(row.win_rate) }}</td>
+                  <td class="text-subtext tabular-nums">{{ percent(row.all_time) }}</td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </panel-box>
+
+        <!-- Party size with the top builds under it, beside the taller draft table -->
+        <div class="flex flex-col gap-6 min-w-0">
+          <panel-box :title="$t('Party Size')" :subtitle="$t('Win rate by the size of the party playing :hero', { hero: $heroName(inputhero) })">
+            <table class="w-full rounded-table">
+              <thead>
+                <tr>
+                  <th class="text-left">{{ $t('Party') }}</th>
+                  <th>{{ $t('Games') }}</th>
+                  <th>{{ $t('Win Rate') }}</th>
+                  <th>{{ $t('All-Time') }}</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr v-for="row in partySizes" :key="row.party_size">
+                  <td class="text-left font-semibold whitespace-nowrap">{{ $t(row.label) }}</td>
+                  <td class="tabular-nums">{{ row.games_played.toLocaleString('en-US') }}</td>
+                  <td><stat-bar v-if="row.win_rate !== null" :value="row.win_rate.toFixed(2)" suffix="%" :color="$winRateColor(row.win_rate)"></stat-bar><template v-else>-</template></td>
+                  <td class="text-subtext tabular-nums">{{ percent(row.all_time) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </panel-box>
+
+          <!-- The most played builds, on the latest patch or since launch -->
+          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="$t(buildRange === 'latest' ? 'The most played builds on the latest patch, with their win chance over all time' : 'The most played builds since launch')" link-text="Latest Talents" :link-href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <tab-button :small="true" :tabs="buildRanges" :ignoreclick="true" :overridedefaultside="buildRange" @tab-click="buildRange = $event"></tab-button>
+              <toggle-chip v-if="buildRange === 'all'" v-model="hideRemoved" text="Hide removed talents"></toggle-chip>
+            </div>
+            <table v-if="topBuilds.length" class="w-full rounded-table">
+              <thead>
+                <tr>
+                  <th class="text-left">{{ $t('Build') }}</th>
+                  <th>{{ $t('Games') }}</th>
+                  <th class="whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5">
+                      {{ $t('Win chance') }}
+                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                        <p class="font-normal whitespace-normal">{{ $t('Win Chance is our calculated probability that a full talent build leads to a win, from level 1 through level 20. It is not a simple win rate. Because many games end before level 20, we infer what build a player was heading toward from the talents they did pick, and factor in both games that reached level 20 and games that did not.') }}</p>
+                        <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 font-normal link-more">Read more in the FAQ</a>
+                      </round-image>
+                    </span>
+                  </th>
+                  <th v-if="buildRange === 'latest'" class="max-2xl:hidden">{{ $t('All-Time') }}</th>
+                  <th><span class="sr-only">{{ $t('Copy build') }}</span></th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr v-for="(build, index) in topBuilds" :key="index">
+                  <td><build-code :build="build" :hero="inputhero" show="talents" align="start"></build-code></td>
+                  <td class="tabular-nums">{{ build.games_played.toLocaleString('en-US') }}</td>
+                  <td><stat-bar v-if="build.win_rate !== null" class="min-w-[9rem]" :value="build.win_rate.toFixed(2)" suffix="%" :color="$winRateColor(build.win_rate)"></stat-bar><template v-else>-</template></td>
+                  <td v-if="buildRange === 'latest'" class="text-subtext tabular-nums max-2xl:hidden">{{ percent(build.all_time) }}</td>
+                  <td><build-code v-if="!build.removed" :build="build" :hero="inputhero" show="code" align="center" :copy-only="true"></build-code></td>
+                </tr>
+              </tbody>
+            </table>
+          </panel-box>
+        </div>
+      </div>
+
+      <!-- Maps and matchups for these filters, each list linking to its full page -->
+      <div class="grid xl:grid-cols-2 2xl:grid-cols-4 gap-6">
+        <panel-box v-for="list in mapLists" :key="list.title" :loading="!mapData" :title="$t(list.title)" link-text="Latest Maps" :link-href="'/Global/Hero/Maps/' + encodeURIComponent(inputhero.name)">
+          <div class="flex flex-col gap-2">
+            <div v-for="row in list.rows" :key="row.map.name" class="flex items-center gap-3 bg-surface-1 rounded-control px-3 py-2">
+              <map-image-wrapper :map="row.map" size="row"></map-image-wrapper>
+              <div class="flex-1 min-w-0 flex flex-col">
+                <span class="font-semibold truncate">{{ $mapName(row.map) }}</span>
+                <span class="text-xs text-subtext">{{ $t(':count games', { count: row.games_played.toLocaleString('en-US') }) }}</span>
+              </div>
+              <span :class="['font-semibold', row.win_rate >= 50 ? 'text-win' : 'text-loss']">{{ row.win_rate.toFixed(2) }}%</span>
+            </div>
+          </div>
+        </panel-box>
+        <panel-box v-for="list in matchupLists" :key="list.title" :loading="!matchupData" :title="$t(list.title)" link-text="Latest Matchups" :link-href="'/Global/Matchups/' + encodeURIComponent(inputhero.name)">
+          <div class="flex flex-col gap-2">
+            <div v-for="row in list.rows" :key="row.hero.id" class="flex items-center gap-3 bg-surface-1 rounded-control px-3 py-2">
+              <hero-image-wrapper :hero="row.hero" size="row"></hero-image-wrapper>
+              <div class="flex-1 min-w-0 flex flex-col">
+                <span class="font-semibold truncate">{{ $heroName(row.hero) }}</span>
+                <span class="text-xs text-subtext">{{ $t(':count games', { count: row.games_played.toLocaleString('en-US') }) }}</span>
+              </div>
+              <span :class="['font-semibold', row.win_rate >= 50 ? 'text-win' : 'text-loss']">{{ row.win_rate.toFixed(2) }}%</span>
+            </div>
+          </div>
+        </panel-box>
+      </div>
+    </div>
+    <div v-else-if="isLoading" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <panel-box title="Win Rate Per Patch" :subtitle="$t('Every patch since launch, for the selected game types')" :skeleton="true" class="relative md:!rounded-tl-none">
+        <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading hero stats...') }}</loading-component>
+        <div class="aspect-[3.1] rounded-control bg-surface-1"></div>
+      </panel-box>
+    </div>
+    <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
+      <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
+    </div>
+    <div v-else-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8">
+      <panel-box>
+        <p class="text-subtext">{{ $t('No games for :hero in these filters.', { hero: $heroName(inputhero) }) }}</p>
+      </panel-box>
+    </div>
+  </div>
+</template>
+
+<script>
+import { formatDuration } from '../../../utils/formatDuration';
+
+// Every per-game average the player Heroes page offers. game_length and combined_healing are worked out from other sums.
+const STATS = [
+  ['assists', 'Avg Assists'],
+  ['clutch_heals', 'Avg Clutch Heals'],
+  ['creep_damage', 'Avg Creep Damage'],
+  ['damage_taken', 'Avg Damage Taken'],
+  ['deaths', 'Avg Deaths'],
+  ['escapes', 'Avg Escapes'],
+  ['experience_contribution', 'Avg Experience Contribution'],
+  ['first_to_ten', 'Avg First to Ten'],
+  ['game_length', 'Avg Game Length'],
+  ['healing', 'Avg Healing'],
+  ['hero_damage', 'Avg Hero Damage'],
+  ['highest_kill_streak', 'Avg Highest Kill Streak'],
+  ['kills', 'Avg Kills'],
+  ['merc_camp_captures', 'Avg Merc Camp Captures'],
+  ['minion_damage', 'Avg Minion Damage'],
+  ['multikill', 'Avg Multikill'],
+  ['outnumbered_deaths', 'Avg Outnumbered Deaths'],
+  ['physical_damage', 'Avg Physical Damage'],
+  ['protection_allies', 'Avg Protection Allies'],
+  ['regen_globes', 'Avg Regen Globes'],
+  ['rooting_enemies', 'Avg Rooting Enemies'],
+  ['self_healing', 'Avg Self Healing'],
+  ['siege_damage', 'Avg Siege Damage'],
+  ['silencing_enemies', 'Avg Silencing Enemies'],
+  ['spell_damage', 'Avg Spell Damage'],
+  ['structure_damage', 'Avg Structure Damage'],
+  ['stunning_enemies', 'Avg Stunning Enemies'],
+  ['summon_damage', 'Avg Summon Damage'],
+  ['takedowns', 'Avg Takedowns'],
+  ['teamfight_damage_taken', 'Avg Teamfight Damage Taken'],
+  ['teamfight_escapes', 'Avg Teamfight Escapes'],
+  ['teamfight_healing', 'Avg Teamfight Healing'],
+  ['teamfight_hero_damage', 'Avg Teamfight Hero Damage'],
+  ['time_cc_enemy_heroes', 'Avg Time CC Enemy Heroes'],
+  ['time_on_fire', 'Avg Time on Fire'],
+  ['time_spent_dead', 'Avg Time Spent Dead'],
+  ['town_kills', 'Avg Town Kills'],
+  ['vengeance', 'Avg Vengeance'],
+  ['watch_tower_captures', 'Avg Watch Tower Captures'],
+  ['combined_healing', 'Avg Total Healing'],
+].map(([key, label]) => ({ key, label }));
+
+const DEFAULT_STATS = ['kills', 'deaths', 'assists', 'hero_damage', 'siege_damage', 'healing', 'damage_taken', 'experience_contribution', 'time_spent_dead', 'game_length'];
+const DURATION_STATS = ['game_length', 'time_spent_dead', 'time_cc_enemy_heroes', 'time_on_fire'];
+
+// What the per-patch chart can show
+const CHART_STATS = [
+  { key: 'win_rate', label: 'Win Rate', title: 'Win Rate Per Patch' },
+  { key: 'pick_rate', label: 'Pick Rate', title: 'Pick Rate Per Patch' },
+  { key: 'ban_rate', label: 'Ban Rate', title: 'Ban Rate Per Patch' },
+  { key: 'popularity', label: 'Popularity', title: 'Popularity Per Patch' },
+];
+
+// The draft's four phases and their pick_numbers, as on the Draft page
+const DRAFT_PHASES = [
+  { label: 'First ban phase', slots: [[0, 'Ban', 1], [1, 'Ban', 2], [2, 'Ban', 3], [3, 'Ban', 4]] },
+  { label: 'First pick phase', slots: [[4, 'Pick', 1], [5, 'Pick', 2], [6, 'Pick', 3], [7, 'Pick', 4], [8, 'Pick', 5]] },
+  { label: 'Second ban phase', slots: [[9, 'Ban', 5], [10, 'Ban', 6]] },
+  { label: 'Second pick phase', slots: [[11, 'Pick', 6], [12, 'Pick', 7], [13, 'Pick', 8], [14, 'Pick', 9], [15, 'Pick', 10]] },
+];
+
+// The Party page's names for each party size
+const PARTY_LABELS = { 1: 'Solo', 2: '2 - Stack', 3: '3 - Stack', 4: '4 - Stack', 5: '5 - Stack' };
+
+// Best and worst patches need this many games; Teammates and Opponents this many, as on the Matchups page
+const MIN_PATCH_GAMES = 500;
+const MIN_MATCHUP_GAMES = 40;
+
+export default {
+  name: 'GlobalHeroOverview',
+  props: {
+    inputhero: Object,
+    heroes: Array,
+    filters: { type: Object, required: true },
+    gametypedefault: Array,
+    defaulttimeframetype: String,
+    defaulttimeframe: Array,
+    patreonUser: Boolean,
+    urlparameters: Object,
+  },
+  data() {
+    return {
+      region: null,
+      gametype: this.gametypedefault,
+      data: null,
+      isLoading: false,
+      loadError: null,
+      cancelTokenSource: null,
+      // The latest patch's maps and matchups, from the Maps and Matchups pages' own requests
+      mapData: null,
+      matchupData: null,
+      selectedStat: 'kills',
+      // What the per-patch chart shows: win_rate or one of the rates
+      chartStat: 'win_rate',
+      // Top Builds: 'latest' patch or 'all' patches; all-time hides builds with removed talents unless switched off
+      buildRange: 'latest',
+      hideRemoved: true,
+      // The column chooser's list; the ticked ones show as tiles
+      stats: STATS.map(stat => ({ name: stat.label, value: stat.key, selected: DEFAULT_STATS.includes(stat.key) })),
+      // Index after the right-most patch shown; null = the latest
+      patchWindowEnd: null,
+      phone: window.matchMedia('(max-width: 767px)').matches,
+    };
+  },
+  computed: {
+    // Every patch the hero was played on, oldest first
+    patches() {
+      return this.data?.patches || [];
+    },
+    latest() {
+      return this.patches[this.patches.length - 1];
+    },
+    // The chart starts 5 points under its lowest patch, down to a multiple of 5, and ends 10 points over
+    // its highest, up to a multiple of 5
+    chartFloor() {
+      return Math.max(0, Math.floor((Math.min(...this.chartPatches.map(patch => patch.value)) - 5) / 5) * 5);
+    },
+    chartCeiling() {
+      return Math.min(100, Math.ceil((Math.max(...this.chartPatches.map(patch => patch.value)) + 10) / 5) * 5);
+    },
+    allTime() {
+      const wins = this.patches.reduce((sum, patch) => sum + patch.wins, 0);
+      const games = this.patches.reduce((sum, patch) => sum + patch.games_played, 0);
+      return { wins, losses: games - wins, games, win_rate: games ? wins / games * 100 : 0 };
+    },
+    allTimeStats() {
+      const qualifying = this.qualifyingPatches;
+      const best = qualifying.length ? qualifying.reduce((a, b) => (b.win_rate > a.win_rate ? b : a)) : null;
+      const worst = qualifying.length ? qualifying.reduce((a, b) => (b.win_rate < a.win_rate ? b : a)) : null;
+      return [
+        { label: 'Games', value: this.allTime.games.toLocaleString('en-US') },
+        { label: 'Patches', value: this.patches.length.toLocaleString('en-US') },
+        { label: 'Wins', value: this.allTime.wins.toLocaleString('en-US') },
+        { label: 'Losses', value: this.allTime.losses.toLocaleString('en-US') },
+        { label: 'Best Patch', value: best ? `${best.x_label} (${best.win_rate.toFixed(2)}%)` : '-' },
+        { label: 'Worst Patch', value: worst ? `${worst.x_label} (${worst.win_rate.toFixed(2)}%)` : '-' },
+      ];
+    },
+    current() {
+      return this.latest;
+    },
+    currentLabel() {
+      return this.$t('Patch :patch', { patch: this.latest.version });
+    },
+    currentStats() {
+      const latest = this.latest;
+      return [
+        { label: 'Games', value: latest.games_played.toLocaleString('en-US') },
+        { label: 'Win Rate Change', value: latest.change === null ? '-' : (latest.change > 0 ? '+' : '') + latest.change.toFixed(2) },
+        { label: 'Pick Rate', value: latest.pick_rate.toFixed(2) + '%' },
+        { label: 'Ban Rate', value: latest.ban_rate.toFixed(2) + '%' },
+        { label: 'Popularity', value: latest.popularity.toFixed(2) + '%' },
+        { label: 'Influence', value: latest.influence.toLocaleString('en-US') },
+      ];
+    },
+    chartTabs() {
+      return CHART_STATS.map(stat => ({ key: stat.key, text: stat.label }));
+    },
+    selectedChart() {
+      return CHART_STATS.find(stat => stat.key === this.chartStat);
+    },
+    chartPatches() {
+      return this.patches.map(patch => ({ x_label: patch.x_label, games_played: patch.games_played, value: patch[this.chartStat] }));
+    },
+    draftPhases() {
+      const bySlot = Object.fromEntries((this.data?.draft || []).map(row => [row.pick_number, row]));
+      return DRAFT_PHASES.map(phase => ({
+        label: phase.label,
+        rows: phase.slots.map(([pickNumber, kind, number]) => {
+          const row = bySlot[pickNumber];
+          return { label: kind + number, ban: kind === 'Ban', number, rate: row ? row.rate : 0, win_rate: row ? row.win_rate : null, all_time: row ? row.all_time : null };
+        }),
+      }));
+    },
+    maxSlotRate() {
+      return Math.max(0, ...this.draftPhases.flatMap(phase => phase.rows.map(row => row.rate)));
+    },
+    partySizes() {
+      return (this.data?.party || []).map(row => ({ ...row, label: PARTY_LABELS[row.party_size] }));
+    },
+    buildRanges() {
+      return [{ key: 'latest', text: 'Latest Patch' }, { key: 'all', text: 'All-Time' }];
+    },
+    topBuilds() {
+      const builds = this.data?.builds || { latest: [], all: [] };
+      if (this.buildRange === 'latest') {
+        return builds.latest;
+      }
+      return builds.all.filter(build => !(this.hideRemoved && build.removed)).slice(0, 5);
+    },
+    // Each stat's per-game average on every patch
+    statHistory() {
+      return Object.fromEntries(STATS.map(stat => [stat.key, this.patches.map(patch => this.average(stat.key, patch))]));
+    },
+    // The ticked stats, in the list's order, on the latest patch and over every patch
+    averageStats() {
+      const totals = { games_played: this.allTime.games, game_time: 0, sums: {} };
+      this.patches.forEach(patch => {
+        totals.game_time += patch.game_time;
+        Object.entries(patch.sums).forEach(([key, value]) => { totals.sums[key] = (totals.sums[key] || 0) + value; });
+      });
+      return STATS
+        .filter(stat => this.stats.find(item => item.value === stat.key).selected)
+        .map(stat => ({ ...stat, current: this.average(stat.key, this.latest), allTime: this.average(stat.key, totals) }));
+    },
+    selectedStatLabel() {
+      return STATS.find(stat => stat.key === this.selectedStat).label;
+    },
+    statPatches() {
+      return this.patches.map((patch, index) => ({ x_label: patch.x_label, value: Math.round(this.statHistory[this.selectedStat][index] * 100) / 100 }));
+    },
+    qualifyingPatches() {
+      return this.patches.filter(patch => patch.games_played >= MIN_PATCH_GAMES);
+    },
+    patchLists() {
+      const sorted = this.qualifyingPatches.slice().sort((a, b) => b.win_rate - a.win_rate);
+      return [
+        { title: 'Best Patches', patches: sorted.slice(0, 5) },
+        { title: 'Worst Patches', patches: sorted.slice(-5).reverse() },
+      ];
+    },
+    mapLists() {
+      const rows = (Array.isArray(this.mapData) ? this.mapData : []).slice().sort((a, b) => b.win_rate - a.win_rate);
+      return [
+        { title: 'Best Maps', rows: rows.slice(0, 5) },
+        { title: 'Worst Maps', rows: rows.slice(-5).reverse() },
+      ];
+    },
+    // The hero's win rate with each teammate and against each opponent
+    matchupLists() {
+      const side = (key, rate) => (this.matchupData?.[key] || [])
+        .filter(row => row.hero && row.games_played >= MIN_MATCHUP_GAMES)
+        .map(row => ({ hero: row.hero, games_played: row.games_played, win_rate: rate(row) }))
+        .sort((a, b) => b.win_rate - a.win_rate);
+      // An opponent's row holds its own win rate against the hero
+      const opponents = side('enemy', row => 100 - row.win_rate);
+      return [
+        { title: 'Teammates', rows: side('ally', row => row.win_rate).slice(0, 5) },
+        { title: 'Opponents', rows: opponents.slice(-5).reverse() },
+      ];
+    },
+    // Patches in view: 16 on wider screens, 8 on phones so their labels fit
+    windowSize() {
+      return this.phone ? 8 : 16;
+    },
+    patchEnd() {
+      return this.patchWindowEnd ?? this.patches.length;
+    },
+  },
+  created() {
+    this.getData();
+  },
+  mounted() {
+    this.phoneQuery = window.matchMedia('(max-width: 767px)');
+    this.onPhoneChange = (event) => { this.phone = event.matches; };
+    this.phoneQuery.addEventListener('change', this.onPhoneChange);
+  },
+  beforeUnmount() {
+    this.phoneQuery?.removeEventListener('change', this.onPhoneChange);
+    this.cancelTokenSource?.cancel('Request canceled');
+  },
+  methods: {
+    async getData() {
+      this.cancelTokenSource?.cancel('Request canceled');
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
+      this.isLoading = true;
+      this.loadError = null;
+      this.data = null;
+      this.patchWindowEnd = null;
+      this.getLatestMapsAndMatchups();
+
+      try {
+        const response = await this.$axios.post('/api/v2/global/hero/overview', {
+          hero: this.inputhero.name,
+          game_type: this.gametype,
+          region: this.region,
+        }, {
+          cancelToken: source.token,
+        });
+        if (response.data.status == 'failure to validate inputs') {
+          throw new Error('Failure to validate inputs');
+        }
+        this.data = response.data;
+      } catch (error) {
+        if (this.$axios.isCancel(error)) {
+          return;
+        }
+        this.loadError = this.$loadError(error, () => this.getData());
+      }
+      if (this.cancelTokenSource === source) {
+        this.cancelTokenSource = null;
+        this.isLoading = false;
+      }
+    },
+    // The Maps and Matchups pages' own requests for the latest patch, so the cards match those pages
+    getLatestMapsAndMatchups() {
+      this.mapData = null;
+      this.matchupData = null;
+      const request = {
+        hero: this.inputhero.name,
+        timeframe_type: this.defaulttimeframetype,
+        timeframe: this.defaulttimeframe,
+        game_type: this.gametype,
+        region: this.region,
+        mirror: 0,
+      };
+      const filters = JSON.stringify(request);
+      const load = async (url, assign) => {
+        try {
+          const response = await this.$globalAsyncPost(url, request);
+          // A newer filter change has asked again since
+          if (response.data.status != 'failure to validate inputs' && filters === JSON.stringify(this.latestRequest)) {
+            assign(response.data);
+          }
+        } catch (error) {
+          // The cards stay empty; the rest of the page doesn't depend on them
+        }
+      };
+      this.latestRequest = request;
+      load('/api/v1/global/hero/map', data => { this.mapData = data; });
+      load('/api/v1/global/matchups', data => { this.matchupData = data; });
+    },
+    changeHero(heroId) {
+      const hero = this.heroes.find(item => item.id == heroId);
+      if (hero) {
+        window.location.href = `/Global/Hero/${encodeURIComponent(hero.name)}`;
+      }
+    },
+    filterData(filteredData) {
+      this.region = filteredData.multi.Regions ? Array.from(filteredData.multi.Regions) : null;
+      this.gametype = filteredData.multi['Game Type'] ? Array.from(filteredData.multi['Game Type']) : this.gametype;
+      this.getData();
+    },
+    shiftPatches(step) {
+      const length = this.patches.length;
+      this.patchWindowEnd = Math.min(length, Math.max(Math.min(this.windowSize, length), this.patchEnd + step));
+    },
+    // A stat's per-game average from one patch's sums, or every patch's
+    average(key, patch) {
+      const games = patch.games_played;
+      if (!games) {
+        return 0;
+      }
+      if (key === 'game_length') {
+        return patch.game_time / games;
+      }
+      if (key === 'combined_healing') {
+        return ((patch.sums.healing || 0) + (patch.sums.self_healing || 0)) / games;
+      }
+      return (patch.sums[key] || 0) / games;
+    },
+    percent(value) {
+      return value === null || value === undefined ? '-' : value.toFixed(2) + '%';
+    },
+    applyStats(values) {
+      this.stats.forEach(stat => { stat.selected = values.includes(stat.value); });
+      if (!values.includes(this.selectedStat) && values.length) {
+        this.selectedStat = this.averageStats[0].key;
+      }
+    },
+    formatStat(key, value) {
+      if (DURATION_STATS.includes(key)) {
+        return formatDuration(value);
+      }
+      return value >= 1000 ? Math.round(value).toLocaleString('en-US') : value.toFixed(2);
+    },
+  },
+};
+</script>

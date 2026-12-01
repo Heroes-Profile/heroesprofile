@@ -43,7 +43,12 @@
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                 {{-- ... (Global Hero Stats dropdown items) --}}
-                                <a href="/Global/Hero" >{{ __('Hero Stats') }}</a>
+                                <nav-search-flyout
+                                    list="heroes"
+                                    :label="'Hero Stats'"
+                                    :all-label="'All Heroes'"
+                                    :base-url-override="'/Global/Hero'"
+                                ></nav-search-flyout>
                                 <nav-search-flyout
                                     list="heroes"
                                     :label="'Talent Stats'"

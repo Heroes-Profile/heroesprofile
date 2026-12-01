@@ -38,6 +38,7 @@ use App\Http\Controllers\Global\GlobalDrafterController;
 use App\Http\Controllers\Global\GlobalHeroMapStatsController;
 use App\Http\Controllers\Global\GlobalHeroMatchupsTalentsController;
 use App\Http\Controllers\Global\GlobalHeroMatchupStatsController;
+use App\Http\Controllers\Global\GlobalHeroOverviewController;
 use App\Http\Controllers\Global\GlobalHeroStatsController;
 use App\Http\Controllers\Global\GlobalLeaderboardController;
 use App\Http\Controllers\Global\GlobalPartyStatsController;
@@ -151,6 +152,7 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('/Global/Hero/Maps/', [GlobalHeroMapStatsController::class, 'show']);
     Route::get('/Global/Hero/Maps/{hero}', [GlobalHeroMapStatsController::class, 'show']);
     Route::get('/Global/Hero', [GlobalHeroStatsController::class, 'show']);
+    Route::get('/Global/Hero/{hero}', [GlobalHeroOverviewController::class, 'show']);
 
     Route::get('/Global/Matchups/Talents', [GlobalHeroMatchupsTalentsController::class, 'show']);
     Route::get('/Global/Matchups/Talents/{hero}/{allyenemy}', [GlobalHeroMatchupsTalentsController::class, 'show']);

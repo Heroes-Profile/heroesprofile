@@ -44,6 +44,9 @@ export default {
     markers: { type: Array, default: () => [] },
     // A 0-100% y axis with % ticks
     percent: { type: Boolean, default: false },
+    // Percent charts: start or end the y axis here instead of 0 / 100
+    yMin: { type: Number, default: null },
+    yMax: { type: Number, default: null },
     // Dim the x labels of points with no value
     dimEmpty: { type: Boolean, default: false },
     // Show only this many points, ending before endIndex; changing endIndex slides the chart
@@ -276,6 +279,8 @@ export default {
         responsive: true,
         // Phones: taller plot, and few flat date labels so they don't crush it
         aspectRatio: this.phoneQuery.matches ? 1.2 : this.aspectRatio,
+        // Windowed charts: the tooltip follows the patch under the pointer, not only an exact hit on the small point
+        ...(this.visibleCount ? { interaction: { mode: 'nearest', axis: 'x', intersect: false } } : {}),
         // Room for the top row, and for arrows laid over either end
         layout: { padding: this.topAttribute ? { top: 28, left: 20, right: 20 } : 0 },
         // Styled like the Storm League rank chart
@@ -311,7 +316,9 @@ export default {
             // A little room past the top and bottom, so a point at 100% (or 0%) isn't clipped by the plot's
             // edge. Percent charts keep their 0-100 ticks and grid bands; the extra 5% each side is unmarked.
             ...(this.percent
-              ? { min: -5, max: 105, afterBuildTicks: scale => { scale.ticks = [0, 20, 40, 60, 80, 100].map(value => ({ value })); } }
+              ? (this.yMin != null || this.yMax != null
+                ? { min: this.yMin ?? -5, max: this.yMax ?? 105, afterBuildTicks: scale => { scale.ticks = this.percentTicks().map(value => ({ value })); } }
+                : { min: -5, max: 105, afterBuildTicks: scale => { scale.ticks = [0, 20, 40, 60, 80, 100].map(value => ({ value })); } })
               : { grace: '5%' }),
             grid: {
               display: !this.gridded,
@@ -373,6 +380,10 @@ export default {
       }
       this.chart.data.labels = this.data.map(item => item.x_label);
       this.chart.data.datasets = this.datasets();
+      if (this.percent && (this.yMin != null || this.yMax != null)) {
+        this.chart.options.scales.y.min = this.yMin ?? -5;
+        this.chart.options.scales.y.max = this.yMax ?? 105;
+      }
       if (this.visibleCount) {
         cancelAnimationFrame(this.slideFrame);
         Object.assign(this.chart.options.scales.x, this.windowRange());
@@ -413,6 +424,13 @@ export default {
         x._labelItems = null;
         this.chart.draw();
       });
+    },
+    // The floor and ceiling, and every 10% between them
+    percentTicks() {
+      const min = this.yMin ?? 0;
+      const max = this.yMax ?? 100;
+      const tens = [10, 20, 30, 40, 50, 60, 70, 80, 90].filter(value => value > min && value < max);
+      return [min, ...tens, max];
     },
     tooltipTitle(label) {
       if (typeof label !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(label)) {
