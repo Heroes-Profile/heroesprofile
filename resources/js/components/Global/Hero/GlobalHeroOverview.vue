@@ -14,7 +14,7 @@
         :filters="filters"
         :isLoading="isLoading"
         :gametypeinput="gametype"
-        :gametypedefault="gametypedefault"
+        :gametypedefault="allGameTypes"
         :includegametypefull="true"
         :includeregion="true"
         :hideadvancedfilteringbutton="true"
@@ -323,7 +323,8 @@ export default {
   data() {
     return {
       region: null,
-      gametype: this.gametypedefault,
+      // Every game type to start with, so the all-time numbers cover the whole history
+      gametype: (this.filters.game_types_full || []).map(gameType => gameType.code),
       data: null,
       isLoading: false,
       loadError: null,
@@ -345,6 +346,9 @@ export default {
     };
   },
   computed: {
+    allGameTypes() {
+      return (this.filters.game_types_full || []).map(gameType => gameType.code);
+    },
     // Every patch the hero was played on, oldest first
     patches() {
       return this.data?.patches || [];
