@@ -3,7 +3,7 @@
        and tablets a tap on the name opens the list underneath instead, as the menu's own headings do; its All row
        goes to the page -->
   <div :class="['nav-flyout-wrapper', { 'nav-flyout-expanded': expanded }]">
-    <a :href="headingUrl || baseUrl + query" class="flex justify-between items-center" :aria-expanded="smallScreen ? expanded : null" @click="toggle">{{ $t(label) }}<span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" :class="['lg:hidden text-xs ml-2 transition-transform', expanded ? '-rotate-90' : 'rotate-90']" aria-hidden="true"></basil-icon></a>
+    <a :href="headingUrl || baseUrl + query" class="flex justify-between items-center" :aria-expanded="smallScreen ? expanded : null" @click="toggle">{{ $t(label) }}<span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" :class="['md:hidden text-xs ml-2 transition-transform', expanded ? '-rotate-90' : 'rotate-90']" aria-hidden="true"></basil-icon></a>
 
     <div class="nav-flyout">
       <div class="nav-dropdown-inner-wrapper !pt-0 rounded-b rounded-r flex flex-col" style="max-height: 26.25rem;">
