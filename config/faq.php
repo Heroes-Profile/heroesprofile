@@ -160,6 +160,18 @@ return [
                     'a' => 'The <a href="/Global/Talents/Builder" class="link">Talent Builder</a> lets you construct a specific talent build and see win rate data for exactly that combination. It\'s great for comparing two builds head-to-head with real game data.',
                 ],
                 [
+                    'q' => 'Can I see how a hero has done over every patch?',
+                    'a' => '<p>Yes, on the hero\'s Hero Overview, e.g. <a href="/Global/Hero/Valla" class="link">/Global/Hero/Valla</a>. Hover <strong>Hero Stats</strong> in the menu and pick a hero, or use the hero picker at the top of the page. It covers every uploaded replay since 2014, mirror matches left out, and adds new games every hour.</p>'
+                        .'<ul class="list-disc pl-6 my-2 flex flex-col gap-1">'
+                        .'<li><strong>All-Time</strong> and <strong>Latest Patch</strong> cards: win rate, games, best and worst patch, pick and ban rate.</li>'
+                        .'<li>A <strong>per-patch chart</strong> of win rate, pick rate, ban rate or popularity. Group it by Major, Major Sub or Minor Patch, drag the bar under it to zoom, and see where the Beta, Launch and 2.0 began.</li>'
+                        .'<li><strong>Average Stats</strong>: per-game averages over every patch for up to 40 stats, each charted per patch. Replays only recorded these from patch 0.16 (February 2016), so earlier patches show a gap.</li>'
+                        .'<li><strong>Pick &amp; ban order</strong> and <strong>Party Size</strong> over every patch. Older replays didn\'t store bans, draft order or party, so those only count the games that have them.</li>'
+                        .'<li><strong>Top Builds</strong> since launch with Win Chance. Builds with talents no longer in the game are hidden until you tick Show old talents.</li>'
+                        .'<li>The best and worst <strong>maps</strong>, <strong>teammates</strong> and <strong>opponents</strong> over every patch.</li>'
+                        .'</ul><p>Filter by Game Type and Region. For the current patch only, use <a href="/Global/Hero" class="link">Hero Stats</a>, <a href="/Global/Talents" class="link">Talents</a> and the other Global pages.</p>',
+                ],
+                [
                     'q' => 'Which hero is the best right now?',
                     'a' => 'Open <a href="/Global/Hero" class="link">Hero Stats</a>. It lists every hero\'s win rate, popularity, pick rate and ban rate for the latest patch, with a Tier List you can open at the top. Sort by <strong>Win Rate</strong> and check games played, since a hero with few games can look better than it is. The <strong>Game Type</strong> and <strong>HP Player Rank</strong> filters show what is strongest in Storm League or at your rank. For the best talents and builds on a hero, see <a href="/Global/Talents" class="link">Talents</a>.',
                 ],
@@ -413,6 +425,7 @@ return [
             'note' => 'Stats across every uploaded replay.',
             'items' => [
                 ['name' => 'Hero Stats', 'url' => '/Global/Hero', 'description' => 'Win rate, pick rate, ban rate and more for every hero, with a bubble chart: the current meta and tier list. The Stat Filter in Show Advanced Filters shows each hero\'s average per game for a stat instead, like siege, hero or spell damage.', 'hero_url' => '/Global/Hero?hero={hero}'],
+                ['name' => 'Hero Overview', 'url' => '/Global/Hero/Abathur', 'description' => 'One hero over every patch since 2014: all-time and latest-patch win rate, a per-patch chart of win rate, pick rate, ban rate and popularity (by major, sub or minor patch, with the Beta, Launch and 2.0 marked), all-time averages per game for 40 stats, best and worst patches, pick and ban rate by draft slot, win rate by party size, the most played builds since launch with Win Chance, and the best and worst maps, teammates and opponents. Filters: game type and region. Hovering Hero Stats in the menu lists every hero; each opens their Hero Overview.', 'hero_url' => '/Global/Hero/{hero}'],
                 ['name' => 'Hero Map Stats', 'url' => '/Global/Hero/Maps', 'description' => 'How each hero does on each map.', 'hero_url' => '/Global/Hero/Maps/{hero}'],
                 ['name' => 'Talents', 'url' => '/Global/Talents', 'description' => 'Pick a hero to see talent win rates and popular builds.', 'hero_url' => '/Global/Talents/{hero}'],
                 ['name' => 'Hero Talents', 'url' => '/Global/Talents/Abathur', 'description' => 'One hero\'s talents and builds.'],

@@ -3,7 +3,7 @@
         "Getting Started": "Primeros pasos",
         "Uploading Replays": "Subir repeticiones",
         "MMR & Rankings": "MMR y clasificaciones",
-        "Global Stats & Data": "Estadísticas globales y datos",
+        "Global Stats & Data": "Estadísticas y datos globales",
         "Filters": "Filtros",
         "Site Features": "Funciones del sitio",
         "Drafter": "Asistente de draft",
@@ -150,6 +150,10 @@
         "970140e24d9bb059": {
             "q": "¿Cuál es la mejor build para un héroe?",
             "a": "Abre el héroe en <a href=\"/Global/Talents\" class=\"link\">Talentos</a>, p. ej., <a href=\"/Global/Talents/Valla\" class=\"link\">/Global/Talents/Valla</a>. Por defecto muestra el último parche. La tabla de builds recoge builds completas del nivel 1 al 20; ordénala por <strong>Probabilidad de victoria</strong> y comprueba las partidas jugadas, ya que una build con pocas partidas puede parecer mejor de lo que es. <strong>Tipo de build de talentos</strong> alterna entre las builds más jugadas y distintas rutas para el inicio de la partida. La tabla de talentos de encima muestra la tasa de victorias de cada talento por separado, que no es lo mismo que una build completa. Para probar una combinación propia, usa el <a href=\"/Global/Talents/Builder\" class=\"link\">Creador de talentos</a>."
+        },
+        "4fb43134dc8b74b1": {
+            "q": "¿Puedo ver cómo le ha ido a un héroe en todos los parches?",
+            "a": "<p>Sí, en el Resumen del héroe, p. ej. <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>. Pasa el cursor por <strong>Estadísticas de héroes</strong> en el menú y elige un héroe, o usa el selector de héroes de la parte superior de la página. Abarca todas las repeticiones subidas desde 2014, sin contar los enfrentamientos espejo, y añade partidas nuevas cada hora.</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li>Tarjetas de <strong>Todo el tiempo</strong> y <strong>Último parche</strong>: tasa de victorias, partidas, mejor y peor parche, tasa de selección y tasa de baneo.</li><li>Un <strong>gráfico por parche</strong> de tasa de victorias, tasa de selección, tasa de baneo o popularidad. Agrúpalo por parche mayor, subparche mayor o parche menor, arrastra la barra que hay debajo para hacer zoom y comprueba dónde empezaron la Beta, el Lanzamiento y la 2.0.</li><li><strong>Estadísticas medias</strong>: medias por partida de todos los parches para hasta 40 estadísticas, cada una con su gráfico por parche. Las repeticiones solo registran estos datos desde el parche 0.16 (febrero de 2016), por lo que los parches anteriores aparecen vacíos.</li><li><strong>Orden de selecciones y baneos</strong> y <strong>Tamaño del grupo</strong> en todos los parches. Las repeticiones antiguas no guardaban los baneos, el orden del draft ni el grupo, así que solo se cuentan las partidas que tienen esos datos.</li><li><strong>Mejores builds</strong> desde el lanzamiento con su probabilidad de victoria. Las builds con talentos que ya no están en el juego permanecen ocultas hasta que marques Mostrar talentos antiguos.</li><li>Los mejores y peores <strong>mapas</strong>, <strong>compañeros de equipo</strong> y <strong>rivales</strong> en todos los parches.</li></ul><p>Filtra por modo de juego y región. Para ver solo el parche actual, usa <a href=\"/Global/Hero\" class=\"link\">Estadísticas de héroes</a>, <a href=\"/Global/Talents\" class=\"link\">Talentos</a> y las demás páginas globales.</p>"
         },
         "2df01fc91ad6f6f6": {
             "q": "¿Cómo funcionan los filtros?",

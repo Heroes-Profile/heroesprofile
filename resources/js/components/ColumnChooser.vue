@@ -1,5 +1,5 @@
 <template>
-  <!-- The "Choose columns" button and its panel: tick columns by group, then Apply -->
+  <!-- The "Choose columns" button and its panel: ticking a column shows it straight away; Close closes the panel -->
   <!-- Raised over its dimmed backdrop while open -->
   <div :class="['relative', { 'z-50': open }]">
     <!-- Dims the page behind the open panel so it stands off the table; a click on it closes the panel -->
@@ -38,7 +38,7 @@
           <button type="button" class="hover:underline" @click="reset">{{ $t('Reset to default') }}</button>
           <button type="button" class="hover:underline" @click="clear">{{ $t('Clear all') }}</button>
         </div>
-        <custom-button class="min-w-[7.5rem]" @click="apply" text="Apply" alt="Apply" color="teal" :ignoreclick="true"></custom-button>
+        <custom-button class="min-w-[7.5rem]" @click="open = false" text="Close" alt="Close" color="teal" :ignoreclick="true"></custom-button>
       </div>
     </div>
   </div>
@@ -55,7 +55,7 @@ const GROUPS = [
 export default {
   name: 'ColumnChooser',
   props: {
-    // The page's columns: [{ name, value, selected }]; Apply emits the ticked values
+    // The page's columns: [{ name, value, selected }]; every change emits the ticked values
     stats: { type: Array, required: true },
     max: { type: Number, default: 15 },
     // Which columns can't be turned off
@@ -114,6 +114,7 @@ export default {
         this.order = this.order.filter(value => value !== stat.value);
       }
       this.draft[stat.value] = checked;
+      this.apply();
     },
     groupOf(stat) {
       return stat.name.startsWith('Avg ') ? 'avg' : stat.name.startsWith('Max ') ? 'max' : 'total';
@@ -142,14 +143,16 @@ export default {
     reset() {
       this.draft = Object.fromEntries(this.stats.map(stat => [stat.value, this.defaults.includes(stat.value)]));
       this.order = [...this.defaults];
+      this.apply();
     },
     clear() {
       this.draft = Object.fromEntries(this.stats.map(stat => [stat.value, false]));
       this.order = [];
+      this.apply();
     },
+    // The ticked columns to the page, so they show as soon as they're ticked
     apply() {
       this.$emit('apply', this.replaceAtCap ? [...this.order] : this.stats.filter(stat => this.draft[stat.value]).map(stat => stat.value));
-      this.open = false;
     },
   },
 };
