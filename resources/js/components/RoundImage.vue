@@ -81,7 +81,8 @@
     </span>
   
     <!-- A grey box until the image arrives; the browser's own alt text is collapsed (it can't be centred) -->
-    <img v-else loading="eager" :class="[
+    <!-- Page-top images load straight away; icons in tables and lists as they scroll near -->
+    <img v-else :loading="['heading', 'large'].includes(size) ? 'eager' : 'lazy'" decoding="async" :class="[
       { 'bg-surface-3 text-[0rem]': !imageLoaded || imageFailed },
       size === 'tile'
         ? 'object-cover relative hover:brightness-125 hover:drop-shadow w-16 h-16 max-w-none rounded border-2 border-header'
