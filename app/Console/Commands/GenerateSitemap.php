@@ -54,7 +54,6 @@ class GenerateSitemap extends Command
             ['loc' => '/Privacy/Policy',           'lastmod' => $now, 'changefreq' => 'monthly', 'priority' => '0.3'],
             ['loc' => '/Terms/Of/Service',         'lastmod' => $now, 'changefreq' => 'monthly', 'priority' => '0.3'],
             ['loc' => '/Github/Change/Log',        'lastmod' => $now, 'changefreq' => 'weekly',  'priority' => '0.4'],
-            ['loc' => '/Community/Support',        'lastmod' => $now, 'changefreq' => 'monthly', 'priority' => '0.4'],
 
             // Tools
             ['loc' => '/Heroes',                   'lastmod' => $now, 'changefreq' => 'weekly',  'priority' => '0.8'],
@@ -98,6 +97,7 @@ class GenerateSitemap extends Command
 
         foreach ($heroes as $name) {
             $encoded = rawurlencode($name);
+            $urls[] = ['loc' => "/Global/Hero/{$encoded}",           'lastmod' => $now, 'changefreq' => 'daily',  'priority' => '0.8'];
             $urls[] = ['loc' => "/Global/Talents/{$encoded}",        'lastmod' => $now, 'changefreq' => 'daily',  'priority' => '0.8'];
             $urls[] = ['loc' => "/Global/Hero/Maps/{$encoded}",      'lastmod' => $now, 'changefreq' => 'daily',  'priority' => '0.7'];
             $urls[] = ['loc' => "/Global/Matchups/{$encoded}",       'lastmod' => $now, 'changefreq' => 'daily',  'priority' => '0.7'];

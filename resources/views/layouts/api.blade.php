@@ -14,7 +14,7 @@
 
     {{-- Link previews (Discord, X, Reddit), as on the main site --}}
     <meta property="og:type" content="website">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:url" content="@yield('canonical', config('app.canonical_url').request()->getPathInfo())">
     <meta property="og:title" content="@yield('title') | Heroes Profile API">
     <meta property="og:description" content="@yield('meta_description', 'The Heroes Profile API — Heroes of the Storm statistics, replay data, and player profiles.')">
     <meta property="og:image" content="{{ asset('images/logo/heroesprofilelogo.png') }}">
@@ -28,7 +28,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/logo/heroesprofilelogo.png') }}">
     <meta name="theme-color" content="#000000">
 
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="canonical" href="@yield('canonical', config('app.canonical_url').request()->getPathInfo())">
 
     {{-- What this page is, from its own title and description, as on the main site --}}
     @php
@@ -38,7 +38,7 @@
           '@type' => 'WebPage',
           'name' => $seoText('title') . ' | Heroes Profile API',
           'description' => $seoText('meta_description'),
-          'url' => $seoText('canonical', url()->current()),
+          'url' => $seoText('canonical', config('app.canonical_url').request()->getPathInfo()),
           'inLanguage' => str_replace('_', '-', app()->getLocale()),
           'isPartOf' => ['@type' => 'WebSite', 'name' => 'Heroes Profile', 'url' => 'https://www.heroesprofile.com'],
       ]);

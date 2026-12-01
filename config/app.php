@@ -62,6 +62,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // The one host search engines should index: page canonicals point here from every host (old., redesign., develop.)
+    'canonical_url' => env('CANONICAL_URL', 'https://www.heroesprofile.com'),
+
     'asset_url' => env('APP_ENV') == 'production' ? env('ASSET_URL') : null,
 
     /*
