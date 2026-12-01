@@ -172,7 +172,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
     public function test_an_api_group_by_map_batch_fans_out_one_job_per_map(): void
     {
         // group_by_map only takes builds from the last six months: the newest seeded patch, released a month ago
-        SeasonGameVersion::where('game_version', self::MATCHUP_TALENTS_GAME_VERSION)->update(['date_added' => now()->subMonth()]);
+        SeasonGameVersion::where('game_version', self::MATCHUP_TALENTS_GAME_VERSION)->update(['date_added' => now()->subMonth(), 'patch_release_date' => now()->subMonth()]);
 
         $key = str_pad('basic_local_api_key_', 60, '0');
         $query = http_build_query([

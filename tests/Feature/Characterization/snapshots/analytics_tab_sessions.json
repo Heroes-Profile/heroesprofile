@@ -775,7 +775,7 @@
         {
             "queries": {
                 "games": "171411ba8b1d480c33785928859ef8c0c7536a97",
-                "disconnects": "ab389154d51e06a457102fc53f44f16ee1e754ea"
+                "disconnects": "8b3cf7966ff57a04dee09c253166fbebc694f5db"
             },
             "params": {
                 "blizz": 900010,
@@ -789,7 +789,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]
