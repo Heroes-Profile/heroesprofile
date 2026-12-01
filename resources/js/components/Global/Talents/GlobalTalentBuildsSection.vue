@@ -3,8 +3,9 @@
   <div class="min-w-0">
   <!-- Phones: a card per build, its talents, numbers and copy button stacked, so nothing has to shrink to fit -->
   <div class="md:hidden flex flex-col gap-2">
-    <div v-for="(row, index) in talentbuilddata" :key="index" class="rounded-control bg-surface-3 p-3 flex flex-col gap-3 min-w-0">
-      <div ref="mobiletalents" class="min-w-0 overflow-clip"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
+    <!-- copyOnly: the talents and numbers side by side where they fit, and just the copy button, not the code -->
+    <div v-for="(row, index) in talentbuilddata" :key="index" :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col']">
+      <div ref="mobiletalents" :class="['min-w-0 overflow-clip', { 'flex-1 basis-[15rem]': copyOnly }]"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
       <!-- Packed to the left, not spread over the card: inside the Global Hero table the card is as wide as the table -->
       <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Games') }}</span><span class="font-semibold tabular-nums">{{ getValueLocal(row.games_played) }}</span></span>
@@ -13,8 +14,9 @@
         <span v-else class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Confidence') }}</span><span class="tabular-nums text-subtext">{{ confidenceText(row) }}</span></span>
       </div>
       <span v-if="statfilter && statfilter != 'win_rate'" class="text-xs text-subtext">{{ statFilterLabel(statfilter) }}: {{ getValueLocal(row.total_filter_type) }}</span>
-      <build-code :build="row" :hero="row.hero" show="code" align="start"></build-code>
+      <build-code :build="row" :hero="row.hero" show="code" :align="copyOnly ? 'end' : 'start'" :copy-only="copyOnly" :class="{ 'ml-auto': copyOnly }"></build-code>
     </div>
+    <p v-if="copyOnly" class="text-xs text-subtext">{{ $t('Tap the copy button to put the build code in your clipboard, then paste it in game chat.') }}</p>
   </div>
   <div id="table-container2" ref="tablecontainer2" class="min-w-0 max-md:hidden">
     <table class="w-full rounded-table" ref="responsivetable2">
@@ -70,6 +72,8 @@ export default {
     talentimages: Array,
     // The hero's win rate in the same filters; with it, each build shows how far above or below it is
     heroWinRate: { type: Number, default: null },
+    // Phones: each build's copy button only, without its code
+    copyOnly: { type: Boolean, default: false },
   },
   data() {
     return {

@@ -128,11 +128,21 @@
 
         <bubble-chart v-if="togglechart" :heroData="this.data.data"></bubble-chart>
         <div v-else id="table-container" ref="tablecontainer" class="overflow-clip">
+          <!-- Phones: every hero's average as cards above the table, in place of its first row -->
+          <div v-if="sortedData.length" class="md:hidden flex flex-col gap-2 mb-4">
+            <span class="text-sm font-semibold text-subtext">{{ $t('Average across all heroes') }}</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div v-for="stat in averageCards" :key="stat.label" class="flex flex-col gap-1 p-4 rounded-control bg-surface-1 min-w-0">
+                <span class="text-sm text-subtext truncate">{{ stat.label }}</span>
+                <span class="text-xl font-semibold text-header whitespace-nowrap">{{ stat.value }}<span v-if="stat.note" class="text-xs font-normal text-subtext ml-1.5">{{ stat.note }}</span></span>
+              </div>
+            </div>
+          </div>
           <table class="w-full rounded-table relative" ref="responsivetable">
             <thead>
               <tr>
                 <!-- Wide enough for the "#" box beside the rank, so sorting by another column doesn't widen it, as on the leaderboard -->
-                <th @click="sortTable('rank')" class="w-[calc(7.25rem+1.5px)] py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'rank' }">
+                <th @click="sortTable('rank')" class="w-[calc(7.25rem+1.5px)] py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'rank', 'max-md:w-12': !rankChanged }">
                   <span v-if="rankChanged" class="inline-grid grid-cols-[2.75rem_2.5rem] gap-2 items-center"><span class="text-center">#</span><span class="text-left whitespace-nowrap">{{ $t('Rank') }}<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span></span>
                   <template v-else>#<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></template>
                 </th>
@@ -142,7 +152,7 @@
                 <th @click="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
                   <!-- The ± beside each win rate is its 95% confidence interval, named and explained here -->
                   <div class="inline-flex items-center">
-                    {{ $t('Win Rate') }}<span class="text-xs text-subtext ml-1.5">{{ $t('± conf.') }}</span>
+                    {{ $t('Win Rate') }}<span class="max-md:hidden text-xs text-subtext ml-1.5">{{ $t('± conf.') }}</span>
                     <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
                       <slot>
                         <div>
@@ -155,7 +165,8 @@
                 <th v-if="showWinRateChange" @click="sortTable('win_rate_change')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_change' }">
                   {{ $t('Change') }}<sort-indicator :column="'win_rate_change'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th @click="sortTable('popularity')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
+                <!-- Popularity and Influence: in the opened row on phones -->
+                <th @click="sortTable('popularity')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
                   <!-- How popularity is worked out, explained here rather than under the title -->
                   <div class="inline-flex items-center">
                     {{ $t('Popularity') }}
@@ -169,12 +180,12 @@
                   </div><sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('pick_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'pick_rate' }">
-                  {{ $t('Pick Rate') }}<sort-indicator :column="'pick_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                  <span class="md:hidden">{{ $t('Pick') }}</span><span class="max-md:hidden">{{ $t('Pick Rate') }}</span><sort-indicator :column="'pick_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th v-if="this.gametype.includes('sl') && !this.groupSizeActive" @click="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
-                  {{ $t('Ban Rate') }}<sort-indicator :column="'ban_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                  <span class="md:hidden">{{ $t('Ban') }}</span><span class="max-md:hidden">{{ $t('Ban Rate') }}</span><sort-indicator :column="'ban_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th @click="sortTable('influence')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'influence' }">
+                <th @click="sortTable('influence')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'influence' }">
                   <div class="inline-flex items-center">
                     {{ $t('Influence') }}
                     <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
@@ -200,7 +211,7 @@
             <tbody class="text-center">
               <!-- Every hero's average for the filters, set apart from the heroes by a heavier line (on the cells: the
                    rounded table's separate borders ignore a border on the row) -->
-              <tr class="font-medium [&>td]:border-b-2 [&>td]:border-b-teal/60">
+              <tr class="max-md:hidden font-medium [&>td]:border-b-2 [&>td]:border-b-teal/60">
                 <td class="py-3 px-3 text-subtext">—</td>
                 <td class="py-3 px-3 text-left">{{ $t('Average (all heroes)') }}</td>
                 <td class="py-3 px-3 whitespace-nowrap">{{ getValueFixed(data.average_win_rate) }}%<span class="text-xs text-subtext ml-2">&#177;{{ getValueFixed(data.average_confidence_interval) }}</span></td>
@@ -218,19 +229,19 @@
                   <td class="py-2 px-3"><div v-if="rankChanged" class="inline-grid grid-cols-[2.75rem_2.5rem] gap-2 items-center"><div class="bg-blue text-white py-1 rounded-lg text-center tabular-nums">{{ sortDir == 'desc' ? index + 1 : sortedData.length - index }}</div><span class="text-left tabular-nums">{{ row.rank }}</span></div><span v-else class="p-1">{{ row.rank }}</span></td>
                   <td class="py-2 px-3 max-md:w-[9.375rem]">
                     <a class="flex w-full items-center justify-start link-row" :href="getGlobalTalentsURL(row)">
-                      <hero-image-wrapper class="mr-3" mobileClick="true" :hero="row" :includehover="false"></hero-image-wrapper><span class="hidden md:block font-medium">{{ $heroName(row.name) }}</span>
+                      <hero-image-wrapper class="mr-3" mobileClick="true" :hero="row" :includehover="false"></hero-image-wrapper><span class="font-medium">{{ $heroName(row.name) }}</span>
                     </a>
                   </td>
-                  <td class="py-2 px-3 whitespace-nowrap">{{ getValueFixed(row.win_rate) }}%<span class="text-xs text-subtext ml-2">&#177;{{ getValueFixed(row.confidence_interval) }}</span></td>
+                  <td class="py-2 px-3 whitespace-nowrap">{{ getValueFixed(row.win_rate) }}%<span class="text-xs text-subtext ml-2 max-md:block max-md:ml-0">&#177;{{ getValueFixed(row.confidence_interval) }}</span></td>
                   <td v-if="showWinRateChange" :class="['py-2 px-3 whitespace-nowrap', row.win_rate_change > 0 ? 'text-win' : row.win_rate_change < 0 ? 'text-loss' : 'text-subtext']">
                     <template v-if="row.win_rate_change > 0">&#9650; +{{ getValueFixed(row.win_rate_change) }}</template>
                     <template v-else-if="row.win_rate_change < 0">&#9660; {{ getValueFixed(row.win_rate_change) }}</template>
                     <template v-else>0.00</template>
                   </td>
-                  <td class="py-2 px-3">{{ getValueFixed(row.popularity) }}%</td>
+                  <td class="max-md:hidden py-2 px-3">{{ getValueFixed(row.popularity) }}%</td>
                   <td class="py-2 px-3">{{ getValueFixed(row.pick_rate) }}%</td>
                   <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-2 px-3">{{ getValueFixed(row.ban_rate) }}%</td>
-                  <td class="py-2 px-3">{{ getValueLocal(row.influence) }}</td>
+                  <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
                   <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
                   <td v-if="!groupSizeActive" class="py-2 px-3">
@@ -242,8 +253,15 @@
                   </td>
                 </tr>
                 <tr v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]">
-                  <td colspan="12" class="p-3">
-                    <global-talent-builds-section v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]" :talentbuilddata="talentbuilddata[row.name]" :buildtype="selectedbuildtype" :hero-win-rate="Number(row.win_rate)"></global-talent-builds-section>
+                  <td colspan="12" class="p-3 text-left">
+                    <!-- Phones: the columns the table leaves out, a link to the hero, and its builds under a heading -->
+                    <div class="md:hidden flex flex-wrap items-center gap-x-6 gap-y-2 text-sm mb-3">
+                      <span><span class="text-subtext">{{ $t('Popularity') }}</span><span class="font-semibold tabular-nums ml-2">{{ getValueFixed(row.popularity) }}%</span></span>
+                      <span><span class="text-subtext">{{ $t('Influence') }}</span><span class="font-semibold tabular-nums ml-2">{{ getValueLocal(row.influence) }}</span></span>
+                      <a class="text-teal font-medium link-more" :href="getGlobalTalentsURL(row)">{{ $t('Open :hero', { hero: $heroName(row.name) }) }}</a>
+                    </div>
+                    <h4 class="md:hidden font-bold mb-2">{{ $t('Top Builds') }}</h4>
+                    <global-talent-builds-section v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]" :talentbuilddata="talentbuilddata[row.name]" :buildtype="selectedbuildtype" :hero-win-rate="Number(row.win_rate)" :copy-only="true"></global-talent-builds-section>
                   </td>
                 </tr>
               </template>
@@ -306,6 +324,12 @@
             <skeleton-box class="absolute inset-0"></skeleton-box>
           </div>
         </template>
+        <div class="md:hidden flex flex-col gap-2">
+          <span class="text-sm font-semibold skeleton-text self-start">{{ $t('Average across all heroes') }}</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <skeleton-box v-for="index in 6" :key="index" class="h-[4.75rem] rounded-control"></skeleton-box>
+          </div>
+        </div>
         <table-skeleton :bare="true" :rows="15" :columns="skeletonColumns"></table-skeleton>
       </panel-box>
     </div>
@@ -434,6 +458,22 @@ export default {
       const selectedVersion = this.timeframe[0];
       const match = this.filters.timeframes.find(t => t.code === selectedVersion);
       return match && match.patch_notes_url ? match.patch_notes_url : null;
+    },
+    // Phones: the average row as cards
+    averageCards() {
+      const data = this.data;
+      const cards = [{ label: this.$t('Win Rate'), value: this.getValueFixed(data.average_win_rate) + '%', note: '±' + this.getValueFixed(data.average_confidence_interval) + ' ' + this.$t('conf.') }];
+      if (this.showWinRateChange) {
+        const best = Number(data.average_positive_win_rate_change);
+        cards.push({ label: this.$t('Change'), value: (best > 0 ? '+' : '') + this.getValueFixed(best) + ' / ' + this.getValueFixed(data.average_negative_win_rate_change), note: this.$t('best / worst') });
+      }
+      cards.push({ label: this.$t('Popularity'), value: this.getValueFixed(data.average_popularity) + '%' });
+      cards.push({ label: this.$t('Pick Rate'), value: this.getValueFixed(data.average_pick_rate) + '%' });
+      if (this.gametype.includes('sl') && !this.groupSizeActive) {
+        cards.push({ label: this.$t('Ban Rate'), value: this.getValueFixed(data.average_ban_rate) + '%' });
+      }
+      cards.push({ label: this.$t('Games'), value: this.getValueLocal(data.average_games_played), note: this.$t('per hero') });
+      return cards;
     },
     showWinRateChange(){
       return (
