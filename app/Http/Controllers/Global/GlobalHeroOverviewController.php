@@ -120,7 +120,8 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             ->groupBy('s.game_version', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build')
             ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch')
             ->selectRaw('SUM(s.games) AS games, SUM(s.wins) AS wins, SUM(s.bans) AS bans, SUM(s.game_time) AS game_time, '.$sums)
-            ->orderBy('v.major')->orderBy('v.minor')->orderBy('v.patch')->orderBy('v.build')
+            // Build numbers only go up; early versions (13.x, 14.x) would sort after 2.x by major
+            ->orderBy('v.build')
             ->get();
 
         $totals = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_totals as t'), $gameTypes, $regions, 't')

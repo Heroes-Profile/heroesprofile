@@ -72,6 +72,11 @@ export default {
     };
   },
   computed: {
+    // Zoomed out past about 16 points in view (8 on phones), only every labelStep-th point gets a label and a top-row value
+    labelStep() {
+      const fits = this.phone ? 8 : 16;
+      return this.visibleCount && this.visibleCount > fits ? Math.ceil(this.visibleCount / fits) : 1;
+    },
     // Markers whose month is on the chart
     visibleMarkers() {
       const labels = (this.data || []).map(item => item.x_label);
@@ -210,6 +215,9 @@ export default {
         ctx.clip();
         ctx.textAlign = 'center';
         this.data.forEach((item, index) => {
+          if (!this.labelled(index)) {
+            return;
+          }
           const value = item[this.topAttribute] ?? 0;
           ctx.fillStyle = value ? '#a1a9b5' : 'rgba(161, 169, 181, 0.4)';
           ctx.fillText(value.toLocaleString(), chart.scales.x.getPixelForValue(index), y);
@@ -222,11 +230,14 @@ export default {
       // Linear x so the window can sit between points mid-slide
       type: 'linear',
       ...this.windowRange(),
-      // A tick on every point in view; Chart.js would start them at the half-step edge
+      // A tick on every point in view, or every labelStep-th when zoomed out; Chart.js would start them at the
+      // half-step edge
       afterBuildTicks: (axis) => {
         axis.ticks = [];
         for (let value = Math.ceil(axis.min); value <= Math.floor(axis.max); value++) {
-          axis.ticks.push({ value });
+          if (this.labelled(value)) {
+            axis.ticks.push({ value });
+          }
         }
       },
       // The axis keeps its unhovered height, so the larger label doesn't move the plot
@@ -374,6 +385,10 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    // Counted back from the newest point, so the latest always keeps its label
+    labelled(index) {
+      return (this.data.length - 1 - index) % this.labelStep === 0;
+    },
     refresh() {
       if (!this.chart) {
         return;
@@ -543,7 +558,8 @@ export default {
         borderColor: '#008b8b',
         borderWidth: 2,
         fill: 'start',
-        pointRadius: this.pointRadius,
+        // Too many points to dot when zoomed out; the hovered one still shows
+        pointRadius: this.labelStep > 2 ? 0 : this.pointRadius,
         pointHoverRadius: this.pointHoverRadius,
         pointBackgroundColor: '#23252f',
         pointBorderColor: '#008b8b',

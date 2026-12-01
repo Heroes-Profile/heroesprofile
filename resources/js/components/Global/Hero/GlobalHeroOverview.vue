@@ -39,11 +39,18 @@
         <template #right>
           <tab-button :small="true" :tabs="chartTabs" :ignoreclick="true" :overridedefaultside="chartStat" @tab-click="chartStat = $event"></tab-button>
         </template>
+        <div class="flex flex-wrap justify-end gap-3">
+          <tab-button :small="true" :tabs="groupingTabs" :ignoreclick="true" :overridedefaultside="grouping" @tab-click="setGrouping"></tab-button>
+          <span class="inline-flex items-center gap-2">
+            <span class="text-sm text-subtext">{{ $t('Patches') }}</span>
+            <tab-button :small="true" :tabs="zoomTabs" :key="zoomTabs.map(tab => tab.text).join()" :ignoreclick="true" :overridedefaultside="zoom" @tab-click="setZoom"></tab-button>
+          </span>
+        </div>
         <div class="relative text-sm">
           <line-chart :key="chartStat" :data="chartPatches" :visible-count="windowSize" :end-index="patchEnd" :aspect-ratio="3.1" :gridded="true" :dataAttribute="'value'" :y-min="chartFloor" :y-max="chartCeiling" top-attribute="games_played" :top-label="$t('Games')" :tooltip-label="$t(selectedChart.label)" :point-radius="3" :point-hover-radius="5" :percent="true" :title="selectedChart.title" @pan="patchWindowEnd = $event"></line-chart>
           <template v-for="row in ['top-1', 'bottom-0']" :key="row">
             <button v-if="patchEnd > windowSize" type="button" :class="['absolute left-0 text-subtext hover:text-white', row]" :aria-label="$t('Older patches')" @click="shiftPatches(-1)"><basil-icon name="arrow-small" class="rotate-180"></basil-icon></button>
-            <button v-if="patchEnd < patches.length" type="button" :class="['absolute right-0 text-subtext hover:text-white', row]" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
+            <button v-if="patchEnd < groups.length" type="button" :class="['absolute right-0 text-subtext hover:text-white', row]" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
           </template>
         </div>
       </panel-box>
@@ -61,10 +68,17 @@
             <span class="text-xs text-subtext">{{ $t('All-time: :value', { value: formatStat(stat.key, stat.allTime) }) }}</span>
           </button>
         </div>
+        <div class="flex flex-wrap justify-end gap-3">
+          <tab-button :small="true" :tabs="groupingTabs" :ignoreclick="true" :overridedefaultside="grouping" @tab-click="setGrouping"></tab-button>
+          <span class="inline-flex items-center gap-2">
+            <span class="text-sm text-subtext">{{ $t('Patches') }}</span>
+            <tab-button :small="true" :tabs="zoomTabs" :key="zoomTabs.map(tab => tab.text).join()" :ignoreclick="true" :overridedefaultside="zoom" @tab-click="setZoom"></tab-button>
+          </span>
+        </div>
         <div class="relative text-sm">
           <line-chart :key="selectedStat" :data="statPatches" :visible-count="windowSize" :end-index="patchEnd" :aspect-ratio="3.6" :gridded="true" :dataAttribute="'value'" :tooltip-label="$t(selectedStatLabel)" :point-radius="3" :point-hover-radius="5" :title="selectedStatLabel" @pan="patchWindowEnd = $event"></line-chart>
           <button v-if="patchEnd > windowSize" type="button" class="absolute left-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Older patches')" @click="shiftPatches(-1)"><basil-icon name="arrow-small" class="rotate-180"></basil-icon></button>
-          <button v-if="patchEnd < patches.length" type="button" class="absolute right-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
+          <button v-if="patchEnd < groups.length" type="button" class="absolute right-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
         </div>
       </panel-box>
 
@@ -218,11 +232,61 @@
         </panel-box>
       </div>
     </div>
+    <!-- The page's layout in grey while it loads, the message on the first card's tab -->
     <div v-else-if="isLoading" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <panel-box title="Win Rate Per Patch" :subtitle="$t('Every patch since launch, for the selected game types')" :skeleton="true" class="relative md:!rounded-tl-none">
+      <panel-box class="relative md:!rounded-tl-none">
         <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading hero stats...') }}</loading-component>
-        <div class="aspect-[3.1] rounded-control bg-surface-1"></div>
+        <div class="grid xl:grid-cols-2 gap-6">
+          <panel-box :inner="true" title="All-Time" subtitle="Every patch since launch, mirror matches excluded" link-text="Abilities & Talents" :skeleton="true">
+            <overview-stats :loading="true" :count="6"></overview-stats>
+          </panel-box>
+          <panel-box :inner="true" title="Latest Patch" subtitle="Patch 2.55.3.94176" :skeleton="true">
+            <overview-stats :loading="true" :count="6"></overview-stats>
+          </panel-box>
+        </div>
       </panel-box>
+
+      <panel-box title="Win Rate Per Patch" subtitle="Every patch since launch, for the selected game types" :skeleton="true">
+        <template #right>
+          <skeleton-box class="h-9 w-80 max-w-full rounded-control"></skeleton-box>
+        </template>
+        <skeleton-box class="aspect-[3.1] max-md:aspect-[1.2] rounded-control"></skeleton-box>
+      </panel-box>
+
+      <panel-box title="Average Stats" subtitle="Per game, on the latest patch and over all time. Pick a stat to see it per patch." :skeleton="true">
+        <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-3">
+          <skeleton-box v-for="tile in 10" :key="tile" class="h-[5.75rem] rounded-control"></skeleton-box>
+        </div>
+        <skeleton-box class="aspect-[3.6] max-md:aspect-[1.2] rounded-control"></skeleton-box>
+      </panel-box>
+
+      <div class="grid xl:grid-cols-2 gap-6">
+        <panel-box v-for="title in ['Best Patches', 'Worst Patches']" :key="title" :title="title" :subtitle="$t('Patches with at least :games games', { games: '500' })" :skeleton="true">
+          <table-skeleton :bare="true" :rows="5" :columns="['name', 'bar', 'stat', 'stat']"></table-skeleton>
+        </panel-box>
+      </div>
+
+      <div class="grid xl:grid-cols-2 gap-6">
+        <panel-box title="Pick & ban order" :subtitle="$t('How often :hero is picked or banned at each draft slot, and how the team does afterwards.', { hero: $heroName(inputhero) })" link-text="Latest Draft" :skeleton="true">
+          <table-skeleton :bare="true" :rows="16" :columns="['pill', 'bar', 'stat', 'stat']"></table-skeleton>
+        </panel-box>
+        <div class="flex flex-col gap-6 min-w-0">
+          <panel-box title="Party Size" :subtitle="$t('Win rate by the size of the party playing :hero', { hero: $heroName(inputhero) })" :skeleton="true">
+            <table-skeleton :bare="true" :rows="5" :columns="['name', 'stat', 'bar', 'stat']"></table-skeleton>
+          </panel-box>
+          <panel-box class="flex-1" title="Top Builds" subtitle="The most played builds on the latest patch, with their win chance over all time" link-text="Latest Talents" :skeleton="true">
+            <table-skeleton :bare="true" :rows="5" :columns="['talents', 'stat', 'bar', 'copy']"></table-skeleton>
+          </panel-box>
+        </div>
+      </div>
+
+      <div class="grid xl:grid-cols-2 2xl:grid-cols-4 gap-6">
+        <panel-box v-for="card in [['Best Maps', 'Latest Maps'], ['Worst Maps', 'Latest Maps'], ['Teammates', 'Latest Matchups'], ['Opponents', 'Latest Matchups']]" :key="card[0]" :title="card[0]" :link-text="card[1]" :skeleton="true">
+          <div class="flex flex-col gap-2">
+            <skeleton-box v-for="row in 5" :key="row" class="h-[4.25rem] rounded-control"></skeleton-box>
+          </div>
+        </panel-box>
+      </div>
     </div>
     <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
       <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
@@ -342,6 +406,11 @@ export default {
       stats: STATS.map(stat => ({ name: stat.label, value: stat.key, selected: DEFAULT_STATS.includes(stat.key) })),
       // Index after the right-most patch shown; null = the latest
       patchWindowEnd: null,
+      // How far the per-patch charts are zoomed out: 1, 2 or 4 times the usual window, or 'all' patches
+      zoom: 1,
+      // What a point on the per-patch charts is: a major patch (2.49), a major sub patch (2.49.0) or each build
+      // (minor, 2.49.0.88210), as the site's timeframe types
+      grouping: 'major_grouped',
       phone: window.matchMedia('(max-width: 767px)').matches,
     };
   },
@@ -352,6 +421,44 @@ export default {
     // Every patch the hero was played on, oldest first
     patches() {
       return this.data?.patches || [];
+    },
+    // The patches added together at the chosen grouping, oldest first, with their rates worked out again
+    groups() {
+      const keyOf = patch => {
+        if (this.grouping === 'minor') {
+          return patch.version;
+        }
+        return this.grouping === 'major' ? patch.x_label.split('.').slice(0, 2).join('.') : patch.x_label;
+      };
+      const groups = new Map();
+      this.patches.forEach(patch => {
+        const key = keyOf(patch);
+        if (!groups.has(key)) {
+          groups.set(key, { version: key, x_label: key, games_played: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
+        }
+        const group = groups.get(key);
+        ['games_played', 'wins', 'bans', 'replays', 'replays_with_bans', 'game_time'].forEach(field => { group[field] += patch[field]; });
+        Object.entries(patch.sums).forEach(([stat, value]) => { group.sums[stat] = (group.sums[stat] || 0) + value; });
+      });
+      let previous = null;
+      return [...groups.values()].map(group => {
+        const pickRate = group.replays ? group.games_played / group.replays * 100 : 0;
+        const banRate = group.replays_with_bans ? group.bans / group.replays_with_bans * 100 : 0;
+        const winRate = group.games_played ? group.wins / group.games_played * 100 : 0;
+        const result = {
+          ...group,
+          win_rate: Math.round(winRate * 100) / 100,
+          pick_rate: Math.round(pickRate * 100) / 100,
+          ban_rate: Math.round(banRate * 100) / 100,
+          popularity: Math.round((pickRate + banRate) * 100) / 100,
+          change: previous ? Math.round((winRate - previous) * 100) / 100 : null,
+        };
+        previous = winRate;
+        return result;
+      });
+    },
+    groupingTabs() {
+      return [{ key: 'major', text: 'Major Patch' }, { key: 'major_grouped', text: 'Major Sub Patch' }, { key: 'minor', text: 'Minor Patch' }];
     },
     latest() {
       return this.patches[this.patches.length - 1];
@@ -375,7 +482,7 @@ export default {
       const worst = qualifying.length ? qualifying.reduce((a, b) => (b.win_rate < a.win_rate ? b : a)) : null;
       return [
         { label: 'Games', value: this.allTime.games.toLocaleString('en-US') },
-        { label: 'Patches', value: this.patches.length.toLocaleString('en-US') },
+        { label: 'Patches', value: this.groups.length.toLocaleString('en-US') },
         { label: 'Wins', value: this.allTime.wins.toLocaleString('en-US') },
         { label: 'Losses', value: this.allTime.losses.toLocaleString('en-US') },
         { label: 'Best Patch', value: best ? `${best.x_label} (${best.win_rate.toFixed(2)}%)` : '-' },
@@ -406,7 +513,7 @@ export default {
       return CHART_STATS.find(stat => stat.key === this.chartStat);
     },
     chartPatches() {
-      return this.patches.map(patch => ({ x_label: patch.x_label, games_played: patch.games_played, value: patch[this.chartStat] }));
+      return this.groups.map(patch => ({ x_label: patch.x_label, games_played: patch.games_played, value: patch[this.chartStat] }));
     },
     draftPhases() {
       const bySlot = Object.fromEntries((this.data?.draft || []).map(row => [row.pick_number, row]));
@@ -436,7 +543,7 @@ export default {
     },
     // Each stat's per-game average on every patch
     statHistory() {
-      return Object.fromEntries(STATS.map(stat => [stat.key, this.patches.map(patch => this.average(stat.key, patch))]));
+      return Object.fromEntries(STATS.map(stat => [stat.key, this.groups.map(patch => this.average(stat.key, patch))]));
     },
     // The ticked stats, in the list's order, on the latest patch and over every patch
     averageStats() {
@@ -453,10 +560,10 @@ export default {
       return STATS.find(stat => stat.key === this.selectedStat).label;
     },
     statPatches() {
-      return this.patches.map((patch, index) => ({ x_label: patch.x_label, value: Math.round(this.statHistory[this.selectedStat][index] * 100) / 100 }));
+      return this.groups.map((patch, index) => ({ x_label: patch.x_label, value: Math.round(this.statHistory[this.selectedStat][index] * 100) / 100 }));
     },
     qualifyingPatches() {
-      return this.patches.filter(patch => patch.games_played >= MIN_PATCH_GAMES);
+      return this.groups.filter(patch => patch.games_played >= MIN_PATCH_GAMES);
     },
     patchLists() {
       const sorted = this.qualifyingPatches.slice().sort((a, b) => b.win_rate - a.win_rate);
@@ -485,12 +592,20 @@ export default {
         { title: 'Opponents', rows: opponents.slice(-5).reverse() },
       ];
     },
-    // Patches in view: 16 on wider screens, 8 on phones so their labels fit
+    // Patches in view: the grouping's base times the zoom, or all of them
     windowSize() {
-      return this.phone ? 8 : 16;
+      return this.zoom === 'all' ? Math.max(this.zoomBase, this.groups.length) : this.zoomBase * this.zoom;
+    },
+    // Patches in view before zooming out; fewer for major patches, which have far fewer points; half on phones
+    zoomBase() {
+      const base = { major: 8, major_grouped: 16, minor: 24 }[this.grouping];
+      return this.phone ? Math.max(4, base / 2) : base;
+    },
+    zoomTabs() {
+      return [1, 2, 4].map(times => ({ key: times, text: String(this.zoomBase * times) })).concat({ key: 'all', text: 'All' });
     },
     patchEnd() {
-      return this.patchWindowEnd ?? this.patches.length;
+      return this.patchWindowEnd ?? this.groups.length;
     },
   },
   created() {
@@ -578,8 +693,18 @@ export default {
       this.gametype = filteredData.multi['Game Type'] ? Array.from(filteredData.multi['Game Type']) : this.gametype;
       this.getData();
     },
+    // Regrouping keeps the newest patch in view
+    setGrouping(grouping) {
+      this.grouping = grouping;
+      this.patchWindowEnd = null;
+    },
+    // Zooming keeps the newest patch in view
+    setZoom(zoom) {
+      this.zoom = zoom;
+      this.patchWindowEnd = null;
+    },
     shiftPatches(step) {
-      const length = this.patches.length;
+      const length = this.groups.length;
       this.patchWindowEnd = Math.min(length, Math.max(Math.min(this.windowSize, length), this.patchEnd + step));
     },
     // A stat's per-game average from one patch's sums, or every patch's
