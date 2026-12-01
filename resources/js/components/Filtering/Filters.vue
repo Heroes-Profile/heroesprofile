@@ -375,11 +375,11 @@
             <p class="font-semibold text-white">{{ toggleButtonText }}</p>
             <p>{{ $t(advancedfiltersinfo || 'Advanced filters may take longer to run.') }}</p>
           </icon-with-hover>
-          <button v-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-[#223562] disabled:text-[#b7b7bb] font-semibold h-10 flex-1 min-w-[7.5rem]">
+          <button v-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-gray-medium font-semibold h-10 flex-1 min-w-[7.5rem]">
             {{ $t('Filter') }}
           </button>
         </div>
-        <button v-else-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-[#223562] disabled:text-[#b7b7bb] px-5 h-10">
+        <button v-else-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-gray-medium px-5 h-10">
           {{ $t('Filter') }}
         </button>
 

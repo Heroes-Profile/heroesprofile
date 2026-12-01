@@ -15,7 +15,7 @@
         :isLoading="isLoading"
         :gametypeinput="gametype"
         :gametypedefault="gametypedefault"
-        :includegametype="true"
+        :includegametypefull="true"
         :includeregion="true"
         :hideadvancedfilteringbutton="true"
       ></filters>

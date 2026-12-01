@@ -99,6 +99,7 @@ class BrowserPagesTest extends FeatureTestCase
             'Global/Hero' => ['/Global/Hero'.$patch],
             'Global/Hero/Maps' => ['/Global/Hero/Maps'],
             'Global/Hero/Maps/{hero}' => ['/Global/Hero/Maps/'.self::HERO.$patch],
+            'Global/Hero/{hero}' => ['/Global/Hero/'.self::HERO],
             'Global/Leaderboard' => ['/Global/Leaderboard'],
             'Global/Matchups' => ['/Global/Matchups'],
             'Global/Matchups/Talents' => ['/Global/Matchups/Talents'],
