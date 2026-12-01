@@ -20,6 +20,8 @@ return new class extends Migration
             $table->timestamp('updated_at')->nullable();
 
             $table->index(['blizz_id', 'region'], 'friend_foe_cache_blizz_id_region_index');
+            // PruneDatabaseTables deletes rows not updated in a while
+            $table->index('updated_at', 'friend_foe_cache_updated_at_index');
             $table->unique('params_hash', 'friend_foe_cache_params_hash_unique');
         });
     }
