@@ -12,7 +12,8 @@ if (process.env.NODE_ENV === 'production') {
 // Create a fresh Vue app instance
 const app = createApp({});
 
-import '@fortawesome/fontawesome-free/css/all.css'
+// Only the icons the site uses (resources/css/fontawesome/generate.py), not the full set's ~350 kB of fonts and CSS
+import '../css/fontawesome/fontawesome.css'
 
 // Every <details> on the site slides open and shut
 import { animateDetails } from './utils/animateDetails';
@@ -350,6 +351,26 @@ const languageFiles = import.meta.glob('../../lang/*.json', { import: 'default' 
 const loadLanguage = languageFiles[`../../lang/${document.documentElement.lang}.json`];
 (loadLanguage ? loadLanguage().then(text => { window.translations = text; }, () => {}) : Promise.resolve())
   .then(() => app.mount('#app'));
+
+// Back and Forward between the filter states a page put in the URL (history.pushState): reload, so the page loads the
+// filters in that URL and their results. Only when the path or query changed, not for a #anchor. A page that restores
+// its own state sets window.handlesHistory (Global Talents).
+let historyUrl = location.pathname + location.search;
+for (const method of ['pushState', 'replaceState']) {
+  const original = history[method];
+  history[method] = function (...args) {
+    const result = original.apply(this, args);
+    historyUrl = location.pathname + location.search;
+    return result;
+  };
+}
+window.addEventListener('popstate', () => {
+  const url = location.pathname + location.search;
+  if (url !== historyUrl && !window.handlesHistory) {
+    location.reload();
+  }
+  historyUrl = url;
+});
 
 // Set up CSRF token for Axios
 let token = document.head.querySelector('meta[name="csrf-token"]');

@@ -76,7 +76,8 @@ export default {
   methods: {
     getHeroImage(){
       if(this.rectangle){
-        return `/images/heroes_rectangle/${this.hero.short_name}.jpg`;
+        // Same art as heroes_rectangle, with the oversized files (up to 1 MB) re-encoded; a new hero goes in both folders
+        return `/images/heroes_rectangle_optimized/${this.hero.short_name}.jpg`;
       }
       else{
       return `/images/heroes/${this.hero.short_name}.png`;
