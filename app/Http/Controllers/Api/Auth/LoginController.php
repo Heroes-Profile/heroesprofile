@@ -16,6 +16,11 @@ class LoginController extends Controller
 
     private const DECAY_SECONDS = 60;
 
+    // Per account whatever the IP, so many addresses can't keep guessing one password
+    private const ACCOUNT_MAX_ATTEMPTS = 20;
+
+    private const ACCOUNT_DECAY_SECONDS = 3600;
+
     public function show(Request $request)
     {
         if (Auth::guard('api_web')->check()) {
@@ -33,16 +38,20 @@ class LoginController extends Controller
         ]);
 
         $throttleKey = $this->throttleKey($request, $credentials['email']);
+        $accountKey = $this->accountThrottleKey($credentials['email']);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
-            throw ValidationException::withMessages([
-                'email' => 'Too many login attempts. Try again in '
-                    .RateLimiter::availableIn($throttleKey).' seconds.',
-            ]);
+        foreach ([$throttleKey => self::MAX_ATTEMPTS, $accountKey => self::ACCOUNT_MAX_ATTEMPTS] as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                throw ValidationException::withMessages([
+                    'email' => 'Too many login attempts. Try again in '
+                        .RateLimiter::availableIn($key).' seconds.',
+                ]);
+            }
         }
 
         if (! Auth::guard('api_web')->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
+            RateLimiter::hit($accountKey, self::ACCOUNT_DECAY_SECONDS);
 
             throw ValidationException::withMessages([
                 'email' => 'Those credentials do not match our records.',
@@ -50,6 +59,7 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountKey);
 
         // A marker left by an admin who logged out mid-swap must not ride into this login.
         ImpersonationController::forget($request);
@@ -75,5 +85,10 @@ class LoginController extends Controller
     private function throttleKey(Request $request, string $email): string
     {
         return 'api-login:'.hash('sha256', mb_strtolower($email).'|'.ClientIpService::getClientIp($request));
+    }
+
+    private function accountThrottleKey(string $email): string
+    {
+        return 'api-login-account:'.hash('sha256', mb_strtolower($email));
     }
 }

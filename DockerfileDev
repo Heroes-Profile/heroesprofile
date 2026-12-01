@@ -65,7 +65,9 @@ RUN a2disconf other-vhosts-access-log
 # The 128M default runs out on whole-career player queries in the async worker.
 RUN echo "upload_max_filesize=10M" > /usr/local/etc/php/conf.d/custom.ini \
     && echo "post_max_size=12M" >> /usr/local/etc/php/conf.d/custom.ini \
-    && echo "memory_limit=512M" >> /usr/local/etc/php/conf.d/custom.ini
+    && echo "memory_limit=512M" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "expose_php=Off" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "display_errors=Off" >> /usr/local/etc/php/conf.d/custom.ini
 
 RUN echo "LimitRequestFieldSize 16384" >> /etc/apache2/apache2.conf
 

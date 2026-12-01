@@ -42,7 +42,7 @@ class GlobalDebugController extends Controller
                 'project_id_set' => ! empty($cloudTasks['project_id']),
                 'location' => $cloudTasks['location'],
                 'queue' => $cloudTasks['queue'],
-                'handler_url' => $cloudTasks['handler_url'],
+                'handler_url_set' => ! empty($cloudTasks['handler_url']),
                 'service_account_set' => ! empty($cloudTasks['service_account']),
             ],
             'deploy_marker' => 'global-cloud-tasks-v1',
