@@ -214,6 +214,11 @@ async function pollGlobalAsyncStatus(
         throw new Error('Global query job not found.');
       }
     } catch (error) {
+      // A cancel has no status either, but must stop the polling rather than retry
+      if (axios.isCancel(error)) {
+        throw error;
+      }
+
       const httpStatus = error.response?.status ?? null;
 
       if (meta) {
