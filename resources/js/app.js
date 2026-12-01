@@ -343,8 +343,13 @@ flare.beforeEvaluate = error => {
 }; 
 
 
-// Attach the application instance to an HTML element with id "app"
-app.mount('#app');
+// The chosen language's interface text (lang/{locale}.json, read by $t) is its own chunk, cached like the rest of
+// the build and preloaded by the layout, rather than written into every page. The app mounts once it's in; English
+// has no file, and a failed load mounts in English.
+const languageFiles = import.meta.glob('../../lang/*.json', { import: 'default' });
+const loadLanguage = languageFiles[`../../lang/${document.documentElement.lang}.json`];
+(loadLanguage ? loadLanguage().then(text => { window.translations = text; }, () => {}) : Promise.resolve())
+  .then(() => app.mount('#app'));
 
 // Set up CSRF token for Axios
 let token = document.head.querySelector('meta[name="csrf-token"]');

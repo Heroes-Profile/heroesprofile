@@ -147,11 +147,11 @@
       @if (app()->getLocale() !== 'en')
       {{-- English hero/map name => name in the chosen language, read by $heroName / $mapName --}}
       window.gameStrings = {!! json_encode(app(\App\Services\LocalizedGameStrings::class)->names(app()->getLocale()), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_FORCE_OBJECT) !!};
-      {{-- lang/{locale}.json, read by $t --}}
-      window.translations = {!! json_encode(app('translator')->getLoader()->load(app()->getLocale(), '*', '*'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_FORCE_OBJECT) !!};
       @endif
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- lang/{locale}.json, read by $t: app.js loads it, fetched alongside app.js --}}
+    {!! \App\Support\PageChunkPreload::language(app()->getLocale()) !!}
     {{-- The page's own component chunks, fetched alongside app.js rather than after it --}}
     {!! \App\Support\PageChunkPreload::links($__env->yieldContent('content')) !!}
     <style>.void-eye-img{ background-image: url('{{ asset('images/event/xalatath/void-eye.svg') }}'); }</style>

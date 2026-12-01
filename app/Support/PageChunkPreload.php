@@ -78,6 +78,18 @@ class PageChunkPreload
         return $html;
     }
 
+    /** The language file's chunk (lang/{locale}.json, loaded by app.js), so it downloads alongside app.js. */
+    public static function language(string $locale): string
+    {
+        if ($locale === 'en' || is_file(public_path('hot'))) {
+            return '';
+        }
+
+        $chunk = self::manifest()['lang/'.$locale.'.json'] ?? null;
+
+        return $chunk ? '<link rel="modulepreload" href="'.e(asset('build/'.$chunk['file'])).'">'."\n" : '';
+    }
+
     /** The chunk and every chunk it imports, by manifest key. */
     private static function collect(array $manifest, string $key, array &$keys): void
     {

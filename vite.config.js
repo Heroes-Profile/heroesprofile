@@ -51,6 +51,11 @@ export default defineConfig({
                 entryFileNames: (chunk) => /[\\/]resources[\\/]old[\\/]/.test(chunk.facadeModuleId ?? '')
                     ? 'assets/old-[name]-[hash].js'
                     : 'assets/[name]-[hash].js',
+                // The language files (lang/*.json, loaded by app.js) are named lang-*, so CI's chunk size check can
+                // leave them out
+                chunkFileNames: (chunk) => /[\\/]lang[\\/][^\\/]+\.json$/.test(chunk.facadeModuleId ?? '')
+                    ? 'assets/lang-[name]-[hash].js'
+                    : 'assets/[name]-[hash].js',
             },
         },
     },

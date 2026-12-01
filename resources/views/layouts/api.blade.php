@@ -48,12 +48,8 @@
 
     {{-- No ads or $bladeGlobals here — none of it applies to the API section. --}}
 
-    {{-- The chosen language's interface text, read by $t, as on the main site (layouts/app) --}}
-    @if (app()->getLocale() !== 'en')
-    <script>
-      window.translations = {!! json_encode(app('translator')->getLoader()->load(app()->getLocale(), '*', '*'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_FORCE_OBJECT) !!};
-    </script>
-    @endif
+    {{-- The chosen language's interface text, read by $t, as on the main site (layouts/app): app.js loads it --}}
+    {!! \App\Support\PageChunkPreload::language(app()->getLocale()) !!}
 
     @include('layouts.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
