@@ -5,7 +5,15 @@ RUN apt-get update && apt-get install -y git zip unzip
 RUN curl -L https://deb.nodesource.com/nsolid_setup_deb.sh | bash -s -- 22 && apt-get install nodejs -y
 
 # Install PHP extensions (bcmath required by google/cloud-tasks)
-RUN docker-php-ext-install pdo_mysql bcmath
+RUN docker-php-ext-install pdo_mysql bcmath opcache
+
+# Compiled PHP kept in memory between requests. The code never changes inside a deployed container, so files
+# aren't re-checked. 64M is plenty for the code and keeps prod's memory headroom (it has hit its 2 GiB limit)
+RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.memory_consumption=64" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.interned_strings_buffer=16" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.max_accelerated_files=20000" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.validate_timestamps=0" >> /usr/local/etc/php/conf.d/opcache-custom.ini
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -16,13 +24,16 @@ WORKDIR /var/www
 # Copy existing application directory
 COPY . .
 
-# Change ownership of storage and cache
-RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
-
 COPY public/.htaccess /var/www/html/.htaccess
 
 # Install Laravel dependencies
 RUN composer install --no-dev
+
+# Every Blade view compiled now, so a new instance doesn't compile them on its first page views
+RUN php artisan view:cache
+
+# Change ownership of storage and cache (after view:cache, so Apache owns the compiled views)
+RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
 # Install Vite
 RUN npm install --global vite 
@@ -63,7 +74,6 @@ EXPOSE 8000
 
 RUN a2enmod rewrite
 
-# Start Apache
-
-CMD ["apache2-foreground"]
+# Caches the config, then starts Apache (see docker-entrypoint.sh)
+CMD ["sh", "/var/www/docker-entrypoint.sh"]
 
