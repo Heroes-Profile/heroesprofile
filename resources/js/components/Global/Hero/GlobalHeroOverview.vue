@@ -183,11 +183,18 @@
             </table>
           </panel-box>
 
-          <!-- The most played builds, on the latest patch or since launch -->
-          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="$t('The most played builds since launch')" link-text="Latest Talents" :link-href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <toggle-chip v-model="hideRemoved" text="Hide removed talents"></toggle-chip>
-            </div>
+          <!-- The most played builds since launch -->
+          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="$t('The most played builds since launch')">
+            <!-- The checkbox and the link side by side on the right, as the player Talents page groups its header controls -->
+            <template #right>
+              <div class="flex flex-wrap items-center gap-4">
+                <!-- Builds using talents no longer in the game: hidden unless asked for, as on the player Talents page -->
+                <label class="flex items-center gap-2 text-sm text-subtext cursor-pointer">
+                  <input v-model="showOldTalents" type="checkbox" class="form-checkbox">{{ $t('Show old talents') }}
+                </label>
+                <a class="text-header whitespace-nowrap link-more" :href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">{{ $t('Latest Talents') }}</a>
+              </div>
+            </template>
             <table v-if="topBuilds.length" class="w-full rounded-table">
               <thead>
                 <tr>
@@ -419,8 +426,8 @@ export default {
       selectedStat: 'kills',
       // What the per-patch chart shows: win_rate or one of the rates
       chartStat: 'win_rate',
-      // Top Builds hides builds with removed talents unless switched off
-      hideRemoved: true,
+      // Top Builds hides builds with removed talents unless ticked, as on the player Talents page
+      showOldTalents: false,
       // The column chooser's list; the ticked ones show as tiles
       stats: STATS.map(stat => ({ name: stat.label, value: stat.key, selected: DEFAULT_STATS.includes(stat.key) })),
       // Index after the right-most patch shown; null = the latest
@@ -563,7 +570,7 @@ export default {
       return (this.data?.party || []).map(row => ({ ...row, label: PARTY_LABELS[row.party_size] }));
     },
     topBuilds() {
-      return (this.data?.builds?.all || []).filter(build => !(this.hideRemoved && build.removed)).slice(0, 5);
+      return (this.data?.builds?.all || []).filter(build => this.showOldTalents || !build.removed).slice(0, 5);
     },
     // Each stat's per-game average on every patch
     statHistory() {
