@@ -91,8 +91,12 @@ export default {
     const markerLines = {
       id: 'markerLines',
       afterDatasetsDraw: (chart) => {
-        const visible = this.visibleMarkers;
-        const { top, bottom, right } = chart.chartArea;
+        const { top, bottom, left, right } = chart.chartArea;
+        // A windowed chart only draws the markers on the points in view
+        const visible = this.visibleMarkers.filter(marker => {
+          const x = chart.scales.x.getPixelForValue(chart.data.labels.indexOf(marker.label));
+          return x >= left - 1 && x <= right + 1;
+        });
         const ctx = chart.ctx;
         ctx.save();
         ctx.strokeStyle = '#f87171';

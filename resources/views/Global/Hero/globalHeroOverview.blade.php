@@ -10,10 +10,11 @@
     :filters="{{ json_encode($filters) }}"
     :inputhero="{{ json_encode($inputhero) }}"
     :gametypedefault="{{ json_encode($gametypedefault) }}"
-    :defaulttimeframetype="{{ json_encode($defaulttimeframetype) }}"
-    :defaulttimeframe="{{ json_encode($defaulttimeframe) }}"
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
     :urlparameters="{{ json_encode($urlparameters) }}"
+    @isset($sample)
+    :sample="{{ json_encode($sample) }}"
+    @endisset
   >
   </global-hero-overview>
 @endsection

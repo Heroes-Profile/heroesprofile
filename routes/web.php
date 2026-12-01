@@ -152,6 +152,8 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('/Global/Hero/Maps/', [GlobalHeroMapStatsController::class, 'show']);
     Route::get('/Global/Hero/Maps/{hero}', [GlobalHeroMapStatsController::class, 'show']);
     Route::get('/Global/Hero', [GlobalHeroStatsController::class, 'show']);
+    // The overview with made-up numbers, for design work; before {hero}, which would take the name
+    Route::get('/Global/Hero/DataVisualization', [GlobalHeroOverviewController::class, 'sample']);
     Route::get('/Global/Hero/{hero}', [GlobalHeroOverviewController::class, 'show']);
 
     Route::get('/Global/Matchups/Talents', [GlobalHeroMatchupsTalentsController::class, 'show']);
