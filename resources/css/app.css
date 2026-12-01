@@ -982,6 +982,11 @@ h1{
 .link-row {
   cursor: pointer;
 }
+/* The chevron centred on the line, not on the lowercase letters */
+.link-more {
+  display: inline-flex;
+  align-items: center;
+}
 .link-more:hover,
 .link-row:hover {
   text-decoration: underline;

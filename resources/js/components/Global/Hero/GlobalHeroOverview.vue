@@ -417,7 +417,6 @@ export default {
       data: null,
       isLoading: false,
       loadError: null,
-      cancelTokenSource: null,
       selectedStat: 'kills',
       // What the per-patch chart shows: win_rate or one of the rates
       chartStat: 'win_rate',
@@ -684,6 +683,8 @@ export default {
     async getData() {
       this.cancelTokenSource?.cancel('Request canceled');
       const source = this.$axios.CancelToken.source();
+      // Kept out of data(): Vue would wrap it in a proxy, and the "still the latest request?" check below would
+      // never match, leaving the page loading
       this.cancelTokenSource = source;
       this.isLoading = true;
       this.loadError = null;
