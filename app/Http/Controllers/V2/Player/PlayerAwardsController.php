@@ -308,6 +308,7 @@ class PlayerAwardsController extends Controller
         return hash('sha256', json_encode(GlobalCacheKey::normalize([
             'page' => 'awards',
             'version' => self::CACHE_VERSION,
+            'season_dates' => $this->seasonFilterKey($request['season']),
             'blizz_id' => $request['blizz_id'],
             'region' => $request['region'],
             'game_type' => $request['game_type'],

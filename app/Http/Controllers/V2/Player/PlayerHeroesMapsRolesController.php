@@ -371,7 +371,7 @@ class PlayerHeroesMapsRolesController extends Controller
 
             $seasonId = null;
             foreach ($seasons as $season) {
-                if ($row->game_date >= $season->start_date && $row->game_date <= $season->end_date) {
+                if ($row->game_date >= $season->start_date && $row->game_date < $season->end_date) {
                     $seasonId = $season->id;
                     break;
                 }
@@ -982,7 +982,7 @@ class PlayerHeroesMapsRolesController extends Controller
         $seasons = collect($this->globalDataService->getSeasonsData())->sortBy('id')->values();
 
         foreach ($games as $game) {
-            $season = $seasons->first(fn ($season) => $game->game_date >= $season->start_date && $game->game_date <= $season->end_date);
+            $season = $seasons->first(fn ($season) => $game->game_date >= $season->start_date && $game->game_date < $season->end_date);
             if (! $season) {
                 continue;
             }
@@ -1059,14 +1059,6 @@ class PlayerHeroesMapsRolesController extends Controller
             'version' => self::CACHE_VERSION,
             'seasons' => $this->seasonDatesKey(),
         ])));
-    }
-
-    /** Games are counted into seasons when they're added, so a change to the season dates starts new rows. */
-    private function seasonDatesKey(): string
-    {
-        return md5(json_encode(collect($this->globalDataService->getSeasonsData())
-            ->map(fn ($season) => [$season->id, $season->start_date, $season->end_date])
-            ->values()));
     }
 
     public function getHeroDataForAll($hero, $data, $field = 'mmr')

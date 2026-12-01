@@ -516,6 +516,7 @@ class PlayerMatchHistory extends Controller
             'page' => 'match_history',
             'version' => self::CACHE_VERSION,
             ...$this->filterParams($request),
+            'season_dates' => $this->seasonFilterKey($request['season']),
             'pagination_page' => $request['pagination_page'],
             'links' => $request['links'],
         ])));
@@ -528,6 +529,7 @@ class PlayerMatchHistory extends Controller
             'page' => 'match_history_list',
             'version' => self::CACHE_VERSION,
             ...$this->filterParams($request),
+            'season_dates' => $this->seasonFilterKey($request['season']),
         ])));
     }
 

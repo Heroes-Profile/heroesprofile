@@ -68,14 +68,14 @@ trait IncrementalPlayerCache
             $this->storeState($paramsHash, $blizz_id, $region, $state, $countedUntil ? $countedUntil($rows, $until) : $until);
 
             return $state;
-        });
+        }, fn () => $merge($state, $fetch($row->counted_until, $until)));
     }
 
     /** Counts every game up to the cutoff and stores the state. */
     protected function buildState(string $paramsHash, int $blizz_id, int $region, callable $fetch, callable $merge, bool $store = true, ?callable $countedUntil = null): array
     {
         $until = $this->globalDataService->countCutoff() ?? Carbon::now()->toDateTimeString();
-        $build = function () use ($paramsHash, $blizz_id, $region, $until, $fetch, $merge, $store, $countedUntil) {
+        $build = function (bool $store) use ($paramsHash, $blizz_id, $region, $until, $fetch, $merge, $countedUntil) {
             $rows = $fetch(null, $until);
             $state = $merge(null, $rows);
 
@@ -86,7 +86,31 @@ trait IncrementalPlayerCache
             return $state;
         };
 
-        return $store ? $this->withStateLock($paramsHash, $build) : $build();
+        return $store ? $this->withStateLock($paramsHash, fn () => $build(true), fn () => $build(false)) : $build(false);
+    }
+
+    /** Games are counted into seasons when they're added, so a change to the season dates starts new rows. */
+    protected function seasonDatesKey(): string
+    {
+        return md5(json_encode(collect($this->globalDataService->getSeasonsData())
+            ->map(fn ($season) => [$season->id, $season->start_date, $season->end_date])
+            ->values()));
+    }
+
+    /** The chosen seasons' dates, for the params hash, so a change to them starts a new row; null with no season filter */
+    protected function seasonFilterKey($season): ?string
+    {
+        $ids = collect((array) $season)->reject(fn ($id) => is_null($id) || $id === '' || $id === 'All')->map(fn ($id) => (int) $id);
+
+        if ($ids->isEmpty()) {
+            return null;
+        }
+
+        return md5(json_encode(collect($this->globalDataService->getSeasonsData())
+            ->filter(fn ($row) => $ids->contains((int) $row->id))
+            ->sortBy('id')
+            ->map(fn ($row) => [$row->id, $row->start_date, $row->end_date])
+            ->values()));
     }
 
     private function storeState(string $paramsHash, int $blizz_id, int $region, array $state, string $until): void
@@ -102,14 +126,18 @@ trait IncrementalPlayerCache
         );
     }
 
-    private function withStateLock(string $paramsHash, callable $callback)
+    /**
+     * Runs $callback holding the row's lock. If the lock can't be had in time, runs $unlocked instead (null when not
+     * given), which must not write: two writers on one row would count the same games twice or lose some.
+     */
+    private function withStateLock(string $paramsHash, callable $callback, ?callable $unlocked = null)
     {
         try {
             return Cache::store('database')
                 ->lock('player_state:'.$paramsHash, $this->stateLockSeconds)
                 ->block($this->stateLockWaitSeconds, $callback);
         } catch (LockTimeoutException) {
-            return $callback();
+            return $unlocked ? $unlocked() : null;
         }
     }
 }

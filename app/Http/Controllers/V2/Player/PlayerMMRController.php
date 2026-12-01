@@ -9,6 +9,7 @@ use App\Models\Hero;
 use App\Models\LeagueBreakdown;
 use App\Models\Map;
 use App\Models\MMRTypeID;
+use App\Models\PlayerStatsCache;
 use App\Rules\DateInputValidation;
 use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
@@ -17,6 +18,7 @@ use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Support\GlobalCacheKey;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +29,10 @@ class PlayerMMRController extends Controller
     use IncrementalPlayerCache;
 
     // Bump when the stored rows change shape: a new version is a new cache row
-    private const CACHE_VERSION = 2;
+    private const CACHE_VERSION = 3;
+
+    // A game still unrated after this long is dropped from the re-check list; one rated later is left off the graph
+    private const PENDING_DAYS = 30;
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
@@ -255,37 +260,87 @@ class PlayerMMRController extends Controller
                 });
         };
 
-        $fetch = fn (?string $since, string $until) => $this->rowsBetween($request, $filters, $since, $until);
+        $fetch = fn (?string $since, string $until) => $this->playerRows($request, $filters)
+            ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
+            ->where('replay.date_added', '<=', $until)
+            ->get();
 
-        // Rows are keyed by replayID, so games fetched again (see $countedUntil) replace themselves
-        $merge = fn (?array $state, Collection $fetched) => $this->compactRows($fetched->where('mmr_ran', '!=', -1), $type)->keyBy('replayID')
-            ->union(collect($state ?? [])->map(fn ($row) => (object) $row)->keyBy('replayID'))
-            ->sortByDesc('mmr_date_parsed')
-            ->values()
-            ->all();
-
-        // Games still waiting on a rating get fetched again next time
-        $countedUntil = function (Collection $fetched, string $until) {
-            $pending = $fetched->where('mmr_ran', -1);
-
-            return $pending->isNotEmpty()
-                ? Carbon::parse($pending->min('date_added'))->subSecond()->toDateTimeString()
-                : $until;
-        };
+        $merge = fn (?array $state, Collection $fetched) => $this->mergeRows($state, $fetched, $type);
 
         if (! $this->globalDataService->usesProductionCaching()) {
-            return collect($this->buildState('', $request['blizz_id'], $request['region'], $fetch, $merge, false));
+            return collect($this->buildState('', $request['blizz_id'], $request['region'], $fetch, $merge, false)['rows']);
         }
 
         $paramsHash = $this->paramsHash($request);
 
-        $state = $this->currentState($paramsHash, $request['blizz_id'], $request['region'], $filters, $fetch, $merge, $countedUntil)
-            ?? $this->buildState($paramsHash, $request['blizz_id'], $request['region'], $fetch, $merge, true, $countedUntil);
+        $state = $this->currentState($paramsHash, $request['blizz_id'], $request['region'], $filters, $fetch, $merge)
+            ?? $this->buildState($paramsHash, $request['blizz_id'], $request['region'], $fetch, $merge);
 
-        return collect($state)->map(fn ($row) => (object) $row);
+        $state = $this->ratePending($paramsHash, $state, $request, $filters, $type);
+
+        return collect($state['rows'])->map(fn ($row) => (object) $row);
     }
 
-    private function rowsBetween(Request $request, callable $filters, ?string $since, string $until): Collection
+    /**
+     * State: rows, the rated games keyed by replayID, newest first; pending, replayID => date_added of games still
+     * waiting on a rating, which ratePending() looks up by ID until they're rated or too old.
+     */
+    private function mergeRows(?array $state, Collection $fetched, string $type): array
+    {
+        $rows = $this->compactRows($fetched->where('mmr_ran', '!=', -1), $type)->keyBy('replayID')
+            ->union(collect($state['rows'] ?? [])->map(fn ($row) => (object) $row)->keyBy('replayID'));
+
+        $pending = collect($state['pending'] ?? [])
+            ->union($fetched->where('mmr_ran', -1)->pluck('date_added', 'replayID'))
+            ->diffKeys($rows);
+
+        return [
+            'rows' => $rows->sortByDesc('mmr_date_parsed')->values()->all(),
+            'pending' => $pending->all(),
+        ];
+    }
+
+    /** Adds the pending games rated since, and drops ones too old or no longer found, onto the stored row. */
+    private function ratePending(string $paramsHash, array $state, Request $request, callable $filters, string $type): array
+    {
+        if (empty($state['pending'])) {
+            return $state;
+        }
+
+        $oldest = Carbon::now()->subDays(self::PENDING_DAYS)->toDateTimeString();
+        $checked = collect($state['pending'])->filter(fn ($dateAdded) => $dateAdded >= $oldest)->keys();
+
+        $found = $checked->isEmpty() ? collect() : $this->playerRows($request, $filters)
+            ->whereIn('replay.replayID', $checked->all())
+            ->get();
+        $rated = $found->where('mmr_ran', '!=', -1);
+        // Too old, or gone (e.g. marked a duplicate): stop checking
+        $dropped = collect($state['pending'])->keys()->diff($found->pluck('replayID'));
+
+        if ($rated->isEmpty() && $dropped->isEmpty()) {
+            return $state;
+        }
+
+        $apply = function (array $state) use ($rated, $dropped, $type) {
+            $state = $this->mergeRows($state, $rated, $type);
+            $state['pending'] = collect($state['pending'])->except($dropped->all())->all();
+
+            return $state;
+        };
+
+        // Under the state lock and onto the stored row, so games added meanwhile aren't overwritten
+        $this->withStateLock($paramsHash, function () use ($paramsHash, $apply) {
+            $row = PlayerStatsCache::where('params_hash', $paramsHash)->first();
+
+            if ($row) {
+                $row->update(['data' => json_encode($apply(json_decode($row->data, true)))]);
+            }
+        });
+
+        return $apply($state);
+    }
+
+    private function playerRows(Request $request, callable $filters): Builder
     {
         return DB::table('replay')
             ->join('player', 'player.replayID', '=', 'replay.replayID')
@@ -311,10 +366,7 @@ class PlayerMMRController extends Controller
             ->where('region', $request['region'])
             ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
             ->tap($filters)
-            ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
-            ->where('replay.date_added', '<=', $until)
-            ->orderByDesc('mmr_date_parsed')
-            ->get();
+            ->orderByDesc('mmr_date_parsed');
     }
 
     // Only the rating for this page's type is kept
@@ -339,6 +391,7 @@ class PlayerMMRController extends Controller
         return hash('sha256', json_encode(GlobalCacheKey::normalize([
             'page' => 'mmr',
             'version' => self::CACHE_VERSION,
+            'season_dates' => $this->seasonFilterKey($request['season']),
             'blizz_id' => $request['blizz_id'],
             'region' => $request['region'],
             'game_type' => $request['game_type'],

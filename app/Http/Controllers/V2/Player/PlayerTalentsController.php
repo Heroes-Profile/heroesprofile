@@ -129,6 +129,7 @@ class PlayerTalentsController extends Controller
             'game_type' => $gameType,
             'hero' => $hero,
             'season' => $season,
+            'season_dates' => $this->seasonFilterKey($season),
             'game_map' => $game_map,
             'start_date' => $startDate,
             'end_date' => $endDate,
@@ -574,6 +575,7 @@ class PlayerTalentsController extends Controller
             'blizz_id' => $request['blizz_id'],
             'region' => $request['region'],
             'season' => $request['season'],
+            'season_dates' => $this->seasonFilterKey($request['season']),
             'hero' => $heroId,
         ])));
     }

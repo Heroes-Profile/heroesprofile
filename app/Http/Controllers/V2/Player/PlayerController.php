@@ -194,6 +194,7 @@ class PlayerController extends Controller
         $params['hash'] = hash('sha256', json_encode(GlobalCacheKey::normalize([
             'page' => 'profile',
             'version' => self::PROFILE_CACHE_VERSION,
+            'season_dates' => $this->seasonFilterKey($params['season']),
             ...$params,
         ])));
 

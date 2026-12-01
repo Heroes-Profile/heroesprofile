@@ -163,6 +163,7 @@ class FriendFoeController extends Controller
             'hero' => $request['hero'],
             'game_map' => $request['game_map'],
             'groupsize' => $request['groupsize'],
+            'season_dates' => $this->seasonFilterKey($request['season']),
         ])));
     }
 
