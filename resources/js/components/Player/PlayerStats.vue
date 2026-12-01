@@ -211,7 +211,7 @@
         <panel-box v-for="title in ['Storm League Rank', 'Week Day Win Rates']" :key="title">
           <panel-box class="flex-1" :inner="true" :title="title">
             <template v-if="title == 'Storm League Rank'">
-              <skeleton-box class="flex-1 min-h-[24.125rem]"></skeleton-box>
+              <skeleton-box class="flex-1 min-h-[24.125rem] rounded-control"></skeleton-box>
               <skeleton-box class="h-[3.25rem] w-[26rem] max-w-full rounded"></skeleton-box>
             </template>
             <player-weekday-win-rates v-else class="flex-1 justify-between" :skeleton="true"></player-weekday-win-rates>

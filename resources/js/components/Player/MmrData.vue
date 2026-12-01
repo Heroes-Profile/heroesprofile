@@ -172,7 +172,7 @@
       <div class="grid xl:grid-cols-[1288fr_600fr] gap-8 items-stretch">
         <panel-box title="MMR over time" subtitle="HP Player MMR after every Storm League game." :divider="false" :skeleton="true" class="relative md:!rounded-tl-none">
           <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading HP MMR...') }}</loading-component>
-          <skeleton-box class="w-full aspect-[2.4]"></skeleton-box>
+          <skeleton-box class="w-full aspect-[2.4] rounded-lg"></skeleton-box>
           <div class="flex flex-col gap-2">
             <div class="h-6 flex items-center"><skeleton-box class="h-1.5 w-full"></skeleton-box></div>
             <div class="flex items-center justify-between gap-4 text-sm">

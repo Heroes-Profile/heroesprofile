@@ -72,7 +72,7 @@
             <!-- On the right beside Your HP Rating, its panel opening under it over the table. On phones it follows the group
                  heading and opens in place, pushing Your HP Rating down -->
             <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" :class="['max-md:w-full relative ml-auto z-40', { 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
-              <button type="button" :class="['dropdown-head w-full bg-surface rounded px-4 py-3 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
+              <button type="button" :class="['dropdown-head w-full h-12 bg-surface rounded px-4 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
                 {{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" :class="['text-xs transition-transform', showLeaderboardRequirements ? '-rotate-90' : 'rotate-90']"></basil-icon>
               </button>
               <transition name="drop">
@@ -105,8 +105,9 @@
                  Starts collapsed to its title; Show opens the rest over the table, like Leaderboard Requirements, so the
                  page doesn't move -->
             <div v-if="groupIndex == 0 && showRating" :class="['relative w-full sm:w-[22rem]', { 'ml-auto': leaderboardtype == 'SL Rank' }]">
-              <div :class="['bg-surface px-5 py-3', ratingCardOpen ? 'rounded-t shadow-lg' : 'rounded']">
-              <div class="flex items-center justify-between gap-3">
+              <!-- The same height as the Leaderboard Requirements button beside it -->
+              <div :class="['bg-surface px-5 h-12 flex items-center', ratingCardOpen ? 'rounded-t shadow-lg' : 'rounded']">
+              <div class="flex flex-1 items-center justify-between gap-3">
                 <span class="font-bold">{{ $t('Your HP Rating') }}</span>
                 <span class="flex items-center gap-4">
                   <button v-if="ratingCardOpen && user && playerRating !== null" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-teal hover:text-lteal" @click="calculateHPRating(user)">{{ $t('Recalculate') }}<basil-icon name="arrow-small" class="text-xs"></basil-icon></button>
@@ -296,7 +297,7 @@
       <div class="relative flex flex-wrap items-center gap-4">
         <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : 'Group A - At least 35 games played' }}</h2>
         <!-- The requirements button's place -->
-        <span v-if="leaderboardtype != 'SL Rank'" class="ml-auto rounded px-4 py-3 text-sm font-bold flex items-center gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
+        <span v-if="leaderboardtype != 'SL Rank'" class="max-md:w-full ml-auto h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
         <skeleton-box v-if="showRating" :class="['h-12 w-full sm:w-[22rem]', { 'ml-auto': leaderboardtype == 'SL Rank' }]" class="rounded"></skeleton-box>
       </div>
       <!-- Shaped like the table for this leaderboard type; the message sits on a tab of its panel, as on the profile -->

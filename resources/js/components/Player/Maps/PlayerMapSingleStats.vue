@@ -212,7 +212,7 @@
 
       <panel-box :title="$t('Win Rate Per Season')">
         <!-- The season chart's shape: as wide as the panel, 3.1 times wider than tall -->
-        <skeleton-box class="w-full aspect-[3.1]"></skeleton-box>
+        <skeleton-box class="w-full aspect-[3.1] rounded-lg"></skeleton-box>
       </panel-box>
 
       <panel-box :title="$t('Recent Matches')" link-text="Match History" :skeleton="true" :divider="false">

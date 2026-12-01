@@ -725,13 +725,17 @@ input[type="radio"].form-checkbox:checked{
 }
 /* Words in a loading skeleton: the text keeps its exact size but is hidden under a grey block, like skeleton-box */
 .skeleton-text{
-  @apply bg-surface-3 rounded-[0.25rem] animate-pulse;
+  @apply bg-surface-3 animate-pulse;
   color: transparent !important;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 .skeleton-text *{
   color: transparent !important;
+}
+/* A text line's 4px, unless the element has its own rounded-* (a badge or a button's place), as skeleton-box does */
+:where(.skeleton-text){
+  border-radius: 0.25rem;
 }
 .skeleton-text img{
   opacity: 0;

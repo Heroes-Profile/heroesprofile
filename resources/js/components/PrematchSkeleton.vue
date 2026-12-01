@@ -15,8 +15,8 @@
     <div class="relative rounded-panel bg-surface md:!rounded-tl-none px-5 md:px-8 py-5 flex flex-col gap-3">
       <loading-component :compact="true" :tab="true"></loading-component>
       <div class="flex items-center justify-between gap-4">
-        <skeleton-box class="h-12 w-40"></skeleton-box>
-        <skeleton-box class="h-8 w-52 max-md:hidden rounded"></skeleton-box>
+        <skeleton-box class="h-12 w-40 rounded"></skeleton-box>
+        <skeleton-box class="h-8 w-52 max-md:hidden rounded-lg"></skeleton-box>
         <skeleton-box class="h-12 w-40 rounded"></skeleton-box>
       </div>
       <skeleton-box class="h-2.5 w-full !rounded-full"></skeleton-box>
