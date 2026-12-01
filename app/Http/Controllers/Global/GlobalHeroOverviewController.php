@@ -42,7 +42,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     private const CACHE_SECONDS = 3600;
 
     // Raised when the response changes, so cached copies of the old one aren't served
-    private const CACHE_VERSION = 4;
+    private const CACHE_VERSION = 5;
 
     public function show(Request $request, $hero)
     {

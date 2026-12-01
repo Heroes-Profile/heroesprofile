@@ -210,7 +210,7 @@ export default {
         const ctx = chart.ctx;
         const y = top / 2;
         ctx.save();
-        ctx.font = '11px sans-serif';
+        ctx.font = '13px sans-serif';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#a1a9b5';
         ctx.fillText(this.topLabel, chart.scales.y.left + 4, y);
@@ -258,7 +258,7 @@ export default {
         // The hovered point's label grows and turns white, so it can be read
         color: (context) => context.tick?.value === this.hoverTick ? '#ffffff' : dim(context.tick.value) ? 'rgba(161, 169, 181, 0.4)' : '#a1a9b5',
         // Also read once with no tick, for the axis's tick limit
-        font: (context) => ({ size: context.tick && context.tick.value === this.hoverTick ? 13 : 11 }),
+        font: (context) => ({ size: context.tick && context.tick.value === this.hoverTick ? 15 : 13 }),
         // With an x_date, the month and year go on a second line under the label
         callback: value => {
           const item = Number.isInteger(value) ? this.data[value] : null;
@@ -273,7 +273,7 @@ export default {
       ticks: {
         display: true,
         color: (context) => dim(context.index) ? 'rgba(161, 169, 181, 0.4)' : '#a1a9b5',
-        font: { size: 11 },
+        font: { size: 13 },
         autoSkip: true,
         maxRotation: 0,
         maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 3 : 10,
@@ -350,7 +350,7 @@ export default {
             ticks: {
               display: true,
               color: '#a1a9b5',
-              font: { size: 11 },
+              font: { size: 13 },
               ...(this.percent ? { callback: value => value + '%' } : {}),
             },
           }
