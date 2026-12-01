@@ -167,7 +167,7 @@
           </panel-box>
 
           <!-- The most played builds, on the latest patch or since launch -->
-          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="$t(buildRange === 'latest' ? 'The most played builds on the latest patch, with their win chance over all time' : 'The most played builds since launch')" link-text="Latest Talents" :link-href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">
+          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="buildRange === 'latest' ? $t('The most played builds on the latest patch, with their win chance over all time') : $t('The most played builds since launch')" link-text="Latest Talents" :link-href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <tab-button :small="true" :tabs="buildRanges" :ignoreclick="true" :overridedefaultside="buildRange" @tab-click="buildRange = $event"></tab-button>
               <toggle-chip v-if="buildRange === 'all'" v-model="hideRemoved" text="Hide removed talents"></toggle-chip>
@@ -240,7 +240,7 @@
           <panel-box :inner="true" title="All-Time" subtitle="Every patch since launch, mirror matches excluded" link-text="Abilities & Talents" :skeleton="true">
             <overview-stats :loading="true" :count="6"></overview-stats>
           </panel-box>
-          <panel-box :inner="true" title="Latest Patch" subtitle="Patch 2.55.3.94176" :skeleton="true">
+          <panel-box :inner="true" title="Latest Patch" :subtitle="$t('Patch :patch', { patch: '2.55.3.94176' })" :skeleton="true">
             <overview-stats :loading="true" :count="6"></overview-stats>
           </panel-box>
         </div>
