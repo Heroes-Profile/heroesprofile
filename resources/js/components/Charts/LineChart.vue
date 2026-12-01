@@ -66,15 +66,18 @@ export default {
     return {
       chart: null,
       phone: false,
+      // The chart's width, for how many x labels fit across it
+      width: null,
       // The event labels don't fit across the plot: numbered lines, named under the chart
       compactMarkers: false,
       tip: { visible: false, x: 0, y: 0, transform: '', title: '', lines: [] },
     };
   },
   computed: {
-    // Zoomed out past about 16 points in view (8 on phones), only every labelStep-th point gets a label and a top-row value
+    // With more points in view than labels fit across the chart (one per ~75px: a patch and its month and year), only
+    // every labelStep-th point gets a label and a top-row value
     labelStep() {
-      const fits = this.phone ? 8 : 16;
+      const fits = this.width ? Math.max(2, Math.floor(this.width / 75)) : (this.phone ? 8 : 16);
       return this.visibleCount && this.visibleCount > fits ? Math.ceil(this.visibleCount / fits) : 1;
     },
     // Markers whose month is on the chart
@@ -290,6 +293,7 @@ export default {
 
     this.phoneQuery = window.matchMedia('(max-width: 767px)');
     this.phone = this.phoneQuery.matches;
+    this.width = this.$el.parentElement.clientWidth;
     this.chart = markRaw(new Chart(this.$refs.canvas.getContext('2d'), {
       type: 'line',
       plugins: [backdrop, roundedPlot, markerLines, topRow],
@@ -364,6 +368,7 @@ export default {
       cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame = requestAnimationFrame(() => {
         this.chart.options.aspectRatio = this.phoneQuery.matches ? 1.2 : this.aspectRatio;
+        this.width = this.$el.parentElement.clientWidth;
         this.chart.resize();
         this.chart.update('none');
       });
