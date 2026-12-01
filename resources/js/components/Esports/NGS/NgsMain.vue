@@ -294,7 +294,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/standings", {
@@ -308,8 +309,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getStandingsData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async getDivisionsData(){
@@ -319,7 +323,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/divisions", {
@@ -333,8 +338,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getDivisionsData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async getTeamsData(){
@@ -344,7 +352,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/teams", {
@@ -358,8 +367,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getTeamsData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async searchedPlayer(){
@@ -368,7 +380,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
       ;
       this.battletagresponse = null;
       this.searchFoundNone = false;
@@ -388,8 +401,11 @@ export default {
           this.battletagresponse = [];
         }
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async getRecentMatches(page){
@@ -403,7 +419,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/matches", {
@@ -420,8 +437,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getRecentMatches(page));
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async getHeroStats(){
@@ -431,7 +451,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/hero/stats", {
@@ -446,8 +467,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getHeroStats());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     async getTalentStats(){
@@ -457,7 +481,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/hero/talents/stats", {
@@ -473,8 +498,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getTalentStats());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     cancelAxiosRequest() {

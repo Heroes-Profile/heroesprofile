@@ -299,6 +299,10 @@
       </div>
     </div>
     <!-- The page's layout with grey blocks while it loads -->
+    <!-- The load failed, or there's no such match: the error page's card in place of the match -->
+    <div v-else-if="loadError" class="w-full max-w-[120rem] mx-auto px-4 md:px-8 pt-10 pb-10">
+      <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
+    </div>
     <match-skeleton v-else-if="isLoading" :overrideimage="esport ? getLoadingImage() : undefined" :esport="!!esport"></match-skeleton>
   </div>
 </template>
@@ -330,6 +334,7 @@
         navOffset: 0,
         cancelTokenSource: null,
         isLoading: false,
+        loadError: null,
         userTimezone: moment.tz.guess(),
         data: null,
         // Match Scores: grouped by team until a column is clicked
@@ -615,6 +620,7 @@
       },
      async getData(){
       this.isLoading = true;
+      this.loadError = null;
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
@@ -629,8 +635,13 @@
           cancelToken: this.cancelTokenSource.token,
         });
 
-        if (response.data?.status === 'incomplete' || !response.data?.game_map) {
+        if (response.data?.status === 'incomplete') {
           window.location.href = '/';
+          return;
+        }
+        // No such match (or one this viewer can't see)
+        if (!response.data?.game_map) {
+          this.loadError = { status: 404, message: null, retry: null };
           return;
         }
 
@@ -640,6 +651,7 @@
           window.location.href = '/';
           return;
         }
+        this.loadError = this.$loadError(error, () => this.getData());
       }finally {
         this.cancelTokenSource = null; // Reset cancel token source
         this.isLoading = false;

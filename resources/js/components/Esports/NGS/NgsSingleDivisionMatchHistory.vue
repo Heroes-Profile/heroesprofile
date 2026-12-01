@@ -124,7 +124,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/esports/ngs/matches", {
@@ -139,8 +140,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData(page));
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     handleInputChange(eventPayload){

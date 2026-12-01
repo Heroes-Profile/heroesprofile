@@ -217,6 +217,7 @@ const TOPIC_SUBTITLES = {
 // Rows per page in the reference tables
 const PER_PAGE = 8;
 const RECAPTCHA_MESSAGE = "We couldn't verify this message with reCAPTCHA. Please allow reCAPTCHA (google.com) in your browser or blocker and try again, or email contact@heroesprofile.com directly.";
+const SEND_FAILED_MESSAGE = "Your message wasn't sent. Please try again in a minute, or email contact@heroesprofile.com directly.";
 
 export default {
   name: 'FAQ',
@@ -433,11 +434,11 @@ export default {
           this.formData.battletag = '';
           this.formData.email = '';
           this.formData.message = '';
+        } else {
+          this.sendError = SEND_FAILED_MESSAGE;
         }
       } catch (e) {
-        if (e.response?.data?.error === 'recaptcha_failed') {
-          this.sendError = RECAPTCHA_MESSAGE;
-        }
+        this.sendError = e.response?.data?.error === 'recaptcha_failed' ? RECAPTCHA_MESSAGE : SEND_FAILED_MESSAGE;
       } finally {
         this.isLoading = false;
       }

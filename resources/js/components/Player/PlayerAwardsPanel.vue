@@ -26,6 +26,7 @@
       <skeleton-box v-if="loading" class="h-[1rem] w-40"></skeleton-box>
       <p v-else class="text-xs text-subtext">{{ $t('Awards across :games games', { games: total.toLocaleString('en-US') }) }}</p>
     </template>
+    <p v-else-if="failed" class="text-subtext">{{ $t('Error: Reload page/filter') }}</p>
     <p v-else class="text-subtext">{{ $t('No awards for these filters.') }}</p>
   </panel-box>
 </template>
@@ -51,6 +52,8 @@ export default {
       loading: true,
       awards: [],
       total: 0,
+      // The load failed: says so instead of "No awards"
+      failed: false,
       // How many tiles fit beside the stats card; null when the card isn't beside it
       fitCount: null,
     };
@@ -120,6 +123,7 @@ export default {
     },
     async getData() {
       this.loading = true;
+      this.failed = false;
       this.cancelTokenSource?.cancel('Request canceled');
       this.cancelTokenSource = this.$axios.CancelToken.source();
       try {
@@ -135,6 +139,7 @@ export default {
       } catch (error) {
         if (!this.$axios.isCancel(error)) {
           this.awards = [];
+          this.failed = true;
           this.loading = false;
         }
       }

@@ -44,9 +44,11 @@
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <p v-if="errors.length" class="text-red">{{ errors.map(error => $t(error)).join(' ') }}</p>
+      <!-- The search failed (a timeout or server error), not "no matches" -->
+      <error-card v-if="loadError" :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
 
       <!-- Before the first search, the heading's info sits where the matches will load -->
-      <panel-box v-if="!rows && !isLoading">
+      <panel-box v-if="!rows && !isLoading && !loadError">
         <ul class="list-disc pl-5 space-y-1">
           <li v-for="line in searchInfo" :key="line">{{ line }}</li>
         </ul>
@@ -317,6 +319,7 @@
         pageFull: false,
         searchedBackTo: null,
         errors: [],
+        loadError: null,
         searchParams: null,
         playerSearching: false,
         // Shares Match History's Compact / Expanded setting
@@ -355,11 +358,13 @@
       async getData(beforeReplayID){
         this.isLoading = true;
         this.errors = [];
+        this.loadError = null;
 
         if (this.cancelTokenSource) {
           this.cancelTokenSource.cancel('Request canceled');
         }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
+        const source = this.$axios.CancelToken.source();
+        this.cancelTokenSource = source;
 
         try{
           const response = await this.$axios.post("/api/v1/match/search", {
@@ -382,10 +387,15 @@
         }catch(error){
           if (error.response?.status === 429) {
             this.errors = ['Too many searches. Please wait a minute and try again.'];
+          } else {
+            this.loadError = this.$loadError(error, () => this.getData(beforeReplayID));
           }
         }finally {
-          this.cancelTokenSource = null;
-          this.isLoading = false;
+          // A request a newer one cancelled leaves the newer one's state alone
+          if (this.cancelTokenSource === source) {
+            this.cancelTokenSource = null;
+            this.isLoading = false;
+          }
         }
       },
       cancelAxiosRequest() {

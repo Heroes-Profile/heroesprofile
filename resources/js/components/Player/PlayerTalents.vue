@@ -261,14 +261,14 @@ export default {
     },
     async getData(){
       this.loadError = null;
+      this.isLoading = true;
+
+      if (this.cancelTokenSource) {
+        this.cancelTokenSource.cancel('Request canceled');
+      }
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
       try{
-        this.isLoading = true;
-
-        if (this.cancelTokenSource) {
-          this.cancelTokenSource.cancel('Request canceled');
-        }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
-
         const response = this.esport
           ? await this.$axios.post(`${this.league.api}/talents`, this.ngsParams({ hero: this.selectedHero.name }), { cancelToken: this.cancelTokenSource.token })
           : await this.$axios.post("/api/v2/player/talents", {
@@ -293,8 +293,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     // The heroes the player has games on, then each hero's builds a few at a time, filling the table as they land

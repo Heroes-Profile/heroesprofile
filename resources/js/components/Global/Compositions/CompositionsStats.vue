@@ -400,7 +400,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$globalAsyncPost("/api/v1/global/compositions", {
@@ -431,26 +432,28 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
-        this.$nextTick(() => {
-        const responsivetable = this.$refs.responsivetable;
-          if (responsivetable) {
-            this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
-          }
-        });
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+          this.$nextTick(() => {
+          const responsivetable = this.$refs.responsivetable;
+            if (responsivetable) {
+              this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
+            }
+          });
+        }
       }
     },
+    // Each row's heroes load on their own, apart from the table's request, so opening one never cancels another
+    // or the table. A load from before the data last changed is dropped.
     async getTopHeroesData(row){
       const compositionid = row.composition_id;
+      const data = this.compositiondata;
+      if (this.loadingStates[compositionid]) {
+        return;
+      }
       try{
-        this.isLoading = true;
-
-        if (this.cancelTokenSource) {
-          this.cancelTokenSource.cancel('Request canceled');
-        }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
-
         this.loadingStates[compositionid] = true;
         const response = await this.$globalAsyncPost("/api/v1/global/compositions/heroes", {
           timeframe_type: this.timeframetype,
@@ -466,23 +469,21 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
           mirror: this.mirrormatch,
           minimum_games: this.minimumgames,
           composition_id: compositionid,
-        },
-        {
-          cancelToken: this.cancelTokenSource.token,
         });
 
         if(response.data.status == "failure to validate inputs"){
           throw new Error("Failure to validate inputs");
         }
-        row.compositionheroes = response.data;
-        this.expanded[compositionid] = true;
-
+        if (data === this.compositiondata) {
+          row.compositionheroes = response.data;
+          this.expanded[compositionid] = true;
+        }
       }catch(error){
         // A failed load leaves it empty
       }finally {
-        this.loadingStates[compositionid] = false;
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        if (data === this.compositiondata) {
+          this.loadingStates[compositionid] = false;
+        }
       }
     },
     cancelAxiosRequest() {

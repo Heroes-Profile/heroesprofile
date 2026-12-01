@@ -53,6 +53,7 @@
 
 <script>
 const RECAPTCHA_MESSAGE = "We couldn't verify this message with reCAPTCHA. Please allow reCAPTCHA (google.com) in your browser or blocker and try again, or email contact@heroesprofile.com directly.";
+const SEND_FAILED_MESSAGE = "Your message wasn't sent. Please try again in a minute, or email contact@heroesprofile.com directly.";
 
 export default {
   name: 'ContactForm',
@@ -133,7 +134,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
       try{
         // Get reCAPTCHA token
         const recaptchaToken = await this.getRecaptchaToken();
@@ -160,14 +162,18 @@ export default {
 
         if(this.data == "success"){
           this.emailSent = true;
+        } else {
+          this.sendError = SEND_FAILED_MESSAGE;
         }
       }catch(error){
-        if (error.response?.data?.error === 'recaptcha_failed') {
-          this.sendError = RECAPTCHA_MESSAGE;
-        }
+        if (this.$axios.isCancel(error)) return;
+        this.sendError = error.response?.data?.error === 'recaptcha_failed' ? RECAPTCHA_MESSAGE : SEND_FAILED_MESSAGE;
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
   }

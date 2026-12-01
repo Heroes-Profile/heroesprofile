@@ -313,7 +313,8 @@ import { siteLocale } from '../../utils/translate';
         if (this.cancelTokenSource) {
           this.cancelTokenSource.cancel('Request canceled');
         }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
+        const source = this.$axios.CancelToken.source();
+        this.cancelTokenSource = source;
 
         try{
           const response = await this.$globalAsyncPost("/api/v2/player/awards", {
@@ -341,11 +342,15 @@ import { siteLocale } from '../../utils/translate';
         }catch(error){
           this.loadError = this.$loadError(error, () => this.getData());
         }finally {
-          this.cancelTokenSource = null;
-          this.isLoading = false;
-          this.asyncLoading = false;
+          // A request a newer one cancelled leaves the newer one's state alone
+          if (this.cancelTokenSource === source) {
+            this.cancelTokenSource = null;
+            this.isLoading = false;
+            this.asyncLoading = false;
+          }
         }
-        if (this.data) {
+        // Not for a request a newer one cancelled: that one loads them
+        if (this.data && !this.cancelTokenSource) {
           this.loadRecentAwards();
         }
       },
@@ -368,7 +373,8 @@ import { siteLocale } from '../../utils/translate';
         if (this.cancelTokenSource) {
           this.cancelTokenSource.cancel('Request canceled');
         }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
+        const source = this.$axios.CancelToken.source();
+        this.cancelTokenSource = source;
 
         try{
           const response = await this.$axios.post("/api/v2/player/awards/games", {
@@ -395,9 +401,12 @@ import { siteLocale } from '../../utils/translate';
         }catch(error){
           // A failed load leaves it empty
         }finally {
-          if (requestId === this.awardGamesRequestId) {
-            this.cancelTokenSource = null;
-            this.awardGamesLoading = false;
+          // A request a newer one cancelled leaves the newer one's state alone
+          if (this.cancelTokenSource === source) {
+            if (requestId === this.awardGamesRequestId) {
+              this.cancelTokenSource = null;
+              this.awardGamesLoading = false;
+            }
           }
         }
       },

@@ -4,7 +4,11 @@
   </page-heading>
   <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
   <div>
-    <table-search v-if="!showNone" :query="userinput" :results="battletagresponse" @select="openProfile" @none="showNone = true"></table-search>
+    <!-- The search failed: an error, not "no BattleTag found" -->
+    <div v-if="loadError" class="w-full max-w-[120rem] mx-auto px-4 md:px-8 pt-10 pb-10">
+      <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
+    </div>
+    <table-search v-else-if="!showNone" :query="userinput" :results="battletagresponse" @select="openProfile" @none="showNone = true"></table-search>
     <div v-else class="max-w-[93.75rem] mx-auto mt-10 w-full flex justify-center items-center flex-col">
       <search-component :type="'alt'" :buttonText="'Find Player'" :labelText="'Enter a BattleTag'"></search-component>
       <div class="rounded bg-red text-white p-4 mb-4">{{ $t('No BattleTag found for :userinput Try Again?', { userinput: userinput }) }}
@@ -29,6 +33,7 @@ export default {
       battletagresponse: null,
       cancelTokenSource: null,
       showNone: false,
+      loadError: null,
     }
   },
   mounted() {
@@ -36,10 +41,13 @@ export default {
   },
   methods: {
     async getData(){
+      this.loadError = null;
+      this.battletagresponse = null;
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         const response = await this.$axios.post("/api/v1/battletag/search", {
@@ -51,9 +59,13 @@ export default {
         // A validation failure answers an object rather than a list.
         this.battletagresponse = Array.isArray(response.data) ? response.data : [];
       }catch(error){
-        this.battletagresponse = [];
+        this.loadError = this.$loadError(error, () => this.getData());
+        if (this.loadError) this.battletagresponse = [];
       }finally {
-        this.cancelTokenSource = null;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+        }
       }
     },
     openProfile(item) {

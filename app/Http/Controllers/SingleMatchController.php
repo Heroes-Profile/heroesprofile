@@ -154,16 +154,14 @@ class SingleMatchController extends Controller
 
         $validator = Validator::make($request->all(), $validationRules);
 
+        // A replay ID that can't exist is a missing match: JSON in every environment, so the page shows not found
+        // instead of being handed the home page's HTML by a redirect
         if ($validator->fails()) {
-            if (config('app.env') === 'production') {
-                return \Redirect::to('/');
-            } else {
-                return [
-                    'data' => $request->all(),
-                    'errors' => $validator->errors()->all(),
-                    'status' => 'failure to validate inputs',
-                ];
-            }
+            return response()->json([
+                'data' => $request->all(),
+                'errors' => $validator->errors()->all(),
+                'status' => 'failure to validate inputs',
+            ], 404);
         }
 
         $this->esport = $request['esport'];

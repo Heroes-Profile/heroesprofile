@@ -324,7 +324,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         if (this.cancelTokenSource) {
           this.cancelTokenSource.cancel('Request canceled');
         }
-        this.cancelTokenSource = this.$axios.CancelToken.source();
+        const source = this.$axios.CancelToken.source();
+        this.cancelTokenSource = source;
 
         try{
           const response = await this.$globalAsyncPost("/api/v1/global/draft", {
@@ -349,13 +350,16 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         }catch(error){
           this.loadError = this.$loadError(error, () => this.getData());
         }finally {
-          this.cancelTokenSource = null;
-          this.isLoading = false;
-          this.$nextTick(() => {
-            if (window.matchMedia('(max-width: 767px)').matches) {
-              scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
-            }
-          });
+          // A request a newer one cancelled leaves the newer one's state alone
+          if (this.cancelTokenSource === source) {
+            this.cancelTokenSource = null;
+            this.isLoading = false;
+            this.$nextTick(() => {
+              if (window.matchMedia('(max-width: 767px)').matches) {
+                scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
+              }
+            });
+          }
         }
       },
       cancelAxiosRequest() {

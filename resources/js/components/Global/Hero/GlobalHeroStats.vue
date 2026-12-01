@@ -389,6 +389,8 @@ export default {
       slrank: null,
       talentbuildtype: null,
       loadingStates: {},
+      // Changes with the filters, so builds loaded for the old ones are dropped
+      buildGeneration: 0,
       tablewidth: null,
     }
   },
@@ -633,7 +635,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         this.data = [];
@@ -668,23 +671,23 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
-        this.$nextTick(() => {
-        const responsivetable = this.$refs.responsivetable;
-          if (responsivetable) {
-            this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
-          }
-        });
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+          this.$nextTick(() => {
+          const responsivetable = this.$refs.responsivetable;
+            if (responsivetable) {
+              this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
+            }
+          });
+        }
       }
     },
-    async getTalentBuildData(hero, index){
-      this.isLoading = true;
-
-      if (this.cancelTokenSource) {
-        this.cancelTokenSource.cancel('Request canceled');
-      }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+    // Each hero's builds load on their own, apart from the table's request, so opening one never cancels another
+    // or the table. A load from before the filters last changed is dropped.
+    async getTalentBuildData(hero){
+      const generation = this.buildGeneration;
 
       try{
         this.loadingStates[hero] = true;
@@ -704,23 +707,21 @@ export default {
           talentbuildtype: this.talentbuildtype,
           rank_source: this.isSLRank ? 'sl' : null,
           sl_rank: this.isSLRank ? this.slrank : null,
-        },
-        {
-          cancelToken: this.cancelTokenSource.token,
         });
 
         if(response.data.status == "failure to validate inputs"){
           throw new Error("Failure to validate inputs");
         }
-        this.sortedData[index].talentbuilddata = response.data;
-        this.talentbuilddata[hero] = response.data;
-        this.loadingStates[hero] = false;
-
+        if (generation === this.buildGeneration) {
+          this.talentbuilddata[hero] = response.data;
+        }
       }catch(error){
         // A failed load leaves it empty
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        if (generation !== this.buildGeneration) {
+          return;
+        }
+        this.loadingStates[hero] = false;
         this.$nextTick(() => {
         const responsivetable = this.$refs.responsivetable;
           if (responsivetable) {
@@ -765,6 +766,7 @@ export default {
       this.talentbuilddata = {};
       this.toggletalentbuilds = {};
       this.loadingStates = {};
+      this.buildGeneration++;
       this.sortKey = '';
       this.sortDir = 'desc';
 
@@ -809,9 +811,8 @@ export default {
       this.togglechart = !this.togglechart;
     },
     viewtalentbuilds(hero, index){
-      if (!this.talentbuilddata[hero]) {
-        this.loadingStates[hero] = true;
-        this.getTalentBuildData(hero, index);
+      if (!this.talentbuilddata[hero] && !this.loadingStates[hero]) {
+        this.getTalentBuildData(hero);
       }
       this.toggletalentbuilds[hero] = !this.toggletalentbuilds[hero];
     },

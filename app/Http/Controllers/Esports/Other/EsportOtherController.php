@@ -662,16 +662,13 @@ class EsportOtherController extends Controller
 
         $validator = Validator::make($request->all(), $validationRules);
 
+        // JSON in every environment: a redirect home would hand the page the home page's HTML as data
         if ($validator->fails()) {
-            if (config('app.env') === 'production') {
-                return \Redirect::to('/');
-            } else {
-                return response()->json([
-                    'data' => $request->all(),
-                    'status' => 'failure to validate inputs',
-                    'errors' => $validator->errors(),
-                ]);
-            }
+            return response()->json([
+                'data' => $request->all(),
+                'status' => 'failure to validate inputs',
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
         $series = $request['series'];

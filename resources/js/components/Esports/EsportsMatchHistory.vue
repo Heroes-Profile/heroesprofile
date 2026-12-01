@@ -145,7 +145,8 @@ export default {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       // NGS and Masters Clash replays carry team names; CCL and HI only ids, looked up by name.
       // Other series come from their own controller.
@@ -174,8 +175,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData(page));
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     teamName(name) {
