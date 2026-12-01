@@ -153,6 +153,8 @@
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
 const HI_TABS = ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'];
 
 export default {
@@ -251,7 +253,7 @@ export default {
         this.loadError = this.$loadError(error, () => this.getTeamsData());
       }finally {
         // A request a newer one cancelled leaves the newer one's state alone
-        if (this.cancelTokenSource === source) {
+        if (toRaw(this.cancelTokenSource) === source) {
           this.cancelTokenSource = null;
           this.isLoading = false;
         }
@@ -286,7 +288,7 @@ export default {
         this.loadError = this.$loadError(error, () => this.getRecentMatches(page));
       }finally {
         // A request a newer one cancelled leaves the newer one's state alone
-        if (this.cancelTokenSource === source) {
+        if (toRaw(this.cancelTokenSource) === source) {
           this.cancelTokenSource = null;
           this.isLoading = false;
         }
@@ -314,7 +316,7 @@ export default {
         this.loadError = this.$loadError(error, () => this.getHeroStats());
       }finally {
         // A request a newer one cancelled leaves the newer one's state alone
-        if (this.cancelTokenSource === source) {
+        if (toRaw(this.cancelTokenSource) === source) {
           this.cancelTokenSource = null;
           this.isLoading = false;
         }
@@ -343,7 +345,7 @@ export default {
         this.loadError = this.$loadError(error, () => this.getTalentStats());
       }finally {
         // A request a newer one cancelled leaves the newer one's state alone
-        if (this.cancelTokenSource === source) {
+        if (toRaw(this.cancelTokenSource) === source) {
           this.cancelTokenSource = null;
           this.isLoading = false;
         }

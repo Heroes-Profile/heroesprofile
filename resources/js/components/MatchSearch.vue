@@ -288,6 +288,8 @@
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
   import { formatGameDate, formatDate as formatLocalDate } from '../utils/formatGameDate';
   import Cookies from 'js-cookie';
 
@@ -392,7 +394,7 @@
           }
         }finally {
           // A request a newer one cancelled leaves the newer one's state alone
-          if (this.cancelTokenSource === source) {
+          if (toRaw(this.cancelTokenSource) === source) {
             this.cancelTokenSource = null;
             this.isLoading = false;
           }

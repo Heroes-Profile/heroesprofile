@@ -232,6 +232,8 @@
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
 import { toBlob } from 'html-to-image';
 import { formatDurationText } from '../../utils/formatDuration';
 
@@ -434,7 +436,7 @@ function cardFonts() {
         this.loadError = this.$loadError(error, () => this.getData());
         }finally {
           // A request a newer one cancelled leaves the newer one's state alone
-          if (this.cancelTokenSource === source) {
+          if (toRaw(this.cancelTokenSource) === source) {
             this.cancelTokenSource = null;
             this.isLoading = false;
             this.asyncLoading = false;

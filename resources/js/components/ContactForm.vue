@@ -52,6 +52,8 @@
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
 const RECAPTCHA_MESSAGE = "We couldn't verify this message with reCAPTCHA. Please allow reCAPTCHA (google.com) in your browser or blocker and try again, or email contact@heroesprofile.com directly.";
 const SEND_FAILED_MESSAGE = "Your message wasn't sent. Please try again in a minute, or email contact@heroesprofile.com directly.";
 
@@ -170,7 +172,7 @@ export default {
         this.sendError = error.response?.data?.error === 'recaptcha_failed' ? RECAPTCHA_MESSAGE : SEND_FAILED_MESSAGE;
       }finally {
         // A request a newer one cancelled leaves the newer one's state alone
-        if (this.cancelTokenSource === source) {
+        if (toRaw(this.cancelTokenSource) === source) {
           this.cancelTokenSource = null;
           this.isLoading = false;
         }

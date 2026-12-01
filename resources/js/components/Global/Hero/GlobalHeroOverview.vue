@@ -332,6 +332,8 @@
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
 import { formatDuration } from '../../../utils/formatDuration';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 
@@ -733,7 +735,7 @@ export default {
         }
         this.loadError = this.$loadError(error, () => this.getData());
       }
-      if (this.cancelTokenSource === source) {
+      if (toRaw(this.cancelTokenSource) === source) {
         this.cancelTokenSource = null;
         this.isLoading = false;
       }
