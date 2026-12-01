@@ -16,13 +16,25 @@ use Illuminate\Support\Facades\Log;
  * replay_id % 1000 below the sample threshold), so global stats are never skewed toward the
  * people who use the tool.
  *
- * Results are cached per player, tab and filter set, keyed on the player's processed-game
- * count, so they refresh exactly when new games land.
+ * A tab's queries run twice: once for the player ("you", "usual"), cached per player, tab and
+ * filter set and keyed on the player's processed-game count, so it refreshes exactly when new
+ * games land; and once for "global", cached per tab and filter set for every player, refreshed daily.
  */
 class AnalyticsQueryService
 {
     // Emote wheel commands: they say nothing about how a game was played
     private const COSMETIC_ABILITIES = ['LootSpray', 'LootYellVoiceLine', 'Taunt'];
+
+    // Queries with no global rows, skipped in the global run
+    private const MINE_ONLY = [
+        'death_points', 'nemesis_heroes', 'nemesis_players', 'victim_heroes', 'victim_players',
+        'heatmap', 'map_games',
+        'not_yet', 'mine', 'recent', 'events', 'last_events',
+        'mine_vs_stacks', 'games', 'disconnects',
+    ];
+
+    // Queries with only global rows, skipped in the player's run
+    private const GLOBAL_ONLY = ['signals', 'compare', 'beat_stacks', 'weights'];
 
     public const TABS = ['deaths', 'map', 'positioning', 'objectives', 'timelines', 'activity', 'sessions', 'coaching', 'stacks'];
 
@@ -44,10 +56,14 @@ class AnalyticsQueryService
         $nightly = in_array($tab, ['coaching', 'sessions', 'positioning', 'objectives'], true) ? ':'.$this->coachingVersion() : '';
         // A tab's own version, raised when its data gains a field (map: map_games), so its old caches rebuild
         $shape = ['map' => '.2'][$tab] ?? '';
-        $key = 'analytics:tab:v'.config('analytics.latest_extract_v').'.13:'.$tab.$shape.':'.$region.':'.$blizzId.':'.$processed.':'.$threshold.$nightly.':'.md5(json_encode($filters));
+        $version = 'v'.config('analytics.latest_extract_v').'.14:'.$tab.$shape;
+        $queries = $this->queries($tab);
 
-        return Cache::remember($key, now()->addDays(7), function () use ($tab, $blizzId, $region, $filters, $threshold) {
-            $params = [
+        $global = $this->globalRows($version, $queries, $filters, $threshold, $nightly);
+
+        $key = 'analytics:tab:'.$version.':'.$region.':'.$blizzId.':'.$processed.':'.$threshold.$nightly.':'.md5(json_encode($filters));
+        $mine = Cache::remember($key, now()->addDays(7), function () use ($tab, $queries, $blizzId, $region, $filters, $threshold) {
+            $rows = $this->run(array_diff_key($queries, array_flip(self::GLOBAL_ONLY)), [
                 'blizz' => $blizzId,
                 'region' => $region,
                 'game_types' => array_values($filters['game_types']),
@@ -56,25 +72,68 @@ class AnalyticsQueryService
                 'cutover' => config('analytics.cutover'),
                 'sample' => $threshold,
                 'replay' => $filters['replay'] ?? 0,
-            ];
-
-            $data = $this->run($this->queries($tab), $params);
+                'layer' => 'mine',
+            ]);
 
             if ($tab === 'deaths') {
-                $data['nemesis_players'] = $this->withBattletags($data['nemesis_players'], $region);
-                $data['victim_players'] = $this->withBattletags($data['victim_players'], $region);
+                $rows['nemesis_players'] = $this->withBattletags($rows['nemesis_players'], $region);
+                $rows['victim_players'] = $this->withBattletags($rows['victim_players'], $region);
             }
 
-            if ($tab === 'deaths' || $tab === 'map') {
-                $data['layout'] = $this->layout();
-            }
-
-            if ($tab === 'activity') {
-                $data['ability_usage'] = $this->namedAbilities($data['ability_usage'], $data['hero_games']);
-            }
-
-            return $data;
+            return $rows;
         });
+
+        // Global rows first, so queries ordered by who keep their order
+        $data = [];
+        foreach (array_keys($queries) as $name) {
+            $data[$name] = array_merge($global[$name] ?? [], $mine[$name] ?? []);
+        }
+
+        if ($tab === 'deaths' || $tab === 'map') {
+            $data['layout'] = $this->layout();
+        }
+
+        if ($tab === 'activity') {
+            // The global run covers every hero; keep the ones the player played
+            $heroes = array_flip(array_map(fn ($row) => (int) $row['hero_id'], array_filter($mine['hero_games'], fn ($row) => $row['who'] === 'you')));
+            $played = fn ($row) => $row['who'] !== 'global' || isset($heroes[(int) $row['hero_id']]);
+            $data['hero_games'] = array_values(array_filter($data['hero_games'], $played));
+            $data['ability_usage'] = $this->namedAbilities(array_values(array_filter($data['ability_usage'], $played)), $data['hero_games']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * A tab's global rows under the filters, the same for every player. Refreshed daily as the
+     * sample grows, and with the nightly tables for the tabs that read them.
+     *
+     * @param  array<string, string>  $queries
+     * @param  array<string, mixed>  $filters
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    private function globalRows(string $version, array $queries, array $filters, int $threshold, string $nightly): array
+    {
+        $queries = array_diff_key($queries, array_flip(self::MINE_ONLY));
+        if ($queries === []) {
+            return [];
+        }
+
+        $shared = [
+            'game_types' => array_values($filters['game_types']),
+            'maps' => array_values($filters['maps']),
+            'hero' => $filters['hero'],
+        ];
+        $key = 'analytics:tab-global:'.$version.':'.$threshold.$nightly.':'.md5(json_encode($shared));
+
+        return Cache::remember($key, now()->addDay(), fn () => $this->run($queries, $shared + [
+            'blizz' => 0,
+            'region' => 0,
+            'cutover' => config('analytics.cutover'),
+            'sample' => $threshold,
+            'replay' => 0,
+            'layer' => 'global',
+        ]));
     }
 
     /** When the coaching tables were last rebuilt, checked every 10 minutes. */
@@ -245,6 +304,7 @@ class AnalyticsQueryService
                 LEFT JOIN death_minutes dd USING (who, minute)
                 LEFT JOIN takedown_minutes td USING (who, minute)
                 ORDER BY a.who, a.minute'], [
+                'layer' => 'all',
                 'blizz' => $blizzId,
                 'region' => $region,
                 'game_types' => array_values($filters['game_types']),
@@ -283,6 +343,7 @@ class AnalyticsQueryService
      * Shared CTEs. `games`: the player's games under the filters. `pg`: "you" and
      * "global" player-games in one shape (who, replay_id, blizz, team, hero_id, winner). With @replay set (one
      * game), "you" is that game and "usual" is your other games on the same hero, any map or mode.
+     * The layer parameter picks the rows: 'mine' (you, usual), 'global' or 'all'.
      */
     private function ctes(): string
     {
@@ -298,25 +359,19 @@ class AnalyticsQueryService
             ),
             pg AS (
               SELECT 'you' AS who, replay_id, @blizz AS blizz, team, hero_id, winner FROM games
+              WHERE @layer != 'global'
               UNION ALL
               SELECT 'usual', replay_id, blizz_id, team, hero_id, winner
               FROM `{dataset}.player_match`
-              WHERE @replay != 0 AND game_date >= @cutover AND blizz_id = @blizz AND region = @region
+              WHERE @layer != 'global' AND @replay != 0 AND game_date >= @cutover AND blizz_id = @blizz AND region = @region
                 AND hero_id = @hero AND replay_id != @replay
               UNION ALL
               SELECT 'global', replay_id, blizz_id, team, hero_id, winner
               FROM `{dataset}.player_match`
-              WHERE game_date >= @cutover AND sample_bucket < @sample
+              WHERE @layer != 'mine' AND game_date >= @cutover AND sample_bucket < @sample
                 AND (IFNULL(ARRAY_LENGTH(@game_types), 0) = 0 OR game_type IN UNNEST(@game_types))
                 AND (IFNULL(ARRAY_LENGTH(@maps), 0) = 0 OR game_map IN UNNEST(@maps))
                 AND (@hero = 0 OR hero_id = @hero)
-            ),
-            bases AS (
-              -- Where each team's heroes first appear: their own base
-              SELECT hp.replay_id, hp.team, AVG(p.x) AS base_x, AVG(p.y) AS base_y
-              FROM `{dataset}.hero_positions` hp, UNNEST(hp.points) p WITH OFFSET o
-              WHERE hp.game_date >= @cutover AND o = 0 AND hp.replay_id IN (SELECT replay_id FROM pg)
-              GROUP BY hp.replay_id, hp.team
             )
             SQL;
     }
@@ -341,19 +396,20 @@ class AnalyticsQueryService
             death_ctx AS (
               SELECT pg.who, pg.replay_id, pg.blizz, pg.team, d.t_s, d.x, d.y, d.game_map,
                 ARRAY_LENGTH(d.killer_blizz_ids) AS killers,
-                SQRT(POW(d.x - eb.base_x, 2) + POW(d.y - eb.base_y, 2)) < SQRT(POW(d.x - ob.base_x, 2) + POW(d.y - ob.base_y, 2)) AS enemy_half,
-                (SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.replay_id = d.replay_id AND l.team = pg.team AND l.t_s <= d.t_s) AS own_level,
-                (SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.replay_id = d.replay_id AND l.team != pg.team AND l.t_s <= d.t_s) AS enemy_level
+                SQRT(POW(d.x - eb.x, 2) + POW(d.y - eb.y, 2)) < SQRT(POW(d.x - ob.x, 2) + POW(d.y - ob.y, 2)) AS enemy_half,
+                (SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.game_date >= @cutover AND l.replay_id = d.replay_id AND l.team = pg.team AND l.t_s <= d.t_s) AS own_level,
+                (SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.game_date >= @cutover AND l.replay_id = d.replay_id AND l.team != pg.team AND l.t_s <= d.t_s) AS enemy_level
               FROM pg
               JOIN `{dataset}.deaths` d ON d.replay_id = pg.replay_id AND d.victim_blizz_id = pg.blizz AND d.game_date >= @cutover
-              LEFT JOIN bases ob ON ob.replay_id = pg.replay_id AND ob.team = pg.team
-              LEFT JOIN bases eb ON eb.replay_id = pg.replay_id AND eb.team != pg.team
+              -- Each team's base: where its heroes first appear, the same spot every game on a map
+              LEFT JOIN `{dataset}.map_bases` ob ON ob.game_map = d.game_map AND ob.team = pg.team
+              LEFT JOIN `{dataset}.map_bases` eb ON eb.game_map = d.game_map AND eb.team != pg.team
             )
             SQL;
 
         $phase = 'CASE WHEN t_s < 300 THEN 0 WHEN t_s < 600 THEN 1 WHEN t_s < 900 THEN 2 WHEN t_s < 1200 THEN 3 ELSE 4 END';
 
-        $levelAt = fn (string $team, string $seconds) => "(SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.replay_id = pg.replay_id AND l.team {$team} pg.team AND l.t_s <= {$seconds})";
+        $levelAt = fn (string $team, string $seconds) => "(SELECT MAX(level) FROM `{dataset}.team_levels` l WHERE l.game_date >= @cutover AND l.replay_id = pg.replay_id AND l.team {$team} pg.team AND l.t_s <= {$seconds})";
 
         return match ($tab) {
             'deaths' => [
@@ -532,10 +588,10 @@ class AnalyticsQueryService
                     FROM pg JOIN `{dataset}.talent_picks` tp ON tp.replay_id = pg.replay_id AND tp.blizz_id = pg.blizz AND tp.game_date >= @cutover
                     GROUP BY pg.who, tp.tier ORDER BY pg.who, tp.tier',
 
-                // Global only for the heroes the player has played, to keep the result small
+                // The player's run: their heroes only. The global run covers every hero, and tab() keeps the player's
                 'hero_games' => $this->ctes().'
                     SELECT who, hero_id, COUNT(*) AS games
-                    FROM pg WHERE hero_id IN (SELECT hero_id FROM games)
+                    FROM pg WHERE @layer = "global" OR hero_id IN (SELECT hero_id FROM games)
                     GROUP BY who, hero_id',
 
                 'ability_usage' => $this->ctes().',
@@ -548,7 +604,7 @@ class AnalyticsQueryService
                       FROM pg
                       JOIN `{dataset}.ability_usage` u ON u.replay_id = pg.replay_id AND u.blizz_id = pg.blizz AND u.game_date >= @cutover
                       JOIN `{dataset}.match` m ON m.replay_id = pg.replay_id AND m.game_date >= @cutover
-                      WHERE pg.hero_id IN (SELECT hero_id FROM games)
+                      WHERE @layer = "global" OR pg.hero_id IN (SELECT hero_id FROM games)
                       GROUP BY pg.who, pg.hero_id, pg.replay_id, pg.blizz, u.abil_link, build
                     )
                     SELECT who, hero_id, build, abil_link, COUNT(*) AS games_used, SUM(top.uses) AS uses,
