@@ -3610,6 +3610,7 @@
     "Popularity": "Популярность",
     "Popularity %": "Популярность",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "Популярность = процент выбора + процент банов. Изменение — по сравнению с предыдущим патчем.",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "Популярность = процент выбора + процент банов: как часто герой участвовал в драфте — был выбран или забанен.",
     "Popularity Per Patch": "Популярность по патчам",
     "Popups": "Всплывающие окна",
     "Port to it once and you are done — there is no second address to move to afterwards.": "Перейдите на него один раз — и всё: второго адреса, на который придётся переезжать, не будет.",

@@ -3607,6 +3607,7 @@
     "Popularity": "Popularité",
     "Popularity %": "Popularité %",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "Popularité = taux de sélection + taux de bannissement. L'écart est calculé par rapport au patch précédent.",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "Popularité = taux de sélection + taux de bannissement : fréquence à laquelle le héros a fait partie de la draft, sélectionné ou banni.",
     "Popularity Per Patch": "Popularité par patch",
     "Popups": "Infobulles",
     "Port to it once and you are done — there is no second address to move to afterwards.": "Une seule migration suffit — il n'y aura pas d'autre adresse vers laquelle migrer ensuite.",

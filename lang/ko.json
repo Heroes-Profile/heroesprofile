@@ -3607,6 +3607,7 @@
     "Popularity": "인기도",
     "Popularity %": "인기도 %",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "인기도 = 선택률 + 금지율. 변화는 이전 패치 대비입니다.",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "인기도 = 선택률 + 금지율: 해당 영웅이 드래프트에서 선택되거나 금지된 빈도입니다.",
     "Popularity Per Patch": "패치별 인기도",
     "Popups": "팝업",
     "Port to it once and you are done — there is no second address to move to afterwards.": "한 번만 이전하면 끝입니다 — 이후에 다시 옮겨야 할 주소는 없습니다.",

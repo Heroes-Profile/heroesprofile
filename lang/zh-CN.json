@@ -3607,6 +3607,7 @@
     "Popularity": "热度",
     "Popularity %": "热度 %",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "热度 = 选取率 + 禁用率。变化为与上一个补丁的对比。",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "热度 = 选取率 + 禁用率：该英雄在征召中出现的频率，包括被选择和被禁用。",
     "Popularity Per Patch": "各版本热度",
     "Popups": "弹出框",
     "Port to it once and you are done — there is no second address to move to afterwards.": "只需迁移一次即可——之后不会再有需要迁移的第二个地址。",

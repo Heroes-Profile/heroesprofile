@@ -3607,6 +3607,7 @@
     "Popularity": "Popularidad",
     "Popularity %": "Popularidad %",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "Popularidad = tasa de selección + tasa de baneo. El cambio se compara con el parche anterior.",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "Popularidad = tasa de selección + tasa de baneo: frecuencia con la que el héroe formó parte de la fase de selección, ya sea elegido o baneado.",
     "Popularity Per Patch": "Popularidad por parche",
     "Popups": "Ventanas emergentes",
     "Port to it once and you are done — there is no second address to move to afterwards.": "Migra a ella una vez y listo: no habrá una segunda dirección a la que pasar después.",

@@ -3607,6 +3607,7 @@
     "Popularity": "熱度",
     "Popularity %": "熱度 %",
     "Popularity = pick rate + ban rate. Change is compared to the previous patch.": "熱度 = 選取率 + 禁用率。變化為與上一個版本比較。",
+    "Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.": "熱度 = 選取率 + 禁用率：英雄在選角階段出現（被選擇或被禁用）的頻率。",
     "Popularity Per Patch": "各版本熱度",
     "Popups": "彈出框",
     "Port to it once and you are done — there is no second address to move to afterwards.": "只需移植一次即可完成——之後不會再有其他位址需要遷移。",

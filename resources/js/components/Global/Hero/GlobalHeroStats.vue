@@ -121,7 +121,7 @@
 
       <dynamic-banner-ad v-if="!tierListCollapsed" :patreon-user="patreonUser" :index="1" :mobile-override="false"></dynamic-banner-ad>
 
-      <panel-box title="Hero Win Rates" subtitle="Popularity = pick rate + ban rate. Change is compared to the previous patch.">
+      <panel-box title="Hero Win Rates">
         <template #right>
           <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
         </template>
@@ -156,7 +156,17 @@
                   {{ $t('Change') }}<sort-indicator :column="'win_rate_change'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('popularity')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
-                  {{ $t('Popularity') }}<sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                  <!-- How popularity is worked out, explained here rather than under the title -->
+                  <div class="inline-flex items-center">
+                    {{ $t('Popularity') }}
+                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                      <slot>
+                        <div>
+                          <p>{{ $t('Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.') }}</p>
+                        </div>
+                      </slot>
+                    </round-image>
+                  </div><sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('pick_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'pick_rate' }">
                   {{ $t('Pick Rate') }}<sort-indicator :column="'pick_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
@@ -286,7 +296,7 @@
       </div>
 
       <!-- The table is what's loading, so the message sits on its tab -->
-      <panel-box title="Hero Win Rates" subtitle="Popularity = pick rate + ban rate. Change is compared to the previous patch." :skeleton="true" class="relative md:!rounded-tl-none">
+      <panel-box title="Hero Win Rates" :skeleton="true" class="relative md:!rounded-tl-none">
         <loading-component :compact="true" :tab="true" :textoverride="true">{{ loadingMessage }}</loading-component>
         <template #right>
           <div class="relative">
