@@ -267,6 +267,8 @@
         scaleTableToFit(this.$refs.buildsskeleton, this.$refs.buildsskeletonbox);
       }
       window.addEventListener('popstate', this.restoreHistoryState);
+      // Back and Forward are handled here, so app.js doesn't reload the page for them
+      window.handlesHistory = true;
       history.replaceState(this.historyState(), '');
       if(!this.inputhero){
         this.getTalentBuildDataAll();
@@ -274,6 +276,7 @@
     },
     beforeUnmount() {
       window.removeEventListener('popstate', this.restoreHistoryState);
+      window.handlesHistory = false;
     },
     computed: {
       isSLRank() {

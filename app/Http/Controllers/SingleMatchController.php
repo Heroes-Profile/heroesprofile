@@ -154,14 +154,14 @@ class SingleMatchController extends Controller
 
         $validator = Validator::make($request->all(), $validationRules);
 
-        // A replay ID that can't exist is a missing match: JSON in every environment, so the page shows not found
-        // instead of being handed the home page's HTML by a redirect
+        // JSON in every environment, not a redirect home that hands the page the home page's HTML. Still a 200, as /api/v1
+        // has always answered it (the old design reads it); the page shows a missing match for it
         if ($validator->fails()) {
-            return response()->json([
+            return [
                 'data' => $request->all(),
                 'errors' => $validator->errors()->all(),
                 'status' => 'failure to validate inputs',
-            ], 404);
+            ];
         }
 
         $this->esport = $request['esport'];

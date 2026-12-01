@@ -37,7 +37,7 @@
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 flex flex-col gap-6">
       <!-- The player across the top: name, win rate and their latest team, then the eight numbers -->
       <panel-box :divider="false" class="!gap-6">
-        <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-center">
+        <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-center">
           <div class="flex items-center gap-4 min-w-0">
             <img v-if="mostPlayedHero" class="w-20 h-20 shrink-0 rounded-full object-cover bg-surface-3 text-[0rem]" :src="`/images/heroes/${mostPlayedHero.short_name}.png`" :alt="$heroName(mostPlayedHero)"/>
             <div class="flex flex-col min-w-0">
@@ -99,7 +99,7 @@
           <div class="flex flex-col gap-4">
             <div v-for="group in againstGroups" :key="group.label" class="flex flex-col gap-2">
               <h4 class="text-sm text-subtext">{{ $t(group.label) }}</h4>
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 <div v-for="item in group.items" :key="item.hero.id" class="flex items-center gap-2 rounded bg-surface-1 px-2 py-2 min-w-0">
                   <hero-image-wrapper size="small" :hero="item.hero">
                     <image-hover-box :title="$heroName(item.hero)" :paragraph-one="item.inputhover"></image-hover-box>
@@ -169,7 +169,7 @@
       <panel-box :divider="false" class="!gap-6 relative md:!rounded-tl-none">
         <loading-component :compact="true" :tab="true" :overrideimage="league.loaderImage"></loading-component>
         <!-- The player card's own blocks with grey text, so each is its loaded size -->
-        <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-center">
+        <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-center">
           <div class="flex items-center gap-4 min-w-0">
             <skeleton-box class="w-20 h-20 shrink-0 !rounded-full"></skeleton-box>
             <div class="flex flex-col min-w-0">
@@ -219,7 +219,7 @@
           <div class="flex flex-col gap-4">
             <div v-for="label in ['Most wins against', 'Most losses against']" :key="label" class="flex flex-col gap-2">
               <h4 class="text-sm"><span class="skeleton-text">{{ $t(label) }}</span></h4>
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 <div v-for="tile in 5" :key="tile" class="flex items-center gap-2 rounded bg-surface-1 px-2 py-2 min-w-0">
                   <skeleton-box class="w-10 h-10 shrink-0 !rounded-full"></skeleton-box>
                   <div class="flex flex-col min-w-0">

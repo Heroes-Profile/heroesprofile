@@ -135,7 +135,8 @@ export default {
     async getData(page){
       this.loadError = null;
       const lastPage = this.data && this.data.pagination.last_page;
-      if (this.isLoading || page < 1 || (lastPage && page > lastPage)) {
+      // A request still loading is cancelled below, so a newer page or filter replaces it
+      if (page < 1 || (lastPage && page > lastPage)) {
         return;
       }
 

@@ -138,7 +138,7 @@
 
       <panel-box title="Experience" subtitle="Team experience over the course of the match." :skeleton="true" :divider="false">
         <!-- The chart's own height: 400px, 260px under 1024px -->
-        <skeleton-box class="h-[400px] max-lg:h-[260px] w-full rounded-control"></skeleton-box>
+        <skeleton-box class="h-[400px] max-md:h-[260px] w-full rounded-control"></skeleton-box>
       </panel-box>
     </div>
   </div>

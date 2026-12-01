@@ -99,6 +99,8 @@
         </tr>
       </tbody>
     </table>
+    <!-- The filters matched no games: say so rather than leave a bare header row -->
+    <p v-if="!sortedData.length" class="text-center text-subtext py-6">{{ $t('No games match these filters.') }}</p>
     </div>
     </panel-box>
   </div>

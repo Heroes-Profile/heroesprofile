@@ -108,6 +108,7 @@ export default {
     return {
       loadError: null,
       isLoading: false,
+      cancelTokenSource: null,
       data: null,
       sortKey: '',
       sortDir: 'desc',
@@ -148,11 +149,17 @@ export default {
     },
     async getNgsData(page){
       this.loadError = null;
-      if (this.isLoading || page < 1 || (this.data && page > this.data.last_page)) {
+      if (page < 1 || (this.data && page > this.data.last_page)) {
         return;
       }
       this.data = null;
       this.isLoading = true;
+      // A request still loading is cancelled, so a newer page or filter replaces it
+      if (this.cancelTokenSource) {
+        this.cancelTokenSource.cancel('Request canceled');
+      }
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
       try{
         const response = await this.$axios.post(`${this.league.api}/match/history`, {
           ...this.league.params,
@@ -162,13 +169,17 @@ export default {
           division: this.ngsDivision,
           team: this.ngsTeam,
           pagination_page: page,
-        });
+        }, { cancelToken: source.token });
         this.ngsFilterOptions = response.data.filters;
         this.data = response.data;
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getNgsData(page));
       }finally {
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     ngsFilterChange(eventPayload) {

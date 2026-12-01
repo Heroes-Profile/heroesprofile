@@ -258,7 +258,8 @@ export default {
     },
     async getRecentMatches(page){
       this.loadError = null;
-      if (this.isLoading || page < 1 || (this.recentMatchesData && page > this.recentMatchesData.pagination.last_page)) {
+      // A request still loading is cancelled below, so a newer page or filter replaces it
+      if (page < 1 || (this.recentMatchesData && page > this.recentMatchesData.pagination.last_page)) {
         return;
       }
 

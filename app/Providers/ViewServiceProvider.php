@@ -23,7 +23,9 @@ class ViewServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        View::composer('*', function ($view) {
+        // Only the layout shows the search accounts (both designs: resources/old/views overrides layouts.app on old.*
+        // hosts), so they're worked out once per page instead of for every partial and email view
+        View::composer('layouts.app', function ($view) {
             // These cookies are plain JSON the browser controls; anything malformed is dropped rather than rendered.
             $globalDataService = app(GlobalDataService::class);
             $regions = $globalDataService->getRegionIDtoString();

@@ -662,13 +662,14 @@ class EsportOtherController extends Controller
 
         $validator = Validator::make($request->all(), $validationRules);
 
-        // JSON in every environment: a redirect home would hand the page the home page's HTML as data
+        // JSON in every environment, not a redirect home that hands the page the home page's HTML. Still a 200, as /api/v1
+        // has always answered it (the old design reads it)
         if ($validator->fails()) {
             return response()->json([
                 'data' => $request->all(),
                 'status' => 'failure to validate inputs',
                 'errors' => $validator->errors(),
-            ], 422);
+            ]);
         }
 
         $series = $request['series'];

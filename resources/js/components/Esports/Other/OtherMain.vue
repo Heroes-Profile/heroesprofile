@@ -81,6 +81,7 @@ export default {
     return {
       loadError: null,
       isLoading: false,
+      cancelTokenSource: null,
       data: null,
 
       inputseries: null,
@@ -125,11 +126,17 @@ export default {
     },
     async getMatches(page){
       this.loadError = null;
-      if (this.isLoading || page < 1) {
+      if (page < 1) {
         return;
       }
       this.data = null;
       this.isLoading = true;
+      // A request still loading is cancelled, so a newer page or filter replaces it
+      if (this.cancelTokenSource) {
+        this.cancelTokenSource.cancel('Request canceled');
+      }
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
       try{
         const response = await this.$axios.post(`/api/v1/esports/other/get/all/matches`, {
           series: this.inputseries,
@@ -143,6 +150,7 @@ export default {
           pagination_page: page,
         }, 
         {
+          cancelToken: source.token,
         });
 
         this.data = response.data;
@@ -150,7 +158,11 @@ export default {
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getMatches(page));
       }finally {
-        this.isLoading = false;
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (this.cancelTokenSource === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+        }
       }
     },
     

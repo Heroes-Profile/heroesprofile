@@ -202,7 +202,7 @@ export default {
     localRankName,
     async getData(){
       try{
-        const response = await this.$axios.post("/api/v1/player/realrank", {
+        const response = await this.$axios.post("/api/v2/player/realrank", {
           blizz_id: this.blizzid,
           region: this.region,
         });

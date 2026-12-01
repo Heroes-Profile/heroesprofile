@@ -221,8 +221,13 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
 
     // Player data
     // Player pages: the classic design (old.* hosts) on the V1 controllers, the redesign on V2. Picked when the routes
-    // load, so this needs the routes uncached (no route:cache)
-    $player = fn (string $controller) => 'App\\Http\\Controllers\\'.(ClassicDesign::active() ? 'V1' : 'V2').'\\Player\\'.$controller;
+    // load, so this needs the routes uncached (no route:cache). A page whose controller didn't change has no V2 copy and
+    // uses the V1 one on both
+    $player = function (string $controller) {
+        $v2 = 'App\\Http\\Controllers\\V2\\Player\\'.$controller;
+
+        return ! ClassicDesign::active() && class_exists($v2) ? $v2 : 'App\\Http\\Controllers\\V1\\Player\\'.$controller;
+    };
 
     Route::get('Player/{battletag}/{blizz_id}/{region}', [$player('PlayerController'), 'show'])->middleware('checkIfPrivateProfilePage');
     Route::get('Player/{battletag}/{blizz_id}/{region}/FriendFoe', [$player('FriendFoeController'), 'show'])->middleware('checkIfPrivateProfilePage');

@@ -115,7 +115,8 @@ export default {
   methods: {
     async getData(page){
       this.loadError = null;
-      if (this.isLoading || page < 1 || (this.data && page > this.data.pagination.last_page)) {
+      // A request still loading is cancelled below, so a newer page or filter replaces it
+      if (page < 1 || (this.data && page > this.data.pagination.last_page)) {
         return;
       }
       this.data = null;

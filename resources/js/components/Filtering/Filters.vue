@@ -1622,7 +1622,7 @@
         this.ffSearchResults = null;
         this.ffSearchOpen = true;
         try {
-          const response = await this.$axios.post('/api/v1/player/friendfoe/search', {
+          const response = await this.$axios.post('/api/v2/player/friendfoe/search', {
             userinput: query,
             region: this.ffregioninput,
             blizz_id: this.ffprofileblizzid || null,
