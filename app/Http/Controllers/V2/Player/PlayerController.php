@@ -222,13 +222,14 @@ class PlayerController extends Controller
             return null;
         }
 
+        $state['matches'] = $this->stateMatches($state);
+
+        if ($this->globalDataService->usesProductionCaching()) {
+            $state = $this->refreshPendingRatings($params['hash'], $state, $params['blizz_id']);
+        }
+
         // Round trip so matches/hero_data are plain arrays
         $profile = (new ProfilePage)->forceFill(json_decode(json_encode($state), true));
-
-        if ($this->globalDataService->usesProductionCaching() && $this->refreshPendingRatings($profile, $params['blizz_id'])) {
-            PlayerStatsCache::where('params_hash', $params['hash'])
-                ->update(['data' => json_encode($profile->getAttributes())]);
-        }
 
         $profile->weekday_data = $request['show_weekday'] ? $profile->weekday_data : null;
 
@@ -409,7 +410,7 @@ class PlayerController extends Controller
             // replayIDs land out of order, so this is kept for reference only; counted_until is what's been counted
             $state['latest_replayID'] = max((int) $window['totals']['latest_replayID'], (int) $state['latest_replayID']);
 
-            $state['matches'] = collect($state['matches'])->merge($window['matches'])->sortByDesc('game_date')->take(7)->values()->all();
+            $state['matches'] = collect($this->stateMatches($state))->merge($window['matches'])->sortByDesc('game_date')->take(7)->values()->all();
             $state['hero_data'] = $this->addWinLoss($state['hero_data'], $window['hero_data']);
             $state['map_data'] = $this->addWinLoss($state['map_data'], $window['map_data']);
 
@@ -863,37 +864,70 @@ class PlayerController extends Controller
     /**
      * Recent matches can be stored before their MMR is calculated, at 1800. Swaps in
      * the calculated ratings once they exist, so each is looked up until it lands
-     * rather than on every load forever. Returns whether anything changed.
+     * rather than on every load forever. Returns the state with them swapped in.
      */
-    private function refreshPendingRatings($data, $blizz_id): bool
+    private function refreshPendingRatings(string $paramsHash, array $state, $blizz_id): array
     {
-        $matches = json_decode(is_string($data->matches) ? $data->matches : json_encode($data->matches), true) ?? [];
-        $changed = false;
+        $ratings = [];
 
-        foreach ($matches as $key => $match) {
+        foreach ($state['matches'] as $match) {
             if (round(1800 + 40 * $match['player_conservative_rating']) != 1800) {
                 continue;
             }
 
             $updated = $this->getUpdatedMMRValues($match['replayID'], $blizz_id);
 
-            if (! $updated || round(1800 + 40 * $updated->player_conservative_rating) == 1800) {
-                continue;
+            if ($updated && round(1800 + 40 * $updated->player_conservative_rating) != 1800) {
+                $ratings[$match['replayID']] = $updated;
             }
-
-            foreach (['player', 'hero', 'role', 'map'] as $type) {
-                $matches[$key]["{$type}_conservative_rating"] = $updated->{"{$type}_conservative_rating"};
-                $matches[$key]["{$type}_change"] = $updated->{"{$type}_change"};
-            }
-
-            $changed = true;
         }
 
-        if ($changed) {
-            $data->matches = json_encode($matches);
+        if (! $ratings) {
+            return $state;
         }
 
-        return $changed;
+        $apply = function (array $state) use ($ratings) {
+            $state['matches'] = $this->stateMatches($state);
+
+            foreach ($state['matches'] as &$match) {
+                if (! $rating = $ratings[$match['replayID']] ?? null) {
+                    continue;
+                }
+
+                foreach (['player', 'hero', 'role', 'map'] as $type) {
+                    $match["{$type}_conservative_rating"] = $rating->{"{$type}_conservative_rating"};
+                    $match["{$type}_change"] = $rating->{"{$type}_change"};
+                }
+            }
+            unset($match);
+
+            return $state;
+        };
+
+        // Under the state lock and onto the stored row, so games added meanwhile aren't overwritten
+        $this->withStateLock($paramsHash, function () use ($paramsHash, $apply) {
+            $row = PlayerStatsCache::where('params_hash', $paramsHash)->first();
+
+            if ($row) {
+                $row->update(['data' => json_encode($apply(json_decode($row->data, true)))]);
+            }
+        });
+
+        return $apply($state);
+    }
+
+    /** The state's newest 7 matches as a list; rows stored by the old rating refresh hold them, or part of them, as a JSON string */
+    private function stateMatches(array $state): array
+    {
+        $matches = $state['matches'] ?? [];
+        $matches = is_string($matches) ? (json_decode($matches, true) ?? []) : $matches;
+
+        return collect($matches)
+            ->flatMap(fn ($match) => is_string($match) ? (json_decode($match, true) ?? []) : [$match])
+            ->sortByDesc('game_date')
+            ->take(7)
+            ->values()
+            ->all();
     }
 
     private function getUpdatedMMRValues($replayID, $blizz_id)

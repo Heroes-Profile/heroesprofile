@@ -45,7 +45,10 @@ trait IncrementalPlayerCache
 
         if (! $this->globalDataService->hasGamesAddedBetween($blizz_id, $region, $row->counted_until, $until, $filters)) {
             if (Carbon::parse($row->counted_until)->diffInSeconds(Carbon::parse($until)) >= $this->cutoffRefreshSeconds) {
-                $row->update(['counted_until' => $until]);
+                // Only if no merge stored a later cutoff meanwhile, or those games would be counted again
+                PlayerStatsCache::where('params_hash', $paramsHash)
+                    ->where('counted_until', $row->counted_until)
+                    ->update(['counted_until' => $until]);
             }
 
             return $state;
