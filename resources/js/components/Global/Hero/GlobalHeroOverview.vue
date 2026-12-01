@@ -118,7 +118,8 @@
             <tbody class="text-center">
               <tr v-for="patch in list.patches" :key="patch.version">
                 <td class="text-left font-semibold">{{ patch.version }}</td>
-                <td><stat-bar :value="patch.win_rate.toFixed(2)" suffix="%" :color="$winRateColor(patch.win_rate)"></stat-bar></td>
+                <!-- Phones: just the number, as the Matchups pages do -->
+                <td><stat-bar class="max-md:hidden" :value="patch.win_rate.toFixed(2)" suffix="%" :color="$winRateColor(patch.win_rate)"></stat-bar><span class="md:hidden font-semibold text-header tabular-nums">{{ patch.win_rate.toFixed(2) }}%</span></td>
                 <td :class="['whitespace-nowrap', patch.change > 0 ? 'text-win' : patch.change < 0 ? 'text-loss' : 'text-subtext']">
                   <template v-if="patch.change === null">-</template>
                   <template v-else-if="patch.change > 0">&#9650; +{{ patch.change.toFixed(2) }}</template>
