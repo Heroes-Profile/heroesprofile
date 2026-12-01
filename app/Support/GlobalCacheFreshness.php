@@ -35,6 +35,15 @@ class GlobalCacheFreshness
 
         $computedAt = Cache::store('database')->get(self::key($cacheKey));
 
-        return $computedAt === null || time() - (int) $computedAt >= $window->fresh;
+        return $computedAt === null || time() - (int) $computedAt >= self::freshFor($cacheKey, $window->fresh);
+    }
+
+    /**
+     * 80-100% of the window, fixed per key. Results computed together would otherwise all go stale at the same
+     * minute and be refreshed together again, a burst of jobs at the same time every day.
+     */
+    private static function freshFor(string $cacheKey, int $fresh): int
+    {
+        return (int) round($fresh * (0.8 + 0.2 * (crc32($cacheKey) % 1000) / 999));
     }
 }

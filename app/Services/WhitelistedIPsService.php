@@ -32,6 +32,12 @@ class WhitelistedIPsService
      *
      * @return Collection
      */
+    /** Stores an answer found another way, so isWhitelisted() doesn't query again this request */
+    public static function remember(string $ip, bool $whitelisted): void
+    {
+        self::$checked[$ip] = $whitelisted;
+    }
+
     public static function getWhitelistedIPs()
     {
         return WhitelistIP::getAllWhitelistedIPs();

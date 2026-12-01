@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class BannedIPs extends Model
 {
@@ -31,6 +32,19 @@ class BannedIPs extends Model
     public static function isBanned($ip)
     {
         return self::where('ip', $ip)->exists();
+    }
+
+    /** Whether the IP is whitelisted, and its ban's id (null when not banned), in one query */
+    public static function whitelistAndBan(string $ip): object
+    {
+        $whitelist = (new WhitelistIP)->getTable();
+        $banned = (new self)->getTable();
+
+        return DB::connection((new self)->getConnectionName())->selectOne(
+            "SELECT EXISTS(SELECT 1 FROM {$whitelist} WHERE ip = ?) AS whitelisted,
+                (SELECT banned_ips_id FROM {$banned} WHERE ip = ? LIMIT 1) AS banned_ips_id",
+            [$ip, $ip]
+        );
     }
 
     /**
