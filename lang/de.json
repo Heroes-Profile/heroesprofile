@@ -1676,6 +1676,7 @@
     "Filter to one map, or several comma-separated, by name.": "Nach einer Karte oder mehreren, durch Kommas getrennt, per Name filtern.",
     "Filter to one role, by name.": "Nach einer Rolle filtern, per Name.",
     "filter, but every row carries its": "Filter, aber jede Zeile enthält das Feld",
+    "Filtering": "Filtern",
     "Filters": "Filter",
     "Filters cannot be changed until the draft is reset": "Die Filter können erst geändert werden, wenn der Draft zurückgesetzt wird",
     "Final Edition": "Letzte Ausgabe",

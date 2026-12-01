@@ -1676,6 +1676,7 @@
     "Filter to one map, or several comma-separated, by name.": "전장 하나 또는 쉼표로 구분한 여러 개로 필터(이름으로 지정).",
     "Filter to one role, by name.": "역할 하나로 필터(이름으로 지정).",
     "filter, but every row carries its": "필터는 없지만 모든 행에 다음 값이 포함됩니다:",
+    "Filtering": "필터링",
     "Filters": "필터",
     "Filters cannot be changed until the draft is reset": "드래프트를 초기화하기 전에는 필터를 변경할 수 없습니다",
     "Final Edition": "최종판",

@@ -375,12 +375,20 @@
             <p class="font-semibold text-white">{{ toggleButtonText }}</p>
             <p>{{ $t(advancedfiltersinfo || 'Advanced filters may take longer to run.') }}</p>
           </icon-with-hover>
-          <button v-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-gray-medium font-semibold h-10 flex-1 min-w-[7.5rem]">
-            {{ $t('Filter') }}
+          <!-- Loading: the disabled colours, reading Filtering. to Filtering.... over and over; the label swaps with the
+               site's drop transition and each dot fades in -->
+          <button v-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 flex-1 min-w-[7.5rem] disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
+            <transition name="drop" mode="out-in">
+              <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+              <span v-else key="filter">{{ $t('Filter') }}</span>
+            </transition>
           </button>
         </div>
-        <button v-else-if="!autoapply" :disabled="disabledFilter" @click="applyFilter" class="btn bg-blue enabled:hover:bg-[#425a8e] disabled:bg-gray-medium px-5 h-10">
-          {{ $t('Filter') }}
+        <button v-else-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] px-5 h-10 disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
+          <transition name="drop" mode="out-in">
+            <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+            <span v-else key="filter">{{ $t('Filter') }}</span>
+          </transition>
         </button>
 
         
@@ -677,6 +685,8 @@
     },
     data(){
       return {
+        // How many dots follow "Filtering" while the page loads: 1 to 4, round and round
+        loadingDots: 1,
         lastAppliedFilters: null,
         timeframetype: String,
         timeframe: Array,
@@ -1003,6 +1013,16 @@
       }
     },
     watch: {
+      isLoading: {
+        handler(loading) {
+          clearInterval(this.loadingDotsTimer);
+          this.loadingDots = 1;
+          if (loading) {
+            this.loadingDotsTimer = setInterval(() => { this.loadingDots = this.loadingDots % 4 + 1; }, 400);
+          }
+        },
+        immediate: true,
+      },
       // The mobile panel covers the screen, so the page behind it shouldn't scroll
       showNav(open){
         if(!this.compact && this.isMobileView()){
@@ -1045,6 +1065,7 @@
       },
     },
     unmounted(){
+      clearInterval(this.loadingDotsTimer);
       window.removeEventListener('resize', this.checkScreenWidth);
       if(this.rowObservers){
         this.rowObservers.forEach(observer => observer.disconnect());

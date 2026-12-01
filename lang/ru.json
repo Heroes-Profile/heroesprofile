@@ -1676,6 +1676,7 @@
     "Filter to one map, or several comma-separated, by name.": "Фильтр по одному полю боя или нескольким через запятую (по названию).",
     "Filter to one role, by name.": "Фильтр по одной роли, по названию.",
     "filter, but every row carries its": "нет, но в каждой строке указано своё значение",
+    "Filtering": "Фильтрация",
     "Filters": "Фильтры",
     "Filters cannot be changed until the draft is reset": "Фильтры нельзя изменить, пока драфт не сброшен",
     "Final Edition": "Последний выпуск",
