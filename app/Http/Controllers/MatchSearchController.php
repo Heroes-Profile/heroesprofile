@@ -419,11 +419,11 @@ class MatchSearchController extends Controller
     {
         $windowStart = $this->searchWindowStart();
 
-        $liveAtStart = SeasonGameVersion::where('date_added', '<', $windowStart)
-            ->orderByDesc('date_added')
+        $liveAtStart = SeasonGameVersion::where('patch_release_date', '<', $windowStart)
+            ->orderByDesc('patch_release_date')
             ->value('game_version');
 
-        return SeasonGameVersion::where('date_added', '>=', $windowStart)
+        return SeasonGameVersion::where('patch_release_date', '>=', $windowStart)
             ->pluck('game_version')
             ->when($liveAtStart, fn ($versions) => $versions->push($liveAtStart))
             ->all();

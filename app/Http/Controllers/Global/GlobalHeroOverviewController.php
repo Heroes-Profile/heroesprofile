@@ -42,7 +42,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     private const CACHE_SECONDS = 3600;
 
     // Raised when the response changes, so cached copies of the old one aren't served
-    private const CACHE_VERSION = 3;
+    private const CACHE_VERSION = 4;
 
     public function show(Request $request, $hero)
     {
@@ -143,8 +143,8 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
         $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_stats as s'), $gameTypes, $regions, 's')
             ->join('heroesprofile.season_game_versions as v', 'v.id', '=', 's.game_version')
             ->where('s.hero', $hero)
-            ->groupBy('s.game_version', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build')
-            ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build')
+            ->groupBy('s.game_version', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build', 'v.patch_release_date')
+            ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build', 'v.patch_release_date')
             ->selectRaw('SUM(s.games) AS games, SUM(s.wins) AS wins, SUM(s.bans) AS bans, SUM(s.game_time) AS game_time, '.$sums)
             ->get()
             ->map(function ($row) {
@@ -183,6 +183,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'replays_with_bans' => $total ? (int) $total->replays_with_bans : 0,
                 'replays_with_draft' => $total ? (int) $total->replays_with_draft : 0,
                 'game_time' => (int) $row->game_time,
+                'date' => $row->patch_release_date ? substr((string) $row->patch_release_date, 0, 10) : null,
                 'sums' => [],
             ];
             foreach (self::STATS as $stat) {
@@ -226,7 +227,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             $stats[$stat] = $base + $random() * $spread;
         }
 
-        $versions = SeasonGameVersion::select('id', 'game_version', 'major', 'minor', 'patch', 'build')->get()
+        $versions = SeasonGameVersion::select('id', 'game_version', 'major', 'minor', 'patch', 'build', 'patch_release_date')->get()
             ->map(function ($row) {
                 $row->parts = $this->versionParts((int) $row->major, (int) $row->minor, (int) $row->patch, (int) $row->build);
 
@@ -264,6 +265,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'replays_with_bans' => $replays,
                 'replays_with_draft' => (int) ($replays * 0.6),
                 'game_time' => (int) ($games * (1100 + $random() * 300)),
+                'date' => $version->patch_release_date?->format('Y-m-d'),
                 'sums' => [],
             ];
             foreach ($stats as $stat => $value) {

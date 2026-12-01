@@ -457,7 +457,8 @@ export default {
       this.patches.forEach(patch => {
         const key = keyOf(patch);
         if (!groups.has(key)) {
-          groups.set(key, { version: key, x_label: key, builds: [], games_played: 0, scored_games: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
+          // A group is dated by its first build
+          groups.set(key, { version: key, x_label: key, date: patch.date, builds: [], games_played: 0, scored_games: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
         }
         const group = groups.get(key);
         ['games_played', 'wins', 'bans', 'replays', 'replays_with_bans', 'game_time'].forEach(field => { group[field] += patch[field]; });
@@ -554,7 +555,7 @@ export default {
       return { key: this.chartStat, ...this.chartNames[this.chartStat] };
     },
     chartPatches() {
-      return this.groups.map(patch => ({ x_label: patch.x_label, games_played: patch.games_played, value: patch[this.chartStat] }));
+      return this.groups.map(patch => ({ x_label: patch.x_label, x_date: patch.date, games_played: patch.games_played, value: patch[this.chartStat] }));
     },
     draftPhases() {
       const bySlot = Object.fromEntries((this.data?.draft || []).map(row => [row.pick_number, row]));
@@ -597,7 +598,7 @@ export default {
     statPatches() {
       return this.groups.map((patch, index) => {
         const value = this.statHistory[this.selectedStat][index];
-        return { x_label: patch.x_label, value: value === null ? null : Math.round(value * 100) / 100 };
+        return { x_label: patch.x_label, x_date: patch.date, value: value === null ? null : Math.round(value * 100) / 100 };
       });
     },
     qualifyingPatches() {

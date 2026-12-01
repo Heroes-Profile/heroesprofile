@@ -259,7 +259,14 @@ export default {
         color: (context) => context.tick?.value === this.hoverTick ? '#ffffff' : dim(context.tick.value) ? 'rgba(161, 169, 181, 0.4)' : '#a1a9b5',
         // Also read once with no tick, for the axis's tick limit
         font: (context) => ({ size: context.tick && context.tick.value === this.hoverTick ? 13 : 11 }),
-        callback: value => Number.isInteger(value) ? this.data[value]?.x_label ?? '' : '',
+        // With an x_date, the month and year go on a second line under the label
+        callback: value => {
+          const item = Number.isInteger(value) ? this.data[value] : null;
+          if (!item) {
+            return '';
+          }
+          return item.x_date ? [item.x_label, this.monthYear(item.x_date)] : item.x_label ?? '';
+        },
       },
     } : {
       // A few flat labels instead of one per point; the tooltip still has the full label
@@ -450,6 +457,11 @@ export default {
       const max = this.yMax ?? 100;
       const tens = [10, 20, 30, 40, 50, 60, 70, 80, 90].filter(value => value > min && value < max);
       return [min, ...tens, max];
+    },
+    // 2017-04-25 as "Apr 2017" in the viewer's language
+    monthYear(date) {
+      const [year, month] = String(date).split('-');
+      return new Date(year, month - 1, 1).toLocaleDateString(siteLocale(), { year: 'numeric', month: 'short' });
     },
     tooltipTitle(label) {
       if (typeof label !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(label)) {

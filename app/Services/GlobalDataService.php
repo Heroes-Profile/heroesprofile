@@ -979,7 +979,7 @@ class GlobalDataService
     private function resolveCacheWindow(array $timeframe): GlobalCacheWindow
     {
         $latestPatch = $this->getLatestPatch();
-        $latestAdded = SeasonGameVersion::where('game_version', $latestPatch)->value('date_added');
+        $latestAdded = SeasonGameVersion::where('game_version', $latestPatch)->value('patch_release_date');
         $sinceLatest = (int) Carbon::now()->diffInMinutes(new Carbon($latestAdded), absolute: true);
 
         // Any timeframe that includes the live patch is still receiving games: a major
@@ -1011,8 +1011,8 @@ class GlobalDataService
             }
         }
 
-        // Oldest by the date it was added: comparing version strings puts 2.55.10 before 2.55.9.
-        $date = SeasonGameVersion::whereIn('game_version', $timeframe)->min('date_added');
+        // Oldest by release date: comparing version strings puts 2.55.10 before 2.55.9.
+        $date = SeasonGameVersion::whereIn('game_version', $timeframe)->min('patch_release_date');
 
         // The oldest patches have no date recorded. Carbon would read that as now.
         if ($date === null) {
@@ -1796,7 +1796,7 @@ class GlobalDataService
             ['code' => 'minor', 'name' => 'Minor Patch'],
         ];
 
-        $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'date_added')
+        $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')
             ->where('valid_globals', 1);
 
         $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
@@ -1810,7 +1810,8 @@ class GlobalDataService
                     'code' => $item->game_version,
                     'name' => $item->game_version,
                     'patch_notes_url' => $item->patch_notes_url,
-                    'date_added' => $item->date_added?->toIso8601String(),
+                    // The release date, under the name both designs' filters read
+                    'date_added' => $item->patch_release_date?->toIso8601String(),
                 ];
             });
 

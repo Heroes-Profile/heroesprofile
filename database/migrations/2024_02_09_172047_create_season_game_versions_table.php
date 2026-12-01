@@ -24,7 +24,10 @@ class CreateSeasonGameVersionsTable extends Migration
             $table->integer('minor')->storedAs('cast(substring_index(substring_index(`game_version`,_utf8mb4\'.\',-(3)),_utf8mb4\'.\',1) as unsigned)')->nullable();
             $table->integer('patch')->storedAs('cast(substring_index(substring_index(`game_version`,_utf8mb4\'.\',-(2)),_utf8mb4\'.\',1) as unsigned)')->nullable();
             $table->integer('build')->storedAs('cast(substring_index(`game_version`,_utf8mb4\'.\',-(1)) as unsigned)')->nullable();
+            // When the build was first seen by the parser (BackendServerApplication)
             $table->dateTime('date_added')->nullable();
+            // When the patch came out. Set with date_added for new builds; older builds have their first game, backfilled
+            $table->dateTime('patch_release_date')->nullable();
             $table->tinyInteger('valid_globals')->nullable()->default(1);
             $table->mediumText('patch_notes_url')->nullable();
 

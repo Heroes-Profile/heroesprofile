@@ -650,7 +650,7 @@ class GlobalStatsController extends Controller
                 }
             }
 
-            if ($requested && ($patch->date_added === null || $patch->date_added->lt($cutoff))) {
+            if ($requested && ($patch->patch_release_date === null || $patch->patch_release_date->lt($cutoff))) {
                 return response()->json([
                     'error' => [
                         'code' => 'group_by_map_timeframe_too_old',
