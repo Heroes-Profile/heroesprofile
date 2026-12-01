@@ -9,7 +9,11 @@ RUN docker-php-ext-install pdo_mysql bcmath opcache
 
 # Compiled PHP kept in memory between requests. The code never changes inside a deployed container, so files
 # aren't re-checked. 64M is plenty for the code and keeps prod's memory headroom (it has hit its 2 GiB limit)
-RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache-custom.ini     && echo "opcache.memory_consumption=64" >> /usr/local/etc/php/conf.d/opcache-custom.ini     && echo "opcache.interned_strings_buffer=16" >> /usr/local/etc/php/conf.d/opcache-custom.ini     && echo "opcache.max_accelerated_files=20000" >> /usr/local/etc/php/conf.d/opcache-custom.ini     && echo "opcache.validate_timestamps=0" >> /usr/local/etc/php/conf.d/opcache-custom.ini
+RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.memory_consumption=64" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.interned_strings_buffer=16" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.max_accelerated_files=20000" >> /usr/local/etc/php/conf.d/opcache-custom.ini \
+    && echo "opcache.validate_timestamps=0" >> /usr/local/etc/php/conf.d/opcache-custom.ini
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
