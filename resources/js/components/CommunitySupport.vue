@@ -16,7 +16,7 @@
       <div class="md:hidden   bg-white w-full h-[2px] "></div>
       <div class="md:w-[50%]">
       {{ $t('Please consider supporting the site by donating on Patreon. Your support helps us cover server and architecture costs and keep the site running. Once you have donated, you may log in to view the site.') }}
-      <custom-button href="https://www.patreon.com/c/heroesprofile" text="Donate on Patreon" alt="Donate on Patreon" size="big"  color="red" class="mb-4 mt-[2em]"></custom-button>
+      <custom-button href="https://www.patreon.com/heroesprofile" text="Donate on Patreon" alt="Donate on Patreon" size="big"  color="red" class="mb-4 mt-[2em]"></custom-button>
        <p class="mb-4 text-sm italic text-center mt-2">
       {{ $t('For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.') }}
     </p>

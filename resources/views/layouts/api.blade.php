@@ -94,7 +94,7 @@
           </p>
 
           <div class="text-xs text-subtext">
-            Skill Tree Development, LLC<span class="mx-2">·</span><a href="https://heroesprofile.com">Heroes Profile</a>
+            Skill Tree Development, LLC<span class="mx-2">·</span><a href="/">Heroes Profile</a>
           </div>
         </div>
         @if (! Auth::guard('api_web')->check())

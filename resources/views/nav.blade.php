@@ -141,7 +141,7 @@
                         <a class=" cursor-pointer">{{ __('Donate') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
-                                 <a href="https://www.patreon.com/c/heroesprofile" target="_blank" >{{ __('Patreon') }}</a>
+                                 <a href="https://www.patreon.com/heroesprofile" target="_blank" >{{ __('Patreon') }}</a>
                                  <a href="https://opencollective.com/heroes-profile" target="_blank" >{{ __('Open Collective') }}</a>
                             </div>
 

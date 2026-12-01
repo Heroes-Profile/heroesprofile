@@ -83,7 +83,7 @@ export default {
         { title: 'Email', subtitle: 'Zemill@heroesprofile.com', href: 'mailto:zemill@heroesprofile.com', icon: 'fas fa-at', iconClass: 'bg-teal/20 text-lteal' },
         { title: 'Report a bug', subtitle: 'Open an issue on GitHub', href: 'https://github.com/Heroes-Profile/heroesprofile/issues/new?assignees=&labels=&projects=&template=bug_report.md', icon: 'fas fa-bullhorn', iconClass: 'bg-red/20 text-lred', external: true },
         { title: 'Request a feature', subtitle: 'Start a discussion on GitHub', href: 'https://github.com/Heroes-Profile/heroesprofile/discussions/new?category=ideas', icon: 'fas fa-square-plus', iconClass: 'bg-blue/60 text-[#5aa9ff]', external: true },
-        { title: 'Patreon', subtitle: 'Support the site and remove ads', href: 'https://www.patreon.com/c/heroesprofile', icon: 'fas fa-heart', iconClass: 'bg-red/20 text-lred', external: true },
+        { title: 'Patreon', subtitle: 'Support the site and remove ads', href: 'https://www.patreon.com/heroesprofile', icon: 'fas fa-heart', iconClass: 'bg-red/20 text-lred', external: true },
       ],
       emailSent: false,
       sendError: null,

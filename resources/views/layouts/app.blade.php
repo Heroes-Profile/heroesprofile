@@ -101,7 +101,7 @@
       "sameAs": [
         "https://x.com/HeroesProfile",
         "https://www.reddit.com/r/heroesprofile/",
-        "https://www.patreon.com/c/heroesprofile",
+        "https://www.patreon.com/heroesprofile",
         "https://opencollective.com/heroes-profile",
         "https://github.com/Heroes-Profile/heroesprofile"
       ]
@@ -238,7 +238,7 @@
             {{-- This page on the classic design, saving the choice first --}}
             <a href="/Design/classic?to={{ urlencode(request()->getRequestUri()) }}" class="link">{{ __('Classic design') }}</a>
           </div>
-          <div class="md:justify-self-end">Skill Tree Development, LLC<span class="mx-3">|</span><a href="https://heroesprofile.com">Heroes Profile</a><span class="mx-3">|</span><a href="/Team" class="link">{{ __('Team') }}</a></div>
+          <div class="md:justify-self-end">Skill Tree Development, LLC<span class="mx-3">|</span><a href="/">Heroes Profile</a><span class="mx-3">|</span><a href="/Team" class="link">{{ __('Team') }}</a></div>
         </div>
       </div>
       </div>
