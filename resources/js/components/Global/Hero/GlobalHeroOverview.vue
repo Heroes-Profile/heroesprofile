@@ -195,7 +195,18 @@
                 <a class="text-header whitespace-nowrap link-more" :href="'/Global/Talents/' + encodeURIComponent(inputhero.name)">{{ $t('Latest Talents') }}</a>
               </div>
             </template>
-            <table v-if="topBuilds.length" class="w-full rounded-table">
+            <!-- Phones: a card per build, as on the Talents page, its talents, numbers and copy button stacked -->
+            <div v-if="topBuilds.length" class="md:hidden flex flex-col gap-2">
+              <div v-for="(build, index) in topBuilds" :key="index" class="rounded-control bg-surface-3 p-3 flex flex-col gap-3 min-w-0">
+                <div ref="mobiletalents" class="min-w-0 overflow-clip"><build-code :build="build" :hero="inputhero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
+                <div class="flex flex-wrap items-end gap-x-8 gap-y-2 text-sm">
+                  <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Games') }}</span><span class="font-semibold tabular-nums">{{ build.games_played.toLocaleString('en-US') }}</span></span>
+                  <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Win chance') }}</span><span class="font-semibold tabular-nums">{{ build.win_rate !== null ? build.win_rate.toFixed(2) + '%' : '-' }}</span></span>
+                  <build-code v-if="!build.removed" class="ml-auto" :build="build" :hero="inputhero" show="code" align="end" :copy-only="true"></build-code>
+                </div>
+              </div>
+            </div>
+            <table v-if="topBuilds.length" class="w-full rounded-table max-md:hidden">
               <thead>
                 <tr>
                   <th class="text-left">{{ $t('Build') }}</th>
@@ -322,6 +333,7 @@
 
 <script>
 import { formatDuration } from '../../../utils/formatDuration';
+import { scaleTableToFit } from '../../../utils/scaleTable';
 
 // Every per-game average the player Heroes page offers. game_length and combined_healing are worked out from other sums.
 const STATS = [
@@ -671,15 +683,26 @@ export default {
     this.getData();
   },
   mounted() {
+    this.fitMobileTalents();
     this.phoneQuery = window.matchMedia('(max-width: 767px)');
     this.onPhoneChange = (event) => { this.phone = event.matches; };
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
+  },
+  updated() {
+    this.fitMobileTalents();
   },
   beforeUnmount() {
     this.phoneQuery?.removeEventListener('change', this.onPhoneChange);
     this.cancelTokenSource?.cancel('Request canceled');
   },
   methods: {
+    // On the narrowest phones a build's talents are wider than its card; shrink that row to fit, as the Talents page does
+    fitMobileTalents() {
+      this.$nextTick(() => {
+        if (!window.matchMedia('(max-width: 767px)').matches) return;
+        (this.$refs.mobiletalents || []).forEach(box => scaleTableToFit(box.firstElementChild, box));
+      });
+    },
     async getData() {
       this.cancelTokenSource?.cancel('Request canceled');
       const source = this.$axios.CancelToken.source();
