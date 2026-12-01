@@ -2,7 +2,7 @@
 </template>
 
 <script>
-import { initNavMenuAim } from '../utils/navMenuAim';
+import { initNavMenuAim, keepOnScreen } from '../utils/navMenuAim';
 
 export default {
   name: 'MobileNavHack',
@@ -18,21 +18,6 @@ export default {
     function isSmallScreen() {
   return window.innerWidth < 1024; // You can adjust the threshold as needed
 }
-
-      // Dropdowns open to the right, and their flyouts to the right of that. Near the
-      // edge of the window either can run off screen, so that one opens leftwards.
-      function keepOnScreen(panel, flipClass) {
-        if(!panel || isSmallScreen()){
-          return;
-        }
-
-        panel.classList.remove(flipClass);
-
-        const rect = panel.getBoundingClientRect();
-        if(rect.width > 0 && rect.right > document.documentElement.clientWidth){
-          panel.classList.add(flipClass);
-        }
-      }
 
       // Holds a flyout open on the way into it, and a menu for a moment after the pointer overshoots it
       initNavMenuAim();

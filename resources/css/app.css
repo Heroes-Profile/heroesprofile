@@ -856,6 +856,14 @@ h1{
   animation: flash 1s;
 }
 
+/* Reduced motion: the loading logo stands still and the flash is skipped */
+@media (prefers-reduced-motion: reduce) {
+  .logo-spin,
+  .flash {
+    animation: none;
+  }
+}
+
 /* The drafter's current step glows in and out, as the game marks whose turn it is */
 @keyframes draft-pulse {
   0%, 100% { box-shadow: 0 0 0.25rem 0 var(--pulse-color); }
@@ -880,7 +888,7 @@ h1{
 }
 
 /* API guide pages written as prose (Migrating): the Figma's text, code, lists and tables without a class on every
-   <code>. :where() keeps these as weak as a utility, so a colour on the element (text-teal) still wins */
+   <code>. :where() keeps these as weak as a utility, so a colour on the element (text-lteal) still wins */
 @layer components {
   .api-guide section > p,
   .api-guide-list > li {

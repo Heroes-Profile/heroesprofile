@@ -31,7 +31,7 @@
       </p>
       <p>
         {{ __('If v1 does not cover something you rely on today,') }}
-        <a href="#missing" class="link-text text-teal hover:text-lteal">{{ __('tell us before you activate') }}</a> {{ __('— not after.') }}
+        <a href="#missing" class="link-text text-lteal hover:text-white">{{ __('tell us before you activate') }}</a> {{ __('— not after.') }}
       </p>
     </div>
 
@@ -39,12 +39,12 @@
       <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ __('The short version') }}</h2>
     <ul class="api-guide-list">
       <li>
-        {{ __('Base URL is') }} <code class="text-teal break-all">https://www.heroesprofile.com/api/external/v1</code>{{ __('. Port to that — it works now and keeps working') }}
+        {{ __('Base URL is') }} <code class="text-lteal break-all">https://www.heroesprofile.com/api/external/v1</code>{{ __('. Port to that — it works now and keeps working') }}
       </li>
-      <li>{{ __('Send your key as') }} <code class="text-teal">Authorization: Bearer &lt;key&gt;</code> {{ __('instead of') }} <code>?api_token=</code></li>
+      <li>{{ __('Send your key as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code> {{ __('instead of') }} <code>?api_token=</code></li>
       <li>{{ __('Create a new key here — old keys do not carry over, and this one is shown once') }}</li>
-      <li>{{ __('Most paths changed shape. The') }} <a href="/Api/Docs" class="link-text text-teal hover:text-lteal">{{ __('docs') }}</a> {{ __('list every one') }}</li>
-      <li>{{ __('Global statistics can answer') }} <code class="text-teal">202</code> {{ __('with a job to poll instead of data') }}</li>
+      <li>{{ __('Most paths changed shape. The') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a> {{ __('list every one') }}</li>
+      <li>{{ __('Global statistics can answer') }} <code class="text-lteal">202</code> {{ __('with a job to poll instead of data') }}</li>
     </ul>
 
     </section>
@@ -52,7 +52,7 @@
     <section id="base-url" class="bg-surface rounded-panel p-8 flex flex-col gap-[1.125rem] scroll-mt-4">
       <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ __('Base URL') }}</h2>
     <p>
-      <code class="text-teal break-all">https://www.heroesprofile.com/api/external/v1</code> {{ __('— every path below hangs off that.') }} <code>/v1/heroes</code> {{ __('in the table means') }}
+      <code class="text-lteal break-all">https://www.heroesprofile.com/api/external/v1</code> {{ __('— every path below hangs off that.') }} <code>/v1/heroes</code> {{ __('in the table means') }}
       <code class="break-all">https://www.heroesprofile.com/api/external/v1/heroes</code>.
     </p>
     <p>
@@ -67,17 +67,17 @@
     <section id="authentication" class="bg-surface rounded-panel p-8 flex flex-col gap-[1.125rem] scroll-mt-4">
       <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ __('Authentication') }}</h2>
     <p>
-      {{ __('Create a new key on your') }} <a href="/Api/Account" class="link-text text-teal hover:text-lteal">{{ __('account page') }}</a> {{ __('— old keys do not carry over. It is shown once, so copy it then; if you lose it, revoke it and make another.') }}
+      {{ __('Create a new key on your') }} <a href="/Api/Account" class="link-text text-lteal hover:text-white">{{ __('account page') }}</a> {{ __('— old keys do not carry over. It is shown once, so copy it then; if you lose it, revoke it and make another.') }}
     </p>
     <p>
-      {{ __('Send it as') }} <code class="text-teal">Authorization: Bearer &lt;key&gt;</code>.
+      {{ __('Send it as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code>.
       <code>?api_token=</code> {{ __('still works but is deprecated and will be removed — query strings end up in server logs, browser history and referrer headers.') }}
     </p>
     <p>
       {{ __('The') }} <code>/openApi</code> {{ __('endpoints that answered anonymously now need a key —') }}
       <code>/Patches</code>, <code>/Heroes</code>, <code>/Heroes/Talents</code>,
       <code>/Maps</code>, <code>/Replay/Download</code>, <code>/Replay/Max</code> {{ __('and') }}
-      <code>/Replay/Min_id</code>{{ __('. The reference four cost effectively nothing against your allowance, but an unauthenticated call now returns') }} <code class="text-teal">401</code>{{ __('. The uploader endpoints,') }} <code>/Replay/Parsed</code> {{ __('included, are unaffected and stay anonymous permanently.') }}
+      <code>/Replay/Min_id</code>{{ __('. The reference four cost effectively nothing against your allowance, but an unauthenticated call now returns') }} <code class="text-lteal">401</code>{{ __('. The uploader endpoints,') }} <code>/Replay/Parsed</code> {{ __('included, are unaffected and stay anonymous permanently.') }}
     </p>
 
     </section>
@@ -85,7 +85,7 @@
     <section id="endpoints" class="bg-surface rounded-panel p-8 flex flex-col gap-[1.125rem] scroll-mt-4">
       <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ __('Where each endpoint went') }}</h2>
     <p>
-      {{ __('Read the notes, not just the paths. The old API answered almost everything with a flat array of database rows; v1 answers with named objects, and several are sectioned or paginated.') }} <strong>{{ __('Most integrations will need their parsing changed, not only their URLs.') }}</strong> {{ __('The') }} <a href="/Api/Docs" class="link-text text-teal hover:text-lteal">{{ __('docs') }}</a> {{ __('carry the exact shape of every response, taken from real output.') }}
+      {{ __('Read the notes, not just the paths. The old API answered almost everything with a flat array of database rows; v1 answers with named objects, and several are sectioned or paginated.') }} <strong>{{ __('Most integrations will need their parsing changed, not only their URLs.') }}</strong> {{ __('The') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a> {{ __('carry the exact shape of every response, taken from real output.') }}
     </p>
     <table class="w-full rounded-table api-guide-table">
       <thead>
@@ -129,7 +129,7 @@
       </tbody>
     </table>
     <p>
-      {{ __('v1 also adds endpoints the old API never had — compositions, draft, party, per-map and per-role player breakdowns, friend/foe, matchups, leaderboards and the talent builder, and for NGS standings, teams, divisions, player search and match histories. The') }} <a href="/Api/Docs" class="link-text text-teal hover:text-lteal">{{ __('docs') }}</a> {{ __('list them all.') }}
+      {{ __('v1 also adds endpoints the old API never had — compositions, draft, party, per-map and per-role player breakdowns, friend/foe, matchups, leaderboards and the talent builder, and for NGS standings, teams, divisions, player search and match histories. The') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a> {{ __('list them all.') }}
     </p>
 
     </section>
@@ -141,21 +141,21 @@
     </p>
     <ul class="api-guide-list">
       <li>
-        <code class="text-teal">/v1/players/mmr/history</code>{{ __(', and') }}
+        <code class="text-lteal">/v1/players/mmr/history</code>{{ __(', and') }}
         <code>/history/heroes</code> {{ __('and') }} <code>/history/roles</code> {{ __('beside it — rating over time, one entry per match, alongside the tier bands it moved through.') }}
         <code>/v1/players/mmr</code> {{ __('itself is unchanged in meaning from the old') }}
         <code>/Player/MMR</code>
       </li>
       <li>
-        <code class="text-teal">/v1/players</code> {{ __('— a player\'s career totals, the same figures as their profile page. The old') }} <code>/Player</code> {{ __('only identified the player; that is now') }} <code>/v1/players/lookup</code>
+        <code class="text-lteal">/v1/players</code> {{ __('— a player\'s career totals, the same figures as their profile page. The old') }} <code>/Player</code> {{ __('only identified the player; that is now') }} <code>/v1/players/lookup</code>
       </li>
       <li>
-        <code class="text-teal">{{ __('Names instead of codes.') }}</code> <code>game_type</code>
+        <code class="text-lteal">{{ __('Names instead of codes.') }}</code> <code>game_type</code>
         {{ __('takes') }} <code>Storm League</code> {{ __('as well as') }} <code>sl</code>{{ __(', and') }}
         <code>region</code> {{ __('takes') }} <code>NA</code> {{ __('as well as') }} <code>1</code>{{ __('. Both forms work everywhere, so nothing you already send needs changing') }}
       </li>
       <li>
-        <code class="text-teal">/v1/replay/{replayID}</code> {{ __('returns') }} <strong>{{ __('full battletags') }}</strong>{{ __(', discriminator included. The site\'s own match page shows only the name; an API caller gets the whole thing, because that is what every player endpoint takes as input. Players with a private profile are still withheld entirely') }}
+        <code class="text-lteal">/v1/replay/{replayID}</code> {{ __('returns') }} <strong>{{ __('full battletags') }}</strong>{{ __(', discriminator included. The site\'s own match page shows only the name; an API caller gets the whole thing, because that is what every player endpoint takes as input. Players with a private profile are still withheld entirely') }}
       </li>
     </ul>
 
@@ -208,7 +208,7 @@
         </tr>
         <tr>
           <td>/NGS/Games/Delete</td>
-          <td>{{ __('No longer available with an NGS key. If a game needs removing,') }} <a href="#missing" class="link-text text-teal hover:text-lteal">{{ __('get in touch') }}</a>.</td>
+          <td>{{ __('No longer available with an NGS key. If a game needs removing,') }} <a href="#missing" class="link-text text-lteal hover:text-white">{{ __('get in touch') }}</a>.</td>
         </tr>
         <tr>
           <td>/ML/Games/Upload</td>
@@ -232,9 +232,9 @@
     </p>
     <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto">{<span class="text-win">"error"</span>:{<span class="text-win">"code"</span>:<span class="text-win">"quota_exceeded"</span>,<span class="text-win">"message"</span>:<span class="text-win">"Weekly limit of 1,000 calls reached for this endpoint."</span>}}</pre>
     <p>
-      <code class="text-teal">401</code> {{ __('no key,') }} <code class="text-teal">403</code> {{ __('not in your plan,') }} <code class="text-teal">404</code> {{ __('nothing found,') }}
-      <code class="text-teal">422</code> {{ __('a bad parameter (with an') }} <code>errors</code> {{ __('list saying what),') }}
-      <code class="text-teal">429</code> {{ __('out of quota, rate limited, or at your active job limit (') }}<code>too_many_active_jobs</code>{{ __('). A call that answers with an error is not charged against your allowance.') }}
+      <code class="text-lteal">401</code> {{ __('no key,') }} <code class="text-lteal">403</code> {{ __('not in your plan,') }} <code class="text-lteal">404</code> {{ __('nothing found,') }}
+      <code class="text-lteal">422</code> {{ __('a bad parameter (with an') }} <code>errors</code> {{ __('list saying what),') }}
+      <code class="text-lteal">429</code> {{ __('out of quota, rate limited, or at your active job limit (') }}<code>too_many_active_jobs</code>{{ __('). A call that answers with an error is not charged against your allowance.') }}
     </p>
 
     <h3 class="text-xl font-bold leading-[1.17] text-white">{{ __('Global statistics may answer 202 instead of data') }}</h3>
@@ -246,10 +246,10 @@
     </p>
     <p>
       {{ __('So v1 does not wait. A cached answer comes straight back as') }}
-      <code class="text-teal">200</code>{{ __(', exactly as before — which is what most calls get. A cache miss starts the work in the background and hands you a job to collect it from.') }}
+      <code class="text-lteal">200</code>{{ __(', exactly as before — which is what most calls get. A cache miss starts the work in the background and hands you a job to collect it from.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-teal">{{ __('1. Your call returns 202') }}</h4>
+    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('1. Your call returns 202') }}</h4>
     <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/heroes/stats?timeframe_type=minor&amp;timeframe=2.55.17.97771&amp;game_type=sl
 
 <span class="text-quest">HTTP/1.1 202 Accepted</span>
@@ -261,7 +261,7 @@ Retry-After: 10
       <code>Location</code> {{ __('is where to collect it and') }} <code>Retry-After</code> {{ __('is how long to wait between attempts, in seconds.') }} <strong>{{ __('Your quota is charged here') }}</strong>{{ __(', once, when the job is created. With') }} <code>mode=csv</code> {{ __('this answer is still JSON; the CSV comes from the job.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-teal">{{ __('2. Poll the job until it is ready') }}</h4>
+    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('2. Poll the job until it is ready') }}</h4>
     <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/jobs/9f2c1a7e-...
 
 <span class="text-quest">HTTP/1.1 202 Accepted</span>        still working
@@ -270,11 +270,11 @@ Retry-After: 10
 <span class="text-quest">HTTP/1.1</span> 200 OK              done — this is the data
 { … the same body a cache hit would have returned … }</pre>
     <p>
-      <strong>{{ __('Polling costs no quota') }}</strong>{{ __(', so poll as long as you need. Keep going while the status is') }} <code class="text-teal">202</code>{{ __('. When it turns') }}
-      <code class="text-teal">200</code> {{ __('the body is the result, in exactly the shape the endpoint documents — there is no envelope to unwrap.') }}
+      <strong>{{ __('Polling costs no quota') }}</strong>{{ __(', so poll as long as you need. Keep going while the status is') }} <code class="text-lteal">202</code>{{ __('. When it turns') }}
+      <code class="text-lteal">200</code> {{ __('the body is the result, in exactly the shape the endpoint documents — there is no envelope to unwrap.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-teal">{{ __('3. Handle the failure cases') }}</h4>
+    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('3. Handle the failure cases') }}</h4>
     <table class="w-full rounded-table api-guide-table">
       <thead>
         <tr>
@@ -302,7 +302,7 @@ Retry-After: 10
       </tbody>
     </table>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-teal">{{ __('What this means for your code') }}</h4>
+    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('What this means for your code') }}</h4>
     <ul class="api-guide-list">
       <li>{{ __('Treat') }} <code>202</code> {{ __('as success-in-progress, not an error. Anything checking') }} <code>status === 200</code> {{ __('will drop these on the floor.') }}</li>
       <li>{{ __('Follow') }} <code>Location</code> {{ __('rather than building the job URL yourself.') }}</li>
@@ -332,12 +332,12 @@ Retry-After: 10
     <p>
       {{ __('Some old endpoints took a hero id and others a name. v1 takes a') }}
       <strong>{{ __('name') }}</strong> {{ __('everywhere and translates internally. The') }}
-      <a href="/Api/Docs#variables" class="link-text text-teal hover:text-lteal">{{ __('Variables') }}</a> {{ __('section lists every accepted value for every parameter.') }}
+      <a href="/Api/Docs#variables" class="link-text text-lteal hover:text-white">{{ __('Variables') }}</a> {{ __('section lists every accepted value for every parameter.') }}
     </p>
 
     <h3 class="text-xl font-bold leading-[1.17] text-white">{{ __('Older patches are no longer queryable') }}</h3>
     <p>
-      {{ __('Global statistics accept patches back to') }} <code class="text-teal">{{ $minimumPatch }}</code>
+      {{ __('Global statistics accept patches back to') }} <code class="text-lteal">{{ $minimumPatch }}</code>
       {{ __('at the furthest. Each endpoint starts where its own data does — the same limit the site applies to that page\'s filters — and') }} <code>/v1/patches</code> {{ __('lists the oldest patch for each under') }} <code>oldest_patch</code>{{ __('. Asking for an older one returns') }}
       <code>422 timeframe_unavailable</code>.
     </p>
@@ -347,10 +347,10 @@ Retry-After: 10
     <section id="testing" class="bg-surface rounded-panel p-8 flex flex-col gap-[1.125rem] scroll-mt-4">
       <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ __('Testing before you switch') }}</h2>
     <p>
-      {{ __('A new account receives') }} <strong>{{ __('example data') }}</strong> {{ __('until you activate live data: real response shapes with placeholder values, costing no quota. Build against that, then activate when you are ready. You can switch back to example data at any time from your') }} <a href="/Api/Account" class="link-text text-teal hover:text-lteal">{{ __('account page') }}</a>.
+      {{ __('A new account receives') }} <strong>{{ __('example data') }}</strong> {{ __('until you activate live data: real response shapes with placeholder values, costing no quota. Build against that, then activate when you are ready. You can switch back to example data at any time from your') }} <a href="/Api/Account" class="link-text text-lteal hover:text-white">{{ __('account page') }}</a>.
     </p>
     <p>
-      {{ __('Every read endpoint can also be run from the') }} <a href="/Api/Docs" class="link-text text-teal hover:text-lteal">{{ __('docs') }}</a>
+      {{ __('Every read endpoint can also be run from the') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a>
       {{ __('with your own key, which is the quickest way to see a real response shape. The ones that change data — uploads — cannot.') }}
     </p>
 
@@ -362,12 +362,12 @@ Retry-After: 10
       {{ __('v1 is a rewrite, not a port, and a few things the old API returned were dropped deliberately. If you depend on something that is gone, or a field you used is not in the new response,') }} <strong>{{ __('get in touch before you activate live data') }}</strong>.
     </p>
     <p>
-      {{ __('The timing matters. Activating expires your old key immediately, so finding the gap afterwards leaves you with no working key on either API until it is resolved. Check the') }} <a href="/Api/Docs" class="link-text text-teal hover:text-lteal">{{ __('docs') }}</a> {{ __('against what you actually use first, and raise anything missing while your old key still works.') }}
+      {{ __('The timing matters. Activating expires your old key immediately, so finding the gap afterwards leaves you with no working key on either API until it is resolved. Check the') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a> {{ __('against what you actually use first, and raise anything missing while your old key still works.') }}
     </p>
     <p>
-      {{ __('Email') }} <a class="link-text text-teal hover:text-lteal" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
+      {{ __('Email') }} <a class="link-text text-lteal hover:text-white" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
       {{ __('or open an issue on') }}
-      <a class="link-text text-teal hover:text-lteal" href="https://github.com/Heroes-Profile/heroesprofile/issues/new" target="_blank" rel="noopener">{{ __('GitHub') }}</a>{{ __('. Either is fine — GitHub is easier to track, email is fine if the details are private.') }}
+      <a class="link-text text-lteal hover:text-white" href="https://github.com/Heroes-Profile/heroesprofile/issues/new" target="_blank" rel="noopener">{{ __('GitHub') }}</a>{{ __('. Either is fine — GitHub is easier to track, email is fine if the details are private.') }}
     </p>
     <p>
       {{ __('Tell us which endpoint and field, and what you use it for. The second part is the useful one: it is often available under a different name or shape, and knowing the purpose is what lets us point you at it — or decide it is worth adding back.') }}

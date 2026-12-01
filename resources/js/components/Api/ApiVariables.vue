@@ -24,7 +24,7 @@
           v-for="op in linkedFrom[variable.name]"
           :key="op.id"
           :href="'#' + op.id"
-          class="link-text text-teal hover:text-lteal"
+          class="link-text text-lteal hover:text-white"
         >{{ $t('← Back to :path', { path: op.path }) }}</a>
       </div>
 
@@ -59,7 +59,7 @@
 
         <button
           v-if="variable.values.length > limit"
-          class="px-2.5 py-[0.3125rem] text-sm leading-[1.32] font-medium text-teal hover:text-lteal transition-colors"
+          class="px-2.5 py-[0.3125rem] text-sm leading-[1.32] font-medium text-lteal hover:text-white transition-colors"
           @click="toggle(variable.name)"
         >
           {{ expanded[variable.name] ? $t('show fewer') : $t('show all :count', { count: variable.values.length }) }}

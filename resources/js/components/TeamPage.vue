@@ -30,10 +30,10 @@
              otherwise copies the username -->
         <div v-if="member.profile || member.email || member.reddit || member.discord" class="flex flex-wrap gap-2 text-sm mt-auto">
           <a v-if="member.profile" :href="member.profile" :class="chipClass"><img src="/images/logo/heroesprofilelogo.png" alt="" class="h-4 w-auto" /><span class="group-hover/bt:underline">{{ member.name }}</span></a>
-          <a v-if="member.email" :href="'mailto:' + member.email" :class="chipClass"><i class="fas fa-envelope text-teal"></i><span class="group-hover/bt:underline">{{ member.email }}</span></a>
-          <a v-if="member.reddit" :href="'https://www.reddit.com/user/' + member.reddit" target="_blank" rel="noopener noreferrer" :class="chipClass"><i class="fab fa-reddit-alien text-teal"></i><span class="group-hover/bt:underline">u/{{ member.reddit }}</span></a>
-          <a v-if="member.discord && member.discord_id" :href="'https://discord.com/users/' + member.discord_id" target="_blank" rel="noopener noreferrer" :class="chipClass" :title="$t('Discord')"><i class="fab fa-discord text-teal"></i><span class="group-hover/bt:underline">{{ member.discord }}</span></a>
-          <button v-else-if="member.discord" type="button" :class="chipClass" :title="copiedDiscord === member.discord ? $t('Copied') : $t('Copy Discord username')" @click="copyDiscord(member.discord)"><i class="fab fa-discord text-teal"></i><span class="group-hover/bt:underline">{{ member.discord }}</span><i :class="[copiedDiscord === member.discord ? 'fas fa-check text-lteal' : 'fas fa-copy text-subtext group-hover/bt:text-lteal', 'text-xs transition-colors']"></i></button>
+          <a v-if="member.email" :href="'mailto:' + member.email" :class="chipClass"><i class="fas fa-envelope text-lteal"></i><span class="group-hover/bt:underline">{{ member.email }}</span></a>
+          <a v-if="member.reddit" :href="'https://www.reddit.com/user/' + member.reddit" target="_blank" rel="noopener noreferrer" :class="chipClass"><i class="fab fa-reddit-alien text-lteal"></i><span class="group-hover/bt:underline">u/{{ member.reddit }}</span></a>
+          <a v-if="member.discord && member.discord_id" :href="'https://discord.com/users/' + member.discord_id" target="_blank" rel="noopener noreferrer" :class="chipClass" :title="$t('Discord')"><i class="fab fa-discord text-lteal"></i><span class="group-hover/bt:underline">{{ member.discord }}</span></a>
+          <button v-else-if="member.discord" type="button" :class="chipClass" :title="copiedDiscord === member.discord ? $t('Copied') : $t('Copy Discord username')" @click="copyDiscord(member.discord)"><i class="fab fa-discord text-lteal"></i><span class="group-hover/bt:underline">{{ member.discord }}</span><i :class="[copiedDiscord === member.discord ? 'fas fa-check text-lteal' : 'fas fa-copy text-subtext group-hover/bt:text-lteal', 'text-xs transition-colors']"></i></button>
         </div>
       </panel-box>
     </div>
@@ -48,20 +48,20 @@
               <span :class="['shrink-0 rounded-full bg-teal flex items-center justify-center font-bold', contributor.featured ? 'w-12 h-12 text-xl' : 'w-10 h-10 text-lg']">{{ contributor.name.charAt(0) }}</span>
               <div class="flex-1 min-w-0 flex flex-col">
                 <h3 :class="['font-bold flex items-center gap-2', { 'text-lg': contributor.featured }]">{{ contributor.name }}
-                  <icon-with-hover v-if="contributor.featured" class="text-teal text-base" size="small" icon="fas fa-award" title="info" popupsize="fit">
+                  <icon-with-hover v-if="contributor.featured" class="text-lteal text-base" size="small" icon="fas fa-award" title="info" popupsize="fit">
                     <p class="max-sm:text-xs whitespace-nowrap">{{ $t('Significant contributor') }}</p>
                   </icon-with-hover>
                 </h3>
                 <!-- The chevron belongs to the last word, so it never wraps onto a line of its own -->
-                <a v-if="contributor.link" :href="contributor.link" target="_blank" rel="noopener" class="text-sm text-teal hover:underline">{{ leadWords($t(contributor.contribution)) }}<span class="whitespace-nowrap link-more">{{ lastWord($t(contributor.contribution)) }}</span></a>
-                <span v-else class="text-sm text-teal">{{ $t(contributor.contribution) }}</span>
+                <a v-if="contributor.link" :href="contributor.link" target="_blank" rel="noopener" class="text-sm text-lteal hover:underline">{{ leadWords($t(contributor.contribution)) }}<span class="whitespace-nowrap link-more">{{ lastWord($t(contributor.contribution)) }}</span></a>
+                <span v-else class="text-sm text-lteal">{{ $t(contributor.contribution) }}</span>
               </div>
             </div>
             <div class="mt-auto flex flex-wrap items-center gap-2">
               <span class="mr-auto text-sm text-subtext">{{ period(contributor) }}</span>
-              <a v-if="contributor.github" :href="'https://github.com/' + contributor.github" target="_blank" rel="noopener noreferrer" :class="[chipClass, 'bg-surface-3 text-sm']" title="GitHub"><i class="fab fa-github text-teal"></i><span class="group-hover/bt:underline">{{ contributor.github }}</span></a>
-              <a v-if="contributor.discord && contributor.discord_id" :href="'https://discord.com/users/' + contributor.discord_id" target="_blank" rel="noopener noreferrer" :class="[chipClass, 'bg-surface-3 text-sm']" :title="$t('Discord')"><i class="fab fa-discord text-teal"></i><span class="group-hover/bt:underline">{{ contributor.discord }}</span></a>
-              <button v-else-if="contributor.discord" type="button" :class="[chipClass, 'bg-surface-3 text-sm']" :title="copiedDiscord === contributor.discord ? $t('Copied') : $t('Copy Discord username')" @click="copyDiscord(contributor.discord)"><i class="fab fa-discord text-teal"></i><span class="group-hover/bt:underline">{{ contributor.discord }}</span><i :class="[copiedDiscord === contributor.discord ? 'fas fa-check text-lteal' : 'fas fa-copy text-subtext group-hover/bt:text-lteal', 'text-xs transition-colors']"></i></button>
+              <a v-if="contributor.github" :href="'https://github.com/' + contributor.github" target="_blank" rel="noopener noreferrer" :class="[chipClass, 'bg-surface-3 text-sm']" title="GitHub"><i class="fab fa-github text-lteal"></i><span class="group-hover/bt:underline">{{ contributor.github }}</span></a>
+              <a v-if="contributor.discord && contributor.discord_id" :href="'https://discord.com/users/' + contributor.discord_id" target="_blank" rel="noopener noreferrer" :class="[chipClass, 'bg-surface-3 text-sm']" :title="$t('Discord')"><i class="fab fa-discord text-lteal"></i><span class="group-hover/bt:underline">{{ contributor.discord }}</span></a>
+              <button v-else-if="contributor.discord" type="button" :class="[chipClass, 'bg-surface-3 text-sm']" :title="copiedDiscord === contributor.discord ? $t('Copied') : $t('Copy Discord username')" @click="copyDiscord(contributor.discord)"><i class="fab fa-discord text-lteal"></i><span class="group-hover/bt:underline">{{ contributor.discord }}</span><i :class="[copiedDiscord === contributor.discord ? 'fas fa-check text-lteal' : 'fas fa-copy text-subtext group-hover/bt:text-lteal', 'text-xs transition-colors']"></i></button>
             </div>
           </div>
         </div>
@@ -80,9 +80,9 @@
             <!-- The award sits right after the name, and the hover chevron after the award -->
             <span class="min-w-0 flex items-center gap-1.5 link-row">
               <a :href="'https://github.com/Heroes-Profile/heroesprofile/issues?q=is%3Aissue+author%3A' + reporter.github" target="_blank" rel="noopener noreferrer" class="min-w-0 flex items-center gap-2">
-                <i class="fab fa-github text-teal"></i><span class="truncate" :title="reporter.github">{{ reporter.github }}</span>
+                <i class="fab fa-github text-lteal"></i><span class="truncate" :title="reporter.github">{{ reporter.github }}</span>
               </a>
-              <icon-with-hover v-if="reporter.featured" class="text-teal shrink-0 md:!w-auto md:!h-auto" size="small" icon="fas fa-award" title="info" popupsize="fit">
+              <icon-with-hover v-if="reporter.featured" class="text-lteal shrink-0 md:!w-auto md:!h-auto" size="small" icon="fas fa-award" title="info" popupsize="fit">
                 <p class="max-sm:text-xs whitespace-nowrap">{{ $t('Significant contributor') }}</p>
               </icon-with-hover>
             </span>

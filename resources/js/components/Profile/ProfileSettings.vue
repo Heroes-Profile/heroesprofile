@@ -14,7 +14,7 @@
           <template #right>
             <span v-if="saveState && saveCard === 'general'" class="ml-auto self-start flex items-center gap-2 text-sm text-subtext" aria-live="polite">
               <img v-if="saveState === 'saving'" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
-              <basil-icon v-else name="check" class="text-teal"></basil-icon>
+              <basil-icon v-else name="check" class="text-lteal"></basil-icon>
               {{ saveState === 'saving' ? $t('Saving...') : $t('Saved') }}
             </span>
           </template>
@@ -72,7 +72,7 @@
           <template #right>
             <span v-if="saveState && saveCard === 'global'" class="ml-auto self-start flex items-center gap-2 text-sm text-subtext" aria-live="polite">
               <img v-if="saveState === 'saving'" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
-              <basil-icon v-else name="check" class="text-teal"></basil-icon>
+              <basil-icon v-else name="check" class="text-lteal"></basil-icon>
               {{ saveState === 'saving' ? $t('Saving...') : $t('Saved') }}
             </span>
           </template>
@@ -142,7 +142,7 @@
           <template #right>
             <span v-if="saveState && saveCard === 'player'" class="ml-auto self-start flex items-center gap-2 text-sm text-subtext" aria-live="polite">
               <img v-if="saveState === 'saving'" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
-              <basil-icon v-else name="check" class="text-teal"></basil-icon>
+              <basil-icon v-else name="check" class="text-lteal"></basil-icon>
               {{ saveState === 'saving' ? $t('Saving...') : $t('Saved') }}
             </span>
           </template>
@@ -203,7 +203,7 @@
           <template #right>
             <span v-if="saveState && saveCard === 'talents'" class="ml-auto self-start flex items-center gap-2 text-sm text-subtext" aria-live="polite">
               <img v-if="saveState === 'saving'" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
-              <basil-icon v-else name="check" class="text-teal"></basil-icon>
+              <basil-icon v-else name="check" class="text-lteal"></basil-icon>
               {{ saveState === 'saving' ? $t('Saving...') : $t('Saved') }}
             </span>
           </template>
@@ -226,7 +226,7 @@
           <template #right>
             <span v-if="saveState && saveCard === 'flair'" class="ml-auto self-start flex items-center gap-2 text-sm text-subtext" aria-live="polite">
               <img v-if="saveState === 'saving'" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
-              <basil-icon v-else name="check" class="text-teal"></basil-icon>
+              <basil-icon v-else name="check" class="text-lteal"></basil-icon>
               {{ saveState === 'saving' ? $t('Saving...') : $t('Saved') }}
             </span>
           </template>

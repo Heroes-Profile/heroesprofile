@@ -64,17 +64,17 @@
             <tr >
               <th class="py-2 px-3  text-left text-sm leading-4" :class="{ 'bg-teal text-white': friendSortKey === 'battletag' }">
                 <div class="flex items-center gap-[1.125rem]">
-                  <span class="cursor-pointer" @click="sortTableFriend('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="friendSortKey" :sort-dir="friendSortDir"></sort-indicator></span>
+                  <span class="cursor-pointer" @click="sortTableFriend('battletag')" tabindex="0" @keydown.enter.prevent="sortTableFriend('battletag')" @keydown.space.prevent="sortTableFriend('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="friendSortKey" :sort-dir="friendSortDir"></sort-indicator></span>
                   <search-input v-model="friendSearch" :placeholder="$t('Search player')" :collapsible="true" class="w-40"></search-input>
                 </div>
               </th>
-              <th @click="sortTableFriend('hero')" class="py-2 px-3  text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': friendSortKey === 'hero' }">
+              <th @click="sortTableFriend('hero')" tabindex="0" @keydown.enter.prevent="sortTableFriend('hero')" @keydown.space.prevent="sortTableFriend('hero')" class="py-2 px-3  text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': friendSortKey === 'hero' }">
                 {{ $t('Favorite Hero') }}<sort-indicator :column="'hero'" :sort-key="friendSortKey" :sort-dir="friendSortDir"></sort-indicator>
               </th>            
-              <th @click="sortTableFriend('total_games_played')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': friendSortKey === 'total_games_played' }">
+              <th @click="sortTableFriend('total_games_played')" tabindex="0" @keydown.enter.prevent="sortTableFriend('total_games_played')" @keydown.space.prevent="sortTableFriend('total_games_played')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': friendSortKey === 'total_games_played' }">
                 {{ $t('Games With') }}<sort-indicator :column="'total_games_played'" :sort-key="friendSortKey" :sort-dir="friendSortDir"></sort-indicator>
               </th>
-              <th  @click="sortTableFriend('win_rate')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': friendSortKey === 'win_rate' }">
+              <th  @click="sortTableFriend('win_rate')" tabindex="0" @keydown.enter.prevent="sortTableFriend('win_rate')" @keydown.space.prevent="sortTableFriend('win_rate')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': friendSortKey === 'win_rate' }">
                 {{ $t('Win Rate With') }}<sort-indicator :column="'win_rate'" :sort-key="friendSortKey" :sort-dir="friendSortDir"></sort-indicator>
               </th>
               <th v-if="!esport" class="py-2 px-3 text-center text-sm leading-4 w-px whitespace-nowrap">
@@ -122,17 +122,17 @@
             <tr>
               <th class="py-2 px-3  text-left text-sm leading-4" :class="{ 'bg-teal text-white': enemySortKey === 'battletag' }">
                 <div class="flex items-center gap-[1.125rem]">
-                  <span class="cursor-pointer" @click="sortTableEnemy('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="enemySortKey" :sort-dir="enemySortDir"></sort-indicator></span>
+                  <span class="cursor-pointer" @click="sortTableEnemy('battletag')" tabindex="0" @keydown.enter.prevent="sortTableEnemy('battletag')" @keydown.space.prevent="sortTableEnemy('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="enemySortKey" :sort-dir="enemySortDir"></sort-indicator></span>
                   <search-input v-model="enemySearch" :placeholder="$t('Search player')" :collapsible="true" class="w-40"></search-input>
                 </div>
               </th>
-              <th @click="sortTableEnemy('hero')" class="py-2 px-3  text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': enemySortKey === 'hero' }">
+              <th @click="sortTableEnemy('hero')" tabindex="0" @keydown.enter.prevent="sortTableEnemy('hero')" @keydown.space.prevent="sortTableEnemy('hero')" class="py-2 px-3  text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': enemySortKey === 'hero' }">
                 {{ $t('Favorite Hero') }}<sort-indicator :column="'hero'" :sort-key="enemySortKey" :sort-dir="enemySortDir"></sort-indicator>
               </th>            
-              <th @click="sortTableEnemy('total_games_played')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': enemySortKey === 'total_games_played' }">
+              <th @click="sortTableEnemy('total_games_played')" tabindex="0" @keydown.enter.prevent="sortTableEnemy('total_games_played')" @keydown.space.prevent="sortTableEnemy('total_games_played')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': enemySortKey === 'total_games_played' }">
                 {{ $t('Games Against') }}<sort-indicator :column="'total_games_played'" :sort-key="enemySortKey" :sort-dir="enemySortDir"></sort-indicator>
               </th>
-              <th @click="sortTableEnemy('win_rate')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': enemySortKey === 'win_rate' }">
+              <th @click="sortTableEnemy('win_rate')" tabindex="0" @keydown.enter.prevent="sortTableEnemy('win_rate')" @keydown.space.prevent="sortTableEnemy('win_rate')" class="py-2 px-3  text-center text-sm leading-4 cursor-pointer whitespace-nowrap" :class="{ 'bg-teal text-white': enemySortKey === 'win_rate' }">
                 {{ $t('Win Rate Against') }}<sort-indicator :column="'win_rate'" :sort-key="enemySortKey" :sort-dir="enemySortDir"></sort-indicator>
               </th>
               <th v-if="!esport" class="py-2 px-3 text-center text-sm leading-4 w-px whitespace-nowrap">

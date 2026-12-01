@@ -1,7 +1,7 @@
 <template>
   <!-- A talent to pick: the icon and name, with its win rate when the page has one. Picked: a teal border and tick.
        Horizontal stacks the icon over the name, for the builder's columns. Greyed when the build has stats but none for it -->
-  <button type="button"
+  <button type="button" :aria-pressed="isClicked ? 'true' : 'false'"
     :class="['relative rounded-control border-2 transition-colors text-left min-w-0', isClicked ? 'border-teal bg-teal/10' : 'border-surface-1 bg-surface-1 hover:bg-surface-3',
       horizontal ? 'flex flex-col items-center gap-1.5 px-2 py-3 text-center' : 'flex items-center gap-3 px-3 py-2.5']">
     <talent-image-wrapper :talent="talent" size="talent" :popup-hoverable="false" :class="['shrink-0', { 'opacity-40': dimmed || noGames }]"></talent-image-wrapper>

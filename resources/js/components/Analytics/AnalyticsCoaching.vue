@@ -29,7 +29,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-1 rounded-control p-3">
             <div>
               {{ $t(':hero on :map', { hero: heroName(lastGame.hero_id), map: mapName(lastGame.game_map) }) }}
-              &middot; <span :class="isWin(lastGame) ? 'text-teal' : 'text-red'">{{ isWin(lastGame) ? $t('Win') : $t('Loss') }}</span>
+              &middot; <span :class="isWin(lastGame) ? 'text-lteal' : 'text-red'">{{ isWin(lastGame) ? $t('Win') : $t('Loss') }}</span>
               <div class="text-sm text-subtext">{{ $t('Game ended :date', { date: formatDateTime(lastGame.game_date) }) }} &middot; {{ $t('Replay :id', { id: lastGame.replay_id }) }}</div>
             </div>
             <custom-button
@@ -657,7 +657,7 @@ export default {
       return { usual, mean: mean(recent), diff, swing, direction };
     },
     verdictClass(direction) {
-      return direction === 'better' ? 'text-teal' : direction === 'worse' ? 'text-red' : 'text-gray-light';
+      return direction === 'better' ? 'text-lteal' : direction === 'worse' ? 'text-red' : 'text-gray-light';
     },
     // Where the standing marker sits, worse to better; ties split down the middle
     standingPosition(signal) {

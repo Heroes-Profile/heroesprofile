@@ -10,7 +10,7 @@
         @php($navBorders = array_keys(array_filter(['owner' => $navOwner, 'patreon' => $navPatreon, 'void_eye' => (bool) session('voidEyeFlair')])))
         @php($navBorderSetting = optional(Auth::user()->userSettings->firstWhere('setting', 'avatar_border'))->value)
         @php($navBorder = $navBorderSetting === 'none' || in_array($navBorderSetting, $navBorders, true) ? $navBorderSetting : ($navBorders[0] ?? 'none'))
-        <div data-battletag="{{ $menuId }}" class="mobile-secondary-nav-open relative flex items-center cursor-pointer">
+        <div data-battletag="{{ $menuId }}" class="mobile-secondary-nav-open nav-menu-trigger relative flex items-center cursor-pointer" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
             <span class="group/avatar relative block w-11 h-11 rounded overflow-hidden transition-shadow {{ ['owner' => 'border-2 owner-glow', 'patreon' => 'border-2 border-gold patreon-glow', 'void_eye' => 'border-2 border-[#a77bf3] void-glow'][$navBorder] ?? '' }}">
                 <img
                 class="w-full h-full object-cover"

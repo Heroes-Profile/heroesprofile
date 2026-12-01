@@ -56,17 +56,17 @@
               <tr>
                 <th class="py-2 px-3 text-left text-sm leading-4">
                   <div class="flex items-center gap-[1.125rem]">
-                    <span class="cursor-pointer" @click="sortTable('name')">{{ $t('Map') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                    <span class="cursor-pointer" @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')">{{ $t('Map') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
                     <search-input v-model="mapSearch" :placeholder="$t('Search map')" :collapsible="true" class="w-40"></search-input>
                   </div>
                 </th>
-                <th @click="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
+                <th @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
                   {{ $t('Win Rate') }}<sort-indicator column="win_rate" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th v-if="showGames" @click="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
+                <th v-if="showGames" @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
                   {{ $t('Games') }}<sort-indicator column="games_played" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th v-for="stat in shownStats" :key="stat.value" @click="sortTable(stat.value)" :title="$t(stat.name)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === stat.value }">
+                <th v-for="stat in shownStats" :key="stat.value" @click="sortTable(stat.value)" tabindex="0" @keydown.enter.prevent="sortTable(stat.value)" @keydown.space.prevent="sortTable(stat.value)" :title="$t(stat.name)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === stat.value }">
                   {{ $t(columnLabel(stat)) }}<sort-indicator :column="stat.value" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
               </tr>

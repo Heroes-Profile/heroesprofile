@@ -110,7 +110,7 @@
               <div class="flex flex-1 items-center justify-between gap-3">
                 <span class="font-bold">{{ $t('Your HP Rating') }}</span>
                 <span class="flex items-center gap-4">
-                  <button v-if="ratingCardOpen && user && playerRating !== null" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-teal hover:text-lteal" @click="calculateHPRating(user)">{{ $t('Recalculate') }}<basil-icon name="arrow-small" class="text-xs"></basil-icon></button>
+                  <button v-if="ratingCardOpen && user && playerRating !== null" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-lteal hover:text-white" @click="calculateHPRating(user)">{{ $t('Recalculate') }}<basil-icon name="arrow-small" class="text-xs"></basil-icon></button>
                   <button type="button" class="flex items-center gap-1.5 text-sm font-medium text-subtext hover:text-white transition-colors" :aria-expanded="ratingCardOpen" @click="ratingCardOpen = !ratingCardOpen">
                     {{ ratingCardOpen ? $t('Hide') : $t('Show') }}
                     <basil-icon name="arrow-small" :class="['text-xs transition-transform', ratingCardOpen ? '-rotate-90' : 'rotate-90']"></basil-icon>
@@ -155,7 +155,7 @@
               <thead class="w-full">
                 <tr class="">
                   <!-- Wide enough for the "#" box beside the rank, so sorting by another column doesn't widen it; the 1.5px is the cells' right border -->
-                  <th @click="sortTable('rank')" class="w-[calc(7.25rem+1.5px)] py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'rank' }">
+                  <th @click="sortTable('rank')" tabindex="0" @keydown.enter.prevent="sortTable('rank')" @keydown.space.prevent="sortTable('rank')" class="w-[calc(7.25rem+1.5px)] py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'rank' }">
                     <!-- Sorted by another column: "#" over each row's position in the sort, "Rank" over the leaderboard rank,
                          on the same grid as the cells so both line up -->
                     <span v-if="rankchange" class="inline-grid grid-cols-[2.75rem_2.5rem] gap-2 items-center"><span class="text-center">#</span><span class="text-left whitespace-nowrap">{{ $t('Rank') }}<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span></span>
@@ -165,13 +165,13 @@
                     <!-- "Player" is centred on its own and the glass sits after it; the open search box centres on the column -->
                     <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-[1.125rem]">
                       <span></span>
-                      <span class="cursor-pointer" @click="sortTable('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                      <span class="cursor-pointer" @click="sortTable('battletag')" tabindex="0" @keydown.enter.prevent="sortTable('battletag')" @keydown.space.prevent="sortTable('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
                       <span class="justify-self-start flex">
                         <search-input v-model="searchTerm" :placeholder="$t('Search player')" :collapsible="true" align="center" class="w-40"></search-input>
                       </span>
                     </div>
                   </th>            
-                  <th @click="sortTable('region_id')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'region_id'}]">
+                  <th @click="sortTable('region_id')" tabindex="0" @keydown.enter.prevent="sortTable('region_id')" @keydown.space.prevent="sortTable('region_id')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'region_id'}]">
                     {{ $t('Region') }}<sort-indicator :column="'region_id'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
                   <th v-if="leaderboardtype == 'SL Rank'" class="py-2 px-3  text-center text-sm leading-4">
@@ -184,13 +184,13 @@
                       </round-image>
                     </span>
                   </th>
-                  <th v-if="leaderboardtype != 'Match Prediction'" @click="sortTable('win_rate')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'win_rate'}]">
+                  <th v-if="leaderboardtype != 'Match Prediction'" @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'win_rate'}]">
                     {{ $t('Win Rate') }}<sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
-                  <th v-if="leaderboardtype == 'Match Prediction'" @click="sortTable('win_rate')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'win_rate'}]">
+                  <th v-if="leaderboardtype == 'Match Prediction'" @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'win_rate'}]">
                     {{ $t('Prediction Rate') }}<sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
-                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('rating')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'rating'}]">
+                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('rating')" tabindex="0" @keydown.enter.prevent="sortTable('rating')" @keydown.space.prevent="sortTable('rating')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'rating'}]">
                     <span class="inline-flex items-center gap-2">{{ $t('HP Rating') }}<sort-indicator :column="'rating'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                       <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" @click.stop>
                         <p class="font-normal normal-case">
@@ -200,13 +200,13 @@
                       </round-image>
                     </span>
                   </th>      
-                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
+                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
                     {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th> 
-                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
+                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
                     {{ $t('HP Tier') }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>    
-                  <th @click="sortTable('games_played')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'games_played'}]">
+                  <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'games_played'}]">
                     {{ $t('Games Played') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>     
 
@@ -222,7 +222,7 @@
                     <th class="py-2 px-3  text-center text-sm leading-4">
                       {{ $t('Copy Build to Game') }}
                     </th>  
-                    <th @click="sortTable('hero_build_games_played')" class="cursor-pointer py-2 px-3  text-center text-sm leading-4" :class="{ 'bg-teal text-white': sortKey === 'hero_build_games_played' }">
+                    <th @click="sortTable('hero_build_games_played')" tabindex="0" @keydown.enter.prevent="sortTable('hero_build_games_played')" @keydown.space.prevent="sortTable('hero_build_games_played')" class="cursor-pointer py-2 px-3  text-center text-sm leading-4" :class="{ 'bg-teal text-white': sortKey === 'hero_build_games_played' }">
                       {{ $t('Played') }}<sort-indicator :column="'hero_build_games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                     </th>    
                   </template>

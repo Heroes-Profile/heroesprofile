@@ -9,9 +9,13 @@
       :class="[staticClasses, 'rounded-lg', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:last:odd:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? (stretch || dark ? 'bg-teal' : 'bg-surface-1') : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
       :alt="tabs ? labels[side] : { left: tab1alt, right: tab2alt, third: tab3alt }[side]"
       role="button"
+      :tabindex="(disabled || off[side] !== undefined) && selectedSide !== side ? -1 : 0"
       :title="off[side] ? $t(off[side]) : null"
+      :aria-pressed="selectedSide === side ? 'true' : 'false'"
       :aria-disabled="off[side] !== undefined || null"
       @click="handleClick(side)"
+      @keydown.enter.prevent="handleClick(side)"
+      @keydown.space.prevent="handleClick(side)"
     >
       {{ $t(tabs ? labels[side] : { left: tab1text, right: tab2text, third: tab3text }[side]) }}
     </a>

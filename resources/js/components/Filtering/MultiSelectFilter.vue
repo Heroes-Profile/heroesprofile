@@ -1,7 +1,7 @@
 <template>
-  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:min-w-[12.5rem]']" data-filter-kind="multi" :data-filter="field || text" :data-value="JSON.stringify(selectedOptions)">
+  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:min-w-[12.5rem]']" data-filter-kind="multi" :data-filter="field || text" :data-value="JSON.stringify(selectedOptions)" @keydown.esc="closeOptions">
     <!-- data-filter / data-value: the browser tests find each filter and read what it holds -->
-    <div @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'">
+    <div ref="trigger" @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" tabindex="0" role="button" :aria-expanded="showOptions ? 'true' : 'false'" @keydown.self="openFromKey">
       <span v-if="!hidelabel" :class="['relative transition-colors', { 'text-red': missingRequired }]">
         <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
         <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
@@ -54,10 +54,10 @@
           ></tab-button>
         </div>
         <!-- Heading checkboxes stand in for Select All -->
-        <label v-if="!headings && !groupbyyear" for="select-all" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
+        <label v-if="!headings && !groupbyyear" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
           <input 
           type="checkbox" 
-          id="select-all" 
+          :id="idPrefix + 'select-all'"
           :checked="selectedOptions.length === selectableValues.length"
           @click="toggleAll"
           class="form-checkbox"
@@ -68,11 +68,11 @@
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
         <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
-          <label v-if="row.heading" :for="row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
+          <label v-if="row.heading" :for="idPrefix + row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
             <span class="flex items-center gap-3">
             <input
             type="checkbox"
-            :id="row.key"
+            :id="idPrefix + row.key"
             :checked="row.codes.every(code => selectedOptions.includes(code))"
             :indeterminate="row.codes.some(code => selectedOptions.includes(code)) && !row.codes.every(code => selectedOptions.includes(code))"
             @click="toggleHeading(row, $event)"
@@ -87,11 +87,11 @@
               <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
             </button>
           </label>
-          <label v-else :for="row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
+          <label v-else :for="idPrefix + row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
             <span class="flex items-center gap-3">
             <input
             type="checkbox"
-            :id="row.value.code"
+            :id="idPrefix + row.value.code"
             :value="row.value.code"
             :checked="selectedOptions.includes(row.value.code)"
             @change="toggleOption(row.value.code, $event)"
@@ -205,6 +205,10 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       document.removeEventListener("click", this.handleClickOutside);
     },
     computed: {
+      // Each filter's own ids, so two filters with the same codes don't share labels
+      idPrefix() {
+        return `multi-${this.$.uid}-`;
+      },
       // Something picked. Emptying Timeframes or Game Type is allowed: they read None, turn red and Filter waits for a pick
       clearable() {
         return this.selectedOptions.length > 0;
@@ -344,6 +348,18 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       },
     },
     methods: {
+      // Enter, Space or Down opens the list and moves into it
+      openFromKey(event) {
+        if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        this.showOptions = true;
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown input')?.focus());
+      },
+      closeOptions() {
+        if (!this.showOptions) return;
+        this.showOptions = false;
+        this.$refs.trigger?.focus();
+      },
       // Only the headings holding a picked option stay open, or the first ones when nothing is picked
       collapseUnused() {
         const headings = this.rows.filter(row => row.heading);

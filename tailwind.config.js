@@ -97,6 +97,13 @@ module.exports = {
       ]];
     })),
     extend: {
+      // Red text one shade brighter than the red fills and edges, so it reads on the dark cards (WCAG AA, 4.5:1 up to
+      // surface-3). Only text-* changes: bg-, border- and ring- keep the palette's reds
+      textColor: {
+        'red': '#ff704f',
+        'lred': '#ff704f',
+        'loss': '#ff704f',
+      },
       borderRadius: {
         DEFAULT: '.75rem',
         control: '1rem',

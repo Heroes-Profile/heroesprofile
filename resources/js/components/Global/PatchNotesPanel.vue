@@ -9,7 +9,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <h3 class="text-2xl font-bold">{{ $t('Patch Notes') }}</h3>
           <!-- Compact, no chip, so the bar is only as tall and wide as its title -->
-          <span v-if="!compact" class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-teal text-[0.8125rem] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
+          <span v-if="!compact" class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-lteal text-[0.8125rem] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
         </div>
         <span v-if="open && notes && notes.version === version && notes.date" class="text-sm text-subtext">{{ notes.date }}</span>
       </div>
@@ -73,7 +73,7 @@
             {{ $t('Bug fixes') }}
             <basil-icon name="arrow-small" :class="['text-xs transition-transform', showBugFixes ? '-rotate-90' : 'rotate-90']"></basil-icon>
           </button>
-          <a v-if="notes.blizzard_url" :href="notes.blizzard_url" target="_blank" rel="noopener noreferrer" class="font-medium text-teal link-more">{{ $t('Blizzard patch notes') }}</a>
+          <a v-if="notes.blizzard_url" :href="notes.blizzard_url" target="_blank" rel="noopener noreferrer" class="font-medium text-lteal link-more">{{ $t('Blizzard patch notes') }}</a>
         </div>
       </div>
       <div v-if="selectedHeroData" :class="detailClass">

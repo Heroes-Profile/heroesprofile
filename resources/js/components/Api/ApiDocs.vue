@@ -21,7 +21,7 @@
       -->
       <nav class="hidden md:flex flex-col gap-5 w-[23.75rem] shrink-0 sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto bg-surface rounded-panel px-4 py-6">
         <label class="flex items-center gap-3 h-[3.75rem] w-full max-w-[20rem] px-4 rounded bg-surface-3 shrink-0 cursor-text">
-          <basil-icon name="search" class="text-2xl text-teal"></basil-icon>
+          <basil-icon name="search" class="text-2xl text-lteal"></basil-icon>
           <input
             v-model="search"
             type="text"
@@ -94,7 +94,7 @@
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Base URL') }}</h3>
           <p>
             {{ $t('Every endpoint on this page is relative to') }}
-            <code class="font-mono text-base text-teal break-all">{{ baseUrl }}</code>.
+            <code class="font-mono text-base text-lteal break-all">{{ baseUrl }}</code>.
           </p>
           <p>
             <code class="font-mono text-base text-white">/heroes</code> {{ $t('means') }} <code class="font-mono text-base text-white break-all">{{ baseUrl }}/heroes</code> {{ $t('— not') }}
@@ -103,13 +103,13 @@
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Authentication') }}</h3>
           <p>
-            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link-text text-teal hover:text-lteal">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="font-mono text-base text-teal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="text-base font-semibold text-quest">{{ $t('no key needed') }}</span>
+            {{ $t('Create a key on your') }} <a href="/Api/Account" class="link-text text-lteal hover:text-white">{{ $t('account page') }}</a> {{ $t('and send it with every call as') }} <code class="font-mono text-base text-lteal">Authorization: Bearer &lt;key&gt;</code>{{ $t('. Endpoints marked') }} <span class="text-base font-semibold text-quest">{{ $t('no key needed') }}</span>
             {{ $t('are the exception.') }}
           </p>
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Language') }}</h3>
           <p>
-            {{ $t('Add') }} <code class="font-mono text-base text-teal">lang</code> {{ $t('to any call, such as') }} <code class="font-mono text-base text-teal">?lang=ko</code>{{ $t(', for names and error messages in that language. Hero, map, talent, role, game type and award names keep their English field and gain a') }} <code class="font-mono text-base text-teal">_localized</code> {{ $t('one beside it, such as') }} <code class="font-mono text-base text-teal">hero</code> {{ $t('and') }} <code class="font-mono text-base text-teal">hero_localized</code>{{ $t('. Send the English names back as parameters. Error codes never change.') }}
+            {{ $t('Add') }} <code class="font-mono text-base text-lteal">lang</code> {{ $t('to any call, such as') }} <code class="font-mono text-base text-lteal">?lang=ko</code>{{ $t(', for names and error messages in that language. Hero, map, talent, role, game type and award names keep their English field and gain a') }} <code class="font-mono text-base text-lteal">_localized</code> {{ $t('one beside it, such as') }} <code class="font-mono text-base text-lteal">hero</code> {{ $t('and') }} <code class="font-mono text-base text-lteal">hero_localized</code>{{ $t('. Send the English names back as parameters. Error codes never change.') }}
           </p>
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
@@ -473,7 +473,7 @@ export default {
     // A sidebar row; the section being read gets the Figma's lvl-2 fill and teal text
     navRowClass(id) {
       return ['block px-3 py-[0.4375rem] rounded-lg text-[0.9375rem] leading-[1.2] transition-colors',
-        this.activeId === id ? 'bg-surface-1 font-semibold text-teal' : 'text-white hover:bg-surface-1'];
+        this.activeId === id ? 'bg-surface-1 font-semibold text-lteal' : 'text-white hover:bg-surface-1'];
     },
 
     updateActive() {

@@ -29,7 +29,7 @@
     <a href="/Api" class="flex shrink-0 items-center gap-3 whitespace-nowrap h-11">
       <img class="w-9 shrink-0" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
       <span class="text-xl font-bold">Heroes Profile</span>
-      <span class="text-sm font-bold tracking-[0.06em] text-teal bg-teal/[0.18] rounded-[0.375rem] px-2 py-0.5">API</span>
+      <span class="text-sm font-bold tracking-[0.06em] text-lteal bg-teal/[0.18] rounded-[0.375rem] px-2 py-0.5">API</span>
     </a>
     <button id="mobile-toggle" class="absolute right-4 top-1/2 -translate-y-1/2 bg-blue rounded w-11 h-11 flex items-center justify-center text-2xl leading-none" aria-label="{{ __('Open menu') }}">=</button>
   </div>
@@ -45,7 +45,7 @@
     <a href="/Api" class="flex shrink-0 items-center gap-[0.875rem] whitespace-nowrap max-md:self-center max-md:h-11 max-md:mb-2">
       <img class="w-10 shrink-0" src="/images/logo/heroesprofilelogo.png" alt="Heroes Profile Logo" />
       <span class="text-[1.375rem] font-bold">Heroes Profile</span>
-      <span class="text-base font-bold tracking-[0.06em] text-teal bg-teal/[0.18] rounded-[0.375rem] px-2.5 py-1 leading-[1.1875rem]">API</span>
+      <span class="text-base font-bold tracking-[0.06em] text-lteal bg-teal/[0.18] rounded-[0.375rem] px-2.5 py-1 leading-[1.1875rem]">API</span>
     </a>
 
     {{-- Phones: full-width rows with a divider, as the main menu's --}}

@@ -1,10 +1,11 @@
 <template>
   <!-- A full-screen popup: header and footer stay on screen, only the body scrolls -->
-  <div class="modal-mask">
+  <!-- Focus moves into the popup and Tab stays inside it; Escape closes it like a click on the backdrop -->
+  <div class="modal-mask" @keydown.esc.stop="$emit('close')" @keydown.tab="keepFocusInside">
     <div class="modal-wrapper" @click.self="$emit('close')">
-      <div :class="['modal-container w-[90%]', containerClass, width]">
+      <div ref="container" :class="['modal-container w-[90%] outline-none', containerClass, width]" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : null" tabindex="-1">
         <div v-if="title || $slots.header" class="modal-header">
-          <h3 v-if="title" class="text-3xl max-md:text-2xl font-bold text-center mb-6">{{ $t(title) }}</h3>
+          <h3 v-if="title" :id="titleId" class="text-3xl max-md:text-2xl font-bold text-center mb-6">{{ $t(title) }}</h3>
           <slot name="header"></slot>
         </div>
 
@@ -31,11 +32,41 @@ export default {
   },
   // A click on the dark backdrop
   emits: ['close'],
+  computed: {
+    titleId() {
+      return `modal-title-${this.$.uid}`;
+    },
+  },
   mounted() {
     document.body.style.overflow = 'hidden';
+    // Back to whatever opened it once it closes
+    this.opener = document.activeElement;
+    this.$refs.container.focus({ preventScroll: true });
   },
   beforeUnmount() {
     document.body.style.overflow = '';
+    if (this.opener?.isConnected) this.opener.focus({ preventScroll: true });
+  },
+  methods: {
+    // Tab past the last control goes back to the first, and Shift+Tab before the first to the last
+    keepFocusInside(event) {
+      const controls = [...this.$refs.container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(control => control.offsetParent !== null);
+      if (!controls.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === this.$refs.container)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    },
   },
 };
 </script>

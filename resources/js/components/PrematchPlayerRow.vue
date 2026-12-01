@@ -55,7 +55,7 @@
 
         <div class="flex items-center justify-between gap-2 pt-1.5 text-sm">
           <span class="text-subtext">{{ player.last_played ? $t('Last played :time', { time: timeAgo(player.last_played) }) : '' }}</span>
-          <a class="inline-flex items-center gap-1.5 font-semibold text-teal link-more" :href="profileLink" @click="$redirectToProfile(player.battletag, player.blizz_id, player.region, false)">{{ $t('View Profile') }}</a>
+          <a class="inline-flex items-center gap-1.5 font-semibold text-lteal link-more" :href="profileLink" @click="$redirectToProfile(player.battletag, player.blizz_id, player.region, false)">{{ $t('View Profile') }}</a>
         </div>
       </div>
     </template>

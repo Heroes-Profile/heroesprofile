@@ -21,7 +21,8 @@
       }
       ]"
      ref="container"
-     @mouseover="handleMouseOver" @mouseleave="scheduleHide" @click="handleClick">
+     :tabindex="$slots.trigger ? null : 0" :role="$slots.trigger ? null : 'button'" :aria-label="$slots.trigger ? null : $t('Info')" :aria-expanded="$slots.trigger ? null : (showTooltip ? 'true' : 'false')"
+     @mouseover="handleMouseOver" @mouseleave="scheduleHide" @click="handleClick" @keydown.enter="handleKey" @keydown.space="handleKey">
        
       <!-- Anything can open the popup in place of the icon -->
       <slot v-if="$slots.trigger" name="trigger"></slot>
@@ -159,6 +160,13 @@ export default {
         return;
       }
       this.hideTimer = setTimeout(this.hideTooltip, 150);
+    },
+    // The icon opens and pins its popup from the keyboard too; a trigger slot keeps its own keys
+    handleKey(event) {
+      if (this.$slots.trigger) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.handleClick();
     },
     handleClick() {
       if (this.pinned) {

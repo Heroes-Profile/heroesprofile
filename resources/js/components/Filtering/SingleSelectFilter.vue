@@ -1,7 +1,7 @@
 <template>
-  <div id="filter-label" class="relative" :class="compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:w-[12.5rem]'" data-filter-kind="single" :data-filter="text" :data-value="selectedOptions ?? ''">
+  <div id="filter-label" class="relative" :class="compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:w-[12.5rem]'" data-filter-kind="single" :data-filter="text" :data-value="selectedOptions ?? ''" @keydown.esc="closeOptions">
     <!-- data-filter / data-value: the browser tests find each filter and read what it holds -->
-    <div @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" @keydown="handleKeyPress" tabindex="0">
+    <div ref="trigger" @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" @keydown="handleKeyPress" tabindex="0" role="button" :aria-expanded="showOptions ? 'true' : 'false'">
       <span v-if="!hidelabel" class="relative">
         <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
         <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
@@ -33,10 +33,10 @@
       <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
         <div class="flex flex-col gap-1" :class="{ 'pr-4 whitespace-nowrap': text === 'Stat Filter' }">
           <!-- The whole row picks its option: the label is tied to the radio -->
-          <label v-for="value in filteredValues" :key="value.code" :for="value.code" class="select-none group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="{ 'whitespace-nowrap': hasPatchDates }">
+          <label v-for="value in filteredValues" :key="value.code" :for="idPrefix + value.code" class="select-none group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="{ 'whitespace-nowrap': hasPatchDates }">
             <input
               type="radio"
-              :id="value.code"
+              :id="idPrefix + value.code"
               :value="value.code"
               :checked="isChecked(value.code)"
               @click="toggleSelectedOptions(value.code)"
@@ -103,6 +103,10 @@ export default {
     document.removeEventListener("click", this.handleClickOutside);
   },
   computed: {
+    // Each filter's own ids, so two filters with the same codes don't share labels
+    idPrefix() {
+      return `single-${this.$.uid}-`;
+    },
     rankInfo() {
       return RANK_INFO;
     },
@@ -172,7 +176,20 @@ export default {
         this.selectedOptions = value;
       }
     },
+    closeOptions() {
+      if (!this.showOptions) return;
+      this.showOptions = false;
+      this.$refs.trigger?.focus();
+    },
     handleKeyPress(event) {
+      // Enter, Space or Down opens the list and moves into it
+      if (event.target !== event.currentTarget) return;
+      if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {
+        event.preventDefault();
+        this.showOptions = true;
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown input')?.focus());
+        return;
+      }
       const char = event.key;
       if (/^[a-z0-9]$/i.test(char)) {
         this.searchQuery += char;

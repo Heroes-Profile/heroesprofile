@@ -74,7 +74,7 @@
           <a class="flex justify-center items-center gap-[0.875rem] whitespace-nowrap" href="/Api">
             <img class="w-10 shrink-0" src="/images/logo/heroesprofilelogo.png" alt="Heroes Profile Logo" />
             <span class="text-[1.375rem] font-bold">Heroes Profile</span>
-            <span class="text-base font-bold tracking-[0.06em] text-teal bg-teal/[0.18] rounded-[0.375rem] px-2.5 py-1 leading-[1.1875rem]">API</span>
+            <span class="text-base font-bold tracking-[0.06em] text-lteal bg-teal/[0.18] rounded-[0.375rem] px-2.5 py-1 leading-[1.1875rem]">API</span>
           </a>
 
           {{-- The main site keeps these behind a hover dropdown, which has no

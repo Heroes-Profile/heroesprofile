@@ -4,7 +4,7 @@
     <h3 class="pl-3 text-xs leading-[1.17] font-bold uppercase tracking-[0.08em] text-subtext">{{ $t('On this page') }}</h3>
     <div class="flex flex-col gap-0.5">
       <a v-for="(topic, index) in topics" :key="topic.id" :href="'#' + topic.id" @click="pick(topic.id)"
-        :class="['flex items-start gap-3 px-3 py-[0.5625rem] rounded-lg leading-[1.17] transition-colors', activeId === topic.id ? 'bg-surface-1 text-teal' : 'hover:bg-surface-1']">
+        :class="['flex items-start gap-3 px-3 py-[0.5625rem] rounded-lg leading-[1.17] transition-colors', activeId === topic.id ? 'bg-surface-1 text-lteal' : 'hover:bg-surface-1']">
         <span :class="['text-[0.8125rem] font-bold shrink-0', activeId === topic.id ? '' : 'text-subtext']">{{ String(index + 1).padStart(2, '0') }}</span>
         <span :class="['text-[0.9375rem]', activeId === topic.id ? 'font-semibold' : 'text-white']">{{ $t(topic.label) }}</span>
       </a>

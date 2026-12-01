@@ -15,10 +15,14 @@
           'md:rounded-b max-md:rounded-r': index === options.length - 1 && vertical,
           'text-center max-md:flex-1 md:py-3': vertical,
           'bg-blue hover:bg-lblue ring-inset ring-lblue ring-2': modelValue === item.key,
-          'bg-gray-dark hover:bg-gray-light': modelValue !== item.key,
+          'bg-gray-dark hover:bg-surface-4': modelValue !== item.key,
         }
       ]"
+      tabindex="0"
+      :aria-pressed="modelValue === item.key ? 'true' : 'false'"
       @click="$emit('update:modelValue', item.key)"
+      @keydown.enter.prevent="$emit('update:modelValue', item.key)"
+      @keydown.space.prevent="$emit('update:modelValue', item.key)"
     >
       {{ $t(item.label) }}
     </a>

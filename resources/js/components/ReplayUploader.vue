@@ -12,7 +12,7 @@
 
       <div class="bg-surface rounded-panel p-4 md:p-8 flex flex-col gap-7 min-w-0">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded bg-surface-1 border-l-4 border-teal px-5 py-3 text-sm">
-          <basil-icon name="info" class="text-teal text-xl shrink-0"></basil-icon>
+          <basil-icon name="info" class="text-lteal text-xl shrink-0"></basil-icon>
           <span class="flex-1 min-w-0">{{ $t('The uploader has been rewritten for Windows, macOS and Linux.') }}</span>
           <a class="inline-flex items-center link-more" href="/Upload/Uploader">{{ $t("See what's new") }}</a>
         </div>

@@ -542,12 +542,12 @@
               <p v-if="ffSearchError" class="absolute left-2 top-full -mt-1 text-red text-xs whitespace-nowrap">{{ $t(ffSearchError) }}</p>
             </div>
           </div>
-          <button v-if="compact && !hideadvancedfilteringbutton" type="button" class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-teal hover:text-lteal whitespace-nowrap h-10" :aria-expanded="true" @click="setAdvancedFilters(false)">{{ toggleButtonText }}<basil-icon name="arrow-small" class="text-xs -rotate-90"></basil-icon></button>
+          <button v-if="compact && !hideadvancedfilteringbutton" type="button" class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-lteal hover:text-white whitespace-nowrap h-10" :aria-expanded="true" @click="setAdvancedFilters(false)">{{ toggleButtonText }}<basil-icon name="arrow-small" class="text-xs -rotate-90"></basil-icon></button>
         </div>
       </div>
       <div v-if="compact" class="flex max-md:mb-auto" :class="$slots['compact-footer'] ? 'justify-between items-start' : 'justify-end'">
         <div v-if="$slots['compact-footer']" class="mt-2"><slot name="compact-footer"></slot></div>
-        <button type="button" :class="['inline-flex items-center gap-1.5 text-sm font-medium text-teal hover:text-lteal mt-2']" v-if="!hideadvancedfilteringbutton && !(toggleExtraFilters && hasAdvancedFilters)" :aria-expanded="!!toggleExtraFilters" @click="setAdvancedFilters(!toggleExtraFilters)" >{{ toggleButtonText }}<basil-icon name="arrow-small" :class="['text-xs', toggleExtraFilters ? '-rotate-90' : 'rotate-90']"></basil-icon></button>
+        <button type="button" :class="['inline-flex items-center gap-1.5 text-sm font-medium text-lteal hover:text-white mt-2']" v-if="!hideadvancedfilteringbutton && !(toggleExtraFilters && hasAdvancedFilters)" :aria-expanded="!!toggleExtraFilters" @click="setAdvancedFilters(!toggleExtraFilters)" >{{ toggleButtonText }}<basil-icon name="arrow-small" :class="['text-xs', toggleExtraFilters ? '-rotate-90' : 'rotate-90']"></basil-icon></button>
       </div>
     </div>
 

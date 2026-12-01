@@ -39,7 +39,7 @@
                 <div id="nav-links" class="flex md:space-x-5 md:mx-auto md:px-8 flex-wrap md:flex-nowrap max-md:flex-col max-md:w-full ">
                     
                     <div id="nav-global-stats" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ $navLabel('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class="cursor-pointer nav-menu-trigger" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ $navLabel('Global Hero Stats') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                 {{-- ... (Global Hero Stats dropdown items) --}}
@@ -84,7 +84,7 @@
                     <a id="nav-leaderboards" class="nav-item max-md:relative" href="/Global/Leaderboard"><span>{{ __('Leaderboards') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
 
                     <div id="nav-tools" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Tools') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class="cursor-pointer nav-menu-trigger" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ __('Tools') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class=" nav-dropdown-inner-wrapper ">
                                 <span class="nav-dropdown-label">{{ __('Tools') }}</span>
@@ -117,7 +117,7 @@
                     <a id="nav-esports" class="nav-item max-md:relative" href="/Esports"><span>{{ $navLabel('Community Esports') }}</span><basil-icon name="arrow-small" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></basil-icon></a>
 
                     <div id="nav-help" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Help') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class="cursor-pointer nav-menu-trigger" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ __('Help') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                  <a href="https://github.com/Heroes-Profile/heroesprofile/issues/new?assignees=&labels=&projects=&template=bug_report.md" target="_blank" >{{ __('Submit an Issue') }}</a>
@@ -138,7 +138,7 @@
                     
 
                     <div id="nav-donate" class="relative group inline-block nav-item">
-                        <a class=" cursor-pointer">{{ __('Donate') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
+                        <a class="cursor-pointer nav-menu-trigger" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ __('Donate') }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 group-[.nav-open]:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon></a>
                         <div class="nav-dropdown ">
                             <div class="nav-dropdown-inner-wrapper ">
                                  <a href="https://www.patreon.com/heroesprofile" target="_blank" >{{ __('Patreon') }}</a>
@@ -153,7 +153,7 @@
 
                         @if(isset($mainSearchAccount))
                         <div id="nav-main-account" class="relative group inline-block nav-item ">
-                            <a class="cursor-pointer">
+                            <a class="cursor-pointer nav-menu-trigger" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
                             {{ $mainSearchAccount['battletag'] }} 
                             @if(isset($regions[$mainSearchAccount['region']]))
                                 ({{ $regions[$mainSearchAccount['region']] }})
@@ -292,7 +292,7 @@
       @php($esportLogoSize = @getimagesize(public_path(ltrim(rawurldecode(parse_url($esportNav['logo'], PHP_URL_PATH) ?? ''), '/'))) ?: null)
       @php($esportHover = preg_match('/#[0-9a-f]{6}/i', $esportRowClass, $hex) ? $hex[0] : '#315bb6')
       <div id="alt-account-{{ $index }}" class="relative group inline-block text-sm {{ in_array($index, $phoneAltKeys, true) ? '' : 'max-md:hidden' }}">
-        <a data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" class="mobile-secondary-nav-open btn bg-teal hover:bg-lteal inline-flex items-center">{{ $account['battletag'] }}<span class="ml-2 inline-flex items-center"><img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span></a>
+        <a data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" class="mobile-secondary-nav-open nav-menu-trigger btn bg-teal hover:bg-lteal inline-flex items-center" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ $account['battletag'] }}<span class="ml-2 inline-flex items-center"><img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span></a>
         <div data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" style="--esport-hover: {{ $esportHover }};" class="nav-dropdown esport-nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
             <div class="nav-dropdown-inner-wrapper">
               <div class="mobile-secondary-nav-name flex justify-between items-center md:hidden p-3 pl-4 bg-teal"><span class="inline-flex items-center">{{ $account['battletag'] }}<img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto ml-2 {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span> <button class="close-secondary-nav bg-blue rounded px-3 py-1 min-w-[2.75rem] min-h-[2.5rem] text-lg" aria-label="{{ __('Close menu') }}">x</button></div>
@@ -355,7 +355,7 @@
       </div>
     @elseif($account)
       <div id="alt-account-{{ $index }}" class="relative group inline-block text-sm {{ in_array($index, $phoneAltKeys, true) ? '' : 'max-md:hidden' }}">
-        <a data-battletag="{{ $account['battletag'] }}" class="mobile-secondary-nav-open btn bg-teal hover:bg-lteal ">{{ $account['battletag'] }}@if(isset($regions[$account['region']]))<span class="ml-1 self-start text-xs font-bold leading-none">{{ $regions[$account['region']] }}</span>@endif</a>
+        <a data-battletag="{{ $account['battletag'] }}" class="mobile-secondary-nav-open nav-menu-trigger btn bg-teal hover:bg-lteal " tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ $account['battletag'] }}@if(isset($regions[$account['region']]))<span class="ml-1 self-start text-xs font-bold leading-none">{{ $regions[$account['region']] }}</span>@endif</a>
         <div data-battletag="{{ $account['battletag'] }}" class="nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
             <div class="nav-dropdown-inner-wrapper">
               <div class="mobile-secondary-nav-name flex justify-between items-center md:hidden p-3 pl-4 bg-teal">{{ $account['battletag'] }}@if(isset($regions[$account['region']])) ({{ $regions[$account['region']] }})@endif <button class="close-secondary-nav bg-blue rounded px-3 py-1 min-w-[2.75rem] min-h-[2.5rem] text-lg" aria-label="{{ __('Close menu') }}">x</button></div>

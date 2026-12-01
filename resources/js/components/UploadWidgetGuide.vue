@@ -47,7 +47,7 @@
         </ul>
       </div>
       <div class="flex gap-3 rounded bg-surface-1 border-l-4 border-teal px-5 py-3 text-sm">
-        <basil-icon name="info" class="text-teal text-xl shrink-0"></basil-icon>
+        <basil-icon name="info" class="text-lteal text-xl shrink-0"></basil-icon>
         <span>{{ $t("The script sizes the frame to fit the widget and grows it as replays are added. Without it the frame stays at the height you give it and scrolls once it's full, and any space below the widget is left see-through.") }}</span>
       </div>
     </template>
@@ -80,7 +80,7 @@
         </table>
       </div>
       <div class="flex gap-3 rounded bg-surface-1 border-l-4 border-teal px-5 py-3 text-sm">
-        <basil-icon name="info" class="text-teal text-xl shrink-0"></basil-icon>
+        <basil-icon name="info" class="text-lteal text-xl shrink-0"></basil-icon>
         <span class="min-w-0 break-words"><template v-for="(part, index) in codeParts($t(&quot;A new upload takes a few minutes to be parsed, so the player won't show up on Heroes Profile, or in the API, straight away. To link to a match, add its {replayID} to {url}&quot;))" :key="index"><code v-if="part.code" class="text-white">{{ part.text === 'url' ? siteUrl + '/Match/Single/' : part.text }}</code><template v-else>{{ part.text }}</template></template></span>
       </div>
     </template>
@@ -109,7 +109,7 @@ const TOKENS = [
   ['text-loss', /<\/?[a-z]+|\/?>/y],
   ['text-yellow', /[a-z-]+(?==")/y],
   ['text-loss', /(?:if|return|const)\b|=>|!==|===|\|\|/y],
-  ['text-teal', /(?:window|document|console|event|message)\b/y],
+  ['text-lteal', /(?:window|document|console|event|message)\b/y],
   [null, /[A-Za-z0-9_$]+|[\s\S]/y],
 ];
 

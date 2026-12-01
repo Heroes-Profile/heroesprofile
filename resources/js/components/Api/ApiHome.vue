@@ -64,7 +64,7 @@
             <tbody>
               <tr>
                 <td class="h-14 py-2 px-6">{{ $t('Return data in JSON or CSV format') }}</td>
-                <td v-for="plan in plans" :key="plan.key" class="h-14 py-2 px-3 text-center"><basil-icon name="check" class="text-teal text-2xl"></basil-icon></td>
+                <td v-for="plan in plans" :key="plan.key" class="h-14 py-2 px-3 text-center"><basil-icon name="check" class="text-lteal text-2xl"></basil-icon></td>
               </tr>
               <tr>
                 <td class="h-14 py-2 px-6">
@@ -76,7 +76,7 @@
                   </span>
                 </td>
                 <td v-for="plan in plans" :key="plan.key" class="h-14 py-2 px-3 text-center">
-                  <basil-icon v-if="plan.key === 'developer'" name="check" class="text-teal"></basil-icon>
+                  <basil-icon v-if="plan.key === 'developer'" name="check" class="text-lteal"></basil-icon>
                   <basil-icon v-else name="cross" class="text-subtext text-xl"></basil-icon>
                 </td>
               </tr>

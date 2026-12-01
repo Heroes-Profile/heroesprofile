@@ -10,19 +10,19 @@
     <table ref="table" class="w-full rounded-table max-md:text-xs">
       <thead>
         <tr>
-          <th @click="sortTable('hero_id')" class="py-2 px-3 text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'hero_id' }">
+          <th @click="sortTable('hero_id')" tabindex="0" @keydown.enter.prevent="sortTable('hero_id')" @keydown.space.prevent="sortTable('hero_id')" class="py-2 px-3 text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'hero_id' }">
             {{ $t('Hero') }}<sort-indicator :column="'hero_id'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
           </th>
-          <th @click="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
+          <th @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
             {{ $t('Win Rate') }}<sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
           </th>
-          <th @click="sortTable('popularity')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
+          <th @click="sortTable('popularity')" tabindex="0" @keydown.enter.prevent="sortTable('popularity')" @keydown.space.prevent="sortTable('popularity')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
             {{ $t('Popularity') }}<sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
           </th>
-          <th @click="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
+          <th @click="sortTable('ban_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ban_rate')" @keydown.space.prevent="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
             {{ $t('Ban Rate') }}<sort-indicator :column="'ban_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
           </th>            
-          <th @click="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
+          <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
             {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
           </th>                       
         </tr>
@@ -33,7 +33,7 @@
           <td class="py-2 px-3"><div class="flex items-center"><hero-image-wrapper :hero="row.hero" :includehover="false"></hero-image-wrapper><span class="hidden md:block ml-3 font-medium">{{ $heroName(row.hero) }}</span></div></td>
           <td>
             <!-- A low sample's win rate is greyed; the header says why -->
-            <span :class="['font-semibold', row.games_played < lowSampleGames ? 'text-subtext' : row.win_rate >= 50 ? 'text-teal' : '']">{{ row.win_rate.toFixed(2) }}%</span>
+            <span :class="['font-semibold', row.games_played < lowSampleGames ? 'text-subtext' : row.win_rate >= 50 ? 'text-lteal' : '']">{{ row.win_rate.toFixed(2) }}%</span>
           </td>
           <td>{{ row.popularity.toFixed(2) }}%</td>
           <td>{{ row.ban_rate.toFixed(2) }}%</td>

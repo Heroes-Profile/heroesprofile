@@ -29,7 +29,7 @@
       <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div v-for="section in sections" :key="section.tab" class="bg-surface-1 rounded-control p-5 flex flex-col gap-4">
           <div class="flex items-center gap-3">
-            <span class="w-11 h-11 shrink-0 rounded-full bg-surface-2 flex items-center justify-center text-teal"><i :class="section.icon"></i></span>
+            <span class="w-11 h-11 shrink-0 rounded-full bg-surface-2 flex items-center justify-center text-lteal"><i :class="section.icon"></i></span>
             <h3 class="text-xl font-semibold">{{ $t(section.title) }}</h3>
           </div>
           <p class="text-sm text-subtext">{{ $t(section.text) }}</p>

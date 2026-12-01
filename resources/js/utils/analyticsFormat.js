@@ -63,7 +63,7 @@ export default {
     },
     // High / Medium / Low ratings (Coaching, Stacks)
     confidenceClass(level) {
-      return level === 'High' ? 'text-teal' : level === 'Medium' ? 'text-yellow' : 'text-red';
+      return level === 'High' ? 'text-lteal' : level === 'Medium' ? 'text-yellow' : 'text-red';
     },
     heroName(id) {
       const hero = (this.heroes || []).find(h => h.code === Number(id));

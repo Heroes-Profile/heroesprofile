@@ -2,7 +2,7 @@
   <!-- The methodology for the open tab: abstract always shown, the rest on request -->
   <article class="bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-4">
     <header>
-      <p class="text-xs uppercase text-teal font-semibold mb-1">{{ $t('Methodology') }}</p>
+      <p class="text-xs uppercase text-lteal font-semibold mb-1">{{ $t('Methodology') }}</p>
       <h2 class="text-2xl font-bold mb-1">{{ paper.title }}</h2>
       <p class="text-sm text-subtext">{{ $t('Heroes Profile Analytics') }} &middot; {{ paper.version }}</p>
     </header>

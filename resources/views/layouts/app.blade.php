@@ -159,6 +159,8 @@
 </head>
 <body class="bg-page bg-[radial-gradient(ellipse_137.5rem_193.75rem_at_50%_9.6875rem,rgba(33,61,122,0.6),rgba(33,61,122,0.57)_12.5%,rgba(33,61,122,0.48)_25%,rgba(33,61,122,0.37)_37.5%,rgba(33,61,122,0.25)_50%,rgba(33,61,122,0.14)_62.5%,rgba(33,61,122,0.07)_75%,rgba(33,61,122,0.03)_87.5%,transparent)] bg-no-repeat text-white dark-mode">
   <div id="app" class="relative flex flex-col" style="min-height:100vh; ">
+    {{-- Keyboard users jump past the nav; hidden until it has focus --}}
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:bg-teal focus:text-white focus:px-4 focus:py-2 focus:rounded">{{ __('Skip to content') }}</a>
     @sectionMissing('no_ads')
     @unless(session('patreonSubscriberAdFree'))
     {{-- The ad-blocker notice is plain page markup, shown by html.ad-blocked (set in the head when a blocker was seen
@@ -202,7 +204,12 @@
     <rich-media-ad :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"></rich-media-ad>
     @endif
 
+    {{-- display: contents, so the page's own blocks stay children of #app's column as before --}}
+    <main class="contents">
+    {{-- The skip link's target: main itself has no box to scroll to --}}
+    <div id="main-content" tabindex="-1" class="outline-none"></div>
     @yield('content')
+    </main>
 
     {{-- Pages with their own bottom section place this ad themselves --}}
     @if (! $__env->hasSection('own_bottom_ad') && ! $__env->hasSection('no_ads'))

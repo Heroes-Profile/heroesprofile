@@ -22,7 +22,7 @@
           <div class="flex max-md:flex-col md:space-x-5 md:mx-auto">
             <template v-for="menu in navMenus" :key="menu.label">
               <div v-if="menu.groups" class="relative group inline-block nav-item">
-                <a href="#" :class="['cursor-pointer', { 'text-teal': menuHas(menu, screenshot) }]" @click.prevent="openMenu = openMenu === menu.label ? null : menu.label">
+                <a href="#" :class="['cursor-pointer', { 'text-lteal': menuHas(menu, screenshot) }]" @click.prevent="openMenu = openMenu === menu.label ? null : menu.label">
                   {{ menu.label === 'Zemill' ? menu.label : $t(menu.label) }}<basil-icon name="arrow" class="rotate-90 group-hover:-rotate-90 transition-transform text-xs ml-2" aria-hidden="true"></basil-icon>
                 </a>
                 <div :class="['nav-dropdown', { '!block': openMenu === menu.label, 'nav-dropdown-flip': menu.wide }]">
@@ -54,7 +54,7 @@
                   </div>
                 </div>
               </div>
-              <a v-else href="#" class="nav-item" @click.prevent="pickScreenshot(menu.key)"><span :class="{ 'text-teal': screenshot === menu.key }">{{ $t(menu.label) }}</span></a>
+              <a v-else href="#" class="nav-item" @click.prevent="pickScreenshot(menu.key)"><span :class="{ 'text-lteal': screenshot === menu.key }">{{ $t(menu.label) }}</span></a>
             </template>
           </div>
         </nav>
@@ -155,7 +155,7 @@
               <div v-else-if="card.key === 'tables'" :class="['h-full', after ? 'bg-surface p-2' : 'bg-black']">
                 <div :class="after ? 'rounded-lg overflow-hidden' : ''">
                   <div :class="['grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5', after ? 'bg-surface-3' : 'bg-teal uppercase tracking-[0.14em]']">
-                    <span>{{ $t('Hero') }}</span><span :class="after ? 'text-teal' : ''">{{ $t('Win Rate') }}</span><span>{{ $t('Games') }}</span>
+                    <span>{{ $t('Hero') }}</span><span :class="after ? 'text-lteal' : ''">{{ $t('Win Rate') }}</span><span>{{ $t('Games') }}</span>
                   </div>
                   <div v-for="(row, index) in sampleRows" :key="row.hero"
                     :class="['grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5', after ? (index % 2 ? 'bg-surface-2' : 'bg-surface-1') : (index % 2 ? 'bg-[#eee] text-black' : 'bg-[#ddd] text-black')]">
@@ -258,7 +258,7 @@
               </div>
             </div>
             <p class="text-sm text-subtext flex-1">{{ $t(page.text) }}</p>
-            <a v-if="page.href" :href="page.href" target="_blank" rel="noopener" class="inline-flex items-center w-fit text-teal text-sm link-more">{{ $t('Open the page') }}</a>
+            <a v-if="page.href" :href="page.href" target="_blank" rel="noopener" class="inline-flex items-center w-fit text-lteal text-sm link-more">{{ $t('Open the page') }}</a>
           </div>
         </div>
       </panel-box>
@@ -267,7 +267,7 @@
       <panel-box :divider="false">
         <h2 class="text-2xl font-bold">{{ $t('The classic design') }}</h2>
         <p class="max-w-[60rem]">{{ $t('The classic design stays up for a while, as it was, for anyone who still needs it. Every page has a link to its classic version in the footer.') }}</p>
-        <a href="/Design/classic" class="inline-flex items-center w-fit text-teal link-more">{{ $t('Open the classic design') }}</a>
+        <a href="/Design/classic" class="inline-flex items-center w-fit text-lteal link-more">{{ $t('Open the classic design') }}</a>
       </panel-box>
 
       <!-- Credits -->
@@ -281,7 +281,7 @@
             <template v-else>{{ part }}</template>
           </template>
         </p>
-        <a href="/Team" class="inline-flex items-center w-fit text-teal link-more">{{ $t('Meet the team') }}</a>
+        <a href="/Team" class="inline-flex items-center w-fit text-lteal link-more">{{ $t('Meet the team') }}</a>
       </panel-box>
     </div>
   </div>

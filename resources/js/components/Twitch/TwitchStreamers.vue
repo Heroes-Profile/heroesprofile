@@ -49,7 +49,7 @@
               <h3 class="font-bold">{{ $t('Says "Waiting for the next game"?') }}</h3>
               <p class="text-sm text-subtext">{{ $t("That's normal: it fills in once the streamer is in a lobby. Streamers can add a delay of up to 15 minutes against stream sniping. Nothing shows if the streamer isn't running the uploader.") }}</p>
             </div>
-            <button type="button" class="self-start flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline" @click="copyGuideLink">
+            <button type="button" class="self-start flex items-center gap-1.5 text-sm font-semibold text-lteal hover:underline" @click="copyGuideLink">
               {{ copied ? $t('Copied') : $t('Copy link to this guide') }}<basil-icon name="share" class="text-lg"></basil-icon>
             </button>
           </div>
@@ -100,7 +100,7 @@
             <custom-button class="flex-1 font-semibold" href="/Api/Account#twitch" text="Set it up" alt="Set it up" color="teal"></custom-button>
             <custom-button class="flex-1 font-bold" href="https://dashboard.twitch.tv/extensions/chu7yxvts476q2ys0pben0ij8iagsk-2.0.0" :targetblank="true" text="Extension on Twitch" alt="Extension on Twitch" color="blue"></custom-button>
           </div>
-          <a href="/Twitch/Guidelines" class="self-start text-sm font-semibold text-teal link">{{ $t('Streamer code of conduct') }}</a>
+          <a href="/Twitch/Guidelines" class="self-start text-sm font-semibold text-lteal link">{{ $t('Streamer code of conduct') }}</a>
         </panel-box>
       </div>
 

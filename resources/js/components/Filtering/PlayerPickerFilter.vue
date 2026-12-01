@@ -36,7 +36,7 @@
       <div v-if="selected.length" class="flex flex-wrap gap-1 mt-1 max-w-[16.25rem]">
         <span v-for="player in selected" :key="player.blizz_id + '-' + player.region" class="uppercase font-bold bg-teal rounded px-1 flex items-center gap-1">
           {{ player.battletagShort }} ({{ player.regionName }})
-          <button type="button" class="leading-none" @click="remove(player)">x</button>
+          <button type="button" class="leading-none" :aria-label="$t('Remove')" @click="remove(player)">x</button>
         </span>
       </div>
     </div>

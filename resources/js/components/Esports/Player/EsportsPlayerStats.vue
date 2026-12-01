@@ -56,7 +56,7 @@
           <div v-if="latestTeamRow" class="flex flex-col gap-2 min-w-0">
             <div class="flex items-center justify-between gap-4 text-sm text-subtext">
               <span>{{ $t('Teams played for') }}</span>
-              <button v-if="data.teams_played_for.length > 1" type="button" class="text-sm font-semibold text-teal link-more" @click="teamsOpen = true">{{ $t('View More') }}</button>
+              <button v-if="data.teams_played_for.length > 1" type="button" class="text-sm font-semibold text-lteal link-more" @click="teamsOpen = true">{{ $t('View More') }}</button>
             </div>
             <a :href="latestTeamRow.link" class="flex items-center gap-3 bg-surface-1 px-3 py-2 link-tile">
               <img v-if="latestTeamRow.image" class="w-10 h-10 shrink-0 rounded-full object-contain bg-surface-3 text-[0rem]" :src="latestTeamRow.image" :alt="$ngsTeam(latestTeamRow.team_name).name" @error="e => { if (!e.target.dataset.fallback) { e.target.dataset.fallback = 1; e.target.src = league.loaderImage; } }"/>
@@ -87,7 +87,7 @@
             <div v-for="role in rolesPlayed" :key="role.role" class="flex flex-col gap-1.5">
               <div class="flex justify-between gap-4 text-sm">
                 <span><a class="font-semibold link-row" :href="ngsPageUrl('/Role/' + role.role)">{{ $t(role.role) }}</a> <span class="text-subtext">{{ $t('· :played games', { played: role.games_played }) }}</span></span>
-                <span :class="['font-semibold', role.win_rate >= 50 ? 'text-teal' : '']">{{ role.win_rate.toFixed(2) }}%</span>
+                <span :class="['font-semibold', role.win_rate >= 50 ? 'text-lteal' : '']">{{ role.win_rate.toFixed(2) }}%</span>
               </div>
               <stat-bar :value="role.win_rate.toFixed(2)" display-text="" :color="$winRateColor(role.win_rate)"></stat-bar>
             </div>
@@ -134,7 +134,7 @@
                   <span class="font-semibold truncate">{{ $heroName(row.hero) }}</span>
                 </a>
               </td>
-              <td :class="['font-semibold', row.win_rate >= 50 ? 'text-teal' : '']">{{ Number(row.win_rate).toFixed(2) }}%</td>
+              <td :class="['font-semibold', row.win_rate >= 50 ? 'text-lteal' : '']">{{ Number(row.win_rate).toFixed(2) }}%</td>
               <td>{{ row.games_played }}</td>
               <td class="text-subtext">{{ $t(':wins W · :losses L', heroRecord(row)) }}</td>
             </tr>

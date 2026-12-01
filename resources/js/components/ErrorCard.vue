@@ -1,7 +1,8 @@
 <template>
   <!-- The error pages' card: the Town Portal art on the left; the code, heading, text, buttons and anything else on the right.
        The Blade error pages fill the slots; a page whose data failed to load passes the status and gets that error's text. -->
-  <div class="bg-surface rounded-panel overflow-hidden grid md:grid-cols-[2fr_3fr]">
+  <!-- A page's failed load is announced; the error pages (which fill the heading) are the page itself -->
+  <div class="bg-surface rounded-panel overflow-hidden grid md:grid-cols-[2fr_3fr]" :role="$slots.heading ? null : 'alert'">
     <div class="relative max-md:h-[18rem]">
       <a href="/" :aria-label="$t('Take me home')">
         <img class="w-full h-full object-cover" src="/images/miscellaneous/404.png" alt="Town Portal">

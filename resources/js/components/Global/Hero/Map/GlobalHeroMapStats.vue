@@ -61,7 +61,7 @@
                     v-for="column in dynamicColumns"
                     :key="column.value"
                     :class="['py-2 px-3 text-sm leading-4 whitespace-nowrap', column.value === 'name' ? 'text-left' : 'text-center', column.sortable ? 'cursor-pointer' : '', { 'bg-teal text-white': column.sortable && sortKey === column.value }]"
-                    @click="column.sortable ? sortTable(column.value) : null"
+                    @click="column.sortable ? sortTable(column.value) : null" :tabindex="column.sortable ? 0 : null" @keydown.enter.prevent="column.sortable ? sortTable(column.value) : null" @keydown.space.prevent="column.sortable ? sortTable(column.value) : null"
                     >
                       <!-- Phones get the short label where there is one -->
                       <template v-if="column.short"><span class="md:hidden">{{ $t(column.short) }}</span><span class="max-md:hidden">{{ $t(column.text) }}</span></template><template v-else>{{ $t(column.text) }}</template><sort-indicator v-if="column.sortable" :column="column.value" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>

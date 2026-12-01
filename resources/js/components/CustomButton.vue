@@ -14,7 +14,11 @@
       :href="disabled ? '#' : href" 
       :alt="alt"
       role="button"
+      :tabindex="href ? null : (disabled ? -1 : 0)"
+      :aria-disabled="disabled || null"
       @click.prevent="handleClick"
+      @keydown.enter="handleKey"
+      @keydown.space="handleKey"
       >
      <span v-if="!loading"><slot>{{ $t(text) }}</slot></span>
       <!-- The word stays put; the dots fill in one at a time and start over. Every dot is always there (unseen until
@@ -92,6 +96,12 @@
       stopDots() {
         clearInterval(this.dotTimer);
         this.dots = 0;
+      },
+      // A link already clicks on Enter; Space, and Enter without an href, click it here
+      handleKey(event) {
+        if (event.key === 'Enter' && this.href && !this.disabled) return;
+        event.preventDefault();
+        if (!this.disabled) this.$el.click();
       },
       handleClick() {
         if (this.ignoreclick || this.disabled) return;

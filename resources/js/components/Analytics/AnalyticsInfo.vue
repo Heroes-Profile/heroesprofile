@@ -10,7 +10,7 @@
       <panel-box :title="'Your games, broken down'" :subtitle="'Player Analytics breaks down your own season games (from Oct 2, 2026) from their replays and compares you with a sample of all games.'" :divider="false">
         <div class="flex flex-col gap-3">
           <div v-for="feature in features" :key="feature.text" class="bg-surface-1 rounded-control px-4 py-3 flex items-center gap-3 text-sm">
-            <span class="w-8 h-8 shrink-0 rounded-full bg-surface-2 flex items-center justify-center text-teal"><i :class="feature.icon"></i></span>
+            <span class="w-8 h-8 shrink-0 rounded-full bg-surface-2 flex items-center justify-center text-lteal"><i :class="feature.icon"></i></span>
             <span>{{ $t(feature.text) }}</span>
           </div>
         </div>

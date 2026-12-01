@@ -4,16 +4,16 @@
        top-left corner with md:!rounded-tl-none); below md it is the plain line again. -->
   <!-- The tab is 2.25rem tall (extra room above the spinning logo) and overlaps the panel by 1rem, so it sticks up 1.25rem
        and still clears the 1.5rem gap under the filters -->
-  <div v-if="compact" :class="['flex flex-wrap items-center gap-3 text-sm text-soft', { 'md:absolute md:left-0 md:bottom-[calc(100%-1rem)] md:bg-surface md:rounded-t md:px-6 md:pt-2 md:pb-1': tab }]">
-    <img :class="['logo-spin w-auto shrink-0', tab ? 'h-7 md:h-6' : 'h-7']" :src="overrideimage || '/images/logo/heroesprofilelogo.png'" alt="Loading" />
+  <div v-if="compact" role="status" :class="['flex flex-wrap items-center gap-3 text-sm text-soft', { 'md:absolute md:left-0 md:bottom-[calc(100%-1rem)] md:bg-surface md:rounded-t md:px-6 md:pt-2 md:pb-1': tab }]">
+    <img :class="['logo-spin w-auto shrink-0', tab ? 'h-7 md:h-6' : 'h-7']" :src="overrideimage || '/images/logo/heroesprofilelogo.png'" alt="" />
     <span v-if="textoverride"><slot></slot></span>
     <span v-else>{{ $t('Loading data...') }}</span>
     <span v-if="timer" class="text-subtext">{{ $t('~:count seconds remaining', { count: countdown }) }}</span>
   </div>
 
-  <div v-else class="loading-container z-40 w-full min-h-[50vh] ">
-    <img v-if="overrideimage" loading="eager" :src="overrideimage" alt="loading" />
-    <img v-else loading="eager" src="/images/logo/heroesprofilelogo.png" alt="Heroes Profile Logo" />
+  <div v-else role="status" class="loading-container z-40 w-full min-h-[50vh] ">
+    <img v-if="overrideimage" loading="eager" :src="overrideimage" alt="" />
+    <img v-else loading="eager" src="/images/logo/heroesprofilelogo.png" alt="" />
     <div class="loading-text">
       <div v-if="textoverride">
         <slot></slot>

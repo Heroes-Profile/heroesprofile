@@ -447,7 +447,7 @@ export default {
       const current = index === this.currentPick && !this.draftComplete;
       const pulse = ours ? 'border-2 border-lteal draft-pulse-teal' : 'border-2 border-lred draft-pulse-red';
       if (slotId.includes('ban')) {
-        return ['rounded-lg bg-surface-1', ours ? 'text-teal' : 'text-lred', current ? pulse : ['border-[1.5px] border-dashed', ours ? 'border-teal' : 'border-lred']];
+        return ['rounded-lg bg-surface-1', ours ? 'text-lteal' : 'text-lred', current ? pulse : ['border-[1.5px] border-dashed', ours ? 'border-teal' : 'border-lred']];
       }
       return ['rounded-lg text-white', ours ? 'bg-teal' : 'bg-red', current ? pulse : ''];
     },

@@ -54,7 +54,7 @@
           <!-- As Figma's steps: they share the picker's height -->
           <ol class="flex flex-col gap-3">
             <li v-for="(step, index) in steps" :key="step.title" class="flex-1 flex items-center gap-4 rounded-control bg-surface-1 p-5">
-              <span class="shrink-0 w-10 h-10 rounded-full bg-surface-3 flex items-center justify-center text-lg font-bold text-teal">{{ index + 1 }}</span>
+              <span class="shrink-0 w-10 h-10 rounded-full bg-surface-3 flex items-center justify-center text-lg font-bold text-lteal">{{ index + 1 }}</span>
               <span class="flex flex-col gap-1 min-w-0">
                 <span class="text-lg font-semibold">{{ step.title }}</span>
                 <span class="text-sm text-subtext">{{ step.text }}</span>

@@ -29,7 +29,7 @@
         <!-- Before the first roll -->
         <div v-if="!rolled" class="flex-1 flex flex-col items-center justify-center gap-7 text-center py-16">
           <span class="w-[11.25rem] h-[11.25rem] rounded-full border-2 border-dashed border-teal/50 bg-teal/[0.12] flex items-center justify-center">
-            <i class="fa-solid fa-shuffle text-[4.5rem] text-teal"></i>
+            <i class="fa-solid fa-shuffle text-[4.5rem] text-lteal"></i>
           </span>
           <div class="flex flex-col items-center gap-2">
             <h2 class="text-3xl md:text-4xl font-bold">{{ $t('Ready when you are') }}</h2>

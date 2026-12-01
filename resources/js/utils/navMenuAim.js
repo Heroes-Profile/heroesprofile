@@ -12,6 +12,17 @@ const AIM_MS = 400;
 const LINGER_MS = 300;
 const LARGE = 1024;
 
+// Dropdowns open to the right, and their flyouts to the right of that. Near the edge of the window either can run off
+// screen, so that one opens leftwards
+export function keepOnScreen(panel, flipClass) {
+    if (!panel || window.innerWidth < LARGE) return;
+    panel.classList.remove(flipClass);
+    const rect = panel.getBoundingClientRect();
+    if (rect.width > 0 && rect.right > document.documentElement.clientWidth) {
+        panel.classList.add(flipClass);
+    }
+}
+
 export function initNavMenuAim() {
     // Started again (hot reload in development), the earlier copy stops, or both fight over the menus
     window.navMenuAimStop?.();
@@ -114,6 +125,7 @@ export function initNavMenuAim() {
         closeTimers.delete(group);
         if (aim && group.contains(aim.wrapper)) releaseAim();
         group.classList.remove('nav-open');
+        group.querySelector('.nav-menu-trigger')?.setAttribute('aria-expanded', 'false');
         group.querySelectorAll('.nav-flyout-held').forEach(held => held.classList.remove('nav-flyout-held'));
     }
 
@@ -134,6 +146,7 @@ export function initNavMenuAim() {
             clearTimeout(closeTimers.get(target));
             closeTimers.delete(target);
             target.classList.add('nav-open');
+            target.querySelector('.nav-menu-trigger')?.setAttribute('aria-expanded', 'true');
             return;
         }
 
@@ -171,11 +184,88 @@ export function initNavMenuAim() {
         }
     };
 
+    // Keyboard: Enter, Space or Down on a menu's trigger opens it and moves into it; Right on a row with a flyout opens
+    // that and moves to its search; Left or Escape steps back out. Phones and tablets open menus on a tap
+    // (MobileNavHack), so there Enter and Space tap the trigger
+    const visibleControls = el => [...(el?.querySelectorAll('a[href], input, button') ?? [])].filter(node => node.offsetParent !== null);
+
+    function openGroup(group) {
+        document.querySelectorAll('.group.nav-open').forEach(other => {
+            if (other !== group) closeGroup(other);
+        });
+        clearTimeout(closeTimers.get(group));
+        closeTimers.delete(group);
+        group.classList.add('nav-open');
+        group.querySelector('.nav-menu-trigger')?.setAttribute('aria-expanded', 'true');
+        keepOnScreen(group.querySelector(':scope > .nav-dropdown'), 'nav-dropdown-flip');
+    }
+
+    const onKey = (event) => {
+        const target = event.target;
+        const isTrigger = target.classList?.contains('nav-menu-trigger');
+
+        if (!desktop()) {
+            if (isTrigger && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                target.click();
+            }
+            return;
+        }
+
+        if (isTrigger && ['Enter', ' ', 'ArrowDown'].includes(event.key)) {
+            const group = target.closest('.group');
+            if (!group || !hasDropdown(group)) return;
+            event.preventDefault();
+            openGroup(group);
+            visibleControls(group.querySelector(':scope > .nav-dropdown'))[0]?.focus();
+            return;
+        }
+
+        const group = target.closest?.('.group.nav-open');
+        if (!group) return;
+        const wrapper = target.closest('.nav-flyout-wrapper');
+        const onRow = wrapper && target === wrapper.querySelector(':scope > a');
+        const inFlyout = wrapper && !onRow && wrapper.classList.contains('nav-flyout-held');
+
+        if (event.key === 'ArrowRight' && onRow) {
+            event.preventDefault();
+            enterRow(wrapper);
+            keepOnScreen(flyoutOf(wrapper), 'nav-flyout-flip');
+            visibleControls(flyoutOf(wrapper))[0]?.focus();
+        } else if (inFlyout && (event.key === 'Escape' || (event.key === 'ArrowLeft' && target.tagName !== 'INPUT'))) {
+            event.preventDefault();
+            wrapper.classList.remove('nav-flyout-held');
+            wrapper.querySelector(':scope > a')?.focus();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            closeGroup(group);
+            group.querySelector('.nav-menu-trigger')?.focus();
+        }
+    };
+
+    // Focus moving out of an open menu (Tab past its last link) closes it; out of a flyout onto its menu's rows,
+    // closes the flyout
+    const onFocusIn = (event) => {
+        if (!desktop()) return;
+        document.querySelectorAll('.group.nav-open').forEach(group => {
+            if (!group.contains(event.target)) closeGroup(group);
+        });
+        document.querySelectorAll('.nav-flyout-held').forEach(held => {
+            if (!held.contains(event.target) && held.closest('.group')?.contains(event.target)) {
+                held.classList.remove('nav-flyout-held');
+            }
+        });
+    };
+
     document.addEventListener('mouseenter', onEnter, true);
     document.addEventListener('mouseleave', onLeave, true);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocusIn);
     window.navMenuAimStop = () => {
         releaseAim();
         document.removeEventListener('mouseenter', onEnter, true);
         document.removeEventListener('mouseleave', onLeave, true);
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('focusin', onFocusIn);
     };
 }

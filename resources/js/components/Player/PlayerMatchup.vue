@@ -64,7 +64,7 @@
         <div class="grid grid-cols-[18.1%_40.95%_40.95%] max-md:text-xs">
           <div></div>
           <div class="py-3 px-1 md:px-3 text-center bg-teal/[0.18] rounded-tl-control">
-            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-teal">{{ $t('With them · On your team') }}</span>
+            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · On your team') }}</span>
             <span class="block text-xs text-subtext mt-1">{{ $t('Your win rate when this hero is your ally') }}</span>
           </div>
           <div class="py-3 px-1 md:px-3 text-center bg-red/[0.18] rounded-tr-control">
@@ -84,15 +84,15 @@
             <tr>
               <th class="py-2 px-2 md:px-6 text-left text-xs md:text-sm leading-4">
                 <div class="relative flex items-center gap-[1.125rem]">
-                  <span class="cursor-pointer" @click="sortTable('name')">{{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                  <span class="cursor-pointer" @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')">{{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
                   <!-- Phones use the search above the table instead -->
                       <span class="max-md:hidden"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" align="left" class="w-40"></search-input></span>
                 </div>
               </th>
-              <th @click="sortTable('ally_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ally_win_rate' }">{{ $t('Win rate with') }}<sort-indicator :column="'ally_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
-              <th @click="sortTable('ally_games_played')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ally_games_played' }">{{ $t('Games with') }}<sort-indicator :column="'ally_games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
-              <th @click="sortTable('enemy_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'enemy_win_rate' }">{{ $t('Win rate against') }}<sort-indicator :column="'enemy_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
-              <th @click="sortTable('enemy_games_played')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'enemy_games_played' }">{{ $t('Games against') }}<sort-indicator :column="'enemy_games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+              <th @click="sortTable('ally_win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ally_win_rate')" @keydown.space.prevent="sortTable('ally_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ally_win_rate' }">{{ $t('Win rate with') }}<sort-indicator :column="'ally_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+              <th @click="sortTable('ally_games_played')" tabindex="0" @keydown.enter.prevent="sortTable('ally_games_played')" @keydown.space.prevent="sortTable('ally_games_played')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ally_games_played' }">{{ $t('Games with') }}<sort-indicator :column="'ally_games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+              <th @click="sortTable('enemy_win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('enemy_win_rate')" @keydown.space.prevent="sortTable('enemy_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'enemy_win_rate' }">{{ $t('Win rate against') }}<sort-indicator :column="'enemy_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+              <th @click="sortTable('enemy_games_played')" tabindex="0" @keydown.enter.prevent="sortTable('enemy_games_played')" @keydown.space.prevent="sortTable('enemy_games_played')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'enemy_games_played' }">{{ $t('Games against') }}<sort-indicator :column="'enemy_games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
             </tr>
           </thead>
           <tbody>

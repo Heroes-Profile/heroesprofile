@@ -16,7 +16,7 @@
               <span v-if="item.firstGame">{{ formatMonth(item.firstGame) }} – {{ formatMonth(item.lastGame) }}</span>
             </span>
           </template>
-          <span v-else class="-mt-1 inline-flex items-center text-xs font-semibold text-teal">{{ linkText || $t('View stats') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span>
+          <span v-else class="-mt-1 inline-flex items-center text-xs font-semibold text-lteal">{{ linkText || $t('View stats') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span>
         </a>
       </div>
     </panel-box>
