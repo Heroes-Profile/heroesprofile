@@ -1,7 +1,9 @@
 <template>
-  <!-- Opens on hover from app.css, like the menu's other flyouts, so utils/navMenuAim.js can hold it open -->
-  <div class="nav-flyout-wrapper">
-    <a :href="headingUrl || baseUrl + query" class="flex justify-between items-center">{{ $t(label) }} <span class="nav-flyout-arrow ml-2">›</span></a>
+  <!-- Opens on hover from app.css, like the menu's other flyouts, so utils/navMenuAim.js can hold it open. On phones
+       and tablets a tap on the name opens the list underneath instead, as the menu's own headings do; its All row
+       goes to the page -->
+  <div :class="['nav-flyout-wrapper', { 'nav-flyout-expanded': expanded }]">
+    <a :href="headingUrl || baseUrl + query" class="flex justify-between items-center" :aria-expanded="smallScreen ? expanded : null" @click="toggle">{{ $t(label) }}<span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" :class="['lg:hidden text-xs ml-2 transition-transform', expanded ? '-rotate-90' : 'rotate-90']" aria-hidden="true"></basil-icon></a>
 
     <div class="nav-flyout">
       <div class="nav-dropdown-inner-wrapper !pt-0 rounded-b rounded-r flex flex-col" style="max-height: 26.25rem;">
@@ -51,9 +53,34 @@ export default {
   data() {
     return {
       search: '',
+      // Phones and tablets: the list shows under the row after a tap on its name
+      expanded: false,
+      smallScreen: false,
     };
   },
+  mounted() {
+    // The nav's own breakpoint for its phone and tablet layout (MobileNavHack)
+    this.smallQuery = window.matchMedia('(max-width: 1023.98px)');
+    this.onSmallChange = event => {
+      this.smallScreen = event.matches;
+      this.expanded = false;
+    };
+    this.smallScreen = this.smallQuery.matches;
+    this.smallQuery.addEventListener('change', this.onSmallChange);
+  },
+  beforeUnmount() {
+    this.smallQuery?.removeEventListener('change', this.onSmallChange);
+  },
   methods: {
+    // Phones and tablets: open or close the list instead of following the link
+    toggle(event) {
+      if (!this.smallScreen) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      this.expanded = !this.expanded;
+    },
     // Items are heroes or maps; a name is only ever one of the two.
     displayName(item) {
       return this.$mapName(this.$heroName(item.name));

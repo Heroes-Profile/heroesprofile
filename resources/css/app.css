@@ -346,6 +346,23 @@ body{
   .nav-flyout-arrow {
     display: none;
   }
+  /* A tap on the name opens the list under it, top-down, as the menu's own headings do */
+  .nav-flyout-wrapper.nav-flyout-expanded > .nav-flyout {
+    display: block !important;
+    position: static;
+    min-width: 0;
+    padding-left: 0;
+  }
+  .nav-flyout-wrapper.nav-flyout-expanded > .nav-flyout::before {
+    display: none;
+  }
+  /* Every mobile nav panel wraps; this one is a column with a capped height, so wrapping would put the list beside
+     the search box instead of under it */
+  .nav-flyout-wrapper.nav-flyout-expanded > .nav-flyout .nav-dropdown-inner-wrapper {
+    flex-wrap: nowrap;
+    /* Darker than the menu around it, so the open list reads as a panel inside it */
+    @apply bg-surface-1;
+  }
 }
 
 /* Navigation */
