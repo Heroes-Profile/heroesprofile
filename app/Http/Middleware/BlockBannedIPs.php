@@ -25,11 +25,15 @@ class BlockBannedIPs
 
             $ip = ClientIpService::getClientIp($request);
 
-            if (WhitelistedIPsService::isWhitelisted($ip)) {
+            // Whitelist and ban in one query; the whitelist answer is kept for the middleware that check it later
+            $status = BannedIPs::whitelistAndBan($ip);
+            WhitelistedIPsService::remember($ip, (bool) $status->whitelisted);
+
+            if ($status->whitelisted || $status->banned_ips_id === null) {
                 return $next($request);
             }
 
-            $banDetails = BannedIPs::getBanDetails($ip);
+            $banDetails = BannedIPs::find($status->banned_ips_id);
 
             if ($banDetails !== null) {
                 return response()->view('errors.403', [
