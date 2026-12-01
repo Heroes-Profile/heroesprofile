@@ -147,7 +147,7 @@
                     <!-- Down after a win or up after a loss: the FAQ explains why -->
                     <round-image :popup-hoverable="true" v-if="isUnexpectedChange(row)" class="text-xs" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
                       <p class="font-normal">{{ $t('HP MMR measures your skill against everyone else, so it can :players. The system is finding the bracket you belong in, not only rewarding wins.', { players: row.winner === 'True' ? $t('drop after a win against much lower rated players') : $t('rise after a loss against much higher rated players') }) }}</p>
-                      <a href="/FAQ#mmr-change-direction" class="inline-flex items-center mt-2 font-normal link-more">Read more in the FAQ</a>
+                      <a href="/FAQ#mmr-change-direction" class="inline-flex items-center mt-2 font-normal link-more">{{ $t('Read more in the FAQ') }}</a>
                     </round-image>
                   </div>
                   </template>

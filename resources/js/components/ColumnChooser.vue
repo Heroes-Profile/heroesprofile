@@ -86,7 +86,10 @@ export default {
       return this.draftCount >= this.max;
     },
     groupTabs() {
-      return GROUPS.map(group => ({ key: group.key, text: `${this.$t(group.text)} · ${this.stats.filter(stat => this.groupOf(stat) === group.key && this.draft[stat.value]).length}` }));
+      const names = { avg: this.$t('Averages'), max: this.$t('Max'), total: this.$t('Totals') };
+      return GROUPS
+        .filter(group => this.stats.some(stat => this.groupOf(stat) === group.key))
+        .map(group => ({ key: group.key, text: `${names[group.key]} · ${this.stats.filter(stat => this.groupOf(stat) === group.key && this.draft[stat.value]).length}` }));
     },
     // Searching looks through every group
     shownStats() {

@@ -2,7 +2,7 @@
   <div>
     <player-page-top>
       <template #heading>
-        <page-heading scope="Global" :heading="$heroName(inputhero)" :subheading="'Hero overview'" :portrait-desktop-only="true">
+        <page-heading scope="Global" :heading="$heroName(inputhero)" :subheading="$t('Hero overview')" :portrait-desktop-only="true">
           <hero-image-wrapper :hero="inputhero" size="heading" :includehover="false"></hero-image-wrapper>
           <template #headingText>
             <hero-heading-select :heroes="heroes" :value="inputhero.id" textclass="" @hero-changed="changeHero"></hero-heading-select>
@@ -71,7 +71,7 @@
       <!-- Average stats: the latest patch against all time; the picked stat is charted per patch -->
       <panel-box :title="$t('Average Stats')" :subtitle="$t('Per game over every patch. Pick a stat to see it per patch.')">
         <template #right>
-          <column-chooser :stats="stats" note="Pick a tile to chart it per patch" @apply="applyStats"></column-chooser>
+          <column-chooser :stats="stats" :note="$t('Pick a tile to chart it per patch')" @apply="applyStats"></column-chooser>
         </template>
         <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-3">
           <button v-for="stat in averageStats" :key="stat.key" type="button" @click="selectedStat = stat.key"
@@ -205,7 +205,7 @@
                       {{ $t('Win chance') }}
                       <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
                         <p class="font-normal whitespace-normal">{{ $t('Win Chance is our calculated probability that a full talent build leads to a win, from level 1 through level 20. It is not a simple win rate. Because many games end before level 20, we infer what build a player was heading toward from the talents they did pick, and factor in both games that reached level 20 and games that did not.') }}</p>
-                        <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 font-normal link-more">Read more in the FAQ</a>
+                        <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 font-normal link-more">{{ $t('Read more in the FAQ') }}</a>
                       </round-image>
                     </span>
                   </th>
@@ -267,7 +267,7 @@
         </div>
       </panel-box>
 
-      <panel-box title="Win Rate Per Patch" subtitle="Every patch since launch, for the selected game types" :skeleton="true">
+      <panel-box :title="$t('Win Rate Per Patch')" subtitle="Every patch since launch, for the selected game types" :skeleton="true">
         <template #right>
           <skeleton-box class="h-9 w-80 max-w-full rounded-control"></skeleton-box>
         </template>
@@ -282,7 +282,7 @@
       </panel-box>
 
       <div class="grid xl:grid-cols-2 gap-6">
-        <panel-box v-for="title in ['Best Patches', 'Worst Patches']" :key="title" :title="title" :subtitle="$t('Patches with at least :games games', { games: '500' })" :skeleton="true">
+        <panel-box v-for="title in [$t('Best Patches'), $t('Worst Patches')]" :key="title" :title="title" :subtitle="$t('Patches with at least :games games', { games: '500' })" :skeleton="true">
           <table-skeleton :bare="true" :rows="5" :columns="['name', 'bar', 'stat', 'stat']"></table-skeleton>
         </panel-box>
       </div>
@@ -302,7 +302,7 @@
       </div>
 
       <div class="grid xl:grid-cols-2 2xl:grid-cols-4 gap-6">
-        <panel-box v-for="card in [['Best Maps', 'Latest Maps'], ['Worst Maps', 'Latest Maps'], ['Teammates', 'Latest Matchups'], ['Opponents', 'Latest Matchups']]" :key="card[0]" :title="card[0]" :link-text="card[1]" :skeleton="true">
+        <panel-box v-for="card in [[$t('Best Maps'), 'Latest Maps'], [$t('Worst Maps'), 'Latest Maps'], [$t('Teammates'), 'Latest Matchups'], [$t('Opponents'), 'Latest Matchups']]" :key="card[0]" :title="card[0]" :link-text="card[1]" :skeleton="true">
           <div class="flex flex-col gap-2">
             <skeleton-box v-for="row in 5" :key="row" class="h-[4.25rem] rounded-control"></skeleton-box>
           </div>
@@ -370,13 +370,8 @@ const STATS = [
 const DEFAULT_STATS = ['kills', 'deaths', 'assists', 'hero_damage', 'siege_damage', 'healing', 'damage_taken', 'experience_contribution', 'time_spent_dead', 'game_length'];
 const DURATION_STATS = ['game_length', 'time_spent_dead', 'time_cc_enemy_heroes', 'time_on_fire'];
 
-// What the per-patch chart can show
-const CHART_STATS = [
-  { key: 'win_rate', label: 'Win Rate', title: 'Win Rate Per Patch' },
-  { key: 'pick_rate', label: 'Pick Rate', title: 'Pick Rate Per Patch' },
-  { key: 'ban_rate', label: 'Ban Rate', title: 'Ban Rate Per Patch' },
-  { key: 'popularity', label: 'Popularity', title: 'Popularity Per Patch' },
-];
+// What the per-patch chart can show; their names are in chartNames
+const CHART_STATS = [{ key: 'win_rate' }, { key: 'pick_rate' }, { key: 'ban_rate' }, { key: 'popularity' }];
 
 // The draft's four phases and their pick_numbers, as on the Draft page
 const DRAFT_PHASES = [
@@ -496,7 +491,7 @@ export default {
         .map(stage => ({ label: stage.group.x_label, text: stage.text }));
     },
     groupingTabs() {
-      return [{ key: 'major', text: 'Major Patch' }, { key: 'major_grouped', text: 'Major Sub Patch' }, { key: 'minor', text: 'Minor Patch' }];
+      return [{ key: 'major', text: this.$t('Major Patch') }, { key: 'major_grouped', text: this.$t('Major Sub Patch') }, { key: 'minor', text: this.$t('Minor Patch') }];
     },
     latest() {
       return this.patches[this.patches.length - 1];
@@ -523,8 +518,8 @@ export default {
         { label: 'Patches', value: this.groups.length.toLocaleString('en-US') },
         { label: 'Wins', value: this.allTime.wins.toLocaleString('en-US') },
         { label: 'Losses', value: this.allTime.losses.toLocaleString('en-US') },
-        { label: 'Best Patch', value: best ? `${best.x_label} (${best.win_rate.toFixed(2)}%)` : '-' },
-        { label: 'Worst Patch', value: worst ? `${worst.x_label} (${worst.win_rate.toFixed(2)}%)` : '-' },
+        { label: this.$t('Best Patch'), value: best ? `${best.x_label} (${best.win_rate.toFixed(2)}%)` : '-' },
+        { label: this.$t('Worst Patch'), value: worst ? `${worst.x_label} (${worst.win_rate.toFixed(2)}%)` : '-' },
       ];
     },
     current() {
@@ -544,11 +539,19 @@ export default {
         { label: 'Influence', value: latest.influence.toLocaleString('en-US') },
       ];
     },
+    chartNames() {
+      return {
+        win_rate: { label: this.$t('Win Rate'), title: this.$t('Win Rate Per Patch') },
+        pick_rate: { label: this.$t('Pick Rate'), title: this.$t('Pick Rate Per Patch') },
+        ban_rate: { label: this.$t('Ban Rate'), title: this.$t('Ban Rate Per Patch') },
+        popularity: { label: this.$t('Popularity'), title: this.$t('Popularity Per Patch') },
+      };
+    },
     chartTabs() {
-      return CHART_STATS.map(stat => ({ key: stat.key, text: stat.label }));
+      return CHART_STATS.map(stat => ({ key: stat.key, text: this.chartNames[stat.key].label }));
     },
     selectedChart() {
-      return CHART_STATS.find(stat => stat.key === this.chartStat);
+      return { key: this.chartStat, ...this.chartNames[this.chartStat] };
     },
     chartPatches() {
       return this.groups.map(patch => ({ x_label: patch.x_label, games_played: patch.games_played, value: patch[this.chartStat] }));
@@ -603,15 +606,15 @@ export default {
     patchLists() {
       const sorted = this.qualifyingPatches.slice().sort((a, b) => b.win_rate - a.win_rate);
       return [
-        { title: 'Best Patches', patches: sorted.slice(0, 5) },
-        { title: 'Worst Patches', patches: sorted.slice(-5).reverse() },
+        { title: this.$t('Best Patches'), patches: sorted.slice(0, 5) },
+        { title: this.$t('Worst Patches'), patches: sorted.slice(-5).reverse() },
       ];
     },
     mapLists() {
       const rows = (this.data?.maps || []).slice().sort((a, b) => b.win_rate - a.win_rate);
       return [
-        { title: 'Best Maps', rows: rows.slice(0, 5) },
-        { title: 'Worst Maps', rows: rows.slice(-5).reverse() },
+        { title: this.$t('Best Maps'), rows: rows.slice(0, 5) },
+        { title: this.$t('Worst Maps'), rows: rows.slice(-5).reverse() },
       ];
     },
     // The hero's win rate with each teammate and against each opponent, over every patch
@@ -622,8 +625,8 @@ export default {
         .map(row => ({ hero: heroes[row.hero_id], games_played: row.games_played, win_rate: row.win_rate }))
         .sort((a, b) => b.win_rate - a.win_rate);
       return [
-        { title: 'Teammates', rows: side('ally').slice(0, 5) },
-        { title: 'Opponents', rows: side('enemy').slice(-5).reverse() },
+        { title: this.$t('Teammates'), rows: side('ally').slice(0, 5) },
+        { title: this.$t('Opponents'), rows: side('enemy').slice(-5).reverse() },
       ];
     },
     // Patches in view: the grouping's base times the zoom, or all of them
