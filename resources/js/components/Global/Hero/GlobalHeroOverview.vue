@@ -434,10 +434,11 @@ export default {
       this.patches.forEach(patch => {
         const key = keyOf(patch);
         if (!groups.has(key)) {
-          groups.set(key, { version: key, x_label: key, games_played: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
+          groups.set(key, { version: key, x_label: key, games_played: 0, scored_games: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
         }
         const group = groups.get(key);
         ['games_played', 'wins', 'bans', 'replays', 'replays_with_bans', 'game_time'].forEach(field => { group[field] += patch[field]; });
+        group.scored_games += this.scoredGames(patch);
         Object.entries(patch.sums).forEach(([stat, value]) => { group.sums[stat] = (group.sums[stat] || 0) + value; });
       });
       let previous = null;
@@ -547,9 +548,10 @@ export default {
     },
     // The ticked stats, in the list's order, on the latest patch and over every patch
     averageStats() {
-      const totals = { games_played: this.allTime.games, game_time: 0, sums: {} };
+      const totals = { games_played: this.allTime.games, scored_games: 0, game_time: 0, sums: {} };
       this.patches.forEach(patch => {
         totals.game_time += patch.game_time;
+        totals.scored_games += this.scoredGames(patch);
         Object.entries(patch.sums).forEach(([key, value]) => { totals.sums[key] = (totals.sums[key] || 0) + value; });
       });
       return STATS
@@ -560,7 +562,10 @@ export default {
       return STATS.find(stat => stat.key === this.selectedStat).label;
     },
     statPatches() {
-      return this.groups.map((patch, index) => ({ x_label: patch.x_label, value: Math.round(this.statHistory[this.selectedStat][index] * 100) / 100 }));
+      return this.groups.map((patch, index) => {
+        const value = this.statHistory[this.selectedStat][index];
+        return { x_label: patch.x_label, value: value === null ? null : Math.round(value * 100) / 100 };
+      });
     },
     qualifyingPatches() {
       return this.groups.filter(patch => patch.games_played >= MIN_PATCH_GAMES);
@@ -708,18 +713,27 @@ export default {
       this.patchWindowEnd = Math.min(length, Math.max(Math.min(this.windowSize, length), this.patchEnd + step));
     },
     // A stat's per-game average from one patch's sums, or every patch's
+    // Game length is always known; the score stats only over games with score data, null (a gap in the chart) without
     average(key, patch) {
-      const games = patch.games_played;
-      if (!games) {
-        return 0;
-      }
       if (key === 'game_length') {
-        return patch.game_time / games;
+        return patch.games_played ? patch.game_time / patch.games_played : null;
+      }
+      const games = this.scoredGames(patch);
+      if (!games) {
+        return null;
       }
       if (key === 'combined_healing') {
         return ((patch.sums.healing || 0) + (patch.sums.self_healing || 0)) / games;
       }
       return (patch.sums[key] || 0) / games;
+    },
+    // Replays from some early patches (late 2015) have no score data, so every stat sum is 0; those games don't count
+    // towards the averages
+    scoredGames(patch) {
+      if (patch.scored_games !== undefined) {
+        return patch.scored_games;
+      }
+      return ['hero_damage', 'experience_contribution', 'damage_taken'].some(stat => patch.sums[stat] > 0) ? patch.games_played : 0;
     },
     percent(value) {
       return value === null || value === undefined ? '-' : value.toFixed(2) + '%';
@@ -731,6 +745,9 @@ export default {
       }
     },
     formatStat(key, value) {
+      if (value === null) {
+        return '-';
+      }
       if (DURATION_STATS.includes(key)) {
         return formatDuration(value);
       }

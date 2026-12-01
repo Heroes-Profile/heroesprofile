@@ -41,6 +41,9 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // The job adds new games hourly
     private const CACHE_SECONDS = 3600;
 
+    // Raised when the response changes, so cached copies of the old one aren't served
+    private const CACHE_VERSION = 2;
+
     public function show(Request $request, $hero)
     {
         $validator = Validator::make(['hero' => $hero], ['hero' => ['required', new HeroInputValidation]]);
@@ -86,7 +89,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             sort($regions);
         }
 
-        $cacheKey = 'GlobalHeroOverview|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all');
+        $cacheKey = 'GlobalHeroOverview|'.self::CACHE_VERSION.'|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all');
 
         return Cache::remember($cacheKey, self::CACHE_SECONDS, fn () => $this->overview($hero, $gameTypes, $regions));
     }
@@ -118,11 +121,16 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             ->join('heroesprofile.season_game_versions as v', 'v.id', '=', 's.game_version')
             ->where('s.hero', $hero)
             ->groupBy('s.game_version', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build')
-            ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch')
+            ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build')
             ->selectRaw('SUM(s.games) AS games, SUM(s.wins) AS wins, SUM(s.bans) AS bans, SUM(s.game_time) AS game_time, '.$sums)
-            // Build numbers only go up; early versions (13.x, 14.x) would sort after 2.x by major
-            ->orderBy('v.build')
-            ->get();
+            ->get()
+            ->map(function ($row) {
+                $row->parts = $this->versionParts((int) $row->major, (int) $row->minor, (int) $row->patch, (int) $row->build);
+
+                return $row;
+            })
+            ->sortBy(fn ($row) => $row->parts, SORT_REGULAR)
+            ->values();
 
         $totals = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_totals as t'), $gameTypes, $regions, 't')
             ->whereIn('t.game_version', $rows->pluck('game_version_id'))
@@ -143,8 +151,8 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             $wins = (int) $row->wins;
             $patch = [
                 'game_version_id' => (int) $row->game_version_id,
-                'version' => $row->game_version,
-                'x_label' => $row->major.'.'.$row->minor.'.'.$row->patch,
+                'version' => implode('.', $row->parts),
+                'x_label' => implode('.', array_slice($row->parts, 0, 3)),
                 'games_played' => $games,
                 'wins' => $wins,
                 'bans' => (int) $row->bans,
@@ -169,6 +177,21 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
             return $patch;
         });
+    }
+
+    // A version as [major, minor, patch, build], the way it sorts and is shown. Pre-2.0 versions are stored as
+    // 0.minor.patch.build, but a few lost the leading 0 (13.1.0.37274 is 0.13.1.37274), and two season 11 rows are
+    // shifted one place with no build (1.2.41.2 reads as 2.41.2)
+    private function versionParts(int $major, int $minor, int $patch, int $build): array
+    {
+        if ($major >= 3) {
+            return [0, $major, $minor, $build];
+        }
+        if ($major === 1) {
+            return [$minor, $patch, $build, 0];
+        }
+
+        return [$major, $minor, $patch, $build];
     }
 
     // Hero Stats' formulas; bans only divide by the games that have bans stored
