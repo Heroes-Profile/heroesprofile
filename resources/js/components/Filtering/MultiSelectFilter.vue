@@ -69,7 +69,8 @@
         <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
           <label v-if="row.heading" :for="idPrefix + row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
-            <span class="flex items-center gap-3">
+            <!-- mr-8 widens the dropdown, leaving room between the names and the fold buttons -->
+            <span class="flex items-center gap-3 mr-8">
             <input
             type="checkbox"
             :id="idPrefix + row.key"
