@@ -112,17 +112,22 @@
           </panel-box>
         </div>
 
-        <!-- While a pick reloads the stats, the cards stay and fade -->
-        <div v-else :class="['grid xl:grid-cols-[minmax(0,1fr)_35rem] gap-6 xl:gap-8 items-start transition-opacity', { 'opacity-60 pointer-events-none': isLoading }]">
-          <panel-box title="Pick talents" subtitle="Stats update for builds that match your picks. Greyed talents have no games with this build." :divider="false" :loading="isLoading">
-            <div :class="effectiveStyle === 'horizontal' ? 'overflow-x-auto' : ''">
+        <!-- While a pick reloads the stats, the cards stay and fade, with the message on the first card's tab -->
+        <div v-else class="grid xl:grid-cols-[minmax(0,1fr)_35rem] gap-6 xl:gap-8 items-start">
+          <panel-box title="Pick talents" subtitle="Stats update for builds that match your picks. Greyed talents have no games with this build." :divider="false" :class="{ 'relative md:!rounded-tl-none': isLoading }">
+            <template v-if="isLoading">
+              <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
+              <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
+              <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
+            </template>
+            <div :class="['transition-opacity', effectiveStyle === 'horizontal' ? 'overflow-x-auto' : '', { 'opacity-60 pointer-events-none': isLoading }]">
               <div :class="effectiveStyle === 'horizontal' ? 'grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2.5'">
                 <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
               </div>
             </div>
           </panel-box>
 
-          <panel-box title="Selected build" :divider="false" class="border-t-4 border-teal">
+          <panel-box title="Selected build" :divider="false" :class="['border-t-4 border-teal transition-opacity', { 'opacity-60 pointer-events-none': isLoading }]">
             <template #title>
               <round-image class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
                 <p class="font-normal">{{ $t('Build win rate and how many players have played that exact build. Win rate for builds to level 20 are inflated because teams that make it to level 20 win more. Therefore it is not an accurate representation of a builds viabllity. See table below for that calculation') }}</p>
@@ -182,7 +187,14 @@
           </template>
           <template v-if="replaysLoading">
             <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading replays...') }}</loading-component>
-            <table-skeleton :bare="true" :rows="8" :columns="['stat', 'talents', 'stat', 'stat']"></table-skeleton>
+            <div class="overflow-hidden">
+              <table-skeleton class="min-w-[44rem]" :bare="true" :rows="REPLAYS_PER_PAGE" :columns="['text', 'talentrow', 'stat', 'stat']" :widths="['16%', 'minmax(0, 1fr)', '9%', '9%']" :dense="true"></table-skeleton>
+            </div>
+            <!-- The count and page numbers under the table -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <span class="text-sm skeleton-text">{{ $t('Showing :from–:to of :total replays', { from: 1, to: REPLAYS_PER_PAGE, total: 50 }) }}</span>
+              <skeleton-box class="h-[2.375rem] w-[17rem] max-w-full rounded"></skeleton-box>
+            </div>
           </template>
           <p v-else-if="!replays || !replays.length" class="text-subtext">{{ $t('No replays match these talents.') }}</p>
           <template v-else>

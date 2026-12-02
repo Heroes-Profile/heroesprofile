@@ -4,11 +4,15 @@
     <skeleton-box v-if="heading" class="h-8 w-80 max-w-full rounded"></skeleton-box>
     <!-- table-skeleton-*: light mode draws these like its light tables (app.css) -->
     <div v-if="columns.length" class="table-skeleton flex flex-col">
-      <div class="table-skeleton-head grid gap-3 md:gap-6 px-3 py-5 border-b border-gray-dark" :style="gridStyle">
-        <skeleton-box v-for="(column, index) in shownColumns" :key="index" :class="['h-4', column === 'num' ? 'w-2/3 ml-auto' : ['icon', 'role', 'avatar', 'stat', 'rank', 'pill', 'talentrow', 'copy', 'code'].includes(column) ? 'w-2/3 mx-auto' : 'w-3/4']"></skeleton-box>
+      <div :class="['table-skeleton-head grid border-b border-gray-dark', dense ? 'py-3' : 'gap-3 md:gap-6 px-3 py-5']" :style="gridStyle">
+        <div v-for="(column, index) in shownColumns" :key="index" :class="dense ? 'px-3 min-w-0' : 'contents'">
+          <!-- A build column's heading is one short word, however wide the column -->
+          <skeleton-box :class="['h-4', column === 'num' ? 'w-2/3 ml-auto' : ['talentrow', 'talents'].includes(column) ? 'w-16 mx-auto' : ['icon', 'role', 'avatar', 'stat', 'rank', 'pill', 'copy', 'code'].includes(column) ? 'w-2/3 mx-auto' : 'w-3/4']"></skeleton-box>
+        </div>
       </div>
-      <div v-for="row in rows" :key="row" :class="['grid gap-3 md:gap-6 px-3 py-4 items-center', { 'table-skeleton-stripe bg-surface-1': row % 2 === 0 }]" :style="gridStyle">
-        <template v-for="(column, index) in shownColumns" :key="index">
+      <div v-for="row in rows" :key="row" :class="['grid items-center', dense ? 'py-[0.4375rem]' : 'gap-3 md:gap-6 px-3 py-4', { 'table-skeleton-stripe bg-surface-1': row % 2 === 0 }]" :style="gridStyle">
+        <!-- dense: each cell padded like a px-3 table cell, with no gap between the columns, so widths land as in the table -->
+        <div v-for="(column, index) in shownColumns" :key="index" :class="dense ? 'px-3 min-w-0' : 'contents'">
           <div v-if="column === 'portrait'" class="flex flex-col gap-2">
             <skeleton-box class="w-12 h-12 max-md:w-10 max-md:h-10 !rounded-full"></skeleton-box>
             <skeleton-box class="h-4 w-24 max-w-full"></skeleton-box>
@@ -66,7 +70,7 @@
           <skeleton-box v-else-if="column === 'rank'" class="h-4 w-6 mx-auto"></skeleton-box>
           <skeleton-box v-else-if="column === 'name'" class="h-4 w-3/5"></skeleton-box>
           <skeleton-box v-else class="h-4 w-3/4"></skeleton-box>
-        </template>
+        </div>
       </div>
     </div>
     <div v-else class="flex flex-col gap-1">
@@ -94,6 +98,10 @@ export default {
     bare: Boolean,
     // The columns phones show; without it, the first five
     mobileColumns: Array,
+    // Grid widths per column (e.g. '16%'), for a table whose columns aren't the usual shares
+    widths: Array,
+    // Rows and header as tight as a table with py-2 px-3 cells
+    dense: Boolean,
   },
   data() {
     return {
@@ -107,7 +115,7 @@ export default {
     gridStyle() {
       // Icon-only columns are narrow in the real tables
       const widths = { avatar: 'minmax(0, 0.4fr)', hero: 'minmax(0, 1.6fr)', rank: 'minmax(0, 0.4fr)', name: 'minmax(0, 3fr)', talentrow: 'max-content', badge: 'minmax(0, 1.5fr)' };
-      return { gridTemplateColumns: this.shownColumns.map(column => widths[column] ?? 'minmax(0, 1fr)').join(' ') };
+      return { gridTemplateColumns: this.shownColumns.map((column, index) => this.widths?.[index] ?? widths[column] ?? 'minmax(0, 1fr)').join(' ') };
     },
   },
 };
