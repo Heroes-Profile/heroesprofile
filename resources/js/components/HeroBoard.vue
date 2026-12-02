@@ -14,13 +14,22 @@
 
     <slot name="above"></slot>
 
-    <div v-if="loading" class="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-y-3">
+    <!-- The board keeps every hero's height whatever the role or search (an invisible slot per hero under the
+         grid, in the same cell), so the cards beside it don't change size -->
+    <div class="grid [&>*]:[grid-area:1/1]">
+    <div class="invisible grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-y-3" aria-hidden="true">
+      <div v-for="hero in heroes.length" :key="hero" class="flex flex-col items-center gap-1.5">
+        <span class="w-16 h-16"></span>
+        <span class="text-xs">&nbsp;</span>
+      </div>
+    </div>
+    <div v-if="loading" class="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] content-start gap-y-3">
       <div v-for="hero in visibleHeroes.length" :key="hero" class="flex flex-col items-center gap-1.5">
         <skeleton-box class="w-16 h-16 !rounded-full"></skeleton-box>
         <span class="text-xs skeleton-text">Abathur</span>
       </div>
     </div>
-    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-y-3">
+    <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] content-start gap-y-3">
       <div v-for="hero in visibleHeroes" :key="hero.id" :class="['relative flex flex-col items-center gap-1.5 min-w-0', hero.unavailable ? 'opacity-30 grayscale' : 'cursor-pointer']" @click="!hero.unavailable && !tapToConfirm() && $emit('pick', hero)" :tabindex="hero.unavailable ? -1 : 0" role="button" :aria-disabled="hero.unavailable || null" @keydown.enter.prevent="!hero.unavailable && $emit('pick', hero)" @keydown.space.prevent="!hero.unavailable && $emit('pick', hero)">
         <hero-image-wrapper :hero="hero" size="medium" :popup-hoverable="false" :action-text="hero.unavailable ? null : pickText" @action="$emit('pick', hero)" :class="['rounded-full', { 'ring-[3px] ring-[#f5c542] shadow-[0_0_1.25rem_0.25rem_rgba(245,197,66,0.8)]': glowIds.has(hero.id) }]">
           <slot name="popup" :hero="hero"><h2>{{ $heroName(hero) }}</h2></slot>
@@ -28,6 +37,7 @@
         <slot name="badge" :hero="hero"></slot>
         <span class="text-xs text-subtext text-center truncate max-w-full">{{ $heroName(hero) }}</span>
       </div>
+    </div>
     </div>
   </div>
 </template>
