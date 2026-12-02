@@ -72,7 +72,7 @@
           </panel-box>
         </div>
 
-        <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="$t(':hero\'s win rate with and against each hero · in brackets, how that compares with what the other hero\'s own win rate would lead you to expect', { hero: $heroName(selectedHero) })" :divider="false">
+        <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="matchupsSubtitle" :divider="false">
           <!-- Phones have no room in the Hero heading; the search sits above the table there -->
           <search-input v-model="heroSearch" :placeholder="$t('Search hero')" class="md:hidden w-full"></search-input>
           <div id="table-container" ref="tablecontainer" class="overflow-clip">
@@ -161,7 +161,7 @@
             </div>
           </panel-box>
         </div>
-        <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="$t(':hero\'s win rate with and against each hero · in brackets, how that compares with what the other hero\'s own win rate would lead you to expect', { hero: $heroName(selectedHero) })" :divider="false" :skeleton="true">
+        <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="matchupsSubtitle" :divider="false" :skeleton="true">
           <!-- The real table's With them / Against them row and columns, with grey cells -->
           <div class="grid grid-cols-[30%_35%_35%] max-md:text-xs">
             <div></div>
@@ -279,8 +279,21 @@ const MIN_TOP_GAMES = 40;
       }
     },
     mounted() {
+      this.onResize = () => { this.windowWidth = window.innerWidth; };
+      window.addEventListener('resize', this.onResize);
+    },
+    beforeUnmount() {
+      window.removeEventListener('resize', this.onResize);
     },
     computed: {
+      // Phones don't show the bracketed numbers, so they don't get the sentence about them
+      matchupsSubtitle() {
+        const text = this.$t(":hero's win rate with and against each hero.", { hero: this.$heroName(this.selectedHero) });
+        if (this.windowWidth < 768) {
+          return text;
+        }
+        return text + ' ' + this.$t("The number in brackets is how much better or worse that is than the other hero's own win rate suggests.");
+      },
       // The five best allies and biggest threats with 40+ games, ranked by how far the hero's win rate is from expected,
       // so a strong or weak hero doesn't top a list just for being strong or weak
       topCards() {

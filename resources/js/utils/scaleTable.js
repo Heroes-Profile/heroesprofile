@@ -23,6 +23,8 @@ export function scaleTableToFit(table, container) {
     table.scaleObserver = new ResizeObserver(() => fit());
     table.scaleObserver.observe(table);
     table.scaleObserver.observe(container);
+    // A fit-content wrapper keeps its own width while the table inside grows past it (portraits loading)
+    [...table.children].forEach(child => table.scaleObserver.observe(child));
   }
 
   return fit();

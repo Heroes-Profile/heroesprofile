@@ -5,7 +5,8 @@
   <div class="md:hidden flex flex-col gap-2">
     <!-- copyOnly: the talents and numbers side by side where they fit, and just the copy button, not the code -->
     <div v-for="(row, index) in talentbuilddata" :key="index" :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col']">
-      <div ref="mobiletalents" :class="['min-w-0 overflow-clip', { 'flex-1 basis-[15rem]': copyOnly }]"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
+      <!-- As wide as all seven talents; the numbers drop below when they don't fit beside them -->
+      <div ref="mobiletalents" :class="['min-w-0 overflow-clip', { 'max-w-full': copyOnly }]"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
       <!-- Packed to the left, not spread over the card: inside the Global Hero table the card is as wide as the table -->
       <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Games') }}</span><span class="font-semibold tabular-nums">{{ getValueLocal(row.games_played) }}</span></span>

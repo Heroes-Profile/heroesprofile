@@ -182,7 +182,7 @@
                 <tr v-for="row in partySizes" :key="row.party_size">
                   <td class="text-left font-semibold whitespace-nowrap">{{ $t(row.label) }}</td>
                   <td class="tabular-nums">{{ row.all_games.toLocaleString('en-US') }}</td>
-                  <td><stat-bar v-if="row.all_time !== null" :value="row.all_time.toFixed(2)" suffix="%" :color="$winRateColor(row.all_time)"></stat-bar><template v-else>-</template></td>
+                  <td><template v-if="row.all_time !== null"><stat-bar class="max-md:hidden" :value="row.all_time.toFixed(2)" suffix="%" :color="$winRateColor(row.all_time)"></stat-bar><span class="md:hidden font-semibold text-header tabular-nums">{{ row.all_time.toFixed(2) }}%</span></template><template v-else>-</template></td>
                 </tr>
               </tbody>
             </table>

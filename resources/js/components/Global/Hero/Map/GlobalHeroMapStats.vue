@@ -101,8 +101,9 @@
           <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
           <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
           <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
-          <!-- The real table's columns with grey cells -->
-          <table class="w-full rounded-table relative max-sm:text-xs">
+          <!-- The real table's columns with grey cells, scaled to the card on phones as the real one is -->
+          <div ref="skeletoncontainer" class="overflow-clip max-sm:text-xs">
+          <table ref="skeletontable" class="w-full rounded-table relative">
             <thead>
               <tr>
                 <th v-for="column in skeletonColumns" :key="column.value" :class="['py-2 px-3 text-sm leading-4 whitespace-nowrap', column.value === 'name' ? 'text-left' : 'text-center']">
@@ -113,11 +114,12 @@
             <tbody class="text-center">
               <tr v-for="row in 13" :key="row">
                 <td v-for="column in skeletonColumns" :key="column.value" :class="column.value === 'name' ? 'text-left' : ''">
-                  <span :class="['skeleton-text', { 'font-semibold': column.value === 'name' }]">{{ column.value === 'name' ? 'Tomb of the Spider Queen' : '00.00%' }}</span>
+                  <span :class="['skeleton-text', { 'font-semibold': column.value === 'name' }]">{{ column.value === 'name' ? 'Cursed Hollow' : '00.00%' }}</span>
                 </td>
               </tr>
             </tbody>
           </table>
+          </div>
         </panel-box>
       </div>
       <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
@@ -234,6 +236,15 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
       },
     },
     watch: {
+      isLoading(loading) {
+        if (loading) {
+          this.$nextTick(() => {
+            if (this.$refs.skeletontable) {
+              scaleTableToFit(this.$refs.skeletontable, this.$refs.skeletoncontainer);
+            }
+          });
+        }
+      },
     },
     methods: {
       clickedHero(hero) {

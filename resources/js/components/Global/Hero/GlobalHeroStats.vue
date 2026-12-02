@@ -134,7 +134,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div v-for="stat in averageCards" :key="stat.label" class="flex flex-col gap-1 p-4 rounded-control bg-surface-1 min-w-0">
                 <span class="text-sm text-subtext truncate">{{ stat.label }}</span>
-                <span class="text-xl font-semibold text-header whitespace-nowrap">{{ stat.value }}<span v-if="stat.note" class="text-xs font-normal text-subtext ml-1.5">{{ stat.note }}</span></span>
+                <!-- The note drops under the value when they don't fit side by side -->
+                <span class="flex flex-wrap items-baseline gap-x-1.5"><span class="text-xl font-semibold text-header whitespace-nowrap">{{ stat.value }}</span><span v-if="stat.note" class="text-xs text-subtext whitespace-nowrap">{{ stat.note }}</span></span>
               </div>
             </div>
           </div>
