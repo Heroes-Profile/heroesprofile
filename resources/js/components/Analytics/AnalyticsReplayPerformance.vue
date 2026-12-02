@@ -7,7 +7,7 @@
     <!-- Part of Analytics: everyone else gets a greyed-out preview and the way in -->
     <div v-if="!allowed" class="relative">
       <div class="opacity-30 pointer-events-none select-none" aria-hidden="true">
-        <div class="overflow-x-auto"><table class="w-full rounded-table">
+        <scroll-hint-container><table class="w-full rounded-table">
           <thead>
             <tr><th>{{ $t('Player') }}</th><th>{{ $t('Overall') }}</th><th v-for="area in areas" :key="area.key">{{ area.label }}</th></tr>
           </thead>
@@ -18,7 +18,7 @@
               <td v-for="area in areas" :key="area.key">--</td>
             </tr>
           </tbody>
-        </table></div>
+        </table></scroll-hint-container>
       </div>
       <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
         <analytics-subscribe
@@ -36,7 +36,7 @@
 
     <template v-else>
       <!-- Every player at a glance; click one for their breakdown -->
-      <div class="overflow-x-auto"><table class="w-full rounded-table mb-6">
+      <scroll-hint-container><table class="w-full rounded-table mb-6">
         <thead>
           <tr><th>{{ $t('Player') }}</th><th>{{ $t('Overall') }}</th><th v-for="area in areas" :key="area.key">{{ area.label }}</th></tr>
         </thead>
@@ -57,14 +57,14 @@
             <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
           </tr>
         </tbody>
-      </table></div>
+      </table></scroll-hint-container>
 
       <div v-if="current" ref="breakdown" class="scroll-mt-4">
         <h3 class="text-xl font-bold">{{ currentName }}</h3>
         <p v-if="playerTakeaway" class="text-sm text-subtext mt-1 mb-3">{{ playerTakeaway }}</p>
         <multi-tab-button :options="areaOptions" v-model="area" class="mb-3"></multi-tab-button>
         <p v-if="fellBack" class="text-sm mb-2">{{ $t("Some of these compare with :hero's games on every map, because the sample has too few on this one.", { hero: $heroName(current.player.hero) }) }}</p>
-        <div class="overflow-x-auto"><table class="w-full rounded-table mb-4">
+        <scroll-hint-container><table class="w-full rounded-table mb-4">
           <thead>
             <tr>
               <th>{{ area === 'abilities' ? $t('Ability or measure') : $t('Measure') }}</th>
@@ -98,7 +98,7 @@
               <td>{{ m.better === 'higher' ? $t('More') : m.better === 'lower' ? $t('Less') : '-' }}</td>
             </tr>
           </tbody>
-        </table></div>
+        </table></scroll-hint-container>
       </div>
       <p v-else class="text-center text-gray-light">{{ $t('Pick a player for their breakdown.') }}</p>
     </template>

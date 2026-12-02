@@ -4,9 +4,9 @@
       <span>{{ $t(label) }}</span>
       <basil-icon name="arrow" class="rotate-90 transition-transform group-open:-rotate-90 text-xs"></basil-icon>
     </summary>
-    <!-- A table wider than the card scrolls sideways inside it, rather than widening the page on phones -->
-    <div class="pt-4 overflow-x-auto">
-      <slot></slot>
+    <!-- A table wider than the card scrolls sideways inside it, with the arrows, rather than widening the page on phones -->
+    <div class="pt-4">
+      <scroll-hint-container><slot></slot></scroll-hint-container>
     </div>
   </details>
 </template>

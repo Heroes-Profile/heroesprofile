@@ -1,6 +1,8 @@
 <template>
   <!-- The Processed games table, shared by Match History and the Match picker; each puts its own buttons in the Replay column -->
-  <div ref="tablecontainer" class="overflow-x-auto">
+  <!-- Phones still scroll it sideways, with the arrows -->
+  <scroll-hint-container>
+  <div ref="tablecontainer">
     <!-- As the Figma's Processed games table: 15px rows, the match ID bold, the result and MMR change in win/loss colours -->
     <table class="w-full rounded-table text-[0.9375rem] max-sm:text-xs whitespace-nowrap" ref="responsivetable">
       <thead>
@@ -61,6 +63,7 @@
       </tbody>
     </table>
   </div>
+  </scroll-hint-container>
 </template>
 
 <script>
