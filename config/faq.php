@@ -444,7 +444,7 @@ return [
                 ['name' => 'Heroes', 'url' => '/Heroes', 'description' => 'Every hero\'s abilities, talents and base stats from the game files, with tooltips scaled to any level from 1 to 30.', 'hero_url' => '/Heroes/{hero}'],
                 ['name' => 'Drafter', 'url' => '/Drafter', 'description' => 'Draft helper that suggests picks and bans from Heroes Profile data.'],
                 ['name' => 'Replay Search', 'url' => '/Match/Search', 'description' => 'Find recent uploaded games by game type, map, heroes, players and more.'],
-                ['name' => 'Single Match', 'url' => '/Match/Single/{replay ID}', 'description' => 'One game in full: teams, talents, stats and the draft. Open one from any match list.'],
+                ['name' => 'Single Match', 'url' => '/Match/Single/{replay ID}', 'description' => 'One game in full: teams, talents, stats and the draft. Open one from any match list. Each player\'s stats are grouped as Combat (kills, deaths, hero damage, escapes), Siege (siege, structure, minion and lane merc. damage), Macro (experience contribution, merc. camp captures, watch tower captures, team exp.), Team Fight, Defense/Healing (healing, protection, crowd control) and Other.'],
                 ['name' => 'Match Prediction Game', 'url' => '/Match/Prediction/Game', 'description' => 'Look at a draft and guess which team won.'],
                 ['name' => 'PreMatch', 'url' => '/PreMatch/Results', 'description' => 'Pre-match look at both teams, opened by the Heroes Profile Uploader when a game loads.'],
                 ['name' => 'Player Analytics', 'url' => '/Analytics', 'description' => 'Deep analysis of your season replays (alpha): free trial, then Patreon or a paid API plan.'],
