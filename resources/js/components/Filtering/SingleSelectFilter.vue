@@ -133,6 +133,10 @@ export default {
       this.$emit('input-changed', { field: this.text, value: newVal, type: 'single' });
     },
     showOptions: function (newVal) {
+      // Phones: a list opening below the screen is scrolled into view
+      if(newVal && window.innerWidth < 1024){
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      }
       if(this.trackclosure && !newVal){
           this.$emit('dropdown-closed', newVal);
         }

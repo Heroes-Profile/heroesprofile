@@ -337,6 +337,10 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         this.$emit('input-changed', { field: this.field || this.text, value: newVal, type: 'multi' });
       },
       showOptions: function (newVal) {
+      // Phones: a list opening below the screen is scrolled into view
+      if(newVal && window.innerWidth < 1024){
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      }
       if(newVal && this.collapsed === null){
         this.collapseUnused();
       }
