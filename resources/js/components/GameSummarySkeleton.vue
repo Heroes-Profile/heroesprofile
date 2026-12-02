@@ -2,10 +2,11 @@
   <!-- The compact game-summary-box row, same column widths -->
   <div v-if="compact" class="md:hidden mb-1 flex items-center gap-3 rounded overflow-hidden bg-surface-1 pl-5 pr-3 py-2.5">
     <skeleton-box class="w-[2.625rem] h-[2.625rem] shrink-0 !rounded-full"></skeleton-box>
-    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
-      <div class="flex justify-between gap-2"><skeleton-box class="w-32 h-4"></skeleton-box><skeleton-box class="w-8 h-4"></skeleton-box></div>
-      <skeleton-box class="w-40 max-w-full h-3"></skeleton-box>
-      <skeleton-box class="w-48 max-w-full h-3"></skeleton-box>
+    <!-- match-row-mobile's three lines at their line heights (bold map, small date, the details), so the row is as tall -->
+    <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+      <div class="h-6 flex items-center justify-between gap-2"><skeleton-box class="w-32 h-4"></skeleton-box><skeleton-box class="w-8 h-4"></skeleton-box></div>
+      <div class="h-4 flex items-center"><skeleton-box class="w-40 max-w-full h-3"></skeleton-box></div>
+      <div class="h-5 flex items-center"><skeleton-box class="w-48 max-w-full h-3"></skeleton-box></div>
     </div>
   </div>
   <div v-if="compact" class="max-md:hidden mb-1 flex items-center justify-between rounded overflow-hidden bg-surface-1">

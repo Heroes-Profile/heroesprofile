@@ -46,7 +46,7 @@
           <panel-box>
             <div>
               <game-summary-header></game-summary-header>
-              <game-summary-box v-for="(item, index) in data.data" :key="item.replayID" :data="item" :replay-viewer-allowed="authenticated" :analytics-cutover="analyticsCutover" :replay-download-blocked="replayDownloadBlocked"></game-summary-box>
+              <game-summary-box v-for="(item, index) in data.data" :key="item.replayID" :data="item" :replay-viewer-allowed="authenticated" :analyze-allowed="ownProfile" :analytics-cutover="analyticsCutover" :replay-download-blocked="replayDownloadBlocked"></game-summary-box>
             </div>
           </panel-box>
         </div>
@@ -57,7 +57,7 @@
           <div class="overflow-x-auto">
             <div class="md:min-w-max w-full">
               <game-summary-header :compact="true" :sort-key="sortKey" :sort-dir="sortDir" @sort="sortTable"></game-summary-header>
-              <game-summary-box v-for="item in sortedData" :key="item.replayID" :compact="true" :data="item" :replay-viewer-allowed="authenticated" :analytics-cutover="analyticsCutover" :replay-download-blocked="replayDownloadBlocked"></game-summary-box>
+              <game-summary-box v-for="item in sortedData" :key="item.replayID" :compact="true" :data="item" :replay-viewer-allowed="authenticated" :analyze-allowed="ownProfile" :analytics-cutover="analyticsCutover" :replay-download-blocked="replayDownloadBlocked"></game-summary-box>
             </div>
           </div>
         </panel-box>
@@ -74,8 +74,8 @@
     <div v-else-if="isLoading || asyncLoading">
       <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-wrap justify-end items-center gap-4">
         <!-- The Compact / Expanded toggle and the page numbers -->
-        <skeleton-box class="w-[13.25rem] h-[2.75rem] rounded"></skeleton-box>
-        <skeleton-box class="w-[17.75rem] h-[2.75rem] rounded"></skeleton-box>
+        <skeleton-box class="w-[11.125rem] h-[2.375rem] md:w-[13.25rem] md:h-[2.75rem] rounded"></skeleton-box>
+        <skeleton-box class="w-[7rem] h-[2.375rem] md:w-[17.75rem] md:h-[2.75rem] rounded"></skeleton-box>
       </div>
       <div class="max-w-[120rem] mx-auto px-4 md:px-8 py-4">
         <!-- The message sits on a tab of the panel, as on the profile -->
@@ -125,6 +125,8 @@ export default {
     },
     authenticated: Boolean,
     analyticsCutover: String,
+    // Logged in as this player: their games get the Analyze button
+    ownProfile: Boolean,
     replayDownloadBlocked: Boolean,
     urlparameters: {
       type: Object,

@@ -73,8 +73,10 @@ export default {
       const scroller = this.$refs.scroller;
       if (!scroller) return;
 
+      // Snapped content settles on its first column, which can sit a few pixels in, so that's its start, not 0.
       // 1px slack for fractional widths
-      this.canScrollLeft = scroller.scrollLeft > 1;
+      const start = this.snap ? Math.min(this.columns()?.edges[0] ?? 0, scroller.scrollWidth - scroller.clientWidth) : 0;
+      this.canScrollLeft = scroller.scrollLeft > Math.max(0, start) + 1;
       this.canScrollRight = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1;
     },
     // A table's column edges, and how much of the left its sticky first column covers.

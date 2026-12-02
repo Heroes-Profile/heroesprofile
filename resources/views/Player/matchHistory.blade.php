@@ -9,6 +9,7 @@
     :filters="{{ json_encode($filters) }}" 
     :playermatchtablestyle="{{ json_encode($playermatchtablestyle) }}" 
     :authenticated="{{ json_encode(auth()->check()) }}"
+    :own-profile="{{ json_encode(auth()->check() && auth()->user()->blizz_id == $blizz_id && auth()->user()->region == $region) }}"
     :playerloadsetting="{{ json_encode($playerloadsetting) }}" 
     :battletag="{{ json_encode($battletag) }}" 
     :blizzid="{{ json_encode($blizz_id) }}" 

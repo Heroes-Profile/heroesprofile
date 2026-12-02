@@ -13,7 +13,8 @@
         <span v-if="result" class="shrink-0 text-sm font-medium" :class="winner ? 'text-win' : 'text-loss'">{{ result }}</span>
       </div>
       <span class="text-xs truncate">{{ date }}</span>
-      <div class="text-sm text-subtext truncate"><slot></slot></div>
+      <!-- Stops short of the replay buttons along the row's bottom edge -->
+      <div class="text-sm text-subtext truncate" :style="actionIcons ? { paddingRight: (actionIcons * 2.25) + 'rem' } : null"><slot></slot></div>
     </div>
   </div>
 </template>
@@ -32,6 +33,8 @@ export default {
     // A map's sanitized name, for the faded map art
     mapArt: String,
     bg: { type: String, default: 'bg-surface-1' },
+    // How many replay buttons sit in the bottom-right corner
+    actionIcons: { type: Number, default: 0 },
   },
 };
 </script>

@@ -43,6 +43,8 @@ class HeroesController extends Controller
 
         $summary = $heroModel->name.($metadata && $metadata->title ? ', '.$metadata->title.',' : '')
             .' is a'.(preg_match('/^[AEIOU]/i', $heroModel->new_role ?? '') ? 'n ' : ' ').($heroModel->new_role ?? '').' hero in Heroes of the Storm.';
+        // The description is game markup (<n/> line breaks, <c> colours, <img> icons); the meta tag wants plain text
+        $description = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('<n/>', ' ', $metadata->description ?? ''))));
         $art = 'images/heroes_rectangle_large/'.$heroModel->short_name.'.jpg';
 
         return view('Heroes.heroPage')
@@ -50,7 +52,7 @@ class HeroesController extends Controller
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
                 'heroname' => $heroModel->name,
                 'herodata' => $herodata,
-                'metadescription' => trim($summary.' '.($metadata->description ?? '')).' Every ability and talent tooltip, plus base stats at any level from 1 to 30.',
+                'metadescription' => trim($summary.' '.$description).' Every ability and talent tooltip, plus base stats at any level from 1 to 30.',
                 'ogimage' => file_exists(public_path($art)) ? asset($art) : null,
                 'urlparameters' => $request->all(),
             ]);

@@ -99,7 +99,12 @@
 
                                 <span class="nav-dropdown-label">{{ __('Info') }}</span>
                                 <a href="/Tools/Activity" >{{ __('Activity Graphs') }}</a>
-                                <a href="/Heroes" >{{ __('Heroes') }}</a>
+                                <nav-search-flyout
+                                    list="heroes"
+                                    :label="'Heroes'"
+                                    :all-label="'All Heroes'"
+                                    :base-url-override="'/Heroes'"
+                                ></nav-search-flyout>
                                 @if (\App\Services\Twitch\TwitchAccess::visible())
                                 <a href="/Twitch" >{{ __('Twitch Streamers (Beta)') }}</a>
                                 @endif
@@ -170,7 +175,7 @@
                                     {{-- ... (mainSearchAccount dropdown items) --}}
                                     @if (Auth::check() && app(\App\Services\AnalyticsService::class)->isAllowed(Auth::user()))
                                     <div class="nav-flyout-wrapper">
-                                        <a href="/Analytics" class="flex justify-between items-center bg-blue hover:bg-teal [.nav-flyout-wrapper:hover>&]:bg-teal font-bold"><span><i class="fas fa-chart-line mr-2"></i>{{ __('Analytics') }}</span> <span class="nav-flyout-arrow ml-2">›</span></a>
+                                        <a data-nav-flyout-toggle href="/Analytics" class="flex justify-between items-center bg-blue hover:bg-teal [.nav-flyout-wrapper:hover>&]:bg-teal font-bold"><span><i class="fas fa-chart-line mr-2"></i>{{ __('Analytics') }}</span> <span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" class="nav-flyout-chevron md:hidden text-xs ml-2 transition-transform rotate-90" aria-hidden="true"></basil-icon></a>
                                         <div class="nav-flyout">
                                             <div class="nav-dropdown-inner-wrapper rounded-b rounded-r">
                                                 <a href="/Analytics">{{ __('Summary') }}</a>
@@ -202,7 +207,7 @@
                                         :all-label="'All Heroes'"
                                     ></nav-search-flyout>
                                     <div class="nav-flyout-wrapper">
-                                        <a href="/Player/{{ $mainSearchAccount['battletag'] }}/{{ $mainSearchAccount['blizz_id'] }}/{{ $mainSearchAccount['region'] }}/Role" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span></a>
+                                        <a data-nav-flyout-toggle href="/Player/{{ $mainSearchAccount['battletag'] }}/{{ $mainSearchAccount['blizz_id'] }}/{{ $mainSearchAccount['region'] }}/Role" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" class="nav-flyout-chevron md:hidden text-xs ml-2 transition-transform rotate-90" aria-hidden="true"></basil-icon></a>
                                         <div class="nav-flyout">
                                             <div class="nav-dropdown-inner-wrapper rounded-b rounded-r">
                                                 <a href="/Player/{{ $mainSearchAccount['battletag'] }}/{{ $mainSearchAccount['blizz_id'] }}/{{ $mainSearchAccount['region'] }}/Role">{{ __('All Roles') }}</a>
@@ -301,11 +306,12 @@
               <div class="mobile-secondary-nav-name flex justify-between items-center md:hidden p-3 pl-4 bg-teal"><span class="inline-flex items-center">{{ $account['battletag'] }}<img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto ml-2 {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span> <button class="close-secondary-nav bg-blue rounded px-3 py-1 min-w-[2.75rem] min-h-[2.5rem] text-lg" aria-label="{{ __('Close menu') }}">x</button></div>
               <!-- The league's own pages, where a player's menu has Analytics -->
               <div class="nav-flyout-wrapper">
-                <a href="{{ $esportNav['main'] }}" class="flex justify-between items-center {{ $esportNav['key'] === 'Other' ? ($esportSeriesColours[$esportNav['name']] ?? $esportRowColours['Other']) : $esportRowColours[$esportNav['key']] }} font-bold"><span class="whitespace-nowrap"><img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="inline-block align-middle h-[1.1em] w-auto {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}">@if($esportNav['label'])<span class="ml-2 inline-block max-w-[9rem] max-md:max-w-none truncate align-middle" title="{{ $esportNav['name'] }}">{{ $esportNav['name'] }}</span>@endif</span> <span class="nav-flyout-arrow ml-2">›</span></a>
+                <a data-nav-flyout-toggle href="{{ $esportNav['main'] }}" class="flex justify-between items-center {{ $esportNav['key'] === 'Other' ? ($esportSeriesColours[$esportNav['name']] ?? $esportRowColours['Other']) : $esportRowColours[$esportNav['key']] }} font-bold"><span class="whitespace-nowrap"><img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="inline-block align-middle h-[1.1em] w-auto {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}">@if($esportNav['label'])<span class="ml-2 inline-block max-w-[9rem] max-md:max-w-none truncate align-middle" title="{{ $esportNav['name'] }}">{{ $esportNav['name'] }}</span>@endif</span> <span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" class="nav-flyout-chevron md:hidden text-xs ml-2 transition-transform rotate-90" aria-hidden="true"></basil-icon></a>
                 <div class="nav-flyout">
                   <div class="nav-dropdown-inner-wrapper rounded-b rounded-r">
                     {{-- The full name, which the row cuts short --}}
-                    @if($esportNav['label'])<a href="{{ $esportNav['main'] }}" class="font-bold">{{ $esportNav['name'] }}</a>@endif
+                    {{-- Phones open this list with a tap on the row, so it always starts with the league's page --}}
+                    <a href="{{ $esportNav['main'] }}" class="font-bold{{ $esportNav['label'] ? '' : ' md:hidden' }}">{{ $esportNav['name'] }}</a>
                     @foreach($esportNav['tabs'] as $tabUrl => $tabLabel)
                     <a href="{{ $tabUrl }}">{{ __($tabLabel) }}</a>
                     @endforeach
@@ -322,7 +328,7 @@
                 :all-label="'All Heroes'"
               ></nav-search-flyout>
               <div class="nav-flyout-wrapper">
-                <a href="{{ $esportPlayerUrl }}/Role{{ $esportQuery }}" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span></a>
+                <a data-nav-flyout-toggle href="{{ $esportPlayerUrl }}/Role{{ $esportQuery }}" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" class="nav-flyout-chevron md:hidden text-xs ml-2 transition-transform rotate-90" aria-hidden="true"></basil-icon></a>
                 <div class="nav-flyout">
                   <div class="nav-dropdown-inner-wrapper rounded">
                     <a href="{{ $esportPlayerUrl }}/Role{{ $esportQuery }}">{{ __('All Roles') }}</a>
@@ -375,7 +381,7 @@
                 :all-label="'All Heroes'"
               ></nav-search-flyout>
               <div class="nav-flyout-wrapper">
-                <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Role" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span></a>
+                <a data-nav-flyout-toggle href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Role" class="flex justify-between items-center">{{ __('Roles') }} <span class="nav-flyout-arrow ml-2">›</span><basil-icon name="arrow" class="nav-flyout-chevron md:hidden text-xs ml-2 transition-transform rotate-90" aria-hidden="true"></basil-icon></a>
                 <div class="nav-flyout">
                   <div class="nav-dropdown-inner-wrapper rounded">
                     <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Role">{{ __('All Roles') }}</a>

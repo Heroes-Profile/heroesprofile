@@ -145,10 +145,10 @@
                 </div>
               </div>
             </div>
-            <div v-if="row.downloadable || isWatchable(row)" class="absolute z-[3] flex transition-opacity right-2 top-2 flex-col gap-2 md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100">
-                    <a v-if="row.downloadable && authenticated && !replayDownloadBlocked" class="max-md:hidden hover:text-lteal" :href="'/Match/Single/' + row.replayID + '/Download'" :title="$t('Download Replay')"><basil-icon name="download"></basil-icon></a>
+            <div v-if="row.downloadable || isWatchable(row)" class="absolute z-[3] flex transition-opacity right-2 top-2 flex-col gap-2 md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
+                    <replay-action-button v-if="row.downloadable && authenticated && !replayDownloadBlocked" class="max-md:hidden" :href="'/Match/Single/' + row.replayID + '/Download'" label="Download Replay" description="Download the replay file, to watch it in the game."><basil-icon name="download"></basil-icon></replay-action-button>
                     <login-required-hover v-else-if="row.downloadable && !authenticated" class="max-md:hidden" message="You need to be logged in to download replays."><span class="opacity-60 cursor-pointer"><basil-icon name="download"></basil-icon></span></login-required-hover>
-                    <a v-if="isWatchable(row) && authenticated" class="hover:text-lteal" :href="'/Analytics/Match/Single/' + row.replayID" :title="$t('Watch Replay')"><basil-icon name="replay"></basil-icon></a>
+                                        <replay-action-button v-if="isWatchable(row) && authenticated" :href="'/Analytics/Match/Single/' + row.replayID + '/Replay'" label="Watch Replay" description="Watch the game play out on the minimap in the replay viewer."><basil-icon name="replay"></basil-icon></replay-action-button>
                     <login-required-hover v-else-if="isWatchable(row)" message="You need to be logged in with Battle.net to watch replays."><span class="opacity-60 cursor-pointer"><basil-icon name="replay"></basil-icon></span></login-required-hover>
                   </div>
           </div>
@@ -170,7 +170,7 @@
                 <span class="w-20 shrink-0"></span>
               </div>
               <div v-for="(row, index) in shownRows" :key="row.replayID" class="group/replay relative">
-                <match-row-mobile class="md:hidden" :bg="index % 2 ? 'bg-surface-2' : 'bg-surface-1'" :href="matchUrl(row)" :title="row.game_map ? row.game_map.name : ''" :date="formatDate(row.game_date)" :map-art="row.game_map ? row.game_map.sanitized_map_name : null">
+                <match-row-mobile class="md:hidden" :bg="index % 2 ? 'bg-surface-2' : 'bg-surface-1'" :href="matchUrl(row)" :title="row.game_map ? row.game_map.name : ''" :date="formatDate(row.game_date)" :map-art="row.game_map ? row.game_map.sanitized_map_name : null" :action-icons="isWatchable(row) ? 1 : 0">
                   {{ row.game_type ? $t(row.game_type.name) : '' }} · {{ formatLength(row.game_length) }} · {{ row.region }}
                 </match-row-mobile>
                 <div :class="['max-md:hidden group/row relative flex items-center justify-between rounded overflow-hidden mb-1', index % 2 ? 'bg-surface-2' : 'bg-surface-1']">
@@ -194,10 +194,10 @@
                   </div>
                   <span class="w-20 shrink-0"></span>
                 </div>
-                <div v-if="row.downloadable || isWatchable(row)" class="absolute z-[3] flex transition-opacity right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-4 md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100">
-                    <a v-if="row.downloadable && authenticated && !replayDownloadBlocked" class="max-md:hidden hover:text-lteal" :href="'/Match/Single/' + row.replayID + '/Download'" :title="$t('Download Replay')"><basil-icon name="download"></basil-icon></a>
+                <div v-if="row.downloadable || isWatchable(row)" class="absolute z-[3] flex transition-opacity right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-4 max-md:top-auto max-md:bottom-2 max-md:translate-y-0 md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
+                    <replay-action-button v-if="row.downloadable && authenticated && !replayDownloadBlocked" class="max-md:hidden" :href="'/Match/Single/' + row.replayID + '/Download'" label="Download Replay" description="Download the replay file, to watch it in the game."><basil-icon name="download"></basil-icon></replay-action-button>
                     <login-required-hover v-else-if="row.downloadable && !authenticated" class="max-md:hidden" message="You need to be logged in to download replays."><span class="opacity-60 cursor-pointer"><basil-icon name="download"></basil-icon></span></login-required-hover>
-                    <a v-if="isWatchable(row) && authenticated" class="hover:text-lteal" :href="'/Analytics/Match/Single/' + row.replayID" :title="$t('Watch Replay')"><basil-icon name="replay"></basil-icon></a>
+                                        <replay-action-button v-if="isWatchable(row) && authenticated" :href="'/Analytics/Match/Single/' + row.replayID + '/Replay'" label="Watch Replay" description="Watch the game play out on the minimap in the replay viewer."><basil-icon name="replay"></basil-icon></replay-action-button>
                     <login-required-hover v-else-if="isWatchable(row)" message="You need to be logged in with Battle.net to watch replays."><span class="opacity-60 cursor-pointer"><basil-icon name="replay"></basil-icon></span></login-required-hover>
                   </div>
               </div>

@@ -27,11 +27,6 @@
       </div>
     </player-page-top>
 
-    <!-- The league's sections, as on its own page; each opens that section there, the player's section marked -->
-    <div v-if="sectionTabs.length" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6">
-      <tab-button :tabs="sectionTabs" :stretch="true" :no-default="!currentSection" :overridedefaultside="currentSection" :ignoreclick="true" @tab-click="openSection"></tab-button>
-    </div>
-
     <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 flex flex-col gap-6">
@@ -362,21 +357,6 @@ export default {
       }
       return this.$t('Player stats');
     },
-    // The league's own section tabs, and which of them is the player's (NGS Player Search, a series' Players)
-    sectionTabs() {
-      const tabs = {
-        NGS: ['standings', 'divisions', 'teams', 'playerSearch', 'recentMatches', 'overallHeroStats', 'overallTalentStats'],
-        CCL: ['organizations', 'recentMatches', 'overallHeroStats', 'overallTalentStats'],
-        MastersClash: ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'],
-        HeroesInternational: ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'],
-        Other: ['teams', 'recentMatches', 'players', 'overallHeroStats', 'overallTalentStats'],
-      }[this.esport] || [];
-      const labels = { standings: 'Standings', divisions: 'Divisions', teams: 'Teams', playerSearch: 'Player Search', organizations: 'Organizations', players: 'Players', recentMatches: 'Recent Matches', overallHeroStats: 'Overall Hero Stats', overallTalentStats: 'Overall Talent Stats' };
-      return tabs.map(key => ({ key, text: labels[key] }));
-    },
-    currentSection() {
-      return this.sectionTabs.find(tab => ['playerSearch', 'players'].includes(tab.key))?.key ?? null;
-    },
     latestTeamRow() {
       return this.data.teams_played_for?.[0] ?? null;
     },
@@ -502,14 +482,6 @@ export default {
       if (this.modifiedteam) params.set('team', this.modifiedteam);
       const query = params.toString();
       return `${this.league.root}/Player/${this.battletag}/${this.blizz_id}${path}` + (query ? `?${query}` : '');
-    },
-    // A section of the league's own page, for this season (and division in NGS)
-    openSection(key) {
-      const params = new URLSearchParams(this.league.params);
-      params.set('tab', key);
-      if (this.modifiedseason) params.set('season', this.modifiedseason);
-      if (this.esport === 'NGS' && this.modifieddivision) params.set('division', this.modifieddivision);
-      window.location.href = `${this.league.root}?${params.toString()}`;
     },
     // A hero row's wins and losses, from its games and win rate when the row has no counts
     heroRecord(row) {

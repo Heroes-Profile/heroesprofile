@@ -37,6 +37,20 @@ export default {
         }
       }, true);
 
+      // Phones and tablets: a tap on a plain flyout's name (Roles, Analytics, an esports league) opens its list
+      // underneath, as nav-search-flyout's does, instead of following the link. Caught on the way down, so the
+      // menu's own handlers (closing it on a link, toggling the dropdown) never see the tap
+      document.addEventListener('click', function (event) {
+        const link = event.target.closest && event.target.closest('a[data-nav-flyout-toggle]');
+        if(!link || !isSmallScreen()){
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const expanded = link.parentElement.classList.toggle('nav-flyout-expanded');
+        link.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      }, true);
+
       document.addEventListener('DOMContentLoaded', function () {
             // Get the button and the element to toggle
             var toggleButton = document.getElementById('mobile-toggle');
@@ -154,6 +168,10 @@ mobileNavButtons.forEach(function(button){
                     closeButton.style.display = '';
                     document.querySelectorAll('.nav-dropdown').forEach(function(dropdown){
                         dropdown.style.display = '';
+                    });
+                    document.querySelectorAll('a[data-nav-flyout-toggle]').forEach(function(link){
+                        link.parentElement.classList.remove('nav-flyout-expanded');
+                        link.removeAttribute('aria-expanded');
                     });
                 }
             });

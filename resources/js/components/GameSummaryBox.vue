@@ -1,7 +1,7 @@
 <template>
   <div v-if="!esport || data.hero" :class="['group/replay relative', compact ? 'mb-1' : 'mb-1.5']">
   <!-- Phones: the compact row as two short lines -->
-  <match-row-mobile v-if="compact" class="md:hidden !mb-0" bg="group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2" :href="getHref()" :hero="data.hero" :title="$mapName(data.game_map)" :date="formatRowDate(data.game_date)" :winner="data.winner === 1" :result="data.winner === 1 ? 'Win' : 'Loss'" :map-art="data.game_map.sanitized_map_name">
+  <match-row-mobile v-if="compact" class="md:hidden !mb-0" bg="group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2" :href="getHref()" :hero="data.hero" :title="$mapName(data.game_map)" :date="formatRowDate(data.game_date)" :winner="data.winner === 1" :result="data.winner === 1 ? 'Win' : 'Loss'" :map-art="data.game_map.sanitized_map_name" :action-icons="phoneActionIcons">
     <template v-if="esport">{{ $t('Game :game · Round :round · :team vs :team2', { game: data.game, round: data.round, team: $ngsTeam(data.own_team).name, team2: $ngsTeam(data.opponent_team).name }) }}</template>
     <template v-else>{{ $t(data.game_type.name) }} · <span class="text-white font-medium">{{ data.player_mmr.toLocaleString('en-US') }}</span><span v-if="data.player_change !== null" :class="data.player_change >= 0 ? 'text-win' : 'text-loss'"> ({{ data.player_change > 0 ? '+' : '' }}{{ data.player_change.toFixed(2) }})</span><template v-if="data.kills !== undefined"> · {{ data.kills }}/{{ data.deaths }}/{{ data.assists }}</template></template>
   </match-row-mobile>
@@ -150,11 +150,13 @@
     </div>
   </div>
 
-  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-4' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100">
-    <a v-if="data.downloadable && replayViewerAllowed && !replayDownloadBlocked" class="max-md:hidden hover:text-lteal" :href="'/Match/Single/' + data.replayID + '/Download'" :title="$t('Download Replay')"><basil-icon name="download"></basil-icon></a>
+  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-4 max-md:top-auto max-md:bottom-2 max-md:translate-y-0' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
+    <replay-action-button v-if="data.downloadable && replayViewerAllowed && !replayDownloadBlocked" class="max-md:hidden" :href="'/Match/Single/' + data.replayID + '/Download'" label="Download Replay" description="Download the replay file, to watch it in the game."><basil-icon name="download"></basil-icon></replay-action-button>
     <login-required-hover v-else-if="data.downloadable && !replayViewerAllowed" class="max-md:hidden" message="You need to be logged in to download replays."><span class="opacity-60 cursor-pointer"><basil-icon name="download"></basil-icon></span></login-required-hover>
-    <a v-if="isWatchableGame && replayViewerAllowed" class="hover:text-lteal" :href="'/Analytics/Match/Single/' + data.replayID" :title="$t('Watch Replay')"><basil-icon name="replay"></basil-icon></a>
+    <!-- Watch opens the replay viewer; Analyze, only on the logged-in player's own games, the game's Analytics page -->
+    <replay-action-button v-if="isWatchableGame && replayViewerAllowed" :href="'/Analytics/Match/Single/' + data.replayID + '/Replay'" label="Watch Replay" description="Watch the game play out on the minimap in the replay viewer."><basil-icon name="replay"></basil-icon></replay-action-button>
     <login-required-hover v-else-if="isWatchableGame" message="You need to be logged in with Battle.net to watch replays."><span class="opacity-60 cursor-pointer"><basil-icon name="replay"></basil-icon></span></login-required-hover>
+    <replay-action-button v-if="isWatchableGame && replayViewerAllowed && analyzeAllowed" :href="'/Analytics/Match/Single/' + data.replayID" label="Analyze Replay" description="Analyze the game in Player Analytics: how each player did, deaths, positioning and more."><i class="fas fa-chart-line"></i></replay-action-button>
   </div>
   </div>
 
@@ -215,6 +217,8 @@ import { siteLocale } from '../utils/translate';
       tournament: String,
       // Download and Watch Replay icons, with the single match page's rules
       replayViewerAllowed: Boolean,
+      // The viewer's own profile: the Analyze button
+      analyzeAllowed: Boolean,
       analyticsCutover: String,
       replayDownloadBlocked: Boolean,
       // A single line per game, as in the match history's Compact view
@@ -245,6 +249,10 @@ import { siteLocale } from '../utils/translate';
         return parseFloat(((this.data.kills + this.data.assists) / Math.max(this.data.deaths, 1)).toFixed(2));
       },
       // A game from the season start on: the ones the replay viewer can show
+      // Phones show Watch, and Analyze on the player's own games (Download is hidden there)
+      phoneActionIcons(){
+        return this.isWatchableGame ? (this.replayViewerAllowed && this.analyzeAllowed ? 2 : 1) : 0;
+      },
       isWatchableGame(){
         return !!this.analyticsCutover && this.data.game_date >= this.analyticsCutover;
       },

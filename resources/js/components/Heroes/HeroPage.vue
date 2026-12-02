@@ -41,7 +41,9 @@
 
         <!-- About -->
         <template v-else-if="activeTab === 'about'">
-          <panel-box :title="metadata.title || 'About'" :subtitle="metadata.description" :divider="false">
+          <panel-box :title="metadata.title || 'About'" :divider="false">
+            <!-- The game's own markup (line breaks, numbers, the armour icon), so through game-tooltip, not the subtitle -->
+            <game-tooltip v-if="metadata.description" class="text-lg text-subtext -mt-2 mb-6" :text="metadata.description"></game-tooltip>
             <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-center">
               <template v-for="rating in ratings" :key="rating.label">
                 <span class="text-sm font-semibold">{{ $t(rating.label) }}</span>

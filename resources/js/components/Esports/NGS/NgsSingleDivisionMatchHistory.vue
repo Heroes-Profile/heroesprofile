@@ -33,8 +33,8 @@
     <div v-else-if="isLoading" class="relative max-w-[120rem] mx-auto px-4 md:px-8 py-4 flex flex-col gap-6 md:[&>*:nth-child(2)]:!rounded-tl-none md:[&>*:first-child]:!left-8">
         <!-- The Compact / Expanded toggle and the page numbers, as on the loaded list -->
         <div class="flex flex-wrap justify-end items-center gap-4">
-          <skeleton-box class="w-[13.25rem] h-[2.75rem] rounded"></skeleton-box>
-          <skeleton-box class="w-[17.75rem] h-[2.75rem] rounded"></skeleton-box>
+          <skeleton-box class="w-[11.125rem] h-[2.375rem] md:w-[13.25rem] md:h-[2.75rem] rounded"></skeleton-box>
+          <skeleton-box class="w-[7rem] h-[2.375rem] md:w-[17.75rem] md:h-[2.75rem] rounded"></skeleton-box>
         </div>
         <panel-box class="relative md:!rounded-tl-none">
           <!-- The message sits on a tab of the card, as on the match histories -->

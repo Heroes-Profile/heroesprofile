@@ -5,8 +5,77 @@
       :heading="'Replay Viewer (Alpha)'"
     ></page-heading>
 
-    <!-- Page level, like the Talent Builder, so it fills the screen width -->
-    <loading-component v-if="loading" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
+    <!-- The loaded viewer's blocks in grey, at its sizes, with the loading line where the intro text goes -->
+    <div v-if="loading" class="max-w-[93.75rem] mx-auto px-4 mt-4">
+      <!-- Phones: as tall as the intro text wraps to there, so the viewer doesn't jump when it loads -->
+      <loading-component class="md:mb-2 max-md:mb-4 max-md:min-h-[6.25rem]" :compact="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
+      <div class="flex flex-wrap gap-4">
+        <div class="flex-1 min-w-0 basis-[60%]">
+          <!-- Announcer: the win chance bar and the speech bubble -->
+          <div class="bg-darken rounded p-3 mb-2 h-[12.875rem] md:h-[12.375rem] flex flex-col gap-3">
+            <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
+            <skeleton-box class="w-full h-1.5"></skeleton-box>
+            <div class="flex items-center gap-3">
+              <skeleton-box class="w-12 h-12 shrink-0 !rounded-full"></skeleton-box>
+              <skeleton-box class="flex-1 h-12 !rounded-lg"></skeleton-box>
+            </div>
+            <skeleton-box class="w-64 max-w-full h-3"></skeleton-box>
+          </div>
+          <!-- The in-game top bar: five heroes a side and the clock -->
+          <div class="bg-darken rounded p-2 mb-2 h-[3.75rem] md:h-[8.75rem] flex justify-center items-center gap-1 md:gap-1.5">
+            <skeleton-box v-for="hero in 5" :key="'blue' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
+            <skeleton-box class="w-10 h-6 md:w-20 md:h-12 mx-2 md:mx-6 shrink-0"></skeleton-box>
+            <skeleton-box v-for="hero in 5" :key="'red' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
+          </div>
+          <!-- Minimap -->
+          <div class="bg-darken rounded mb-2 aspect-[15/7]"></div>
+          <!-- Timeline: play, the speeds, the event marks and the slider -->
+          <div class="mb-3 h-[5rem] md:h-[5.875rem] flex flex-col justify-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <skeleton-box class="w-14 h-8 rounded"></skeleton-box>
+              <skeleton-box class="w-20 h-4"></skeleton-box>
+              <skeleton-box class="w-52 h-8 rounded"></skeleton-box>
+            </div>
+            <skeleton-box class="w-full h-2"></skeleton-box>
+          </div>
+          <!-- The buttons and the movement switch -->
+          <div class="h-[9rem] md:h-[4.25rem] flex flex-wrap content-start items-center gap-3">
+            <skeleton-box class="w-24 h-8 rounded"></skeleton-box>
+            <skeleton-box class="w-20 h-8 rounded"></skeleton-box>
+            <skeleton-box class="w-56 h-8 rounded"></skeleton-box>
+            <skeleton-box class="w-96 max-w-full h-4"></skeleton-box>
+          </div>
+          <!-- Team XP -->
+          <div class="bg-darken rounded p-3 mt-4 h-[22.25rem] md:h-[41.5rem] flex flex-col gap-2">
+            <div class="flex justify-between"><skeleton-box class="w-24 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
+            <div class="flex justify-between"><skeleton-box class="w-28 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
+            <skeleton-box class="flex-1 w-full mt-2"></skeleton-box>
+          </div>
+        </div>
+
+        <div class="w-[23.75rem] max-md:w-full flex flex-col gap-4">
+          <!-- Players -->
+          <div class="bg-darken rounded p-3 h-[28.125rem] md:h-[31.25rem] flex flex-col justify-around">
+            <div v-for="player in 10" :key="player" class="flex items-center gap-2 px-1">
+              <skeleton-box class="w-8 h-8 shrink-0 !rounded-full"></skeleton-box>
+              <skeleton-box class="flex-1 max-w-[8rem] h-4"></skeleton-box>
+              <skeleton-box class="w-10 h-4 ml-auto"></skeleton-box>
+            </div>
+          </div>
+          <!-- Selected player -->
+          <div class="bg-darken rounded p-3 h-[9rem] flex flex-col gap-2">
+            <skeleton-box class="w-40 h-4"></skeleton-box>
+            <skeleton-box class="w-28 h-3"></skeleton-box>
+            <skeleton-box class="w-full h-3"></skeleton-box>
+          </div>
+          <!-- Events -->
+          <div class="bg-darken rounded p-3 h-[10.125rem] md:h-[8.375rem] flex flex-col gap-3">
+            <div class="flex items-center justify-between"><skeleton-box class="w-16 h-4"></skeleton-box><skeleton-box class="w-36 h-9 rounded"></skeleton-box></div>
+            <skeleton-box class="w-24 h-3"></skeleton-box>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div v-else class="max-w-[93.75rem] mx-auto px-4 mt-4">
       <p v-if="error" class="text-center text-red">{{ error }}</p>

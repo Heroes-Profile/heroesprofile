@@ -356,6 +356,10 @@ body{
   .nav-flyout-wrapper.nav-flyout-expanded > .nav-flyout::before {
     display: none;
   }
+  /* The plain flyouts' chevron (nav.blade.php, MobileNavHack) points up while open, as nav-search-flyout's does */
+  .nav-flyout-wrapper.nav-flyout-expanded > a > .nav-flyout-chevron {
+    transform: rotate(-90deg);
+  }
   /* Every mobile nav panel wraps; this one is a column with a capped height, so wrapping would put the list beside
      the search box instead of under it */
   .nav-flyout-wrapper.nav-flyout-expanded > .nav-flyout .nav-dropdown-inner-wrapper {
