@@ -45,15 +45,16 @@
           </button>
 
           <div :class="horizontal ? 'flex flex-col gap-2 min-w-0' : 'grid sm:grid-cols-2 xl:grid-cols-4 gap-2 min-w-0'">
+            <!-- Grey on the text itself (inline), not its whole line, so stacked label and value keep the gap real text has -->
             <template v-if="skeleton">
               <div v-for="talent in tier.count" :key="talent" class="rounded-control bg-surface-1 border-2 border-surface-1 p-3 flex flex-col gap-2.5 min-w-0">
                 <div class="flex items-center gap-3"><skeleton-box class="w-10 h-10 !rounded-full shrink-0"></skeleton-box><span class="text-sm font-semibold skeleton-text">Pressurized Glands</span></div>
                 <div :class="horizontal ? 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 items-end' : 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 items-end'">
-                  <span class="flex flex-col"><span class="text-xs skeleton-text">Win rate</span><span class="text-xl font-bold leading-tight skeleton-text">00.00%</span></span>
+                  <span class="flex flex-col"><span class="text-xs"><span class="skeleton-text">Win rate</span></span><span class="text-xl font-bold leading-tight"><span class="skeleton-text">00.00%</span></span></span>
                   <stat-bar :class="['mb-1.5', { 'col-span-2 order-last': horizontal }]" value="0" display-text="" :hide-value="true"></stat-bar>
                   <span class="flex justify-end gap-4">
-                    <span class="flex flex-col items-center"><span class="text-xs skeleton-text">Popularity</span><span class="font-semibold skeleton-text">00.00%</span></span>
-                    <span class="flex flex-col items-end"><span class="text-xs skeleton-text">Games</span><span class="font-semibold skeleton-text">0,000</span></span>
+                    <span class="flex flex-col items-center"><span class="text-xs"><span class="skeleton-text">Popularity</span></span><span class="font-semibold"><span class="skeleton-text">00.00%</span></span></span>
+                    <span class="flex flex-col items-end"><span class="text-xs"><span class="skeleton-text">Games</span></span><span class="font-semibold"><span class="skeleton-text">0,000</span></span></span>
                   </span>
                 </div>
               </div>
