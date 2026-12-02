@@ -14,7 +14,8 @@
         <div class="flex-1 min-w-0 basis-[60%]">
           <!-- Announcer: the win chance bar and the speech bubble. The loading message sits on a tab of it, as on the
                other pages' skeletons -->
-          <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-3 mb-2 h-[15.375rem] md:h-[12.375rem] flex flex-col gap-3">
+          <!-- The tab overlaps the card's top 1rem, so on desktop the grey bars start below it -->
+          <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-3 md:pt-[1.375rem] mb-2 h-[15.375rem] md:h-[12.375rem] flex flex-col gap-3 md:gap-2">
             <loading-component :compact="true" :tab="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
             <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
             <skeleton-box class="w-full h-1.5"></skeleton-box>
