@@ -4213,6 +4213,7 @@
     "Still a list. Hero is a nested object now, not an id": "Ainda é uma lista. O herói agora é um objeto aninhado, não um id",
     "still adds the raw rating fields": "ainda adiciona os campos brutos de pontuação",
     "Still close: :blue :blueChance, :red :redChance.": "Ainda equilibrado: :blue :blueChance, :red :redChance.",
+    "Still counting past games: :percent% of replays done. Older patches will fill in as it goes.": "Ainda contabilizando partidas anteriores: :percent% dos replays concluídos. Os patches anteriores serão preenchidos à medida que o processo avança.",
     "Still have a question?": "Ainda tem dúvidas?",
     "Still running. Poll again.": "Ainda em execução. Consulte novamente.",
     "Still takes a": "Ainda aceita um",

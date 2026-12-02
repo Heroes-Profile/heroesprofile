@@ -4215,6 +4215,7 @@
     "Still a list. Hero is a nested object now, not an id": "По-прежнему список. Герой теперь вложенный объект, а не ID",
     "still adds the raw rating fields": "по-прежнему добавляет необработанные поля рейтинга",
     "Still close: :blue :blueChance, :red :redChance.": "Всё ещё близко: :blue :blueChance, :red :redChance.",
+    "Still counting past games: :percent% of replays done. Older patches will fill in as it goes.": "Прошлые матчи ещё подсчитываются: обработано :percent% повторов. Данные по более старым патчам будут появляться по мере обработки.",
     "Still have a question?": "Остались вопросы?",
     "Still running. Poll again.": "Ещё выполняется. Опросите снова.",
     "Still takes a": "По-прежнему принимает",

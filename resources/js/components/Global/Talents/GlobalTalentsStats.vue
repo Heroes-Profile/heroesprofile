@@ -97,7 +97,7 @@
           <panel-box title="Talent stats" subtitle="Win rate, popularity and games for every talent. The best win rate on each tier is highlighted.">
             <!-- The builds are below a long talent list, on phones most of all -->
             <template v-if="talentbuilddata" #right>
-              <button type="button" class="text-header whitespace-nowrap link-more" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+              <button type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
             </template>
             <compact-talent-grid :talent-data="talentdetaildata" :stat-filter="statfilter" :layout-style="talentstatsstyle"></compact-talent-grid>
           </panel-box>

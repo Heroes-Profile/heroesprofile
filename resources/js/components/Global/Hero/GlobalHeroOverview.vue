@@ -23,6 +23,10 @@
 
     <div v-if="data && patches.length" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- /Global/Hero/DataVisualization: made-up numbers for design work -->
+      <!-- While HeroPatchStats is still counting the replays -->
+      <div v-if="data.backfill" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
+        {{ $t('Still counting past games: :percent% of replays done. Older patches will fill in as it goes.', { percent: data.backfill.percent.toFixed(2) }) }}
+      </div>
       <div v-if="sample" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
         Sample data: every number on this page is made up, for design work. The real page is /Global/Hero/{{ inputhero.name }}.
       </div>
@@ -324,7 +328,10 @@
     <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
       <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
     </div>
-    <div v-else-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8">
+    <div v-else-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <div v-if="data.backfill" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
+        {{ $t('Still counting past games: :percent% of replays done. Older patches will fill in as it goes.', { percent: data.backfill.percent.toFixed(2) }) }}
+      </div>
       <panel-box>
         <p class="text-subtext">{{ $t('No games for :hero in these filters.', { hero: $heroName(inputhero) }) }}</p>
       </panel-box>

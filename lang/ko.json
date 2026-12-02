@@ -4211,6 +4211,7 @@
     "Still a list. Hero is a nested object now, not an id": "여전히 목록. 영웅은 이제 ID가 아닌 중첩 객체",
     "still adds the raw rating fields": "은(는) 여전히 원시 평점 필드를 추가",
     "Still close: :blue :blueChance, :red :redChance.": "여전히 접전: :blue :blueChance, :red :redChance.",
+    "Still counting past games: :percent% of replays done. Older patches will fill in as it goes.": "지난 경기 집계 중: 리플레이 :percent% 완료. 진행됨에 따라 이전 패치 데이터가 채워집니다.",
     "Still have a question?": "아직 궁금한 점이 있나요?",
     "Still running. Poll again.": "아직 실행 중입니다. 다시 폴링하세요.",
     "Still takes a": "여전히 다음을 받음:",

@@ -4212,6 +4212,7 @@
     "Still a list. Hero is a nested object now, not an id": "仍為清單。英雄現在是巢狀物件，而非 ID",
     "still adds the raw rating fields": "仍會加入原始評分欄位",
     "Still close: :blue :blueChance, :red :redChance.": "仍然膠著：:blue :blueChance，:red :redChance。",
+    "Still counting past games: :percent% of replays done. Older patches will fill in as it goes.": "仍在統計過去的場次：已完成 :percent% 的重播。較舊版本的資料將隨進度陸續補上。",
     "Still have a question?": "還有問題？",
     "Still running. Poll again.": "仍在執行中，請再次輪詢。",
     "Still takes a": "仍接受單獨的",

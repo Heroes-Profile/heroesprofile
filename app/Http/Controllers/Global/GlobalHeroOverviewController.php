@@ -44,6 +44,9 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // Raised when the response changes, so cached copies of the old one aren't served
     private const CACHE_VERSION = 5;
 
+    // The job runs hourly, so it always trails the newest replays a little
+    private const BACKFILL_DONE_PERCENT = 99;
+
     public function show(Request $request, $hero)
     {
         $validator = Validator::make(['hero' => $hero], ['hero' => ['required', new HeroInputValidation]]);
@@ -112,7 +115,31 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
         $cacheKey = 'GlobalHeroOverview|'.self::CACHE_VERSION.'|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all');
 
-        return Cache::remember($cacheKey, self::CACHE_SECONDS, fn () => $this->overview($hero, $gameTypes, $regions));
+        $data = Cache::remember($cacheKey, self::CACHE_SECONDS, fn () => $this->overview($hero, $gameTypes, $regions));
+
+        return $data + ['backfill' => $this->backfill()];
+    }
+
+    /**
+     * How far HeroPatchStats has counted through the replays, while it's still catching up; null once it has.
+     * Checked every 10 minutes, apart from each filter set's cache.
+     */
+    private function backfill(): ?array
+    {
+        return Cache::remember('GlobalHeroOverview|backfill', 600, function () {
+            $progress = DB::connection('heroesprofile_globals')->table('hero_patch_progress')->where('id', 1)->first();
+            $max = (int) DB::connection('heroesprofile')->table('replay')->max('replayID');
+            if (! $progress || $max === 0) {
+                return null;
+            }
+
+            $percent = round($progress->last_replay_id / $max * 100, 2);
+
+            return $percent < self::BACKFILL_DONE_PERCENT ? [
+                'percent' => $percent,
+                'updated_at' => $progress->updated_at,
+            ] : null;
+        });
     }
 
     private function overview($hero, array $gameTypes, ?array $regions): array
