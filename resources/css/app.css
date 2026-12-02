@@ -378,6 +378,13 @@ body{
 /* The nav's links and buttons wrapped onto two rows (MobileNavHack): a right padding as wide as the logo puts both
    rows' centre on the page's centre instead of the space beside the logo */
 @media (min-width:1024px){
+  /* On one row: the logo and the buttons take equal shares either side of the links, so the links centre on the page.
+     If the buttons need more than their share, the links move left of centre rather than overlap */
+  #main-nav:not(.nav-wrapped) #nav-left,
+  #main-nav:not(.nav-wrapped) #nav-content{ display: contents; }
+  #main-nav:not(.nav-wrapped) #nav-logo-wrap{ display: flex; flex: 1 1 0; }
+  #main-nav:not(.nav-wrapped) #nav-links{ flex: none; }
+  #main-nav:not(.nav-wrapped) #right-nav-wrapper{ flex: 1 1 0; justify-content: flex-end; }
   #main-nav.nav-wrapped #nav-content{ padding-right: var(--nav-logo-w); }
   #main-nav.nav-wrapped #right-nav-wrapper{ margin-left: auto; margin-right: auto; }
 }

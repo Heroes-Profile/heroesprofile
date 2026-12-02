@@ -186,7 +186,8 @@ mobileNavButtons.forEach(function(button){
           return;
         }
         if (right.getBoundingClientRect().top > links.getBoundingClientRect().top + 4) {
-          nav.style.setProperty('--nav-logo-w', (content.getBoundingClientRect().left - logo.getBoundingClientRect().left) + 'px');
+          // The links' box has no size of its own on one row (app.css), so the logo's width
+          nav.style.setProperty('--nav-logo-w', logo.getBoundingClientRect().width + 'px');
           nav.classList.add('nav-wrapped');
         }
       };

@@ -75,8 +75,9 @@
               <button type="button" :class="['dropdown-head w-full h-12 bg-surface rounded px-4 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
                 {{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" :class="['text-xs transition-transform', showLeaderboardRequirements ? '-rotate-90' : 'rotate-90']"></basil-icon>
               </button>
-              <transition name="drop">
-              <div v-if="showLeaderboardRequirements" class="dropdown-body md:absolute z-40 md:right-0 md:top-full w-full md:max-h-[75vh] md:overflow-y-auto flex flex-col gap-4 text-sm">
+              <!-- Gone the moment it closes: Vue otherwise keeps it two frames, squeezed to the narrowed button -->
+              <transition name="drop" @leave="(el, done) => done()">
+              <div v-if="showLeaderboardRequirements"class="dropdown-body md:absolute z-40 md:right-0 md:top-full w-full md:max-h-[75vh] md:overflow-y-auto flex flex-col gap-4 text-sm">
                 <h3 class="font-bold text-base">{{ leaderboardtype == 'Match Prediction' ? $t('To be eligible for Match Prediction leaderboards, the following conditions must be met:') : $t('To be eligible for leaderboards, the following conditions must be met:') }}</h3>
                 <ol v-if="leaderboardtype != 'Match Prediction'" class="list-disc ml-5 space-y-1">
                   <li>{{ $t('Account level must be greater than or equal to 250.') }}</li>

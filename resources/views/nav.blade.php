@@ -28,12 +28,15 @@
        
         {{-- Padding inside the 120rem box, like the page content, so the logo and the right-hand buttons line up with it --}}
         <div class="flex items-start justify-center flex-wrap mx-auto max-md:flex-col max-md:items-stretch max-w-[120rem] md:px-8" >
-             <div class="flex justify-start items-start flex-wrap max-md:flex-col max-md:items-stretch grow mr-auto max-md:mr-0 max-md:w-full max-md:justify-center">
-            <a id="nav-logo" class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.375rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
+             <div id="nav-left" class="flex justify-start items-start flex-wrap max-md:flex-col max-md:items-stretch grow mr-auto max-md:mr-0 max-md:w-full max-md:justify-center">
+            {{-- On one row this box takes the same share as the buttons on the right, so the links sit in the page's centre (app.css) --}}
+            <div id="nav-logo-wrap" class="contents">
+            <a id="nav-logo"class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.375rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
                 <img class="w-10 max-md:w-11 sm:max-md:w-12 shrink-0 mx-2" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
                 <span class="inline-block w-[4.32em] text-center">Profile</span>
             </a>
+            </div>
             <div id="nav-content" class="ml-auto flex justify-between flex-wrap  text-sm md:flex-1 max-md:flex-col max-md:ml-0 max-md:w-full">
                 {{-- Its own group: equal space to the logo and to the buttons, as in the redesign; the padding is the least of it --}}
                 <div id="nav-links" class="flex md:space-x-5 md:mx-auto md:px-8 flex-wrap md:flex-nowrap max-md:flex-col max-md:w-full ">
