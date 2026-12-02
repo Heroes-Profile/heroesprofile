@@ -1,7 +1,7 @@
 <template>
   <!-- One row like the game's bar; scaled down to fit when the column is narrower than the bar.
        Portraits are the rectangle art's own shape (310x451), 55x80, so none of it is cropped. -->
-  <div ref="frame" class="w-full flex justify-center bg-darken rounded p-2 mb-2 overflow-hidden">
+  <div ref="frame" class="w-full flex justify-center bg-surface rounded-panel p-2 mb-2 overflow-hidden">
   <div ref="bar" class="flex items-stretch justify-center gap-2 w-max" :style="{ zoom: scale }">
     <!-- Blue heroes -->
     <div class="flex gap-1">
@@ -32,7 +32,7 @@
       </span>
       <div class="flex items-center gap-3">
         <span class="text-4xl font-bold" :style="{ color: teamColor(0) }">{{ levels[0].level }}</span>
-        <span class="text-gray-light">{{ $t('vs') }}</span>
+        <span class="text-subtext">{{ $t('vs') }}</span>
         <span class="text-4xl font-bold" :style="{ color: teamColor(1) }">{{ levels[1].level }}</span>
       </div>
       <div class="flex gap-2 w-full mt-1">

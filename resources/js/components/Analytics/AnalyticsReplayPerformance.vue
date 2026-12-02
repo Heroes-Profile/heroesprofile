@@ -31,7 +31,7 @@
       </div>
     </div>
 
-    <p v-else-if="loading" class="text-center text-gray-light">{{ $t('Working out how everyone played...') }}</p>
+    <p v-else-if="loading" class="text-center text-subtext">{{ $t('Working out how everyone played...') }}</p>
     <p v-else-if="error" class="text-center">{{ error }}</p>
 
     <template v-else>
@@ -40,22 +40,41 @@
         <thead>
           <tr><th>{{ $t('Player') }}</th><th>{{ $t('Overall') }}</th><th v-for="area in areas" :key="area.key">{{ area.label }}</th></tr>
         </thead>
+        <!-- Grouped by team as the match page's Match Scores is: a row naming the team and its result, then its players -->
         <tbody>
-          <tr
-            v-for="row in rows"
-            :key="row.idx"
-            class="cursor-pointer"
-            :class="{ 'bg-lighten': row.idx === selected }"
-            @click="pick(row.idx)"
-          >
-            <td class="text-white border-white border" :class="row.won ? 'bg-teal' : 'bg-red'">
-              <span class="inline-flex items-center gap-2">
-                <hero-image-wrapper v-if="row.player.short_name" :hero="{ name: row.player.hero, short_name: row.player.short_name }" :size="'small'"></hero-image-wrapper>
-                <span>{{ row.player.battletag || $heroName(row.player.hero) }}<span v-if="row.player.you"> {{ $t('(you)') }}</span></span>              </span>
-            </td>
-            <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" color="teal"></stat-bar></td>
-            <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
-          </tr>
+          <template v-for="group in teamGroups" :key="group.team">
+            <tr>
+              <td :colspan="areas.length + 2" class="py-2 px-3 text-left text-xs font-semibold uppercase text-subtext"><span class="sticky left-3"><span :class="['inline-block w-1.5 h-1.5 rounded-full mr-2 align-middle', group.won ? 'bg-win' : 'bg-loss']"></span>{{ group.label }}</span></td>
+            </tr>
+            <tr
+              v-for="row in group.rows"
+              :key="row.idx"
+              class="cursor-pointer"
+              :class="{ 'bg-surface-3 outline outline-2 -outline-offset-2 outline-teal': row.idx === selected }"
+              @click="pick(row.idx)"
+            >
+              <!-- As Match Scores: the portrait and name open the player's profile; the rest of the row picks them below -->
+              <td class="py-2 px-3 text-left">
+                <span class="inline-flex items-center gap-2.5 min-w-0">
+                  <component :is="row.player.profile ? 'a' : 'span'" :href="row.player.profile || null" class="shrink-0" @click="row.player.profile && $event.stopPropagation()">
+                    <hero-image-wrapper v-if="row.player.short_name" :hero="{ name: row.player.hero, short_name: row.player.short_name }" size="small" :excludehover="true"></hero-image-wrapper>
+                  </component>
+                  <span class="flex flex-col items-start min-w-0">
+                    <span class="font-semibold whitespace-nowrap">
+                      <a v-if="row.player.profile" :href="row.player.profile" class="inline-flex items-center link-row" @click.stop><span>{{ row.player.battletag }}</span></a>
+                      <template v-else>{{ row.player.battletag || $heroName(row.player.hero) }}</template>
+                      <span v-if="row.player.you" class="text-yellow"> {{ $t('(you)') }}</span>
+                    </span>
+                    <!-- The hero opens their stats on that hero, as on Match Scores -->
+                    <a v-if="row.player.profile" :href="row.player.profile + '/Hero/' + encodeURIComponent(row.player.hero)" class="inline-flex items-center link-row text-subtext text-xs" @click.stop><span class="whitespace-nowrap">{{ $heroName(row.player.hero) }}</span></a>
+                    <span v-else-if="row.player.battletag" class="text-subtext text-xs whitespace-nowrap">{{ $heroName(row.player.hero) }}</span>
+                  </span>
+                </span>
+              </td>
+              <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" color="teal"></stat-bar></td>
+              <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
+            </tr>
+          </template>
         </tbody>
       </table></scroll-hint-container>
 
@@ -92,7 +111,7 @@
               <td>{{ format(m, m.value) }}</td>
               <td class="min-w-[8em]">
                 <stat-bar v-if="m.rating !== null" :value="m.rating" :display-text="Math.round(m.rating)" color="teal"></stat-bar>
-                <span v-else class="text-gray-light">-</span>
+                <span v-else class="text-subtext">-</span>
               </td>
               <td>{{ m.winners ? $t(':low to :high', { low: format(m, m.winners.p25), high: format(m, m.winners.p75) }) : '-' }}</td>
               <td>{{ m.better === 'higher' ? $t('More') : m.better === 'lower' ? $t('Less') : '-' }}</td>
@@ -100,7 +119,7 @@
           </tbody>
         </table></scroll-hint-container>
       </div>
-      <p v-else class="text-center text-gray-light">{{ $t('Pick a player for their breakdown.') }}</p>
+      <p v-else class="text-center text-subtext">{{ $t('Pick a player for their breakdown.') }}</p>
     </template>
   </analytics-heading>
 </template>
@@ -205,6 +224,20 @@ export default {
         .filter(p => byIdx[p.idx])
         .map(p => ({ ...byIdx[p.idx], player: p }))
         .sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.player.team - b.player.team || a.idx - b.idx);
+    },
+    // Blue then Red, as the replay viewer names them, each by Overall
+    teamGroups() {
+      return [0, 1].map(team => {
+        const rows = this.rows.filter(row => row.player.team === team);
+        const won = rows.length ? rows[0].won : false;
+        const yours = this.players.some(p => p.team === team && p.you);
+        return {
+          team,
+          won,
+          rows,
+          label: this.$t(team === 0 ? 'Blue' : 'Red') + (yours ? ' ' + this.$t('(your team)') : '') + ' · ' + (won ? this.$t('Victory') : this.$t('Defeat')),
+        };
+      }).filter(group => group.rows.length);
     },
     current() {
       return this.rows.find(r => r.idx === this.selected) || null;

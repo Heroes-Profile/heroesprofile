@@ -1,7 +1,7 @@
 <template>
   <!-- The dark card spans the column like the cards around it; the map inside is 75% wide.
        Wheel zooms around the cursor, dragging pans, and the buttons do the same for touch. -->
-  <div class="relative w-full bg-darken rounded">
+  <div class="relative w-full bg-surface rounded-panel">
   <div class="absolute top-2 right-2 z-10 flex gap-1">
     <custom-button :text="'+'" :alt="'Zoom in'" size="small" :ignoreclick="true" @click="zoomBy(1.5)"></custom-button>
     <custom-button :text="'−'" :alt="'Zoom out'" size="small" :ignoreclick="true" @click="zoomBy(1 / 1.5)"></custom-button>

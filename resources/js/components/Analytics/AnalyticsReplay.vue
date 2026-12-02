@@ -5,14 +5,17 @@
       :heading="'Replay Viewer (Alpha)'"
     ></page-heading>
 
-    <!-- The loaded viewer's blocks in grey, at its sizes, with the loading line where the intro text goes -->
-    <div v-if="loading" class="max-w-[93.75rem] mx-auto px-4 mt-4">
-      <!-- Phones: as tall as the intro text wraps to there, so the viewer doesn't jump when it loads -->
-      <loading-component class="md:mb-2 max-md:mb-4 max-md:min-h-[6.25rem]" :compact="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
+    <!-- The loaded viewer's blocks in grey, at its sizes -->
+    <div v-if="loading" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-4">
+      <!-- Where the intro text goes, so the viewer doesn't jump when it loads. Phones: less the loading line, which sits
+           inside the first card there -->
+      <div class="h-[3.75rem] md:h-[1.25rem] mb-4"></div>
       <div class="flex flex-wrap gap-4">
         <div class="flex-1 min-w-0 basis-[60%]">
-          <!-- Announcer: the win chance bar and the speech bubble -->
-          <div class="bg-darken rounded p-3 mb-2 h-[12.875rem] md:h-[12.375rem] flex flex-col gap-3">
+          <!-- Announcer: the win chance bar and the speech bubble. The loading message sits on a tab of it, as on the
+               other pages' skeletons -->
+          <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-3 mb-2 h-[15.375rem] md:h-[12.375rem] flex flex-col gap-3">
+            <loading-component :compact="true" :tab="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
             <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
             <skeleton-box class="w-full h-1.5"></skeleton-box>
             <div class="flex items-center gap-3">
@@ -22,13 +25,13 @@
             <skeleton-box class="w-64 max-w-full h-3"></skeleton-box>
           </div>
           <!-- The in-game top bar: five heroes a side and the clock -->
-          <div class="bg-darken rounded p-2 mb-2 h-[3.75rem] md:h-[8.75rem] flex justify-center items-center gap-1 md:gap-1.5">
+          <div class="bg-surface rounded-panel p-2 mb-2 h-[3.75rem] md:h-[8.75rem] flex justify-center items-center gap-1 md:gap-1.5">
             <skeleton-box v-for="hero in 5" :key="'blue' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
             <skeleton-box class="w-10 h-6 md:w-20 md:h-12 mx-2 md:mx-6 shrink-0"></skeleton-box>
             <skeleton-box v-for="hero in 5" :key="'red' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
           </div>
-          <!-- Minimap -->
-          <div class="bg-darken rounded mb-2 aspect-[15/7]"></div>
+          <!-- Minimap, capped at the loaded map's 56vh -->
+          <div class="bg-surface rounded-panel mb-2 aspect-[15/7] max-h-[56vh]"></div>
           <!-- Timeline: play, the speeds, the event marks and the slider -->
           <div class="mb-3 h-[5rem] md:h-[5.875rem] flex flex-col justify-center gap-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -39,14 +42,14 @@
             <skeleton-box class="w-full h-2"></skeleton-box>
           </div>
           <!-- The buttons and the movement switch -->
-          <div class="h-[9rem] md:h-[4.25rem] flex flex-wrap content-start items-center gap-3">
+          <div class="h-[9rem] md:h-[2.25rem] flex flex-wrap content-start items-center gap-3">
             <skeleton-box class="w-24 h-8 rounded"></skeleton-box>
             <skeleton-box class="w-20 h-8 rounded"></skeleton-box>
             <skeleton-box class="w-56 h-8 rounded"></skeleton-box>
             <skeleton-box class="w-96 max-w-full h-4"></skeleton-box>
           </div>
-          <!-- Team XP -->
-          <div class="bg-darken rounded p-3 mt-4 h-[22.25rem] md:h-[41.5rem] flex flex-col gap-2">
+          <!-- Team XP: the chart is a fixed 260px, 400px from 1024px wide (DualLineChart), under its header -->
+          <div class="bg-surface rounded-panel p-3 mt-4 h-[calc(260px+6rem)] md:h-[calc(400px+6rem)] flex flex-col gap-2">
             <div class="flex justify-between"><skeleton-box class="w-24 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
             <div class="flex justify-between"><skeleton-box class="w-28 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
             <skeleton-box class="flex-1 w-full mt-2"></skeleton-box>
@@ -55,7 +58,7 @@
 
         <div class="w-[23.75rem] max-md:w-full flex flex-col gap-4">
           <!-- Players -->
-          <div class="bg-darken rounded p-3 h-[28.125rem] md:h-[31.25rem] flex flex-col justify-around">
+          <div class="bg-surface rounded-panel p-3 h-[28.125rem] md:h-[31.25rem] flex flex-col justify-around">
             <div v-for="player in 10" :key="player" class="flex items-center gap-2 px-1">
               <skeleton-box class="w-8 h-8 shrink-0 !rounded-full"></skeleton-box>
               <skeleton-box class="flex-1 max-w-[8rem] h-4"></skeleton-box>
@@ -63,13 +66,13 @@
             </div>
           </div>
           <!-- Selected player -->
-          <div class="bg-darken rounded p-3 h-[9rem] flex flex-col gap-2">
+          <div class="bg-surface rounded-panel p-3 h-[9rem] flex flex-col gap-2">
             <skeleton-box class="w-40 h-4"></skeleton-box>
             <skeleton-box class="w-28 h-3"></skeleton-box>
             <skeleton-box class="w-full h-3"></skeleton-box>
           </div>
-          <!-- Events -->
-          <div class="bg-darken rounded p-3 h-[10.125rem] md:h-[8.375rem] flex flex-col gap-3">
+          <!-- Events, down to the bottom of the column on desktop as the loaded card is -->
+          <div class="bg-surface rounded-panel p-3 h-[10.125rem] md:h-auto md:flex-1 flex flex-col gap-3">
             <div class="flex items-center justify-between"><skeleton-box class="w-16 h-4"></skeleton-box><skeleton-box class="w-36 h-9 rounded"></skeleton-box></div>
             <skeleton-box class="w-24 h-3"></skeleton-box>
           </div>
@@ -77,7 +80,7 @@
       </div>
     </div>
 
-    <div v-else class="max-w-[93.75rem] mx-auto px-4 mt-4">
+    <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8 mt-4">
       <p v-if="error" class="text-center text-red">{{ error }}</p>
       <template v-else>
       <!-- Processed at an older version: what it's missing, and the way to update it -->
@@ -143,20 +146,20 @@
               </round-image>
             </span>
             <multi-tab-button :options="modeOptions" v-model="mode"></multi-tab-button>
-            <span class="text-gray-light">
+            <span class="text-subtext">
               {{ $t(':one Space plays or pauses, arrows skip 5 seconds.', { one: mode === 'follow' ? "Between the game's own position updates, heroes walk along their move orders." : "Between the game's own position updates, heroes glide straight to the next one." }) }}
             </span>
           </div>
 
           <!-- Teams: level, takedowns, XP over the game -->
-          <div ref="xp" class="bg-darken rounded p-3 mt-4 text-sm scroll-mt-4">
+          <div ref="xp" class="bg-surface rounded-panel p-3 mt-4 text-sm scroll-mt-4">
             <div v-for="team in [0, 1]" :key="'team' + team" class="flex justify-between items-center mb-1">
               <span class="font-bold" :style="{ color: teamColor(team) }">
                 {{ team === 0 ? $t('Blue') : $t('Red') }}{{ yourTeam === team ? ' ' + $t('(your team)') : '' }}
               </span>
               <span>{{ $t('Level :level', { level: levelAt(team) }) }} &middot; {{ $t(':count takedowns', { count: killsAt(team) }) }}</span>
             </div>
-            <div class="text-center text-gray-light mb-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
+            <div class="text-center text-subtext mb-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
             <!-- The match page's experience chart, in this page's team colours and names -->
             <div class="w-full">
               <dual-line-chart :data="experience" :winner="winningTeam" :team-colors="[teamColor(0), teamColor(1)]" :team-names="['Blue', 'Red']"></dual-line-chart>
@@ -167,13 +170,13 @@
         <!-- Panels -->
         <div class="w-[23.75rem] max-md:w-full flex flex-col gap-4 text-sm">
           <!-- Players -->
-          <div class="bg-darken rounded p-3">
+          <div class="bg-surface rounded-panel p-3">
             <div v-for="team in [0, 1]" :key="'players' + team" class="mb-2">
               <div
                 v-for="p in playersOn(team)"
                 :key="p.idx"
                 class="flex items-center gap-2 py-0.5 px-1 rounded cursor-pointer"
-                :class="{ 'bg-lighten': p.idx === selected }"
+                :class="{ 'bg-surface-3': p.idx === selected }"
                 @click="selected = p.idx"
               >
                 <div :style="{ opacity: aliveAt(p.idx) ? 1 : 0.35 }">
@@ -183,26 +186,27 @@
                 <span>{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
               </div>
             </div>
-            <div class="text-gray-light text-right">{{ $t('takedowns / deaths') }}</div>
+            <div class="text-subtext text-right">{{ $t('takedowns / deaths') }}</div>
           </div>
 
           <!-- Selected player -->
-          <div v-if="selectedPlayer" class="bg-darken rounded p-3">
+          <div v-if="selectedPlayer" class="bg-surface rounded-panel p-3">
             <div class="font-bold mb-2">{{ $heroName(selectedPlayer.hero) }}{{ selectedPlayer.battletag ? ' - ' + selectedPlayer.battletag : '' }}</div>
             <div class="flex flex-wrap gap-2 mb-2">
               <div v-for="pick in talentsAt(selected)" :key="pick.tier" class="flex flex-col items-center">
                 <talent-image-wrapper :talent="pick.talent" :size="'small'"></talent-image-wrapper>
-                <span class="text-xs text-gray-light">{{ clock(pick.t) }}</span>
+                <span class="text-xs text-subtext">{{ clock(pick.t) }}</span>
               </div>
-              <span v-if="talentsAt(selected).length === 0" class="text-gray-light">{{ $t('No talents picked yet') }}</span>
+              <span v-if="talentsAt(selected).length === 0" class="text-subtext">{{ $t('No talents picked yet') }}</span>
             </div>
             <div>{{ $t('Globes picked up: :globesat', { globesat: globesAt(selected) }) }}</div>
             <div v-if="disconnectedAt(selected)" class="text-red">{{ $t('Disconnected') }}</div>
-            <div class="text-gray-light mt-1">{{ $t('The white box on the map is roughly where their camera is.') }}</div>
+            <div class="text-subtext mt-1">{{ $t('The white box on the map is roughly where their camera is.') }}</div>
           </div>
 
-          <!-- Event feed: newest first, up to the current game time; click one to jump just before it -->
-          <div class="bg-darken rounded p-3">
+          <!-- Event feed: newest first, up to the current game time; click one to jump just before it. On desktop the
+               card runs to the bottom of the column and the list scrolls inside it -->
+          <div class="bg-surface rounded-panel p-3 md:flex-1 md:min-h-0 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-bold">{{ $t('Events') }}</span>
               <multi-select-filter
@@ -212,17 +216,17 @@
                 @input-changed="shownTypes = $event.value"
               ></multi-select-filter>
             </div>
-            <div class="max-h-80 overflow-y-auto">
+            <div class="max-h-80 md:max-h-none md:flex-1 md:basis-0 md:min-h-0 overflow-y-auto">
               <div
                 v-for="(e, index) in feed"
                 :key="index"
-                class="flex gap-3 cursor-pointer hover:bg-lighten rounded px-1"
+                class="flex gap-3 cursor-pointer hover:bg-surface-2 rounded px-1"
                 @click="seek(Math.max(0, e.t - 5))"
               >
-                <span class="text-gray-light">{{ clock(e.t) }}</span>
+                <span class="text-subtext">{{ clock(e.t) }}</span>
                 <span :style="{ color: e.color }">{{ e.label }}</span>
               </div>
-              <div v-if="feed.length === 0" class="text-gray-light">{{ $t('Nothing yet') }}</div>
+              <div v-if="feed.length === 0" class="text-subtext">{{ $t('Nothing yet') }}</div>
             </div>
           </div>
 

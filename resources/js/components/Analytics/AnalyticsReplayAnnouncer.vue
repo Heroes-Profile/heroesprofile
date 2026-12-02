@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-darken rounded p-3 mb-2 text-sm">
+  <div class="bg-surface rounded-panel p-3 mb-2 text-sm">
     <!-- Win chance, split between the teams -->
     <div class="flex justify-between text-xs mb-1">
       <span :style="{ color: teamColor(0) }">{{ $t('Blue :pct', { pct: pct(chance) }) }}</span>
@@ -25,12 +25,12 @@
     <!-- The two lines before it: one line each, and the space is kept even before there are two -->
     <div class="mt-2 ml-[4.5rem] h-8 text-xs opacity-60">
       <div v-for="(line, index) in said.slice(1)" :key="line.t + ':' + index" class="truncate" :title="fullText(line)">
-        <span class="text-gray-light mr-2">{{ clock(line.t) }}</span>
+        <span class="text-subtext mr-2">{{ clock(line.t) }}</span>
         <span>{{ line.text }}</span>
       </div>
     </div>
 
-    <div class="mt-2 text-xs text-gray-light inline-flex items-center gap-1">
+    <div class="mt-2 text-xs text-subtext inline-flex items-center gap-1">
       <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
         <slot><p class="text-sm p-2 text-left">{{ $t("Each team's chance to win at this moment, from team levels, XP, forts and keeps destroyed, heroes dead right now and takedowns. It stays 50/50 until the gates open; \"Why\" lists what favours the leading team most.") }}</p></slot>
       </round-image>
