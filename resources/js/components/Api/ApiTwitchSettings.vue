@@ -1,22 +1,22 @@
 <template>
   <!-- A section of /Api/Account; the connect flows return to #twitch. -->
-  <div id="twitch" class="bg-lighten p-6 mb-8 scroll-mt-4">
-    <h2 class="text-lg mb-2">{{ $t('Twitch Extension') }} <span class="ml-1 px-2 py-0.5 rounded bg-yellow text-xs font-semibold align-middle">{{ $t('BETA') }}</span></h2>
-    <div class="bg-darken border-l-4 border-yellow p-3 mb-4 text-sm">
+  <div id="twitch" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
+    <h2 class="text-3xl font-bold mb-3">{{ $t('Twitch Extension') }} <span class="ml-1 px-2 py-0.5 rounded bg-yellow text-xs font-semibold align-middle">{{ $t('BETA') }}</span></h2>
+    <div class="bg-surface-1 rounded-control border-l-4 border-yellow p-3 mb-4 text-sm">
       <strong>{{ $t('Beta:') }}</strong> {{ $t('this tool is still in testing and you may encounter issues. Report problems at') }} <a href="/Contact" class="link-text">heroesprofile.com/Contact</a> {{ $t('or zemill@heroesprofile.com.') }}
     </div>
-    <p class="text-sm text-gray-medium mb-4">
+    <p class="text-sm text-subtext mb-4">
       {{ $t('Show your viewers the lobby, heroes, talents and player stats of the game you are playing, live on your Twitch stream. Included with any paid plan, with a free month to try it.') }}
     </p>
-    <p class="text-sm text-gray-medium mb-4">
+    <p class="text-sm text-subtext mb-4">
       {{ $t('The data comes from temporary files the game writes as you play, so it is not 100% real time: talent picks can lag behind what is actually happening in the game.') }}
     </p>
 
     <div>
-      <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
-      <div v-if="message" class="bg-teal p-3 mb-4">{{ message }}</div>
+      <div v-if="error" class="bg-red/20 text-white rounded px-4 py-3 mb-4">{{ error }}</div>
+      <div v-if="message" class="bg-teal/20 text-white rounded px-4 py-3 mb-4">{{ message }}</div>
 
-      <div v-if="channel && channel.suspended" class="bg-darken border-l-4 border-red p-4 mb-4">
+      <div v-if="channel && channel.suspended" class="bg-surface-1 rounded-control border-l-4 border-red p-4 mb-4">
         <p class="text-sm">
           <strong>{{ $t('The extension is switched off for this channel.') }}</strong>
           {{ $t(':suspension_reason Write to zemill@heroesprofile.com if you think this is a mistake.', { suspension_reason: channel.suspension_reason }) }}
@@ -24,7 +24,7 @@
       </div>
 
       <!-- Step 1: Twitch -->
-      <div class="bg-darken p-4 mb-4">
+      <div class="bg-surface-1 rounded-control p-4 mb-4">
         <h3 class="font-semibold mb-4">{{ $t('1. Twitch Channel') }}</h3>
 
         <template v-if="channel">
@@ -33,13 +33,13 @@
           </p>
           <div class="flex flex-wrap gap-2">
             <a href="/Api/Twitch/Link" class="link text-sm">{{ $t('Connect a different channel') }}</a>
-            <span class="text-gray-medium">·</span>
+            <span class="text-subtext">·</span>
             <button @click="unlink" class="link text-sm">{{ $t('Disconnect') }}</button>
           </div>
         </template>
 
         <template v-else>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('Sign in with the Twitch account you stream from. We only read your channel name — nothing is posted and no permissions are requested.') }}
           </p>
           <custom-button href="/Api/Twitch/Link" text="Connect Twitch" alt="Connect Twitch" class="inline-block"></custom-button>
@@ -48,7 +48,7 @@
 
       <template v-if="channel">
         <!-- Access -->
-        <div class="bg-darken p-4 mb-4" :class="accessBorder">
+        <div class="bg-surface-1 rounded-control p-4 mb-4" :class="accessBorder">
           <h3 class="font-semibold mb-2">{{ $t('Access') }}</h3>
           <p class="text-sm">{{ accessText }}</p>
           <p v-if="!entitled" class="text-sm mt-3">
@@ -59,9 +59,9 @@
         </div>
 
         <!-- Step 2: Battle.net -->
-        <div class="bg-darken p-4 mb-4">
+        <div class="bg-surface-1 rounded-control p-4 mb-4">
           <h3 class="font-semibold mb-4">{{ $t('2. Your Battle.net Account') }}</h3>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('Tells us which player in the lobby is you, so viewers can see which side is your team. Without it, the teams are shown as Left Team and Right Team.') }}
           </p>
 
@@ -72,7 +72,7 @@
           <form action="/Api/Twitch/Battlenet/Link" method="GET" class="flex flex-wrap gap-2 items-end">
             <div class="flex flex-col">
               <label class="text-sm mb-1" for="twitch-region">{{ $t('Region you play in') }}</label>
-              <select id="twitch-region" name="region" v-model="region" class="text-black p-2 rounded">
+              <select id="twitch-region" name="region" v-model="region" class="bg-field text-white rounded px-4 h-12">
                 <option v-for="(name, id) in regions" :key="id" :value="id">{{ name }}</option>
               </select>
             </div>
@@ -83,32 +83,32 @@
         </div>
 
         <!-- Step 3: Uploader key -->
-        <div v-if="newKey" class="bg-teal p-4 mb-4">
+        <div v-if="newKey" class="bg-teal/20 border-l-4 border-teal rounded-control p-4 mb-4">
           <h3 class="font-semibold mb-2">{{ $t('Copy Your Uploader Key Now') }}</h3>
           <p class="text-sm mb-3">
             {{ $t('Paste it into the Heroes Profile Uploader under Settings → Twitch Extension, then tick') }}
             <strong>{{ $t('Twitch Extension') }}</strong> {{ $t('on the uploader\'s main window. This is the only time the key will be shown.') }}
           </p>
           <div class="flex flex-wrap gap-2 items-center">
-            <code class="bg-darken p-2 break-all grow">{{ newKey }}</code>
+            <code class="bg-surface-1 rounded px-3 py-2 break-all grow">{{ newKey }}</code>
             <custom-button @click="copyKey" :text="copied ? $t('Copied') : $t('Copy')" :alt="'Copy key'" :size="'small'" :ignoreclick="true"></custom-button>
           </div>
         </div>
 
-        <div class="bg-darken p-4 mb-4">
+        <div class="bg-surface-1 rounded-control p-4 mb-4">
           <h3 class="font-semibold mb-4">{{ $t('3. Uploader Key') }}</h3>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('The Heroes Profile Uploader reads your game as it happens and sends it here with this key. Anyone holding it can post to your extension, so treat it like a password.') }}
           </p>
 
           <p v-if="channel.has_key" class="text-sm mb-2">
             {{ $t('Current key ends in') }} <code class="text-lteal">{{ channel.key_last4 }}</code>.
           </p>
-          <p class="text-sm mb-4" :class="channel.uploader_last_seen_at ? '' : 'text-gray-medium'">
+          <p class="text-sm mb-4" :class="channel.uploader_last_seen_at ? '' : 'text-subtext'">
             {{ lastSeenText }}
           </p>
 
-          <div class="bg-lighten p-3 mb-4 text-sm">
+          <div class="bg-surface-1 rounded-control p-3 mb-4 text-sm">
             <p class="font-semibold mb-2">{{ $t('In the uploader') }}</p>
             <ol class="list-decimal list-inside space-y-1 text-gray-light">
               <li>{{ $t('Settings → Twitch Extension: paste the key, then') }} <strong>{{ $t('Check key') }}</strong>.</li>
@@ -122,27 +122,27 @@
           <button
             @click="rotateKey"
             :disabled="rotating"
-            class="btn bg-blue hover:bg-lblue disabled:bg-gray-medium"
+            class="btn bg-blue hover:bg-lblue disabled:opacity-60"
           >
             {{ channel.has_key ? $t('Replace Key') : $t('Create Key') }}
           </button>
-          <p v-if="channel.has_key" class="text-xs text-gray-medium mt-2">
+          <p v-if="channel.has_key" class="text-xs text-subtext mt-2">
             {{ $t('Replacing it stops the old key working immediately.') }}
           </p>
         </div>
 
         <!-- Step 4: Settings -->
-        <div class="bg-darken p-4 mb-4">
+        <div class="bg-surface-1 rounded-control p-4 mb-4">
           <h3 class="font-semibold mb-4">{{ $t('4. Extension Settings') }}</h3>
 
           <h4 class="text-sm font-semibold mb-1">{{ $t('Stream-snipe delay') }}</h4>
-          <p class="text-sm text-gray-medium mb-3">
+          <p class="text-sm text-subtext mb-3">
             {{ $t('Viewers see lobby, hero and talent data this many seconds after it happens. Set it to match or exceed the delay on your stream. Your own config view on Twitch always shows it live.') }}
           </p>
-          <p class="text-sm text-gray-medium mb-3">
+          <p class="text-sm text-subtext mb-3">
             {{ $t('Twitch\'s own stream delay only delays the video, not the extension. With a 10 minute delay on Twitch and none here, viewers would see your picks 10 minutes before they happen on stream.') }}
           </p>
-          <p class="text-sm text-gray-medium mb-3">
+          <p class="text-sm text-subtext mb-3">
             {{ $t('Everything is held for the full delay, including for viewers who open the extension mid-game: with 10 minutes set, they see the game as it was 10 minutes ago. When one game ends and you queue again, viewers may still be watching the last one.') }}
           </p>
 
@@ -152,7 +152,7 @@
               :key="preset.value"
               @click="delay = preset.value"
               class="transition-colors rounded py-1 px-3 text-sm"
-              :class="delay === preset.value ? 'bg-teal text-white' : 'bg-darken hover:bg-teal'"
+              :class="delay === preset.value ? 'bg-teal text-white' : 'bg-surface-1 hover:bg-surface-3'"
             >
               {{ preset.label }}
             </button>
@@ -164,7 +164,7 @@
               min="0"
               :max="maxdelay"
               v-model.number="delay"
-              class="text-black p-2 rounded w-28"
+              class="bg-field text-white rounded px-4 h-12 w-28"
               :aria-label="$t('Delay in seconds')"
             />
             <span class="text-sm">{{ $t('seconds (0 – :maxdelay)', { maxdelay: maxdelay }) }}</span>
@@ -178,7 +178,7 @@
           <button
             @click="saveSettings"
             :disabled="savingSettings || !delayValid"
-            class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+            class="btn bg-teal hover:bg-lteal disabled:opacity-60"
           >
             {{ savingSettings ? $t('Saving…') : $t('Save Settings') }}
           </button>
@@ -186,21 +186,21 @@
         </div>
 
         <!-- Step 5: Public listing -->
-        <div class="bg-darken p-4 mb-4">
+        <div class="bg-surface-1 rounded-control p-4 mb-4">
           <h3 class="font-semibold mb-4">{{ $t('5. Heroes Profile Streamer Page') }}</h3>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('List your channel on') }} <a href="/Twitch" class="link-text">heroesprofile.com/Twitch</a>{{ $t(', where viewers can find streamers using the extension. Live channels are shown first. Your channel appears once you have played a game with the uploader running, and drops off after :listingdays days without one.', { listingdays: listingdays }) }}
           </p>
 
-          <div v-if="listingPending" class="bg-darken border-l-4 border-yellow p-3 mb-4 text-sm">
+          <div v-if="listingPending" class="bg-surface-1 rounded-control border-l-4 border-yellow p-3 mb-4 text-sm">
             {{ $t('Your channel is not on the streamer page yet. Play a game with the uploader running and the Twitch Extension box ticked, and it appears within a few minutes.') }}
           </div>
 
-          <div v-if="channel.listing_hidden" class="bg-darken border-l-4 border-red p-3 mb-4 text-sm">
+          <div v-if="channel.listing_hidden" class="bg-surface-1 rounded-control border-l-4 border-red p-3 mb-4 text-sm">
             {{ $t('Your listing has been hidden by Heroes Profile. Write to zemill@heroesprofile.com to ask why.') }}
           </div>
 
-          <div v-if="channel.listing_opt_in && !channel.listing_terms_current" class="bg-darken border-l-4 border-yellow p-3 mb-4 text-sm">
+          <div v-if="channel.listing_opt_in && !channel.listing_terms_current" class="bg-surface-1 rounded-control border-l-4 border-yellow p-3 mb-4 text-sm">
             {{ $t('The streamer code of conduct has changed. Accept the new version to stay listed.') }}
           </div>
 
@@ -220,14 +220,14 @@
           <button
             @click="saveListing"
             :disabled="savingListing || (listingOptIn && !acceptTerms)"
-            class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+            class="btn bg-teal hover:bg-lteal disabled:opacity-60"
           >
             {{ savingListing ? $t('Saving…') : $t('Save') }}
           </button>
         </div>
 
         <!-- Step 6: Twitch -->
-        <div class="bg-darken p-4">
+        <div class="bg-surface-1 rounded-control p-4">
           <h3 class="font-semibold mb-4">{{ $t('6. Turn It On in Twitch') }}</h3>
           <ol class="text-sm list-decimal list-inside space-y-1">
             <li>{{ $t('Open the') }} <a href="https://dashboard.twitch.tv/extensions/chu7yxvts476q2ys0pben0ij8iagsk-2.0.0" target="_blank" rel="noopener" class="link-text">{{ $t('Heroes Profile extension on Twitch') }}</a>{{ $t(', or in your Twitch Creator Dashboard open') }} <strong>{{ $t('Extensions') }}</strong> {{ $t('and search for') }} <strong>Heroes Profile</strong>.</li>

@@ -1,19 +1,20 @@
 <template>
-  <div>
+  <!-- As the Account page: 60px under the nav, then the cards in one column -->
+  <div class="md:pt-[3.75rem] pb-16">
     <page-heading :infoText1="infoText" heading="Billing"></page-heading>
 
-    <div class="mx-auto max-w-[62.5rem] p-4">
-      <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
-      <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
+    <div class="max-w-[75rem] mx-auto mt-2 px-4 md:px-8 flex flex-col gap-6">
+      <div v-if="error" class="bg-red/20 text-white rounded px-4 py-3">{{ error }}</div>
+      <div v-if="notice" class="bg-teal/20 text-white rounded px-4 py-3">{{ notice }}</div>
 
-      <div v-if="subscriptionissue" class="bg-lighten border-l-4 border-red p-4 mb-8">
+      <div v-if="subscriptionissue" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-red">
         <p class="text-sm">
           <strong>{{ $t('Your API key is being refused.') }}</strong>
           {{ subscriptionissue }}
         </p>
       </div>
 
-      <div v-if="servesfixtures" class="bg-lighten border-l-4 border-yellow p-4 mb-8">
+      <div v-if="servesfixtures" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow">
         <p class="text-sm">
           <strong>{{ $t('Your API calls are returning example data.') }}</strong>
           {{ $t('Subscribing does not change that on its own — live data is switched on from your') }}
@@ -21,7 +22,7 @@
         </p>
       </div>
 
-      <div v-if="!twitchlive" class="bg-lighten border-l-4 border-yellow p-4 mb-8">
+      <div v-if="!twitchlive" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow">
         <p class="text-sm">
           <strong>{{ $t('The Twitch extension is not live yet.') }}</strong>
           {{ $t('It is waiting on review by Twitch. Please do not subscribe just for the extension until we announce it, or until its settings appear on your') }}
@@ -29,8 +30,8 @@
         </p>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('Payment Method') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Payment Method') }}</h2>
 
         <div v-if="card && !showCardForm" class="flex flex-wrap items-center gap-4">
           <span class="capitalize">{{ $t(':brand ending :last_four', { brand: card.brand, last_four: card.last_four }) }}</span>
@@ -45,7 +46,7 @@
             <button
               :disabled="savingCard"
               @click="saveCard"
-              class="btn bg-blue hover:bg-lblue disabled:bg-gray-medium"
+              class="btn bg-blue hover:bg-lblue disabled:opacity-60"
             >
               {{ savingCard ? $t('Saving…') : $t('Save Card') }}
             </button>
@@ -53,38 +54,38 @@
           </div>
         </div>
 
-        <p v-if="!card && !showCardForm" class="text-sm text-gray-medium">
+        <p v-if="!card && !showCardForm" class="text-sm text-subtext">
           {{ $t('No card on file. Add one to subscribe.') }}
         </p>
       </div>
 
-      <div v-if="granted.length" class="bg-lighten border-l-4 border-teal p-6 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('Special Access') }}</h2>
-        <p class="text-sm text-gray-medium mb-3">
+      <div v-if="granted.length" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Special Access') }}</h2>
+        <p class="text-sm text-subtext mb-3">
           {{ $t('Access you hold without a subscription here. You can still buy a higher plan below if you want more than this.') }}
         </p>
         <ul class="text-sm list-disc list-inside space-y-1">
           <li v-for="plan in granted" :key="plan.id">
             <strong>{{ plan.name }}</strong>
-            <span v-if="plan.source === 'patreon'" class="text-gray-medium">
+            <span v-if="plan.source === 'patreon'" class="text-subtext">
               {{ $t('— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.') }}
             </span>
-            <span v-else class="text-gray-medium">
+            <span v-else class="text-subtext">
               {{ $t('— granted to your account at no charge. Nothing to pay or cancel.') }}
             </span>
           </li>
         </ul>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('Plan') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Plan') }}</h2>
 
         <loading-component v-if="busy" :textoverride="true">
           {{ busyText }}<br/>{{ $t('Do not close this page.') }}
         </loading-component>
 
         <template v-else>
-        <div v-if="projectmissing" class="bg-darken border-l-4 border-yellow p-4 mb-4">
+        <div v-if="projectmissing" class="bg-surface-1 rounded-control border-l-4 border-yellow p-4 mb-4">
           <p class="text-sm">
             <strong>{{ $t('Tell us about your project before subscribing.') }}</strong>
             {{ $t('A name and a short description of what you are building.') }}
@@ -100,7 +101,7 @@
             {{ $t('Cancels on :ends_at. You keep access until then.', { ends_at: $formatDate(current.ends_at) }) }}
           </div>
         </div>
-        <div v-else-if="current" class="mb-4 text-sm text-gray-medium">
+        <div v-else-if="current" class="mb-4 text-sm text-subtext">
           {{ $t('Your :plan_id subscription', { plan_id: planName(current.plan_id) }) }}
           <template v-if="current.ends_at">{{ $t('ended on :ends_at.', { ends_at: $formatDate(current.ends_at) }) }}</template>
           <template v-else>{{ $t('is no longer active.') }}</template>
@@ -108,10 +109,10 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-3 mb-4" :class="{ 'opacity-50 pointer-events-none select-none': projectmissing }">
-          <div v-for="plan in plans" :key="plan.id" class="bg-darken p-4 text-center flex flex-col">
-            <div class="text-lg mb-1">{{ plan.name }}</div>
-            <div class="text-2xl mb-4">
-              ${{ plan.price }} <span class="text-sm text-gray-medium">{{ $t('/ mo') }}</span>
+          <div v-for="plan in plans" :key="plan.id" class="bg-surface-1 rounded-control p-4 md:p-6 text-center flex flex-col">
+            <div class="text-lg font-semibold mb-1">{{ plan.name }}</div>
+            <div class="text-3xl font-bold mb-4">
+              ${{ plan.price }} <span class="text-sm text-subtext">{{ $t('/ mo') }}</span>
             </div>
             <div class="mt-auto">
               <span v-if="active && current.plan_id === plan.id" class="text-sm text-lteal">{{ $t('Current plan') }}</span>
@@ -123,7 +124,7 @@
                 v-else
                 :disabled="!card || busy || projectmissing"
                 @click="subscribe(plan)"
-                class="btn bg-blue hover:bg-lblue w-full disabled:bg-gray-medium"
+                class="btn bg-blue hover:bg-lblue w-full disabled:opacity-60"
               >
                 {{ active ? $t('Switch') : $t('Subscribe') }}
               </button>
@@ -131,7 +132,7 @@
           </div>
         </div>
 
-        <p v-if="!card" class="text-sm text-gray-medium">{{ $t('Add a card above before choosing a plan.') }}</p>
+        <p v-if="!card" class="text-sm text-subtext">{{ $t('Add a card above before choosing a plan.') }}</p>
 
         <div v-if="active && !current.on_grace_period" class="mt-4">
           <custom-button @click="cancel" :text="'Cancel Subscription'" :alt="'Cancel subscription'" :size="'small'" :color="'red'" :ignoreclick="true"></custom-button>
@@ -142,10 +143,10 @@
         </template>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('Invoices') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Invoices') }}</h2>
 
-        <p v-if="!invoices.length" class="text-sm text-gray-medium">{{ $t('No invoices yet.') }}</p>
+        <p v-if="!invoices.length" class="text-sm text-subtext">{{ $t('No invoices yet.') }}</p>
 
         <table v-else class="w-full rounded-table">
           <thead>
@@ -167,9 +168,9 @@
         </table>
       </div>
 
-      <div class="bg-lighten p-6">
-        <h2 class="text-lg mb-4">{{ $t('Endpoint Limits') }}</h2>
-        <p class="text-sm text-gray-medium mb-4">
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Endpoint Limits') }}</h2>
+        <p class="text-sm text-subtext mb-4">
           {{ $t('Every endpoint has its own weekly allowance and its own rolling seven-day window, which starts on your first call to that endpoint. Calls made while you are receiving test data are not counted.') }}
         </p>
         <api-usage-table :usage="usage"></api-usage-table>
@@ -282,10 +283,11 @@ export default {
             theme: 'night',
             variables: {
               colorPrimary: '#008b8b',
-              colorBackground: '#0F121D',
+              // The site's input fields: bg-field, Roboto, the 12px corners of rounded
+              colorBackground: '#303340',
               colorText: '#ffffff',
-              fontFamily: 'Open Sans, sans-serif',
-              borderRadius: '4px',
+              fontFamily: 'Roboto, sans-serif',
+              borderRadius: '12px',
             },
           },
         });

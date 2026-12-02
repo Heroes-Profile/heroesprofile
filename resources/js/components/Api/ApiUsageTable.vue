@@ -1,7 +1,7 @@
 <template>
   <div>
     <template v-if="compact">
-      <p v-if="!activeRows.length" class="text-sm text-gray-medium mb-3">
+      <p v-if="!activeRows.length" class="text-sm text-subtext mb-3">
         {{ $t('No calls have counted against your quota in the current window.') }}
       </p>
 
@@ -25,12 +25,12 @@
       </table>
 
       <div v-if="totals.cost > 0" class="mb-3">
-        <p class="text-sm text-gray-medium">
+        <p class="text-sm text-subtext">
           {{ $t('Served :bytes this window, costing roughly', { bytes: formatBytes(totals.bytes) }) }}
           <span class="text-lteal">{{ formatCost(totals.cost) }}</span> {{ $t('to deliver.') }}
         </p>
 
-        <p class="text-xs text-gray-medium mt-1">
+        <p class="text-xs text-subtext mt-1">
           <span class="text-lteal">{{ $t('Beta') }}</span> {{ $t('— cost reporting is new and may not be accurate. It is a rough guide to what your usage costs us to serve, not a bill, and nothing is charged against it.') }}
         </p>
       </div>
@@ -41,31 +41,31 @@
     </template>
 
     <template v-else>
-      <p v-if="!usage.length" class="text-sm text-gray-medium">
+      <p v-if="!usage.length" class="text-sm text-subtext">
         {{ $t('No endpoints are registered yet.') }}
       </p>
 
-      <div v-if="totals.cost > 0" class="bg-darken p-4 mb-6">
+      <div v-if="totals.cost > 0" class="bg-surface-1 rounded-control p-4 mb-6">
         <div class="flex flex-wrap gap-x-8 gap-y-2 mb-2">
           <div>
-            <div class="text-xs text-gray-medium">{{ $t('Data Transferred') }}</div>
+            <div class="text-xs text-subtext">{{ $t('Data Transferred') }}</div>
             <div class="text-lteal">{{ formatBytes(totals.bytes) }}</div>
           </div>
           <div>
-            <div class="text-xs text-gray-medium">{{ $t('Server Time') }}</div>
+            <div class="text-xs text-subtext">{{ $t('Server Time') }}</div>
             <div class="text-lteal">{{ formatDuration(totals.computeMs) }}</div>
           </div>
           <div>
-            <div class="text-xs text-gray-medium">{{ $t('Database Time') }}</div>
+            <div class="text-xs text-subtext">{{ $t('Database Time') }}</div>
             <div class="text-lteal">{{ formatDuration(totals.dbMs) }}</div>
           </div>
           <div>
-            <div class="text-xs text-gray-medium">{{ $t('Estimated Cost') }}</div>
+            <div class="text-xs text-subtext">{{ $t('Estimated Cost') }}</div>
             <div class="text-lteal">{{ formatCost(totals.cost) }}</div>
           </div>
         </div>
 
-        <p class="text-xs text-gray-medium">
+        <p class="text-xs text-subtext">
           <span class="text-lteal">{{ $t('Beta') }}</span> {{ $t('— cost reporting is new and may not be accurate. Across the current window, and a generous estimate at that: server time is counted per request, but requests share a container, so the real figure is lower. Database time is what your queries held our database for, including queries that ran in the background after a') }} <code>202</code>{{ $t('. A guide to what the usage costs to serve, not a bill.') }}
         </p>
       </div>
@@ -85,7 +85,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in group.endpoints" :key="row.endpoint" :class="{ 'text-gray-medium': !row.included }">
+            <tr v-for="row in group.endpoints" :key="row.endpoint" :class="{ 'text-subtext': !row.included }">
               <td class="py-2 px-3">{{ row.name }}</td>
 
               <template v-if="row.included">

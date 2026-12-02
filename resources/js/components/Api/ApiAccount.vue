@@ -1,16 +1,17 @@
 <template>
-  <div>
+  <!-- As the other API pages: 60px under the nav, then the cards in one column -->
+  <div class="md:pt-[3.75rem] pb-16">
     <page-heading :infoText1="infoText" heading="Account"></page-heading>
 
-    <div class="mx-auto max-w-[62.5rem] p-4">
+    <div class="max-w-[75rem] mx-auto mt-2 px-4 md:px-8 flex flex-col gap-6">
       <!-- Above everything else: if access has been withdrawn, nothing further down
            the page explains why the keys stopped working. -->
       <div
         v-if="currentStanding"
-        class="bg-lighten border-l-4 p-6 mb-8"
+        class="bg-surface rounded-panel p-4 md:p-8 border-l-4"
         :class="currentStanding.type === 'warning' ? 'border-yellow' : 'border-red'"
       >
-        <h2 class="text-lg mb-2">{{ standingHeading }}</h2>
+        <h2 class="text-3xl font-bold mb-3">{{ standingHeading }}</h2>
 
         <div class="text-sm mb-3 standing-text" v-html="currentStanding.reason"></div>
 
@@ -18,17 +19,17 @@
           {{ $t('Please sort this out by :respond_by.', { respond_by: $formatDate(currentStanding.respond_by) }) }}
         </p>
 
-        <p v-if="currentStanding.type === 'warning'" class="text-sm text-gray-medium mb-3">
+        <p v-if="currentStanding.type === 'warning'" class="text-sm text-subtext mb-3">
           {{ $t('Nothing has been restricted. Your keys are working normally.') }}
         </p>
-        <p v-else-if="currentStanding.type === 'suspension'" class="text-sm text-gray-medium mb-3">
+        <p v-else-if="currentStanding.type === 'suspension'" class="text-sm text-subtext mb-3">
           {{ $t('Your keys have stopped working. Your subscription is still running and nothing has been deleted — access comes straight back once this is resolved.') }}
         </p>
-        <p v-else class="text-sm text-gray-medium mb-3">
+        <p v-else class="text-sm text-subtext mb-3">
           {{ $t('Your keys have stopped working and your subscription has been cancelled. Section 3 of the terms asks you to stop using data you have already retrieved.') }}
         </p>
 
-        <p class="text-sm text-gray-medium">
+        <p class="text-sm text-subtext">
           {{ $t('Write to') }} <a class="link-text" href="mailto:zemill@heroesprofile.com">zemill@heroesprofile.com</a>
           {{ $t('if you think this is wrong, or you are not sure what we are asking for.') }}
         </p>
@@ -37,25 +38,25 @@
           v-if="currentStanding.dismissible"
           @click="dismissStanding"
           :disabled="dismissing"
-          class="btn mt-4 bg-teal hover:bg-lteal disabled:bg-gray-medium"
+          class="btn mt-4 bg-teal hover:bg-lteal disabled:opacity-60"
         >
           {{ dismissing ? $t('Saving…') : $t('Got it') }}
         </button>
       </div>
 
-      <div v-if="receivesTestData" class="bg-lighten border-l-4 border-yellow p-4 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('You Are Receiving Test Data') }}</h2>
+      <div v-if="receivesTestData" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('You Are Receiving Test Data') }}</h2>
         <p class="text-sm mb-2">
           {{ $t('Calls to the API return fixed example responses with the correct shape but placeholder values. They do not count against your quota, so you can build and test freely. Rate limits still apply.') }}
         </p>
-        <p v-if="!migrated" class="text-sm text-gray-medium">
+        <p v-if="!migrated" class="text-sm text-subtext">
           {{ $t('Activating live data will expire your existing API key on the old site. Do that once your integration is ready.') }}
         </p>
       </div>
 
-      <div v-if="account.admin" class="bg-lighten border-l-4 border-teal p-6 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('Admin Mode') }} <span class="text-sm text-lteal">{{ adminMode ? $t('on') : $t('off') }}</span></h2>
-        <p class="text-sm text-gray-medium mb-4">
+      <div v-if="account.admin" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Admin Mode') }} <span class="text-sm text-lteal">{{ adminMode ? $t('on') : $t('off') }}</span></h2>
+        <p class="text-sm text-subtext mb-4">
           {{ $t('While on, calls ignore quota, need no key, and are not held back by migration status. Turn it off to be treated as an ordinary account — the grant stays, so you can switch back.') }}
         </p>
         <tab-button
@@ -71,11 +72,11 @@
 
       <!-- Admins see this whether or not they have migrated: admin mode ignores
            the migration gate, so the live/test switch is meaningful either way. -->
-      <div v-if="migrated || account.admin" class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('Data Mode') }}</h2>
+      <div v-if="migrated || account.admin" class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Data Mode') }}</h2>
 
         <template v-if="account.can_use_live_data">
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('Switch to test data whenever you are building or debugging. Responses become fixed examples and stop counting against your weekly quota.') }}
           </p>
           <tab-button
@@ -90,7 +91,7 @@
         </template>
 
         <template v-else>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('You are on test data. Responses are fixed examples and cost no quota, so you can build against the API before paying for it.') }}
             <strong class="text-white">{{ $t('Live data needs an active subscription') }}</strong> {{ $t('— this switch unlocks once you have one.') }}
           </p>
@@ -98,37 +99,37 @@
         </template>
       </div>
 
-      <div v-if="!migrated" class="bg-lighten border-l-4 border-teal p-6 mb-8">
-        <h2 class="text-lg mb-2">{{ activateHeading }}</h2>
+      <div v-if="!migrated" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal">
+        <h2 class="text-3xl font-bold mb-3">{{ activateHeading }}</h2>
         <p class="text-sm mb-2">
           {{ $t('Your calls currently return example data. Activating switches them to real results, and every call starts counting against your weekly quota.') }}
         </p>
         <p v-if="account.has_legacy_token" class="text-sm text-yellow mb-3">
           {{ $t('This immediately expires your existing key on the old API site. It cannot be undone. Do it once your integration is ready to move.') }}
         </p>
-        <p v-else class="text-sm text-gray-medium mb-3">
+        <p v-else class="text-sm text-subtext mb-3">
           {{ $t('You can switch back to example data at any time using the test data toggle.') }}
         </p>
 
         <button
           :disabled="!keys.length || activating"
           @click="activate"
-          class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+          class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
           {{ activating ? $t('Activating…') : activateHeading }}
         </button>
 
-        <p v-if="!keys.length" class="text-sm text-gray-medium mt-2">
+        <p v-if="!keys.length" class="text-sm text-subtext mt-2">
           {{ $t('Create an API key below first — activating expires your old one.') }}
         </p>
       </div>
 
-      <div v-if="linkerror" class="bg-red p-3 mb-4">{{ linkerror }}</div>
-      <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
-      <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
+      <div v-if="linkerror" class="bg-red/20 text-white rounded px-4 py-3 mb-4">{{ linkerror }}</div>
+      <div v-if="notice" class="bg-teal/20 text-white rounded px-4 py-3 mb-4">{{ notice }}</div>
+      <div v-if="error" class="bg-red/20 text-white rounded px-4 py-3 mb-4">{{ error }}</div>
 
-      <div id="details" class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('Account Details') }}</h2>
+      <div id="details" class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Account Details') }}</h2>
 
         <table class="w-full rounded-table mb-6">
           <tbody>
@@ -172,13 +173,13 @@
           v-model="name"
           type="text"
           maxlength="255"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <button
           @click="saveName"
           :disabled="savingName"
-          class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+          class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
           {{ savingName ? $t('Saving…') : $t('Save') }}
         </button>
@@ -192,7 +193,7 @@
           v-model="headerDisplay"
           @change="saveHeaderDisplay"
           :disabled="savingHeaderDisplay"
-          class="text-black p-2 rounded"
+          class="bg-field text-white rounded px-4 h-12"
         >
           <option value="email">{{ $t('Email') }}</option>
           <option value="name">{{ $t('Name') }}</option>
@@ -202,8 +203,8 @@
         <p v-if="headerDisplayError" class="text-sm text-red mt-2">{{ headerDisplayError }}</p>
         <p v-if="headerDisplaySaved" class="text-sm text-lteal mt-2">{{ $t('Saved. The header updates on your next page load.') }}</p>
 
-        <h3 class="mt-8 mb-2">{{ $t('Change Password') }}</h3>
-        <p class="text-sm text-gray-medium mb-4">
+        <h3 class="text-xl font-bold mt-8 mb-2">{{ $t('Change Password') }}</h3>
+        <p class="text-sm text-subtext mb-4">
           {{ $t('Forgotten it?') }} <a class="link-text" href="/Api/Password/Forgot">{{ $t('Reset it by email') }}</a> {{ $t('instead.') }}
         </p>
 
@@ -213,7 +214,7 @@
           v-model="currentPassword"
           type="password"
           autocomplete="current-password"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <label class="block text-sm mb-1" for="new-password">{{ $t('New password') }}</label>
@@ -222,7 +223,7 @@
           v-model="newPassword"
           type="password"
           autocomplete="new-password"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <label class="block text-sm mb-1" for="new-password-confirmation">{{ $t('Confirm new password') }}</label>
@@ -231,13 +232,13 @@
           v-model="newPasswordConfirmation"
           type="password"
           autocomplete="new-password"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <button
           @click="changePassword"
           :disabled="changingPassword"
-          class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+          class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
           {{ changingPassword ? $t('Saving…') : $t('Change password') }}
         </button>
@@ -246,8 +247,8 @@
         <p v-if="passwordChanged" class="text-sm text-lteal mt-2">{{ $t('Password changed.') }}</p>
       </div>
 
-      <div id="project" class="bg-lighten p-6 mb-8" :class="{ 'border-l-4 border-yellow': projectRequired }">
-        <h2 class="text-lg mb-2">{{ $t('Your Project') }}</h2>
+      <div id="project" class="bg-surface rounded-panel p-4 md:p-8" :class="{ 'border-l-4 border-yellow': projectRequired }">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Your Project') }}</h2>
         <p v-if="projectRequired" class="mb-4">
           {{ $t('Tell us about your project to carry on using the API.') }}
           <template v-if="account.project_enforce_from">
@@ -255,7 +256,7 @@
           </template>
           <template v-else>{{ $t('Until you do, calls made with your keys are refused.') }}</template>
         </p>
-        <p class="text-sm text-gray-medium mb-4">
+        <p class="text-sm text-subtext mb-4">
           {{ $t('What you are building with the API. Required before subscribing, and it is the project the licence in our') }} <a class="link-text" href="/Api/Terms">{{ $t('terms') }}</a> {{ $t('covers — if it changes significantly, update it here. The website is optional: a site, an overlay, a bot\'s page — anywhere our data ends up.') }}
         </p>
 
@@ -265,7 +266,7 @@
           v-model="projectName"
           type="text"
           maxlength="100"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <label class="block text-sm mb-1" for="project-description">
@@ -277,7 +278,7 @@
           rows="5"
           maxlength="2000"
           :placeholder="$t('For example: a Discord bot for our team\'s server that posts each member\'s recent Storm League matches after they play. Around 15 users, no ads, no paid features.')"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         ></textarea>
 
         <label class="block text-sm mb-1" for="project-website">{{ $t('Website (optional)') }}</label>
@@ -286,13 +287,13 @@
           v-model="website"
           type="text"
           placeholder="https://your-project.com"
-          class="w-full p-2 bg-darken mb-4"
+          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
         <button
           @click="saveProject"
           :disabled="savingProject"
-          class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
+          class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
           {{ savingProject ? $t('Saving…') : $t('Save') }}
         </button>
@@ -301,14 +302,14 @@
         <p v-if="projectSaved" class="text-sm text-lteal mt-2">{{ $t('Saved.') }}</p>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('Patreon') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('Patreon') }}</h2>
 
         <template v-if="patreonLinked">
           <p v-if="account.patreon_plan" class="text-sm mb-4">
             {{ $t('Linked. Your pledge includes the') }} <strong>{{ account.patreon_plan }}</strong> {{ $t('tier at no extra cost — it stacks with any plan you buy, and each endpoint uses whichever allowance is higher.') }}
           </p>
-          <p v-else class="text-sm text-gray-medium mb-4">
+          <p v-else class="text-sm text-subtext mb-4">
             {{ $t('Linked, but your current pledge does not reach a tier that includes API access.') }}
           </p>
 
@@ -316,7 +317,7 @@
         </template>
 
         <template v-else>
-          <p class="text-sm text-gray-medium mb-4">
+          <p class="text-sm text-subtext mb-4">
             {{ $t('Already supporting Heroes Profile on Patreon? Link your account and your pledge includes API access — no need to pay twice.') }}
           </p>
 
@@ -326,21 +327,21 @@
 
       <!-- Player Analytics: any paid plan unlocks it for one linked Battle.net account. The
            Battle.net sign-in returns to #analytics. -->
-      <div id="analytics" class="bg-lighten p-6 mb-8 scroll-mt-4">
-        <h2 class="text-lg mb-2">{{ $t('Player Analytics') }}</h2>
-        <p class="text-sm text-gray-medium mb-4">
+      <div id="analytics" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Player Analytics') }}</h2>
+        <p class="text-sm text-subtext mb-4">
           {{ $t('Any paid plan, or a Patreon pledge that includes API access, also unlocks') }}
           <a href="/Analytics" class="link-text">{{ $t('Player Analytics') }}</a> {{ $t('on heroesprofile.com for one Battle.net account: deep replay analysis of that player\'s season games. Link the account you play on.') }}
         </p>
 
-        <div v-if="analyticserror" class="bg-red p-3 mb-4">{{ analyticserror }}</div>
-        <div v-if="analyticsnotice" class="bg-teal p-3 mb-4">{{ analyticsnotice }}</div>
+        <div v-if="analyticserror" class="bg-red/20 text-white rounded px-4 py-3 mb-4">{{ analyticserror }}</div>
+        <div v-if="analyticsnotice" class="bg-teal/20 text-white rounded px-4 py-3 mb-4">{{ analyticsnotice }}</div>
 
         <template v-if="analyticsLink.battletag">
           <p class="text-sm mb-2">
             {{ $t('Linked to') }} <strong>{{ analyticsLink.battletag }}</strong> ({{ analyticsLink.region_name }}).
           </p>
-          <p class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-gray-medium'">
+          <p class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-subtext'">
             {{ analyticsLink.paid_plan
               ? $t('Player Analytics is unlocked for this account while your plan is active.')
               : $t('Player Analytics unlocks for this account once you hold a paid plan.') }}
@@ -353,7 +354,7 @@
           <p v-if="analyticsLink.twitch_battletag" class="text-sm mb-2">
             {{ $t('Using') }} <strong>{{ analyticsLink.twitch_battletag }}</strong> {{ $t('(:twitch_region_name), the Battle.net account connected for your Twitch extension.', { twitch_region_name: analyticsLink.twitch_region_name }) }}
           </p>
-          <p v-if="analyticsLink.twitch_battletag" class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-gray-medium'">
+          <p v-if="analyticsLink.twitch_battletag" class="text-sm mb-4" :class="analyticsLink.paid_plan ? '' : 'text-subtext'">
             {{ analyticsLink.paid_plan
               ? $t('Player Analytics is unlocked for this account while your plan is active. To use a different account, link it below.')
               : $t('Player Analytics unlocks for this account once you hold a paid plan. To use a different account, link it below.') }}
@@ -361,7 +362,7 @@
         <form action="/Api/Analytics/Battlenet/Link" method="GET" class="flex flex-wrap gap-2 items-end">
           <div class="flex flex-col">
             <label class="text-sm mb-1" for="analytics-region">{{ $t('Region you play in') }}</label>
-            <select id="analytics-region" name="region" v-model="analyticsRegion" class="text-black p-2 rounded">
+            <select id="analytics-region" name="region" v-model="analyticsRegion" class="bg-field text-white rounded px-4 h-12">
               <option v-for="(name, id) in analyticsLink.regions" :key="id" :value="id">{{ name }}</option>
             </select>
           </div>
@@ -370,25 +371,25 @@
         </template>
       </div>
 
-      <div v-if="newKey" class="bg-teal p-4 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('Copy Your New Key Now') }}</h2>
+      <div v-if="newKey" class="bg-surface rounded-panel p-4 md:p-8 bg-teal/20 border-l-4 border-teal">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Copy Your New Key Now') }}</h2>
         <p class="text-sm mb-3">
           {{ $t('This is the only time it will be shown. We store a hash of it, so it cannot be retrieved again. If you lose it, revoke the key and create another.') }}
         </p>
         <div class="flex flex-wrap gap-2 items-center">
-          <code class="bg-darken p-2 break-all grow">{{ newKey.plain_text }}</code>
+          <code class="bg-surface-1 rounded px-3 py-2 break-all grow">{{ newKey.plain_text }}</code>
           <custom-button @click="copyKey" :text="copied ? $t('Copied') : $t('Copy')" :alt="'Copy key'" :size="'small'" :ignoreclick="true"></custom-button>
         </div>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('API Keys') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('API Keys') }}</h2>
 
         <form @submit.prevent="createKey" class="flex flex-wrap gap-2 items-end mb-6">
           <div class="flex flex-col grow">
             <label for="keyname" class="text-sm mb-1">{{ $t('Name this key') }}</label>
             <input
-              class="search-input text-black"
+              class="w-full bg-field text-white rounded px-4 h-12"
               type="text"
               id="keyname"
               v-model="keyName"
@@ -400,13 +401,13 @@
           <button
             :disabled="isLoading || !keyName"
             type="submit"
-            class="btn bg-blue hover:bg-lblue my-2 disabled:bg-gray-medium"
+            class="btn bg-blue hover:bg-lblue my-2 disabled:opacity-60"
           >
             {{ $t('Create Key') }}
           </button>
         </form>
 
-        <p v-if="!keys.length" class="text-sm text-gray-medium">
+        <p v-if="!keys.length" class="text-sm text-subtext">
           {{ $t('You have no active keys. Create one above to start using the API.') }}
         </p>
         <table v-else class="w-full rounded-table">
@@ -431,8 +432,8 @@
         </table>
       </div>
 
-      <div class="bg-lighten p-6 mb-8">
-        <h2 class="text-lg mb-4">{{ $t('This Week\'s Usage') }}</h2>
+      <div class="bg-surface rounded-panel p-4 md:p-8">
+        <h2 class="text-3xl font-bold mb-5">{{ $t('This Week\'s Usage') }}</h2>
         <api-usage-table :usage="usage" :compact="true"></api-usage-table>
       </div>
 
@@ -446,12 +447,12 @@
         :linkerror="twitcherror"
       ></api-twitch-settings>
 
-      <div v-else class="bg-lighten border-l-4 border-yellow p-6 mb-8">
-        <h2 class="text-lg mb-2">{{ $t('Twitch Extension — Coming Soon') }}</h2>
+      <div v-else class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Twitch Extension — Coming Soon') }}</h2>
         <p class="text-sm mb-2">
           {{ $t('Our Twitch extension is waiting on review by Twitch before it can go live. Please do not subscribe just for the extension until we announce it, or until its settings appear in this section.') }}
         </p>
-        <p class="text-sm text-gray-medium">
+        <p class="text-sm text-subtext">
           {{ $t('The extension comes with a free trial, so once it is live you will be able to try it from here before paying.') }}
         </p>
       </div>
