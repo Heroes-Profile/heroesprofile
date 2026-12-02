@@ -216,10 +216,28 @@
       </template>
 
       <template v-if="isLoading">
-        <loading-component :compact="true" :textoverride="true">{{ $t('Searching replays...') }}</loading-component>
-        <panel-box v-if="!rows || !shownRows.length">
+        <!-- More pages loading under the shown ones: just the message -->
+        <loading-component v-if="rows && shownRows.length" :compact="true" :textoverride="true">{{ $t('Searching replays...') }}</loading-component>
+        <!-- The layout or page toggle and page numbers, in grey -->
+        <div v-else class="flex flex-wrap justify-end items-center gap-4">
+          <div class="relative">
+            <tab-button class="invisible" :tab1text="'Compact'" :tab2text="'Expanded'" aria-hidden="true"></tab-button>
+            <skeleton-box class="absolute inset-0"></skeleton-box>
+          </div>
+          <div class="relative">
+            <pagination-bar class="invisible" :current="1" :last="2" aria-hidden="true"></pagination-bar>
+            <skeleton-box class="absolute inset-0"></skeleton-box>
+          </div>
+        </div>
+        <panel-box v-if="!rows || !shownRows.length" class="relative md:!rounded-tl-none">
+          <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Searching replays...') }}</loading-component>
           <!-- The rows above with grey blocks, same column widths -->
           <template v-if="expanded">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-dark font-medium max-2xl:hidden">
+              <span class="flex-1 max-w-[25.625rem] pl-6"><span class="skeleton-text">{{ $t('Match') }}</span></span>
+              <span class="flex-1 px-4 text-center"><span class="skeleton-text">{{ $t('Scoreboard') }}</span></span>
+              <span class="w-[22.625rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Players') }}</span></span>
+            </div>
             <div v-for="row in 6" :key="row" class="mb-1.5 flex flex-wrap items-center justify-between gap-y-4 rounded overflow-hidden bg-surface-1 2xl:flex-nowrap">
               <div class="relative flex-1 md:max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
                 <div class="absolute inset-y-0 left-0 w-1.5 bg-surface-3"></div>
@@ -256,6 +274,17 @@
           </template>
           <div v-else class="overflow-x-auto">
             <div class="md:min-w-max w-full">
+              <div class="max-md:hidden flex items-center justify-between pb-4 mb-4 border-b border-gray-dark font-medium">
+                <span class="w-[20rem] shrink-0 pl-5"><span class="skeleton-text">{{ $t('Match') }}</span></span>
+                <span class="w-[10rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Game Type') }}</span></span>
+                <span class="w-[8.75rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Match ID') }}</span></span>
+                <span class="w-[5.5rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Length') }}</span></span>
+                <span class="w-[5.5rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Region') }}</span></span>
+                <span class="w-[8rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Version') }}</span></span>
+                <span class="w-[18rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Winner') }}</span></span>
+                <span class="w-[18rem] shrink-0 px-4"><span class="skeleton-text">{{ $t('Loser') }}</span></span>
+                <span class="w-20 shrink-0"></span>
+              </div>
               <div v-for="row in 12" :key="row" class="md:hidden mb-1 flex flex-col gap-1.5 rounded bg-surface-1 pl-5 pr-3 py-2.5">
                 <skeleton-box class="w-32 h-4"></skeleton-box>
                 <skeleton-box class="w-40 h-3"></skeleton-box>
@@ -264,9 +293,10 @@
               <div v-for="row in 12" :key="'desktop' + row" class="max-md:hidden mb-1 flex items-center justify-between rounded overflow-hidden bg-surface-1">
                 <div class="relative w-[20rem] shrink-0 self-stretch flex items-center pl-5 py-2.5">
                   <div class="absolute inset-y-0 left-0 w-1.5 bg-surface-3"></div>
-                  <div class="flex flex-col gap-2">
-                    <skeleton-box class="w-32 h-4"></skeleton-box>
-                    <skeleton-box class="w-40 h-3"></skeleton-box>
+                  <!-- The map's name and date as greyed text, so the row is as tall as a real one -->
+                  <div class="flex flex-col whitespace-nowrap">
+                    <span class="font-bold"><span class="skeleton-text">Infernal Shrines</span></span>
+                    <span class="text-xs"><span class="skeleton-text">12/1/26, 10:30 PM</span></span>
                   </div>
                 </div>
                 <div class="w-[10rem] shrink-0 px-4"><skeleton-box class="w-24 h-4"></skeleton-box></div>
