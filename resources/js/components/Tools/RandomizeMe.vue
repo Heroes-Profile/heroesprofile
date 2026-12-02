@@ -85,13 +85,13 @@
             </div>
 
             <div class="flex flex-wrap gap-3">
-              <custom-button color="teal" class="font-semibold" :ignoreclick="true" :alt="'Randomize again'" @click="roll(['hero', 'map', 'region', 'mode', 'build'])">{{ $t('Randomize again') }}</custom-button>
+              <custom-button color="teal" class="font-semibold" :ignoreclick="true" :disabled="loading" :alt="'Randomize again'" @click="roll(['hero', 'map', 'region', 'mode', 'build'])">{{ $t('Randomize again') }}</custom-button>
               <custom-button v-if="showHero" :href="`/Global/Talents/${pick.hero.name}`" :targetblank="true" class="font-semibold" :alt="$t('Open builds')">{{ $t('Open :hero builds', { hero: $heroName(pick.hero) }) }}</custom-button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="text-subtext">{{ $t('Reroll only:') }}</span>
-              <button v-for="reroll in rerolls" :key="reroll.key" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-surface-1 hover:bg-surface-3 transition-colors" @click="roll(reroll.parts)">
+              <button v-for="reroll in rerolls" :key="reroll.key" type="button" :disabled="loading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-surface-1 enabled:hover:bg-surface-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" @click="roll(reroll.parts)">
                 <i class="fa-solid fa-shuffle text-[0.625rem] text-subtext"></i>{{ $t(reroll.text) }}
               </button>
             </div>
@@ -227,6 +227,8 @@ export default {
       return pool.length ? pool : standard;
     },
     roll(parts) {
+      // One roll at a time: the last one's build and stats finish loading first
+      if (this.loading) return;
       const rolls = new Set(parts.filter(part => this.options[part]));
       const pick = { ...this.pick };
       const before = { hero: pick.hero };
