@@ -11,10 +11,23 @@ export function scaleTableToFit(table, container) {
   const fit = () => {
     // Measured at full size; scrollWidth so a wrapper around several tables is measured by its widest one
     table.style.zoom = '';
-    const scale = Math.min(1, container.clientWidth / table.scrollWidth);
+    let scale = Math.min(1, container.clientWidth / table.scrollWidth);
 
     // Never scale up; that clips the right side
     table.style.zoom = scale < 1 ? String(scale) : '';
+
+    // iPhones (Safari and Chrome both) lay the shrunk table out wider than it measured, clipping the last column.
+    // Measure what's on screen and shrink again until it fits
+    for (let i = 0; i < 3 && scale < 1; i++) {
+      const left = container.getBoundingClientRect().left + container.clientLeft;
+      const right = Math.max(...[table, ...table.children].map(el => el.getBoundingClientRect().right));
+      const shown = right - left;
+      if (shown <= container.clientWidth + 0.5) {
+        break;
+      }
+      scale *= container.clientWidth / shown;
+      table.style.zoom = String(scale);
+    }
 
     return scale;
   };
