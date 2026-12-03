@@ -19,6 +19,7 @@ use App\Http\Middleware\EnsureBattlenetAuthenticated;
 use App\Http\Middleware\LocalizeApiResponse;
 use App\Http\Middleware\LocalizeGameStrings;
 use App\Http\Middleware\LogApiRequest;
+use App\Http\Middleware\LogInvalidApiInput;
 use App\Http\Middleware\LogIPAndUserAgent;
 use App\Http\Middleware\PoisonApiResponse;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -119,6 +120,7 @@ class Kernel extends HttpKernel
         'api' => [
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             ValidateApiPostOrigin::class,
+            LogInvalidApiInput::class,
             ThrottleRequests::class.':api',
             SubstituteBindings::class,
         ],

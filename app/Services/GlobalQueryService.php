@@ -135,6 +135,7 @@ class GlobalQueryService
                 'request' => $requestData,
                 'cache_ttl_seconds' => $cacheTtlSeconds,
                 'origin' => $this->origin(),
+                'requester' => $this->requester(),
                 'billed_to' => EnforceApiQuota::meteredAs(request()),
                 'error' => null,
             ];
@@ -191,6 +192,7 @@ class GlobalQueryService
                 'request' => $requestData,
                 'cache_ttl_seconds' => $cacheTtlSeconds,
                 'origin' => $this->origin(),
+                'requester' => $this->requester(),
                 'billed_to' => EnforceApiQuota::meteredAs(request()),
                 'error' => null,
             ];
@@ -390,6 +392,7 @@ class GlobalQueryService
             'handler_method' => $handlerMethod,
             'children' => $seeded,
             'origin' => $this->origin(),
+            'requester' => $refreshBefore === null ? $this->requester() : null,
             'cache_ttl_seconds' => $cacheTtlSeconds,
             'refresh_before' => $refreshBefore,
             // A background refresh is nobody's to pay for.
@@ -692,6 +695,16 @@ class GlobalQueryService
                 'error' => $exception->getMessage(),
             ]);
 
+            // Once per job, not per retry
+            if ($attempt === 1 && isset($job['requester'])) {
+                SuspiciousActivityLoggingService::write(
+                    $job['requester']['ip'],
+                    $job['requester']['user_agent'],
+                    class_basename($job['handler_class']).'@'.$job['handler_method'],
+                    SuspiciousActivityLoggingService::JOB_FAILED
+                );
+            }
+
             if ($tooLarge) {
                 $this->markTooLarge($jobId, $job);
             } else {
@@ -918,6 +931,26 @@ class GlobalQueryService
         }
 
         return str_starts_with($request->route()?->getName() ?? '', 'api.external.') ? 'api' : 'site';
+    }
+
+    /**
+     * The site visitor who started the job, so a failure can be traced back to them.
+     * API jobs have their account instead.
+     *
+     * @return array{ip: ?string, user_agent: ?string}|null
+     */
+    private function requester(): ?array
+    {
+        if ($this->origin() !== 'site') {
+            return null;
+        }
+
+        $request = request();
+
+        return [
+            'ip' => ClientIpService::getClientIp($request),
+            'user_agent' => $request->header('User-Agent'),
+        ];
     }
 
     /**
@@ -1231,6 +1264,7 @@ class GlobalQueryService
             'request' => $child['request'],
             'cache_ttl_seconds' => $parent['cache_ttl_seconds'],
             'origin' => $parent['origin'] ?? null,
+            'requester' => $parent['requester'] ?? null,
             'parent_job_id' => $parentJobId,
             'billed_to' => $parent['billed_to'] ?? null,
             'label' => $label,

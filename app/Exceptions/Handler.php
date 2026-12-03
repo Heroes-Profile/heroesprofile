@@ -3,12 +3,14 @@
 namespace App\Exceptions;
 
 use App\Services\RateLimitLoggingService;
+use App\Services\SuspiciousActivityLoggingService;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -35,6 +37,13 @@ class Handler extends ExceptionHandler
 
         $this->renderable(function (ThrottleRequestsException $e, Request $request) {
             app(RateLimitLoggingService::class)->logFromThrottleException($request, $e);
+        });
+
+        // Guessed internal API paths; the external API has its own 404s
+        $this->renderable(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*') && ! $request->is('api/v1/internal/*') && ! $this->isExternalApi($request)) {
+                SuspiciousActivityLoggingService::log($request, SuspiciousActivityLoggingService::API_NOT_FOUND);
+            }
         });
     }
 
