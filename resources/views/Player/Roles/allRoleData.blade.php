@@ -17,7 +17,8 @@
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
     :esport="{{ json_encode($esport ?? null) }}"
     :esportfilters="{{ json_encode($esportfilters ?? null) }}"
-    :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :gametypedefault="{{ json_encode($gametypedefault) }}"
+    :urlparameters="{{ json_encode((object) request()->query()) }}"
 
   ></player-roles-all-stats>
 @endsection

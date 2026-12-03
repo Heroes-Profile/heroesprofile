@@ -21,6 +21,7 @@
         :rolerequired="true"
         :herorequired="true"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         >
       </filters>
@@ -320,6 +321,7 @@ export default {
       this.type = 'Map';
       this.map = map.code;
     }
+    this.season = this.$urlList(this.urlparameters, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
   },
   mounted() {
     if(this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true"){
@@ -513,8 +515,19 @@ export default {
       this.data = null;
       this.sortKey = '';
       this.sortDir ='asc';
+      this.updateUrl();
       this.getData();
 
+    },
+    // The filters the page reads back on load (game type, the hero, role or map by name, seasons) go in the URL
+    updateUrl() {
+      this.$setFilterUrl({
+        game_type: this.gametype,
+        hero: this.type === 'Hero' ? this.filters.heroes.find(item => String(item.code) === String(this.hero))?.name : null,
+        role: this.type === 'Role' ? this.role : null,
+        map: this.type === 'Map' ? this.map : null,
+        season: this.season,
+      });
     },
     sortTable(key) {
       if (key === this.sortKey) {

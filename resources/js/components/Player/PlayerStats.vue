@@ -10,7 +10,7 @@
         :onFilter="filterData"
         :filters="filters"
         :isLoading="isLoading"
-        :gametypedefault="gametypedefault"
+        :gametypedefault="modifiedgametype || gametypedefault"
         :defaultseasons="seasonselection"
         :includegametypefull="true"
         :includemultiseason="true"
@@ -280,6 +280,7 @@ function cardFonts() {
       isPatreon: Boolean,
       patreonUser: Boolean,
       gametypedefault: Array,
+      urlparameters: [Object, Array],
       replayViewerAllowed: Boolean,
       analyticsCutover: String,
       replayDownloadBlocked: Boolean,
@@ -309,15 +310,18 @@ function cardFonts() {
       }
     },
     created(){
-      if(this.season){
-        // Comes from the query string, so it can arrive as a string
-        this.seasonselection = [Number(this.season)];
-        this.modifiedseason = [Number(this.season)];
+      // The filters in the URL, as filterData writes them; ?season= can be one season or a list
+      const url = this.urlparameters;
+      const seasons = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+      if(seasons){
+        this.seasonselection = seasons;
+        this.modifiedseason = seasons;
       }
 
       if(this.gametypedefault && this.gametypedefault.length > 0){
         this.modifiedgametype = [...this.gametypedefault];
       }
+      this.modifiedgametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.modifiedgametype;
     },
     mounted() {
       if(this.settinghero){
@@ -487,6 +491,7 @@ function cardFonts() {
         this.modifiedseason = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
         this.startdate = filteredData.single["From Date"] || null;
         this.enddate = filteredData.single["To Date"] || null;
+        this.$setFilterUrl({ game_type: this.modifiedgametype, season: this.modifiedseason });
         this.applyFilter();
       },
       applyFilter(){

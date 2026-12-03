@@ -190,6 +190,36 @@ app.config.globalProperties.$winRateColor = function (winRate) {
   return value < 50 ? 'yellow' : 'teal';
 };
 
+// A filter page's choices into its URL, so a reload or a shared link opens the same filters. Empty values are left
+// out; lists are comma-separated (?game_type=qm,sl). The page reads them back with $urlList / $urlValue.
+app.config.globalProperties.$setFilterUrl = function (params) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    const text = Array.isArray(value) ? value.join(',') : value;
+    if (text !== null && text !== undefined && text !== '') {
+      query.set(key, text);
+    }
+  });
+  const search = query.toString();
+  history.pushState(null, null, window.location.pathname + (search ? `?${search}` : ''));
+};
+
+// One query parameter as text, or null. Strings only: an empty query string arrives as [], whose .map is Array's own
+app.config.globalProperties.$urlValue = function (urlparameters, name) {
+  const value = urlparameters?.[name];
+  return typeof value === 'string' && value !== '' ? value : null;
+};
+
+// A comma-separated query parameter as a list, keeping only values in the allowed list when one is given; null if none
+app.config.globalProperties.$urlList = function (urlparameters, name, allowed = null) {
+  const value = this.$urlValue(urlparameters, name);
+  if (!value) {
+    return null;
+  }
+  const list = value.split(',').map(item => item.trim()).filter(item => item && (!allowed || allowed.map(String).includes(item)));
+  return list.length ? list : null;
+};
+
 // NGS names a team that quits "Team (Withdrawn S22)". Returns the real name and the season it withdrew in, if any.
 app.config.globalProperties.$ngsTeam = function (teamName) {
   const match = String(teamName ?? '').match(/^(.*?)\s*\(Withdrawn S(\d+)\)\s*$/i);

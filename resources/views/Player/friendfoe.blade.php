@@ -8,7 +8,8 @@
   <friend-foe  
     :filters="{{ json_encode($filters) }}" 
     :playerloadsetting="{{ json_encode($playerloadsetting) }}" 
-    :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :gametypedefault="{{ json_encode($gametypedefault) }}"
+    :urlparameters="{{ json_encode((object) request()->query()) }}"
     :battletag="{{ json_encode($battletag) }}" 
     :blizzid="{{ json_encode($blizz_id) }}" 
     :region="{{ json_encode($region) }}"

@@ -16,7 +16,8 @@
     :esport="{{ json_encode($esport ?? null) }}"
     :esportfilters="{{ json_encode($esportfilters ?? null) }}"
     :regionsmap="{{ json_encode($bladeGlobals['regions']) }}"
-    :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :gametypedefault="{{ json_encode($gametypedefault) }}"
+    :urlparameters="{{ json_encode((object) request()->query()) }}"
 
   ></player-matchup>
 @endsection

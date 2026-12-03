@@ -20,6 +20,7 @@
     :esport="{{ json_encode($esport ?? null) }}"
     :esportfilters="{{ json_encode($esportfilters ?? null) }}"
     :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :urlparameters="{{ json_encode((object) request()->query()) }}"
     :replay-viewer-allowed="{{ json_encode($replayViewerAllowed) }}"
     :analytics-cutover="{{ json_encode($analyticsCutover) }}"
     :replay-download-blocked="{{ json_encode($replayDownloadBlocked) }}"

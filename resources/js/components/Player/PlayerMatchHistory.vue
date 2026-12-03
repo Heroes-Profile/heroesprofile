@@ -19,12 +19,13 @@
         :includegametypefull="showcustomgames ? false : true"
         :includegametypefullcustom="showcustomgames"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         :includegamemap="true"
         :gamemapinput="gamemap"
         :includegroupsize="true"
         :groupsizeadvanced="true"
-        :groupSizeDefaultValue="'All'"
+        :groupSizeDefaultValue="stack_size || 'All'"
         :matchhistorybattletagsearch="true"
         :ffbattletaginput="ffBattletag"
         :ffblizzidinput="ffBlizzid"
@@ -158,23 +159,20 @@ export default {
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
-
-    if (this.urlparameters) {
-      if (this.urlparameters['hero']) {
-        this.hero = this.urlparameters['hero'];
-      }
-      if (this.urlparameters['role']) {
-        this.role = this.urlparameters['role'];
-      }
-      if (this.urlparameters['game_map']) {
-        this.gamemap = this.urlparameters['game_map'].split(',');
-      }
-      if (this.urlparameters['ff_battletag']) {
-        this.ffBattletag = this.urlparameters['ff_battletag'];
-        this.ffBlizzid = this.urlparameters['ff_blizzid'] ?? null;
-        this.ffRegion = this.urlparameters['ff_region'] ?? null;
-      }
+    // The filters in the URL, as filterData writes them. Older links name the maps ?game_map=
+    const url = this.urlparameters;
+    const gameTypes = [...this.filters.game_types_full, ...(this.filters.game_types_full_add_custom || [])].map(type => type.code);
+    this.gametype = this.$urlList(url, 'game_type', gameTypes) || this.gametypedefault;
+    if (this.$urlValue(url, 'hero')) this.hero = this.$urlValue(url, 'hero');
+    this.role = this.$urlList(url, 'role', this.filters.role.map(role => role.code))?.[0] ?? null;
+    const maps = this.filters.game_maps.map(map => map.code);
+    this.gamemap = this.$urlList(url, 'map', maps) || this.$urlList(url, 'game_map', maps);
+    this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+    this.stack_size = this.$urlList(url, 'group_size', this.filters.group_size.map(size => size.code).filter(code => code !== 'All'))?.[0] ?? null;
+    if (this.$urlValue(url, 'ff_battletag')) {
+      this.ffBattletag = this.$urlValue(url, 'ff_battletag');
+      this.ffBlizzid = this.$urlValue(url, 'ff_blizzid');
+      this.ffRegion = this.$urlValue(url, 'ff_region');
     }
   },
   mounted() {
@@ -290,12 +288,17 @@ export default {
       this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;
-      this.stack_size = filteredData.single["Group Size"] ? filteredData.single["Group Size"] : null;
+      // Group Size only comes through once it's changed; until then the one from the URL stands
+      this.stack_size = filteredData.single["Group Size"] !== undefined ? (filteredData.single["Group Size"] && filteredData.single["Group Size"] !== 'All' ? filteredData.single["Group Size"] : null) : this.stack_size;
       this.gametype = filteredData.multi["Game Type"] ? Array.from(filteredData.multi["Game Type"]) : this.gametype;
       this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
       this.ffBattletag = filteredData.ffBattletag || null;
       this.ffBlizzid = filteredData.ffBlizzid || null;
       this.ffRegion = filteredData.ffRegion || null;
+      this.$setFilterUrl({
+        game_type: this.gametype, hero: this.hero, role: this.role, map: this.gamemap, season: this.season, group_size: this.stack_size,
+        ff_battletag: this.ffBattletag, ff_blizzid: this.ffBattletag ? this.ffBlizzid : null, ff_region: this.ffBattletag ? this.ffRegion : null,
+      });
 
       this.data = null;
       this.getData(1);

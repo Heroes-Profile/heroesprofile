@@ -26,8 +26,9 @@
         :onFilter="filterData"
         :filters="filters"
         :isLoading="isLoading"
-        :gametypedefault="gametypedefault"
+        :gametypedefault="modifiedgametype || gametypedefault"
         :defaultseasons="seasonselection"
+        :gamemapinput="modifiedgamemap ? [modifiedgamemap] : null"
         :includegametypefull="true"
         :includemultiseason="true"
         :includegamedaterange="true"
@@ -290,6 +291,7 @@ import { toRaw } from 'vue';
       isPatreon: Boolean,
       patreonUser: Boolean,
       gametypedefault: Array,
+      urlparameters: [Object, Array],
       replayViewerAllowed: Boolean,
       analyticsCutover: String,
       replayDownloadBlocked: Boolean,
@@ -322,6 +324,14 @@ import { toRaw } from 'vue';
       this.inputrole = this.hero;
       if(this.gametypedefault && this.gametypedefault.length > 0){
         this.modifiedgametype = [...this.gametypedefault];
+      }
+      // The filters in the URL, as filterData writes them; esports pages keep their own
+      if (!this.esport) {
+        const url = this.urlparameters;
+        this.modifiedgametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.modifiedgametype;
+        this.modifiedseason = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+        this.seasonselection = this.modifiedseason || [];
+        this.modifiedgamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code))?.[0] ?? null;
       }
     },
     mounted() {
@@ -508,6 +518,7 @@ import { toRaw } from 'vue';
         this.startdate = filteredData.single["From Date"] || null;
         this.enddate = filteredData.single["To Date"] || null;
         this.modifiedgamemap = filteredData.single.Map || null;
+        this.$setFilterUrl({ game_type: this.modifiedgametype, season: this.modifiedseason, map: this.modifiedgamemap });
         this.applyFilter();
       },
       applyFilter(){

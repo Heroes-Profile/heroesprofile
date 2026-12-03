@@ -13,13 +13,16 @@
         :isLoading="friendIsLoading || enemyIsLoading"
         :gametypedefault="gametype"
         :includehero="true"
+        :heroinput="hero"
         :includegamemap="true"
+        :gamemapinput="gamemap"
         :includegametypefull="true"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         :includegroupsize="true"
         :hideadvancedfilteringbutton="true"
-        :groupSizeDefaultValue="'All'"
+        :groupSizeDefaultValue="groupsize || 'All'"
         :overrideGroupSizeRemoval="true"
         >
       </filters>
@@ -246,6 +249,7 @@ export default {
     blizzid: String, 
     region: String,
     gametypedefault: Array,
+    urlparameters: [Object, Array],
     regionsmap: Object,
     isPatreon: Boolean,
     patreonUser: Boolean,
@@ -270,6 +274,8 @@ export default {
       enemySearch: '',
 
       gametype: null,
+      // Hero id, as the Heroes filter gives it
+      hero: null,
       gamemap: null,
       season: null,
       startdate: null,
@@ -285,7 +291,13 @@ export default {
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
+    // The filters in the URL, as filterData writes them; esports pages keep their own
+    const url = this.esport ? null : this.urlparameters;
+    this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
+    this.hero = this.filters.heroes.find(hero => hero.name === this.$urlValue(url, 'hero'))?.code ?? null;
+    this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
+    this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+    this.groupsize = this.$urlList(url, 'group_size', this.filters.group_size.map(size => size.code).filter(code => code !== 'All'))?.[0] ?? null;
   },
   mounted() {
     if(this.esport){
@@ -483,7 +495,8 @@ export default {
       this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;
-      this.groupsize = filteredData.single["Group Size"] && (filteredData.single["Group Size"] != 'All') ? filteredData.single["Group Size"] : null;
+      this.groupsize = filteredData.single["Group Size"] !== undefined ? (filteredData.single["Group Size"] && filteredData.single["Group Size"] != 'All' ? filteredData.single["Group Size"] : null) : this.groupsize;
+      this.$setFilterUrl({ game_type: this.gametype, hero: this.filters.heroes.find(hero => hero.code === this.hero)?.name, map: this.gamemap, season: this.season, group_size: this.groupsize });
 
       this.frienddata = null;
       this.enemydata = null;

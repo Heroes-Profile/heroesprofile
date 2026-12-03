@@ -14,8 +14,10 @@
         :heroinput="hero"
         :includehero="true"
         :includegamemap="true"
+        :gamemapinput="gamemap"
         :includegametypefull="true"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         :hideadvancedfilteringbutton="true"
         >
@@ -83,13 +85,12 @@ export default {
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
-
-    // ?hero= by name, from the hero page's party size panel
-    const hero = this.filters.heroes.find(item => item.name === this.urlparameters?.hero);
-    if (hero) {
-      this.hero = hero.code;
-    }
+    // The filters in the URL, as filterData writes them (?hero= by name also comes from the hero page's party size panel)
+    const url = this.urlparameters;
+    this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
+    this.hero = this.filters.heroes.find(item => item.name === this.$urlValue(url, 'hero'))?.code ?? null;
+    this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
+    this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
   },
   mounted() {
     if(this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true"){
@@ -165,6 +166,7 @@ export default {
       this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;
+      this.$setFilterUrl({ game_type: this.gametype, hero: this.filters.heroes.find(hero => hero.code === this.hero)?.name, map: this.gamemap, season: this.season });
 
       this.partydata = null;
       this.getData();

@@ -35,7 +35,9 @@
           :gametypedefault="gametype"
           :includegametypefull="true"
           :includemultiseason="true"
+          :defaultseasons="season"
           :includegamemap="true"
+          :gamemapinput="gamemap"
           :hideadvancedfilteringbutton="true"
           :includegamedaterange="true"
           >
@@ -137,6 +139,7 @@ export default {
     isPatreon: Boolean,
     patreonUser: Boolean,
     gametypedefault: Array,
+    urlparameters: [Object, Array],
     // The league on its esports player pages (NGS, CCL, MastersClash, HeroesInternational, Other), with its filters from the URL
     esport: String,
     esportfilters: Object,
@@ -173,7 +176,11 @@ export default {
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
+    // The filters in the URL, as filterData writes them; esports pages keep their own
+    const url = this.esport ? null : this.urlparameters;
+    this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
+    this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+    this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
   },
   mounted() {
     const autoLoad = this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true";
@@ -418,7 +425,7 @@ export default {
       this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;
-
+      this.$setFilterUrl({ game_type: this.gametype, season: this.season, map: this.gamemap });
 
       this.talentdetaildata = null;
       this.talentbuilddata = null;

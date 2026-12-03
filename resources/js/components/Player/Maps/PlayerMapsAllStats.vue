@@ -12,11 +12,12 @@
         :filters="filters" 
         :isLoading="isLoading"
         :gametypedefault="gametype"
-        :minimumgamesdefault="'0'"
+        :minimumgamesdefault="String(minimumgames)"
         :includegametypefull="true"
         :includeminimumgames="true"
         :hideadvancedfilteringbutton="true"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         :includehero="true"
         :heroinput="heroInputId"
@@ -284,18 +285,19 @@ showOptions: false,
     }
   },
   created(){
-    // ?hero=, ?role= and ?map= (from the single hero, role and map pages) open the page filtered, as Match History does
-    // Strings only: an empty query string must not read [].map (Array's own function) as a map
-    const query = name => (typeof this.urlparameters?.[name] === 'string' ? this.urlparameters[name] : null);
-    if (query('hero')) this.hero = query('hero');
-    if (query('role')) this.role = query('role');
+    // The filters in the URL, as filterData writes them (?hero= and ?role= also come from the single pages)
+    const url = this.urlparameters;
+    if (this.$urlValue(url, 'hero')) this.hero = this.$urlValue(url, 'hero');
+    this.role = this.$urlList(url, 'role', this.filters.role.map(role => role.code))?.[0] ?? null;
+    this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+    this.minimumgames = this.$urlList(url, 'minimum_games', this.filters.minimum_games.map(option => option.code))?.[0] ?? 0;
     // Phones start with fewer columns: kills, deaths, siege and hero damage
     if (window.matchMedia('(max-width: 1023px)').matches) {
       this.stats.forEach(stat => {
         if (['kda', 'kdr', 'avg_assists', 'avg_damage_taken', 'avg_experience_contribution'].includes(stat.value)) stat.selected = false;
       });
     }
-    this.gametype = this.gametypedefault;
+    this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.onResize);
@@ -523,10 +525,11 @@ async getData(type){
       } else {
         this.hero = null;
       }
-      this.minimumgames = filteredData.single["Minimum Games"] ? filteredData.single["Minimum Games"] : 0;
+      this.minimumgames = filteredData.single["Minimum Games"] !== undefined ? (Number(filteredData.single["Minimum Games"]) ? filteredData.single["Minimum Games"] : 0) : this.minimumgames;
       this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;
+      this.$setFilterUrl({ game_type: this.gametype, hero: this.hero, role: this.role, season: this.season, minimum_games: Number(this.minimumgames) ? this.minimumgames : null });
       this.data = null;
       this.sortKey = '';
       this.sortDir ='asc';

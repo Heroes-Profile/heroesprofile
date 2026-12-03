@@ -14,10 +14,13 @@
       :isLoading="isLoading"
       :gametypedefault="gametype"
       :includegamemap="true"
+      :gamemapinput="gamemap"
       :includegametypefull="true"
       :hideadvancedfilteringbutton="true"
       :includehero="true"
+      :heroinput="hero"
       :includemultiseason="true"
+      :defaultseasons="season"
       :includegamedaterange="true"
       >
     </filters>
@@ -221,6 +224,7 @@ import { toRaw } from 'vue';
       isPatreon: Boolean,
       patreonUser: Boolean,
       gametypedefault: Array,
+      urlparameters: [Object, Array],
       regionsmap: Object,
     // The league on its esports player pages (NGS, CCL, MastersClash, HeroesInternational, Other), with its filters from the URL
     esport: String,
@@ -235,6 +239,9 @@ import { toRaw } from 'vue';
         heroSearch: '',
         infotext: "Hero Matchups provide information on which heroes " + this.battletag + " is good with and against",
         gametype: null,
+        // Hero id, as the Heroes filter gives it
+        hero: null,
+        gamemap: null,
         data: null,
         sortKey: '',
         sortDir: 'desc',
@@ -250,8 +257,12 @@ import { toRaw } from 'vue';
       }
     },
     created(){
-      this.gametype = this.gametypedefault;
-
+      // The filters in the URL, as filterData writes them; esports pages keep their own
+      const url = this.esport ? null : this.urlparameters;
+      this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
+      this.hero = this.filters.heroes.find(hero => hero.name === this.$urlValue(url, 'hero'))?.code ?? null;
+      this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
+      this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
     },
     mounted() {
       if(this.esport){
@@ -410,6 +421,7 @@ import { toRaw } from 'vue';
         this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
         this.startdate = filteredData.single["From Date"] || null;
         this.enddate = filteredData.single["To Date"] || null;
+        this.$setFilterUrl({ game_type: this.gametype, hero: this.filters.heroes.find(hero => hero.code === this.hero)?.name, map: this.gamemap, season: this.season });
 
         this.data = null;
         this.topfiveheroes = null;

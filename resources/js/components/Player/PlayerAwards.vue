@@ -19,6 +19,7 @@
         :includegamemap="true"
         :gamemapinput="gamemap"
         :includemultiseason="true"
+        :defaultseasons="season"
         :includegamedaterange="true"
         :hideadvancedfilteringbutton="true"
         >
@@ -257,19 +258,13 @@ import { siteLocale } from '../../utils/translate';
       }
     },
     created(){
-      this.gametype = this.gametypedefault;
-      // Strings only: an empty query string must not read [].map (Array's own function) as a map
-      const query = name => (typeof this.urlparameters?.[name] === 'string' ? this.urlparameters[name] : null);
-      if (query('hero')) {
-        const match = this.filters.heroes.find(hero => hero.name === query('hero'));
-        this.hero = match ? match.code : null;
-      }
-      if (query('role')) {
-        this.role = query('role');
-      }
-      if (query('map')) {
-        this.gamemap = [query('map')];
-      }
+      // The filters in the URL, as filterData writes them (?hero=, ?role= and ?map= also come from the single pages)
+      const url = this.urlparameters;
+      this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
+      this.hero = this.filters.heroes.find(hero => hero.name === this.$urlValue(url, 'hero'))?.code ?? null;
+      this.role = this.$urlList(url, 'role', this.filters.role.map(role => role.code))?.[0] ?? null;
+      this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
+      this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
     },
     mounted() {
       if(this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true"){
@@ -443,6 +438,7 @@ import { siteLocale } from '../../utils/translate';
         this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
         this.startdate = filteredData.single["From Date"] || null;
         this.enddate = filteredData.single["To Date"] || null;
+        this.$setFilterUrl({ game_type: this.gametype, hero: this.filters.heroes.find(hero => hero.code === this.hero)?.name, role: this.role, map: this.gamemap, season: this.season });
 
         this.data = null;
         // getData loads Recent Awards for the new filters once it's done

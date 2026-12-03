@@ -12,14 +12,17 @@
       :filters="filters" 
       :isLoading="isLoading"
       :gametypedefault="gametype"
-      :minimumgamesdefault="'0'"
+      :minimumgamesdefault="String(minimumgames)"
       :includegametypefull="true"
       :includeminimumgames="true"
       :hideadvancedfilteringbutton="true"
       :includegamemap="true"
+      :gamemapinput="gamemap"
       :includemultiseason="true"
+      :defaultseasons="season"
       :includegamedaterange="true"
       :includehero="true"
+      :heroinput="heroInputId"
       >
     </filters>
       <filters v-else-if="esport"
@@ -175,6 +178,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       isPatreon: Boolean,
       patreonUser: Boolean,
       gametypedefault: Array,
+      urlparameters: [Object, Array],
     // The league on its esports player pages (NGS, CCL, MastersClash, HeroesInternational, Other), with its filters from the URL
     esport: String,
     esportfilters: Object,
@@ -301,7 +305,13 @@ created(){
       if (['avg_assists', 'avg_damage_taken', 'avg_experience_contribution'].includes(stat.value)) stat.selected = false;
     });
   }
-  this.gametype = this.gametypedefault;
+  // The filters in the URL, as filterData writes them
+  const url = this.urlparameters;
+  if (this.$urlValue(url, 'hero')) this.hero = this.$urlValue(url, 'hero');
+  this.gamemap = this.$urlList(url, 'map', this.filters.game_maps.map(map => map.code));
+  this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
+  this.minimumgames = this.$urlList(url, 'minimum_games', this.filters.minimum_games.map(option => option.code))?.[0] ?? 0;
+  this.gametype = this.$urlList(url, 'game_type', this.filters.game_types_full.map(type => type.code)) || this.gametypedefault;
 },
 beforeUnmount() {
   window.removeEventListener('resize', this.onResize);
@@ -319,6 +329,11 @@ mounted() {
     }
 },
 computed: {
+    // The Heroes dropdown takes an id; the page keeps the name
+    heroInputId() {
+      const match = this.hero ? this.filters.heroes.find(hero => hero.name === this.hero) : null;
+      return match ? match.code : null;
+    },
     league() {
       return this.esport ? this.$esportLeague(this.esport, this.esportfilters) : null;
     },
@@ -519,12 +534,13 @@ methods: {
       ? this.filters.heroes.find(h => h.code === filteredData.single.Heroes)
       : null;
     this.hero = hero ? hero.name : null;
-    this.minimumgames = filteredData.single["Minimum Games"] ? filteredData.single["Minimum Games"] : 0;
+    this.minimumgames = filteredData.single["Minimum Games"] !== undefined ? (Number(filteredData.single["Minimum Games"]) ? filteredData.single["Minimum Games"] : 0) : this.minimumgames;
     this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
     this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
     this.startdate = filteredData.single["From Date"] || null;
     this.enddate = filteredData.single["To Date"] || null;
 
+    this.$setFilterUrl({ game_type: this.gametype, hero: this.hero, map: this.gamemap, season: this.season, minimum_games: Number(this.minimumgames) ? this.minimumgames : null });
     this.data = null;
     this.sortKey = '';
     this.sortDir ='asc';
