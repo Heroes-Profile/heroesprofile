@@ -183,7 +183,7 @@ class PlayerMatchupsController extends Controller
 
     private function applyFilters($query, Request $request)
     {
-        $gameType = $request['game_type'] ? GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray() : null;
+        $gameType = $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray() : null;
         $gameMap = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;
         $hero = $request['hero'];
 

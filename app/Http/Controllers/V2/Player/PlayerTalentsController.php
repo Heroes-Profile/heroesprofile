@@ -105,7 +105,7 @@ class PlayerTalentsController extends Controller
 
         $blizz_id = (int) $request['blizz_id'];
         $region = (int) $request['region'];
-        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
         $hero = $this->globalDataService->getHeroes()->keyBy('name')[$request['hero']]->id;
         $season = $request['season'];
         $game_map = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;

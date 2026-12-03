@@ -1124,7 +1124,7 @@ class PlayerHeroesMapsRolesController extends Controller
         $type = $request['type'];
 
         if ($type == 'all') {
-            $game_type = $request['game_type'] ? GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray() : null;
+            $game_type = $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray() : null;
         } else {
             $game_type = $request['game_type'] ? GameType::where('short_name', $request['game_type'])->pluck('type_id')->first() : null;
         }

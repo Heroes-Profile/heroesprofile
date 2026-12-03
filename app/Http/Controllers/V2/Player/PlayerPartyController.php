@@ -188,7 +188,7 @@ class PlayerPartyController extends Controller
 
     private function applyFilters($query, Request $request, string $player)
     {
-        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
         $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
         $hero = $request['hero'];
 

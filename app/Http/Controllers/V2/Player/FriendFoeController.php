@@ -170,7 +170,7 @@ class FriendFoeController extends Controller
     /** The page's filters on the player's own row, on a replay ⨝ player query. */
     private function applyFilters($query, Request $request): void
     {
-        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
         // The page's map filter is a multi-select.
         $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
         $hero = $request['hero'];

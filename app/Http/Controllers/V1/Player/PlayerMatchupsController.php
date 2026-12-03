@@ -114,7 +114,7 @@ class PlayerMatchupsController extends Controller
         $blizz_id = $request['blizz_id'];
         $region = $request['region'];
         $battletag = $request['battletag'];
-        $game_type = $request['game_type'] ? GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray() : null;
+        $game_type = $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray() : null;
         $season = $request['season'];
         $startDate = $request['start_date'];
         $endDate = $request['end_date'];
