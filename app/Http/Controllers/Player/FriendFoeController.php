@@ -159,7 +159,7 @@ class FriendFoeController extends Controller
     {
         $blizz_id = $request['blizz_id'];
         $region = $request['region'];
-        $gameType = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
 
         $season = $request['season'];
         $startDate = $request['start_date'];
