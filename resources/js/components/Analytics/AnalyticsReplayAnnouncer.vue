@@ -1,17 +1,17 @@
 <template>
-  <div class="bg-surface rounded-panel p-3 mb-2 text-sm">
+  <div>
     <!-- Win chance, split between the teams -->
-    <div class="flex justify-between text-xs mb-1">
-      <span :style="{ color: teamColor(0) }">{{ $t('Blue :pct', { pct: pct(chance) }) }}</span>
-      <span :style="{ color: teamColor(1) }">{{ $t(':pct Red', { pct: pct(1 - chance) }) }}</span>
+    <div class="flex justify-between text-[0.9375rem] font-semibold mb-4">
+      <span :style="{ color: teamColor(0) }">{{ $t('Blue') }} · {{ pct(chance) }}</span>
+      <span :style="{ color: teamColor(1) }">{{ pct(1 - chance) }} · {{ $t('Red') }}</span>
     </div>
-    <div class="flex h-2 rounded overflow-hidden bg-gray-dark">
-      <div class="transition-all" :style="{ width: 100 * chance + '%', background: teamColor(0) }"></div>
-      <div class="transition-all" :style="{ width: 100 * (1 - chance) + '%', background: teamColor(1) }"></div>
+    <div class="flex gap-1 h-2">
+      <div class="rounded transition-all" :style="{ width: 100 * chance + '%', background: teamColor(0) }"></div>
+      <div class="rounded transition-all" :style="{ width: 100 * (1 - chance) + '%', background: teamColor(1) }"></div>
     </div>
 
     <!-- Always two lines tall so the page never shifts; longer lines are cut, full text on hover -->
-    <analytics-speech-bubble class="mt-3" :talking="talking" :two-lines="true" :title="said.length ? fullText(said[0]) : ''" @done="talking = false">
+    <analytics-speech-bubble class="mt-4 text-base font-medium" :edge="false" :talking="talking" :two-lines="true" :title="said.length ? fullText(said[0]) : ''" @done="talking = false">
       <div class="line-clamp-2">
         <template v-if="said.length">
           <span class="bubble-time mr-2">{{ clock(said[0].t) }}</span>
@@ -30,7 +30,8 @@
       </div>
     </div>
 
-    <div class="mt-2 text-xs text-subtext inline-flex items-center gap-1">
+    <!-- The info icon level with the note, not raised as beside a heading -->
+    <div class="mt-4 text-xs text-subtext inline-flex items-center gap-1 [&_.info-icon>span]:!transform-none">
       <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
         <slot><p class="text-sm p-2 text-left">{{ $t("Each team's chance to win at this moment, from team levels, XP, forts and keeps destroyed, heroes dead right now and takedowns. It stays 50/50 until the gates open; \"Why\" lists what favours the leading team most.") }}</p></slot>
       </round-image>
@@ -38,6 +39,9 @@
         ? $t('Estimated from levels, XP, structures and deaths; not yet trained on past games.')
         : $t('Win chance from a model trained on :games games; the favourite wins about :wins times in 10.', { games: model.games.toLocaleString('en-US'), wins: Math.round(model.accuracy * 10) }) }}
     </div>
+
+    <!-- The map and its controls -->
+    <slot></slot>
   </div>
 </template>
 
@@ -360,6 +364,6 @@ export default {
 <style scoped>
 .bubble-time,
 .bubble-why {
-  color: #555;
+  color: #a1a9b5;
 }
 </style>

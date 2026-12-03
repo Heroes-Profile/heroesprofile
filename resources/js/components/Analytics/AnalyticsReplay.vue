@@ -1,81 +1,91 @@
 <template>
   <div>
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="data ? (data.game_map || 'Unknown map') + ' - ' + clock(data.length_s) : 'Loading game'" :infoText2="'Alpha: this is in very early development. Things will change, and some of what you see may be wrong or missing.'" -->
-    <page-heading
-      :heading="'Replay Viewer (Alpha)'"
-    ></page-heading>
+    <page-heading :heading="'Replay Viewer'">
+      <template #subheading>{{ $t('Alpha') }}<template v-if="data && !error"> · {{ clock(data.length_s) }} · {{ winningTeam === 0 ? $t('Blue Victory, Red Defeat') : $t('Blue Defeat, Red Victory') }}</template></template>
+    </page-heading>
 
     <!-- The loaded viewer's blocks in grey, at its sizes -->
     <div v-if="loading" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-4">
       <!-- Where the intro text goes, so the viewer doesn't jump when it loads. Phones: less the loading line, which sits
            inside the first card there -->
-      <div class="h-[3.75rem] md:h-[1.25rem] mb-4"></div>
-      <div class="flex flex-wrap gap-4">
+      <div class="h-[6.25rem] md:h-[1.25rem] mb-4"></div>
+      <div class="flex flex-wrap gap-6 md:gap-8">
         <div class="flex-1 min-w-0 basis-[60%]">
-          <!-- Announcer: the win chance bar and the speech bubble. The loading message sits on a tab of it, as on the
-               other pages' skeletons -->
-          <!-- The tab overlaps the card's top 1rem, so on desktop the grey bars start below it -->
-          <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-3 md:pt-[1.375rem] mb-2 h-[15.375rem] md:h-[12.375rem] flex flex-col gap-3 md:gap-2">
+          <!-- Win chance and the commentary, then the map with its controls. The loading message sits on a tab of it, as on
+               the other pages' skeletons; the tab overlaps the card's top 1rem, so on desktop the grey bars start below it -->
+          <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-4 md:pt-[1.375rem]">
             <loading-component :compact="true" :tab="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
-            <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
-            <skeleton-box class="w-full h-1.5"></skeleton-box>
-            <div class="flex items-center gap-3">
-              <skeleton-box class="w-12 h-12 shrink-0 !rounded-full"></skeleton-box>
-              <skeleton-box class="flex-1 h-12 !rounded-lg"></skeleton-box>
+            <div class="h-[2.875rem] md:h-[2.5rem] mb-4 flex flex-col justify-between">
+              <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
+              <skeleton-box class="w-full h-2"></skeleton-box>
             </div>
-            <skeleton-box class="w-64 max-w-full h-3"></skeleton-box>
-          </div>
-          <!-- The in-game top bar: five heroes a side and the clock -->
-          <div class="bg-surface rounded-panel p-2 mb-2 h-[3.75rem] md:h-[8.75rem] flex justify-center items-center gap-1 md:gap-1.5">
-            <skeleton-box v-for="hero in 5" :key="'blue' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
-            <skeleton-box class="w-10 h-6 md:w-20 md:h-12 mx-2 md:mx-6 shrink-0"></skeleton-box>
-            <skeleton-box v-for="hero in 5" :key="'red' + hero" class="w-6 h-6 md:w-12 md:h-16 shrink-0"></skeleton-box>
-          </div>
-          <!-- Minimap, capped at the loaded map's 56vh -->
-          <div class="bg-surface rounded-panel mb-2 aspect-[15/7] max-h-[56vh]"></div>
-          <!-- Timeline: play, the speeds, the event marks and the slider -->
-          <div class="mb-3 h-[5rem] md:h-[5.875rem] flex flex-col justify-center gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <skeleton-box class="w-14 h-8 rounded"></skeleton-box>
-              <skeleton-box class="w-20 h-4"></skeleton-box>
-              <skeleton-box class="w-52 h-8 rounded"></skeleton-box>
+            <!-- The speech bubble, the two lines before it and the note -->
+            <div class="mb-4 h-[10.125rem] md:h-[9.375rem] flex flex-col gap-2">
+              <div class="flex items-center gap-3">
+                <skeleton-box class="w-12 h-12 shrink-0 !rounded-full"></skeleton-box>
+                <skeleton-box class="flex-1 h-12 !rounded-lg"></skeleton-box>
+              </div>
+              <skeleton-box class="w-64 max-w-full h-3 mt-auto"></skeleton-box>
             </div>
-            <skeleton-box class="w-full h-2"></skeleton-box>
+            <!-- Phones: five heroes a side and the clock -->
+            <div class="flex md:hidden justify-center items-center gap-1 mb-4 h-[2.0625rem]">
+              <skeleton-box v-for="hero in 5" :key="'blue' + hero" class="w-6 h-6 shrink-0"></skeleton-box>
+              <skeleton-box class="w-10 h-6 mx-2 shrink-0"></skeleton-box>
+              <skeleton-box v-for="hero in 5" :key="'red' + hero" class="w-6 h-6 shrink-0"></skeleton-box>
+            </div>
+            <!-- Minimap: from 1024px wide the bar's strip, then the map capped at 56vh -->
+            <skeleton-box class="w-full aspect-[15/7] max-h-[56vh] md:aspect-auto md:max-h-none md:h-[calc(6.25rem+min(31.75rem,56vh))] !rounded-2xl"></skeleton-box>
+            <!-- Timeline: play, the speeds, the event marks and the slider -->
+            <div class="mt-4 mb-4 h-[5rem] md:h-[5.875rem] flex flex-col justify-center gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <skeleton-box class="w-14 h-8 rounded"></skeleton-box>
+                <skeleton-box class="w-20 h-4"></skeleton-box>
+                <skeleton-box class="w-52 h-8 rounded"></skeleton-box>
+              </div>
+              <skeleton-box class="w-full h-2"></skeleton-box>
+            </div>
+            <!-- The buttons and the movement switch -->
+            <div class="h-[18.125rem] md:h-[4.15625rem] flex flex-wrap content-start items-center gap-3">
+              <skeleton-box class="w-24 h-8 rounded"></skeleton-box>
+              <skeleton-box class="w-20 h-8 rounded"></skeleton-box>
+              <skeleton-box class="w-56 h-8 rounded"></skeleton-box>
+              <skeleton-box class="w-96 max-w-full h-4"></skeleton-box>
+            </div>
           </div>
-          <!-- The buttons and the movement switch -->
-          <div class="h-[9rem] md:h-[2.25rem] flex flex-wrap content-start items-center gap-3">
-            <skeleton-box class="w-24 h-8 rounded"></skeleton-box>
-            <skeleton-box class="w-20 h-8 rounded"></skeleton-box>
-            <skeleton-box class="w-56 h-8 rounded"></skeleton-box>
-            <skeleton-box class="w-96 max-w-full h-4"></skeleton-box>
-          </div>
-          <!-- Team XP: the chart is a fixed 260px, 400px from 1024px wide (DualLineChart), under its header -->
-          <div class="bg-surface rounded-panel p-3 mt-4 h-[calc(260px+6rem)] md:h-[calc(400px+6rem)] flex flex-col gap-2">
-            <div class="flex justify-between"><skeleton-box class="w-24 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
-            <div class="flex justify-between"><skeleton-box class="w-28 h-4"></skeleton-box><skeleton-box class="w-36 h-4"></skeleton-box></div>
+          <!-- Team XP: header, legend, then the compact chart (DualLineChart: 16.25rem, 18.875rem from 1024px wide) -->
+          <div class="bg-surface rounded-panel p-4 md:px-8 md:py-7 mt-6 h-[calc(16.25rem+16.5rem)] md:h-[calc(18.875rem+10.75rem)] flex flex-col gap-2">
+            <div class="flex justify-between"><skeleton-box class="w-24 h-5"></skeleton-box><skeleton-box class="w-36 h-10 rounded"></skeleton-box></div>
+            <skeleton-box class="w-72 max-w-full h-3 mt-2"></skeleton-box>
             <skeleton-box class="flex-1 w-full mt-2"></skeleton-box>
           </div>
         </div>
 
-        <div class="w-[23.75rem] max-md:w-full flex flex-col gap-4">
-          <!-- Players -->
-          <div class="bg-surface rounded-panel p-3 h-[28.125rem] md:h-[31.25rem] flex flex-col justify-around">
-            <div v-for="player in 10" :key="player" class="flex items-center gap-2 px-1">
-              <skeleton-box class="w-8 h-8 shrink-0 !rounded-full"></skeleton-box>
-              <skeleton-box class="flex-1 max-w-[8rem] h-4"></skeleton-box>
-              <skeleton-box class="w-10 h-4 ml-auto"></skeleton-box>
-            </div>
+        <div class="w-[26.25rem] max-md:w-full flex flex-col gap-6">
+          <!-- Players, under their title in two team groups -->
+          <div class="bg-surface rounded-panel p-4 md:p-6 h-[47.25rem] md:h-[48.1875rem] flex flex-col gap-1">
+            <div class="flex justify-between items-center mb-2"><skeleton-box class="w-20 h-5"></skeleton-box><skeleton-box class="w-28 h-3"></skeleton-box></div>
+            <template v-for="team in 2" :key="'team' + team">
+              <skeleton-box class="w-24 h-3 my-1.5"></skeleton-box>
+              <div v-for="player in 5" :key="player" class="flex items-center gap-2 px-3 flex-1">
+                <skeleton-box class="w-8 h-8 shrink-0 !rounded-full"></skeleton-box>
+                <skeleton-box class="flex-1 max-w-[8rem] h-4"></skeleton-box>
+                <skeleton-box class="w-10 h-4 ml-auto"></skeleton-box>
+              </div>
+            </template>
           </div>
           <!-- Selected player -->
-          <div class="bg-surface rounded-panel p-3 h-[9rem] flex flex-col gap-2">
+          <div class="bg-surface rounded-panel p-4 md:p-6 h-[9.5rem] md:h-[9.25rem] flex flex-col gap-2">
             <skeleton-box class="w-40 h-4"></skeleton-box>
             <skeleton-box class="w-28 h-3"></skeleton-box>
             <skeleton-box class="w-full h-3"></skeleton-box>
           </div>
           <!-- Events, down to the bottom of the column on desktop as the loaded card is -->
-          <div class="bg-surface rounded-panel p-3 h-[10.125rem] md:h-auto md:flex-1 flex flex-col gap-3">
-            <div class="flex items-center justify-between"><skeleton-box class="w-16 h-4"></skeleton-box><skeleton-box class="w-36 h-9 rounded"></skeleton-box></div>
-            <skeleton-box class="w-24 h-3"></skeleton-box>
+          <div class="bg-surface rounded-panel p-4 md:p-6 h-[18.125rem] md:h-auto md:flex-1 flex flex-col gap-3">
+            <skeleton-box class="w-16 h-5"></skeleton-box>
+            <skeleton-box class="w-10 h-3"></skeleton-box>
+            <skeleton-box class="w-full h-10 rounded"></skeleton-box>
+            <skeleton-box class="w-full flex-1 rounded"></skeleton-box>
           </div>
         </div>
       </div>
@@ -99,99 +109,128 @@
         ></custom-button>
       </p>
       <infobox class="mb-4" :input="'Watch the game play out on the minimap, with the in-game top bar, each team\'s win chance and a feed of events. Replays only record exact hero positions now and then, so hero positions between those moments are estimates.'"></infobox>
-      <div class="flex flex-wrap gap-4">
+      <div class="flex flex-wrap gap-6 md:gap-8">
         <!-- Map and controls -->
         <div class="flex-1 min-w-0 basis-[60%]">
-          <!-- The announcer: win chance and commentary -->
-          <analytics-replay-announcer :data="data" :events="events" :t="second"></analytics-replay-announcer>
-          <!-- In-game style top bar, centred over the map -->
-          <analytics-replay-scoreboard :data="data" :t="second" :selected="selected" @select="selected = $event"></analytics-replay-scoreboard>
-          <analytics-replay-map
-            :data="data"
-            :tracks="tracks"
-            :t="t"
-            :selected="selected"
-            :minimap="minimap"
-            :walk-grid="walkGrid"
-            @select="selected = $event"
-          ></analytics-replay-map>
-          <analytics-replay-timeline
-            :t="t"
-            :length="data.length_s"
-            :playing="playing"
-            :speed="speed"
-            :markers="markers"
-            @toggle="toggle"
-            @seek="seek"
-            @speed="speed = $event"
-          ></analytics-replay-timeline>
-          <div class="flex flex-wrap items-center gap-3 mt-3 text-sm">
-            <custom-button
-              v-if="!sample && performanceAllowed && yourTeam !== null"
-              :href="'/Analytics/Match/Single/' + replayId"
-              :text="'All analytics for this match'"
-              :alt="'See every Analytics section for this match'"
-              size="small"
-            ></custom-button>
-            <custom-button
-              :text="'XP Graph'"
-              :alt="'Jump to the team XP graph'"
-              size="small"
-              :ignoreclick="true"
-              @click="$refs.xp.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-            ></custom-button>
-            <span class="inline-flex items-center gap-1">
-              {{ $t('Movement') }}
-              <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                <slot><p class="text-sm p-2 text-left">{{ $t('Replays only record exact positions now and then (position updates, spawns, globe pickups, deaths). Follow move orders walks heroes toward where they were ordered to move, faster while mounted and around walls; Smooth glides them between exact positions, also around walls. Follow is the more accurate of the two.') }}</p></slot>
-              </round-image>
-            </span>
-            <multi-tab-button :options="modeOptions" v-model="mode"></multi-tab-button>
-            <span class="text-subtext">
-              {{ $t(':one Space plays or pauses, arrows skip 5 seconds.', { one: mode === 'follow' ? "Between the game's own position updates, heroes walk along their move orders." : "Between the game's own position updates, heroes glide straight to the next one." }) }}
-            </span>
+          <!-- The map with its controls -->
+          <!-- Win chance and the commentary on top, then the map -->
+          <div class="bg-surface rounded-panel p-4">
+            <analytics-replay-announcer :data="data" :events="events" :t="second">
+              <!-- Phones: the top bar above the map -->
+              <analytics-replay-scoreboard class="mt-4 md:hidden" :data="data" :t="second" :selected="selected" @select="selected = $event"></analytics-replay-scoreboard>
+              <div class="relative mt-4">
+                <!-- The in-game top bar across the map's top edge, clear of the zoom buttons -->
+                <div class="max-md:hidden absolute top-0 inset-x-16 z-[11] pointer-events-none">
+                  <analytics-replay-scoreboard :overlay="true" :data="data" :t="second" :selected="selected" @select="selected = $event"></analytics-replay-scoreboard>
+                </div>
+                <analytics-replay-map
+                  :bar-space="true"
+                  :data="data"
+                  :tracks="tracks"
+                  :t="t"
+                  :selected="selected"
+                  :minimap="minimap"
+                  :walk-grid="walkGrid"
+                  @select="selected = $event"
+                ></analytics-replay-map>
+              </div>
+              <analytics-replay-timeline
+                :t="t"
+                :length="data.length_s"
+                :playing="playing"
+                :speed="speed"
+                :markers="markers"
+                @toggle="toggle"
+                @seek="seek"
+                @speed="speed = $event"
+              ></analytics-replay-timeline>
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-4 pt-1 text-sm">
+                <!-- Shows or hides the team XP graph below; the box as CheckRow draws it -->
+                <label class="inline-flex items-center gap-2 font-medium cursor-pointer select-none">
+                  <input v-model="showXp" type="checkbox" class="sr-only peer">
+                  <span :class="['w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-xl peer-focus-visible:ring-2 peer-focus-visible:ring-lteal', showXp ? 'bg-teal' : 'bg-surface-4']">
+                    <basil-icon v-if="showXp" name="check"></basil-icon>
+                  </span>
+                  {{ $t('XP Graph') }}
+                </label>
+                <span class="inline-flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1 text-subtext">
+                    {{ $t('Movement') }}
+                    <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                      <slot><p class="text-sm p-2 text-left">{{ $t('Replays only record exact positions now and then (position updates, spawns, globe pickups, deaths). Follow move orders walks heroes toward where they were ordered to move, faster while mounted and around walls; Smooth glides them between exact positions, also around walls. Follow is the more accurate of the two.') }}</p></slot>
+                    </round-image>
+                  </span>
+                  <tab-button :tabs="modeOptions.map(o => ({ key: o.key, text: o.label }))" :ignoreclick="true" :overridedefaultside="mode" @tab-click="mode = $event"></tab-button>
+                </span>
+                <span class="flex-1 min-w-[12rem] text-[0.8125rem] text-subtext">
+                  {{ mode === 'follow' ? $t("Between the game's own position updates, heroes walk along their move orders.") : $t("Between the game's own position updates, heroes glide straight to the next one.") }}
+                </span>
+              </div>
+            </analytics-replay-announcer>
           </div>
-
           <!-- Teams: level, takedowns, XP over the game -->
-          <div ref="xp" class="bg-surface rounded-panel p-3 mt-4 text-sm scroll-mt-4">
-            <div v-for="team in [0, 1]" :key="'team' + team" class="flex justify-between items-center mb-1">
-              <span class="font-bold" :style="{ color: teamColor(team) }">
-                {{ team === 0 ? $t('Blue') : $t('Red') }}{{ yourTeam === team ? ' ' + $t('(your team)') : '' }}
-              </span>
-              <span>{{ $t('Level :level', { level: levelAt(team) }) }} &middot; {{ $t(':count takedowns', { count: killsAt(team) }) }}</span>
+          <div v-show="showXp" ref="xp" class="bg-surface rounded-panel p-4 md:px-8 md:py-7 mt-6 text-sm scroll-mt-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-2xl font-semibold">{{ $t('XP Graph') }}</h3>
+                <div class="text-[0.8125rem] text-subtext mt-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
+              </div>
+              <div class="flex gap-2">
+                <div v-for="team in [0, 1]" :key="'team' + team" class="bg-surface-1 rounded-xl px-4 py-2.5">
+                  <div class="text-xs font-semibold" :style="{ color: teamColor(team) }">
+                    {{ team === 0 ? $t('Blue') : $t('Red') }}{{ yourTeam === team ? ' ' + $t('(your team)') : '' }}
+                  </div>
+                  <div>{{ $t('Level :level', { level: levelAt(team) }) }} &middot; {{ $t(':count takedowns', { count: killsAt(team) }) }}</div>
+                </div>
+              </div>
             </div>
-            <div class="text-center text-subtext mb-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
+            <!-- The chart's own legend is off; squares are the XP leads, dashes the levels -->
+            <div class="flex flex-wrap gap-x-6 gap-y-2 mb-5 text-[0.8125rem] text-subtext">
+              <span v-for="team in [0, 1]" :key="'lead' + team" class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm" :style="{ background: teamColor(team) }"></span>{{ team === 0 ? $t('Blue Exp. Lead') : $t('Red Exp. Lead') }}</span>
+              <span v-for="team in [0, 1]" :key="'level' + team" class="inline-flex items-center gap-2"><span class="w-4 h-[0.1875rem] rounded-sm" :style="{ background: teamColor(team) }"></span>{{ team === 0 ? $t('Blue Level') : $t('Red Level') }}</span>
+            </div>
             <!-- The match page's experience chart, in this page's team colours and names -->
             <div class="w-full">
-              <dual-line-chart :data="experience" :winner="winningTeam" :team-colors="[teamColor(0), teamColor(1)]" :team-names="['Blue', 'Red']"></dual-line-chart>
+              <dual-line-chart :data="experience" :winner="winningTeam" :team-colors="[teamColor(0), teamColor(1)]" :team-names="['Blue', 'Red']" :compact="true"></dual-line-chart>
             </div>
           </div>
         </div>
 
         <!-- Panels -->
-        <div class="w-[23.75rem] max-md:w-full flex flex-col gap-4 text-sm">
+        <div class="w-[26.25rem] max-md:w-full flex flex-col gap-6 text-sm">
           <!-- Players -->
-          <div class="bg-surface rounded-panel p-3">
-            <div v-for="team in [0, 1]" :key="'players' + team" class="mb-2">
+          <div class="bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2 pb-3">
+              <h3 class="text-2xl font-semibold">{{ $t('Players') }}</h3>
+              <span class="text-[0.8125rem] text-subtext">{{ $t('takedowns / deaths') }}</span>
+            </div>
+            <!-- Grouped by team as How each player played is; rows alternate shades down the whole list -->
+            <template v-for="team in [0, 1]" :key="'players' + team">
+              <div class="pb-1 text-xs font-semibold uppercase tracking-[0.06em]" :class="{ 'pt-3': team === 1 }" :style="{ color: teamColor(team) }">
+                {{ $t(team === 0 ? 'Blue' : 'Red') + (yourTeam === team ? ' ' + $t('(your team)') : '') + ' · ' + (winningTeam === team ? $t('Victory') : $t('Defeat')) }}
+              </div>
               <div
-                v-for="p in playersOn(team)"
+                v-for="(p, index) in playersOn(team)"
                 :key="p.idx"
-                class="flex items-center gap-2 py-0.5 px-1 rounded cursor-pointer"
-                :class="{ 'bg-surface-3': p.idx === selected }"
+                class="flex items-center gap-3 py-2 pl-3 pr-4 rounded-2xl cursor-pointer hover:bg-surface-4"
+                :class="[(team === 0 ? index : playersOn(0).length + index) % 2 ? 'bg-surface-1' : 'bg-surface-3', { 'outline outline-2 -outline-offset-2 outline-teal': p.idx === selected }]"
                 @click="selected = p.idx"
               >
-                <div :style="{ opacity: aliveAt(p.idx) ? 1 : 0.35 }">
+                <span class="w-1 h-9 shrink-0 rounded-sm" :style="{ background: teamColor(team) }"></span>
+                <div class="shrink-0" :style="{ opacity: aliveAt(p.idx) ? 1 : 0.35 }">
                   <hero-image-wrapper v-if="p.short_name" :hero="{ name: p.hero, short_name: p.short_name }" :size="'small'"></hero-image-wrapper>
                 </div>
-                <span class="flex-1 truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> {{ $t('(you)') }}</span></span>
-                <span>{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
+                <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+                  <span class="text-[0.9375rem] font-semibold truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> {{ $t('(you)') }}</span></span>
+                  <span v-if="p.battletag" class="text-[0.8125rem] text-subtext truncate">{{ $heroName(p.hero) }}</span>
+                </span>
+                <span class="shrink-0 text-[0.9375rem] font-medium">{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
               </div>
-            </div>
-            <div class="text-subtext text-right">{{ $t('takedowns / deaths') }}</div>
+            </template>
           </div>
 
           <!-- Selected player -->
-          <div v-if="selectedPlayer" class="bg-surface rounded-panel p-3">
+          <div v-if="selectedPlayer" class="bg-surface rounded-panel p-4 md:p-6">
             <div class="font-bold mb-2">{{ $heroName(selectedPlayer.hero) }}{{ selectedPlayer.battletag ? ' - ' + selectedPlayer.battletag : '' }}</div>
             <div class="flex flex-wrap gap-2 mb-2">
               <div v-for="pick in talentsAt(selected)" :key="pick.tier" class="flex flex-col items-center">
@@ -207,16 +246,16 @@
 
           <!-- Event feed: newest first, up to the current game time; click one to jump just before it. On desktop the
                card runs to the bottom of the column and the list scrolls inside it -->
-          <div class="bg-surface rounded-panel p-3 md:flex-1 md:min-h-0 flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="font-bold">{{ $t('Events') }}</span>
-              <multi-select-filter
-                :values="eventTypes"
-                :text="'Show'"
-                :defaultValue="defaultTypes"
-                @input-changed="shownTypes = $event.value"
-              ></multi-select-filter>
-            </div>
+          <div class="bg-surface rounded-panel p-4 md:p-6 md:flex-1 md:min-h-0 flex flex-col">
+            <h3 class="text-2xl font-semibold mb-4">{{ $t('Events') }}</h3>
+            <multi-select-filter
+              class="mb-4"
+              :values="eventTypes"
+              :text="'Show'"
+              :compact="true"
+              :defaultValue="defaultTypes"
+              @input-changed="shownTypes = $event.value"
+            ></multi-select-filter>
             <div class="max-h-80 md:max-h-none md:flex-1 md:basis-0 md:min-h-0 overflow-y-auto">
               <div
                 v-for="(e, index) in feed"
@@ -227,7 +266,10 @@
                 <span class="text-subtext">{{ clock(e.t) }}</span>
                 <span :style="{ color: e.color }">{{ e.label }}</span>
               </div>
-              <div v-if="feed.length === 0" class="text-subtext">{{ $t('Nothing yet') }}</div>
+              <div v-if="feed.length === 0" class="h-full min-h-[6rem] flex flex-col items-center justify-center gap-1 text-center bg-surface-1 rounded-2xl px-3 py-8">
+                <span class="text-[0.9375rem] font-semibold">{{ $t('Nothing yet') }}</span>
+                <span class="text-[0.8125rem] text-subtext">{{ $t('Kills, objectives and camps appear here as the game plays.') }}</span>
+              </div>
             </div>
           </div>
 
@@ -248,9 +290,10 @@
           :trial-available="trialAvailable"
           :trial-stage="trialStage"
           :trial-days="trialDays"
+          :analytics-url="!sample && performanceAllowed && yourTeam !== null ? '/Analytics/Match/Single/' + replayId : null"
           @select="selected = $event"
         ></analytics-replay-performance>
-        <analytics-paper v-if="performanceAllowed" :tab="'performance'"></analytics-paper>
+        <analytics-paper v-if="performanceAllowed" class="mt-8" :tab="'performance'"></analytics-paper>
       </template>
       </template>
     </div>
@@ -296,6 +339,42 @@ const STRUCTURE = [
   [/^TownMoonwell/, translate('healing well'), 'defenses'],
 ];
 const STREAK = { 3: translate('triple takedown'), 4: translate('quadruple takedown'), 5: translate('quintuple takedown') };
+
+// Camp types are the game's own strings; one not listed here shows as it comes
+const CAMPS = {
+  'Siege Camp': translate('siege camp'),
+  'Bruiser Camp': translate('bruiser camp'),
+  'Boss Camp': translate('boss camp'),
+  'Doubloons Camp': translate('doubloon camp'),
+};
+
+const PUNISHERS = { 1: translate('Bombard'), 2: translate('Arcane'), 3: translate('Frozen') };
+
+// Map objectives, by the parser's TeamObjectiveType: what each one says in the feed. `v` is the number the type
+// name ends with ("...WithSkullCount"), `who` the player's hero or null. null drops the line.
+const OBJECTIVES = {
+  // The camp line already says it; this one only adds who killed the boss
+  BossCampCaptureWithCampID: (v, who, clock) => (who ? translate('Boss killed by :hero', { hero: who }) : null),
+  FirstCatapultSpawn: () => translate('First catapult spawned'),
+  BattlefieldOfEternityImmortalFightEndWithPowerPercent: v => translate('Won the Immortal fight (:value% power left)', { value: v }),
+  BlackheartsBayGhostShipCapturedWithCoinCost: v => translate('Paid the ghost ship (:value doubloons)', { value: v }),
+  CursedHollowTributeCollectedWithTotalTeamTributes: v => translate('Collected a tribute (:value in total)', { value: v }),
+  DragonShireDragonKnightActivatedWithDragonDurationSeconds: (v, who, clock) => translate(':hero rode the Dragon Knight for :time', { hero: who || translate('Someone'), time: clock(v) }),
+  GardenOfTerrorGardenTerrorActivatedWithGardenTerrorDurationSeconds: (v, who, clock) => translate(':hero controlled the Garden Terror for :time', { hero: who || translate('Someone'), time: clock(v) }),
+  HauntedMinesGraveGolemSpawnedWithSkullCount: v => translate('Grave Golem spawned (:value skulls)', { value: v }),
+  InfernalShrinesInfernalShrineCapturedWithLosingScore: v => translate('Won the shrine (the other team had :value of 40)', { value: v }),
+  InfernalShrinesPunisherKilledWithPunisherType: v => translate(':type Punisher ended', { type: PUNISHERS[v] ?? '' }).trim(),
+  InfernalShrinesPunisherKilledWithSiegeDamageDone: v => translate('doing :value siege damage', { value: v.toLocaleString('en-US') }),
+  InfernalShrinesPunisherKilledWithHeroDamageDone: v => translate('and :value hero damage', { value: v.toLocaleString('en-US') }),
+  SkyTempleShotsFiredWithSkyTempleShotsDamage: v => translate('Temple shots did :value damage', { value: v.toLocaleString('en-US') }),
+  TombOfTheSpiderQueenSoulEatersSpawnedWithTeamScore: v => translate('Webweavers spawned (:value gems)', { value: v }),
+  TowersOfDoomAltarCapturedWithTeamTownsOwned: v => translate('Fired an altar (:value forts held)', { value: v }),
+  TowersOfDoomSixTownEventStartWithEventDurationSeconds: (v, who, clock) => translate('Held all six forts for :time', { time: clock(v) }),
+  BraxisHoldoutZergRushWithLosingZergStrength: v => translate('Won the zerg wave (the other wave was at :value%)', { value: v }),
+  WarheadJunctionNukeLaunch: (v, who) => (who ? translate(':hero launched a nuke', { hero: who }) : translate('Nuke launched')),
+  EscapeFromBraxisCheckpoint: v => (v >= 9 ? translate('Victory') : translate('Reached stage :value', { value: v })),
+  EscapeFromBraxisDifficulty: v => translate('Difficulty: :level', { level: v === 0 ? translate('Normal') : v === 1 ? translate('Hard') : translate('Other') }),
+};
 
 function buildEvents(data, clock) {
   // Hero names in the chosen language, as $heroName does
@@ -347,21 +426,25 @@ function buildEvents(data, clock) {
   });
 
   data.camps.forEach(c => {
-    add(c.t, 'camps', '#d98c40', translate(':team took a :camp', { team: side(c.team), camp: c.type.toLowerCase() }), c.team);
+    add(c.t, 'camps', '#d98c40', translate(':team took a :camp', { team: side(c.team), camp: CAMPS[c.type] ?? c.type.toLowerCase() }), c.team);
   });
 
   // Map objectives: the game reports several stats for one moment, so they're joined into one line
   const moments = new Map();
-  // Objective types start with the map's name ('InfernalShrines...'), which the feed doesn't need
+  // Objective types start with the map's name ('InfernalShrines...'), which an unknown type's fallback doesn't need
   const mapPrefix = (data.game_map || '').replace(/[^A-Za-z]/g, '');
   data.objectives.forEach(o => {
+    const who = o.p >= 0 ? hero(o.p) : null;
+    const known = OBJECTIVES[o.type];
+    const text = known
+      ? known(o.v, who, clock)
+      : humanize(o.type.startsWith(mapPrefix) ? o.type.slice(mapPrefix.length) : o.type) + (o.v >= 0 ? ' ' + o.v.toLocaleString('en-US') : '') + (who ? ' (' + who + ')' : '');
+    if (!text) return;
     const key = o.t + ':' + o.team;
     if (!moments.has(key)) moments.set(key, { t: o.t, team: o.team, parts: [] });
-    const value = o.v >= 0 ? ' ' + o.v.toLocaleString('en-US') : '';
-    const who = o.p >= 0 ? ' (' + hero(o.p) + ')' : '';
-    moments.get(key).parts.push(humanize(o.type.startsWith(mapPrefix) ? o.type.slice(mapPrefix.length) : o.type) + value + who);
+    moments.get(key).parts.push(text);
   });
-  moments.forEach(m => add(m.t, 'objectives', teamColor(m.team), side(m.team) + ': ' + m.parts.join('; '), m.team));
+  moments.forEach(m => add(m.t, 'objectives', teamColor(m.team), side(m.team) + ': ' + m.parts.join(', '), m.team));
 
   data.team_levels.filter(l => TIERS.includes(l.lvl)).forEach(l => {
     add(l.t, 'levels', '#f2b134', translate(':team reached level :level', { team: side(l.team), level: l.lvl }), l.team);
@@ -446,6 +529,7 @@ export default {
     return {
       data: null,
       loading: true,
+      showXp: true,
       error: '',
       tracks: markRaw(new Map()),
       walkable: null,

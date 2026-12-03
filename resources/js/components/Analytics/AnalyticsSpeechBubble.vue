@@ -1,11 +1,11 @@
 <template>
-  <!-- Comic style: the Heroes Profile logo is the announcer, its line in a speech bubble pointing at it. Logo at the top, so long bubbles read down from it. -->
-  <div class="flex items-start gap-4">
+  <!-- The Heroes Profile logo is the announcer, its line beside it on a dark row (teal edge unless edge is off). Logo at the top, so long lines read down from it. -->
+  <div class="flex items-start gap-4 rounded-2xl bg-surface-1 pl-4 pr-5 py-3" :class="{ 'border-l-4 border-teal': edge }">
     <img
       :src="logo"
       alt="Heroes Profile"
       :title="$t('Heroes Profile')"
-      class="w-14 h-auto shrink-0 announcer-logo"
+      class="w-10 h-auto shrink-0 announcer-logo"
       :class="{ talking }"
       @animationend="$emit('done')"
     >
@@ -25,6 +25,8 @@ export default {
     // Fixed two-line height, so a live feed never shifts the page
     twoLines: Boolean,
     title: { type: String, default: '' },
+    // The teal edge on the left (Coaching); the replay announcer goes without
+    edge: { type: Boolean, default: true },
     // Another Heroes Profile logo to speak with (the help chat's Diablo and Xal'atath)
     logo: { type: String, default: '/images/logo/heroesprofilelogo.png' },
   },
@@ -37,55 +39,16 @@ export default {
   animation: announcer-talk 1.1s ease-in-out;
 }
 
-/* A comic speech bubble with its tail pointing left at the logo */
 .speech-bubble {
   position: relative;
-  background: #f4f4f8;
-  color: #111;
-  border: 2px solid #111;
-  border-radius: 1rem;
-  padding: 0.6rem 0.9rem;
   line-height: 1.4;
 }
 
-/* Links stay dark on the light bubble; the site's light hover colours vanish here */
-.speech-bubble :deep(a) {
-  color: inherit;
-}
-
-/* The palette's teal */
-.speech-bubble :deep(a:hover) {
-  color: #008b8b;
-}
-
 .speech-bubble.two-lines {
-  /* Exactly two lines plus padding and border, whatever the text */
-  height: calc(2.8em + 1.2rem + 0.25rem);
+  /* Exactly two lines, whatever the text, level with the logo */
+  height: 2.8em;
   display: flex;
   align-items: center;
-}
-
-/* Level with the middle of the logo (w-14), not the middle of the bubble */
-.speech-bubble::before,
-.speech-bubble::after {
-  content: '';
-  position: absolute;
-  top: 1.75rem;
-  transform: translateY(-50%);
-  border-style: solid;
-}
-
-/* The tail's outline, then its fill on top */
-.speech-bubble::before {
-  left: -0.875rem;
-  border-width: 0.5625rem 0.875rem 0.5625rem 0;
-  border-color: transparent #111 transparent transparent;
-}
-
-.speech-bubble::after {
-  left: -0.625rem;
-  border-width: 0.4375rem 0.6875rem 0.4375rem 0;
-  border-color: transparent #f4f4f8 transparent transparent;
 }
 
 .speech-bubble.pop {

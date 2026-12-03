@@ -19,6 +19,9 @@ export default {
     // Optional, by team (0, 1): colours (hex) and names. Without them the winner is teal and the loser pink.
     teamColors: Array,
     teamNames: Array,
+    // The replay viewer's look: no legend (the page draws its own), team 2's lead mirrored below zero, levels as
+    // steps on a scale without labels, and a shorter chart
+    compact: Boolean,
   },
   data() {
     return {
@@ -30,7 +33,7 @@ export default {
 
 
     let team_one_dataset = Array.isArray(this.data.team_one_differences) ? this.data.team_one_differences : Object.values(this.data.team_one_differences);
-    let team_two_dataset = Array.isArray(this.data.team_two_differences) ? this.data.team_two_differences : Object.values(this.data.team_two_differences);
+    let team_two_dataset = this.mirror(Array.isArray(this.data.team_two_differences) ? this.data.team_two_differences : Object.values(this.data.team_two_differences));
 
     let team_one_level = Array.isArray(this.data.team_one_level) ? this.data.team_one_level : Object.values(this.data.team_one_level);
     let team_two_level = Array.isArray(this.data.team_two_level) ? this.data.team_two_level : Object.values(this.data.team_two_level);
@@ -88,26 +91,29 @@ export default {
             data: winnerLevel,
             backgroundColor: `rgba(${colors[0]}, 1)`,
             borderColor: `rgba(${colors[0]}, 1)`,
-            borderWidth: 1,
+            borderWidth: this.compact ? 2 : 1,
             pointRadius: 0,
             yAxisID: 'y1',
-                  tension: 0.2
+            tension: this.compact ? 0 : 0.2,
+            stepped: this.compact ? 'before' : false,
           },
           {
             label: loserLevelLabel,
             data: loserLevel,
             backgroundColor: `rgba(${colors[1]}, 1)`,
             borderColor: `rgba(${colors[1]}, 1)`,
-            borderWidth: 1,
+            borderWidth: this.compact ? 2 : 1,
             pointRadius: 0,
             yAxisID: 'y1',
-                  tension: 0.2
+            tension: this.compact ? 0 : 0.2,
+            stepped: this.compact ? 'before' : false,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: this.compact ? { legend: { display: false } } : {},
         scales: {
           x: {
             grid: {
@@ -125,8 +131,10 @@ export default {
             },
             ticks: {
               display: true,
+              // Mirrored, both sides read as a lead
+              callback: this.compact ? value => Math.abs(value).toLocaleString('en-US') : undefined,
             },
-            title: { display: true, text: 'Experience' },
+            title: { display: !this.compact, text: 'Experience' },
           },
           // Levels on their own scale, on the right so the two don't read as one
           y1: {
@@ -136,18 +144,18 @@ export default {
               display: false,
             },
             ticks: {
-              display: true,
+              display: !this.compact,
             },
-            title: { display: true, text: 'Level' },
+            title: { display: !this.compact, text: 'Level' },
           },
         },
       },
     });
 
     // Provide predictable chart height while still allowing responsive width.
-    this.$refs.chartCanvas.style.height = '400px';
+    this.$refs.chartCanvas.style.height = this.compact ? '18.875rem' : '400px';
     if (window.innerWidth < 1024) {
-      this.$refs.chartCanvas.style.height = '260px';
+      this.$refs.chartCanvas.style.height = this.compact ? '16.25rem' : '260px';
     }
   },
   watch: {
@@ -158,7 +166,7 @@ export default {
       if (!chart) return;
       const list = value => (Array.isArray(value) ? value : Object.values(value));
       const teamOne = list(newData.team_one_differences);
-      const teamTwo = list(newData.team_two_differences);
+      const teamTwo = this.mirror(list(newData.team_two_differences));
       const levelOne = list(newData.team_one_level);
       const levelTwo = list(newData.team_two_level);
       const [winnerExp, loserExp, winnerLevel, loserLevel] = this.winner == 0
@@ -172,6 +180,10 @@ export default {
     },
   },
   methods: {
+    // Compact: team 2's lead drawn below zero
+    mirror(values) {
+      return this.compact ? values.map(v => (v === null ? v : -v)) : values;
+    },
     // '#315bb6' -> '49, 91, 182'
     rgba(hex) {
       return [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)).join(', ');

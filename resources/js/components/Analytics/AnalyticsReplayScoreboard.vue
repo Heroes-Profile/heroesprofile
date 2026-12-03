@@ -1,13 +1,14 @@
 <template>
   <!-- One row like the game's bar; scaled down to fit when the column is narrower than the bar.
        Portraits are the rectangle art's own shape (310x451), 55x80, so none of it is cropped. -->
-  <div ref="frame" class="w-full flex justify-center bg-surface rounded-panel p-2 mb-2 overflow-hidden">
-  <div ref="bar" class="flex items-stretch justify-center gap-2 w-max" :style="{ zoom: scale }">
+  <div ref="frame" class="w-full flex justify-center overflow-hidden">
+  <!-- overlay: on the map's top edge, on a see-through panel like the game's own bar -->
+  <div ref="bar" class="flex items-stretch justify-center gap-3 md:gap-6 py-2 w-max" :class="{ 'pointer-events-auto bg-surface/85 rounded-b-2xl px-4': overlay }" :style="{ zoom: scale }">
     <!-- Blue heroes -->
-    <div class="flex gap-1">
-      <div v-for="hero in heroesOn(0)" :key="hero.idx" class="flex flex-col items-center gap-1">
+    <div class="flex gap-1 md:gap-2">
+      <div v-for="hero in heroesOn(0)" :key="hero.idx" class="relative">
         <div
-          class="relative cursor-pointer rounded overflow-hidden w-[3.4375rem] [&_div]:!w-[3.4375rem] [&_img]:!w-[3.4375rem] [&_img]:!min-w-0 [&_img]:object-contain"
+          class="relative cursor-pointer rounded-[0.625rem] overflow-hidden w-14 [&_div]:!w-14 [&_img]:!w-14 [&_img]:!min-w-0 [&_img]:object-contain"
           :class="{ 'ring-2 ring-lyellow': hero.idx === selected }"
           @click="$emit('select', hero.idx)"
         >
@@ -17,35 +18,26 @@
           </div>
           <div class="absolute bottom-0 inset-x-0 h-1 pointer-events-none" :style="{ background: teamColor(0) }"></div>
         </div>
-        <talent-image-wrapper v-if="hero.heroic" :talent="hero.heroic" :size="'small'"></talent-image-wrapper>
-        <div v-else class="w-10 h-10"></div>
+        <!-- The level 10 pick, on the portrait's corner once it's taken -->
+        <talent-image-wrapper v-if="hero.heroic" class="absolute -top-1 -right-1 z-[1] scale-[0.75] origin-top-right" :talent="hero.heroic" :size="'small'"></talent-image-wrapper>
       </div>
     </div>
 
-    <!-- Clock, team levels and progress to the next level -->
-    <div class="flex flex-col items-center justify-center min-w-[9em]">
-      <span class="inline-flex items-center gap-1">
-        <span class="text-lg">{{ clock(t) }}</span>
-        <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-          <slot><p class="text-sm p-2 text-left">{{ $t('The big numbers are team levels, with progress to the next level below. A number over a portrait is seconds until that hero respawns.') }}</p></slot>
-        </round-image>
-      </span>
+    <!-- Clock and team levels -->
+    <div class="flex flex-col items-center justify-center gap-1 px-1 md:px-4 md:min-w-[9em]">
+      <span class="text-lg font-semibold">{{ clock(t) }}</span>
       <div class="flex items-center gap-3">
         <span class="text-4xl font-bold" :style="{ color: teamColor(0) }">{{ levels[0].level }}</span>
-        <span class="text-subtext">{{ $t('vs') }}</span>
+        <span class="text-sm font-medium text-subtext">{{ $t('vs') }}</span>
         <span class="text-4xl font-bold" :style="{ color: teamColor(1) }">{{ levels[1].level }}</span>
-      </div>
-      <div class="flex gap-2 w-full mt-1">
-        <stat-bar class="flex-1" :value="levels[0].progress" :display-text="''" color="blue"></stat-bar>
-        <stat-bar class="flex-1" :value="levels[1].progress" :display-text="''" color="red"></stat-bar>
       </div>
     </div>
 
     <!-- Red heroes -->
-    <div class="flex gap-1">
-      <div v-for="hero in heroesOn(1)" :key="hero.idx" class="flex flex-col items-center gap-1">
+    <div class="flex gap-1 md:gap-2">
+      <div v-for="hero in heroesOn(1)" :key="hero.idx" class="relative">
         <div
-          class="relative cursor-pointer rounded overflow-hidden w-[3.4375rem] [&_div]:!w-[3.4375rem] [&_img]:!w-[3.4375rem] [&_img]:!min-w-0 [&_img]:object-contain"
+          class="relative cursor-pointer rounded-[0.625rem] overflow-hidden w-14 [&_div]:!w-14 [&_img]:!w-14 [&_img]:!min-w-0 [&_img]:object-contain"
           :class="{ 'ring-2 ring-lyellow': hero.idx === selected }"
           @click="$emit('select', hero.idx)"
         >
@@ -55,8 +47,8 @@
           </div>
           <div class="absolute bottom-0 inset-x-0 h-1 pointer-events-none" :style="{ background: teamColor(1) }"></div>
         </div>
-        <talent-image-wrapper v-if="hero.heroic" :talent="hero.heroic" :size="'small'"></talent-image-wrapper>
-        <div v-else class="w-10 h-10"></div>
+        <!-- The level 10 pick, on the portrait's corner once it's taken -->
+        <talent-image-wrapper v-if="hero.heroic" class="absolute -top-1 -right-1 z-[1] scale-[0.75] origin-top-right" :talent="hero.heroic" :size="'small'"></talent-image-wrapper>
       </div>
     </div>
   </div>
@@ -78,6 +70,8 @@ export default {
     data: Object,
     t: Number,
     selected: { type: Number, default: null },
+    // Drawn over the map's top edge
+    overlay: Boolean,
   },
   emits: ['select'],
   data() {
@@ -139,7 +133,7 @@ export default {
       // The bar's natural width is its width at the current zoom divided by that zoom
       const natural = bar.getBoundingClientRect().width / this.scale;
       const room = frame.clientWidth - 16;
-      this.scale = natural > room ? Math.max(0.5, room / natural) : 1;
+      this.scale = natural > room ? Math.max(0.3, room / natural) : 1;
     },
     heroesOn(team) {
       return this.data.players.filter(p => p.team === team).map(p => ({

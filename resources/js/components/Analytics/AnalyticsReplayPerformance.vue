@@ -1,5 +1,8 @@
 <template>
-  <analytics-heading class="mt-4" :title="'How each player played'" :takeaway="allowed ? takeaway : null">
+  <analytics-heading class="mt-8" :title="'How each player played'" :takeaway="allowed ? takeaway : null">
+    <template v-if="analyticsUrl" #right>
+      <a class="text-header whitespace-nowrap link-more" :href="analyticsUrl">{{ $t('All analytics for this match') }}</a>
+    </template>
     <template #info>
       {{ $t("Each player's numbers from this game, against the same hero on the same map in our global sample of games with the same result: a loss against losses, a win against wins, so a good game on a losing team still rates well. 50 is a typical game; higher is better. Each area weights its numbers by how much they go with winning on that hero. Winners usually is the middle half of that hero's wins on the map, to show how far a number is from a winning game.") }}
     </template>
@@ -38,13 +41,25 @@
       <!-- Every player at a glance; click one for their breakdown -->
       <scroll-hint-container><table class="w-full rounded-table mb-6">
         <thead>
-          <tr><th>{{ $t('Player') }}</th><th>{{ $t('Overall') }}</th><th v-for="area in areas" :key="area.key">{{ area.label }}</th></tr>
+          <tr>
+            <th>{{ $t('Player') }}</th>
+            <th
+              v-for="col in sortColumns"
+              :key="col.key"
+              tabindex="0"
+              class="cursor-pointer"
+              :class="{ 'bg-teal text-white': sortKey === col.key }"
+              @click="sortTable(col.key)"
+              @keydown.enter.prevent="sortTable(col.key)"
+              @keydown.space.prevent="sortTable(col.key)"
+            >{{ col.label }}<sort-indicator :column="col.key" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+          </tr>
         </thead>
         <!-- Grouped by team as the match page's Match Scores is: a row naming the team and its result, then its players -->
         <tbody>
           <template v-for="group in teamGroups" :key="group.team">
             <tr>
-              <td :colspan="areas.length + 2" class="py-2 px-3 text-left text-xs font-semibold uppercase text-subtext"><span class="sticky left-3"><span :class="['inline-block w-1.5 h-1.5 rounded-full mr-2 align-middle', group.won ? 'bg-win' : 'bg-loss']"></span>{{ group.label }}</span></td>
+              <td :colspan="areas.length + 2" class="py-2 px-3 text-left text-xs font-semibold uppercase text-subtext"><span class="sticky left-3"><span class="inline-block w-1 h-3.5 rounded-sm mr-2 align-middle" :style="{ background: teamColor(group.team) }"></span>{{ group.label }}</span></td>
             </tr>
             <tr
               v-for="row in group.rows"
@@ -71,17 +86,17 @@
                   </span>
                 </span>
               </td>
-              <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" color="teal"></stat-bar></td>
+              <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" :color="row.player.team === 0 ? 'teal' : 'red'"></stat-bar></td>
               <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
             </tr>
           </template>
         </tbody>
       </table></scroll-hint-container>
 
-      <div v-if="current" ref="breakdown" class="scroll-mt-4">
+      <div v-if="current && picked" ref="breakdown" class="scroll-mt-4">
         <h3 class="text-xl font-bold">{{ currentName }}</h3>
         <p v-if="playerTakeaway" class="text-sm text-subtext mt-1 mb-3">{{ playerTakeaway }}</p>
-        <multi-tab-button :options="areaOptions" v-model="area" class="mb-3"></multi-tab-button>
+        <tab-button class="mb-3" :tabs="areaOptions.map(a => ({ key: a.key, text: a.label }))" :ignoreclick="true" :overridedefaultside="area" @tab-click="area = $event"></tab-button>
         <p v-if="fellBack" class="text-sm mb-2">{{ $t("Some of these compare with :hero's games on every map, because the sample has too few on this one.", { hero: $heroName(current.player.hero) }) }}</p>
         <scroll-hint-container><table class="w-full rounded-table mb-4">
           <thead>
@@ -127,6 +142,7 @@
 <script>
 import analytics from '../../utils/analyticsFormat.js';
 import { translate } from '../../utils/translate';
+import { teamColor } from '../../utils/mapAssets.js';
 
 const AREAS = [
   { key: 'combat', label: translate('Combat') },
@@ -193,6 +209,8 @@ export default {
     trialAvailable: Boolean,
     trialStage: String,
     trialDays: { type: Number, default: 7 },
+    // The match's full Analytics page, when the viewer can open it
+    analyticsUrl: { type: String, default: null },
   },
   emits: ['select'],
   data() {
@@ -202,6 +220,10 @@ export default {
       error: '',
       area: 'combat',
       areas: AREAS,
+      sortKey: 'overall',
+      sortDir: 'desc',
+      // The breakdown opens once a player is picked here or anywhere on the viewer
+      picked: false,
     };
   },
   async mounted() {
@@ -216,16 +238,25 @@ export default {
     }
   },
   computed: {
-    // Highest overall first, unrated last
+    sortColumns() {
+      return [{ key: 'overall', label: this.$t('Overall') }, ...this.areas];
+    },
+    // By the sorted column, unrated last
     rows() {
       if (!this.data) return [];
       const byIdx = Object.fromEntries(this.data.players.map(p => [p.idx, p]));
+      const value = row => (this.sortKey === 'overall' ? row.overall : row.areas[this.sortKey]?.rating) ?? null;
+      const dir = this.sortDir === 'asc' ? -1 : 1;
       return this.players
         .filter(p => byIdx[p.idx])
         .map(p => ({ ...byIdx[p.idx], player: p }))
-        .sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.player.team - b.player.team || a.idx - b.idx);
+        .sort((a, b) => {
+          const va = value(a), vb = value(b);
+          if (va === null || vb === null) return (va === null) - (vb === null) || a.idx - b.idx;
+          return dir * (vb - va) || a.player.team - b.player.team || a.idx - b.idx;
+        });
     },
-    // Blue then Red, as the replay viewer names them, each by Overall
+    // Blue then Red, as the replay viewer names them, each by the sorted column
     teamGroups() {
       return [0, 1].map(team => {
         const rows = this.rows.filter(row => row.player.team === team);
@@ -261,7 +292,7 @@ export default {
       if (!rated.length) return null;
       const best = rated.reduce((a, b) => (b.overall > a.overall ? b : a));
       const hero = this.$heroName(best.player.hero);
-      return this.$t('Best game: :player on :hero (:rating).', { player: best.player.battletag || hero, hero, rating: Math.round(best.overall) });
+      return this.$t('Best game: :player on :hero (:rating).', { player: best.player.battletag || hero, hero, rating: Math.round(best.overall) }) + ' ' + this.$t('Each score rates the player against the same hero on the same map.');
     },
     // The selected player's strongest and weakest areas
     playerTakeaway() {
@@ -273,6 +304,9 @@ export default {
     },
   },
   watch: {
+    selected() {
+      this.picked = true;
+    },
     // Keep the open area when the new player has it, otherwise open their weakest
     current(row) {
       if (!row) return;
@@ -284,9 +318,18 @@ export default {
   methods: {
     // Only clicks here scroll; picking on the map or scoreboard stays put
     pick(idx) {
+      this.picked = true;
       this.$emit('select', idx);
       this.$nextTick(() => this.$refs.breakdown?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     },
+    sortTable(key) {
+      if (this.sortKey === key) this.sortDir = this.sortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        this.sortKey = key;
+        this.sortDir = 'desc';
+      }
+    },
+    teamColor,
     ratingText(block) {
       return block && block.rating !== null ? Math.round(block.rating) : '-';
     },

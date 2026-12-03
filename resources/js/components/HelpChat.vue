@@ -91,7 +91,7 @@
       <!-- Phones' first visit, instead of opening the panel over the page -->
       <div v-if="teaser && !open" class="help-teaser animate-bounce flex items-center gap-2 rounded-xl pl-3 pr-1 py-1 text-sm">
         <button class="text-left" @click="toggle"><span class="font-bold">{{ $t('New:') }}</span> {{ $t('questions? Ask here') }}</button>
-        <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-black/10" :aria-label="$t('Dismiss')" :title="$t('Dismiss')" @click="teaser = false">
+        <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10" :aria-label="$t('Dismiss')" :title="$t('Dismiss')" @click="teaser = false">
           <basil-icon name="cross"></basil-icon>
         </button>
       </div>
@@ -374,8 +374,8 @@ export default {
 <style scoped>
 /* The speech bubble's colours */
 .help-teaser {
-  background: #f4f4f8;
-  color: #111;
-  border: 2px solid #111;
+  background: #282b36;
+  color: #fff;
+  border: 2px solid #008b8b;
 }
 </style>
