@@ -45,6 +45,15 @@
                 </div>
               </div>
 
+              <!-- One map's board: its name, then the top players with their Map MMR -->
+              <div v-else-if="feature.key === 'mapleaderboard'" class="h-full flex flex-col gap-1">
+                <span class="rounded-sm bg-teal px-2 py-1 w-fit font-bold">{{ $mapName('Alterac Pass') }}</span>
+                <div v-for="(player, index) in sampleMapLeaders" :key="player.name" class="flex-1 flex items-center gap-2 rounded-sm bg-surface px-2">
+                  <span class="w-3 text-subtext tabular-nums">{{ index + 1 }}</span><span class="flex-1 truncate">{{ player.name }}</span>
+                  <span class="tabular-nums font-bold">{{ player.mmr }}</span>
+                </div>
+              </div>
+
               <!-- The app's window: its replay list with each upload's status -->
               <div v-else-if="feature.key === 'uploader'" class="h-full rounded-sm bg-surface flex flex-col overflow-hidden">
                 <div class="flex items-center gap-1 px-2 py-1 bg-surface-3">
@@ -112,6 +121,16 @@
                   <span class="w-3 h-3 rounded-sm bg-surface-3"></span><span class="flex-1 h-1 rounded bg-surface-3"></span>
                   <span class="tabular-nums">{{ match % 2 ? '2 - 1' : '0 - 2' }}</span>
                   <span class="flex-1 h-1 rounded bg-surface-3"></span><span class="w-3 h-3 rounded-sm bg-surface-3"></span>
+                </div>
+              </div>
+
+              <!-- A bar per week day, then a strip of the day's hours shaded by win rate -->
+              <div v-else-if="feature.key === 'timeofday'" class="h-full flex flex-col gap-2">
+                <div class="flex-1 rounded-sm bg-surface p-1.5 flex items-end gap-1">
+                  <span v-for="(rate, index) in [52, 48, 55, 50, 47, 58, 53]" :key="index" :class="['flex-1 rounded-t-sm', rate >= 50 ? 'bg-teal' : 'bg-red']" :style="{ height: (rate - 40) * 5 + '%' }"></span>
+                </div>
+                <div class="h-5 rounded-sm overflow-hidden flex gap-px">
+                  <span v-for="(rate, hour) in hourRates" :key="hour" class="flex-1" :style="{ backgroundColor: rate >= 50 ? `rgba(0, 139, 139, ${0.3 + (rate - 50) / 10})` : `rgba(229, 70, 29, ${0.3 + (50 - rate) / 10})` }"></span>
                 </div>
               </div>
 
@@ -640,6 +659,7 @@ export default {
         { key: 'analytics', title: 'Analytics', text: 'Deep stats from your own replays: positioning, objectives, deaths, coaching and more. Try it on a sample.', href: '/Analytics/Sample' },
         { key: 'replay', title: 'Replay viewer', text: 'Watch any analysed game play out on the map, with the win chance and a commentary as it goes.', href: '/Analytics/Sample/Match/Single' },
         { key: 'mapmmr', title: 'Map MMR', text: 'A rating for every map you play, on the MMR page, the leaderboards, the map pages and each match.', href: '/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass' },
+        { key: 'mapleaderboard', title: 'Map MMR leaderboards', text: 'The top players on every map by their Map MMR, beside the leaderboards by player, hero and role.', href: '/Global/Leaderboard?type=Map&map=Alterac+Pass' },
         { key: 'uploader', title: 'A new Replay Uploader', text: 'Rebuilt for Windows, macOS and Linux: signed builds on all three, updates that install themselves, a window you can scale, and it lives in the tray.', href: '/Upload' },
         { key: 'realrank', title: 'Real rank tracking', text: 'Your Storm League rank as the game shows it, read from the loading screen by the Replay Uploader: on your profile, on its own leaderboard and as a filter for global stats.', href: '/Upload' },
         { key: 'overview', title: 'Hero overview', text: 'One hero over every patch since launch: win, pick and ban rates per patch, maps, matchups and builds.', href: '/Global/Hero/Abathur' },
@@ -649,6 +669,7 @@ export default {
         { key: 'timeframes', title: 'Two major patches at once', text: 'Global stats can span any two major patches, by major patch, sub patch or each build.', href: '/Global/Hero' },
         { key: 'prediction', title: 'Match Prediction streaks', text: 'Your record by season, a streak for each visit, and practice rounds you can skip.', href: '/Match/Prediction/Game' },
         { key: 'esports', title: 'Every esports league', text: 'Every league now has the player, team and match pages NGS has, with standings and recent matches.', href: '/Esports' },
+        { key: 'timeofday', title: 'Week day and time of day win rates', text: 'Your win rate on each day of the week and at each hour of the day, on your profile. Show them to everyone from your settings.', href: '/Player/Zemill/67280/1' },
         { key: 'team', title: 'Team page', text: 'Meet the people behind Heroes Profile and what each of them works on.', href: '/Team' },
         { key: 'settings', title: 'Profile settings', text: 'Show your Week Day and Time of Day Win Rates to everyone, keep the classic design if you prefer it, and your language is saved to your account.', href: '/Profile/Settings' },
       ],
@@ -662,7 +683,14 @@ export default {
         { title: 'Faster pages', text: 'Each page loads only its own code, and the language files download once and stay cached.' },
         { title: 'Smarter caching', text: 'Player pages add each new game to what is stored instead of starting over, and global stats and leaderboards refresh in the background.' },
         { title: 'Steadier servers', text: 'Production settings, compiled code kept in memory, and workers that restart before memory builds up, so a heavy page can\'t take the site down.' },
-        { title: 'Safer accounts', text: 'A security review of the entire site.' },
+        { title: 'Improved security', text: 'A security review of the entire site.' },
+      ],
+      // Made-up win rates for each hour, for the time of day sketch
+      hourRates: [49, 51, 53, 47, 45, 48, 50, 52, 54, 55, 53, 51, 50, 49, 52, 56, 57, 55, 53, 51, 48, 46, 47, 50],
+      sampleMapLeaders: [
+        { name: 'Zemill', mmr: '3,214' },
+        { name: 'Abathur', mmr: '3,102' },
+        { name: 'Zeratul', mmr: '3,047' },
       ],
       sampleUploads: [
         { map: 'Cursed Hollow', done: true },
