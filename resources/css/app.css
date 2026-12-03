@@ -284,17 +284,13 @@ body{
   font-size: calc(1rem * var(--text-scale));
 }
 
-/* Fine grain over the page's background gradient so it doesn't band. Lighter and darker in equal amounts (soft-light
-   around mid grey), so the page keeps its brightness. Under the content: body isolates, the layer sits at z-index -1 */
-.bg-dither{ isolation: isolate; }
-.bg-dither::before{
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.16 0 0 0 0.405 0.16 0 0 0 0.405 0.16 0 0 0 0.405 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* The page's blue glow, with a fine grain over it so the gradient doesn't band. The grain is a tile of faint light and
+   dark specks, weighted so the page keeps its brightness; a plain background layer, so it costs nothing to scroll */
+.page-background{
+  background-image:
+    url('/images/redesign/dither.png'),
+    radial-gradient(ellipse 137.5rem 193.75rem at 50% 9.6875rem, rgba(33,61,122,0.6), rgba(33,61,122,0.57) 12.5%, rgba(33,61,122,0.48) 25%, rgba(33,61,122,0.37) 37.5%, rgba(33,61,122,0.25) 50%, rgba(33,61,122,0.14) 62.5%, rgba(33,61,122,0.07) 75%, rgba(33,61,122,0.03) 87.5%, transparent);
+  background-repeat: repeat, no-repeat;
 }
 
 

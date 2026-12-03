@@ -157,7 +157,7 @@
     <style>.void-eye-img{ background-image: url('{{ asset('images/event/xalatath/void-eye.svg') }}'); }</style>
 
 </head>
-<body class="bg-page bg-[radial-gradient(ellipse_137.5rem_193.75rem_at_50%_9.6875rem,rgba(33,61,122,0.6),rgba(33,61,122,0.57)_12.5%,rgba(33,61,122,0.48)_25%,rgba(33,61,122,0.37)_37.5%,rgba(33,61,122,0.25)_50%,rgba(33,61,122,0.14)_62.5%,rgba(33,61,122,0.07)_75%,rgba(33,61,122,0.03)_87.5%,transparent)] bg-no-repeat bg-dither text-white dark-mode">
+<body class="bg-page page-background text-white dark-mode">
   {{-- The text size scales with 100vw (app.css). Chrome first works that out without the scrollbar's gutter and only
        redoes it when <html> next changes (the ad check, a menu), so the page shrank a little after loading. A layout
        and a class change here settle it before anything is drawn --}}
