@@ -3,9 +3,155 @@
     <page-heading :heading="'The 2026 Redesign'" :subheading="'What changed on Heroes Profile'"></page-heading>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-10">
+      <!-- The redesign itself, or the other things new in this update -->
+      <div>
+        <tab-button tab1text="2026 Redesign" tab2text="More" :ignoreclick="true" :overridedefaultside="more ? 'right' : 'left'" @tab-click="(side) => more = side === 'right'"></tab-button>
+      </div>
+
+      <panel-box v-if="more" title="New in this update and 2026"subtitle="Not just a new look: these came with it." :divider="false">
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div v-for="feature in featureCards" :key="feature.key" class="rounded-control bg-surface-1 p-4 flex flex-col gap-3">
+            <!-- Title and address one line each, an empty line where there's no page, so every card's sketch starts level -->
+            <div class="min-w-0">
+              <h3 class="text-lg font-bold truncate" :title="$t(feature.title)">{{ $t(feature.title) }}</h3>
+              <!-- Which page it is, so cards on neighbouring pages (the hero stats and the hero guides) can't be mixed up -->
+              <a v-if="feature.href" :href="feature.href" class="block text-xs text-subtext hover:text-white truncate" :title="'heroesprofile.com' + feature.href">heroesprofile.com{{ feature.href }}</a>
+              <span v-else class="block text-xs" aria-hidden="true">&nbsp;</span>
+            </div>
+            <!-- A small sketch of each, in the site's own colours -->
+            <div class="h-32 rounded-lg overflow-hidden bg-page p-2 text-[0.625rem] leading-tight select-none" aria-hidden="true">
+
+              <div v-if="feature.key === 'analytics'" class="h-full grid grid-cols-[1fr_2fr] gap-1.5">
+                <div class="flex flex-col gap-1">
+                  <span v-for="tab in 5" :key="tab" :class="['flex-1 rounded-sm', tab === 2 ? 'bg-teal' : 'bg-surface']"></span>
+                </div>
+                <div class="rounded-sm bg-surface p-1.5 flex items-end gap-1">
+                  <span v-for="(height, index) in [40, 65, 50, 85, 70, 55, 90]" :key="index" :class="['flex-1 rounded-t-sm', index === 6 ? 'bg-teal' : 'bg-surface-3']" :style="{ height: height + '%' }"></span>
+                </div>
+              </div>
+
+              <div v-else-if="feature.key === 'replay'" class="h-full flex flex-col gap-1">
+                <div class="h-1.5 rounded-sm flex overflow-hidden"><span class="w-[58%] bg-teal"></span><span class="flex-1 bg-red"></span></div>
+                <div class="relative flex-1 rounded-sm bg-surface overflow-hidden">
+                  <span v-for="dot in replayDots" :key="dot.x + '-' + dot.y" class="absolute w-2 h-2 rounded-full" :class="dot.blue ? 'bg-teal' : 'bg-red'" :style="{ left: dot.x + '%', top: dot.y + '%' }"></span>
+                </div>
+                <div class="h-1 rounded-sm bg-surface-3"><div class="h-full w-2/5 rounded-sm bg-white"></div></div>
+              </div>
+
+              <div v-else-if="feature.key === 'mapmmr'" class="h-full flex flex-col gap-1.5">
+                <div v-for="map in sampleMaps" :key="map.name" class="flex items-center gap-2 rounded-control bg-surface px-2 py-1.5">
+                  <span class="flex-1 truncate">{{ $mapName(map.name) }}</span><span class="tabular-nums font-bold">{{ map.mmr }}</span>
+                  <span class="rounded-control px-1.5 py-0.5" :style="{ backgroundColor: map.colour }">{{ $t(map.league) }}</span>
+                </div>
+              </div>
+
+              <!-- The app's window: its replay list with each upload's status -->
+              <div v-else-if="feature.key === 'uploader'" class="h-full rounded-sm bg-surface flex flex-col overflow-hidden">
+                <div class="flex items-center gap-1 px-2 py-1 bg-surface-3">
+                  <span v-for="dot in 3" :key="dot" class="w-1.5 h-1.5 rounded-full bg-subtext"></span>
+                  <span class="ml-1 truncate">Heroes Profile Uploader</span>
+                </div>
+                <div class="flex-1 flex flex-col gap-1 p-1.5">
+                  <div v-for="(upload, index) in sampleUploads" :key="index" class="flex-1 rounded-sm bg-surface-1 px-1.5 flex items-center gap-2">
+                    <span class="flex-1 truncate">{{ $mapName(upload.map) }}</span>
+                    <span :class="upload.done ? 'text-win' : 'text-subtext'">{{ upload.done ? $t('Uploaded') : $t('Uploading') }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="feature.key === 'realrank'" class="h-full flex flex-col gap-1.5">
+                <div v-for="(player, index) in sampleRanks" :key="player.name" class="flex items-center gap-2 rounded-control bg-surface px-2 py-1.5">
+                  <span class="w-3 text-subtext tabular-nums">{{ index + 1 }}</span><span class="flex-1 truncate">{{ player.name }}</span>
+                  <span class="rounded-control px-1.5 py-0.5" :style="{ backgroundColor: player.colour }">{{ $t(player.league) }} {{ player.tier }}</span>
+                </div>
+              </div>
+
+              <div v-else-if="feature.key === 'overview'" class="h-full rounded-sm bg-surface p-1.5">
+                <svg viewBox="0 0 100 50" preserveAspectRatio="none" class="w-full h-full">
+                  <polyline points="0,30 12,26 24,32 36,22 48,24 60,14 72,18 84,12 100,16 100,50 0,50" class="fill-teal/30"></polyline>
+                  <polyline points="0,30 12,26 24,32 36,22 48,24 60,14 72,18 84,12 100,16" fill="none" class="stroke-teal" stroke-width="1.5" vector-effect="non-scaling-stroke"></polyline>
+                </svg>
+              </div>
+
+              <div v-else-if="feature.key === 'heropages'" class="h-full flex flex-col gap-1.5">
+                <div v-for="tier in [1, 4, 7]" :key="tier" class="flex items-center gap-1.5">
+                  <span class="w-5 text-subtext tabular-nums">{{ tier }}</span>
+                  <span v-for="talent in 3" :key="talent" :class="['w-6 h-6 rounded-sm', talent === 2 ? 'bg-teal' : 'bg-surface-3']"></span>
+                </div>
+                <div class="mt-auto h-1 rounded-sm bg-surface-3"><div class="h-full w-3/5 rounded-sm bg-teal"></div></div>
+              </div>
+
+              <div v-else-if="feature.key === 'help'" class="h-full flex flex-col justify-end gap-1.5">
+                <span class="self-end max-w-[75%] rounded bg-teal px-2 py-1.5">{{ $t('How is HP Rating worked out?') }}</span>
+                <span class="self-start max-w-[85%] rounded bg-surface-1 px-2 py-1.5">{{ $t('It compares your stats with other players on the same hero and map.') }}</span>
+              </div>
+
+              <div v-else-if="feature.key === 'languages'" class="h-full grid grid-cols-2 gap-1 content-start">
+                <span v-for="language in languages" :key="language" class="rounded-sm bg-surface px-1.5 py-0.5 truncate">{{ language }}</span>
+              </div>
+
+              <div v-else-if="feature.key === 'timeframes'" class="h-full flex flex-col gap-1">
+                <span class="text-subtext">{{ $t('Timeframes') }}</span>
+                <span v-for="patch in ['2.55', '2.54', '2.53']" :key="patch" class="flex items-center gap-1.5 rounded-sm bg-surface px-1.5 py-1">
+                  <span :class="['w-2.5 h-2.5 rounded-sm', patch === '2.53' ? 'bg-surface-3' : 'bg-teal']"></span>{{ patch }}
+                </span>
+              </div>
+
+              <div v-else-if="feature.key === 'prediction'" class="h-full flex flex-col gap-1.5">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="rounded-control bg-surface px-2 py-1.5"><div class="text-subtext">{{ $t('Best streak this visit') }}</div><div class="text-base font-bold">7</div></div>
+                  <div class="rounded-control bg-surface px-2 py-1.5"><div class="text-subtext">{{ $t('Win Rate') }}</div><div class="text-base font-bold">64%</div></div>
+                </div>
+                <div class="flex gap-1">
+                  <span v-for="(hit, index) in [1, 1, 0, 1, 1, 1, 0, 1]" :key="index" :class="['flex-1 h-3 rounded-sm', hit ? 'bg-win' : 'bg-loss']"></span>
+                </div>
+              </div>
+
+              <div v-else-if="feature.key === 'esports'" class="h-full flex flex-col gap-1">
+                <div v-for="match in 4" :key="match" class="rounded-control bg-surface px-2 py-1 flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-sm bg-surface-3"></span><span class="flex-1 h-1 rounded bg-surface-3"></span>
+                  <span class="tabular-nums">{{ match % 2 ? '2 - 1' : '0 - 2' }}</span>
+                  <span class="flex-1 h-1 rounded bg-surface-3"></span><span class="w-3 h-3 rounded-sm bg-surface-3"></span>
+                </div>
+              </div>
+
+              <!-- A card per person: portrait, name and role -->
+              <div v-else-if="feature.key === 'team'" class="h-full grid grid-cols-3 gap-1.5">
+                <div v-for="person in 3" :key="person" class="rounded-sm bg-surface flex flex-col items-center justify-center gap-1.5 p-1.5">
+                  <span class="w-8 h-8 rounded-full bg-surface-3"></span>
+                  <span class="w-4/5 h-1.5 rounded bg-surface-3"></span>
+                  <span class="w-3/5 h-1 rounded bg-teal"></span>
+                </div>
+              </div>
+
+              <div v-else-if="feature.key === 'settings'" class="h-full flex flex-col gap-1">
+                <div v-for="setting in sampleSettings" :key="setting.label" class="flex-1 rounded-sm bg-surface px-2 flex items-center gap-2">
+                  <span class="flex-1 truncate">{{ $t(setting.label) }}</span>
+                  <span class="rounded-sm bg-surface-3 px-1.5 py-0.5">{{ setting.value }}</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-sm text-subtext flex-1">{{ $t(feature.text, { count: languages.length }) }}</p>
+            <a v-if="feature.href" :href="feature.href" class="inline-flex items-center w-fit text-lteal text-sm link-more">{{ $t('Open the page') }}</a>
+          </div>
+        </div>
+      </panel-box>
+
+      <!-- Server and backend work that came with the update -->
+      <panel-box v-if="more" title="Under the hood" subtitle="Faster, steadier and safer behind the scenes." :divider="false">
+        <div class="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div v-for="item in backendCards" :key="item.title" class="rounded-control bg-surface-1 p-4 flex flex-col gap-2">
+            <h3 class="text-lg font-bold">{{ $t(item.title) }}</h3>
+            <p class="text-sm text-subtext">{{ $t(item.text) }}</p>
+          </div>
+        </div>
+      </panel-box>
+
+      <template v-else>
       <!-- The same pages screenshotted on the old site and the new one; drag the handle to wipe between them -->
-      <section class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-end justify-between gap-4">
+      <panel-box :divider="false">
+        <!-- The width of the nav card under it, so the toggle ends at its right edge -->
+        <div class="w-full max-w-[105rem] mx-auto flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold">{{ $t('Side by side') }}</h2>
             <p class="text-sm text-subtext mt-1">{{ $t('Browse the site with its own menus: each page shows on the old site and the new one. Drag the handle to compare.') }}</p>
@@ -15,7 +161,7 @@
         </div>
         <!-- A copy of the site's nav, on the nav's own classes; its links pick a screenshot instead of leaving the page.
              Desktop opens menus on hover like the real nav, phones on a tap -->
-        <nav class="main-navigation-wrapper w-full max-w-[105rem] mx-auto rounded bg-surface px-4 md:px-6 py-1 flex max-md:flex-col md:items-center gap-x-6 text-sm" :aria-label="$t('Side by side')">
+        <nav class="main-navigation-wrapper w-full max-w-[105rem] mx-auto rounded bg-surface-1 px-4 md:px-6 py-1 flex max-md:flex-col md:items-center gap-x-6 text-sm" :aria-label="$t('Side by side')">
           <a href="#" :class="['flex shrink-0 items-center whitespace-nowrap font-logo text-xl max-md:self-center max-md:py-2']" @click.prevent="pickScreenshot('home')">
             Heroes<img class="w-8 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" alt="" />Profile
           </a>
@@ -58,11 +204,11 @@
             </template>
           </div>
         </nav>
-        <div :class="['relative w-full mx-auto rounded overflow-hidden select-none bg-surface', phoneShots ? 'max-w-[24rem] aspect-[390/844]' : 'max-w-[105rem] aspect-video']" :style="{ '--wipe': wipe + '%' }">
-          <img :src="`/images/redesign/2026/${screenshot}-after${shotSuffix}.jpg`" :alt="$t('After')" class="absolute inset-0 w-full h-full object-cover object-top" draggable="false" />
+        <div :class="['relative w-full mx-auto rounded overflow-hidden select-none bg-surface-1', phoneShots ? 'max-w-[24rem] aspect-[390/844]' : 'max-w-[105rem] aspect-video']" :style="{ '--wipe': wipe + '%' }">
+          <img :src="`/images/redesign/2026/${screenshot}-after${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('After')" class="absolute inset-0 w-full h-full object-cover object-top" draggable="false" />
           <!-- A page with no old version (new, or unreachable on the old site) shows the new shot alone -->
           <template v-if="!afterOnly.includes(screenshot)">
-          <img :src="`/images/redesign/2026/${screenshot}-before${shotSuffix}.jpg`" :alt="$t('Before')" class="absolute inset-0 w-full h-full object-cover object-top" :class="phoneShots ? '[clip-path:inset(0_0_calc(100%-var(--wipe))_0)]' : '[clip-path:inset(0_calc(100%-var(--wipe))_0_0)]'" draggable="false" />
+          <img :src="`/images/redesign/2026/${screenshot}-before${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('Before')" class="absolute inset-0 w-full h-full object-cover object-top" :class="phoneShots ? '[clip-path:inset(0_0_calc(100%-var(--wipe))_0)]' : '[clip-path:inset(0_calc(100%-var(--wipe))_0_0)]'" draggable="false" />
           <!-- One label in the middle, naming whichever side shows more -->
           <span class="absolute z-10 top-3 left-1/2 -translate-x-1/2 rounded px-5 py-2 text-xl font-bold pointer-events-none" :class="wipe >= 50 ? 'bg-surface' : 'bg-teal'">{{ wipe >= 50 ? $t('Before') : $t('After') }}</span>
           <!-- Desktop wipes left to right; the tall phone shots wipe top to bottom, the old page above the line -->
@@ -73,7 +219,7 @@
           </template>
           <span v-else class="absolute top-3 left-1/2 -translate-x-1/2 rounded px-5 py-2 text-xl font-bold pointer-events-none bg-teal">{{ $t('New in the redesign') }}</span>
         </div>
-      </section>
+      </panel-box>
 
       <panel-box title="About the redesign" :divider="false">
         <div class="flex flex-col gap-3 max-w-[60rem] text-sm text-subtext">
@@ -164,20 +310,9 @@
                 </div>
               </div>
 
-              <div v-else-if="card.key === 'filters'" :class="['h-full p-2 flex flex-col gap-2', after ? 'bg-surface' : 'bg-black']">
-                <!-- Labelled grey fields with the multi-select's clear button, then the advanced filters toggle (lit while open) and Filter -->
-                <template v-if="after">
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <div v-for="field in filterFields" :key="field.label" :class="['flex flex-col gap-0.5 min-w-0', { 'col-span-2': field.clear }]">
-                      <span class="text-subtext">{{ $t(field.label) }}</span>
-                      <span class="h-6 rounded bg-surface-3 px-2 flex items-center gap-1 font-bold"><span class="truncate">{{ field.value }}</span><i v-if="field.clear" class="fas fa-times text-subtext ml-auto"></i></span>
-                    </div>
-                  </div>
-                  <div class="mt-auto flex justify-end gap-1.5">
-                    <span class="w-6 h-6 rounded bg-teal flex items-center justify-center"><i class="fas fa-sliders"></i></span>
-                    <span class="h-6 rounded bg-blue px-3 flex items-center font-semibold">{{ $t('Filter') }}</span>
-                  </div>
-                </template>
+              <div v-else-if="card.key === 'filters'" :class="['h-full flex flex-col gap-2', after ? 'bg-surface-3' : 'bg-black p-2']">
+                <!-- The real Timeframes dropdown on Global Hero, its patches grouped with the dates they ran -->
+                <img v-if="after" :src="`/images/redesign/2026/timeframes-dropdown.png?v=${shotVersion}`"alt="" class="w-full h-full object-cover object-left-top" draggable="false" />
                 <template v-else>
                   <div class="flex flex-wrap gap-1">
                     <span v-for="filter in ['Game Type', 'Rank', 'Map']" :key="filter" class="px-2 py-1 rounded bg-teal uppercase tracking-[0.14em]">{{ $t(filter) }}</span>
@@ -283,6 +418,7 @@
         </p>
         <a href="/Team" class="inline-flex items-center w-fit text-lteal link-more">{{ $t('Meet the team') }}</a>
       </panel-box>
+      </template>
     </div>
   </div>
 </template>
@@ -298,10 +434,16 @@ export default {
     locale: { type: String, default: 'en' },
     // Bluray's Discord username, from config/team.php
     discord: { type: String, default: null },
+    // Every site language, in its own name, from config/app.php
+    languages: { type: Array, default: () => [] },
   },
   data() {
     return {
       copiedDiscord: false,
+      // The More tab: what else is new in this update
+      more: false,
+      // Cloudflare caches the screenshots by URL; change this whenever they're retaken so it fetches the new ones
+      shotVersion: '2026-12-03',
       after: true,
       // Side by side: the page showing, and how far across the old screenshot reaches
       screenshot: 'home',
@@ -314,7 +456,7 @@ export default {
       // (design-review/redesign-shots.mjs). Pages that need a hero show Abathur, player pages Zemill
       navMenus: [
         { label: 'Global Hero Stats', groups: [{ items: [
-          { key: 'herostats', label: 'Hero Stats' },
+          { label: 'Hero Stats', flyout: [{ key: 'herostats', label: 'All Heroes' }, { key: 'heroverview', name: 'Abathur' }] },
           { label: 'Talent Stats', flyout: [{ key: 'talentsall', label: 'All Heroes' }, { key: 'talents', name: 'Abathur' }] },
           { label: 'Map Stats', flyout: [{ key: 'heromapsall', label: 'All Heroes' }, { key: 'heromaps', name: 'Abathur' }] },
           { label: 'Matchup Stats', flyout: [{ key: 'matchupsall', label: 'All Heroes' }, { key: 'matchups', name: 'Abathur' }] },
@@ -326,6 +468,19 @@ export default {
         { key: 'leaderboards', label: 'Leaderboards' },
         { label: 'Tools', groups: [
           { label: 'Tools', items: [
+            // The nav's Analytics sections; logged out each is the public sample's tab
+            { label: 'Analytics - Alpha', flyout: [
+              { key: 'analytics', label: 'Summary' },
+              { key: 'analyticsdeaths', label: 'Deaths' },
+              { key: 'analyticsmap', label: 'Map & Positions' },
+              { key: 'analyticspositioning', label: 'Positioning' },
+              { key: 'analyticstimelines', label: 'Timelines & Objectives' },
+              { key: 'analyticsactivity', label: 'Activity' },
+              { key: 'analyticssessions', label: 'Sessions' },
+              { key: 'analyticscoaching', label: 'Coaching' },
+              { key: 'analyticsstacks', label: 'Stacks' },
+              { key: 'analyticsgames', label: 'Match History' },
+            ] },
             { key: 'drafter', label: 'Drafter' },
             { key: 'search', label: 'Replay Search' },
             { key: 'upload', label: 'Replay Uploader' },
@@ -333,7 +488,7 @@ export default {
           ] },
           { label: 'Info', items: [
             { key: 'activity', label: 'Activity Graphs' },
-            { key: 'heroes', label: 'Heroes' },
+            { label: 'Heroes', flyout: [{ key: 'heroes', label: 'All Heroes' }, { key: 'heropage', name: 'Abathur' }] },
             { key: 'twitch', label: 'Twitch Streamers (Beta)' },
           ] },
           { label: 'Fun', items: [
@@ -375,7 +530,6 @@ export default {
         { label: 'Other', wide: true, groups: [
           { label: 'Pages', items: [
             { key: 'prematch', label: 'Prematch' },
-            { key: 'heropage', name: 'Abathur' },
             { key: 'settings', label: 'Settings' },
             { key: 'team', label: 'Team' },
             { key: 'widget', label: 'Embed the Replay Uploader' },
@@ -421,13 +575,15 @@ export default {
           ] },
         ] },
       ],
-      // Pages with no old screenshot: Team is new, and the old site has no way to show its 403, 429 and 500 pages
-      afterOnly: ['team', 'error403', 'error429', 'error500'],
+      // Pages with no old screenshot: Team and the hero overview are new, and the old site has no way to show its 403,
+      // 429 and 500 pages
+      afterOnly: ['team', 'heroverview', 'error403', 'error429', 'error500'],
+      // From git (SiteRedesign against develop) and the page routes in routes/web.php, on 2026-12-03
       numbers: [
-        { title: 'Commits', value: '260+' },
-        { title: 'Files changed', value: '670+' },
-        { title: 'Pages redesigned', value: '98' },
-        { title: 'Lines of code added or modified', value: '27,000+' },
+        { title: 'Commits', value: '465+' },
+        { title: 'Files changed', value: '890+' },
+        { title: 'Pages redesigned', value: '100+' },
+        { title: 'Lines of code added or modified', value: '115,000+' },
         { title: 'Started', value: new Date(2026, 9, 1).toLocaleDateString(this.locale, { month: 'long', year: 'numeric' }) },
       ],
       palette: {
@@ -440,11 +596,6 @@ export default {
         { label: 'Map Stats', flyout: true },
         { label: 'Matchup Stats', flyout: true },
       ],
-      filterFields: [
-        { label: 'Game Type', value: this.$t('Storm League') + ' · ' + this.$t('Quick Match'), clear: true },
-        { label: 'Rank', value: this.$t('All') },
-        { label: 'Map', value: this.$t('All') },
-      ],
       sampleRows: [
         { hero: 'Abathur', winRate: '51.2%', games: '10,432' },
         { hero: 'Alarak', winRate: '49.8%', games: '8,915' },
@@ -455,7 +606,7 @@ export default {
         { key: 'nav', title: 'Navigation', text: 'A slimmer nav with grouped menus, search built in and a language picker.' },
         { key: 'headings', title: 'Page headings', text: 'The teal banner became a heading with the page\'s filters beside it.' },
         { key: 'tables', title: 'Tables', text: 'Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.' },
-        { key: 'filters', title: 'Filters', text: 'Grey filters, a clear button on multi-selects, and advanced filters remembered across pages.' },
+        { key: 'filters', title: 'Filters', text: 'Grey filters, patches grouped with the dates they ran, a clear button on multi-selects, and advanced filters remembered across pages.' },
         { key: 'loading', title: 'Loading', text: 'Placeholders in the shape of the page replace the full-page spinner, so nothing jumps when the data arrives.' },
         { key: 'popups', title: 'Popups', text: 'Hover cards for heroes, players and talents, one at a time, closing as soon as you move away.' },
         { key: 'mobile', title: 'Phones', text: 'Every page was reworked for phones: cards in place of wide tables, columns that snap and full-screen menus.' },
@@ -477,6 +628,62 @@ export default {
           layout: layout('"a a a" "b c d" "b c d"', '1fr 1fr 1fr', [{ area: 'a' }, { area: 'b' }, { area: 'c' }, { area: 'd' }]) },
         { key: 'tools', title: 'Tools', text: 'The Drafter, Randomize Me, the Match Prediction Game and the Auto Battler, all redesigned.', href: '/Drafter',
           layout: layout('"a b c" "d d d" "d d d"', '1fr 1fr 1fr', [{ area: 'a', class: 'bg-teal' }, { area: 'b' }, { area: 'c', class: 'bg-red' }, { area: 'd' }]) },
+        { key: 'analytics', title: 'Analytics', text: 'Every tab in panels and chart cards, with a summary first and a progress strip while games process.', href: '/Analytics/Sample',
+          layout: layout('"a a a a" "b c c c" "b c c c"', 'repeat(4, 1fr)', [{ area: 'a' }, { area: 'b', class: 'bg-teal' }, { area: 'c' }]) },
+        { key: 'replay', title: 'Replay viewer', text: 'One map card with the win chance, the commentary, the in-game top bar and a timeline, beside the events.', href: '/Analytics/Sample/Match/Single',
+          layout: layout('"a a b" "a a b" "c c b"', '1fr 1fr 1fr', [{ area: 'a' }, { area: 'b' }, { area: 'c', class: 'bg-surface-3 border-t-2 border-teal' }]) },
+        { key: 'overview', title: 'Hero overview', text: 'One hero over every patch since launch: rates per patch, maps, matchups, draft order and builds.', href: '/Global/Hero/Abathur',
+          layout: layout('"a b c d" "e e e e" "e e e e"', 'repeat(4, 1fr)', [{ area: 'a' }, { area: 'b' }, { area: 'c' }, { area: 'd' }, { area: 'e' }]) },
+      ],
+      // The More tab's cards; the languages card fills in :count
+      featureCards: [
+        { key: 'analytics', title: 'Analytics', text: 'Deep stats from your own replays: positioning, objectives, deaths, coaching and more. Try it on a sample.', href: '/Analytics/Sample' },
+        { key: 'replay', title: 'Replay viewer', text: 'Watch any analysed game play out on the map, with the win chance and a commentary as it goes.', href: '/Analytics/Sample/Match/Single' },
+        { key: 'mapmmr', title: 'Map MMR', text: 'A rating for every map you play, on the MMR page, the leaderboards, the map pages and each match.', href: '/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass' },
+        { key: 'uploader', title: 'A new Replay Uploader', text: 'Rebuilt for Windows, macOS and Linux: signed builds on all three, updates that install themselves, a window you can scale, and it lives in the tray.', href: '/Upload' },
+        { key: 'realrank', title: 'Real rank tracking', text: 'Your Storm League rank as the game shows it, read from the loading screen by the Replay Uploader: on your profile, on its own leaderboard and as a filter for global stats.', href: '/Upload' },
+        { key: 'overview', title: 'Hero overview', text: 'One hero over every patch since launch: win, pick and ban rates per patch, maps, matchups and builds.', href: '/Global/Hero/Abathur' },
+        { key: 'heropages', title: 'Hero pages', text: 'Every hero\'s abilities and talents with a level slider, stats and lore.', href: '/Heroes' },
+        { key: 'help', title: 'Help chat', text: 'Ask a question about the site from the help button at the bottom right and get an answer straight away.' },
+        { key: 'languages', title: 'In your language', text: 'The whole site, hero, talent and map names included, in :count languages. Pick one from the globe in the nav.' },
+        { key: 'timeframes', title: 'Two major patches at once', text: 'Global stats can span any two major patches, by major patch, sub patch or each build.', href: '/Global/Hero' },
+        { key: 'prediction', title: 'Match Prediction streaks', text: 'Your record by season, a streak for each visit, and practice rounds you can skip.', href: '/Match/Prediction/Game' },
+        { key: 'esports', title: 'Every esports league', text: 'Every league now has the player, team and match pages NGS has, with standings and recent matches.', href: '/Esports' },
+        { key: 'team', title: 'Team page', text: 'Meet the people behind Heroes Profile and what each of them works on.', href: '/Team' },
+        { key: 'settings', title: 'Profile settings', text: 'Show your Week Day and Time of Day Win Rates to everyone, keep the classic design if you prefer it, and your language is saved to your account.', href: '/Profile/Settings' },
+      ],
+      sampleMaps: [
+        { name: 'Cursed Hollow', mmr: '2,814', league: 'Diamond', colour: '#2f6fb3' },
+        { name: 'Towers of Doom', mmr: '2,611', league: 'Platinum', colour: '#3c8c86' },
+        { name: 'Braxis Holdout', mmr: '2,398', league: 'Gold', colour: '#a8862f' },
+      ],
+      backendCards: [
+        { title: 'Laravel 13 and PHP 8.4', text: 'The site moved up from Laravel 10 to 13 and onto PHP 8.4, the latest versions, for speed, security and support.' },
+        { title: 'Faster pages', text: 'Each page loads only its own code, and the language files download once and stay cached.' },
+        { title: 'Smarter caching', text: 'Player pages add each new game to what is stored instead of starting over, and global stats and leaderboards refresh in the background.' },
+        { title: 'Steadier servers', text: 'Production settings, compiled code kept in memory, and workers that restart before memory builds up, so a heavy page can\'t take the site down.' },
+        { title: 'Safer accounts', text: 'A security review of the entire site.' },
+      ],
+      sampleUploads: [
+        { map: 'Cursed Hollow', done: true },
+        { map: 'Towers of Doom', done: true },
+        { map: 'Braxis Holdout', done: false },
+      ],
+      sampleRanks: [
+        { name: 'Zemill', league: 'Master', tier: '', colour: '#8a4fb3' },
+        { name: 'Abathur', league: 'Diamond', tier: '1', colour: '#2f6fb3' },
+        { name: 'Zeratul', league: 'Diamond', tier: '3', colour: '#2f6fb3' },
+      ],
+      sampleSettings: [
+        { label: 'Week Day Win Rates', value: this.$t('Everyone') },
+        { label: 'Design', value: this.$t('New') },
+        { label: 'Language', value: 'English' },
+      ],
+      // Heroes on the replay viewer sketch's map
+      replayDots: [
+        { x: 12, y: 30, blue: true }, { x: 22, y: 55, blue: true }, { x: 30, y: 40, blue: true },
+        { x: 48, y: 50, blue: true }, { x: 55, y: 35, blue: false }, { x: 62, y: 60, blue: false },
+        { x: 75, y: 45, blue: false }, { x: 85, y: 25, blue: false },
       ],
     };
   },

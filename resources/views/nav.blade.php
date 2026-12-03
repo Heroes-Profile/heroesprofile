@@ -108,7 +108,7 @@
                                 @if (\App\Services\Twitch\TwitchAccess::visible())
                                 <a href="/Twitch" >{{ __('Twitch Streamers (Beta)') }}</a>
                                 @endif
-                                <a href="/Redesign/2026" >{{ __('The 2026 Redesign') }}</a>
+                                <a href="/Redesign/2026" >{{ __('2026 Design & More') }}</a>
 
                                 <span class="nav-dropdown-label">{{ __('Fun') }}</span>
                                 <a href="/Tools/AutoBattler" >{{ __('Auto Battler') }}</a>
