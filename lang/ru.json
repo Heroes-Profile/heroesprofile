@@ -2539,7 +2539,7 @@
     "Levels ahead": "Преимущество в уровнях",
     "Light": "Светлая",
     "Light mode": "Светлая тема",
-    "Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.": "Светлые таблицы с рамками ячеек стали тёмными карточками: отсортированный столбец выделен, а заголовки остаются на виду.",
+    "Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.": "Плоские таблицы с рамками ячеек стали карточками: отсортированный столбец выделен, а заголовки остаются на виду.",
     "Limitations": "Ограничения",
     "Limited Global and player stats calls per week": "Ограниченное число вызовов общей статистики и статистики игрока в неделю",
     "Limits are per visitor: 60 replays a minute and 20,000 a day from one IP address. The widget waits out the minute limit on its own.": "Ограничения действуют на посетителя: 60 повторов в минуту и 20 000 в день с одного IP-адреса. Поминутный лимит виджет выжидает сам.",

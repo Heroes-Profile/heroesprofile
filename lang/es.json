@@ -2539,7 +2539,7 @@
     "Levels ahead": "Niveles de ventaja",
     "Light": "Claro",
     "Light mode": "Modo claro",
-    "Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.": "Las tablas claras con bordes en cada celda pasaron a ser tarjetas oscuras, con la columna ordenada resaltada y encabezados que siguen a la vista.",
+    "Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.": "Las tablas planas con bordes en las celdas pasaron a ser tarjetas, con la columna ordenada resaltada y encabezados que siguen a la vista.",
     "Limitations": "Limitaciones",
     "Limited Global and player stats calls per week": "Llamadas semanales limitadas a estadísticas globales y de jugador",
     "Limits are per visitor: 60 replays a minute and 20,000 a day from one IP address. The widget waits out the minute limit on its own.": "Los límites son por visitante: 60 repeticiones por minuto y 20 000 al día desde una misma IP. El widget espera solo cuando se alcanza el límite por minuto.",

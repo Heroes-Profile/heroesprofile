@@ -2539,7 +2539,7 @@
     "Levels ahead": "Stufen vorne",
     "Light": "Hell",
     "Light mode": "Heller Modus",
-    "Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.": "Helle Tabellen mit Zellrahmen wurden zu dunklen Karten, mit hervorgehobener Sortierspalte und Kopfzeilen, die sichtbar bleiben.",
+    "Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.": "Flache Tabellen mit Zellrahmen wurden zu Karten, mit hervorgehobener Sortierspalte und Kopfzeilen, die sichtbar bleiben.",
     "Limitations": "Einschränkungen",
     "Limited Global and player stats calls per week": "Begrenzte Aufrufe für globale und Spielerstatistiken pro Woche",
     "Limits are per visitor: 60 replays a minute and 20,000 a day from one IP address. The widget waits out the minute limit on its own.": "Die Limits gelten pro Besucher: 60 Replays pro Minute und 20.000 pro Tag von einer IP-Adresse. Das Widget wartet das Minutenlimit selbstständig ab.",

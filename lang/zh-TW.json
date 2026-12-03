@@ -2539,7 +2539,7 @@
     "Levels ahead": "領先等級",
     "Light": "淺色",
     "Light mode": "淺色模式",
-    "Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.": "帶儲存格框線的淺色表格變成了深色卡片，排序的欄會反白，表頭始終可見。",
+    "Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.": "帶儲存格框線的扁平表格變成了卡片，排序的欄會醒目顯示，表頭始終可見。",
     "Limitations": "局限性",
     "Limited Global and player stats calls per week": "每週有限次數的全球與玩家統計呼叫",
     "Limits are per visitor: 60 replays a minute and 20,000 a day from one IP address. The widget waits out the minute limit on its own.": "限制以訪客計算：同一 IP 位址每分鐘 60 場、每天 20,000 場。達到每分鐘上限時，小工具會自動等待。",

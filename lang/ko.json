@@ -2539,7 +2539,7 @@
     "Levels ahead": "레벨 우위",
     "Light": "밝게",
     "Light mode": "라이트 모드",
-    "Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.": "칸마다 테두리가 있던 밝은 표가 어두운 카드로 바뀌었습니다. 정렬한 열은 강조되고 머리글은 계속 보입니다.",
+    "Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.": "셀 테두리가 있던 평평한 표가 카드로 바뀌었고, 정렬된 열이 강조되며 머리글이 계속 보입니다.",
     "Limitations": "한계",
     "Limited Global and player stats calls per week": "주간 전체 및 플레이어 통계 호출 제한",
     "Limits are per visitor: 60 replays a minute and 20,000 a day from one IP address. The widget waits out the minute limit on its own.": "제한은 방문자별로 적용됩니다: IP 주소 하나당 분당 리플레이 60개, 하루 20,000개. 분당 제한에 걸리면 위젯이 알아서 기다립니다.",

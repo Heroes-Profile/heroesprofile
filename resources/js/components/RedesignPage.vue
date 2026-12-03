@@ -224,7 +224,8 @@
           </div>
         </nav>
         <div :class="['relative w-full mx-auto rounded overflow-hidden select-none bg-surface-1', phoneShots ? 'max-w-[24rem] aspect-[390/844]' : 'max-w-[105rem] aspect-video']" :style="{ '--wipe': wipe + '%' }">
-          <img :src="`/images/redesign/2026/${screenshot}-after${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('After')" class="absolute inset-0 w-full h-full object-cover object-top" draggable="false" />
+          <!-- The new shot only on its own side of the handle, so a rounding pixel under the old one can't show it -->
+          <img :src="`/images/redesign/2026/${screenshot}-after${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('After')" class="absolute inset-0 w-full h-full object-cover object-top" :class="afterOnly.includes(screenshot) ? '' : phoneShots ? '[clip-path:inset(var(--wipe)_0_0_0)]' : '[clip-path:inset(0_0_0_var(--wipe))]'" draggable="false" />
           <!-- A page with no old version (new, or unreachable on the old site) shows the new shot alone -->
           <template v-if="!afterOnly.includes(screenshot)">
           <img :src="`/images/redesign/2026/${screenshot}-before${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('Before')" class="absolute inset-0 w-full h-full object-cover object-top" :class="phoneShots ? '[clip-path:inset(0_0_calc(100%-var(--wipe))_0)]' : '[clip-path:inset(0_calc(100%-var(--wipe))_0_0)]'" draggable="false" />
@@ -323,7 +324,7 @@
                     <span>{{ $t('Hero') }}</span><span :class="after ? 'text-lteal' : ''">{{ $t('Win Rate') }}</span><span>{{ $t('Games') }}</span>
                   </div>
                   <div v-for="(row, index) in sampleRows" :key="row.hero"
-                    :class="['grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5', after ? (index % 2 ? 'bg-surface-2' : 'bg-surface-1') : (index % 2 ? 'bg-[#eee] text-black' : 'bg-[#ddd] text-black')]">
+                    :class="['grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5', after ? (index % 2 ? 'bg-surface-2' : 'bg-surface-1') : (index % 2 ? 'bg-[#242424]' : 'bg-[#333]')]">
                     <span>{{ $heroName(row.hero) }}</span><span class="tabular-nums">{{ row.winRate }}</span><span class="tabular-nums">{{ row.games }}</span>
                   </div>
                 </div>
@@ -336,7 +337,7 @@
                   <div class="flex flex-wrap gap-1">
                     <span v-for="filter in ['Game Type', 'Rank', 'Map']" :key="filter" class="px-2 py-1 rounded bg-teal uppercase tracking-[0.14em]">{{ $t(filter) }}</span>
                   </div>
-                  <div class="rounded bg-white text-black p-2 flex flex-col gap-1">
+                  <div class="rounded bg-[#333] p-2 flex flex-col gap-1">
                     <span>Storm League</span><span>Quick Match</span>
                   </div>
                 </template>
@@ -344,9 +345,9 @@
 
               <div v-else-if="card.key === 'loading'" :class="['h-full p-2', after ? 'bg-surface' : 'bg-black flex items-center justify-center']">
                 <img v-if="!after" src="/images/logo/heroesprofilelogo.png" alt="" class="logo-spin h-14 w-auto" />
-                <!-- A heading, a row of cards, then text lines, as the site's skeletons -->
+                <!-- The site's loading line (spinning logo and message) over a row of cards and text lines, as on its pages -->
                 <div v-else class="h-full flex flex-col gap-2">
-                  <skeleton-box class="h-2.5 w-2/5"></skeleton-box>
+                  <loading-component :compact="true" :textoverride="true" class="[&_img]:!h-5 !text-[0.625rem]">{{ $t('Loading hero stats...') }}</loading-component>
                   <div class="grid grid-cols-3 gap-1.5">
                     <skeleton-box v-for="box in 3" :key="box" class="h-10 rounded-lg"></skeleton-box>
                   </div>
@@ -357,7 +358,7 @@
               </div>
 
               <div v-else-if="card.key === 'popups'" :class="['h-full p-2 relative', after ? 'bg-page flex items-center justify-center' : 'bg-black']">
-                <div v-if="!after" class="w-32 rounded bg-white text-black p-2">
+                <div v-if="!after" class="w-32 rounded bg-[#333] p-2">
                   <div class="font-bold uppercase">{{ $heroName('Abathur') }}</div>
                   <div>Win Rate: 51.2</div><div>Games: 10432</div>
                 </div>
@@ -374,7 +375,7 @@
                 <div class="w-20 h-36 rounded border-2 border-surface-4 overflow-hidden flex flex-col gap-1 p-1">
                   <template v-if="!after">
                     <div class="bg-teal h-3"></div>
-                    <div class="flex-1 bg-[#ddd] overflow-hidden"><div class="w-[200%] h-full bg-[repeating-linear-gradient(90deg,#ddd_0,#ddd_0.75rem,#cbcbcb_0.75rem,#cbcbcb_0.8rem)]"></div></div>
+                    <div class="flex-1 bg-[#333] overflow-hidden"><div class="w-[200%] h-full bg-[repeating-linear-gradient(90deg,#333_0,#333_0.75rem,#242424_0.75rem,#242424_0.8rem)]"></div></div>
                   </template>
                   <template v-else>
                     <div class="h-3 rounded-sm bg-surface"></div>
@@ -401,9 +402,9 @@
             <div class="h-32 rounded-lg overflow-hidden select-none" aria-hidden="true">
               <div v-if="!after" class="h-full bg-black flex flex-col">
                 <div class="bg-teal h-6"></div>
-                <div class="flex-1 m-2 bg-[#ddd] flex flex-col">
+                <div class="flex-1 m-2 bg-[#333] flex flex-col">
                   <div class="h-3 bg-teal"></div>
-                  <div v-for="row in 5" :key="row" :class="['flex-1', row % 2 ? 'bg-[#ddd]' : 'bg-[#eee]']"></div>
+                  <div v-for="row in 5" :key="row" :class="['flex-1', row % 2 ? 'bg-[#333]' : 'bg-[#242424]']"></div>
                 </div>
               </div>
               <!-- Each page's own shape, in blocks -->
@@ -462,7 +463,7 @@ export default {
       // The More tab: what else is new in this update
       more: false,
       // Cloudflare caches the screenshots by URL; change this whenever they're retaken so it fetches the new ones
-      shotVersion: '2026-12-03',
+      shotVersion: '2026-12-03b',
       after: true,
       // Side by side: the page showing, and how far across the old screenshot reaches
       screenshot: 'home',
@@ -606,7 +607,7 @@ export default {
         { title: 'Started', value: new Date(2026, 9, 1).toLocaleDateString(this.locale, { month: 'long', year: 'numeric' }) },
       ],
       palette: {
-        before: ['#0F121D', '#333333', '#DDDDDD', '#008B8B', '#213D7A'],
+        before: ['#0F121D', '#333333', '#242424', '#008B8B', '#213D7A'],
         after: ['#141725', '#23252F', '#303340', '#008B8B', '#8CD9B8', '#E5461D'],
       },
       navMenu: [
@@ -624,7 +625,7 @@ export default {
         { key: 'palette', title: 'Colours', text: 'A black page and flat greys became layered dark surfaces with teal accents, all from one palette. The site is dark only now.' },
         { key: 'nav', title: 'Navigation', text: 'A slimmer nav with grouped menus, search built in and a language picker.' },
         { key: 'headings', title: 'Page headings', text: 'The teal banner became a heading with the page\'s filters beside it.' },
-        { key: 'tables', title: 'Tables', text: 'Light tables with cell borders became dark cards, with the sorted column highlighted and headers that stay in view.' },
+        { key: 'tables', title: 'Tables', text: 'Flat tables with cell borders became cards, with the sorted column highlighted and headers that stay in view.' },
         { key: 'filters', title: 'Filters', text: 'Grey filters, patches grouped with the dates they ran, a clear button on multi-selects, and advanced filters remembered across pages.' },
         { key: 'loading', title: 'Loading', text: 'Placeholders in the shape of the page replace the full-page spinner, so nothing jumps when the data arrives.' },
         { key: 'popups', title: 'Popups', text: 'Hover cards for heroes, players and talents, one at a time, closing as soon as you move away.' },
