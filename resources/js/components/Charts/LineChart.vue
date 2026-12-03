@@ -29,7 +29,7 @@ Chart.register(...registerables);
 
 export default {
   name: 'LineChart',
-  emits: ['pan'],
+  emits: ['pan', 'plot-inset'],
   components: {},
   props: {
     data: Array,
@@ -65,6 +65,7 @@ export default {
   data() {
     return {
       chart: null,
+      plotInset: null,
       phone: false,
       // The chart's width, for how many x labels fit across it
       width: null,
@@ -213,6 +214,17 @@ export default {
         }
       },
     };
+    // How far the plot sits in from the canvas's left and right edges (the axis labels), for controls to line up with it
+    const plotInset = {
+      id: 'plotInset',
+      afterLayout: (chart) => {
+        const inset = { left: Math.round(chart.chartArea.left), right: Math.round(chart.width - chart.chartArea.right) };
+        if (inset.left !== this.plotInset?.left || inset.right !== this.plotInset?.right) {
+          this.plotInset = inset;
+          this.$emit('plot-inset', inset);
+        }
+      },
+    };
     const topRow = {
       id: 'topRow',
       afterDraw: (chart) => {
@@ -240,7 +252,9 @@ export default {
           // Centred on its point, but kept inside the plot so the last one doesn't run into the row's name
           const text = value.toLocaleString();
           const half = ctx.measureText(text).width / 2;
-          const x = Math.min(Math.max(chart.scales.x.getPixelForValue(index), left + half), right - half);
+          const point = chart.scales.x.getPixelForValue(index);
+          // Points scrolled out of view stay where they are, for the clip to hide
+          const x = point < left || point > right ? point : Math.min(Math.max(point, left + half), right - half);
           ctx.fillText(text, x, y);
         });
         ctx.restore();
@@ -310,7 +324,7 @@ export default {
     this.width = this.$el.parentElement.clientWidth;
     this.chart = markRaw(new Chart(this.$refs.canvas.getContext('2d'), {
       type: 'line',
-      plugins: [backdrop, roundedPlot, markerLines, topRow],
+      plugins: [backdrop, roundedPlot, markerLines, topRow, plotInset],
       data: {
         labels: this.data.map(item => item.x_label),
         datasets: this.datasets(),
