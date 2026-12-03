@@ -74,10 +74,20 @@ export default {
     };
   },
   computed: {
-    // With more points in view than labels fit across the chart (one per ~75px: a patch and its month and year), only
-    // every labelStep-th point gets a label and a top-row value
+    // The widest x label at 13px (a patch, or its month and year under it), so labels and top-row values keep apart
+    labelWidth() {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `13px ${Chart.defaults.font.family}`;
+      return (this.data || []).reduce((widest, item) => Math.max(
+        widest,
+        ctx.measureText(String(item.x_label ?? '')).width,
+        item.x_date ? ctx.measureText(this.monthYear(item.x_date)).width : 0,
+      ), 0);
+    },
+    // With more points in view than labels fit across the chart, only every labelStep-th point gets a label and a
+    // top-row value
     labelStep() {
-      const fits = this.width ? Math.max(2, Math.floor(this.width / 75)) : (this.phone ? 8 : 16);
+      const fits = this.width ? Math.max(2, Math.floor(this.width / Math.max(75, this.labelWidth + 16))) : (this.phone ? 8 : 16);
       return this.visibleCount && this.visibleCount > fits ? Math.ceil(this.visibleCount / fits) : 1;
     },
     // Markers whose month is on the chart
@@ -227,7 +237,11 @@ export default {
           }
           const value = item[this.topAttribute] ?? 0;
           ctx.fillStyle = value ? '#a1a9b5' : 'rgba(161, 169, 181, 0.4)';
-          ctx.fillText(value.toLocaleString(), chart.scales.x.getPixelForValue(index), y);
+          // Centred on its point, but kept inside the plot so the last one doesn't run into the row's name
+          const text = value.toLocaleString();
+          const half = ctx.measureText(text).width / 2;
+          const x = Math.min(Math.max(chart.scales.x.getPixelForValue(index), left + half), right - half);
+          ctx.fillText(text, x, y);
         });
         ctx.restore();
       },
