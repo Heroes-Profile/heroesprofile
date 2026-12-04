@@ -42,6 +42,8 @@ final class TwitchPayload
             'm' => $map,
             // Names the streamer's team in the extension.
             'c' => $channelName,
+            // Links off, panel-wide. Sent on every message so it can change mid-game.
+            'belial' => (bool) config('twitch.belial'),
             'st' => $streamerTeam,
             'pl' => array_map(fn ($player) => array_merge([
                 $player['team'],
@@ -77,7 +79,7 @@ final class TwitchPayload
     /** Sent once when a channel's access has lapsed, so viewers see why it stopped. */
     public static function inactive(): string
     {
-        return self::json(['v' => self::VERSION, 'inactive' => true]);
+        return self::json(['v' => self::VERSION, 'inactive' => true, 'belial' => (bool) config('twitch.belial')]);
     }
 
     /**
