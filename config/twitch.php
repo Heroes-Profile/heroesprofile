@@ -75,6 +75,11 @@ return [
     // Where those tasks are sent. Defaults to this app's own internal push route.
     'push_handler_url' => env('TWITCH_PUSH_HANDLER_URL'),
 
+    // Turns every off-site link in the viewer panel into plain text: player names
+    // stop linking to profiles, and the footer and info panel stop linking out. Here
+    // rather than in the extension so it can be switched without a Twitch release.
+    'belial' => env('TWITCH_BELIAL', false),
+
     // How long the public streamer directory is cached, in seconds.
     'directory_cache_seconds' => 180,
 

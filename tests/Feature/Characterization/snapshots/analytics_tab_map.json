@@ -402,12 +402,14 @@
                 "n": 1
             }
         ],
+        "map_games": [],
         "layout": []
     },
     "bigquery": [
         {
             "queries": {
-                "heatmap": "4deff39d6b9525f05bc7d980957679574d6d1982"
+                "heatmap": "7660c8bba52659d55c648dff020073267cfd944a",
+                "map_games": "a3474ce85efc09849a74d56c57669e6c3b68188e"
             },
             "params": {
                 "blizz": 900010,
@@ -421,7 +423,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         },
         {

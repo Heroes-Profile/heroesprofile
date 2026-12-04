@@ -2,7 +2,10 @@ import minimaps from '../components/Analytics/minimaps.js';
 
 // Shared by the map views and the replay viewer: which minimap a map uses, and the game's icons.
 
-export const TEAM_COLORS = ['#315bb6', '#e44a23'];
+// Blue team in the palette's teal, as the redesign draws it
+export const TEAM_COLORS = ['#008b8b', '#e44a23'];
+// Structures keep the game's own blue and red
+const STRUCTURE_COLORS = ['#315bb6', '#e44a23'];
 export const NEUTRAL_COLOR = '#e6c619';
 
 const ICON = { fort: 'town', keep: 'town', core: 'core', watch: 'watchtower' };
@@ -85,7 +88,7 @@ export const SYMBIOTE_COLOR = '#40a018';
 
 /** feColorMatrix values that multiply the game's white icons by a team's colour. */
 export function tintMatrix(team) {
-  return tintMatrixFor(teamColor(team));
+  return tintMatrixFor(team === -1 ? NEUTRAL_COLOR : STRUCTURE_COLORS[team] ?? STRUCTURE_COLORS[1]);
 }
 
 /** feColorMatrix values that multiply the game's white icons by a colour. */

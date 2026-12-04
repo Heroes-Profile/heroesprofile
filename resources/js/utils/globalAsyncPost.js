@@ -1,5 +1,7 @@
-const DEFAULT_MAX_ATTEMPTS = 120;
+// Quick jobs are picked up within a second or two, then every 5s; about 10 minutes in all
+const POLL_DELAYS_MS = [1000, 1500, 2000, 3000];
 const DEFAULT_POLL_INTERVAL_MS = 5000;
+const DEFAULT_MAX_ATTEMPTS = 123;
 
 const debugSubscribers = new Set();
 let latestDebug = { loadMeta: null, loadDebugStatus: null };
@@ -178,7 +180,7 @@ async function pollGlobalAsyncStatus(
   }
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    await new Promise((resolve) => setTimeout(resolve, POLL_DELAYS_MS[attempt] ?? intervalMs));
 
     if (meta) {
       meta.pollAttempt = attempt + 1;
@@ -212,6 +214,11 @@ async function pollGlobalAsyncStatus(
         throw new Error('Global query job not found.');
       }
     } catch (error) {
+      // A cancel has no status either, but must stop the polling rather than retry
+      if (axios.isCancel(error)) {
+        throw error;
+      }
+
       const httpStatus = error.response?.status ?? null;
 
       if (meta) {

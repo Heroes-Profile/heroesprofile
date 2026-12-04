@@ -1,17 +1,17 @@
 <template>
-  <!-- The dark card spans the column like the cards around it; the map inside is 75% wide.
-       Wheel zooms around the cursor, dragging pans, and the buttons do the same for touch. -->
-  <div class="relative w-full bg-darken rounded">
-  <div class="absolute top-2 right-2 z-10 flex gap-1">
-    <custom-button :text="'+'" :alt="'Zoom in'" size="small" :ignoreclick="true" @click="zoomBy(1.5)"></custom-button>
-    <custom-button :text="'−'" :alt="'Zoom out'" size="small" :ignoreclick="true" @click="zoomBy(1 / 1.5)"></custom-button>
-    <custom-button v-if="zoom > 1" :text="'Reset'" :alt="'Reset zoom'" size="small" :ignoreclick="true" @click="resetZoom"></custom-button>
+  <!-- Wheel zooms around the cursor, dragging pans, and the buttons do the same for touch. -->
+  <!-- barSpace: a strip along the top, from 1024px wide, for the in-game bar the page lays over it, so the bar never covers the map -->
+  <div class="relative w-full rounded-2xl bg-darken overflow-hidden" :class="{ 'md:pt-[6.25rem]': barSpace }">
+  <div class="absolute top-4 right-4 z-10 flex flex-col items-end gap-1.5">
+    <button type="button" class="w-10 h-10 rounded-xl bg-surface-3 hover:bg-surface-4 text-xl font-bold transition-colors" :aria-label="$t('Zoom in')" :title="$t('Zoom in')" @click="zoomBy(1.5)">+</button>
+    <button type="button" class="w-10 h-10 rounded-xl bg-surface-3 hover:bg-surface-4 text-xl font-bold transition-colors" :aria-label="$t('Zoom out')" :title="$t('Zoom out')" @click="zoomBy(1 / 1.5)">−</button>
+    <button v-if="zoom > 1" type="button" class="h-10 px-3 rounded-xl bg-surface-3 hover:bg-surface-4 text-sm font-semibold transition-colors" :title="$t('Reset zoom')" @click="resetZoom">{{ $t('Reset') }}</button>
   </div>
   <svg
     ref="svg"
     :viewBox="viewBox"
-    class="block w-3/4 mx-auto max-h-[56vh] select-none touch-none"
-    :class="{ 'cursor-grab': zoom > 1 && !dragging, 'cursor-grabbing': dragging }"
+    class="block w-full max-h-[56vh] select-none touch-none"
+    :class="[barSpace ? 'md:h-[31.75rem]' : 'md:h-[38.75rem]', { 'cursor-grab': zoom > 1 && !dragging, 'cursor-grabbing': dragging }]"
     preserveAspectRatio="xMidYMid meet"
     @wheel.prevent="onWheel"
     @pointerdown="onPointerDown"
@@ -182,6 +182,8 @@ export default {
     t: Number,
     selected: { type: Number, default: null },
     minimap: Object,
+    // Room along the top for the in-game bar laid over the map
+    barSpace: Boolean,
     // The map's walkable cells, so objectives and mercenaries follow their lane between recorded points
     walkGrid: { type: Object, default: null },
   },

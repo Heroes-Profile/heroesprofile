@@ -404,17 +404,6 @@
         ],
         "death_timing": [
             {
-                "who": "you",
-                "games": 117,
-                "p0": 0.6068376068376071,
-                "p1": 1.0854700854700854,
-                "p2": 1.0170940170940168,
-                "p3": 0.5299145299145299,
-                "p4": 0.22222222222222218,
-                "avg_first_death": 364.5588235294117,
-                "deathless_share": 0.1282051282051282
-            },
-            {
                 "who": "global",
                 "games": 219770,
                 "p0": 0.6257769486281108,
@@ -424,6 +413,17 @@
                 "p4": 0.3681394184829594,
                 "avg_first_death": 372.03372093606316,
                 "deathless_share": 0.09254675342403422
+            },
+            {
+                "who": "you",
+                "games": 117,
+                "p0": 0.6068376068376071,
+                "p1": 1.0854700854700854,
+                "p2": 1.0170940170940168,
+                "p3": 0.5299145299145299,
+                "p4": 0.22222222222222218,
+                "avg_first_death": 364.5588235294117,
+                "deathless_share": 0.1282051282051282
             }
         ],
         "death_context": [
@@ -745,14 +745,36 @@
     "bigquery": [
         {
             "queries": {
-                "death_points": "983984efe354dce54dcb1def807bf35dab1f1070",
-                "death_timing": "3379f599446a4b79f8e86bfa1b41a69e044696a6",
-                "death_context": "9070eda959fc528c6944c0e6da5011b51c91587d",
-                "overextension": "2cbdfd2b79beb8aa409f9f2bfaa0efec10c0b8cf",
-                "nemesis_heroes": "4580b32cdc77a6f58126548d362009f49d6b5fc9",
-                "nemesis_players": "d85434277a362f1475adeee598e1f42fb9cb5388",
-                "victim_heroes": "d770f57e9f67943a67b599b1f461c6de149ee46e",
-                "victim_players": "bbd525431a3d062099d91685846afc29315cc1c3"
+                "death_timing": "bdfb025dbdc31a19a8993d8c4ed320acfacc16c1",
+                "death_context": "b8aec5225012cba6dac9307ab6f719a3a6cc6fef",
+                "overextension": "cd93fca7e7b7576232fb285fbc76f342ec021c32"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
+                "death_points": "51a89b7751ab39fc83917186e8ab57594524a043",
+                "death_timing": "bdfb025dbdc31a19a8993d8c4ed320acfacc16c1",
+                "death_context": "b8aec5225012cba6dac9307ab6f719a3a6cc6fef",
+                "overextension": "cd93fca7e7b7576232fb285fbc76f342ec021c32",
+                "nemesis_heroes": "dd874defe23bc71fd9e3c082626f9cefc1669703",
+                "nemesis_players": "c5399327f5ca824d548628af3dc9a57c30932a90",
+                "victim_heroes": "655a085bf1ed5a3d62ab9f651c016077b9300ad0",
+                "victim_players": "d2fb401d4197f34f7f53e771c6ee5f05daf789b4"
             },
             "params": {
                 "blizz": 900010,
@@ -766,7 +788,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         },
         {

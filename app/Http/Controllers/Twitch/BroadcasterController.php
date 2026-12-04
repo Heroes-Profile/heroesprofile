@@ -25,13 +25,15 @@ class BroadcasterController extends Controller
         $channel = TwitchChannel::where('twitch_user_id', (string) $claims['channel_id'])->first();
 
         if ($channel === null || $channel->user_id === null) {
-            return response()->json(['linked' => false]);
+            return response()->json(['linked' => false, 'belial' => (bool) config('twitch.belial')]);
         }
 
         $latest = $snapshots->latest($channel);
 
         return response()->json([
             'linked' => true,
+            // Links off, the same switch the viewer payload carries.
+            'belial' => (bool) config('twitch.belial'),
             'twitch_login' => $channel->twitch_login,
             'battletag' => $channel->battletag,
             'player_linked' => $channel->hasPlayerLinked(),

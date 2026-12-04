@@ -13,8 +13,10 @@ use App\Services\AnalyticsReplayService;
 use App\Services\AnalyticsSampleService;
 use App\Services\AnalyticsService;
 use App\Services\GlobalDataService;
+use App\Services\LocalizedGameStrings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -221,6 +223,9 @@ class AnalyticsController extends Controller
         }
 
         $data = $this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters);
+        if (isset($data['ability_usage'])) {
+            $data['ability_usage'] = app(LocalizedGameStrings::class)->localizeAnalyticsAbilities($data['ability_usage'], App::getLocale());
+        }
 
         return response()->json($game ? $data + ['game' => $game] : $data);
     }

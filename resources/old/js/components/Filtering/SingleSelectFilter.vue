@@ -1,0 +1,161 @@
+<template>
+  <div id="filter-label" class="relative" :class="compact ? 'min-w-0 w-full' : 'max-md:w-[40%]'">
+    <div @click="showOptions = !showOptions" class="flex flex-col text-sm font-medium text-gray-700 cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" @keydown="handleKeyPress" tabindex="0">
+      <span class="relative">
+        <span class="relative">{{ this.text }}
+          <round-image v-if="showrankinfo" class="mt-2"  size="small"    icon="fas fa-info"   title="info"  popupsize="large" mobileClick="true" style="position:absolute; bottom:0; right:-25px;">
+            <slot>
+              <div>
+                <p class="max-sm:text-xs">Heroes Profile Rank is based on a custom MMR algorithm developed by Heroes Profile for approximating a player's skill. This rank does not correlate to in-game rank but the distribution of players in the Heroes Profile dataset. Wood rank is players who have played less than 50 games and cannot be accurately ranked.</p>
+              </div>
+            </slot>
+          </round-image>
+        </span>
+      </span> 
+      <span class="h-[40px] overflow-hidden hover:bg-teal border-solid border-[1px] border-white bg-blue p-2" :class="compact ? 'min-w-0 w-full' : 'md:w-[200px] min-w-[100px]'" ><span class="uppercase font-bold bg-teal rounded px-1 text-nowrap" v-if="selectedOptionsName !== ''">{{ selectedOptionsName }}</span></span>
+    </div>
+    <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
+    <div v-if="showOptions" class="absolute left-0 mt-2 w-full bg-white border border-gray-300 rounded shadow-lg expandable-dropdown z-50">
+      <div>
+        <!-- Search Input -->
+        <input v-model="searchQuery" type="text" placeholder="Search" class="w-full p-2 variable-text"/>
+      </div>
+      <div class="max-h-80 overflow-y-auto">
+        <div class="space-y-2 p-2" :class="{ 'pr-6 whitespace-nowrap': text === 'Stat Filter' }">
+          <div v-for="value in filteredValues" :key="value.code" :class="{ 'whitespace-nowrap md:flex md:items-center': hasPatchDates }">
+            <input
+              type="radio"
+              :id="value.code"
+              :value="value.code"
+              :checked="isChecked(value.code)"
+              @click="toggleSelectedOptions(value.code)"
+              class="form-checkbox h-5 w-5 text-indigo-600"
+              :disabled="disabled"
+            >
+            <label :for="value.code" class="ml-2 text-sm variable-text">{{ value.name }}</label>
+            <span v-if="value.date_added" class="max-md:hidden ml-auto pl-4 pr-1 text-xs variable-text opacity-60" :title="'Added ' + patchDate(value.date_added)">{{ patchAge(value.date_added) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+
+<script>
+import { patchAge, patchDate } from '../../utils/patchAge';
+
+export default {
+  name: 'SingleSelectFilter',
+  components: {
+  },
+  props: {
+    compact: { type: Boolean, default: false },
+    values: Array,
+    text: String,
+    defaultValue: {
+      type: [String, Number, Boolean ]
+    },
+    trackclosure: Boolean,
+    disabled: Boolean,
+    showrankinfo: Boolean,
+    disabledeselectfilters: Boolean,
+  },
+  data(){
+    return {
+      showOptions: false,
+      selectedOptions: this.defaultValue || '',
+      searchQuery: '',
+    }
+  },
+  created(){
+  },
+  mounted() {
+    document.addEventListener("click", this.handleClickOutside);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.handleClickOutside);
+  },
+  computed: {
+    selectedOptionsName() {
+      const selected = this.values.find(value => value.code === this.selectedOptions);
+      return selected ? selected.name : '';
+    },
+    filteredValues() {
+      return this.values.filter(value => {
+        if (value.name && typeof value.name === 'string') {
+          let normalizedValue = value.name;
+          // Check if normalize method is available and ICU support is present
+          if (String.prototype.normalize && typeof String.prototype.normalize === 'function') {
+            try {
+              normalizedValue = value.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            } catch (error) {
+              normalizedValue = value.name.toLowerCase();
+            }
+          } else {
+            normalizedValue = value.name.toLowerCase();
+          }
+          
+          return normalizedValue.includes(this.searchQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+        }
+        return false;
+      });
+    },
+    hasPatchDates() {
+      return (this.values || []).some(value => value.date_added);
+    },
+  },
+  watch: {
+    selectedOptions: function (newVal) {
+      this.$emit('input-changed', { field: this.text, value: newVal, type: 'single' });
+    },
+    showOptions: function (newVal) {
+      if(this.trackclosure && !newVal){
+          this.$emit('dropdown-closed', newVal);
+        }
+      if(this.trackclosure && newVal){
+        this.$emit('dropdown-opened');
+      }
+    }
+  },
+  methods: {
+    patchAge,
+    patchDate,
+    isChecked(value){
+      if(value === this.selectedOptions){
+        return true;
+      }
+      return false
+    },
+    handleClickOutside(event) {
+      const dropdown = this.$el;
+      if (dropdown && !dropdown.contains(event.target)) {
+        this.showOptions = false;
+      }
+    },
+    toggleSelectedOptions(value) {
+      if(this.text === "Stat Filter"){
+        this.selectedOptions = this.selectedOptions === value ? 'win_rate' : value;
+      }else if ((this.text !== "Timeframe Type" && 
+        this.text !== "Build Filter" && 
+        this.text !== "Minimum Games" && 
+        this.text !== "Mirror Matches" && 
+        this.text !== "Talent Build Type" && 
+        this.text !== "Type" && 
+        this.text !== "Leaderboard Type") && !this.disabledeselectfilters
+    ) {                                          
+        this.selectedOptions = this.selectedOptions === value ? '' : value;
+      } else {
+        this.selectedOptions = value;
+      }
+    },
+    handleKeyPress(event) {
+      const char = event.key;
+      if (/^[a-z0-9]$/i.test(char)) {
+        this.searchQuery += char;
+      }
+    },
+  }
+}
+</script>
+

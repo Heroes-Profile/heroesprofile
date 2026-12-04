@@ -62,6 +62,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // The one host search engines should index: page canonicals point here from every host (old., redesign., develop.)
+    'canonical_url' => env('CANONICAL_URL', 'https://www.heroesprofile.com'),
+
     'asset_url' => env('APP_ENV') == 'production' ? env('ASSET_URL') : null,
 
     /*
@@ -102,6 +105,22 @@ return [
     */
 
     'fallback_locale' => 'en',
+
+    // Languages the site can be shown in, keyed by Laravel locale, labelled in their own language.
+    'supported_locales' => [
+        'en' => 'English',
+        'de' => 'Deutsch',
+        'es' => 'Español (España)',
+        'es-MX' => 'Español (Latinoamérica)',
+        'fr' => 'Français',
+        'it' => 'Italiano',
+        'ko' => '한국어',
+        'pl' => 'Polski',
+        'pt-BR' => 'Português (Brasil)',
+        'ru' => 'Русский',
+        'zh-CN' => '简体中文',
+        'zh-TW' => '繁體中文',
+    ],
 
     /*
     |--------------------------------------------------------------------------

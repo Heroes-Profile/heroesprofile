@@ -2,22 +2,6 @@
     "response": {
         "takes": [
             {
-                "who": "you",
-                "own": false,
-                "status": "objective",
-                "takes": 7,
-                "games": 7,
-                "win_rate": 0.2857142857142857
-            },
-            {
-                "who": "you",
-                "own": false,
-                "status": "dead",
-                "takes": 2,
-                "games": 2,
-                "win_rate": 0.5
-            },
-            {
                 "who": "global",
                 "own": true,
                 "status": "present",
@@ -74,36 +58,12 @@
                 "win_rate": 0.6979381443298969
             },
             {
-                "who": "you",
-                "own": true,
-                "status": "dead",
-                "takes": 1,
-                "games": 1,
-                "win_rate": 1
-            },
-            {
-                "who": "you",
-                "own": true,
-                "status": "present",
-                "takes": 27,
-                "games": 16,
-                "win_rate": 0.8148148148148148
-            },
-            {
                 "who": "global",
                 "own": false,
                 "status": "present",
                 "takes": 8019,
                 "games": 2929,
                 "win_rate": 0.30764434468138174
-            },
-            {
-                "who": "you",
-                "own": false,
-                "status": "present",
-                "takes": 2,
-                "games": 2,
-                "win_rate": 0
             },
             {
                 "who": "global",
@@ -120,16 +80,49 @@
                 "takes": 6238,
                 "games": 3297,
                 "win_rate": 0.7441487656300096
-            }
-        ],
-        "first_boss": [
+            },
+            {
+                "who": "you",
+                "own": false,
+                "status": "objective",
+                "takes": 7,
+                "games": 7,
+                "win_rate": 0.2857142857142857
+            },
+            {
+                "who": "you",
+                "own": false,
+                "status": "dead",
+                "takes": 2,
+                "games": 2,
+                "win_rate": 0.5
+            },
             {
                 "who": "you",
                 "own": true,
-                "minute": 9,
-                "games": 4,
-                "win_rate": 0.5
+                "status": "dead",
+                "takes": 1,
+                "games": 1,
+                "win_rate": 1
             },
+            {
+                "who": "you",
+                "own": true,
+                "status": "present",
+                "takes": 27,
+                "games": 16,
+                "win_rate": 0.8148148148148148
+            },
+            {
+                "who": "you",
+                "own": false,
+                "status": "present",
+                "takes": 2,
+                "games": 2,
+                "win_rate": 0
+            }
+        ],
+        "first_boss": [
             {
                 "who": "global",
                 "own": false,
@@ -157,27 +150,6 @@
                 "minute": 24,
                 "games": 250,
                 "win_rate": 0.78
-            },
-            {
-                "who": "you",
-                "own": false,
-                "minute": 15,
-                "games": 2,
-                "win_rate": 0
-            },
-            {
-                "who": "you",
-                "own": true,
-                "minute": 6,
-                "games": 5,
-                "win_rate": 0.8
-            },
-            {
-                "who": "you",
-                "own": true,
-                "minute": 18,
-                "games": 1,
-                "win_rate": 1
             },
             {
                 "who": "global",
@@ -219,20 +191,6 @@
                 "own": false,
                 "minute": 33,
                 "games": 5,
-                "win_rate": 0
-            },
-            {
-                "who": "you",
-                "own": true,
-                "minute": 15,
-                "games": 1,
-                "win_rate": 1
-            },
-            {
-                "who": "you",
-                "own": false,
-                "minute": 12,
-                "games": 1,
                 "win_rate": 0
             },
             {
@@ -285,20 +243,6 @@
                 "win_rate": 0
             },
             {
-                "who": "you",
-                "own": true,
-                "minute": 12,
-                "games": 3,
-                "win_rate": 0.6666666666666667
-            },
-            {
-                "who": "you",
-                "own": false,
-                "minute": 9,
-                "games": 3,
-                "win_rate": 0.6666666666666666
-            },
-            {
                 "who": "global",
                 "own": true,
                 "minute": 15,
@@ -332,6 +276,62 @@
                 "minute": 3,
                 "games": 5,
                 "win_rate": 1
+            },
+            {
+                "who": "you",
+                "own": true,
+                "minute": 9,
+                "games": 4,
+                "win_rate": 0.5
+            },
+            {
+                "who": "you",
+                "own": false,
+                "minute": 15,
+                "games": 2,
+                "win_rate": 0
+            },
+            {
+                "who": "you",
+                "own": true,
+                "minute": 6,
+                "games": 5,
+                "win_rate": 0.8
+            },
+            {
+                "who": "you",
+                "own": true,
+                "minute": 18,
+                "games": 1,
+                "win_rate": 1
+            },
+            {
+                "who": "you",
+                "own": true,
+                "minute": 15,
+                "games": 1,
+                "win_rate": 1
+            },
+            {
+                "who": "you",
+                "own": false,
+                "minute": 12,
+                "games": 1,
+                "win_rate": 0
+            },
+            {
+                "who": "you",
+                "own": true,
+                "minute": 12,
+                "games": 3,
+                "win_rate": 0.6666666666666667
+            },
+            {
+                "who": "you",
+                "own": false,
+                "minute": 9,
+                "games": 3,
+                "win_rate": 0.6666666666666666
             }
         ],
         "per_game": [
@@ -814,10 +814,33 @@
         },
         {
             "queries": {
-                "takes": "6be55502195c993901752958269fd5f826883e3a",
-                "first_boss": "15b5877c874f4d413eb4bd146f343276a7917f87",
-                "per_game": "8b7748ba64f07c6c32c5c630f2ca5a545bf97551",
-                "presence": "438612ff1ba6df3094415d7b58bcad9590492d6a"
+                "takes": "224c72ba7189ab22d294bb2102ee31de70077450",
+                "first_boss": "61f5ee552e0b5ec44d6e3b6a9cc10752b079d48e",
+                "per_game": "99b59b005d259309cb6972e5004c7cb3e8ebcc17",
+                "presence": "200eac1303fd650aeb0f62f71fbc65baa2f4de84"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
+                "takes": "224c72ba7189ab22d294bb2102ee31de70077450",
+                "first_boss": "61f5ee552e0b5ec44d6e3b6a9cc10752b079d48e",
+                "per_game": "99b59b005d259309cb6972e5004c7cb3e8ebcc17",
+                "presence": "200eac1303fd650aeb0f62f71fbc65baa2f4de84"
             },
             "params": {
                 "blizz": 900010,
@@ -831,7 +854,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]

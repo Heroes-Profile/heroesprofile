@@ -14,6 +14,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('region');
             $table->char('params_hash', 64);
             $table->unsignedBigInteger('latest_replayID')->default(0);
+            $table->dateTime('counted_until')->nullable();
             $table->longText('data')->nullable();
             $table->timestamp('created_at')->nullable();
             $table->timestamp('updated_at')->nullable();

@@ -1,0 +1,679 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+  @import url('https://fonts.googleapis.com/css2?family=Open+Sans&family=Ruslan+Display&display=swap');
+@config "../../../tailwind.old.config.js";
+
+
+
+html{background-color:lightgrey; font-family: 'Open Sans', sans-serif; box-sizing:border-box;}
+
+.expandable-dropdown {
+  min-width: 150px;  /* Adjust based on your needs */
+  width: auto;
+}
+.dark-mode .expandable-dropdown{
+  @apply  bg-gray-dark text-white;
+
+}
+
+.filter-label{
+  color:black;
+}
+.variable-text{
+  @apply text-black;
+}
+.dark-mode .variable-text{
+  @apply text-white;
+}
+.dark-mode input{
+  @apply text-white bg-gray-dark;
+}
+
+.variable-hover{
+  @apply  hover:bg-gray-light hover:text-black;
+}
+.dark-mode .variable-hover{
+  @apply hover:bg-darken hover:text-white;
+}
+body{
+  font-size:18px;
+  letter-spacing: .14em;
+}
+
+
+
+/* Navigation flyout submenu (opens to the right of a dropdown item) */
+.nav-flyout-wrapper {
+  position: relative;
+}
+.nav-flyout {
+  display: none;
+  position: absolute;
+  left: 100%;
+  top: 0;
+  z-index: 60;
+  min-width: 200px;
+  padding-left: 2px;
+}
+.nav-flyout-wrapper:hover .nav-flyout {
+  display: block;
+}
+/* Set by MobileNavHack when the panel would run off the right edge */
+.nav-flyout.nav-flyout-flip {
+  left: auto;
+  right: 100%;
+  padding-left: 0;
+  padding-right: 2px;
+}
+.nav-dropdown.nav-dropdown-flip {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 768px) {
+  .nav-flyout {
+    display: none !important;
+  }
+  .nav-flyout-arrow {
+    display: none;
+  }
+}
+
+/* Navigation */
+.nav-dropdown{
+  @apply absolute  left-0 hidden  z-50 md:pt-3  min-w-[200px] max-md:relative;
+}
+.nav-dropdown a{
+  text-wrap:nowrap;
+  display:flex;
+  white-space:nowrap;
+  max-md:flex-col;
+}
+
+.nav-item{
+  padding-top:10px;
+  padding-bottom:10px;
+  @apply max-md:w-full text-center;
+}
+.nav-dropdown-inner-wrapper{
+  @apply bg-blue   text-sm drop-shadow text-left max-md:flex-wrap;
+}
+
+@media (min-width:768px){
+  /* The bar is centred on the label, so it stays put when a label wraps to two lines */
+  .main-navigation-wrapper .nav-item{
+    display:flex;
+    align-items:center;
+  }
+  /* A flex parent would centre the dropdown over the label. Under it, inside the item's bottom padding. */
+  .main-navigation-wrapper .nav-item > .nav-dropdown{
+    top:calc(100% - 10px);
+  }
+  .nav-item:not(:first-child)::before{
+   content: '';
+   flex:none;
+   box-sizing:content-box;
+   width:2px;
+   height:1.75em;
+   padding:0;
+   margin-right:20px;
+   font-size:1em;
+   background:currentColor;
+  }
+  .nav-dropdown{
+      @apply group-hover:block;
+  }
+  .nav-dropdown-inner-wrapper{
+     @apply rounded-b-lg rounded-tr-lg;
+    }
+
+.alt-acct-nav .nav-dropdown-inner-wrapper{
+  @apply  rounded-tl-lg rounded-tr-none ;
+}
+.nav-dropdown-inner-wrapper a:last-child{
+  @apply rounded-b-lg;
+}
+.nav-dropdown-inner-wrapper a:first-child{
+  @apply rounded-tr-lg;
+}
+.alt-acct-nav .nav-dropdown-inner-wrapper a:first-child{
+   @apply rounded-tl-lg rounded-tr-none;
+}
+
+}
+nav .search-component{
+  @apply text-xs py-2;
+}
+.dark-mode nav .search-component input{
+  border:1px solid gray;
+}
+
+.nav-dropdown a{
+  @apply block px-4 py-2 md:border-b md:border-darken hover:bg-lighten;
+}
+.nav-dropdown a.remove-account {
+  @apply hover:bg-gray-dark/80;
+}
+
+@media (max-width:768px){
+
+
+    .main-navigation-wrapper{
+      @apply min-h-[100vh] absolute w-full hidden ;
+    }
+    .main-navigation-wrapper nav{
+      @apply min-h-[100vh]  flex-col ;
+    }
+    .nav-item{
+      @apply border-b border-white;
+    }
+    .nav-dropdown a{
+     @apply border-t border-white;
+    }
+    .nav-dropdown:not(.nav-dropdown-secondary-nav){
+      @apply mt-4;
+    }
+    .alt-acct-nav .nav-dropdown-inner-wrapper{
+        @apply rounded-none;
+    }
+    .alt-acct-nav  a{
+      @apply p-4 block;
+    }
+  }
+
+.variable-background{
+  @apply bg-gray-light;
+}
+.dark-mode .variable-background{
+  @apply bg-gray-dark text-white;
+
+}
+
+.stat-bar-light,
+.dark-mode .stat-bar-light{
+  @apply bg-gray-light;
+}
+.stat-bar-light .variable-text,
+.dark-mode .stat-bar-light .variable-text{
+  @apply text-black;
+}
+
+.talent-card-row-highlight,
+.dark-mode .talent-card-row-highlight{
+  @apply bg-teal text-white;
+}
+.dark-mode .talent-card-row{
+  @apply bg-darken;
+}
+
+.variable-ring{
+  @apply ring-gray-medium;
+}
+.dark-mode variable-ring{
+  @apply ring-black;
+}
+
+/*  end navigation */
+.search-input{
+  @apply rounded p-2;
+}
+
+table{
+  @apply bg-gray-light text-black;
+
+ width:100%;
+  margin-left:auto;
+  margin-right:auto;
+
+
+}
+table td{flex:1;}
+.dark-mode table{
+  @apply bg-gray-dark text-white;
+}
+.dark-mode tr{
+  @apply even:bg-darken text-white;
+}
+.dark-mode tr.bg-hred {
+  background-color: rgba(214, 142, 124, 0.5);
+}
+@media (min-width:1500px){
+  table{
+  width:auto ;
+
+min-width:1500px;
+  }
+}
+
+
+
+tr{
+@apply even:bg-gray-xlight ;
+}
+tr.bg-hred{
+  background-color: rgba(214, 142, 124, 0.5);
+}
+tr.bg-yellow{
+  background-color: #d98c40;
+}
+.dark-mode tr.bg-hred{
+  background-color: rgba(214, 142, 124, 0.5);
+}
+.dark-mode tr.bg-yellow{
+  background-color: #d98c40;
+}
+
+
+th{
+  @apply text-left text-sm leading-4  tracking-wider cursor-pointer py-1 px-3 border-b;
+}
+
+td{
+  @apply py-2 px-3 ;
+  border-right: 1.5px solid rgb(203 203 203 / var(--tw-bg-opacity));
+
+}
+td:last-child{border-right:none;}
+thead{
+  @apply bg-teal text-white ;
+}
+thead tr{
+  @apply py-3;
+}
+
+h1{
+  text-transform:uppercase;
+  @apply text-5xl;
+}
+
+
+
+.search-input {
+  color: black; /* Replace 'black' with any color you prefer */
+}
+
+
+
+.popup-arrow{
+
+
+
+    width: 0;
+    height: 0;
+    border-left: .5em solid transparent;
+    border-right: .5em solid transparent;
+    border-top: .5em solid #333;
+    text-align: center;
+    margin-left:auto;
+    margin-right:auto;
+
+
+
+}
+
+
+/* Menu */
+
+.drop-menu{
+
+}
+
+
+
+/* Stack */
+
+.stack-wrapper {
+  display: flex;
+  justify-content: space-between;
+  /*flex-wrap: wrap;*/
+}
+
+.stack-single {
+  width:.5em;
+
+
+  display: flex;
+}
+@media (min-width:768px){
+  .stack-single{
+    width: 5em;
+    font-size:.8em;
+  }
+}
+
+.stack-single.stack-solo {
+
+  margin-left: 0.5em;
+}
+
+@media (min-width:768px){
+  .stack-single.stack-solo {
+    width: 2em;
+  }
+}
+
+
+.stack-single.stack-solo:first-child {
+  margin-left: 0;
+}
+
+.stack-single.stack-double {
+  width: 3em;
+  margin-left: 0.5em;
+}
+
+.stack-single.stack-double:first-child {
+  margin-left: 0;
+}
+
+.stack-single.stack-triple,
+.stack-single.stack-quad,
+.stack-single.stack-quint {
+  width: 6em;
+}
+
+.stack-single.stack-triple:first-child {
+  width: 4.5em;
+}
+
+.stack-text {
+  margin-right: auto;
+}
+
+.stack-icons {
+  display: flex;
+  flex-basis: 13.5em;
+}
+
+.stack-header {
+  display: flex;
+  flex-wrap: wrap;
+  font-size:1.5em;
+  align-items:center;
+  @apply max-md:text-[1em] mx-2;
+
+}
+
+.stack-header .stack-wrapper {
+  margin: 0 1em;
+}
+
+.stack-header .stack-wrapper .stack-single {
+  width: auto !important;
+}
+
+.quintuple {
+  color: black;
+  text-shadow: 0px 0px 2px grey;
+}
+
+.solo {
+  /*text-shadow: 0px 0px 2px $lightBlue;*/
+}
+
+
+
+.solo,.double,.triple,.quadruple,.quintuple{
+  margin:0 0;
+
+}
+
+.solo{
+
+   @apply text-blue;
+
+
+}
+.double{
+ @apply  text-red;
+
+}
+.triple{
+  @apply text-teal;
+
+}
+.quadruple{
+  @apply text-yellow;
+}
+
+.compare-selection-box:nth-child(1n) .compare-selection-title{
+
+    @apply bg-blue;
+
+}
+.compare-selection-box:nth-child(2n) .compare-selection-title{
+
+    @apply bg-teal;
+
+}
+.compare-selection-box:nth-child(3n) .compare-selection-title{
+
+    @apply bg-red;
+
+}
+.compare-selection-box:nth-child(4n) .compare-selection-title{
+
+    @apply bg-yellow;
+
+}
+
+
+
+.flash-animation {
+  animation: flash 0.5s;
+}
+
+@keyframes flash {
+  0% { background-color: transparent; }
+  50% { background-color: #008b8b; }
+  100% { background-color: transparent; }
+}
+
+.flash {
+  animation: flash 1s;
+}
+
+.link {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+.match-page table{
+  @apply md:table-fixed;
+  width:100%;
+
+}
+.match-page table td{
+  width:16%;
+}
+.match-page table.auto-width-table{
+  table-layout:auto;
+  width:auto;
+  min-width:100%;
+}
+.match-page table.auto-width-table td{
+  width:auto;
+  min-width:8em;
+}
+.match-page table.auto-width-table td:first-child{
+  white-space:nowrap;
+}
+/* Same column widths in every section; table width is set inline from the column count */
+.match-page table.fixed-column-table{
+  table-layout:fixed;
+  min-width:0;
+  margin-left:0;
+}
+.match-page table.fixed-column-table td{
+  width:10em;
+}
+.match-page table.fixed-column-table td:first-child{
+  width:18em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}.match-page table.loser thead td:not(.color-cell){
+  @apply bg-red;
+}
+.match-page table.winner thead td:not(.color-cell){
+  @apply bg-teal;
+}
+.dark-mode .match-page table.loser thead td:not(.color-cell){
+  @apply bg-red;
+}
+.dark-mode .match-page table.winner thead td:not(.color-cell){
+  @apply bg-teal;
+}
+
+::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+
+
+a[href*="javascript:void(0)"] {
+  cursor: auto;
+}
+
+
+
+.responsive-table td:last-child{
+  @apply max-md:pr-[3em];
+}
+
+.hgcSeries-wrapper > div{
+  margin-bottom:0;
+  padding-bottom:0;
+}
+
+
+div.phpdebugbar * {
+    background: unset;
+}
+
+thead{border-color:transparent;}
+
+/* Xal'atath Void Corruption event: recap masthead, whispers and eye flair */
+.xalatath-scoreboard{
+  background: linear-gradient(90deg, #120726 0%, #3a1470 50%, #120726 100%);
+  border-bottom: 2px solid #7b3fe4;
+}
+.xalatath-title{ color: #c9a8ff; text-shadow: 0 0 8px #7b3fe4; }
+.xalatath-progress{ background: linear-gradient(90deg, #5b21b6, #c084fc); }
+
+.void-whisper{
+  background: rgba(18, 7, 38, 0.92);
+  border: 1px solid #7b3fe4;
+  color: #e3d2ff;
+  box-shadow: 0 0 18px rgba(123, 63, 228, 0.6);
+}
+.void-whisper-enter-active{ transition: opacity 0.3s ease; }
+.void-whisper-leave-active{ transition: opacity 0.8s ease; }
+.void-whisper-enter-from, .void-whisper-leave-to{ opacity: 0; }
+
+.void-eye-flair{ color: #a855f7; }
+/* The logo's eye as an icon, usable anywhere a Font Awesome class goes.
+   The image URL is set in layouts/app.blade.php so it resolves against the site, not the Vite dev server. */
+.void-eye-img{
+  display: block;
+  width: 1.75em;
+  height: 1.75em;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* Xal'atath recap page (permanent, outlives the live event CSS) */
+.xalatath-recap-card{
+  background: rgba(58, 20, 112, 0.35);
+  border: 1px solid #5b21b6;
+  border-radius: 0.375rem;
+}
+/* The Void Gazette front page on the recap */
+.void-gazette{
+  background: #f3eee2;
+  color: #1a1a1a;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: normal;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+.void-gazette-masthead{
+  font-family: 'Old English Text MT', 'UnifrakturMaguntia', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.void-gazette-headline{
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.void-gazette-body{
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: justify;
+}
+.void-gazette-photo{
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  border: 1px solid #1a1a1a;
+}
+.void-gazette-columns{
+  column-gap: 2rem;
+  column-rule: 1px solid #1a1a1a;
+}
+.xalatath-recap [data-index]{ scroll-margin-top: 90px; }
+.xalatath-recap summary::-webkit-details-marker{ display: none; }
+.xalatath-mode-bar{
+  background: rgba(8, 3, 18, 0.92);
+  border-bottom: 1px solid #5b21b6;
+}
+/* Recap tables, tabs and buttons in the Void palette, in light and dark mode alike.
+   Scoped to the recap so the shared components look normal everywhere else. */
+.xalatath-recap table{
+  background-color: #150a2b;
+  color: #ffffff;
+  border: 1px solid #5b21b6;
+}
+.xalatath-recap thead{ background-color: #3a1470; color: #ffffff; }
+.xalatath-recap th{ border-bottom-color: #7b3fe4; }
+.xalatath-recap td{ border-right-color: rgba(123, 63, 228, 0.35); }
+.xalatath-recap tbody tr:nth-child(odd){ background-color: transparent; }
+.xalatath-recap tbody tr:nth-child(even){ background-color: rgba(91, 33, 182, 0.18); }
+.xalatath-recap .bg-blue{ background-color: #5b21b6; }
+.xalatath-recap .hover\:bg-lblue:hover{ background-color: #7b3fe4; }
+.xalatath-recap .ring-lblue{ --tw-ring-color: #c084fc; }
+.xalatath-recap .bg-gray-dark{ background-color: #1d0f38; }
+.xalatath-recap .hover\:bg-gray-light:hover{ background-color: #3a1470; }
+.void-gazette-index{ column-gap: 2.5rem; }
+.void-gazette-index li{ padding: 0.15rem 0; }
+@media (min-width: 768px){ .void-gazette-index{ column-count: 2; } }
+@media (min-width: 1024px){ .void-gazette-index{ column-count: 3; } }
+@media (min-width: 768px){ .void-gazette-columns{ column-count: 2; } }
+@media (min-width: 1024px){ .void-gazette-columns{ column-count: 3; } }
+.void-contribution-card{
+  background: radial-gradient(circle at 50% 40%, #3a1470 0%, #08030f 85%);
+  border: 1px solid #5b21b6;
+  box-shadow: 0 0 30px rgba(91, 33, 182, 0.45);
+}
+.void-palette-mock, .void-palette-mock *{ transition: background-color 0.8s ease, color 0.8s ease, opacity 0.8s ease, box-shadow 0.8s ease; }
+.void-glyph-text{
+  color: #d9c2ff;
+  text-shadow: 0 0 6px #7b3fe4, 0 0 14px rgba(123, 63, 228, 0.7);
+}
+.xalatath-recap .recap-heading{
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #c9a8ff;
+  margin-bottom: 0.75rem;
+}
+
+/* What an API account is told on a warning or suspension: the console editor,
+   and the same HTML shown back in the console and on their account page. */
+.standing-text p { margin-bottom: 0.5rem; }
+.standing-text p:last-child { margin-bottom: 0; }
+.standing-text ul { list-style: disc; margin: 0 0 0.5rem 1.5rem; }
+.standing-text ol { list-style: decimal; margin: 0 0 0.5rem 1.5rem; }
+.standing-text a { text-decoration: underline; }
+.standing-editor .ProseMirror { min-height: 5rem; outline: none; }
+.standing-editor-expanded .ProseMirror { min-height: 100%; }

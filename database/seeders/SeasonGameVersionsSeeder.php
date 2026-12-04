@@ -30,6 +30,7 @@ class SeasonGameVersionsSeeder extends Seeder
                 [
                     'id' => $row[0],
                     'date_added' => $row[3],
+                    'patch_release_date' => $row[3],
                     'valid_globals' => $row[4],
                     'patch_notes_url' => $row[5],
                 ]

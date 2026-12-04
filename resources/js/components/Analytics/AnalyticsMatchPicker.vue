@@ -1,82 +1,39 @@
 <template>
-  <!-- Laid out like the Match History page: pager with the Table / Compact toggle, then the table or the cards.
-       A whole row (or card) picks that match. -->
-  <div>
-    <ul class="pagination flex justify-between mb-2 text-sm">
-      <li v-if="page > 1" class="page-item underline underline-offset-4 mr-auto">
-        <a class="page-link" @click.prevent="page--" href="#">Previous</a>
-      </li>
-      <!-- Left of Next, as on Match History -->
-      <li class="ml-auto max-md:mx-auto flex items-center gap-4">
-        <tab-button :tab1text="'Table'" :tab2text="'Compact'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="compact ? 'right' : 'left'"></tab-button>
-        <span v-if="page < pages" class="page-item underline underline-offset-4">
-          <a class="page-link" @click.prevent="page++" href="#">Next</a>
+  <!-- The same table as Match History, 10 to a page with the pager in the header; Analyze picks that match -->
+  <panel-box :title="'Pick a match to see it on its own'" :subtitle="'Every other tab then shows that single game, compared with your usual on the same hero.'" :divider="false">
+    <template #right>
+      <div class="flex flex-wrap items-center gap-4">
+        <pagination-bar :current="page" :last="pages" @page="setPage"></pagination-bar>
+        <button type="button" class="w-9 h-9 flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :title="$t('Close')" :aria-label="$t('Close')" @click="$emit('close')"><basil-icon name="cross" class="text-xl"></basil-icon></button>
+      </div>
+    </template>
+    <analytics-games-table :games="shown" :replay-link="replayLink" :row-class="row => ({ 'opacity-60': row.replayID === selected })">
+      <template #actions="{ row }">
+        <span class="relative inline-flex">
+          <custom-button
+            class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+            :text="'Analyze'"
+            :alt="'See every Analytics section for this match'"
+            size="small"
+            :ignoreclick="true"
+            @click="$emit('select', row.replayID)"
+          ></custom-button>
+          <analytics-nightly-warning v-if="row.in_nightly === false"></analytics-nightly-warning>
         </span>
-      </li>
-    </ul>
-
-    <div v-if="compact">
-      <div class="max-md:px-4 max-w-[90em] ml-auto mr-auto">
-        <!-- The card links to the match page; here it picks the match instead -->
-        <div v-for="game in shown" :key="game.replayID" class="cursor-pointer" :class="{ 'opacity-60': game.replayID === selected }" @click.capture.prevent.stop="$emit('select', game.replayID)">
-          <game-summary-box :data="game"></game-summary-box>
-        </div>
-      </div>
-    </div>
-
-    <div v-else>
-      <div ref="tablecontainer" class="w-full">
-        <table class="min-w-0 w-full responsive-table relative" ref="responsivetable">
-          <thead>
-            <tr>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Game ID</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Game Date</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Game Type</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Game Map</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Hero</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Winner</th>
-              <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">Talents</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in shown"
-              :key="row.replayID"
-              class="cursor-pointer"
-              :class="{ 'font-bold': row.replayID === selected }"
-              @click="$emit('select', row.replayID)"
-            >
-              <td>{{ row.replayID }}</td>
-              <td>{{ formatDate(row.game_date) }}</td>
-              <td>{{ row.game_type ? row.game_type.name : '' }}</td>
-              <td>{{ row.game_map ? row.game_map.name : '' }}</td>
-              <td class="py-2 px-3 flex items-center gap-1">
-                <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ row.hero.name }}</span>
-              </td>
-              <td>{{ row.winner == 1 ? 'True' : 'False' }}</td>
-              <td>
-                <div class="flex gap-x-1 mx-2 items-center">
-                  <talent-image-wrapper v-if="row.level_one && row.level_one !=0" :talent="row.level_one" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_four && row.level_four !=0" :talent="row.level_four" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_seven && row.level_seven !=0" :talent="row.level_seven" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_ten && row.level_ten !=0" :talent="row.level_ten" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_thirteen && row.level_thirteen !=0" :talent="row.level_thirteen" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_sixteen && row.level_sixteen !=0" :talent="row.level_sixteen" :size="'small'"></talent-image-wrapper>
-                  <talent-image-wrapper v-if="row.level_twenty && row.level_twenty !=0" :talent="row.level_twenty" :size="'small'"></talent-image-wrapper>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+        <custom-button
+          v-if="replayLink(row.replayID)"
+          class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+          :href="replayLink(row.replayID)"
+          :text="'Watch'"
+          :alt="'Watch this game in the replay viewer'"
+          size="small"
+        ></custom-button>
+      </template>
+    </analytics-games-table>
+  </panel-box>
 </template>
 
 <script>
-import { scaleTableToFit } from '../../utils/scaleTable';
-import moment from 'moment-timezone';
-import Cookies from 'js-cookie';
 
 const PER_PAGE = 10;
 
@@ -86,15 +43,12 @@ export default {
   props: {
     games: Array,
     selected: { type: Number, default: null },
-    playermatchtablestyle: { type: [String, Boolean, Number] },
-    authenticated: Boolean,
+    replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
   },
-  emits: ['select'],
+  emits: ['select', 'close'],
   data() {
     return {
       page: 1,
-      compact: this.playermatchtablestyle == 1,
-      windowWidth: window.innerWidth,
     };
   },
   computed: {
@@ -105,34 +59,11 @@ export default {
       return this.games.slice((this.page - 1) * PER_PAGE, this.page * PER_PAGE);
     },
   },
-  watch: {
-    page() {
-      this.$nextTick(() => this.scaleTable());
-    },
-  },
-  mounted() {
-    this.$nextTick(() => this.scaleTable());
-  },
   methods: {
-    // Same as Match History: a cookie for everyone, and the account setting when logged in
-    setStyle(side) {
-      this.compact = side === 'right';
-      Cookies.set('playerhistorytable', this.compact ? '1' : '0', { expires: 365, path: '/' });
-      if (this.authenticated) {
-        this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.compact }).catch(() => {});
+    setPage(page) {
+      if (page >= 1 && page <= this.pages) {
+        this.page = page;
       }
-      this.$nextTick(() => this.scaleTable());
-    },
-    // Narrow screens scale the table to fit, as on Match History
-    scaleTable() {
-      const responsivetable = this.$refs.responsivetable;
-      if (responsivetable && this.windowWidth < 1500) {
-        scaleTableToFit(responsivetable, this.$refs.tablecontainer);
-      }
-    },
-    formatDate(dateString) {
-      const originalDate = moment.tz(dateString, 'Atlantic/Reykjavik');
-      return originalDate.clone().tz(moment.tz.guess()).format('MM/DD/YYYY h:mm:ss a');
     },
   },
 };

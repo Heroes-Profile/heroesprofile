@@ -2,221 +2,348 @@
   <div>
     <global-async-debug-banner page-label="Global Hero" />
 
-    <page-heading :infoText1="infoText" heading="Hero Tier List & Win Rates"></page-heading>
-    
-    
+    <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
+    <!-- As Global Talents: the heading with the filters beside it -->
+    <player-page-top>
+      <template #heading>
+        <page-heading scope="Global" heading="Hero Stats" subheading="Tier List and Win Rates">
+          <template v-if="isSLRank" #headingInfo>
+            <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+              <p class="font-normal">
+                {{ $t("In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.") }}
+                <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">How rank reading works</a>
+              </p>
+            </round-image>
+          </template>
+        </page-heading>
+      </template>
+      <filters 
+        :isLoading="isLoading"
+        :onFilter="filterData" 
+        :filters="filters" 
+        :timeframetypeinput="timeframetype"
+        :timeframeinput="timeframe"
+        :gametypeinput="gametype"
+        :regioninput="region"
+        :statfilterinput="statfilter"
+        :herolevelinput="herolevel"
+        :heroinput="getHeroID()"
+        :roleinput="role"
+        :gamemapinput="gamemap"
+        :playerrankinput="playerrank"
+        :herorankinput="herorank"
+        :rolerankinput="rolerank"
+        :talentbuildtypeinput="talentbuildtype"
+        :mirrormatchinput="mirrormatch"
+        :ranksourceinput="ranksource"
+        :slrankinput="slrank"
 
-    <filters 
-      :isLoading="isLoading"
-      :onFilter="filterData" 
-      :filters="filters" 
-      :timeframetypeinput="timeframetype"
-      :timeframeinput="timeframe"
-      :gametypeinput="gametype"
-      :regioninput="region"
-      :statfilterinput="statfilter"
-      :herolevelinput="herolevel"
-      :heroinput="getHeroID()"
-      :roleinput="role"
-      :gamemapinput="gamemap"
-      :playerrankinput="playerrank"
-      :herorankinput="herorank"
-      :rolerankinput="rolerank"
-      :talentbuildtypeinput="talentbuildtype"
-      :mirrormatchinput="mirrormatch"
-      :ranksourceinput="ranksource"
-      :slrankinput="slrank"
-
-      :gametypedefault="gametypedefault"
-      :includetimeframetype="true"
-      :includetimeframe="true"
-      :includeregion="true"
-      :includestatfilter="true"
-      :includeherolevel="true"
-      :includerole="true"
-      :includehero="true"
-      :includegametype="true"
-      :includegamemap="true"
-      :includeplayerrank="true"
-      :includeherorank="true"
-      :includerolerank="true"
-      :includemirror="true"
-      :includegroupsize="true"
-      :groupsizeadvanced="true"
-      :groupsizemulti="true"
-      :groupSizeDefaultValue="groupsize"
-      :includetalentbuildtype="true"
-      :includeranksource="true"
-      :advancedfiltering="advancedfiltering"
-      :buildtypedefault="defaultbuildtype"
+        :gametypedefault="gametypedefault"
+        :includetimeframe="true"
+        :includeregion="true"
+        :includestatfilter="true"
+        :includeherolevel="true"
+        :includerole="true"
+        :includehero="true"
+        :includegametype="true"
+        :includegamemap="true"
+        :includeplayerrank="true"
+        :includeherorank="true"
+        :includerolerank="true"
+        :includemirror="true"
+        :includegroupsize="true"
+        :groupsizeadvanced="true"
+        :groupsizemulti="true"
+        :groupSizeDefaultValue="groupsize"
+        :includetalentbuildtype="true"
+        :includeranksource="true"
+        :advancedfiltering="advancedfiltering"
+        :buildtypedefault="defaultbuildtype"
   
-      >
-    </filters>
+        >
+      </filters>
+    </player-page-top>
     <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
-    <div v-if="isSLRank" class="my-5 bg-teal py-5 px-2">
-      <infobox class="max-w-[1500px] mx-auto">
-        In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.
-        <a class="link" href="/Upload/Uploader#rank-reading">How rank reading works</a>
-      </infobox>
-    </div>
-    
-    <div v-if="this.data.data">
-      <div class="max-w-[1500px] mx-auto flex justify-between mb-2">
-        <div>
-          <custom-button v-if="patchNotesUrl" @click="togglePatchNotes" :text="timeframe[0] + ' Patch Notes'" :alt="timeframe[0] + ' Patch Notes'" size="small" :ignoreclick="true"></custom-button>
-        </div>
-        <custom-button @click="toggleChartValue" text="Toggle Chart" alt="Toggle Chart" size="small" :ignoreclick="true"></custom-button>
-      </div>
-
-      <patch-notes-panel v-if="showPatchNotes && patchNotesUrl" :version="timeframe[0]"></patch-notes-panel>
-
-      <div v-if="togglechart">
-        <bubble-chart :heroData="this.data.data"></bubble-chart>
-      </div>
-      <div>
-        <div id="table-container" ref="tablecontainer" class="w-auto   w-[100vw]   2xl:mx-auto  " style=" ">
-      <table id="responsive-table" class="responsive-table  relative" ref="responsivetable">
-        <thead>
-          <tr>
-            <th class="py-2 px-3 border-gray-200 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              Avg
-            </th>
-            <th class="py-2 px-3 border-gray-200 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueFixed(data.average_win_rate) }}
-            </th>
-            <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ "&#177;" }}{{ getValueFixed(data.average_confidence_interval)}}
-            </th>
-            <th v-if="showWinRateChange" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueFixed(data.average_positive_win_rate_change) }}{{ "|" }}{{ getValueFixed(data.average_negative_win_rate_change) }}
-            </th>
-            <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueFixed(data.average_popularity) }}
-            </th>
-            <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueFixed(data.average_pick_rate) }}
-            </th>
-            <th v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueFixed(data.average_ban_rate) }}
-            </th>
-            <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueLocal(data.average_positive_influence) }}{{ "|" }}{{ getValueLocal(data.average_negative_influence) }}
-            </th>
-            <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueLocal(data.average_games_played) }}
-            </th>
-
-            <th  v-if="this.showStatTypeColumn"  class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider">
-              {{ getValueLocal(getValueFixed(data.average_total_filter_type)) }}
-            </th>
-
-            <th v-if="!this.groupSizeActive" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider">
-            </th>
-          </tr>
-        </thead>
-        <thead class="top-0 w-full sticky z-40">
-          <tr>
-            <th @click="sortTable('name')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Hero
-            </th>
-            <th @click="sortTable('win_rate')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Win Rate %
-            </th>
-            <th @click="sortTable('confidence_interval')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Win Rate Confidence
-            </th>
-            <th v-if="showWinRateChange" @click="sortTable('win_rate_change')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Win Rate Change
-            </th>
-            <th @click="sortTable('popularity')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Popularity %
-            </th>
-            <th @click="sortTable('pick_rate')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Pick Rate %
-            </th>   
-            <th v-if="this.gametype.includes('sl') && !this.groupSizeActive" @click="sortTable('ban_rate')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Ban Rate %
-            </th>    
-            <th @click="sortTable('influence')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              <div class="flex items-center">
-                <div class="">
-                  Influence
-                </div>
-                <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                  <slot>
-                    <div>
-                      <p>Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.</p>
-                    </div>
-                  </slot>
-                </round-image>
-              </div>
-            </th>                  
-            <th @click="sortTable('games_played')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              Games Played
-            </th>       
-            <th v-if="this.showStatTypeColumn" @click="sortTable('total_filter_type')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-              {{ this.statfiltername }}
-            </th>
-            <th v-if="!this.groupSizeActive" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
-            </th>                              
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(row, index) in sortedData">
-            <tr>
-              <td class="py-2 px-3 flex items-center gap-1 max-md:w-[150px]">
-                <a class="flex w-full items-center max-md:justify-center" :href="getGlobalTalentsURL(row)" >
-                  <hero-image-wrapper class="mr-2" mobileClick="true" :hero="row" :includehover="false"></hero-image-wrapper><span class="hidden md:block">{{ row.name }}</span>
-                </a>
-              </td>
-              <td class="  ">{{ getValueFixed(row.win_rate) }}</td>
-              <td class="py-2 px-3 "><span v-html="'&#177;'"></span>{{ getValueFixed(row.confidence_interval) }}</td>
-              <td v-if="showWinRateChange && row.win_rate_change == 0" class="py-2 px-3 ">0.00</td>
-              <td v-else-if="showWinRateChange && row.win_rate_change < 0" class="py-2 px-3 ">{{ getValueFixed(row.win_rate_change) }}</td>
-              <td v-else-if="showWinRateChange && row.win_rate_change >= 0" class="py-2 px-3 "><span v-html="'&plus;'"></span>{{ getValueFixed(row.win_rate_change) }}</td>
-              <td class="py-2 px-3">{{ getValueFixed(row.popularity) }}</td>
-              <td class="py-2 px-3">{{ getValueFixed(row.pick_rate) }}</td>
-              <td  v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-2 px-3">{{ getValueFixed(row.ban_rate) }}</td>
-              <td class="py-2 px-3">{{ getValueLocal(row.influence) }}</td>
-              <td class="py-2 px-3 ">{{ getValueLocal(row.games_played) }}</td>
-              <td v-if="this.showStatTypeColumn" class="py-2 px-3 ">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
-              <td v-if="!groupSizeActive" class="py-2 px-3 ">
-                <custom-button
-                  @click="viewtalentbuilds(row.name, index)"
-                  text="View Talent Builds"
-                  alt="View Talent Builds"
-                  size="small"
-                  :ignoreclick="true"
-                  :loading="loadingStates[row.name]"
-                >
-                  View Talent Builds
-                </custom-button>
-              </td>
-            </tr>
-            <tr v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]">
-              <td colspan="11">
-                <global-talent-builds-section v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]" :talentbuilddata="talentbuilddata[row.name]" :buildtype="selectedbuildtype"></global-talent-builds-section>
-              </td>
-            </tr> 
+    <div v-if="this.data.data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <!-- Tier List and Patch Notes bars side by side, staying put; opening one closes the other. The open bar is a tab
+           joined to its full-width card below (tab-open), the card's corner under it square; the closed bar keeps the
+           row's gap above the card. On phones the bars stack, so each card opens straight under its own bar (the row is
+           display: contents there, and order puts each card after its bar) -->
+      <div class="flex flex-col gap-6">
+      <!-- With the Tier List open, Patch Notes' bar shrinks to its title, so the Tier List's tabs have room -->
+      <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (!tierTabOpen ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
+        <!-- Open, what the tiers are grouped by sits under the title, like the patch date under Patch Notes -->
+        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
+          <template #right>
+            <!-- Open, the role and stat tabs on the title's line, left of Hide (wrapping under the title when the bar is narrow) -->
+            <div v-if="tierTabOpen" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4" @click.stop>
+              <tab-button :small="true" :tabs="tierRoleTabs" :ignoreclick="true" :overridedefaultside="tierRole" :key="'role' + tierRoleTabs.length" @tab-click="tierRole = $event"></tab-button>
+              <tab-button :small="true" :tabs="tierStatTabs" :ignoreclick="true" :overridedefaultside="tierStat" :key="tierStatTabs.length" @tab-click="tierStat = $event"></tab-button>
+              <!-- On phones the tabs take the width, so Hide sits in the bar's top-right corner, where Show is -->
+              <button type="button" class="max-md:absolute max-md:top-4 max-md:right-4 h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="true" @click="toggleTierList">
+                {{ $t('Hide') }}
+                <basil-icon name="arrow-small" class="text-xs -rotate-90"></basil-icon>
+              </button>
+            </div>
+            <button v-else type="button" class="absolute top-4 right-4 md:right-6 h-8 flex items-center gap-2 text-sm text-subtext hover:text-white transition-colors" :aria-expanded="false" @click.stop="toggleTierList">
+              {{ $t('Show') }}
+              <basil-icon name="arrow-small" class="text-xs rotate-90"></basil-icon>
+            </button>
           </template>
-        </tbody>
-      </table>
+        </panel-box>
+        <patch-notes-panel v-if="patchNotesUrl" :compact="tierTabOpen" :class="['!max-w-none max-md:order-3', patchTabOpen ? 'tab-open tab-open-right !mb-0' : tierTabOpen ? '!mb-0 md:!mb-6' : '!mb-0']" :version="timeframe[0]" body-target="#hero-stats-open-card" :expanded="patchNotesOpen" @toggle="patchNotesToggled" @closed="patchTabOpen = false"></patch-notes-panel>
+      </div>
+      <!-- The open Patch Notes card, joined to its tab; display: contents while empty, so it adds no gap -->
+      <div id="hero-stats-open-card" :class="patchTabOpen ? '-mt-6 max-md:order-4 max-md:[&>*]:!rounded-t-none max-md:[&>*]:!pt-0 md:[&>*]:!rounded-tr-none' : 'contents'"></div>
+
+      <!-- The bar stays a tab until the card has finished closing. Influence's note line takes the card's top padding, so
+           switching to it doesn't change the card's height -->
+      <transition name="drop" @after-leave="tierTabOpen = false">
+      <panel-box v-if="!tierListCollapsed" :class="['-mt-6 max-md:order-2 max-md:!rounded-t-none', patchNotesUrl ? 'md:!rounded-tl-none max-md:!pt-0' : 'md:!rounded-t-none !pt-0', { 'md:!pt-0': tierStat === 'influence' }]">
+        <div class="flex flex-col gap-2">
+          <div v-for="tier in tiers" :key="tier.letter" class="flex rounded-control bg-surface-1 overflow-hidden min-w-0">
+            <div class="w-[8.5rem] md:w-[10.625rem] shrink-0 bg-surface-2 px-4 md:px-5 py-3 flex flex-col justify-center">
+              <span :class="['text-4xl font-bold leading-none', tier.class]">{{ tier.letter }}</span>
+              <span class="text-xs text-subtext mt-2">{{ tier.range }}</span>
+              <span class="text-xs text-subtext">{{ $t(':count heroes', { count: tier.heroes.length }) }}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 px-4 md:px-5 py-4 min-w-0">
+              <a v-for="row in tier.heroes" :key="row.name" :href="getGlobalTalentsURL(row)">
+                <hero-image-wrapper :hero="row" size="tier"></hero-image-wrapper>
+              </a>
+            </div>
+          </div>
+        </div>
+      </panel-box>
+      </transition>
+      </div>
+
+      <dynamic-banner-ad v-if="!tierListCollapsed" :patreon-user="patreonUser" :index="1" :mobile-override="false"></dynamic-banner-ad>
+
+      <panel-box title="Hero Win Rates">
+        <template #right>
+          <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
+        </template>
+
+        <bubble-chart v-if="togglechart" :heroData="this.data.data"></bubble-chart>
+        <div v-else id="table-container" ref="tablecontainer" class="overflow-clip">
+          <!-- Phones: every hero's average as cards above the table, in place of its first row -->
+          <div v-if="sortedData.length" class="md:hidden flex flex-col gap-2 mb-4">
+            <span class="text-sm font-semibold text-subtext">{{ $t('Average across all heroes') }}</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div v-for="stat in averageCards" :key="stat.label" class="flex flex-col gap-1 p-4 rounded-control bg-surface-1 min-w-0">
+                <span class="text-sm text-subtext truncate">{{ stat.label }}</span>
+                <!-- The note drops under the value when they don't fit side by side -->
+                <span class="flex flex-wrap items-baseline gap-x-1.5"><span class="text-xl font-semibold text-header whitespace-nowrap">{{ stat.value }}</span><span v-if="stat.note" class="text-xs text-subtext whitespace-nowrap">{{ stat.note }}</span></span>
+              </div>
+            </div>
+          </div>
+          <table class="w-full rounded-table relative" ref="responsivetable">
+            <thead>
+              <tr>
+                <!-- Wide enough for the "#" box beside the rank, so sorting by another column doesn't widen it, as on the leaderboard -->
+                <th @click="sortTable('rank')" tabindex="0" @keydown.enter.prevent="sortTable('rank')" @keydown.space.prevent="sortTable('rank')" class="w-[calc(7.25rem+1.5px)] py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'rank', 'max-md:w-12': !rankChanged }">
+                  <span v-if="rankChanged" class="inline-grid grid-cols-[2.75rem_2.5rem] gap-2 items-center"><span class="text-center">#</span><span class="text-left whitespace-nowrap">{{ $t('Rank') }}<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span></span>
+                  <template v-else>#<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></template>
+                </th>
+                <th @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')" class="py-2 px-3 text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'name' }">
+                  {{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
+                  <!-- The ± beside each win rate is its 95% confidence interval, named and explained here -->
+                  <div class="inline-flex items-center">
+                    {{ $t('Win Rate') }}<span class="max-md:hidden text-xs text-subtext ml-1.5">{{ $t('± conf.') }}</span>
+                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                      <slot>
+                        <div>
+                          <p>{{ $t('The ± figure is the 95% confidence range of the win rate: the hero’s true win rate is very likely within that many points of the one shown. Fewer games mean a wider range.') }}</p>
+                        </div>
+                      </slot>
+                    </round-image>
+                  </div><sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th v-if="showWinRateChange" @click="sortTable('win_rate_change')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_change')" @keydown.space.prevent="sortTable('win_rate_change')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_change' }">
+                  {{ $t('Change') }}<sort-indicator :column="'win_rate_change'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <!-- Popularity and Influence: in the opened row on phones -->
+                <th @click="sortTable('popularity')" tabindex="0" @keydown.enter.prevent="sortTable('popularity')" @keydown.space.prevent="sortTable('popularity')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
+                  <!-- How popularity is worked out, explained here rather than under the title -->
+                  <div class="inline-flex items-center">
+                    {{ $t('Popularity') }}
+                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                      <slot>
+                        <div>
+                          <p>{{ $t('Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.') }}</p>
+                        </div>
+                      </slot>
+                    </round-image>
+                  </div><sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th @click="sortTable('pick_rate')" tabindex="0" @keydown.enter.prevent="sortTable('pick_rate')" @keydown.space.prevent="sortTable('pick_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'pick_rate' }">
+                  <span class="md:hidden">{{ $t('Pick') }}</span><span class="max-md:hidden">{{ $t('Pick Rate') }}</span><sort-indicator :column="'pick_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th v-if="this.gametype.includes('sl') && !this.groupSizeActive" @click="sortTable('ban_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ban_rate')" @keydown.space.prevent="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
+                  <span class="md:hidden">{{ $t('Ban') }}</span><span class="max-md:hidden">{{ $t('Ban Rate') }}</span><sort-indicator :column="'ban_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th @click="sortTable('influence')" tabindex="0" @keydown.enter.prevent="sortTable('influence')" @keydown.space.prevent="sortTable('influence')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'influence' }">
+                  <div class="inline-flex items-center">
+                    {{ $t('Influence') }}
+                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                      <slot>
+                        <div>
+                          <p>{{ $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') }}</p>
+                        </div>
+                      </slot>
+                    </round-image>
+                  </div><sort-indicator :column="'influence'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
+                  {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th v-if="this.showStatTypeColumn" @click="sortTable('total_filter_type')" tabindex="0" @keydown.enter.prevent="sortTable('total_filter_type')" @keydown.space.prevent="sortTable('total_filter_type')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'total_filter_type' }">
+                  {{ this.statfiltername }}<sort-indicator :column="'total_filter_type'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <th v-if="!this.groupSizeActive" class="py-2 px-3 text-center text-sm leading-4 w-px whitespace-nowrap">
+                  {{ $t('Builds') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="text-center">
+              <!-- Every hero's average for the filters, set apart from the heroes by a heavier line (on the cells: the
+                   rounded table's separate borders ignore a border on the row) -->
+              <tr class="max-md:hidden font-medium [&>td]:border-b-2 [&>td]:border-b-teal/60">
+                <td class="py-3 px-3 text-subtext">—</td>
+                <td class="py-3 px-3 text-left">{{ $t('Average (all heroes)') }}</td>
+                <td class="py-3 px-3 whitespace-nowrap">{{ getValueFixed(data.average_win_rate) }}%<span class="text-xs text-subtext ml-2">&#177;{{ getValueFixed(data.average_confidence_interval) }}</span></td>
+                <td v-if="showWinRateChange" class="py-3 px-3 text-subtext whitespace-nowrap">{{ getValueFixed(data.average_positive_win_rate_change) }} / {{ getValueFixed(data.average_negative_win_rate_change) }}</td>
+                <td class="py-3 px-3">{{ getValueFixed(data.average_popularity) }}%</td>
+                <td class="py-3 px-3">{{ getValueFixed(data.average_pick_rate) }}%</td>
+                <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-3 px-3">{{ getValueFixed(data.average_ban_rate) }}%</td>
+                <td class="py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
+                <td class="py-3 px-3">{{ getValueLocal(data.average_games_played) }}</td>
+                <td v-if="this.showStatTypeColumn" class="py-3 px-3">{{ getValueLocal(getValueFixed(data.average_total_filter_type)) }}</td>
+                <td v-if="!groupSizeActive"></td>
+              </tr>
+              <template v-for="(row, index) in sortedData" :key="row.name">
+                <tr>
+                  <td class="py-2 px-3"><div v-if="rankChanged" class="inline-grid grid-cols-[2.75rem_2.5rem] gap-2 items-center"><div class="bg-blue text-white py-1 rounded-lg text-center tabular-nums">{{ sortDir == 'desc' ? index + 1 : sortedData.length - index }}</div><span class="text-left tabular-nums">{{ row.rank }}</span></div><span v-else class="p-1">{{ row.rank }}</span></td>
+                  <td class="py-2 px-3 max-md:w-[9.375rem]">
+                    <a class="flex w-full items-center justify-start link-row" :href="getGlobalTalentsURL(row)">
+                      <hero-image-wrapper class="mr-3" mobileClick="true" :hero="row" :includehover="false"></hero-image-wrapper><span class="font-medium">{{ $heroName(row.name) }}</span>
+                    </a>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">{{ getValueFixed(row.win_rate) }}%<span class="text-xs text-subtext ml-2 max-md:block max-md:ml-0">&#177;{{ getValueFixed(row.confidence_interval) }}</span></td>
+                  <td v-if="showWinRateChange" :class="['py-2 px-3 whitespace-nowrap', row.win_rate_change > 0 ? 'text-win' : row.win_rate_change < 0 ? 'text-loss' : 'text-subtext']">
+                    <template v-if="row.win_rate_change > 0">&#9650; +{{ getValueFixed(row.win_rate_change) }}</template>
+                    <template v-else-if="row.win_rate_change < 0">&#9660; {{ getValueFixed(row.win_rate_change) }}</template>
+                    <template v-else>0.00</template>
+                  </td>
+                  <td class="max-md:hidden py-2 px-3">{{ getValueFixed(row.popularity) }}%</td>
+                  <td class="py-2 px-3">{{ getValueFixed(row.pick_rate) }}%</td>
+                  <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-2 px-3">{{ getValueFixed(row.ban_rate) }}%</td>
+                  <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
+                  <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
+                  <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
+                  <td v-if="!groupSizeActive" class="py-2 px-3">
+                    <!-- Like Friend Foe's Matches column: a chevron that opens this hero's builds below the row -->
+                    <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="w-full flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors">
+                      <img v-if="loadingStates[row.name]" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="Loading"/>
+                      <basil-icon v-else name="arrow-small" :class="['transition-transform', { 'rotate-90': toggletalentbuilds[row.name] }]"></basil-icon>
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]">
+                  <td colspan="12" class="p-3 text-left">
+                    <!-- Phones: the columns the table leaves out, a link to the hero, and its builds under a heading -->
+                    <div class="md:hidden flex flex-wrap items-center gap-x-6 gap-y-2 text-sm mb-3">
+                      <span><span class="text-subtext">{{ $t('Popularity') }}</span><span class="font-semibold tabular-nums ml-2">{{ getValueFixed(row.popularity) }}%</span></span>
+                      <span><span class="text-subtext">{{ $t('Influence') }}</span><span class="font-semibold tabular-nums ml-2">{{ getValueLocal(row.influence) }}</span></span>
+                      <a class="text-lteal font-medium link-more" :href="getGlobalTalentsURL(row)">{{ $t('Open :hero', { hero: $heroName(row.name) }) }}</a>
+                    </div>
+                    <h4 class="md:hidden font-bold mb-2">{{ $t('Top Builds') }}</h4>
+                    <global-talent-builds-section v-if="toggletalentbuilds[row.name] && talentbuilddata[row.name]" :talentbuilddata="talentbuilddata[row.name]" :buildtype="selectedbuildtype" :hero-win-rate="Number(row.win_rate)" :copy-only="true"></global-talent-builds-section>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <!-- The filters matched no games: say so rather than leave a bare header row -->
+          <p v-if="!sortedData.length" class="text-center text-subtext py-6">{{ $t('No games match these filters.') }}</p>
+        </div>
+      </panel-box>
     </div>
+    <!-- The same layout in grey while the stats load, the message on a tab of the first panel -->
+    <div v-else-if="isLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <!-- The bars, as loaded -->
+      <div class="flex flex-col gap-6">
+      <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (tierListCollapsed ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
+        <panel-box title="Tier List" :subtitle="tierListCollapsed ? null : 'Heroes grouped by win rate'" :skeleton="true" :divider="false" :class="['relative md:!py-4 max-md:order-1', { 'tab-open': !tierListCollapsed, 'tab-open-left': !tierListCollapsed && patchNotesUrl }]">
+          <template #right>
+            <div v-if="!tierListCollapsed" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4">
+              <div class="relative">
+                <tab-button class="invisible" :small="true" :tabs="skeletonRoleTabs" aria-hidden="true"></tab-button>
+                <skeleton-box class="absolute inset-0"></skeleton-box>
+              </div>
+              <div class="relative">
+                <tab-button class="invisible" :small="true" :tabs="tierStatTabs" aria-hidden="true"></tab-button>
+                <skeleton-box class="absolute inset-0"></skeleton-box>
+              </div>
+              <span class="max-md:absolute max-md:top-4 max-md:right-4 h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Hide') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
+            </div>
+            <span v-else class="absolute top-4 right-4 md:right-6 h-8 flex items-center"><span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></span>
+          </template>
+        </panel-box>
+        <panel-box v-if="patchNotesUrl" title="Patch Notes" :skeleton="true" :divider="false" :class="['md:!py-4 max-md:order-3', { 'md:mb-6': !tierListCollapsed }]">
+          <template #right>
+            <span class="text-sm skeleton-text">{{ $t('Show') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span>
+          </template>
+        </panel-box>
+      </div>
+      <panel-box v-if="!tierListCollapsed" :skeleton="true" :class="['-mt-6 max-md:order-2 max-md:!rounded-t-none', patchNotesUrl ? 'md:!rounded-tl-none max-md:!pt-0' : 'md:!rounded-t-none !pt-0']">
+        <div class="flex flex-col gap-2">
+          <div v-for="(count, tier) in tierSkeletonCounts" :key="tier" class="flex rounded-control bg-surface-1 overflow-hidden min-w-0">
+            <div class="w-[8.5rem] md:w-[10.625rem] shrink-0 bg-surface-2 px-4 md:px-5 py-3 flex flex-col justify-center items-start">
+              <span class="text-4xl font-bold leading-none skeleton-text">S</span>
+              <span class="text-xs mt-2 skeleton-text">51 – 53%</span>
+              <span class="text-xs skeleton-text">00 heroes</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 px-4 md:px-5 py-4 min-w-0">
+              <skeleton-box v-for="hero in count" :key="hero" class="w-10 h-10 md:w-[3.25rem] md:h-[3.25rem] !rounded-full"></skeleton-box>
+            </div>
+          </div>
+        </div>
+      </panel-box>
+      </div>
+
+      <!-- The table is what's loading, so the message sits on its tab -->
+      <panel-box title="Hero Win Rates" :skeleton="true" class="relative md:!rounded-tl-none">
+        <loading-component :compact="true" :tab="true" :textoverride="true">{{ loadingMessage }}</loading-component>
+        <template #right>
+          <div class="relative">
+            <tab-button class="invisible" :small="true" tab1text="Table" tab2text="Chart" aria-hidden="true"></tab-button>
+            <skeleton-box class="absolute inset-0"></skeleton-box>
+          </div>
+        </template>
+        <div class="md:hidden flex flex-col gap-2">
+          <span class="text-sm font-semibold skeleton-text self-start">{{ $t('Average across all heroes') }}</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <skeleton-box v-for="index in 6" :key="index" class="h-[4.75rem] rounded-control"></skeleton-box>
+          </div>
+        </div>
+        <table-skeleton :bare="true" :rows="15" :columns="skeletonColumns"></table-skeleton>
+      </panel-box>
     </div>
-    </div>
-    <div v-else-if="isLoading">
-      <loading-component @cancel-request="cancelAxiosRequest" v-if="determineIfVeryLargeData()" :textoverride="true">Very large amount of data.<br/>Compiling can take 5-10 minutes.<br/>Please be patient.<br/>Loading Data...</loading-component>
-      <loading-component @cancel-request="cancelAxiosRequest" v-else-if="determineIfLargeData()" :textoverride="true">Large amount of data.<br/>Please be patient.<br/>Loading Data...</loading-component>
-      <loading-component @cancel-request="cancelAxiosRequest" v-else></loading-component>
-    </div>
-    <div v-else-if="dataError" class="flex flex-col items-center justify-center">
-      Error: Reload page/filter
+    <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
+      <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
     </div>
   </div>
 </template>
 
 <script>
+// The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
+import { toRaw } from 'vue';
+import Cookies from 'js-cookie';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 export default {
   name: 'GlobalHeroStats',
@@ -238,7 +365,16 @@ export default {
   },
   data(){
     return {
-      dataError: false,
+      // The tier list's grey rows: as many circles per tier as the last list this viewer saw, so the rows don't
+      // change height when the heroes arrive
+      tierSkeletonCounts: (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('tierListCounts'));
+          if (Array.isArray(saved) && saved.length === 5) return saved;
+        } catch (e) {}
+        return [27, 10, 18, 11, 25];
+      })(),
+      loadError: null,
       windowWidth: window.innerWidth,
       isLoading: false,
     	infoText: "Hero win rates based on differing increments, stat types, game type, or rank. Click on a Hero to see detailed information. On the chart, bubble size is a combination of Win Rate, Pick Rate, and Ban Rate",
@@ -246,7 +382,17 @@ export default {
       sortDir: 'desc',
       data: [],
       togglechart: false,
-      showPatchNotes: false,
+      // The column the tier list groups by
+      tierStat: 'win_rate',
+      // The tier list's role: 'All' or one role, picked separately from the filters' Role
+      tierRole: 'All',
+      skeletonRoleTabs: ['All', 'Bruiser', 'Healer', 'Melee Assassin', 'Ranged Assassin', 'Support', 'Tank'].map(role => ({ key: role, text: role })),
+      // Collapsed unless it was opened before
+      tierListCollapsed: Cookies.get('heroTierListCollapsed') !== 'false',
+      patchNotesOpen: false,
+      // The bars' tab look: on as a card opens, off only once it has finished closing, so the bar doesn't change under it
+      tierTabOpen: Cookies.get('heroTierListCollapsed') === 'false',
+      patchTabOpen: false,
       toggletalentbuilds: {},
       talentbuilddata: {},
       selectedbuildtype: null,
@@ -272,6 +418,8 @@ export default {
       slrank: null,
       talentbuildtype: null,
       loadingStates: {},
+      // Changes with the filters, so builds loaded for the old ones are dropped
+      buildGeneration: 0,
       tablewidth: null,
     }
   },
@@ -312,6 +460,22 @@ export default {
       const match = this.filters.timeframes.find(t => t.code === selectedVersion);
       return match && match.patch_notes_url ? match.patch_notes_url : null;
     },
+    // Phones: the average row as cards
+    averageCards() {
+      const data = this.data;
+      const cards = [{ label: this.$t('Win Rate'), value: this.getValueFixed(data.average_win_rate) + '%', note: '±' + this.getValueFixed(data.average_confidence_interval) + ' ' + this.$t('conf.') }];
+      if (this.showWinRateChange) {
+        const best = Number(data.average_positive_win_rate_change);
+        cards.push({ label: this.$t('Change'), value: (best > 0 ? '+' : '') + this.getValueFixed(best) + ' / ' + this.getValueFixed(data.average_negative_win_rate_change), note: this.$t('best / worst') });
+      }
+      cards.push({ label: this.$t('Popularity'), value: this.getValueFixed(data.average_popularity) + '%' });
+      cards.push({ label: this.$t('Pick Rate'), value: this.getValueFixed(data.average_pick_rate) + '%' });
+      if (this.gametype.includes('sl') && !this.groupSizeActive) {
+        cards.push({ label: this.$t('Ban Rate'), value: this.getValueFixed(data.average_ban_rate) + '%' });
+      }
+      cards.push({ label: this.$t('Games'), value: this.getValueLocal(data.average_games_played), note: this.$t('per hero') });
+      return cards;
+    },
     showWinRateChange(){
       return (
         this.timeframetype !== 'major' &&
@@ -321,6 +485,7 @@ export default {
         this.gametype.length === 1 &&
         this.gametype[0] !== 'br' &&
         this.gametype[0] !== 'cu' &&
+        this.gametype[0] !== 'ud' &&
         !this.gamemap &&
         !this.playerrank &&
         !this.herorank &&
@@ -332,6 +497,89 @@ export default {
         !this.isSLRank
       );
 
+    },
+    loadingMessage() {
+      if (this.determineIfVeryLargeData()) {
+        return this.$t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.');
+      }
+      if (this.determineIfLargeData()) {
+        return this.$t('Large amount of data. Please be patient.');
+      }
+      return this.$t('Loading hero stats...');
+    },
+    tierStatTabs() {
+      const tabs = [
+        { key: 'win_rate', text: 'Win Rate' },
+        { key: 'popularity', text: 'Popularity' },
+        { key: 'pick_rate', text: 'Pick Rate' },
+      ];
+      if (this.gametype.includes('sl') && !this.groupSizeActive) {
+        tabs.push({ key: 'ban_rate', text: 'Ban Rate' });
+      }
+      tabs.push({ key: 'influence', text: 'Influence' });
+      return tabs;
+    },
+    // All, then each role among the loaded heroes
+    tierRoleTabs() {
+      const rows = Array.isArray(this.data?.data) ? this.data.data.filter(row => row) : [];
+      const roles = [...new Set(rows.map(row => row.role).filter(role => role))].sort();
+      return [{ key: 'All', text: 'All' }, ...roles.map(role => ({ key: role, text: role }))];
+    },
+    tierStatLabel() {
+      return (this.tierStatTabs.find(tab => tab.key === this.tierStat) || this.tierStatTabs[0]).text;
+    },
+    // Win rate uses fixed 2-point bands; the other columns split the heroes by percentile
+    tiers() {
+      const stat = this.tierStatTabs.some(tab => tab.key === this.tierStat) ? this.tierStat : 'win_rate';
+      const role = this.tierRoleTabs.some(tab => tab.key === this.tierRole) ? this.tierRole : 'All';
+      const rows = (Array.isArray(this.data?.data) ? this.data.data.filter(row => row && (role === 'All' || row.role === role)) : []).sort((a, b) => b[stat] - a[stat]);
+      const letters = [
+        { letter: 'S', class: 'text-[#f5c542]' },
+        { letter: 'A', class: 'text-lteal' },
+        { letter: 'B', class: 'text-win' },
+        { letter: 'C', class: 'text-subtext' },
+        { letter: 'D', class: 'text-loss' },
+      ];
+      if (stat === 'win_rate') {
+        const bands = [
+          { min: 53, range: this.$t('53% and higher') },
+          { min: 51, range: '51 – 53%' },
+          { min: 49, range: '49 – 51%' },
+          { min: 47, range: '47 – 49%' },
+          { min: -Infinity, range: this.$t('Below 47%') },
+        ];
+        return letters.map((tier, i) => ({
+          ...tier,
+          range: bands[i].range,
+          heroes: rows.filter(row => row.win_rate >= bands[i].min && (i === 0 || row.win_rate < bands[i - 1].min)),
+        }));
+      }
+      const cuts = [0.1, 0.3, 0.7, 0.9, 1];
+      const suffix = stat === 'influence' ? '' : '%';
+      const format = value => (stat === 'influence' ? this.getValueLocal(value) : this.getValueFixed(value)) + suffix;
+      return letters.map((tier, i) => {
+        const heroes = rows.slice(Math.round((i ? cuts[i - 1] : 0) * rows.length), Math.round(cuts[i] * rows.length));
+        return {
+          ...tier,
+          range: heroes.length ? format(heroes[heroes.length - 1][stat]) + ' – ' + format(heroes[0][stat]) : '',
+          heroes,
+        };
+      });
+    },
+    // Sorting by anything but the default order gives each row a new position
+    // The loading table's columns, matching what the loaded table will show for these filters
+    skeletonColumns() {
+      return [
+        'rank', 'hero', 'stat',
+        ...(this.showWinRateChange ? ['stat'] : []),
+        'stat', 'stat',
+        ...(this.gametype.includes('sl') && !this.groupSizeActive ? ['stat'] : []),
+        'stat', 'stat',
+        ...(!this.groupSizeActive ? ['rank'] : []),
+      ];
+    },
+    rankChanged() {
+      return !!this.sortKey && this.sortKey !== 'rank' && this.sortKey !== (this.statfilter === 'win_rate' ? 'win_rate' : 'total_filter_type');
     },
     sortedData() {
       const rows = Array.isArray(this.data?.data) ? this.data.data.filter(row => row) : [];
@@ -405,16 +653,35 @@ export default {
     },
   },
   watch: {
+    // Watching the data, not the tier list itself: the list reads the filters, which aren't set when watchers start
+    data(data) {
+      if (!data?.data?.length) return;
+      this.tierSkeletonCounts = this.tiers.map(tier => tier.heroes.length);
+      try { localStorage.setItem('tierListCounts', JSON.stringify(this.tierSkeletonCounts)); } catch (e) {}
+    },
+    // Back from the chart, the table is drawn afresh, so it's shrunk to fit the screen again
+    togglechart(showChart) {
+      if (!showChart) {
+        this.$nextTick(() => {
+          const responsivetable = this.$refs.responsivetable;
+          if (responsivetable) {
+            this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
+          }
+        });
+      }
+    },
   },
   methods: {
   	async getData(){
-      this.dataError = false;
+  	  this.loadError = null;
+      this.loadError = null;
       this.isLoading = true;
 
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled');
       }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+      const source = this.$axios.CancelToken.source();
+      this.cancelTokenSource = source;
 
       try{
         this.data = [];
@@ -441,28 +708,31 @@ export default {
           cancelToken: this.cancelTokenSource.token,
         });
 
+        // The API returns heroes in rank order
+        let rank = 0;
+        (response.data?.data || []).forEach(row => { if (row) row.rank = ++rank; });
         this.data = response.data;
         this.loadingStates = this.sortedData.map(() => false);
       }catch(error){
-        this.dataError = true;
+        this.loadError = this.$loadError(error, () => this.getData());
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
-        this.$nextTick(() => {
-        const responsivetable = this.$refs.responsivetable;
-          if (responsivetable && this.windowWidth < 1500) {
-            this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
-          }
-        });
+        // A request a newer one cancelled leaves the newer one's state alone
+        if (toRaw(this.cancelTokenSource) === source) {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+          this.$nextTick(() => {
+          const responsivetable = this.$refs.responsivetable;
+            if (responsivetable) {
+              this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
+            }
+          });
+        }
       }
     },
-    async getTalentBuildData(hero, index){
-      this.isLoading = true;
-
-      if (this.cancelTokenSource) {
-        this.cancelTokenSource.cancel('Request canceled');
-      }
-      this.cancelTokenSource = this.$axios.CancelToken.source();
+    // Each hero's builds load on their own, apart from the table's request, so opening one never cancels another
+    // or the table. A load from before the filters last changed is dropped.
+    async getTalentBuildData(hero){
+      const generation = this.buildGeneration;
 
       try{
         this.loadingStates[hero] = true;
@@ -482,26 +752,24 @@ export default {
           talentbuildtype: this.talentbuildtype,
           rank_source: this.isSLRank ? 'sl' : null,
           sl_rank: this.isSLRank ? this.slrank : null,
-        },
-        {
-          cancelToken: this.cancelTokenSource.token,
         });
 
         if(response.data.status == "failure to validate inputs"){
           throw new Error("Failure to validate inputs");
         }
-        this.sortedData[index].talentbuilddata = response.data;
-        this.talentbuilddata[hero] = response.data;
-        this.loadingStates[hero] = false;
-
+        if (generation === this.buildGeneration) {
+          this.talentbuilddata[hero] = response.data;
+        }
       }catch(error){
-        //Do something here
+        // A failed load leaves it empty
       }finally {
-        this.cancelTokenSource = null;
-        this.isLoading = false;
+        if (generation !== this.buildGeneration) {
+          return;
+        }
+        this.loadingStates[hero] = false;
         this.$nextTick(() => {
         const responsivetable = this.$refs.responsivetable;
-          if (responsivetable && this.windowWidth < 1500) {
+          if (responsivetable) {
             this.tablewidth = scaleTableToFit(responsivetable, this.$refs.tablecontainer);
           }
         });
@@ -543,7 +811,7 @@ export default {
       this.talentbuilddata = {};
       this.toggletalentbuilds = {};
       this.loadingStates = {};
-      this.showPatchNotes = false;
+      this.buildGeneration++;
       this.sortKey = '';
       this.sortDir = 'desc';
 
@@ -563,16 +831,33 @@ export default {
       }
       this.sortKey = key;
     },
+    toggleTierList() {
+      // A click that closes an open filter menu only closes the menu
+      if (document.querySelector('.expandable-dropdown')) return;
+      this.tierListCollapsed = !this.tierListCollapsed;
+      if (!this.tierListCollapsed) {
+        this.tierTabOpen = true;
+        // Switching over: the other bar stops being a tab now, not after its card fades
+        this.patchTabOpen = false;
+        this.patchNotesOpen = false;
+      }
+      Cookies.set('heroTierListCollapsed', this.tierListCollapsed ? 'true' : 'false', { expires: 365, path: '/' });
+    },
+    // Opening the notes closes the tier list for now; the saved choice stays as it was
+    patchNotesToggled(open) {
+      this.patchNotesOpen = open;
+      if (open) {
+        this.patchTabOpen = true;
+        this.tierTabOpen = false;
+        this.tierListCollapsed = true;
+      }
+    },
     toggleChartValue() {
       this.togglechart = !this.togglechart;
     },
-    togglePatchNotes() {
-      this.showPatchNotes = !this.showPatchNotes;
-    },
     viewtalentbuilds(hero, index){
-      if (!this.talentbuilddata[hero]) {
-        this.loadingStates[hero] = true;
-        this.getTalentBuildData(hero, index);
+      if (!this.talentbuilddata[hero] && !this.loadingStates[hero]) {
+        this.getTalentBuildData(hero);
       }
       this.toggletalentbuilds[hero] = !this.toggletalentbuilds[hero];
     },

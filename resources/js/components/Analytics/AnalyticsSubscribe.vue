@@ -1,11 +1,11 @@
 <template>
   <div class="text-center">
-    <p class="text-lg font-bold mb-2">{{ title }}</p>
-    <p class="mb-4 max-w-[40em] mx-auto">{{ text }}</p>
+    <p class="text-lg font-bold mb-2">{{ $t(title) }}</p>
+    <p class="mb-4 max-w-[40em] mx-auto">{{ $t(text) }}</p>
     <div class="flex flex-wrap justify-center gap-2">
       <custom-button
         v-if="trialAvailable"
-        :text="'Start my ' + trialDays + '-day free trial'"
+        :text="$t('Start my :days-day free trial', { days: trialDays })"
         :alt="'Start your free trial of Player Analytics'"
         :color="'teal'"
         :loading="starting"
@@ -19,10 +19,10 @@
       </template>
     </div>
     <p v-if="!trialAvailable" class="text-sm mt-3">
-      Or with any paid <a class="link" href="/Api">Heroes Profile API</a> plan: link your Battle.net account on your
-      <a class="link" href="/Api/Account#analytics">API account page</a>.
+      {{ $t('Or with any paid') }} <a class="link-text" href="/Api">{{ $t('Heroes Profile API') }}</a> {{ $t('plan: link your Battle.net account on your') }}
+      <a class="link-text" href="/Api/Account#analytics">{{ $t('API account page') }}</a>.
     </p>
-    <p v-if="!trialAvailable" class="text-sm italic mt-3">For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.</p>
+    <p v-if="!trialAvailable" class="text-sm italic mt-3">{{ $t('For new subscribers, it may take 10-15 minutes for the site to recognize your subscription.') }}</p>
     <p v-if="error" class="text-red mt-3">{{ error }}</p>
   </div>
 </template>
@@ -53,7 +53,7 @@ export default {
         await this.$axios.post('/Analytics/Trial');
         window.location.reload();
       } catch (e) {
-        this.error = 'Could not start your trial. Please try again in a minute.';
+        this.error = this.$t('Could not start your trial. Please try again in a minute.');
         this.starting = false;
       }
     },

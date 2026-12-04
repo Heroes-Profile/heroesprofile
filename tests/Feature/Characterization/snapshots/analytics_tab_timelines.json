@@ -586,16 +586,6 @@
                 "trickle": 34657.4595750489
             },
             {
-                "who": "you",
-                "winner": true,
-                "games": 69,
-                "minion": 36069.536231884056,
-                "creep": 2170.4347826086955,
-                "structure": 1681.8840579710145,
-                "hero": 27475.73913043478,
-                "trickle": 36273.78260869566
-            },
-            {
                 "who": "global",
                 "winner": false,
                 "games": 109895,
@@ -604,6 +594,16 @@
                 "structure": 1087.8804768187815,
                 "hero": 16689.34978843442,
                 "trickle": 31453.572091541933
+            },
+            {
+                "who": "you",
+                "winner": true,
+                "games": 69,
+                "minion": 36069.536231884056,
+                "creep": 2170.4347826086955,
+                "structure": 1681.8840579710145,
+                "hero": 27475.73913043478,
+                "trickle": 36273.78260869566
             },
             {
                 "who": "you",
@@ -618,20 +618,20 @@
         ],
         "takedowns": [
             {
-                "who": "you",
-                "games": 117,
-                "enemy_deaths": 22.333333333333336,
-                "takedowns": 19.401709401709407,
-                "participation": 0.8687332567929583,
-                "solo_kills": 0.12820512820512822
-            },
-            {
                 "who": "global",
                 "games": 219770,
                 "enemy_deaths": 19.85719160940982,
                 "takedowns": 15.524052418437462,
                 "participation": 0.7817848930400102,
                 "solo_kills": 0.15705510306229242
+            },
+            {
+                "who": "you",
+                "games": 117,
+                "enemy_deaths": 22.333333333333336,
+                "takedowns": 19.401709401709407,
+                "participation": 0.8687332567929583,
+                "solo_kills": 0.12820512820512822
             }
         ],
         "takedown_phases": [
@@ -700,13 +700,39 @@
     "bigquery": [
         {
             "queries": {
-                "level_lead": "c9045876572bf1d92230b592e5b792db8b33412d",
-                "comebacks": "ee8d60b7cf533aec7cc7f7cbf8d37b86c96a789c",
-                "tier_windows": "75cdaef4a7b0c6bfe9fd23f6f08e740d36a697c9",
-                "objective_timing": "8133e59e911c976e1a05f8132b81e3b918c2713e",
-                "xp_sources": "bd0061929dc59e348ee9269faee759b04cda35c7",
-                "takedowns": "0cfa721097bb154710055f5f1b76e16036ede0c1",
-                "takedown_phases": "fb909ff5d7bb83f81d968d19877f6cfac49814b1"
+                "level_lead": "b53a8a2a1e85726ae390ba3ef41808ef5bfd5f72",
+                "comebacks": "4fa2ed5ad26b7fb7eda9ba1e6e55f3eb87df7a39",
+                "tier_windows": "eee265139c2cb4ea7fbacdaab13fafd625a5d872",
+                "objective_timing": "140ec9b9d15ed2c39f38943ead57af828ea6daf0",
+                "xp_sources": "3fb7289d832695155a434a777669c73d44f69d71",
+                "takedowns": "1883245a1a92a9c5349b76fd154f7add5f78a856",
+                "takedown_phases": "cd516ee6c750f02c145d7c4432ea04676cd034ac"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
+                "level_lead": "b53a8a2a1e85726ae390ba3ef41808ef5bfd5f72",
+                "comebacks": "4fa2ed5ad26b7fb7eda9ba1e6e55f3eb87df7a39",
+                "tier_windows": "eee265139c2cb4ea7fbacdaab13fafd625a5d872",
+                "objective_timing": "140ec9b9d15ed2c39f38943ead57af828ea6daf0",
+                "xp_sources": "3fb7289d832695155a434a777669c73d44f69d71",
+                "takedowns": "1883245a1a92a9c5349b76fd154f7add5f78a856",
+                "takedown_phases": "cd516ee6c750f02c145d7c4432ea04676cd034ac"
             },
             "params": {
                 "blizz": 900010,
@@ -720,7 +746,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]

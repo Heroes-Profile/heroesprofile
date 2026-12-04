@@ -7,26 +7,29 @@
         block: size === 'big', 
         'py-4': size === 'big', 
         'text-lg': size === 'big', 
-        'inline-block': size !== 'big', 
-        'py-2 px-4' : size !== 'small', 
-        'py-1 px-4' : size === 'small',
+        'py-1' : size === 'small',
         'text-sm' : size === 'small',
-        'cursor-not-allowed': disabled
       }
       ]" 
       :href="disabled ? '#' : href" 
       :alt="alt"
       role="button"
+      :tabindex="href ? null : (disabled ? -1 : 0)"
+      :aria-disabled="disabled || null"
       @click.prevent="handleClick"
+      @keydown.enter="handleKey"
+      @keydown.space="handleKey"
       >
-     <span v-if="!loading">{{ text }}</span>
-      <span v-else class="loading-text">
-        <span v-for="(letter, index) in loadingText" :key="index" :style="{ animationDelay: index * 0.5 + 's' }">{{ letter }}</span>
-      </span>
+     <span v-if="!loading"><slot>{{ $t(text) }}</slot></span>
+      <!-- The word stays put; the dots fill in one at a time and start over. Every dot is always there (unseen until
+           its turn), so the button keeps its full width -->
+      <span v-else>{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
     </a>
 </template>
 
 <script>
+  const MAX_DOTS = 10;
+
   export default {
 
     name: 'CustomButton',
@@ -45,12 +48,32 @@
       targetblank: Boolean,
       ignoreclick: Boolean,
       loading: Boolean,
+      // The word shown while loading, before the dots
+      loadingLabel: { type: String, default: 'Loading' },
     },
     data(){
       return {
-        staticClasses: 'transition-colors text-white rounded text-center',
-
+        staticClasses: 'btn',
+        dots: 0,
+        maxDots: MAX_DOTS,
+        dotTimer: null,
       }
+    },
+    watch: {
+      loading: {
+        immediate: true,
+        handler(loading) {
+          this.stopDots();
+          if (loading) {
+            this.dotTimer = setInterval(() => {
+              this.dots = this.dots >= MAX_DOTS ? 0 : this.dots + 1;
+            }, 500);
+          }
+        },
+      },
+    },
+    beforeUnmount() {
+      this.stopDots();
     },
     created(){
     },
@@ -68,13 +91,18 @@
         const defaultClass = 'bg-blue hover:bg-lblue';
         return colorToClassMap[this.color] || defaultClass;
       },
-      loadingText() {
-        return this.loading ? 'Loading...............'.split('') : [];
-      },
-    },
-    watch: {
     },
     methods: {
+      stopDots() {
+        clearInterval(this.dotTimer);
+        this.dots = 0;
+      },
+      // A link already clicks on Enter; Space, and Enter without an href, click it here
+      handleKey(event) {
+        if (event.key === 'Enter' && this.href && !this.disabled) return;
+        event.preventDefault();
+        if (!this.disabled) this.$el.click();
+      },
       handleClick() {
         if (this.ignoreclick || this.disabled) return;
 
@@ -90,7 +118,7 @@
 </script>
 
 <style>
-.loading-text span {
+.loading-dot {
   display: inline-block;
   opacity: 0;
   transform: translateY(-1em);

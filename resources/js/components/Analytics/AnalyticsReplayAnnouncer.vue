@@ -1,49 +1,54 @@
 <template>
-  <div class="bg-darken rounded p-3 mb-2 text-sm">
+  <div>
     <!-- Win chance, split between the teams -->
-    <div class="flex justify-between text-xs mb-1">
-      <span :style="{ color: teamColor(0) }">Blue {{ pct(chance) }}</span>
-      <span :style="{ color: teamColor(1) }">{{ pct(1 - chance) }} Red</span>
+    <div class="flex justify-between text-[0.9375rem] font-semibold mb-4">
+      <span :style="{ color: teamColor(0) }">{{ $t('Blue') }} · {{ pct(chance) }}</span>
+      <span :style="{ color: teamColor(1) }">{{ pct(1 - chance) }} · {{ $t('Red') }}</span>
     </div>
-    <div class="flex h-2 rounded overflow-hidden bg-gray-dark">
-      <div class="transition-all" :style="{ width: 100 * chance + '%', background: teamColor(0) }"></div>
-      <div class="transition-all" :style="{ width: 100 * (1 - chance) + '%', background: teamColor(1) }"></div>
+    <div class="flex gap-1 h-2">
+      <div class="rounded transition-all" :style="{ width: 100 * chance + '%', background: teamColor(0) }"></div>
+      <div class="rounded transition-all" :style="{ width: 100 * (1 - chance) + '%', background: teamColor(1) }"></div>
     </div>
 
     <!-- Always two lines tall so the page never shifts; longer lines are cut, full text on hover -->
-    <analytics-speech-bubble class="mt-3" :talking="talking" :two-lines="true" :title="said.length ? fullText(said[0]) : ''" @done="talking = false">
+    <analytics-speech-bubble class="mt-4 text-base font-medium" :edge="false" :talking="talking" :two-lines="true" :title="said.length ? fullText(said[0]) : ''" @done="talking = false">
       <div class="line-clamp-2">
         <template v-if="said.length">
-          <span class="font-mono bubble-time mr-2">{{ clock(said[0].t) }}</span>
+          <span class="bubble-time mr-2">{{ clock(said[0].t) }}</span>
           <span class="font-bold">{{ said[0].text }}</span>
-          <span v-if="said[0].why" class="bubble-why ml-1">Why: {{ said[0].why }}.</span>
+          <span v-if="said[0].why" class="bubble-why ml-1">{{ $t('Why: :why.', { why: said[0].why }) }}</span>
         </template>
-        <span v-else>Waiting for the gates to open.</span>
+        <span v-else>{{ $t('Waiting for the gates to open.') }}</span>
       </div>
     </analytics-speech-bubble>
 
     <!-- The two lines before it: one line each, and the space is kept even before there are two -->
     <div class="mt-2 ml-[4.5rem] h-8 text-xs opacity-60">
       <div v-for="(line, index) in said.slice(1)" :key="line.t + ':' + index" class="truncate" :title="fullText(line)">
-        <span class="font-mono text-gray-light mr-2">{{ clock(line.t) }}</span>
+        <span class="text-subtext mr-2">{{ clock(line.t) }}</span>
         <span>{{ line.text }}</span>
       </div>
     </div>
 
-    <div class="mt-2 text-xs text-gray-light inline-flex items-center gap-1">
-      <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" :hidedelay="1000">
-        <slot><p class="text-sm p-2 text-left">Each team's chance to win at this moment, from team levels, XP, forts and keeps destroyed, heroes dead right now and takedowns. It stays 50/50 until the gates open; "Why" lists what favours the leading team most.</p></slot>
+    <!-- The info icon level with the note, not raised as beside a heading -->
+    <div class="mt-4 text-xs text-subtext inline-flex items-center gap-1 [&_.info-icon>span]:!transform-none">
+      <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+        <slot><p class="text-sm p-2 text-left">{{ $t("Each team's chance to win at this moment, from team levels, XP, forts and keeps destroyed, heroes dead right now and takedowns. It stays 50/50 until the gates open; \"Why\" lists what favours the leading team most.") }}</p></slot>
       </round-image>
       {{ source === 'heuristic'
-        ? 'Estimated from levels, XP, structures and deaths; not yet trained on past games.'
-        : 'Win chance from a model trained on ' + model.games.toLocaleString('en-US') + ' games; the favourite wins about ' + Math.round(model.accuracy * 10) + ' times in 10.' }}
+        ? $t('Estimated from levels, XP, structures and deaths; not yet trained on past games.')
+        : $t('Win chance from a model trained on :games games; the favourite wins about :wins times in 10.', { games: model.games.toLocaleString('en-US'), wins: Math.round(model.accuracy * 10) }) }}
     </div>
+
+    <!-- The map and its controls -->
+    <slot></slot>
   </div>
 </template>
 
 <script>
 import analytics from '../../utils/analyticsFormat.js';
 import { teamColor } from '../../utils/mapAssets.js';
+import { translate } from '../../utils/translate';
 
 // Win chance for the replay viewer's announcer. A logistic model over the game state at one moment,
 // always from Blue's side (positive favours Blue). The nightly BigQuery job retrains it on the global
@@ -158,7 +163,7 @@ const CALLED = ['kills', 'multikills', 'wipes', 'structures'];
 
 function buildAnnouncer(data, events, model = MODEL) {
   const ctx = buildContext(data);
-  const side = t => (t === 0 ? 'Blue' : 'Red');
+  const side = t => (t === 0 ? translate('Blue') : translate('Red'));
   const chance = [];
   const state = [];
   for (let t = 0; t <= data.length_s; t++) {
@@ -174,7 +179,8 @@ function buildAnnouncer(data, events, model = MODEL) {
   const odds = p => (p >= 0.5 ? p : 1 - p);
   const reasons = (t, team) => why(state[t], team, model);
 
-  say(ctx.gates, 'The gates are open on ' + (data.game_map || 'this map') + '. Nothing separates the teams yet.');
+  const mapName = data.game_map ? (window.gameStrings?.maps?.[data.game_map] ?? data.game_map) : translate('this map');
+  say(ctx.gates, translate('The gates are open on :map. Nothing separates the teams yet.', { map: mapName }));
 
   let lastLine = ctx.gates;
   let lastSwing = -Infinity;
@@ -202,7 +208,9 @@ function buildAnnouncer(data, events, model = MODEL) {
         const team = [0, 1].find(k => state[t]._levels[k] >= level);
         if (team !== undefined) {
           firstTo[level] = team;
-          say(t, side(team) + ' hit level ' + level + ' first' + (level === 10 ? '; heroics are online.' : '; the final talents are in.'));
+          say(t, level === 10
+            ? translate(':team hit level 10 first; heroics are online.', { team: side(team) })
+            : translate(':team hit level 20 first; the final talents are in.', { team: side(team) }));
           lastLine = t;
         }
       }
@@ -216,7 +224,10 @@ function buildAnnouncer(data, events, model = MODEL) {
       const from = gainer === 0 ? before : 1 - before;
       const to = gainer === 0 ? p : 1 - p;
       // Reasons only when the swing put them in front; otherwise they'd describe the other team's lead
-      say(t, 'Big swing to ' + side(gainer) + (cause ? ' after ' + cause : '') + ': ' + pct(from) + ' to ' + pct(to) + '.', favourite(p) === gainer ? reasons(t, gainer) : null);
+      const swing = cause
+        ? translate('Big swing to :team after :cause: :from to :to.', { team: side(gainer), cause, from: pct(from), to: pct(to) })
+        : translate('Big swing to :team: :from to :to.', { team: side(gainer), from: pct(from), to: pct(to) });
+      say(t, swing, favourite(p) === gainer ? reasons(t, gainer) : null);
       lastSwing = t;
       lastLine = t;
     }
@@ -225,7 +236,7 @@ function buildAnnouncer(data, events, model = MODEL) {
     const now = Math.abs(p - 0.5) < 0.03 ? null : favourite(p);
     if (now !== null && now !== leader && t >= ctx.gates + 10 && favourite(chance[t - 10]) === now && Math.abs(chance[t - 10] - 0.5) >= 0.03) {
       if (leader !== null) {
-        say(t, side(now) + ' are now favoured at ' + pct(odds(p)) + '.', reasons(t, now));
+        say(t, translate(':team are now favoured at :chance.', { team: side(now), chance: pct(odds(p)) }), reasons(t, now));
         lastLine = t;
       }
       leader = now;
@@ -235,7 +246,9 @@ function buildAnnouncer(data, events, model = MODEL) {
     if (t - lastLine >= QUIET) {
       const team = favourite(p);
       const r = reasons(t, team);
-      say(t, odds(p) < 0.55 ? 'Still close: ' + side(0) + ' ' + pct(p) + ', ' + side(1) + ' ' + pct(1 - p) + '.' : side(team) + ' favoured at ' + pct(odds(p)) + '.', r);
+      say(t, odds(p) < 0.55
+        ? translate('Still close: :blue :blueChance, :red :redChance.', { blue: side(0), blueChance: pct(p), red: side(1), redChance: pct(1 - p) })
+        : translate(':team favoured at :chance.', { team: side(team), chance: pct(odds(p)) }), r);
       lastLine = t;
     }
   }
@@ -249,7 +262,7 @@ function causeOf(events, from, to, team) {
   for (const type of CAUSE_ORDER) {
     const hit = recent.filter(e => e.type === type);
     if (hit.length === 0) continue;
-    if (type === 'kills') return hit.length === 1 ? 'a kill' : hit.length + ' kills';
+    if (type === 'kills') return hit.length === 1 ? translate('a kill') : translate(':count kills', { count: hit.length });
     return hit[hit.length - 1].label;
   }
   return null;
@@ -264,12 +277,12 @@ function why(f, team, model = MODEL) {
     grouped[key] = (grouped[key] || 0) + c.value * sign;
   }
   const phrase = {
-    level_diff: () => plural(Math.abs(f.level_diff), 'level') + ' ahead',
-    xp_diff_k: () => (Math.abs(f.xp_diff_k)).toFixed(1) + 'k XP ahead',
-    forts_diff: () => plural(Math.abs(f.forts_diff), 'more fort') + ' taken',
-    keeps_diff: () => plural(Math.abs(f.keeps_diff), 'more keep') + ' taken',
-    dead_diff: () => plural(Math.abs(f.dead_diff), 'more enemy hero', 'more enemy heroes') + ' dead right now',
-    takedown_diff: () => plural(Math.abs(f.takedown_diff), 'more takedown'),
+    level_diff: () => plural(Math.abs(f.level_diff), translate('1 level ahead'), translate(':count levels ahead')),
+    xp_diff_k: () => translate(':xpk XP ahead', { xp: Math.abs(f.xp_diff_k).toFixed(1) }),
+    forts_diff: () => plural(Math.abs(f.forts_diff), translate('1 more fort taken'), translate(':count more forts taken')),
+    keeps_diff: () => plural(Math.abs(f.keeps_diff), translate('1 more keep taken'), translate(':count more keeps taken')),
+    dead_diff: () => plural(Math.abs(f.dead_diff), translate('1 more enemy hero dead right now'), translate(':count more enemy heroes dead right now')),
+    takedown_diff: () => plural(Math.abs(f.takedown_diff), translate('1 more takedown'), translate(':count more takedowns')),
   };
   const top = Object.entries(grouped)
     .filter(([key, value]) => value > 0.05 && phrase[key])
@@ -279,8 +292,9 @@ function why(f, team, model = MODEL) {
   return top.length ? top.join(', ') : null;
 }
 
-function plural(n, word, many = null) {
-  return n + ' ' + (n === 1 ? word : many ?? word + 's');
+// one: the phrase for 1, already translated; many: the phrase with :count, already translated
+function plural(n, one, many) {
+  return n === 1 ? one : many.replaceAll(':count', n);
 }
 
 // "Heroes Profile", the replay announcer: each team's chance to win as the game goes, and a line
@@ -350,6 +364,6 @@ export default {
 <style scoped>
 .bubble-time,
 .bubble-why {
-  color: #555;
+  color: #a1a9b5;
 }
 </style>
