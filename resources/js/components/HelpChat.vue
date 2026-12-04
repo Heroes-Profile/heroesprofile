@@ -323,7 +323,8 @@ export default {
         const external = trimmed.startsWith('https://');
         let shown = trimmed;
         try {
-          shown = decodeURIComponent(trimmed);
+          // Decoding can bring back < > " that were percent-encoded, so escape them again
+          shown = decodeURIComponent(trimmed).replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         } catch (e) {
           // A stray % that isn't an escape: show the path as written
         }

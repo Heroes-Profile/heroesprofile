@@ -224,7 +224,7 @@ class PlayerMatchHistory extends Controller
         $blizz_id = $request['blizz_id'];
         $region = $request['region'];
 
-        $game_type = GameType::whereIn('short_name', $request['game_type'])->pluck('type_id')->toArray();
+        $game_type = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
         $role = $request['role'];
         $hero = $request['hero'];
         $game_map = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;

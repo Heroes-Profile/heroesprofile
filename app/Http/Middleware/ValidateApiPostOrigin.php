@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\ClientIpService;
+use App\Services\SuspiciousActivityLoggingService;
 use App\Services\WhitelistedIPsService;
 use Closure;
 use Illuminate\Http\Request;
@@ -38,6 +39,8 @@ class ValidateApiPostOrigin
         if ($this->hasAllowedOrigin($request)) {
             return $next($request);
         }
+
+        SuspiciousActivityLoggingService::log($request, SuspiciousActivityLoggingService::ORIGIN_REJECTED);
 
         return response()->json([
             'message' => 'Forbidden.',
