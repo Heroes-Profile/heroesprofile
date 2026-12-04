@@ -5,7 +5,7 @@
     <div v-if="show !== 'code'" :class="['flex', size === 'tile' ? 'flex-wrap gap-3 max-md:gap-2' : 'flex-nowrap gap-1.5']">
       <span v-for="(level, index) in LEVELS" :key="level" class="flex flex-col items-center gap-1">
         <talent-image-wrapper v-if="build[level] || !emptySlots" :talent="build[level]" :size="size" :popup-hoverable="popupHoverable"></talent-image-wrapper>
-        <span v-else :class="['block rounded bg-surface-3', size === 'tile' ? 'w-16 h-16' : 'w-[2.625rem] h-[2.625rem]']"></span>
+        <span v-else :class="['block rounded bg-surface-3', size === 'tile' ? 'w-16 h-16' : 'w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]']"></span>
         <span v-if="levels" class="text-sm font-semibold text-subtext">{{ LEVEL_NUMBERS[index] }}</span>
       </span>
     </div>

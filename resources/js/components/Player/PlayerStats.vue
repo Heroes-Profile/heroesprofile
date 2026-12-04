@@ -36,10 +36,11 @@
         <!-- Player overview -->
         <panel-box ref="overviewCard" :inner="true" class="!gap-8 xl:shrink-0">
           <div class="flex items-center gap-3">
-            <icon-with-hover v-if="realRank && realRank.current && realRank.current.league != 'unranked'" popupsize="fit">
+            <!-- shrink-0: a narrow card (phones) would otherwise squeeze the badge's box and the art would spill onto the name -->
+            <icon-with-hover v-if="realRank && realRank.current && realRank.current.league != 'unranked'" class="shrink-0" popupsize="fit">
               <template #trigger>
                 <!-- The name's height; the badge spills over it above and below, so the header keeps its height -->
-                <div class="h-12 flex items-center">
+                <div class="h-12 flex items-center shrink-0">
                   <real-rank-badge :rank="realRank.current" :width="64"></real-rank-badge>
                 </div>
               </template>
