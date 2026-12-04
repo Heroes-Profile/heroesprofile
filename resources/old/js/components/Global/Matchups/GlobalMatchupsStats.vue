@@ -117,11 +117,11 @@
             </th>
             <th class="py-2 px-3 text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
               <div class="flex items-center">
-                <span @click="sortTable('win_rate_against')">Win Rate Against {{ this.selectedHero.name }} % | </span><span @click="sortTable('enemy_difference')">(Difference)</span>
+                <span @click="sortTable('win_rate_against')">{{ this.selectedHero.name }}'s Win Rate Against % | </span><span @click="sortTable('enemy_difference')">(Difference)</span>
                 <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
                   <slot>
                     <div>
-                      <p>Difference is (Win Rate Against {{ this.selectedHero.name }} - Hero Base Win Rate)</p>
+                      <p>Difference is ({{ this.selectedHero.name }}'s Win Rate Against - (100 - Hero Base Win Rate)), the same as the new design</p>
                     </div>
                   </slot>
                 </round-image>
@@ -151,7 +151,8 @@
               {{ row.ally && row.ally.win_rate.toFixed(2) ? row.ally.win_rate.toFixed(2) : 0 }} ({{ getDifference(row.ally && row.ally.win_rate.toFixed(2) ? row.ally.win_rate.toFixed(2) : 0, row.ally && row.ally.stats && row.ally.stats.win_rate.toFixed(2) ? row.ally.stats.win_rate.toFixed(2) : 0) }})
             </td>
             <td class="py-2 px-3 ">
-              {{ row.enemy && row.enemy.win_rate.toFixed(2) ? row.enemy.win_rate.toFixed(2) : 0 }} ({{ getDifference(row.enemy && row.enemy.win_rate.toFixed(2) ? row.enemy.win_rate.toFixed(2) : 0, row.enemy && row.enemy.stats && row.enemy.stats.win_rate.toFixed(2) ? row.enemy.stats.win_rate.toFixed(2) : 0) }})
+              <!-- The selected hero's win rate against this hero, as the new design shows it: 100 minus this hero's rate against them -->
+              {{ row.enemy && row.enemy.games_played ? (100 - row.enemy.win_rate).toFixed(2) : 0 }} ({{ getDifference(row.enemy && row.enemy.stats && row.enemy.stats.win_rate ? row.enemy.stats.win_rate.toFixed(2) : 0, row.enemy && row.enemy.games_played ? row.enemy.win_rate.toFixed(2) : 0) }})
             </td>
             <td class="py-2 px-3 ">
               {{ row.ally && row.ally.games_played.toLocaleString('en-US') ? row.ally.games_played.toLocaleString('en-US') : 0 }}
@@ -270,8 +271,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             valA = a.ally && a.ally.win_rate ? a.ally.win_rate : 0;
             valB = b.ally && b.ally.win_rate ? b.ally.win_rate : 0;
           } else if (this.sortKey === 'win_rate_against') {
-            valA = a.enemy && a.enemy.win_rate ? a.enemy.win_rate : 0;
-            valB = b.enemy && b.enemy.win_rate ? b.enemy.win_rate : 0;
+            valA = a.enemy && a.enemy.games_played ? 100 - a.enemy.win_rate : -1;
+            valB = b.enemy && b.enemy.games_played ? 100 - b.enemy.win_rate : -1;
           } else if (this.sortKey === 'games_played_as_ally') {
             valA = a.ally && a.ally.games_played ? a.ally.games_played : 0;
             valB = b.ally && b.ally.games_played ? b.ally.games_played : 0;
@@ -282,9 +283,11 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             valA = a.ally && a.ally.stats && a.ally.stats.win_rate ? a.ally.stats.win_rate : 0;
             valB = b.ally && b.ally.stats && b.ally.stats.win_rate ? b.ally.stats.win_rate : 0; 
           }else if (this.sortKey === 'ally_difference') {
-            valA = a.ally && a.ally.stats && a.ally.stats.win_rate ? a.ally.stats.win_rate.toFixed(2) - a.ally.win_rate.toFixed(2) : 0;
-            valB = b.ally && b.ally.stats && b.ally.stats.win_rate ? b.ally.stats.win_rate.toFixed(2) - b.ally.win_rate.toFixed(2) : 0; 
+            // As shown: win rate as ally minus the hero's base win rate
+            valA = a.ally && a.ally.stats && a.ally.stats.win_rate ? a.ally.win_rate.toFixed(2) - a.ally.stats.win_rate.toFixed(2) : 0;
+            valB = b.ally && b.ally.stats && b.ally.stats.win_rate ? b.ally.win_rate.toFixed(2) - b.ally.stats.win_rate.toFixed(2) : 0; 
           }else if (this.sortKey === 'enemy_difference') {
+            // As shown: the hero's base win rate minus its win rate against the selected hero
             valA = a.enemy && a.enemy.stats && a.enemy.stats.win_rate ? a.enemy.stats.win_rate.toFixed(2) - a.enemy.win_rate.toFixed(2) : 0;
             valB = b.enemy && b.enemy.stats && b.enemy.stats.win_rate ? b.enemy.stats.win_rate.toFixed(2) - b.enemy.win_rate.toFixed(2) : 0; 
           }
