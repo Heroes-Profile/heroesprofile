@@ -186,7 +186,8 @@
                   </span>
                 </span>
                 <build-code class="md:opacity-0 md:group-hover/row:opacity-100 md:focus-within:opacity-100 transition-opacity" :build="player.talents" :hero="player.hero" show="code" align="end"></build-code>
-                <build-code :build="player.talents" :hero="player.hero" show="talents" align="end" :empty-slots="true"></build-code>
+                <!-- Phones: seven icons sized to fit the screen less the page, card and row padding (6rem) and the gaps (2.25rem), 42px at most -->
+                <build-code class="max-md:[--talent-size:min(2.625rem,calc((100vw-8.5rem)/7))]" :build="player.talents" :hero="player.hero" show="talents" align="end" :empty-slots="true"></build-code>
               </div>
             </div>
           </div>

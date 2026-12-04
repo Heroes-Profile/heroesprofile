@@ -36,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
         $oldDesign = ClassicDesign::active();
         if ($oldDesign) {
             View::getFinder()->prependLocation(resource_path('old/views'));
+            // Error pages too: the exception handler finds errors::404 etc. through view.paths, not the finder,
+            // and the new error pages extend layouts.app, which here is the old layout (it needs their darkmode)
+            config(['view.paths' => array_merge([resource_path('old/views')], config('view.paths'))]);
         }
 
         if (config('app.env') === 'production') {

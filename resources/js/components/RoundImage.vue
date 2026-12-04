@@ -16,7 +16,9 @@
       'block w-16 h-16 md:w-16 md:h-16': size === 'tile' || size === 'medium',
       // Fixed at every width: match rows (82px), compact rows (42px), talent icons (42px)
       'block w-[5.125rem] h-[5.125rem] md:w-[5.125rem] md:h-[5.125rem]': size === 'match',
-      'block w-[2.625rem] h-[2.625rem] md:w-[2.625rem] md:h-[2.625rem]': size === 'row' || size === 'talent',
+      'block w-[2.625rem] h-[2.625rem] md:w-[2.625rem] md:h-[2.625rem]': size === 'row',
+      // Talent icons: 42px, unless a parent sets --talent-size (a row of seven that has to fit a phone)
+      'block w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]': size === 'talent',
       // Tier List portraits: 52px, 40px on phones
       'block w-10 h-10 md:w-[3.25rem] md:h-[3.25rem]': size === 'tier',
       // A hero beside a page title: 110px, 80px on phones
@@ -98,7 +100,7 @@
         : size === 'heading'
         ? 'object-cover relative hover:brightness-125 hover:drop-shadow w-20 h-20 md:w-[6.875rem] md:h-[6.875rem] max-w-none'
         : size === 'talent'
-        ? 'object-cover relative hover:brightness-125 hover:drop-shadow w-[2.625rem] h-[2.625rem] max-w-none rounded'
+        ? 'object-cover relative hover:brightness-125 hover:drop-shadow w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)] max-w-none rounded'
         : size === 'large'
         ? 'object-cover object-center relative hover:brightness-125 hover:drop-shadow max-w-none rounded-control md:w-full md:h-full max-md:w-40 max-md:h-auto'
         : 'object-cover relative hover:brightness-125 hover:drop-shadow max-sm:w-[2.5em] max-sm:h-[2.5em] max-sm:min-w-[2.5em] w-full h-10 min-w-10 max-md:h-10 max-md:w-10 max-w-none md:mr-auto',
