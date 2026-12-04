@@ -1,0 +1,110 @@
+<template>
+  <div>
+    <div id="table-container" ref="tablecontainer" class="w-auto  max-md:overflow-hidden w-[100vw] max-sm:text-xs  2xl:mx-auto  " style=" ">
+    <div id="resizeTable" ref="scaledtables" class="max-md:inline-grid">
+    <div v-for="level in talentlevels" ref="resizeTable">
+      <table :id="'responsivetable'+level" class="responsive-table  relative max-md:w-full" :ref="'responsivetable'+level">
+        <thead>
+          <tr>
+            <th :colspan="statfilter ? 5 : 4" class="text-center py-2 px-3 ">
+              Level {{ level }}
+            </th>
+          </tr>
+        </thead>
+        <thead>
+          <tr>
+            <th @click="sortTable('sort', level)" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+              Talent
+            </th>
+            <th @click="sortTable('win_rate', level)" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+              Win Rate %
+            </th>
+            <th @click="sortTable('popularity', level)" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+              Popularity %
+            </th>                
+            <th @click="sortTable('games_played', level)" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+              Games Played
+            </th>     
+            <th v-if="statfilter && statfilter != 'win_rate'" @click="sortTable('total_filter_type', level)" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+              {{ statFilterLabel(statfilter) }}
+            </th>                            
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in talentdetaildata[level]" :key="row.talentInfo.talent_id">
+            <td class="py-2 px-3  w-[35%]">
+              <div class="flex items-center">
+                <talent-image-wrapper :talent="row.talentInfo"></talent-image-wrapper>
+                <span class="ml-left px-3">{{ row.talentInfo.title }}</span>
+              </div>
+            </td>
+            <td class="py-2 px-3  ">{{ row.win_rate.toFixed(2) }}</td>
+            <td class="py-2 px-3  ">{{ row.popularity.toFixed(2) }}</td>
+            <td class="py-2 px-3  ">{{ row.games_played.toLocaleString('en-US') }}</td>
+            <td v-if="statfilter && statfilter != 'win_rate'" class="py-2 px-3 ">{{ row.total_filter_type }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </div>
+  </div>
+</template>
+
+<script>
+import { statFilterLabel } from '../../../utils/statFilterLabel';
+import { scaleTableToFit } from '../../../utils/scaleTable';
+
+export default {
+  name: 'GlobalTalentDetailsSection',
+  components: {
+  },
+  props: {
+    esport: String,
+    talentdetaildata: Object,
+    statfilter: String,
+    talentimages: Array,
+  },
+  data(){
+    return {
+      windowWidth: window.innerWidth,
+      tablewidth: null,
+      sortOrders: {},
+      talentlevels: [1, 4, 7, 10, 13, 16, 20],
+    }
+  },
+  created(){
+   
+  },
+  mounted() {
+    this.$nextTick(() => {
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        this.tablewidth = scaleTableToFit(this.$refs.scaledtables, this.$refs.tablecontainer);
+      }
+    });
+  },
+  computed: {
+  },
+  watch: {
+  },
+  methods: {
+    statFilterLabel,
+    sortTable(columnKey, level) {
+      if(!this.esport){
+        if (!this.sortOrders[level]) {
+          this.sortOrders = { ...this.sortOrders, [level]: {} };
+        }
+        const currentOrder = this.sortOrders[level][columnKey] || 'asc';
+        const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+        this.sortOrders[level][columnKey] = newOrder;
+        this.talentdetaildata[level].sort((a, b) => {
+          if (a[columnKey] < b[columnKey]) return newOrder === 'asc' ? -1 : 1;
+          if (a[columnKey] > b[columnKey]) return newOrder === 'asc' ? 1 : -1;
+          return 0;
+        });
+      }
+
+    },
+  }
+}
+</script>

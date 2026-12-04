@@ -24,6 +24,7 @@ use App\Http\Controllers\Global\GlobalDrafterController;
 use App\Http\Controllers\Global\GlobalHeroMapStatsController;
 use App\Http\Controllers\Global\GlobalHeroMatchupsTalentsController;
 use App\Http\Controllers\Global\GlobalHeroMatchupStatsController;
+use App\Http\Controllers\Global\GlobalHeroOverviewController;
 use App\Http\Controllers\Global\GlobalHeroStatsController;
 use App\Http\Controllers\Global\GlobalLeaderboardController;
 use App\Http\Controllers\Global\GlobalPartyStatsController;
@@ -36,16 +37,7 @@ use App\Http\Controllers\HelpDigestWorkerController;
 use App\Http\Controllers\MainPageController;
 use App\Http\Controllers\MatchPredictionGameController;
 use App\Http\Controllers\MatchSearchController;
-use App\Http\Controllers\Player\FriendFoeController;
-use App\Http\Controllers\Player\PlayerAwardsController;
-use App\Http\Controllers\Player\PlayerController;
-use App\Http\Controllers\Player\PlayerHeroesMapsRolesController;
-use App\Http\Controllers\Player\PlayerMatchHistory;
-use App\Http\Controllers\Player\PlayerMatchupsController;
-use App\Http\Controllers\Player\PlayerMMRController;
-use App\Http\Controllers\Player\PlayerPartyController;
 use App\Http\Controllers\Player\PlayerRealRankController;
-use App\Http\Controllers\Player\PlayerTalentsController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PreMatchController;
 use App\Http\Controllers\ProfileController;
@@ -53,6 +45,16 @@ use App\Http\Controllers\SingleMatchController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
 use App\Http\Controllers\Tools\AutoBattlerController;
 use App\Http\Controllers\Tools\RandomizeMeController;
+use App\Http\Controllers\V1\Player\FriendFoeController;
+use App\Http\Controllers\V1\Player\PlayerAwardsController;
+use App\Http\Controllers\V1\Player\PlayerController;
+use App\Http\Controllers\V1\Player\PlayerHeroesMapsRolesController;
+use App\Http\Controllers\V1\Player\PlayerMatchHistory;
+use App\Http\Controllers\V1\Player\PlayerMatchupsController;
+use App\Http\Controllers\V1\Player\PlayerMMRController;
+use App\Http\Controllers\V1\Player\PlayerPartyController;
+use App\Http\Controllers\V1\Player\PlayerTalentsController;
+use App\Http\Controllers\V2;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -153,7 +155,15 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
 });
 
 // The site's own calls; their paginated lists carry page numbers only (TrimSitePagination)
-Route::prefix('v1')->middleware(['web', 'trimPagination'])->group(function () {
+//
+// v1 is frozen: it is what production and old.heroesprofile.com (resources/old) call. Behaviour changes go in v2, which
+// the new design (resources/js) calls. A controller that changes gets a copy under App\Http\Controllers\V2\ and the
+// v1 one stays as it is; v2 routes to unchanged controllers point at the v1 ones. Shared code (GlobalDataService,
+// models) only changes in ways v1 doesn't notice. v1 and v2 share the cache tables, so v2 keeps its own rows
+// (a version in each player_stats_cache key) and never reads or deletes v1's (profile_page is v1 only).
+// v1 stays for good: old.heroesprofile.com keeps running on it. Once any of a page's backend moves to v2, the whole page
+// does for the redesign: web.php picks the V1 or V2 controller for its page route by host (ClassicDesign::active()).
+Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination'])->group(function () {
     Route::get('global/debug/config', [GlobalDebugController::class, 'config']);
     Route::get('global/status/{jobId}', [GlobalQueryStatusController::class, 'show']);
     Route::post('main/footer/data', [MainPageController::class, 'getFooterData']);
@@ -336,4 +346,33 @@ Route::prefix('v1')->middleware(['web', 'trimPagination'])->group(function () {
     Route::post('match/prediction/game/choose/winner', [MatchPredictionGameController::class, 'chooseWinner']);
     Route::post('match/prediction/game/skip/practice', [MatchPredictionGameController::class, 'skipPractice']);
 
+});
+
+// v2: only the endpoints whose behaviour differs from v1 (see the note above the v1 group). The new design calls these
+// paths; everything else it still calls on v1.
+Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination'])->group(function () {
+    // Player pages count new games into stored state instead of rebuilding (V2\Player\Concerns\IncrementalPlayerCache)
+    Route::post('player', [V2\Player\PlayerController::class, 'getPlayerData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/friendfoe', [V2\Player\FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    // Unchanged controllers, here so the redesign's player pages call only v2
+    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
+    Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
+    Route::post('player/party', [V2\Player\PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/matchups', [V2\Player\PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('global/hero/overview', [GlobalHeroOverviewController::class, 'getData']);
+    Route::post('player/heroes/all', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/heroes/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/roles/all/', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('/player/role/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/maps/all/', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/maps/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/find/max/stat/match', [V2\Player\PlayerHeroesMapsRolesController::class, 'findMatch'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/build/heroes', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentBuildHeroes'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/build/hero', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentBuildHero'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/mmr', [V2\Player\PlayerMMRController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/awards', [V2\Player\PlayerAwardsController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/awards/games', [V2\Player\PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/match/history', [V2\Player\PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/match/history/details', [V2\Player\PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
 });

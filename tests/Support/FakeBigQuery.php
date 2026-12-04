@@ -21,9 +21,14 @@ class FakeBigQuery extends AnalyticsQueryService
     {
         $this->calls[] = ['queries' => $queries, 'params' => $params];
 
+        // As the real queries' @layer does: the player's run returns its own rows, the global run only "global" ones
+        $layer = $params['layer'] ?? null;
+        $inLayer = fn ($row) => $layer === null || ! isset($row['who'])
+            || ($layer === 'global' ? $row['who'] === 'global' : $row['who'] !== 'global');
+
         return array_map(fn ($sql) => [], $queries) === []
             ? []
-            : array_combine(array_keys($queries), array_map(fn ($name) => $this->rows[$name] ?? [], array_keys($queries)));
+            : array_combine(array_keys($queries), array_map(fn ($name) => array_values(array_filter($this->rows[$name] ?? [], $inLayer)), array_keys($queries)));
     }
 
     /** @return array<int, string> every query name asked for, in order */

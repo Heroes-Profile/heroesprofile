@@ -12,6 +12,7 @@
                 "patch": 12,
                 "build": 94786,
                 "date_added": "2025-08-04T19:29:22.000000Z",
+                "patch_release_date": "2025-08-04T19:29:22.000000Z",
                 "valid_globals": true,
                 "patch_notes_url": null
             },
@@ -24,6 +25,7 @@
                 "patch": 4,
                 "build": 91418,
                 "date_added": "2023-11-21T18:24:07.000000Z",
+                "patch_release_date": "2023-11-21T18:24:07.000000Z",
                 "valid_globals": true,
                 "patch_notes_url": null
             }

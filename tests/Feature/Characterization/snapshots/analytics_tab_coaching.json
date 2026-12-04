@@ -6510,10 +6510,29 @@
         {
             "queries": {
                 "signals": "bf8375a31dbd3ddcf82de0ff9f736df423e21fb4",
+                "compare": "f520e6729e658802afa7acaf0de8eb1f504a6129"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
                 "not_yet": "7fd63d45386584135fa6a74543d2101b1fbec5de",
                 "mine": "9d8647027bf08e8b2f026475193dd540d91122bb",
                 "recent": "125f6775ccc3a6a1feaefd41fb09c75792bb8b44",
-                "compare": "f520e6729e658802afa7acaf0de8eb1f504a6129",
                 "events": "0fcae694130831ffd7d90253629d34c42e8a4aec",
                 "last_events": "d3905f915bdb6c08103600dfb0169f9ed8c5e6ee"
             },
@@ -6529,7 +6548,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]

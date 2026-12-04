@@ -1,7 +1,9 @@
 @extends('layouts.app', $bladeGlobals)    
-@section('title', $battletag . " All Role Stats")
+@php($regionName = $leagueName ?? ($bladeGlobals['regions'][$region] ?? $region))
+@include('Player.structuredData', ['page' => 'Role Stats'])
+@section('title', __(':battletag (:region) Role Stats', ['battletag' => $battletag, 'region' => $regionName]))
 @section('meta_keywords', 'Player Role Stats, Role Statistics, Player Stats')
-@section('meta_description', 'Explore the statistics and data for all roles played by ' . $battletag . '. Analyze player performance and stats for different roles.')
+@section('meta_description', 'All Heroes of the Storm roles played by ' . $battletag . ' (' . $regionName . '): win rate and games for every role. Pick a role to see its full stats.')
 @section('content')
   <player-roles-all-stats 
     :filters="{{ json_encode($filters) }}" 
@@ -15,7 +17,8 @@
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
     :esport="{{ json_encode($esport ?? null) }}"
     :esportfilters="{{ json_encode($esportfilters ?? null) }}"
-    :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :gametypedefault="{{ json_encode($gametypedefault) }}"
+    :urlparameters="{{ json_encode((object) request()->query()) }}"
 
   ></player-roles-all-stats>
 @endsection

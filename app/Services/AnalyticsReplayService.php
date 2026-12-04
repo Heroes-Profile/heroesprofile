@@ -225,11 +225,14 @@ class AnalyticsReplayService
         $region = DB::connection('heroesprofile')->table('replay')->where('replayID', $replayId)->value('region');
         $viewer = Auth::user();
 
-        // Mark the viewer's own player; no one's blizz ID leaves the server
+        // Mark the viewer's own player. Blizz IDs only leave the server inside a visible player's profile link
         $replay['players'] = array_map(function ($p) use ($blizzId, $region, $viewer) {
             $p['you'] = $p['blizz_id'] === $blizzId;
+            $p['profile'] = null;
             if ($p['blizz_id'] !== null && $this->globalDataService->isHiddenFrom($p['blizz_id'], $region, $viewer)) {
                 $p['battletag'] = null;
+            } elseif ($p['blizz_id'] !== null && $p['battletag'] && $region) {
+                $p['profile'] = '/Player/'.rawurlencode($p['battletag']).'/'.$p['blizz_id'].'/'.$region;
             }
             unset($p['blizz_id']);
 

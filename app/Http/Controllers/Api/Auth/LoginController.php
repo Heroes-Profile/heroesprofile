@@ -43,8 +43,7 @@ class LoginController extends Controller
         foreach ([$throttleKey => self::MAX_ATTEMPTS, $accountKey => self::ACCOUNT_MAX_ATTEMPTS] as $key => $max) {
             if (RateLimiter::tooManyAttempts($key, $max)) {
                 throw ValidationException::withMessages([
-                    'email' => 'Too many login attempts. Try again in '
-                        .RateLimiter::availableIn($key).' seconds.',
+                    'email' => __('Too many login attempts. Try again in :seconds seconds.', ['seconds' => RateLimiter::availableIn($key)]),
                 ]);
             }
         }
@@ -54,7 +53,7 @@ class LoginController extends Controller
             RateLimiter::hit($accountKey, self::ACCOUNT_DECAY_SECONDS);
 
             throw ValidationException::withMessages([
-                'email' => 'Those credentials do not match our records.',
+                'email' => __('Those credentials do not match our records.'),
             ]);
         }
 

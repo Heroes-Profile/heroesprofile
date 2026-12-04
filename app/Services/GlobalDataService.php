@@ -13,6 +13,8 @@ use App\Models\GlobalHeroStats;
 use App\Models\HeaderAlert;
 use App\Models\Hero;
 use App\Models\HeroesDataTalent;
+use App\Models\HeroesInternational\HeroesInternationalMainTeam;
+use App\Models\HeroesInternational\HeroesInternationalNationsCupTeam;
 use App\Models\LeagueTier;
 use App\Models\Map;
 use App\Models\MastersClash\MastersClashTeam;
@@ -53,6 +55,12 @@ class GlobalDataService
     /** Minutes without a new game before parsing counts as offline (backend banner and the home page notice). */
     public const PARSING_STALE_MINUTES = 60;
 
+    /** How far behind the newest date_added incremental player caches count, so every replay they count is fully written */
+    public const COUNT_LAG_SECONDS = 300;
+
+    // Past this many replays added site-wide since a cache's cutoff, the check for newer games walks the player's own games
+    private const NEWER_REPLAY_WINDOW = 250000;
+
     /**
      * Oldest patch the globals filters offer. Older data exists but is not
      * offered: it predates changes that make it not worth comparing against.
@@ -74,6 +82,9 @@ class GlobalDataService
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const HERO_WIN_RATES_ALL_CACHE_VERSION = 1;
+
+    // Also bump when a filter list gains an option: the live sites share this cache with their own lists
+    private const FILTER_DATA_CACHE_VERSION = 4;
 
     /**
      * Hour (America/New_York) at/after which the leaderboard "weeks since season start" value
@@ -968,7 +979,7 @@ class GlobalDataService
     private function resolveCacheWindow(array $timeframe): GlobalCacheWindow
     {
         $latestPatch = $this->getLatestPatch();
-        $latestAdded = SeasonGameVersion::where('game_version', $latestPatch)->value('date_added');
+        $latestAdded = SeasonGameVersion::where('game_version', $latestPatch)->value('patch_release_date');
         $sinceLatest = (int) Carbon::now()->diffInMinutes(new Carbon($latestAdded), absolute: true);
 
         // Any timeframe that includes the live patch is still receiving games: a major
@@ -1000,8 +1011,8 @@ class GlobalDataService
             }
         }
 
-        // Oldest by the date it was added: comparing version strings puts 2.55.10 before 2.55.9.
-        $date = SeasonGameVersion::whereIn('game_version', $timeframe)->min('date_added');
+        // Oldest by release date: comparing version strings puts 2.55.10 before 2.55.9.
+        $date = SeasonGameVersion::whereIn('game_version', $timeframe)->min('patch_release_date');
 
         // The oldest patches have no date recorded. Carbon would read that as now.
         if ($date === null) {
@@ -1397,6 +1408,45 @@ class GlobalDataService
         });
     }
 
+    /**
+     * The date_added up to which every replay is fully written: the newest date_added less COUNT_LAG_SECONDS. The parser
+     * inserts replay, then player, scores and talents without a transaction, and replayIDs land out of order (parallel
+     * parsing, retries keep their old ID), so incremental player caches count by date_added up to this cutoff.
+     */
+    public function countCutoff(): ?string
+    {
+        $newest = DB::table('replay')->max('date_added');
+
+        return $newest ? Carbon::parse($newest)->subSeconds(self::COUNT_LAG_SECONDS)->toDateTimeString() : null;
+    }
+
+    /**
+     * Whether the player has a game added after $since and up to $until. $filters gets the replay ⨝ player query (game
+     * type, season, map...). With few replays added site-wide since $since it walks those through dateAdded; past
+     * NEWER_REPLAY_WINDOW, the player's own games are cheaper.
+     */
+    public function hasGamesAddedBetween(int $blizz_id, int $region, string $since, string $until, callable $filters): bool
+    {
+        $addedSince = DB::query()
+            ->fromSub(DB::table('replay')->where('date_added', '>', $since)->select(DB::raw(1))->limit(self::NEWER_REPLAY_WINDOW + 1), 'recent')
+            ->count();
+
+        if ($addedSince === 0) {
+            return false;
+        }
+
+        return DB::table('replay')
+            ->when($addedSince <= self::NEWER_REPLAY_WINDOW, fn ($query) => $query->forceIndex('dateAdded'))
+            ->join('player', 'player.replayID', '=', 'replay.replayID')
+            ->where('player.blizz_id', $blizz_id)
+            ->where('replay.region', $region)
+            ->where('replay.date_added', '>', $since)
+            ->where('replay.date_added', '<=', $until)
+            ->tap($filters)
+            ->tap(fn ($query) => $this->excludeDuplicateReplays($query))
+            ->exists();
+    }
+
     public function getSeasonFromDate($date)
     {
         // Same boundary as the season filters: start inclusive, end exclusive
@@ -1456,6 +1506,18 @@ class GlobalDataService
         return $value === 'compact' ? 'compact' : 'table';
     }
 
+    /** Account setting first, then the cookie; anything unsupported is English. */
+    public function getLocale(): string
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'locale')?->value
+            : null;
+
+        $value ??= request()->cookie('locale');
+
+        return is_string($value) && array_key_exists($value, config('app.supported_locales')) ? $value : 'en';
+    }
+
     public function getTalentBuilderStyle(): string
     {
         $value = Auth::check()
@@ -1463,6 +1525,18 @@ class GlobalDataService
             : null;
 
         $value ??= request()->cookie('talentbuilderstyle');
+
+        return $value === 'horizontal' ? 'horizontal' : 'vertical';
+    }
+
+    // The talent stats grid's Vertical/Horizontal layout, saved like talentbuilderstyle
+    public function getTalentStatsStyle(): string
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'talentstatsstyle')?->value
+            : null;
+
+        $value ??= request()->cookie('talentstatsstyle');
 
         return $value === 'horizontal' ? 'horizontal' : 'vertical';
     }
@@ -1650,14 +1724,47 @@ class GlobalDataService
 
         // remember() with a 0 TTL still returns an existing entry, and local shares prod's cache table
         if (! $this->usesProductionCaching()) {
-            return $this->buildFilterData($filtersMinimumPatch);
+            return $this->localizeFilterLabels($this->buildFilterData($filtersMinimumPatch));
         }
 
-        $cacheKey = 'filter_data_'.str_replace('.', '_', $filtersMinimumPatch);
+        $cacheKey = GlobalCacheKey::prefix('filter_data', self::FILTER_DATA_CACHE_VERSION).'|'.$filtersMinimumPatch;
 
-        return Cache::memo()->remember($cacheKey, 600, function () use ($filtersMinimumPatch) {
+        return $this->localizeFilterLabels(Cache::memo()->remember($cacheKey, 600, function () use ($filtersMinimumPatch) {
             return $this->buildFilterData($filtersMinimumPatch);
-        });
+        }));
+    }
+
+    /** Hero and map options get a display label in the chosen language; codes and names stay English. */
+    private function localizeFilterLabels(\stdClass $filterData): \stdClass
+    {
+        $locale = app()->getLocale();
+        if ($locale === 'en') {
+            return $filterData;
+        }
+
+        $names = app(LocalizedGameStrings::class)->names($locale);
+        $filterData = clone $filterData;
+
+        $filterData->heroes = collect($filterData->heroes)
+            ->map(fn ($hero) => $hero + ['label' => $names['heroes'][$hero['name']] ?? $hero['name']]);
+        $filterData->game_maps = collect($filterData->game_maps)
+            ->map(fn ($map) => $map + ['label' => $names['maps'][$map['name']] ?? $map['name']]);
+
+        // "2026 Season 3" and "Season 3" are built in English in buildFilterData()
+        $seasonLabel = function ($season) {
+            if (preg_match('/^(\d+) Season (.+)$/', $season['name'], $m)) {
+                return $season + ['label' => __(':year Season :season', ['year' => $m[1], 'season' => $m[2]])];
+            }
+            if (preg_match('/^Season (.+)$/', $season['name'], $m)) {
+                return $season + ['label' => __('Season :season', ['season' => $m[1]])];
+            }
+
+            return $season + ['label' => __($season['name'])];
+        };
+        $filterData->seasons = collect($filterData->seasons)->map($seasonLabel);
+        $filterData->match_prediction_seasons = collect($filterData->match_prediction_seasons)->map($seasonLabel);
+
+        return $filterData;
     }
 
     /**
@@ -1689,7 +1796,7 @@ class GlobalDataService
             ['code' => 'minor', 'name' => 'Minor Patch'],
         ];
 
-        $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'date_added')
+        $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')
             ->where('valid_globals', 1);
 
         $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
@@ -1703,7 +1810,8 @@ class GlobalDataService
                     'code' => $item->game_version,
                     'name' => $item->game_version,
                     'patch_notes_url' => $item->patch_notes_url,
-                    'date_added' => $item->date_added?->toIso8601String(),
+                    // The release date, under the name both designs' filters read
+                    'date_added' => $item->patch_release_date?->toIso8601String(),
                 ];
             });
 
@@ -1773,7 +1881,7 @@ class GlobalDataService
         ];
 
         $filterData->sl_leagues = [
-            ['code' => 'grandmaster', 'name' => 'Grandmaster'],
+            ['code' => 'grandmaster', 'name' => 'Grand Master'],
             ['code' => 'master', 'name' => 'Master'],
             ['code' => 'diamond', 'name' => 'Diamond'],
             ['code' => 'platinum', 'name' => 'Platinum'],
@@ -1909,8 +2017,8 @@ class GlobalDataService
             ['code' => '00005', 'name' => '5 Solos'],
             ['code' => '00023', 'name' => '3 Solos and 1 Duo'],
             ['code' => '00041', 'name' => '1 Solo and 2 Duo'],
-            ['code' => '00302', 'name' => '2 Solos and 1 Triple'],
-            ['code' => '00320', 'name' => '1 Duo and 1 Triple'],
+            ['code' => '00302', 'name' => '2 Solos and 1 Trio'],
+            ['code' => '00320', 'name' => '1 Duo and 1 Trio'],
             ['code' => '04001', 'name' => '1 Solo and 1 Quad'],
             ['code' => '50000', 'name' => '5 Stack'],
         ];
@@ -1944,6 +2052,7 @@ class GlobalDataService
             ['code' => 'Player', 'name' => 'Player'],
             ['code' => 'Hero', 'name' => 'Hero'],
             ['code' => 'Role', 'name' => 'Role'],
+            ['code' => 'Map', 'name' => 'Map'],
         ];
 
         $filterData->real_rank_minimum_patch = self::REAL_RANK_MINIMUM_PATCH;
@@ -1952,6 +2061,7 @@ class GlobalDataService
             ['code' => 'Player', 'name' => 'Player'],
             ['code' => 'Hero', 'name' => 'Hero'],
             ['code' => 'Role', 'name' => 'Role'],
+            ['code' => 'Map', 'name' => 'Map'],
             ['code' => 'Match Prediction', 'name' => 'Match Prediction'],
             ['code' => 'SL Rank', 'name' => 'SL Rank'],
         ];
@@ -1996,9 +2106,17 @@ class GlobalDataService
             return ['code' => $season, 'name' => strval($season)];
         });
 
+        $filterData->hi_seasons = HeroesInternationalMainTeam::distinct()->orderBy('season', 'desc')->pluck('season')->map(function ($season) {
+            return ['code' => $season, 'name' => strval($season)];
+        });
+
+        $filterData->hi_nc_seasons = HeroesInternationalNationsCupTeam::distinct()->orderBy('season', 'desc')->pluck('season')->map(function ($season) {
+            return ['code' => $season, 'name' => strval($season)];
+        });
+
         $filterData->nut_cup_seasons = [
-            ['code' => '1', 'name' => '1'],
-            ['code' => '2', 'name' => '2'],
+            ['code' => 2, 'name' => '2'],
+            ['code' => 1, 'name' => '1'],
         ];
 
         return $filterData;
@@ -2204,6 +2322,7 @@ class GlobalDataService
 
     public function checkIfSiteFlair($blizz_id, $region)
     {
+
         $data = BattlenetAccount::where('blizz_id', $blizz_id)->where('region', $region)->first();
 
         if (! $data || empty($data)) {

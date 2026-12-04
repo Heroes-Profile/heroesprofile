@@ -18,6 +18,7 @@ class SeasonGameVersion extends Model
         'season',
         'game_version',
         'date_added',
+        'patch_release_date',
         'valid_globals',
         'patch_notes_url',
     ];
@@ -29,6 +30,7 @@ class SeasonGameVersion extends Model
         'patch' => 'integer',
         'build' => 'integer',
         'date_added' => 'datetime',
+        'patch_release_date' => 'datetime',
         'valid_globals' => 'boolean',
     ];
 }

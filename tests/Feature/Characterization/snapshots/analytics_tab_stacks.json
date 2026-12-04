@@ -274,10 +274,32 @@
     "bigquery": [
         {
             "queries": {
-                "party_size": "68ac1caffe3de0e587936187e7941d7954778b46",
-                "enemy_stack": "60206fe313dc08ee429181d0f25cf37a75ba078f",
-                "advantage": "b8e47f58b0cfff18fb872f83890e28bdcc76fc4d",
-                "beat_stacks": "292a5db495ebc6173e010e7e8a36e60f222e1819",
+                "party_size": "541df83bd809266c2492ecafc9bc6298c6c3bec1",
+                "enemy_stack": "c1bcdba3f09236b1e3a22f7616b70bf909c4fa22",
+                "advantage": "a84330bee8c34d7d5642ec24b8bb699d2eeb348e",
+                "beat_stacks": "292a5db495ebc6173e010e7e8a36e60f222e1819"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
+                "party_size": "541df83bd809266c2492ecafc9bc6298c6c3bec1",
+                "enemy_stack": "c1bcdba3f09236b1e3a22f7616b70bf909c4fa22",
+                "advantage": "a84330bee8c34d7d5642ec24b8bb699d2eeb348e",
                 "mine_vs_stacks": "597ba8e0074ba658e20b945f1551a315968a2ebb"
             },
             "params": {
@@ -292,7 +314,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]

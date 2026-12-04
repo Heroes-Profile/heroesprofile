@@ -10,16 +10,16 @@ use App\Http\Controllers\Global\GlobalHeroStatsController;
 use App\Http\Controllers\Global\GlobalLeaderboardController;
 use App\Http\Controllers\Global\GlobalPartyStatsController;
 use App\Http\Controllers\Global\GlobalTalentStatsController;
-use App\Http\Controllers\Player\FriendFoeController;
-use App\Http\Controllers\Player\PlayerAwardsController;
-use App\Http\Controllers\Player\PlayerController;
-use App\Http\Controllers\Player\PlayerHeroesMapsRolesController;
-use App\Http\Controllers\Player\PlayerMatchHistory;
-use App\Http\Controllers\Player\PlayerMatchupsController;
-use App\Http\Controllers\Player\PlayerMMRController;
-use App\Http\Controllers\Player\PlayerPartyController;
-use App\Http\Controllers\Player\PlayerTalentsController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
+use App\Http\Controllers\V2\Player\FriendFoeController;
+use App\Http\Controllers\V2\Player\PlayerAwardsController;
+use App\Http\Controllers\V2\Player\PlayerController;
+use App\Http\Controllers\V2\Player\PlayerHeroesMapsRolesController;
+use App\Http\Controllers\V2\Player\PlayerMatchHistory;
+use App\Http\Controllers\V2\Player\PlayerMatchupsController;
+use App\Http\Controllers\V2\Player\PlayerMMRController;
+use App\Http\Controllers\V2\Player\PlayerPartyController;
+use App\Http\Controllers\V2\Player\PlayerTalentsController;
 use App\Http\Controllers\XalatathRecapController;
 use App\Services\GlobalDataService;
 use App\Services\HeroPageService;
@@ -68,11 +68,12 @@ class HelpDigestBuilder
     // Pages with no default data: their page-heading text, from the .vue files. The faq.php description is added on build.
     private const HEADINGS = [
         '/Global/Matchups/Talents' => ['Hero Matchup Talents Statistics', 'This page allows you to look at talent win rates and popularity, for a hero against, or with another hero. Click "enemy" for games where the two heroes played against each other, "ally" for games where they were on the same team. This page may take longer to load than the others.'],
+        '/Global/Hero/{hero}' => ['Hero Overview', 'One hero over every patch since 2014: all-time and latest-patch win rate, a per-patch chart of win rate, pick rate, ban rate and popularity (by major, sub or minor patch, with the Beta, Launch and 2.0 marked), all-time averages per game for 40 stats, best and worst patches, pick and ban rate by draft slot, win rate by party size, the most played builds since launch with Win Chance, and the best and worst maps, teammates and opponents. Filters: game type and region. Mirror matches are left out; stats start at patch 0.16, and bans, draft order and party only count games that stored them.'],
         '/Global/Talents/Builder' => ['Talent Calculator & Builder', 'Pick a talent in any tier to start. Talent win rates are recalculated as you change your build. Build win chance, win rate and games played are shown below the talents.'],
         '/Tools/AutoBattler' => ['Auto Battler', 'Build two AI teams of five heroes with full talent builds, then download the AI build files and watch them battle it out in the Veteran Introduction.'],
         '/Match/Single/{replay ID}' => ['Single Match', null],
         '/PreMatch/Results' => ['PreMatch', null],
-        '/Analytics' => ['Analytics (Pre-Alpha)', 'Deep replay analysis of your own season games. Pre-alpha: this is in very early development. Numbers, views and features will change, and some may be wrong or missing.'],
+        '/Analytics' => ['Analytics (Alpha)', 'Deep replay analysis of your own season games. Alpha: this is in early development. Numbers, views and features will change, and some may be wrong or missing.'],
         '/Profile/Settings' => ['Settings', null],
         '/Upload' => ['Upload Replays', 'Upload replays from your browser, or install the uploader and have it done for you as you play.'],
         '/Contact' => ['Contact', 'If you find an issue on the website, or have general questions, please use the contact form or email us.'],

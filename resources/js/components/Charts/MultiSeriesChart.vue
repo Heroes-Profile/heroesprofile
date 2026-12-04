@@ -1,6 +1,27 @@
 <template>
-  <div>
-    <canvas ref="canvas" width="1500" height="600"></canvas>
+  <!-- A chart card: the title on the left, the legend on the right (click an entry to hide or show it), the chart under them -->
+  <div class="bg-surface-1 rounded-control p-4 min-w-0">
+    <div v-if="title || legendItems.length" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-3">
+      <h4 class="text-sm font-semibold">{{ title ? $t(title) : '' }}</h4>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtext">
+        <button
+          v-for="item in legendItems"
+          :key="item.index"
+          type="button"
+          :class="['inline-flex items-center gap-1.5 hover:text-white transition-colors', { 'line-through opacity-50': hidden.includes(item.index) }]"
+          @click="toggle(item.index)"
+        >
+          <span v-if="item.reference" class="w-3 h-2.5 rounded-sm border border-dashed border-gray-light"></span>
+          <span v-else-if="item.dashed" class="w-3 border-t-2 border-dashed" :style="{ borderColor: item.color }"></span>
+          <span v-else class="w-2 h-2 rounded-full" :style="{ backgroundColor: item.color }"></span>
+          {{ item.label }}
+        </button>
+      </div>
+    </div>
+    <!-- Bars across the card are as tall as their rows need, not a share of the width -->
+    <div :class="{ relative: rowsHeight }" :style="rowsHeight ? { height: rowsHeight + 'px' } : null">
+      <canvas ref="canvas" width="1500" height="600"></canvas>
+    </div>
   </div>
 </template>
 
@@ -26,6 +47,8 @@ const COLORS = {
 };
 
 const PHONE = '(max-width: 767px)';
+// The axis values and axis titles, white on the dark chart cards
+const TICK_COLOR = '#ffffff';
 
 export function formatValue(value, format) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
@@ -37,6 +60,30 @@ export function formatValue(value, format) {
     return sign + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
   return round(value).toLocaleString('en-US');
+}
+
+// Each stacked bar's share written inside it, where there's room
+function stackLabels(format) {
+  return {
+    id: 'stackLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = '600 11px ' + Chart.defaults.font.family;
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach((set, i) => {
+        if (set.reference || !chart.isDatasetVisible(i)) return;
+        chart.getDatasetMeta(i).data.forEach((bar, j) => {
+          const value = set.data[j];
+          if (!value || Math.abs(bar.x - bar.base) < 32) return;
+          ctx.fillText(formatValue(value, format), (bar.x + bar.base) / 2, bar.y);
+        });
+      });
+      ctx.restore();
+    },
+  };
 }
 
 function round(value) {
@@ -66,9 +113,23 @@ export default {
   data() {
     return {
       chart: null,
+      // Datasets switched off from the legend
+      hidden: this.series.map((s, i) => (s.hidden ? i : null)).filter(i => i !== null),
     };
   },
   computed: {
+    rowsHeight() {
+      if (!this.horizontal) return null;
+      const row = this.stacked ? 44 : this.series.length > 1 ? 36 : 26;
+      return (this.labels || []).length * row + 60;
+    },
+    legendItems() {
+      const items = this.series.map((s, index) => ({ index, label: s.label, dashed: !!s.dashed, color: `rgb(${COLORS[s.color] || COLORS.teal})` }));
+      if (this.reference !== null && !this.horizontal && this.referenceLabel) {
+        items.unshift({ index: this.series.length, label: this.$t(this.referenceLabel), reference: true });
+      }
+      return items.filter(item => item.label);
+    },
     // What the chart draws, so a parent re-render with the same numbers doesn't redraw it
     content() {
       return JSON.stringify([this.labels, this.series, this.reference]);
@@ -76,6 +137,9 @@ export default {
   },
   mounted() {
     const phone = window.matchMedia(PHONE).matches;
+    // A chart across a whole panel is drawn lower, so it doesn't fill the screen
+    const wide = this.$el.clientWidth > 1100;
+    const aspectRatio = phone ? 1.3 : (wide ? 4.5 : 2.5);
     const valueAxis = this.horizontal ? 'x' : 'y';
     const categoryAxis = this.horizontal ? 'y' : 'x';
     const format = this.format;
@@ -84,8 +148,8 @@ export default {
       [categoryAxis]: {
         stacked: this.stacked,
         grid: { display: true },
-        ticks: { display: true, ...(phone && !this.horizontal ? { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } : {}) },
-        title: { display: !!this.xLabel, text: this.xLabel },
+        ticks: { display: true, color: TICK_COLOR, ...(phone && !this.horizontal ? { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } : {}) },
+        title: { display: !!this.xLabel, text: this.xLabel, color: TICK_COLOR },
       },
       [valueAxis]: {
         stacked: this.stacked,
@@ -94,8 +158,8 @@ export default {
         ...(this.min !== null ? { min: this.min } : {}),
         ...(this.max !== null ? { max: this.max } : {}),
         grid: { display: true },
-        ticks: { display: true, callback: value => formatValue(value, format) },
-        title: { display: !!this.yLabel, text: this.yLabel },
+        ticks: { display: true, color: TICK_COLOR, callback: value => formatValue(value, format) },
+        title: { display: !!this.yLabel, text: this.$t(this.yLabel || ''), color: TICK_COLOR },
       },
     };
     if (!this.horizontal) {
@@ -104,8 +168,8 @@ export default {
         position: 'right',
         beginAtZero: true,
         grid: { display: false },
-        ticks: { callback: value => formatValue(value, y2Format) },
-        title: { display: !!this.y2Label, text: this.y2Label },
+        ticks: { color: TICK_COLOR, callback: value => formatValue(value, y2Format) },
+        title: { display: !!this.y2Label, text: this.$t(this.y2Label || ''), color: TICK_COLOR },
       };
     }
     this.chart = markRaw(new Chart(this.$refs.canvas.getContext('2d'), {
@@ -114,12 +178,14 @@ export default {
       options: {
         responsive: true,
         // Phones: a taller plot so it isn't a thin strip
-        aspectRatio: phone ? 1.3 : (this.horizontal ? 2 : 2.5),
+        aspectRatio,
+        maintainAspectRatio: !this.rowsHeight,
         indexAxis: this.horizontal ? 'y' : 'x',
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          title: { display: !!this.title, text: this.title },
-          legend: { labels: { filter: (item, data) => !data.datasets[item.datasetIndex].reference || !!item.text } },
+          // The card draws the title and legend
+          title: { display: false },
+          legend: { display: false },
           tooltip: {
             filter: item => !item.dataset.reference,
             callbacks: {
@@ -134,6 +200,7 @@ export default {
         },
         scales,
       },
+      plugins: this.stacked && this.horizontal ? [stackLabels(format)] : [],
     }));
   },
   watch: {
@@ -150,22 +217,32 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    toggle(index) {
+      const visible = this.hidden.includes(index);
+      this.hidden = visible ? this.hidden.filter(i => i !== index) : [...this.hidden, index];
+      this.chart?.setDatasetVisibility(index, visible);
+      this.chart?.update();
+    },
     datasets() {
+      // Line charts mark each value with a dot, unless there are too many to tell apart
+      const dots = this.type === 'line' && (this.labels || []).length <= 30;
       const sets = this.series.map(s => {
         const rgb = COLORS[s.color] || COLORS.teal;
         return {
           label: s.label,
           data: s.data,
           n: s.n || null,
-          backgroundColor: `rgba(${rgb}, ${this.type === 'bar' ? 0.7 : 0.2})`,
+          backgroundColor: `rgba(${rgb}, ${this.type === 'bar' ? 1 : 0.2})`,
           borderColor: `rgba(${rgb}, 1)`,
           borderWidth: this.type === 'bar' ? 0 : 2,
-          pointRadius: s.points ? 4 : 0,
-          pointHoverRadius: s.points ? 5 : 3,
+          pointRadius: s.points || dots ? 4 : 0,
+          pointHoverRadius: s.points || dots ? 5 : 3,
+          pointBackgroundColor: `rgba(${rgb}, 1)`,
+          pointBorderColor: `rgba(${rgb}, 1)`,
           ...(s.points ? { pointBackgroundColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`), pointBorderColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`) } : {}),
           spanGaps: true,
           borderDash: s.dashed ? [6, 4] : [],
-          hidden: !!s.hidden,
+          hidden: this.hidden.includes(this.series.indexOf(s)),
           ...(this.horizontal ? {} : { yAxisID: s.axis === 'right' ? 'y2' : 'y' }),
         };
       });
@@ -173,7 +250,7 @@ export default {
         sets.push({
           type: 'line',
           reference: true,
-          label: this.referenceLabel,
+          label: this.$t(this.referenceLabel),
           data: (this.labels || []).map(() => this.reference),
           borderColor: 'rgba(160, 160, 170, 0.8)',
           borderWidth: 1,

@@ -1,11 +1,24 @@
 <template>
-  <div class="md:w-[1000px]">
-    <div v-for="day in computedDays" :key="day.label" class="items-center gap-10 md:px-20 py-5 justify-center">
-      <div class="flex gap-10 text-s">
-        <span>{{ day.label }}</span>
-        <span>Total Games: {{ (day.wins + day.losses).toLocaleString('en-US') }}</span>
+  <!-- skeleton: the days' shape with no numbers, while loading or when the days aren't shown -->
+  <div v-if="skeleton" class="flex flex-col gap-3" aria-hidden="true">
+    <div v-for="day in dayNames" :key="day" class="flex flex-col gap-1.5">
+      <div class="flex justify-between">
+        <span class="skeleton-text w-fit">{{ $t(day) }}</span>
+        <span class="skeleton-text w-fit">{{ $t('Games: :value', { value: '0,000' }) }}</span>
       </div>
-      <stat-bar-box size="big" :value="day.winRate.toFixed(2)" :color="day.color"></stat-bar-box>
+      <div class="flex items-center gap-4">
+        <div class="skeleton-text flex-1 h-4"></div>
+        <span class="skeleton-text font-semibold leading-none tabular-nums">00.00%</span>
+      </div>
+    </div>
+  </div>
+  <div v-else class="flex flex-col gap-3">
+    <div v-for="day in computedDays" :key="day.label" class="flex flex-col gap-1.5">
+      <div class="flex justify-between">
+        <span class="text-header">{{ day.label }}</span>
+        <span class="text-subtext">{{ $t('Games: :value', { value: (day.wins + day.losses).toLocaleString('en-US') }) }}</span>
+      </div>
+      <stat-bar :value="day.winRate.toFixed(2)" suffix="%" :color="$winRateColor(day.winRate)"></stat-bar>
     </div>
   </div>
 </template>
@@ -14,12 +27,15 @@
 import moment from 'moment-timezone';
 
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const DAY_COLORS = ['blue', 'teal', 'red', 'yellow', 'blue', 'red', 'teal'];
 
 export default {
   name: 'PlayerWeekdayWinRates',
   props: {
     data: Object,
+    skeleton: Boolean,
+  },
+  data() {
+    return { dayNames: DAY_NAMES };
   },
   computed: {
     computedDays() {
@@ -55,12 +71,12 @@ export default {
     formatDays(totals) {
       return totals.map((day, i) => {
         const total = day.wins + day.losses;
+        const winRate = total > 0 ? (day.wins / total) * 100 : 0;
         return {
           label: DAY_NAMES[i],
-          color: DAY_COLORS[i],
           wins: day.wins,
           losses: day.losses,
-          winRate: total > 0 ? (day.wins / total) * 100 : 0,
+          winRate,
         };
       });
     },

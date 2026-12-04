@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Award;
 use App\Services\FaqMatcher;
+use App\Services\LocalizedFaq;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 
 class FaqController extends Controller
@@ -13,9 +15,9 @@ class FaqController extends Controller
     {
         $versions = DB::table('season_game_versions')
             ->where('valid_globals', 1)
-            ->orderBy('date_added')
+            ->orderBy('patch_release_date')
             ->orderBy('id')
-            ->get(['id', 'season', 'game_version', 'date_added', 'patch_notes_url'])
+            ->get(['id', 'season', 'game_version', 'patch_release_date', 'patch_notes_url'])
             ->values();
 
         $patchHistory = [];
@@ -25,8 +27,8 @@ class FaqController extends Controller
                 'season' => $v->season,
                 'game_version' => $v->game_version,
                 'patch_notes_url' => $v->patch_notes_url ?: null,
-                'start_date' => substr($v->date_added, 0, 10),
-                'end_date' => $next ? substr($next->date_added, 0, 10) : null,
+                'start_date' => substr($v->patch_release_date, 0, 10),
+                'end_date' => $next ? substr($next->patch_release_date, 0, 10) : null,
             ];
         }
 
@@ -54,7 +56,7 @@ class FaqController extends Controller
             'patchHistory' => $patchHistory,
             'awards' => $awards,
             'seasonDates' => $seasonDates,
-            'faqCategories' => FaqMatcher::forViewer(config('faq.categories')),
+            'faqCategories' => FaqMatcher::forViewer(LocalizedFaq::localize(config('faq.categories'), App::getLocale())),
             'faqStopwords' => FaqMatcher::STOPWORDS,
             'faqPages' => FaqMatcher::pages(),
         ]);

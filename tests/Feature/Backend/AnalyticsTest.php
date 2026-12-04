@@ -276,7 +276,7 @@ class AnalyticsTest extends FeatureTestCase
         $usage = $this->postJson('/Analytics/Data/activity')->assertOk()->json('ability_usage');
 
         $this->assertSame([[
-            'who' => 'you', 'hero_id' => 80, 'ability_id' => 'DeckardHealingPotion', 'name' => 'Healing Potion', 'slot' => 'Q',
+            'who' => 'you', 'hero_id' => 80, 'ability_id' => 'DeckardHealingPotion', 'name' => 'Healing Potion', 'hdp_link_id' => null, 'slot' => 'Q',
             'icon' => 'potion.png', 'confidence' => 'high', 'generic' => false, 'games' => 4, 'games_used' => 3, 'uses' => 30,
             'casts' => 28, 'casts_games' => 3, 'avg_first_use' => 40,
         ]], $usage, 'unmapped links are dropped');

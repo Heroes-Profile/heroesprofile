@@ -1,39 +1,49 @@
 <template>
-  <div class="mt-2">
-    <div class="flex flex-wrap items-center gap-3 mb-2">
+  <div class="mt-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-4">
       <custom-button
-        :text="playing ? 'Pause' : 'Play'"
-        :alt="playing ? 'Pause' : 'Play'"
-        size="small"
+        :text="playing ? $t('Pause') : $t('Play')"
+        :alt="playing ? $t('Pause') : $t('Play')"
+        color="teal"
         :ignoreclick="true"
         @click="$emit('toggle')"
       ></custom-button>
-      <span class="font-mono">{{ clock(t) }} / {{ clock(length) }}</span>
-      <multi-tab-button :options="speedOptions" :modelValue="speed" @update:modelValue="$emit('speed', $event)"></multi-tab-button>
-      <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" :hidedelay="1000">
-        <slot><p class="text-sm p-2 text-left">The ticks above the slider are the events shown in the event feed. Click one to jump to 5 seconds before it.</p></slot>
-      </round-image>
+      <span class="font-semibold">{{ clock(t) }} / {{ clock(length) }}</span>
+      <span class="flex-1"></span>
+      <span class="inline-flex items-center gap-1 text-sm text-subtext">
+        {{ $t('Speed') }}
+        <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+          <slot><p class="text-sm p-2 text-left">{{ $t('The ticks above the slider are the events shown in the event feed. Click one to jump to 5 seconds before it.') }}</p></slot>
+        </round-image>
+      </span>
+      <tab-button :tabs="speedTabs" :ignoreclick="true" :overridedefaultside="String(speed)" @tab-click="$emit('speed', Number($event))"></tab-button>
     </div>
 
-    <!-- Event markers above the scrubber; click one to jump a few seconds before it. They don't move
-         with the game clock, so v-memo skips re-rendering them every frame. -->
-    <div class="relative h-4" v-memo="[markers, length]">
-      <span
-        v-for="(m, index) in markers"
-        :key="index"
-        class="absolute top-0 w-[3px] h-4 cursor-pointer -translate-x-1/2"
-        :style="{ left: (100 * m.t / length) + '%', background: m.color }"
-        :title="clock(m.t) + ' ' + m.label"
-        @click="$emit('seek', Math.max(0, m.t - 5))"
-      ></span>
+    <!-- The track: drag or click anywhere to seek (the range input sits invisibly over it), event ticks on it
+         jump a few seconds before their event, the white bar is now. The ticks don't move with the game clock,
+         so v-memo skips re-rendering them every frame. -->
+    <div class="relative h-7 rounded-lg bg-surface-1 overflow-hidden">
+      <input
+        type="range"
+        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        :aria-label="$t('Game time')"
+        min="0" :max="length" step="0.1"
+        :value="t"
+        @input="$emit('seek', Number($event.target.value))"
+      >
+      <div v-memo="[markers, length]">
+        <span
+          v-for="(m, index) in markers"
+          :key="index"
+          class="absolute top-1.5 z-[1] w-[0.1875rem] h-4 rounded-[1px] cursor-pointer -translate-x-1/2"
+          :style="{ left: (100 * m.t / length) + '%', background: m.color }"
+          :title="clock(m.t) + ' ' + m.label"
+          @click="$emit('seek', Math.max(0, m.t - 5))"
+        ></span>
+      </div>
+      <span class="absolute inset-y-0 z-[2] w-[0.1875rem] bg-white pointer-events-none -translate-x-1/2" :style="{ left: (100 * t / length) + '%' }"></span>
     </div>
-    <input
-      type="range"
-      class="w-full accent-teal"
-      min="0" :max="length" step="0.1"
-      :value="t"
-      @input="$emit('seek', Number($event.target.value))"
-    >
+    <p class="text-[0.8125rem] text-subtext">{{ $t('Space plays or pauses, arrows skip 5 seconds.') }}</p>
   </div>
 </template>
 
@@ -53,7 +63,7 @@ export default {
   emits: ['toggle', 'seek', 'speed'],
   data() {
     return {
-      speedOptions: [1, 2, 4, 8, 16].map(s => ({ key: s, label: s + 'x' })),
+      speedTabs: [1, 2, 4, 8, 16].map(s => ({ key: String(s), text: s + 'x' })),
     };
   },
 };

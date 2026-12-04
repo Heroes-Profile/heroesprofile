@@ -1,17 +1,19 @@
 <template>
-  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : 'max-md:w-[40%]', { 'bg-red': highlighttimesframes }]">
-    <div @click="showOptions = !showOptions" class="flex flex-col text-sm font-medium text-gray-700 cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'">
-      <span class="relative">
-        <span class="relative">{{ this.text }}
-          <round-image v-if="infolink" class="mt-2" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" :hidedelay="1000" style="position:absolute; bottom:0; right:-25px;">
+  <div id="filter-label" class="relative" :class="[compact ? 'min-w-0 w-full' : fit ? 'filter-fit max-md:w-full' : 'filter-fill max-md:w-full md:min-w-[12.5rem]']" data-filter-kind="multi" :data-filter="field || text" :data-value="JSON.stringify(selectedOptions)" @keydown.esc="closeOptions">
+    <!-- data-filter / data-value: the browser tests find each filter and read what it holds -->
+    <div ref="trigger" @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" tabindex="0" role="button" :aria-expanded="showOptions ? 'true' : 'false'" @keydown.self="openFromKey">
+      <span v-if="!hidelabel" :class="['relative transition-colors', { 'text-red': missingRequired }]">
+        <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
+        <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
+          <round-image :popup-hoverable="true" v-if="infolink" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
             <div>
-              <p class="max-sm:text-xs">Timeframes correspond to game patches. <a :href="infolink" target="_blank" class="link">View the full patch & season history.</a></p>
+              <p class="max-sm:text-xs">{{ $t('Timeframes correspond to game patches.') }} <a :href="infolink" target="_blank" class="inline-flex items-center link-more">{{ $t('View the full patch & season history') }}</a></p>
             </div>
           </round-image>
-          <round-image v-if="showrankinfo" class="mt-2"  size="small"    icon="fas fa-info"   title="info"  popupsize="large" mobileClick="true" style="position:absolute; bottom:0; right:-25px;">
+          <round-image v-if="showrankinfo" size="small"    icon="fas fa-info"   title="info"  popupsize="large" mobileClick="true">
             <slot>
               <div>
-                <p class="max-sm:text-xs">Heroes Profile Rank is based on a custom MMR algorithm developed by Heroes Profile for approximating a player's skill. This rank does not correlate to in-game rank but the distribution of players in the Heroes Profile dataset. Wood rank is players who have played less than 50 games and cannot be accurately ranked.</p>
+                <p class="max-sm:text-xs">{{ $t(rankInfo) }}</p>
               </div>
             </slot>
           </round-image>
@@ -21,82 +23,146 @@
 
 
       
-      <span class="h-[40px] overflow-hidden hover:bg-teal border-solid border-[1px] border-white bg-blue p-2 flex relative" :class="compact ? 'min-w-0 w-full' : 'md:min-w-[200px]'">
-        <span v-if="toggletabs" class="uppercase whitespace-nowrap font-bold px-1 flex no-wrap">{{ toggleside === 'right' ? toggletabs[1] : toggletabs[0] }}</span>
-        <span v-if="selectedOptions.length <= 3" v-for="name in selectedOptionsName" class="uppercase whitespace-nowrap  font-bold  bg-teal rounded px-1 mx-1 flex no-wrap">{{ name }}</span>
-        <span v-else-if="selectedOptions.length > 3" class="uppercase whitespace-nowrap  font-bold  bg-teal rounded px-1 mx-1 flex no-wrap">{{ selectedOptions.length }} of {{ values.length }} selected</span>
+      <span :class="['h-[2.5rem] overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white p-2 flex items-center gap-2 relative min-w-0 w-full', missingRequired ? 'ring-1 ring-red' : { 'ring-1 ring-teal': showOptions }]">
+        <span class="flex min-w-0 gap-1">
+          <span v-if="toggletabs" class="whitespace-nowrap font-bold px-1 shrink-0">{{ $t(toggleside === 'right' ? toggletabs[1] : toggletabs[0]) }}</span>
+          <!-- fit: the options and the "6 of 6 selected" summary sit invisibly in the same cell, so the box is as wide as the longest -->
+          <span class="grid min-w-0">
+            <span v-if="selectedOptions.length" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ selectedlabel || (allSelected ? $t('All') : selectedOptions.length <= 3 ? selectedOptionsName.join(', ') : $t(':selected of :total selected', { selected: selectedOptions.length, total: values.length })) }}</span>
+            <!-- Nothing picked in a filter that needs a pick is none, not all -->
+            <span v-else-if="placeholder || missingRequired" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ $t(missingRequired ? 'None' : placeholder) }}</span>
+            <template v-if="fit && !compact">
+              <span v-for="label in fitLabels" :key="label" aria-hidden="true" class="font-bold px-1 whitespace-nowrap invisible h-0 [grid-area:1/1]">{{ label }}</span>
+            </template>
+          </span>
+        </span>
+        <!-- Clears the filter without opening it -->
+        <button v-if="clearable" type="button" class="ml-auto shrink-0 w-5 h-5 -my-1 rounded-full flex items-center justify-center text-subtext hover:text-white hover:bg-surface-2 transition-colors" :aria-label="$t('Clear')" :title="$t('Clear')" @click.stop="clearSelection">
+          <basil-icon name="cross" class="text-[0.625rem]"></basil-icon>
+        </button>
+        <basil-icon name="arrow" :class="['rotate-90 shrink-0 text-xs transition-transform', { 'ml-auto': !clearable, '-rotate-90': showOptions }]"></basil-icon>
       </span>
     </div>
     <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
-    <div v-if="showOptions" class="absolute left-0 mt-2 w-full bg-white border border-gray-300 rounded shadow-lg expandable-dropdown z-50">
-      <div class="space-y-2 p-2">
+    <!-- As wide as its longest option, lined up under the box -->
+    <div v-if="showOptions" class="absolute mt-2 w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="compact ? 'left-0 !min-w-0' : 'left-2 !min-w-0'">
+      <div class="flex flex-col gap-1">
         <div v-if="toggletabs" class="flex justify-center">
-          <tab-button :tab1text="toggletabs[0]" :tab2text="toggletabs[1]" :ignoreclick="true" :small="true"
+          <tab-button :tab1text="$t(toggletabs[0])" :tab2text="$t(toggletabs[1])" :ignoreclick="true" :small="true"
             :overridedefaultside="toggleside"
             @tab-click="handleToggle"
           ></tab-button>
         </div>
-        <!-- None on grouped lists (Timeframes), where it would pass the group limit -->
-        <div v-if="!groupby" class="whitespace-nowrap">
+        <!-- Heading checkboxes stand in for Select All -->
+        <label v-if="!headings && !groupbyyear" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
           <input 
           type="checkbox" 
-          id="select-all" 
-          :checked="selectedOptions.length === values.length"
+          :id="idPrefix + 'select-all'"
+          :checked="selectedOptions.length === selectableValues.length"
           @click="toggleAll"
-          class="form-checkbox h-5 w-5 text-indigo-600"
+          class="form-checkbox"
           >
-          <label for="select-all" class="ml-2 text-sm variable-text">Select All</label>
-        </div>
-        <div class="max-h-80 overflow-y-auto"> 
-          <div v-for="value in values" :key="value.code" class="whitespace-nowrap" :class="{ 'md:flex md:items-center md:py-[3px]': hasPatchDates, 'opacity-40': !isSelectable(value.code) }" :title="!isSelectable(value.code) ? grouplimittext : null">
+          <span :class="['text-sm transition-colors', selectedOptions.length === selectableValues.length ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
+        </label>
+        <!-- pr-3 keeps the longest option clear of the scrollbar -->
+        <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
+        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
+          <template v-for="row in visibleRows" :key="row.key">
+          <label v-if="row.heading" :for="idPrefix + row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
+            <!-- mr-8 widens the dropdown, leaving room between the names and the fold buttons -->
+            <span class="flex items-center gap-3 mr-8">
             <input
             type="checkbox"
-            :id="value.code"
-            :value="value.code"
-            :checked="selectedOptions.includes(value.code)"
-            @change="toggleOption(value.code, $event)"
-            class="form-checkbox h-5 w-5 text-indigo-600"
+            :id="idPrefix + row.key"
+            :checked="row.codes.every(code => selectedOptions.includes(code))"
+            :indeterminate="row.codes.some(code => selectedOptions.includes(code)) && !row.codes.every(code => selectedOptions.includes(code))"
+            @click="toggleHeading(row, $event)"
+            class="form-checkbox"
             >
-            <label :for="value.code" class="ml-2 text-sm variable-text">{{ value.name }}</label>
-            <span v-if="value.date_added" class="max-md:hidden ml-auto pl-4 pr-1 text-xs variable-text opacity-60" :title="'Added ' + patchDate(value.date_added)">{{ patchAge(value.date_added) }}</span>
-          </div>
+            <span class="text-sm font-bold text-white">{{ typesHidden && row.short ? row.short : $t(row.name) }}</span>
+            </span>
+            <!-- The dates its builds ran, as the age beside each build -->
+            <span v-if="datesShown && headingRanges[row.key]" class="text-xs variable-text opacity-60" :title="headingRanges[row.key].title">{{ headingRanges[row.key].text }}</span>
+            <!-- Folds the options under this heading away -->
+            <button type="button" :class="{ 'col-start-3': datesShown }" class="ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded flex items-center justify-center text-subtext hover:text-white hover:bg-surface-4 transition-colors" :aria-expanded="!isCollapsed(row.key)" :title="isCollapsed(row.key) ? $t('Expand') : $t('Collapse')" @click.prevent.stop="toggleCollapsed(row.key)">
+              <i :class="['fas text-xs', isCollapsed(row.key) ? 'fa-plus' : 'fa-minus']"></i>
+            </button>
+          </label>
+          <label v-else :for="idPrefix + row.value.code" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !isSelectable(row.value.code) }]" :title="!isSelectable(row.value.code) ? grouplimittext : null">
+            <span class="flex items-center gap-3">
+            <input
+            type="checkbox"
+            :id="idPrefix + row.value.code"
+            :value="row.value.code"
+            :checked="selectedOptions.includes(row.value.code)"
+            @change="toggleOption(row.value.code, $event)"
+            class="form-checkbox"
+            >
+            <!-- A short code in a chip, then what it covers (the regions) -->
+            <span v-if="row.value.badge" class="px-2 py-0.5 rounded-[0.375rem] bg-surface-1 text-sm font-bold text-white">{{ row.value.badge }}</span>
+            <span :class="['text-sm transition-colors', selectedOptions.includes(row.value.code) ? 'text-white' : 'text-subtext group-hover:text-white']">{{ groupbyyear ? seasonLabel(row.value.name) : (row.value.detail ? $t(row.value.detail) : (row.value.label || $t(row.value.name))) }}</span>
+            </span>
+            <span v-if="datesShown && row.value.date_added" class="pr-1 text-xs variable-text opacity-60" :title="$t('Added :date', { date: patchDate(row.value.date_added) })">{{ patchAge(row.value.date_added) }}</span>
+            <!-- A season: the months it ran, as a timeframe heading's -->
+            <span v-else-if="datesShown && row.value.start_date" class="pr-1 text-xs variable-text opacity-60" :title="seasonRange(row.value).title">{{ seasonRange(row.value).text }}</span>
+          </label>
+          </template>
+        </div>
+        <!-- The patch types and dates fold away, and stay that way, as the Tier List on Global Hero -->
+        <div v-if="hasPatchDates || hasHeadingTypes" class="flex justify-end gap-4 px-3">
+          <button v-if="hasHeadingTypes" type="button" class="h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!typesHidden" @click.stop="toggleTypes">
+            {{ typesHidden ? $t('Show types') : $t('Hide types') }}
+            <basil-icon name="arrow-small" :class="['text-xs transition-transform', typesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
+          </button>
+          <button v-if="hasPatchDates" type="button" class="h-7 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors" :aria-expanded="!datesHidden" @click.stop="toggleDates">
+            {{ datesHidden ? $t('Show dates') : $t('Hide dates') }}
+            <basil-icon name="arrow-small" :class="['text-xs transition-transform', datesHidden ? 'rotate-90' : '-rotate-90']"></basil-icon>
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Asked before a pick reaches a second group, or swaps out the first group picked -->
-    <!-- The site's popup look (LeaderboardPopup's modal-mask and modal-container) -->
-    <div v-if="pendingSelection" class="fixed inset-0 z-[9998] h-[100dvh] bg-[rgba(0,0,0,0.9)] flex items-center justify-center p-5" @click.self="pendingSelection = null">
-      <div class="bg-blue rounded-lg p-10 max-md:p-4 max-w-[34rem] w-[90%] text-sm shadow-[0_2px_8px_rgba(0,0,0,0.33)]">
-        <h3 class="text-lg font-bold mb-4 text-center">{{ pendingSelection.title }}</h3>
-        <p class="mb-6 text-center">{{ pendingSelection.text }}</p>
+    <modal-box v-if="pendingSelection" :title="pendingSelection.title" width="max-w-[34rem]" @close="pendingSelection = null">
+      <p class="text-center">{{ pendingSelection.text }}</p>
+      <template #footer>
         <div class="flex flex-wrap justify-center gap-3">
-          <custom-button :text="'Cancel'" :alt="'Cancel'" color="lblue" :ignoreclick="true" @click="pendingSelection = null"></custom-button>
-          <custom-button class="font-semibold" :text="'Continue'" :alt="'Continue'" color="teal" :ignoreclick="true" @click="confirmSelection"></custom-button>
+          <custom-button :ignoreclick="true" :alt="'Cancel'" @click="pendingSelection = null">{{ $t('Cancel') }}</custom-button>
+          <custom-button class="font-semibold" :ignoreclick="true" :alt="'Continue'" @click="confirmSelection">{{ $t('Continue') }}</custom-button>
         </div>
-      </div>
-    </div>
+      </template>
+    </modal-box>
   </div>
 </template>
 
 <script>
   import { patchAge, patchDate } from '../../utils/patchAge';
+  import { formatDate } from '../../utils/formatGameDate';
+  import Cookies from 'js-cookie';
+
+// Shown beside the rank filters
+const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm developed by Heroes Profile for approximating a player's skill. This rank does not correlate to in-game rank but the distribution of players in the Heroes Profile dataset. Wood rank is players who have played less than 50 games and cannot be accurately ranked.";
 
   export default {
     name: 'MultiSelectFilter',
     components: {
     },
     props: {
+      // As wide as the longest option instead of filling the row (Season)
+      fit: Boolean,
       compact: { type: Boolean, default: false },
+      // No label above the box, for rows that put it beside the box instead
+      hidelabel: Boolean,
+      // Shown in the box while nothing is ticked
+      placeholder: String,
       values: Array,
       text: String,
       defaultValue: Array,
       trackclosure: Boolean,
       showrankinfo: Boolean,
       infolink: String,
-      // Returns an option's group from its code. Once one is picked, the other groups grey out.
+      // Returns an option's group from its code. Once maxgroups are picked, the other groups grey out.
       groupby: Function,
-      // How many groups can be picked from at once
       maxgroups: { type: Number, default: 1 },
       // Hover text on a greyed-out option
       grouplimittext: String,
@@ -104,6 +170,12 @@
       groupswaptext: Function,
       // When set, picking into a second group asks for confirmation with this text
       groupwarningtext: String,
+      // Returns an option's headings, outermost first: [{ key, name }]. Options are listed indented under them.
+      headings: Function,
+      // Lists "2026 Season 3"-style options under a heading per year
+      groupbyyear: Boolean,
+      // Replaces the closed dropdown's list of picked names
+      selectedlabel: String,
       // Name sent with input-changed when it differs from the label
       field: String,
       // Two labels for a switch at the top of the dropdown; flipping it clears the selection and emits toggle-click
@@ -113,6 +185,10 @@
     data(){
       return {
         showOptions: false,
+        // Headings folded shut, by key; set the first time the list opens
+        collapsed: null,
+        datesHidden: Cookies.get('timeframeDatesHidden') !== 'false',
+        typesHidden: Cookies.get('timeframeTypesHidden') === 'true',
         selectedOptions: this.defaultValue || [],
         // A pick waiting on the second-group warning
         pendingSelection: null,
@@ -130,22 +206,112 @@
       document.removeEventListener("click", this.handleClickOutside);
     },
     computed: {
+      // Each filter's own ids, so two filters with the same codes don't share labels
+      idPrefix() {
+        return `multi-${this.$.uid}-`;
+      },
+      // Something picked. Emptying Timeframes or Game Type is allowed: they read None, turn red and Filter waits for a pick
+      clearable() {
+        return this.selectedOptions.length > 0;
+      },
+      rankInfo() {
+        return RANK_INFO;
+      },
+      // The widest things the box can show, for fit
+      fitLabels() {
+        const names = this.values.map(value => (this.groupbyyear ? this.seasonLabel(value.name) : (value.label || this.$t(value.name))));
+        return [...new Set([...names, this.$t(':selected of :total selected', { selected: this.values.length, total: this.values.length })])];
+      },
       selectedOptionsName() {
         return this.selectedOptions.map(code => {
           const value = this.values.find(v => v.code === code);
-          return value ? value.name : '';
+          if (!value) return '';
+          // Seasons are named "2026 Season 3"
+          const season = this.groupbyyear && String(value.name).match(/^(\d{4}) Season (.+)$/);
+          if (season) return this.$t(':year Season :season', { year: season[1], season: season[2] });
+          return value.label || this.$t(value.name);
         });
       },
-      highlighttimesframes(){
-        if(this.text === "Timeframes" || this.text === "Game Type"){
-          if(this.selectedOptions.length == 0){
-            return true
-          }
+      // Timeframes and Game Type need at least one pick: empty, the label and box turn red and Filter is off
+      missingRequired(){
+        return (this.text === 'Timeframes' || this.text === 'Game Type') && this.selectedOptions.length == 0;
+      },
+      // Options with their headings in between, each heading holding the codes under it
+      rows() {
+        const headingsOf = this.headings
+          || (this.groupbyyear ? code => this.yearHeadingOf(code) : null);
+        if(!headingsOf){
+          return (this.values || []).map(value => ({ key: 'value-' + value.code, value, depth: 0 }));
         }
-        return false;
+
+        const rows = [];
+        let open = [];
+        (this.values || []).forEach(value => {
+          const headings = headingsOf(value.code);
+          headings.forEach((heading, depth) => {
+            if(open[depth]?.key !== 'heading-' + heading.key){
+              const row = { key: 'heading-' + heading.key, heading: true, name: heading.name, short: heading.short, depth, codes: [], parents: open.slice(0, depth).map(parent => parent.key) };
+              rows.push(row);
+              open = [...open.slice(0, depth), row];
+            }
+          });
+          open.slice(0, headings.length).forEach(row => row.codes.push(value.code));
+          rows.push({ key: 'value-' + value.code, value, depth: headings.length, parents: open.slice(0, headings.length).map(parent => parent.key) });
+        });
+        return rows;
+      },
+      // The rows not folded away under a collapsed heading
+      visibleRows() {
+        if(!this.collapsed){
+          return this.rows;
+        }
+        return this.rows.filter(row => !(row.parents || []).some(key => this.collapsed[key]));
+      },
+      // Each heading's first build to the next heading's first build at its level, or Present for the newest
+      headingRanges() {
+        const added = {};
+        (this.values || []).forEach(value => {
+          if(value.date_added){
+            added[value.code] = value.date_added;
+          }
+        });
+
+        const starts = this.rows.filter(row => row.heading).map(row => {
+          const dates = row.codes.map(code => added[code]).filter(Boolean).map(date => new Date(date)).filter(date => !isNaN(date.getTime()));
+          return { row, start: dates.length ? new Date(Math.min(...dates)) : null };
+        });
+
+        const ranges = {};
+        starts.forEach(({ row, start }) => {
+          if(!start){
+            return;
+          }
+          const later = starts.filter(other => other.row.depth === row.depth && other.start && other.start > start).map(other => other.start);
+          const end = later.length ? new Date(Math.min(...later)) : null;
+          const month = date => formatDate(date, { month: 'short', year: 'numeric' });
+          const day = date => formatDate(date, { dateStyle: 'long' });
+          ranges[row.key] = {
+            text: end ? (month(start) === month(end) ? month(start) : month(start) + ' – ' + month(end)) : month(start) + ' – ' + this.$t('Present'),
+            title: day(start) + ' – ' + (end ? day(end) : this.$t('Present')),
+          };
+        });
+        return ranges;
+      },
+      datesShown() {
+        return this.hasPatchDates && !this.datesHidden;
+      },
+      rowColumnsClass() {
+        return this.datesShown ? 'grid grid-cols-subgrid col-span-3 gap-x-6' : '';
+      },
+      hasHeadingTypes() {
+        return this.rows.some(row => row.heading && row.short);
       },
       hasPatchDates() {
-        return (this.values || []).some(value => value.date_added);
+        return (this.values || []).some(value => value.date_added || value.start_date);
+      },
+      // Every option ticked reads All, not "6 of 6 selected"
+      allSelected() {
+        return (this.values || []).length > 1 && this.selectedOptions.length === this.values.length;
       },
       selectableValues() {
         if(!this.groupby){
@@ -171,6 +337,13 @@
         this.$emit('input-changed', { field: this.field || this.text, value: newVal, type: 'multi' });
       },
       showOptions: function (newVal) {
+      // Phones: a list opening below the screen is scrolled into view
+      if(newVal && window.innerWidth < 1024){
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      }
+      if(newVal && this.collapsed === null){
+        this.collapseUnused();
+      }
       if(this.trackclosure && !newVal){
           this.$emit('dropdown-closed', newVal);
         }
@@ -180,6 +353,37 @@
       },
     },
     methods: {
+      // Enter, Space or Down opens the list and moves into it
+      openFromKey(event) {
+        if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        this.showOptions = true;
+        this.$nextTick(() => this.$el.querySelector('.expandable-dropdown input')?.focus());
+      },
+      closeOptions() {
+        if (!this.showOptions) return;
+        this.showOptions = false;
+        this.$refs.trigger?.focus();
+      },
+      // Only the headings holding a picked option stay open, or the first ones when nothing is picked
+      collapseUnused() {
+        const headings = this.rows.filter(row => row.heading);
+        const picked = headings.filter(row => row.codes.some(code => this.selectedOptions.includes(code)));
+        const open = new Set(picked.length ? picked.map(row => row.key) : headings.filter((row, index) => headings.findIndex(other => other.depth === row.depth) === index).map(row => row.key));
+        this.collapsed = Object.fromEntries(headings.filter(row => !open.has(row.key)).map(row => [row.key, true]));
+      },
+      isCollapsed(key) {
+        return !!this.collapsed?.[key];
+      },
+      toggleCollapsed(key) {
+        this.collapsed = { ...this.collapsed, [key]: !this.isCollapsed(key) };
+      },
+      // "2026 Season 3" under its year's heading: "Season 3", in the page's language
+      seasonLabel(name) {
+        const rest = String(name).split(' ').slice(1).join(' ');
+        const numbered = rest.match(/^Season (.+)$/);
+        return numbered ? this.$t('Season :season', { season: numbered[1] }) : this.$t(rest);
+      },
       patchAge,
       patchDate,
       handleClickOutside(event) {
@@ -201,6 +405,14 @@
       isSelectable(code) {
         return this.selectableValues.some(value => value.code === code);
       },
+      yearHeadingOf(code) {
+        const year = String(this.values.find(value => value.code === code)?.name || '').split(' ')[0];
+        return year ? [{ key: 'year-' + year, name: year }] : [];
+      },
+      indentClass(depth) {
+        // On top of the row's own px-3
+        return ['', 'pl-9', 'pl-[3.75rem]'][depth] || '';
+      },
       groupsOf(codes) {
         return [...new Set(codes.map(code => this.groupby(code)))];
       },
@@ -211,12 +423,12 @@
         if(this.groupby && this.groupsOf(next).length > this.maxgroups){
           const first = this.groupby(this.selectedOptions[0]);
           pending = {
-            title: 'Too many major patches',
+            title: this.$t('Too many major patches'),
             text: this.groupswaptext ? this.groupswaptext(first) : this.grouplimittext,
             selection: next.filter(code => this.groupby(code) !== first),
           };
         } else if(this.groupwarningtext && this.groupby && this.groupsOf(next).length > 1 && this.groupsOf(this.selectedOptions).length <= 1){
-          pending = { title: 'Lots of data', text: this.groupwarningtext, selection: next };
+          pending = { title: this.$t('Lots of data'), text: this.groupwarningtext, selection: next };
         }
 
         if(pending){
@@ -235,11 +447,49 @@
       toggleOption(code, event) {
         this.setSelection(this.selectedOptions.includes(code) ? this.selectedOptions.filter(picked => picked !== code) : [...this.selectedOptions, code], event);
       },
+      toggleTypes() {
+        this.typesHidden = !this.typesHidden;
+        Cookies.set('timeframeTypesHidden', this.typesHidden ? 'true' : 'false', { expires: 365, path: '/' });
+      },
+      // Start to end month, or to Present while it runs
+      seasonRange(value) {
+        const start = new Date(value.start_date);
+        const end = value.end_date ? new Date(value.end_date) : null;
+        const running = !end || end > new Date();
+        const month = date => formatDate(date, { month: 'short', year: 'numeric' });
+        const day = date => formatDate(date, { dateStyle: 'long' });
+        return {
+          text: month(start) + ' – ' + (running ? this.$t('Present') : month(end)),
+          title: day(start) + ' – ' + (running ? this.$t('Present') : day(end)),
+        };
+      },
+      toggleDates() {
+        this.datesHidden = !this.datesHidden;
+        Cookies.set('timeframeDatesHidden', this.datesHidden ? 'true' : 'false', { expires: 365, path: '/' });
+      },
+      toggleHeading(row, event) {
+        if(row.codes.every(code => this.selectedOptions.includes(code))){
+          this.selectedOptions = this.selectedOptions.filter(code => !row.codes.includes(code));
+          return;
+        }
+
+        this.setSelection([...this.selectedOptions, ...row.codes.filter(code => !this.selectedOptions.includes(code))], event);
+      },
+      clearSelection() {
+        this.selectedOptions = [];
+      },
       toggleAll() {
-        if (this.selectedOptions.length === this.values.length) {
+        let selectable = this.selectableValues;
+
+        // Nothing picked yet, so Select All takes the first option's group
+        if(this.groupby && this.selectedOptions.length === 0 && this.values.length > 0){
+          selectable = this.valuesInGroup(this.groupby(this.values[0].code));
+        }
+
+        if (this.selectedOptions.length === selectable.length) {
           this.selectedOptions = [];
         } else {
-          this.selectedOptions = this.values.map(value => value.code);
+          this.selectedOptions = selectable.map(value => value.code);
         }
       },
     }

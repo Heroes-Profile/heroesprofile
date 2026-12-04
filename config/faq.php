@@ -34,7 +34,7 @@ return [
                 ],
                 [
                     'q' => 'Is the Heroes Profile Uploader safe?',
-                    'a' => 'Yes. The uploader is completely open source — you can review the full source code on GitHub: <a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader" target="_blank" class="link">HeroesProfile.Uploader</a>. It does not contain ads, bloatware, or tracking beyond basic page analytics. If you prefer, you can upload replays manually instead.<br><br>Some antivirus tools or browsers may flag the installer as suspicious. This is a false positive caused by the executable not being signed with a paid code-signing certificate — not because it contains malware. You can verify this yourself by reviewing the open source code. If you\'re uncomfortable, use the <a href="/Upload" class="link">manual upload page</a> instead.',
+                    'a' => 'Yes. The uploader is completely open source — you can review the full source code on GitHub: <a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader" target="_blank" class="link">HeroesProfile.Uploader</a>. It does not contain ads, bloatware, or tracking beyond basic page analytics. If you prefer, you can upload replays manually instead.<br><br>The Windows and Mac installers are code-signed, and the Linux downloads come with signed checksums. If an antivirus tool or browser still flags a download, it is a false positive — you can verify this yourself by reviewing the open source code. If you\'re uncomfortable, use the <a href="/Upload" class="link">manual upload page</a> instead.',
                 ],
                 [
                     'q' => 'Why aren\'t all of my games showing up?',
@@ -143,6 +143,14 @@ return [
                     'a' => 'Influence is a value between -5000 and 5000 that measures how much a hero actually influences the outcome of games. It takes how far the hero\'s win rate is above or below 50% and multiplies it by how often the hero is picked in the games where it isn\'t banned. A hero with a high win rate that is rarely picked will have a lower influence score than a hero with a slightly lower win rate that is picked in most games — because the second hero is actually shaping more matches. Think of it as win rate weighted by relevance.',
                 ],
                 [
+                    'q' => 'What does the ± number (Win Rate Confidence) mean?',
+                    'a' => '<p>It is the 95% confidence range, in percentage points. A hero shown at 55% ±3 very likely has a true win rate between 52% and 58%. Fewer games mean a wider range, so a high win rate with a wide ± is far from certain.</p><p class="mt-2">It appears next to win rates on <a href="/Global/Hero" class="link">Hero Stats</a>, as the Confidence column for Win Chance in the builds table on <a href="/Global/Talents" class="link">Talents</a>, and as Win Rate Confidence in the <a href="/Drafter" class="link">Drafter</a> pop-ups.</p>',
+                ],
+                [
+                    'q' => 'What is the difference between popularity, pick rate and ban rate?',
+                    'a' => 'On <a href="/Global/Hero" class="link">Hero Stats</a>, pick rate is the share of games a hero was picked in and ban rate is the share they were banned in. Popularity adds the two together, so it counts every game where the hero was part of the draft. A hero can be very popular mostly from bans. Sort by pick rate to see how often they\'re actually played.',
+                ],
+                [
                     'id' => 'hero-pages',
                     'q' => 'Where can I see a hero\'s abilities, talents and base stats?',
                     'a' => 'The <a href="/Heroes" class="link">Heroes</a> page, also under Tools in the top menu, has a page for every hero, such as <a href="/Heroes/Abathur" class="link">Abathur</a>. It is built from the game files for the current patch and has three tabs: <strong>About</strong> (role, difficulty, description, ratings, base stats and lore), <strong>Abilities</strong> and <strong>Talents</strong>. Hover or tap an ability or talent icon for its full tooltip. The level slider scales health, attack damage and ability numbers to any level from 1 to 30, and the scaling numbers show their per-level rate, e.g. 62 (+4% per level). The links under the tabs open that hero on the stats pages, such as Talent Stats and the Talent Builder, for win rates and builds.',
@@ -150,6 +158,22 @@ return [
                 [
                     'q' => 'What is the Talent Builder?',
                     'a' => 'The <a href="/Global/Talents/Builder" class="link">Talent Builder</a> lets you construct a specific talent build and see win rate data for exactly that combination. It\'s great for comparing two builds head-to-head with real game data.',
+                ],
+                [
+                    'q' => 'Can I see how a hero has done over every patch?',
+                    'a' => '<p>Yes, on the hero\'s Hero Overview, e.g. <a href="/Global/Hero/Valla" class="link">/Global/Hero/Valla</a>. Hover <strong>Hero Stats</strong> in the menu and pick a hero, or use the hero picker at the top of the page. It covers every uploaded replay since 2014, mirror matches left out, and adds new games every hour.</p>'
+                        .'<ul class="list-disc pl-6 my-2 flex flex-col gap-1">'
+                        .'<li><strong>All-Time</strong> and <strong>Latest Patch</strong> cards: win rate, games, best and worst patch, pick and ban rate.</li>'
+                        .'<li>A <strong>per-patch chart</strong> of win rate, pick rate, ban rate or popularity. Group it by Major, Major Sub or Minor Patch, drag the bar under it to zoom, and see where the Beta, Launch and 2.0 began.</li>'
+                        .'<li><strong>Average Stats</strong>: per-game averages over every patch for up to 40 stats, each charted per patch. Replays only recorded these from patch 0.16 (February 2016), so earlier patches show a gap.</li>'
+                        .'<li><strong>Pick &amp; ban order</strong> and <strong>Party Size</strong> over every patch. Older replays didn\'t store bans, draft order or party, so those only count the games that have them.</li>'
+                        .'<li><strong>Top Builds</strong> since launch with Win Chance. Builds with talents no longer in the game are hidden until you tick Show old talents.</li>'
+                        .'<li>The best and worst <strong>maps</strong>, <strong>teammates</strong> and <strong>opponents</strong> over every patch.</li>'
+                        .'</ul><p>Filter by Game Type and Region. For the current patch only, use <a href="/Global/Hero" class="link">Hero Stats</a>, <a href="/Global/Talents" class="link">Talents</a> and the other Global pages.</p>',
+                ],
+                [
+                    'q' => 'Which hero is the best right now?',
+                    'a' => 'Open <a href="/Global/Hero" class="link">Hero Stats</a>. It lists every hero\'s win rate, popularity, pick rate and ban rate for the latest patch, with a Tier List you can open at the top. Sort by <strong>Win Rate</strong> and check games played, since a hero with few games can look better than it is. The <strong>Game Type</strong> and <strong>HP Player Rank</strong> filters show what is strongest in Storm League or at your rank. For the best talents and builds on a hero, see <a href="/Global/Talents" class="link">Talents</a>.',
                 ],
                 [
                     'q' => 'What is the best build for a hero?',
@@ -300,7 +324,7 @@ return [
                 ],
                 [
                     'q' => 'What do the stats in the Drafter pop-ups mean?',
-                    'a' => '<ul class="list-disc pl-6 flex flex-col gap-2"><li><strong>HP Draft Value</strong>: the value heroes are ordered by. It is calculated differently for bans and picks, as described above, and scaled so the best option at the current position is 100.</li><li><strong>Games Played / Games Banned</strong>: the total number of games the hero was played or banned in.</li><li><strong>Influence</strong>: a value from -5000 to 5000 showing a hero\'s relative power. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, where Adjusted Pick Rate is <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Ban Rate</strong>: <code>Games Banned / Total Games * 100</code>.</li><li><strong>Win Rate</strong>: <code>Wins / Games Played</code>.</li><li><strong>Win Rate Confidence</strong>: add or subtract this from the win rate to get a range for the hero\'s true win rate. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Draft Pick Order Rate</strong>: the hero\'s Draft Order Pick Rate at the current position.</li></ul>',
+                    'a' => '<ul class="list-disc pl-6 flex flex-col gap-2"><li><strong>HP Draft Value</strong>: the value heroes are ordered by. It is calculated differently for bans and picks, as described above, and scaled so the best option at the current position is 100.</li><li><strong>Games Played / Games Banned</strong>: the total number of games the hero was played or banned in.</li><li><strong>Influence</strong>: a value from -5000 to 5000 showing a hero\'s relative power. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, where Adjusted Pick Rate is <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Ban Rate</strong>: <code>Games Banned / Total Games * 100</code>.</li><li><strong>Win Rate</strong>: <code>Wins / Games Played</code>.</li><li><strong>Win Rate Confidence</strong> (the same ± shown on Hero Stats): add or subtract this from the win rate to get a range for the hero\'s true win rate. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Draft Pick Order Rate</strong>: the hero\'s Draft Order Pick Rate at the current position.</li></ul>',
                 ],
                 [
                     'q' => 'What do the Drafter filters do?',
@@ -354,7 +378,7 @@ return [
                 ],
                 [
                     'q' => 'How do I get Player Analytics?',
-                    'a' => '<a href="/Analytics" class="link">Player Analytics</a> is in pre-alpha. Every Battle.net account can start a free trial from the Analytics page; it starts when you press the button and processes your newest 100 games, and each new stage of development (alpha, beta and on) comes with a new free trial. To keep it after the trial, either subscribe on <a href="https://www.patreon.com/heroesprofile" target="_blank" class="link">Patreon</a> at any tier and link it to your Heroes Profile account, or hold any paid <a href="/Api" class="link">API plan</a> and link your Battle.net account on your <a href="/Api/Account#analytics" class="link">API account page</a>. Your processed games are kept between trials and subscriptions.',
+                    'a' => '<a href="/Analytics" class="link">Player Analytics</a> is in alpha. Every Battle.net account can start a free trial from the Analytics page; it starts when you press the button and processes your newest 100 games, and each new stage of development (alpha, beta and on) comes with a new free trial. To keep it after the trial, either subscribe on <a href="https://www.patreon.com/heroesprofile" target="_blank" class="link">Patreon</a> at any tier and link it to your Heroes Profile account, or hold any paid <a href="/Api" class="link">API plan</a> and link your Battle.net account on your <a href="/Api/Account#analytics" class="link">API account page</a>. Your processed games are kept between trials and subscriptions.',
                 ],
                 [
                     'q' => 'Is Heroes Profile open source?',
@@ -401,6 +425,7 @@ return [
             'note' => 'Stats across every uploaded replay.',
             'items' => [
                 ['name' => 'Hero Stats', 'url' => '/Global/Hero', 'description' => 'Win rate, pick rate, ban rate and more for every hero, with a bubble chart: the current meta and tier list. The Stat Filter in Show Advanced Filters shows each hero\'s average per game for a stat instead, like siege, hero or spell damage.', 'hero_url' => '/Global/Hero?hero={hero}'],
+                ['name' => 'Hero Overview', 'url' => '/Global/Hero/Abathur', 'description' => 'One hero over every patch since 2014: all-time and latest-patch win rate, a per-patch chart of win rate, pick rate, ban rate and popularity (by major, sub or minor patch, with the Beta, Launch and 2.0 marked), all-time averages per game for 40 stats, best and worst patches, pick and ban rate by draft slot, win rate by party size, the most played builds since launch with Win Chance, and the best and worst maps, teammates and opponents. Filters: game type and region. Hovering Hero Stats in the menu lists every hero; each opens their Hero Overview.', 'hero_url' => '/Global/Hero/{hero}'],
                 ['name' => 'Hero Map Stats', 'url' => '/Global/Hero/Maps', 'description' => 'How each hero does on each map.', 'hero_url' => '/Global/Hero/Maps/{hero}'],
                 ['name' => 'Talents', 'url' => '/Global/Talents', 'description' => 'Pick a hero to see talent win rates and popular builds.', 'hero_url' => '/Global/Talents/{hero}'],
                 ['name' => 'Hero Talents', 'url' => '/Global/Talents/Abathur', 'description' => 'One hero\'s talents and builds.'],
@@ -419,10 +444,10 @@ return [
                 ['name' => 'Heroes', 'url' => '/Heroes', 'description' => 'Every hero\'s abilities, talents and base stats from the game files, with tooltips scaled to any level from 1 to 30.', 'hero_url' => '/Heroes/{hero}'],
                 ['name' => 'Drafter', 'url' => '/Drafter', 'description' => 'Draft helper that suggests picks and bans from Heroes Profile data.'],
                 ['name' => 'Replay Search', 'url' => '/Match/Search', 'description' => 'Find recent uploaded games by game type, map, heroes, players and more.'],
-                ['name' => 'Single Match', 'url' => '/Match/Single/{replay ID}', 'description' => 'One game in full: teams, talents, stats and the draft. Open one from any match list.'],
+                ['name' => 'Single Match', 'url' => '/Match/Single/{replay ID}', 'description' => 'One game in full: teams, talents, stats and the draft. Open one from any match list. Each player\'s stats are grouped as Combat (kills, deaths, hero damage, escapes), Siege (siege, structure, minion and lane merc. damage), Macro (experience contribution, merc. camp captures, watch tower captures, team exp.), Team Fight, Defense/Healing (healing, protection, crowd control) and Other.'],
                 ['name' => 'Match Prediction Game', 'url' => '/Match/Prediction/Game', 'description' => 'Look at a draft and guess which team won.'],
                 ['name' => 'PreMatch', 'url' => '/PreMatch/Results', 'description' => 'Pre-match look at both teams, opened by the Heroes Profile Uploader when a game loads.'],
-                ['name' => 'Player Analytics', 'url' => '/Analytics', 'description' => 'Deep analysis of your season replays (pre-alpha): free trial, then Patreon or a paid API plan.'],
+                ['name' => 'Player Analytics', 'url' => '/Analytics', 'description' => 'Deep analysis of your season replays (alpha): free trial, then Patreon or a paid API plan.'],
                 ['name' => 'Analytics Sample', 'url' => '/Analytics/Sample', 'description' => 'A sample of Player Analytics anyone can view.'],
                 ['name' => 'Randomize Me', 'url' => '/Tools/RandomizeMe', 'description' => 'A random hero with a real talent build to try.'],
                 ['name' => 'Activity Graphs', 'url' => '/Tools/Activity', 'description' => 'Unique players per month from uploaded replays, back to 2014.'],

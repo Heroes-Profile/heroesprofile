@@ -397,8 +397,73 @@
         "hero_games": [
             {
                 "who": "global",
-                "hero_id": 15,
-                "games": 2780
+                "hero_id": 54,
+                "games": 3112
+            },
+            {
+                "who": "global",
+                "hero_id": 82,
+                "games": 2608
+            },
+            {
+                "who": "global",
+                "hero_id": 72,
+                "games": 1953
+            },
+            {
+                "who": "global",
+                "hero_id": 5,
+                "games": 3661
+            },
+            {
+                "who": "global",
+                "hero_id": 17,
+                "games": 3976
+            },
+            {
+                "who": "global",
+                "hero_id": 89,
+                "games": 2315
+            },
+            {
+                "who": "global",
+                "hero_id": 75,
+                "games": 2467
+            },
+            {
+                "who": "global",
+                "hero_id": 6,
+                "games": 3159
+            },
+            {
+                "who": "global",
+                "hero_id": 74,
+                "games": 2109
+            },
+            {
+                "who": "global",
+                "hero_id": 92,
+                "games": 6912
+            },
+            {
+                "who": "global",
+                "hero_id": 46,
+                "games": 2998
+            },
+            {
+                "who": "global",
+                "hero_id": 73,
+                "games": 2238
+            },
+            {
+                "who": "global",
+                "hero_id": 67,
+                "games": 2156
+            },
+            {
+                "who": "global",
+                "hero_id": 31,
+                "games": 3129
             },
             {
                 "who": "you",
@@ -411,19 +476,9 @@
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 64,
-                "games": 5113
-            },
-            {
                 "who": "you",
                 "hero_id": 74,
                 "games": 1
-            },
-            {
-                "who": "global",
-                "hero_id": 7,
-                "games": 4269
             },
             {
                 "who": "you",
@@ -446,16 +501,6 @@
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 28,
-                "games": 1280
-            },
-            {
-                "who": "global",
-                "hero_id": 54,
-                "games": 3112
-            },
-            {
                 "who": "you",
                 "hero_id": 31,
                 "games": 1
@@ -466,11 +511,6 @@
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 32,
-                "games": 4534
-            },
-            {
                 "who": "you",
                 "hero_id": 6,
                 "games": 3
@@ -479,26 +519,6 @@
                 "who": "you",
                 "hero_id": 89,
                 "games": 1
-            },
-            {
-                "who": "global",
-                "hero_id": 26,
-                "games": 3681
-            },
-            {
-                "who": "global",
-                "hero_id": 65,
-                "games": 3337
-            },
-            {
-                "who": "global",
-                "hero_id": 82,
-                "games": 2608
-            },
-            {
-                "who": "global",
-                "hero_id": 72,
-                "games": 1953
             },
             {
                 "who": "you",
@@ -526,11 +546,6 @@
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 87,
-                "games": 4241
-            },
-            {
                 "who": "you",
                 "hero_id": 13,
                 "games": 1
@@ -546,16 +561,6 @@
                 "games": 3
             },
             {
-                "who": "global",
-                "hero_id": 71,
-                "games": 2113
-            },
-            {
-                "who": "global",
-                "hero_id": 5,
-                "games": 3661
-            },
-            {
                 "who": "you",
                 "hero_id": 92,
                 "games": 43
@@ -566,84 +571,19 @@
                 "games": 2
             },
             {
-                "who": "global",
-                "hero_id": 17,
-                "games": 3976
-            },
-            {
-                "who": "global",
-                "hero_id": 27,
-                "games": 4496
-            },
-            {
-                "who": "global",
-                "hero_id": 89,
-                "games": 2315
-            },
-            {
-                "who": "global",
-                "hero_id": 52,
-                "games": 2220
-            },
-            {
                 "who": "you",
                 "hero_id": 82,
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 68,
-                "games": 1585
-            },
-            {
-                "who": "global",
-                "hero_id": 75,
-                "games": 2467
-            },
-            {
                 "who": "you",
                 "hero_id": 67,
                 "games": 1
             },
             {
-                "who": "global",
-                "hero_id": 6,
-                "games": 3159
-            },
-            {
-                "who": "global",
-                "hero_id": 74,
-                "games": 2109
-            },
-            {
-                "who": "global",
-                "hero_id": 92,
-                "games": 6912
-            },
-            {
                 "who": "you",
                 "hero_id": 75,
                 "games": 3
-            },
-            {
-                "who": "global",
-                "hero_id": 46,
-                "games": 2998
-            },
-            {
-                "who": "global",
-                "hero_id": 73,
-                "games": 2238
-            },
-            {
-                "who": "global",
-                "hero_id": 67,
-                "games": 2156
-            },
-            {
-                "who": "global",
-                "hero_id": 31,
-                "games": 3129
             }
         ],
         "ability_usage": [
@@ -652,6 +592,7 @@
                 "hero_id": 46,
                 "ability_id": "Hearthstone",
                 "name": "Hearthstone",
+                "hdp_link_id": "Hearthstone|HearthstoneNoMana|B",
                 "slot": "Hearth",
                 "icon": "storm_ui_icon_miscrune_1.png",
                 "confidence": "pinned",
@@ -665,25 +606,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 15,
-                "ability_id": "DiabloFireStomp",
-                "name": "Fire Stomp",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_diablo_firestomp.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 2780,
-                "games_used": 2462,
-                "uses": 214817,
-                "casts": 166479,
-                "casts_games": 2462,
-                "avg_first_use": 66.67871649065799
-            },
-            {
-                "who": "global",
                 "hero_id": 92,
                 "ability_id": "XalatathVoidStepCancel",
                 "name": "Cancel Void Step",
+                "hdp_link_id": "XalatathVoidStepCancel|XalatathVoidStepCancel|E",
                 "slot": "Basic (sub)",
                 "icon": "hud_btn_bg_ability_cancel.png",
                 "confidence": "exact",
@@ -700,6 +626,7 @@
                 "hero_id": 10,
                 "ability_id": "ChenEarth",
                 "name": "Earth",
+                "hdp_link_id": "ChenEarth|ChenEarth|W",
                 "slot": "Basic (sub)",
                 "icon": "storm_temp_war3_btnearthquake.png",
                 "confidence": "exact",
@@ -716,6 +643,7 @@
                 "hero_id": 5,
                 "ability_id": "ArthasArmyOfTheDeadSacrifice",
                 "name": "Sacrifice",
+                "hdp_link_id": "ArthasArmyOfTheDeadSacrifice|ArthasArmyOfTheDeadSacrifice|Heroic",
                 "slot": "Heroic (sub)",
                 "icon": "storm_ui_icon_arthas_sacrifice.png",
                 "confidence": "exact",
@@ -732,6 +660,7 @@
                 "hero_id": 5,
                 "ability_id": "Mount",
                 "name": "Summon Mount",
+                "hdp_link_id": "Mount|SummonMount|Z",
                 "slot": "Mount",
                 "icon": "storm_ui_icon_generic_mount.png",
                 "confidence": "pinned",
@@ -748,6 +677,7 @@
                 "hero_id": 5,
                 "ability_id": "ArthasFrozenTempestCancel",
                 "name": "Cancel Frozen Tempest",
+                "hdp_link_id": "ArthasFrozenTempestCancel|ArthasFrozenTempestDeactive|E",
                 "slot": "Basic (sub)",
                 "icon": "hud_btn_bg_ability_cancel.png",
                 "confidence": "exact",
@@ -764,6 +694,7 @@
                 "hero_id": 6,
                 "ability_id": "AurielDetainmentStrike",
                 "name": "Detainment Strike",
+                "hdp_link_id": "AurielDetainmentStrike|AurielDetainmentStrike|E",
                 "slot": "Basic",
                 "icon": "storm_ui_icon_auriel_restrainingblow.png",
                 "confidence": "exact",
@@ -780,6 +711,7 @@
                 "hero_id": 92,
                 "ability_id": "XalatathVoidEruption",
                 "name": "Void Eruption",
+                "hdp_link_id": "XalatathVoidEruption|XalatathVoidEruption|Heroic",
                 "slot": "Heroic",
                 "icon": "storm_ui_icon_xalatath_r1_voideruption.png",
                 "confidence": "exact",
@@ -793,25 +725,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 27,
-                "ability_id": "KaelthasVerdantSpheres",
-                "name": "Verdant Spheres",
-                "slot": "Trait",
-                "icon": "storm_ui_icon_kaelthas_verdantspheres.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4496,
-                "games_used": 3994,
-                "uses": 299173,
-                "casts": 271264,
-                "casts_games": 3994,
-                "avg_first_use": 59.206309464196295
-            },
-            {
-                "who": "global",
                 "hero_id": 72,
                 "ability_id": "AnaEyeOfHorusAttack",
                 "name": "High Powered Round",
+                "hdp_link_id": "AnaEyeOfHorusAttack|AnaEyeOfHorusHighPoweredRound|Heroic",
                 "slot": "Heroic (sub)",
                 "icon": "storm_ui_icon_ana_overwatch.png",
                 "confidence": "exact",
@@ -825,57 +742,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 8,
-                "ability_id": "FaerieDragonArcaneFlare",
-                "name": "Arcane Flare",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_brightwing_arcaneflare.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 0,
-                "games_used": 3452,
-                "uses": 242257,
-                "casts": 189015,
-                "casts_games": 3452,
-                "avg_first_use": 70.59791425260717
-            },
-            {
-                "who": "global",
-                "hero_id": 26,
-                "ability_id": "CrusaderIronSkin",
-                "name": "Iron Skin",
-                "slot": "Trait",
-                "icon": "storm_ui_icon_johanna_iron_skin.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 3681,
-                "games_used": 3311,
-                "uses": 75705,
-                "casts": 64323,
-                "casts_games": 3311,
-                "avg_first_use": 92.02536997885836
-            },
-            {
-                "who": "global",
-                "hero_id": 62,
-                "ability_id": "UtherHolyLight",
-                "name": "Holy Light",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_uther_holylight.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 0,
-                "games_used": 1525,
-                "uses": 80454,
-                "casts": 66180,
-                "casts_games": 1525,
-                "avg_first_use": 75.03868852459021
-            },
-            {
-                "who": "global",
                 "hero_id": 31,
                 "ability_id": "LiLiBlindingWind",
                 "name": "Blinding Wind",
+                "hdp_link_id": "LiLiBlindingWind|LiLiBlindingWind|E",
                 "slot": "Basic",
                 "icon": "storm_ui_icon_lili_blindingwind.png",
                 "confidence": "exact",
@@ -892,6 +762,7 @@
                 "hero_id": 92,
                 "ability_id": "stop",
                 "name": "Stop / Hold",
+                "hdp_link_id": null,
                 "slot": null,
                 "icon": null,
                 "confidence": "pinned",
@@ -908,6 +779,7 @@
                 "hero_id": 92,
                 "ability_id": "VolskayaVehicleTacticalStrikes",
                 "name": "Tactical Strikes",
+                "hdp_link_id": null,
                 "slot": "Triglav Protector",
                 "icon": null,
                 "confidence": "exact",
@@ -921,41 +793,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 80,
-                "ability_id": "DeckardStayAWhileAndListenCancel",
-                "name": "Cancel Stay Awhile and Listen",
-                "slot": "Heroic (sub)",
-                "icon": "hud_btn_bg_ability_cancel.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 0,
-                "games_used": 992,
-                "uses": 4171,
-                "casts": 3720,
-                "casts_games": 992,
-                "avg_first_use": 588.5584677419356
-            },
-            {
-                "who": "global",
-                "hero_id": 87,
-                "ability_id": "AnduinChastise",
-                "name": "Chastise",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_anduin_chastise.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4241,
-                "games_used": 3786,
-                "uses": 168934,
-                "casts": 147750,
-                "casts_games": 3786,
-                "avg_first_use": 72.57791864764921
-            },
-            {
-                "who": "global",
                 "hero_id": 10,
                 "ability_id": "ChenKegSmash",
                 "name": "Keg Smash",
+                "hdp_link_id": "ChenKegSmash|ChenKegSmash|W",
                 "slot": "Basic",
                 "icon": "storm_ui_icon_chen_kegsmash.png",
                 "confidence": "exact",
@@ -972,6 +813,7 @@
                 "hero_id": 59,
                 "ability_id": "TychusRunAndGunOverkill",
                 "name": "Run and Gun",
+                "hdp_link_id": "TychusRunAndGunOverkill|TychusRunandGun|E",
                 "slot": "Basic (sub)",
                 "icon": "storm_ui_icon_tychus_runandgun.png",
                 "confidence": "exact",
@@ -988,6 +830,7 @@
                 "hero_id": 59,
                 "ability_id": "TychusMinigunActive",
                 "name": "Minigun",
+                "hdp_link_id": "TychusMinigunActive|TychusMinigunActive|Trait",
                 "slot": "Trait (sub)",
                 "icon": "storm_ui_icon_tychus_minigun.png",
                 "confidence": "exact",
@@ -1001,41 +844,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 87,
-                "ability_id": "AnduinFlashHeal",
-                "name": "Flash Heal",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_anduin_flash_heal.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4241,
-                "games_used": 3787,
-                "uses": 423585,
-                "casts": 284297,
-                "casts_games": 3787,
-                "avg_first_use": 69.97781885397414
-            },
-            {
-                "who": "global",
-                "hero_id": 52,
-                "ability_id": "StukovWeightedPustuleReactiveBallistospores",
-                "name": "Reactive Ballistospores",
-                "slot": "Activable (sub)",
-                "icon": "storm_ui_icon_stukov_bio-killswitch.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 2220,
-                "games_used": 301,
-                "uses": 2395,
-                "casts": 2129,
-                "casts_games": 301,
-                "avg_first_use": 136.0830564784053
-            },
-            {
-                "who": "global",
                 "hero_id": 41,
                 "ability_id": "WitchDoctorRavenousSpiritCancel",
                 "name": "Ravenous Spirit",
+                "hdp_link_id": "WitchDoctorRavenousSpiritCancel|WitchDoctorRavenousSpiritCancel|Heroic",
                 "slot": "Heroic (sub)",
                 "icon": "hud_btn_bg_ability_cancel.png",
                 "confidence": "exact",
@@ -1049,73 +861,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 68,
-                "ability_id": "VolskayaVehicleTShield",
-                "name": "Shield",
-                "slot": "Triglav Protector",
-                "icon": null,
-                "confidence": "exact",
-                "generic": true,
-                "games": 1585,
-                "games_used": 21,
-                "uses": 115,
-                "casts": 78,
-                "casts_games": 21,
-                "avg_first_use": 561.7619047619048
-            },
-            {
-                "who": "global",
-                "hero_id": 7,
-                "ability_id": "AzmodanTrample",
-                "name": "Trample",
-                "slot": "Activable (sub)",
-                "icon": "storm_ui_icon_azmodan_trample.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4269,
-                "games_used": 371,
-                "uses": 2596,
-                "casts": 2041,
-                "casts_games": 371,
-                "avg_first_use": 814.7547169811321
-            },
-            {
-                "who": "global",
-                "hero_id": 62,
-                "ability_id": "Mount",
-                "name": "Summon Mount",
-                "slot": "Mount",
-                "icon": "storm_ui_icon_generic_mount.png",
-                "confidence": "pinned",
-                "generic": true,
-                "games": 0,
-                "games_used": 1454,
-                "uses": 33186,
-                "casts": 28017,
-                "casts_games": 1454,
-                "avg_first_use": 163.21114167812934
-            },
-            {
-                "who": "global",
-                "hero_id": 7,
-                "ability_id": "AzmodanTideOfSin",
-                "name": "Tide of Sin",
-                "slot": "Heroic",
-                "icon": "storm_ui_icon_azmodan_blackpool.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4269,
-                "games_used": 2650,
-                "uses": 59954,
-                "casts": 55679,
-                "casts_games": 2650,
-                "avg_first_use": 436.0169811320754
-            },
-            {
-                "who": "global",
                 "hero_id": 44,
                 "ability_id": "attack",
                 "name": "Attack",
+                "hdp_link_id": null,
                 "slot": null,
                 "icon": null,
                 "confidence": "pinned",
@@ -1132,6 +881,7 @@
                 "hero_id": 88,
                 "ability_id": "NexusHunterFinalStrikeActivate",
                 "name": "Final Strike",
+                "hdp_link_id": "NexusHunterFinalStrikeActivate|NexusHunterFinalStrike|Heroic",
                 "slot": "Heroic",
                 "icon": "storm_ui_icon_nexushunter_r2.png",
                 "confidence": "exact",
@@ -1145,25 +895,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 27,
-                "ability_id": "Hearthstone",
-                "name": "Hearthstone",
-                "slot": "Hearth",
-                "icon": "storm_ui_icon_miscrune_1.png",
-                "confidence": "pinned",
-                "generic": true,
-                "games": 4496,
-                "games_used": 2498,
-                "uses": 9641,
-                "casts": 8149,
-                "casts_games": 2498,
-                "avg_first_use": 295.38470776621295
-            },
-            {
-                "who": "global",
                 "hero_id": 17,
                 "ability_id": "FalstadHinterlandBlast",
                 "name": "Hinterland Blast",
+                "hdp_link_id": "FalstadHinterlandBlast|FalstadHinterlandBlast|Heroic",
                 "slot": "Heroic",
                 "icon": "storm_ui_icon_falstad_hinterlandblast.png",
                 "confidence": "exact",
@@ -1177,25 +912,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 32,
-                "ability_id": "VehicleDragonFireBreath",
-                "name": "Dragon Breath",
-                "slot": "Dragon Knight",
-                "icon": null,
-                "confidence": "pinned",
-                "generic": true,
-                "games": 4534,
-                "games_used": 69,
-                "uses": 605,
-                "casts": 509,
-                "casts_games": 69,
-                "avg_first_use": 711.9565217391306
-            },
-            {
-                "who": "global",
                 "hero_id": 44,
                 "ability_id": "RagnarosLivingMeteor",
                 "name": "Living Meteor",
+                "hdp_link_id": "RagnarosLivingMeteor|RagnarosLivingMeteor|W",
                 "slot": "Basic",
                 "icon": "storm_ui_icon_ragnaros_livingmeteor.png",
                 "confidence": "exact",
@@ -1209,25 +929,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 64,
-                "ability_id": "attack",
-                "name": "Attack",
-                "slot": null,
-                "icon": null,
-                "confidence": "pinned",
-                "generic": true,
-                "games": 5113,
-                "games_used": 3344,
-                "uses": 1944765,
-                "casts": 190891,
-                "casts_games": 3344,
-                "avg_first_use": 78.86872009569377
-            },
-            {
-                "who": "global",
                 "hero_id": 54,
                 "ability_id": "Mount",
                 "name": "Summon Mount",
+                "hdp_link_id": "Mount|SummonMount|Z",
                 "slot": "Mount",
                 "icon": "storm_ui_icon_generic_mount.png",
                 "confidence": "pinned",
@@ -1244,6 +949,7 @@
                 "hero_id": 89,
                 "ability_id": "attack",
                 "name": "Attack",
+                "hdp_link_id": null,
                 "slot": null,
                 "icon": null,
                 "confidence": "pinned",
@@ -1260,6 +966,7 @@
                 "hero_id": 67,
                 "ability_id": "ZagaraSummonNydusWorm",
                 "name": "Nydus Network",
+                "hdp_link_id": "ZagaraSummonNydusWorm|ZagaraNydusNetwork|Heroic",
                 "slot": "Heroic",
                 "icon": "storm_ui_icon_zagara_nydusworm.png",
                 "confidence": "exact",
@@ -1276,6 +983,7 @@
                 "hero_id": 88,
                 "ability_id": "attack",
                 "name": "Attack",
+                "hdp_link_id": null,
                 "slot": null,
                 "icon": null,
                 "confidence": "pinned",
@@ -1292,6 +1000,7 @@
                 "hero_id": 88,
                 "ability_id": "NexusHunterCarnage",
                 "name": "Carnage",
+                "hdp_link_id": "NexusHunterCarnage|NexusHunterCarnage|Q",
                 "slot": "Basic",
                 "icon": "storm_ui_icon_nexushunter_q.png",
                 "confidence": "exact",
@@ -1308,6 +1017,7 @@
                 "hero_id": 92,
                 "ability_id": "VolskayaVehicleInitiateParticleCannon",
                 "name": "Particle Cannon",
+                "hdp_link_id": null,
                 "slot": "Triglav Protector",
                 "icon": null,
                 "confidence": "exact",
@@ -1321,57 +1031,10 @@
             },
             {
                 "who": "global",
-                "hero_id": 27,
-                "ability_id": "KaelthasPyroblast",
-                "name": "Pyroblast",
-                "slot": "Heroic",
-                "icon": "storm_ui_icon_kaelthas_pyroblast.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 4496,
-                "games_used": 2741,
-                "uses": 21073,
-                "casts": 15831,
-                "casts_games": 2741,
-                "avg_first_use": 486.01130974097043
-            },
-            {
-                "who": "global",
-                "hero_id": 7,
-                "ability_id": "VolskayaVehicleCharge",
-                "name": "Charge",
-                "slot": "Triglav Protector",
-                "icon": null,
-                "confidence": "exact",
-                "generic": true,
-                "games": 4269,
-                "games_used": 51,
-                "uses": 414,
-                "casts": 316,
-                "casts_games": 51,
-                "avg_first_use": 787.0000000000001
-            },
-            {
-                "who": "global",
-                "hero_id": 15,
-                "ability_id": "DiabloShadowCharge",
-                "name": "Shadow Charge",
-                "slot": "Basic",
-                "icon": "storm_ui_icon_diablo_shadowcharge_var1.png",
-                "confidence": "exact",
-                "generic": false,
-                "games": 2780,
-                "games_used": 2462,
-                "uses": 140519,
-                "casts": 92072,
-                "casts_games": 2462,
-                "avg_first_use": 76.43866774979692
-            },
-            {
-                "who": "global",
                 "hero_id": 6,
                 "ability_id": "attack",
                 "name": "Attack",
+                "hdp_link_id": null,
                 "slot": null,
                 "icon": null,
                 "confidence": "pinned",
@@ -1388,6 +1051,7 @@
                 "hero_id": 13,
                 "ability_id": "DVaMechBunnyHopHeroic",
                 "name": "Bunny Hop",
+                "hdp_link_id": "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic",
                 "slot": "Heroic",
                 "icon": "storm_ui_icon_dva_bunnyhop.png",
                 "confidence": "exact",
@@ -1404,10 +1068,33 @@
     "bigquery": [
         {
             "queries": {
-                "apm": "71cf065933e68544c89b3233232cc0b978b84798",
-                "talent_timing": "6d2114a42457d2d620489ef28aa13f81e9399ef1",
-                "hero_games": "ba1195ee092c2b98135d3c51b4022f1ca203cf0f",
-                "ability_usage": "ce3f9c34d77a47e546e8e97001e1bff2e930daf5"
+                "apm": "f03b1f6edfd929675abcbf0b9514f48ec1f2edf6",
+                "talent_timing": "af924803b892248ad2d181ce351b271c2c6c92d3",
+                "hero_games": "bfbbce6dce9b4b82f9b3660f797450a2bfa02573",
+                "ability_usage": "e385dd4927285d4cd7ea34ab3be00b9ab78fba39"
+            },
+            "params": {
+                "game_types": [
+                    5
+                ],
+                "maps": [
+                    1
+                ],
+                "hero": 80,
+                "blizz": 0,
+                "region": 0,
+                "cutover": "2026-10-02 16:00:01",
+                "sample": 50,
+                "replay": 0,
+                "layer": "global"
+            }
+        },
+        {
+            "queries": {
+                "apm": "f03b1f6edfd929675abcbf0b9514f48ec1f2edf6",
+                "talent_timing": "af924803b892248ad2d181ce351b271c2c6c92d3",
+                "hero_games": "bfbbce6dce9b4b82f9b3660f797450a2bfa02573",
+                "ability_usage": "e385dd4927285d4cd7ea34ab3be00b9ab78fba39"
             },
             "params": {
                 "blizz": 900010,
@@ -1421,7 +1108,8 @@
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
                 "sample": 50,
-                "replay": 0
+                "replay": 0,
+                "layer": "mine"
             }
         }
     ]

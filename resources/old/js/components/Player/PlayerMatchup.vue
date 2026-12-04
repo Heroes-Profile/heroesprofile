@@ -1,0 +1,290 @@
+<template>
+  <div>
+    
+    <page-heading v-if="esport" :heading="'Matchups'" :infoText1="infotext" :battletag="battletag" :esport="esport" :heading-image="league.headingImage" :heading-image-url="league.headingImageUrl"></page-heading>
+    <page-heading v-else :heading="'Matchups'" :infoText1="infotext" :battletag="battletag" :region="region" :blizzid="blizzid" :regionstring="regionsmap[region]" :isPatreon="isPatreon" :isOwner="isOwner"></page-heading>
+
+    <div v-if="esport && ngsFilterOptions" class="flex flex-wrap justify-center max-w-[1500px] mx-auto">
+      <single-select-filter :values="ngsFilterOptions.seasons" :text="'Seasons'" @input-changed="ngsFilterChange" @dropdown-closed="ngsDropdownClosed" :trackclosure="true" :defaultValue="ngsSeason"></single-select-filter>
+      <single-select-filter v-if="ngsFilterOptions.divisions" :values="ngsFilterOptions.divisions" :text="'Divisions'" @input-changed="ngsFilterChange" @dropdown-closed="ngsDropdownClosed" :trackclosure="true" :defaultValue="ngsDivision"></single-select-filter>
+      <single-select-filter v-if="ngsFilterOptions.teams.length" :values="ngsTeamOptions" :text="'Teams'" @input-changed="ngsFilterChange" @dropdown-closed="ngsDropdownClosed" :trackclosure="true" :defaultValue="ngsTeam"></single-select-filter>
+    </div>
+    
+    
+
+    <filters v-if="!esport"
+    :onFilter="filterData" 
+    :filters="filters" 
+    :isLoading="isLoading"
+    :gametypedefault="gametype"
+    :includegamemap="true"
+    :includegametypefull="true"
+    :hideadvancedfilteringbutton="true"
+    :includehero="true"
+    :includemultiseason="true"
+    :includegamedaterange="true"
+    >
+  </filters>
+  <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
+
+  <div v-if="data">
+    <div class="flex flex-wrap justify-center">
+      <group-box :text="'Top 5 Allies with more than 5 games'" :data="topfiveheroes"></group-box>
+      <group-box :text="'Top 5 Enemies with more than 5 games'" :data="topfiveenemies"></group-box>
+    </div>
+    <table class="max-md:text-xs">
+      <thead>
+        <tr>
+          <th @click="sortTable('name')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+            Hero
+          </th>
+          <th @click="sortTable('ally_win_rate')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+            Win Rate as Ally %
+          </th>            
+          <th @click="sortTable('enemy_win_rate')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+            Win Rate Against Hero %
+          </th>
+          <th @click="sortTable('ally_games_played')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+            Games Played As Ally
+          </th>
+          <th @click="sortTable('enemy_games_played')" class="py-2 px-3  text-left text-sm leading-4 text-gray-500 tracking-wider cursor-pointer">
+            Games Played Against
+          </th>                 
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(row, index) in sortedData" :key="index">
+          <td class="py-2 px-3">
+            <a class="link flex items-center gap-1" :href="esport ? ngsPlayerUrl + '/Hero/' + encodeURIComponent(row.hero.name) + ngsQuery : '/Player/' + battletag + '/' + blizzid + '/' + region + '/Hero/' + row.hero.name">
+              <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="max-md:hidden">{{ row.hero.name }}</span>
+            </a>
+          </td>
+           <td class="py-2 px-3 ">
+            {{ row.ally_games_played ? (row.ally_win_rate ?? 0).toFixed(2) : "No data" }}
+          </td>
+          <td class="py-2 px-3 ">
+            {{ row.enemy_games_played ? (row.enemy_win_rate ?? 0).toFixed(2) : "No data" }}
+          </td>
+          <td class="py-2 px-3 ">
+            {{ row.ally_games_played ? row.ally_games_played.toLocaleString('en-US') : "No data" }}
+          </td>
+          <td class="py-2 px-3 ">
+            {{ row.enemy_games_played ? row.enemy_games_played.toLocaleString('en-US') : "No data" }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div v-else-if="asyncLoading">
+    <loading-component :textoverride="true">This is taking longer than expected.<br/>A background task is computing your results.<br/>Please be patient.</loading-component>
+  </div>
+  <div v-else-if="isLoading">
+    <loading-component @cancel-request="cancelAxiosRequest" :textoverride="true">Large amount of data.<br/>Please be patient.<br/>Loading Data...</loading-component>
+  </div>
+
+
+
+</div>
+</template>
+
+<script>
+  export default {
+    name: 'PlayerMatchup',
+    components: {
+    },
+    props: {
+      filters: Object,
+      playerloadsetting: {
+        type: [String, Boolean]
+      },
+      battletag: String,
+      blizzid: String, 
+      region: String,
+      isPatreon: Boolean,
+      patreonUser: Boolean,
+      gametypedefault: Array,
+      regionsmap: Object,
+      // The league on its esports player pages (NGS, CCL, MastersClash, HeroesInternational, Other), with its filters from the URL
+      esport: String,
+      esportfilters: Object,
+    },
+    data(){
+      return {
+        cancelTokenSource: null,
+        isLoading: false,
+        asyncLoading: false,
+        infotext: "Hero Matchups provide information on which heroes " + this.battletag + " is good with and against",
+        gametype: null,
+        data: null,
+        sortKey: '',
+        sortDir: 'desc',
+        topfiveheroes: [],
+        topfiveenemies: [],
+        season: null,
+        startdate: null,
+        enddate: null,
+        ngsSeason: this.esportfilters?.season ?? null,
+        ngsDivision: this.esportfilters?.division ?? null,
+        ngsTeam: this.esportfilters?.team ?? null,
+        ngsFilterOptions: null,
+        ngsFiltersChanged: false,
+      }
+    },
+    created(){
+      this.gametype = this.gametypedefault;
+
+    },
+    mounted() {
+      if(this.esport){
+        this.getNgsData();
+        return;
+      }
+      if(this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true"){
+        this.getData();
+      }
+    },
+    computed: {
+      league() {
+        return this.esport ? this.$esportLeague(this.esport, this.esportfilters) : null;
+      },
+      ngsTeamOptions() {
+        return [{ code: null, name: 'All' }, ...(this.ngsFilterOptions?.teams || []).map(name => ({ code: name, name: this.$ngsTeam(name).name }))];
+      },
+      ngsPlayerUrl() {
+        return this.esport ? `${this.league.root}/Player/${this.battletag}/${this.blizzid}` : null;
+      },
+      // The league and the filters picked here, for links to the player's other pages
+      ngsQuery() {
+        if (!this.esport) {
+          return '';
+        }
+        const params = new URLSearchParams(this.league.params);
+        if (this.ngsSeason) params.set('season', this.ngsSeason);
+        if (this.ngsDivision) params.set('division', this.ngsDivision);
+        if (this.ngsTeam) params.set('team', this.ngsTeam);
+        const query = params.toString();
+        return query ? `?${query}` : '';
+      },
+      sortedData() {
+        if (!this.sortKey) return this.data;
+        return this.data.slice().sort((a, b) => {
+          const valA = a[this.sortKey];
+          const valB = b[this.sortKey];
+          if (this.sortDir === 'asc') {
+            return valA < valB ? -1 : 1;
+          } else {
+            return valA > valB ? -1 : 1;
+          }
+        });
+      },
+      isOwner(){
+        if(this.battletag == "Zemill" && this.blizzid == 67280 && this.region == 1){
+          return true;
+        }
+        return false;
+      },
+    },
+    watch: {
+    },
+    methods: {
+      ngsParams(extra = {}) {
+        return { ...this.league.params, battletag: this.battletag, blizz_id: this.blizzid, season: this.ngsSeason, division: this.ngsDivision, team: this.ngsTeam, ...extra };
+      },
+      ngsFilterChange(eventPayload) {
+        const field = { Seasons: 'ngsSeason', Divisions: 'ngsDivision', Teams: 'ngsTeam' }[eventPayload.field];
+        if (field && this[field] !== eventPayload.value) {
+          this[field] = eventPayload.value;
+          this.ngsFiltersChanged = true;
+        }
+        history.pushState({}, '', window.location.pathname + this.ngsQuery);
+      },
+      ngsDropdownClosed() {
+        if (this.ngsFiltersChanged) {
+          this.ngsFiltersChanged = false;
+          this.getNgsData();
+        }
+      },
+      async getNgsData(){
+        this.data = null;
+        this.isLoading = true;
+        try{
+          const response = await this.$axios.post(`${this.league.api}/matchups`, this.ngsParams());
+          this.ngsFilterOptions = response.data.filters;
+          this.data = response.data.tabledata;
+          this.topfiveheroes = response.data.top_five_heroes;
+          this.topfiveenemies = response.data.top_five_enemies;
+        }catch(error){
+          //Do something here
+        }finally {
+          this.isLoading = false;
+        }
+      },
+      async getData(){
+        this.isLoading = true;
+
+        if (this.cancelTokenSource) {
+          this.cancelTokenSource.cancel('Request canceled');
+        }
+        this.cancelTokenSource = this.$axios.CancelToken.source();
+      
+        try{
+          const response = await this.$globalAsyncPost("/api/v1/player/matchups", {
+            blizz_id: this.blizzid,
+            region: this.region,
+            battletag: this.battletag,
+            game_type: this.gametype, 
+            game_map: this.gamemap,
+            hero: this.hero,
+            season: this.season,
+            start_date: this.startdate,
+            end_date: this.enddate,
+          },
+          {
+            cancelToken: this.cancelTokenSource.token,
+            onLoadStatus: (status, meta) => {
+              if (meta.phase === 'polling') {
+                this.asyncLoading = true;
+              }
+            },
+          });
+          this.data = response.data.tabledata;
+          this.topfiveheroes = response.data.top_five_heroes;
+          this.topfiveenemies = response.data.top_five_enemies;
+        }catch(error){
+          //Do something here
+        }finally {
+          this.cancelTokenSource = null;
+          this.isLoading = false;
+          this.asyncLoading = false;
+        }
+      },
+      cancelAxiosRequest() {
+        if (this.cancelTokenSource) {
+          this.cancelTokenSource.cancel('Request canceled by user');
+        }
+      },
+      sortTable(key) {
+        if (key === this.sortKey) {
+          this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          this.sortDir = 'desc';
+        }
+        this.sortKey = key;
+      },
+      filterData(filteredData){
+        this.hero = filteredData.single.Heroes ? filteredData.single.Heroes : null;
+        this.gametype = filteredData.multi["Game Type"] ? Array.from(filteredData.multi["Game Type"]) : this.gametype;
+        this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
+        this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
+        this.startdate = filteredData.single["From Date"] || null;
+        this.enddate = filteredData.single["To Date"] || null;
+
+        this.data = null;
+        this.topfiveheroes = null;
+        this.topfiveenemies = null;
+        this.getData();
+      },
+
+    }
+  }
+</script>

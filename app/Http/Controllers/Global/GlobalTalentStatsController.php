@@ -3,32 +3,38 @@
 namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
+use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\GameType;
 use App\Models\GlobalHeroTalentDetails;
 use App\Models\GlobalHeroTalentDetailsRealRank;
 use App\Models\GlobalHeroTalents;
 use App\Models\GlobalHeroTalentsRealRank;
+use App\Models\GlobalTalentChange;
 use App\Models\HeroesDataTalent;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
 use App\Rules\StatFilterInputValidation;
 use App\Rules\TalentBuildTypeInputValidation;
 use App\Services\GlobalQueryService;
+use App\Services\LocalizedGameStrings;
+use App\Support\BuildWinChance;
 use App\Support\GameLength;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalTalentStatsController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+    use ResolvesStatChange;
 
     public const MINIMUM_PATCH = '2.50.0.79155';
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
-    private const TALENT_STATS_CACHE_VERSION = 1;
+    private const TALENT_STATS_CACHE_VERSION = 2;
 
     private const BUILDS_CACHE_VERSION = 2;
 
@@ -107,6 +113,18 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'executeGlobalHeroTalentBuildData',
                 $buildParameters
             );
+
+            // Embedded in the page, so they miss the API's LocalizeGameStrings middleware
+            $locale = App::getLocale();
+            if ($locale !== 'en') {
+                $localize = function ($data) use ($locale) {
+                    $array = json_decode(json_encode($data), true);
+
+                    return is_array($array) ? app(LocalizedGameStrings::class)->localizeTalents($array, $locale) : $data;
+                };
+                $initialTalentData = $initialTalentData === null ? null : $localize($initialTalentData);
+                $initialBuildData = $initialBuildData === null ? null : $localize($initialBuildData);
+            }
         }
 
         return view('Global.Talents.globalTalentStats')
@@ -121,6 +139,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'defaulttimeframe' => [$defaultTimeframe],
                 'defaultbuildtype' => $defaultBuildType,
                 'talentStatsLayout' => $this->globalDataService->getTalentStatsLayout(),
+                'talentstatsstyle' => $this->globalDataService->getTalentStatsStyle(),
                 'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
                 'urlparameters' => $request->all(),
                 'initialtalentdata' => $initialTalentData,
@@ -217,7 +236,18 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 return $array;
             });
 
-        $data = collect($data)->groupBy('level')->map(function ($levelGroup) {
+        $changeData = null;
+
+        if (is_null($realLeagueTier) && empty($mirror) && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
+            $changeData = GlobalTalentChange::query()
+                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
+                ->filterByGameType($gameType)
+                ->filterByHero($hero)
+                ->get()
+                ->keyBy(fn ($row) => $row->level.'|'.$row->talent);
+        }
+
+        $data = collect($data)->groupBy('level')->map(function ($levelGroup) use ($changeData) {
 
             // Exclude talent 0 when calculating total games at this level
             $validTalents = $levelGroup->groupBy('talent')->filter(function ($talentGroup) {
@@ -234,7 +264,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 return $wins + $losses;
             })->sum();
 
-            return $levelGroup->groupBy('talent')->map(function ($talentGroup) use ($totalGamesPlayed) {
+            return $levelGroup->groupBy('talent')->map(function ($talentGroup) use ($totalGamesPlayed, $changeData) {
                 $firstItem = $talentGroup->first();
 
                 $wins = $talentGroup->where('win_loss', 1)->sum('games_played');
@@ -248,6 +278,8 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
                 $statFilterTotal = $talentGroup->sum('total_filter_type');
 
+                $change = $changeData ? $changeData->get($firstItem['level'].'|'.$firstItem['talent']) : null;
+
                 if ($talentInfo && isset($talentInfo['hero_name']) && $talentInfo['hero_name'] == $firstItem['name']) {
                     return [
                         'name' => $firstItem['name'],
@@ -257,6 +289,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                         'games_played' => $gamesPlayed,
                         'popularity' => $popularity,
                         'win_rate' => $winRate,
+                        'win_rate_change' => $change ? round($winRate - $change->win_rate, 2) : null,
                         'level' => $firstItem['level'],
                         'sort' => isset($talentInfo['sort']) ? $talentInfo['sort'] : null,
                         'talentInfo' => $talentInfo,
@@ -792,69 +825,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 ];
             });
 
-        // A game that ended before level 20 counts towards a build by the share of players on its
-        // path who went on to pick that build's remaining talents, so it adds up to one game across
-        // every build it could have become rather than one game in each.
-        $buildDataMap = [];
-        foreach ($builds as $build) {
-            $fullBuildKey = $build->level_one.'-'.$build->level_four.'-'.$build->level_seven.'-'.
-                            $build->level_ten.'-'.$build->level_thirteen.'-'.$build->level_sixteen.'-'.
-                            $build->level_twenty;
-
-            $pathRows = $query->filter(fn ($row) => $row->level_one == $build->level_one &&
-                $row->level_four == $build->level_four &&
-                $row->level_seven == $build->level_seven &&
-                $row->level_ten == $build->level_ten);
-
-            $share = function ($picked, $reached) use ($pathRows) {
-                $reachedGames = $pathRows->filter($reached)->sum('games_played');
-
-                return $reachedGames > 0 ? $pathRows->filter($picked)->sum('games_played') / $reachedGames : 0;
-            };
-
-            $shareThirteen = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen,
-                fn ($row) => $row->level_thirteen != 0
-            );
-            $shareSixteen = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen,
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen != 0
-            );
-            $shareTwenty = $share(
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen && $row->level_twenty == $build->level_twenty,
-                fn ($row) => $row->level_thirteen == $build->level_thirteen && $row->level_sixteen == $build->level_sixteen && $row->level_twenty != 0
-            );
-
-            $buildDataMap[$fullBuildKey] = [
-                'wins' => 0,
-                'losses' => 0,
-                'total_filter_type' => 0,
-            ];
-
-            foreach ($pathRows as $row) {
-                if ($row->level_thirteen == 0) {
-                    $weight = $shareThirteen * $shareSixteen * $shareTwenty;
-                } elseif ($row->level_thirteen != $build->level_thirteen) {
-                    continue;
-                } elseif ($row->level_sixteen == 0) {
-                    $weight = $shareSixteen * $shareTwenty;
-                } elseif ($row->level_sixteen != $build->level_sixteen) {
-                    continue;
-                } elseif ($row->level_twenty == 0) {
-                    $weight = $shareTwenty;
-                } elseif ($row->level_twenty == $build->level_twenty) {
-                    $weight = 1;
-                } else {
-                    continue;
-                }
-
-                $buildDataMap[$fullBuildKey]['wins'] += $row->win_loss == 1 ? $row->games_played * $weight : 0;
-                $buildDataMap[$fullBuildKey]['losses'] += $row->win_loss == 0 ? $row->games_played * $weight : 0;
-                $buildDataMap[$fullBuildKey]['total_filter_type'] += $statFilter !== 'win_rate' ? ($row->total_filter_type ?? 0) * $weight : 0;
-            }
-        }
-
-        return $buildDataMap;
+        return BuildWinChance::compute($builds, $query, $statFilter !== 'win_rate');
     }
 
     /** Real SL tiers when the SL rank source is picked (empty for every tier), null for HP ranks. */
