@@ -129,17 +129,20 @@ class PreMatchController extends Controller
         });
 
         $groupedDataWithAverages = $groupedData->map(function ($teamData, $team) use ($rankTiersQM, $rankTiersSL, $rankTiersAR) {
-            // Only players with a value: hidden slots and unrated players are not zeros.
-            $average = function (string $field) use ($teamData) {
-                $values = $teamData['players']->pluck($field)->filter(fn ($value) => $value !== null);
+            // Hidden slots are left out. A player with no games in the mode counts at 1800, the MMR they start with
+            $average = function (string $field, ?int $unrated = null) use ($teamData) {
+                $values = $teamData['players']
+                    ->reject(fn ($player) => ! empty($player['hidden']))
+                    ->map(fn ($player) => $player[$field] ?? $unrated)
+                    ->filter(fn ($value) => $value !== null);
 
                 return $values->isEmpty() ? null : round($values->avg());
             };
 
             $averageAccountLevel = $average('account_level');
-            $averageQMMMR = $average('qm_mmr');
-            $averageSLMMR = $average('sl_mmr');
-            $averageARMMR = $average('ar_mmr');
+            $averageQMMMR = $average('qm_mmr', 1800);
+            $averageSLMMR = $average('sl_mmr', 1800);
+            $averageARMMR = $average('ar_mmr', 1800);
 
             $playerWithHighestAccountLevel = $teamData['players']->sortByDesc('account_level')->first();
 
