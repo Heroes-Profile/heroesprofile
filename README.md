@@ -99,7 +99,7 @@ GitHub Actions runs the full suite on pull requests labelled `browser-tests`, al
 (`.github/workflows/tests.yaml`), in the same container, built and seeded from scratch each time. There a
 missing snapshot fails the test instead of being recorded, so new snapshots have to be committed.
 
-The `old` suite runs on every push to `develop` and `SiteRedesign` and on pull requests
+The `old` suite runs on every push to `develop` and on pull requests
 (`.github/workflows/old-design-contract.yaml`), and fails the run when something the old design reads has
 gone. Its baseline is recorded on `develop`, the old frontend's own branch, with
 `php artisan hp:test old --update-snapshots`; re-record it only when the old frontend itself changes. From

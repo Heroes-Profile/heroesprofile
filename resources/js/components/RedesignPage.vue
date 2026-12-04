@@ -598,7 +598,7 @@ export default {
       // Pages with no old screenshot: Team and the hero overview are new, and the old site has no way to show its 403,
       // 429 and 500 pages
       afterOnly: ['team', 'heroverview', 'error403', 'error429', 'error500'],
-      // From git (SiteRedesign against develop) and the page routes in routes/web.php, on 2026-12-03
+      // From git (the redesign branch against develop) and the page routes in routes/web.php, on 2026-12-03
       numbers: [
         { title: 'Commits', value: '465+' },
         { title: 'Files changed', value: '890+' },

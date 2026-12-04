@@ -1,6 +1,6 @@
 # Restoring the live Xal'atath event
 
-Commit `e04fac99` on `SiteRedesign` ("Remove the live Xal'atath event") removed the live event. Its parent `dd7b9adf` is the last commit with the event in place. Everything below comes back out of git. Nothing was dropped from the database.
+Commit `e04fac99` ("Remove the live Xal'atath event") removed the live event. Its parent `dd7b9adf` is the last commit with the event in place. Everything below comes back out of git. Nothing was dropped from the database.
 
 ## Quickest way back
 
