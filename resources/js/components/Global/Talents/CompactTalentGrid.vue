@@ -182,7 +182,7 @@ export default {
       bestBy: 'win_rate',
       bestByTabs: [{ key: 'win_rate', text: 'Win rate' }, { key: 'popularity', text: 'Popularity' }],
       layoutTabs: [{ key: 'vertical', text: 'Vertical' }, { key: 'horizontal', text: 'Horizontal' }, { key: 'table', text: 'Table' }],
-      localStyle: this.layoutStyle || Cookies.get('talentstatsstyle') || 'vertical',
+      localStyle: this.layoutStyle || Cookies.get('talentstatsstyle') || 'table',
       // The table layout's sort; null keeps the in-game order
       sortKey: null,
       sortDir: 'desc',
