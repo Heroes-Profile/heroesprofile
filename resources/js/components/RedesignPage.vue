@@ -463,7 +463,7 @@ export default {
       // The More tab: what else is new in this update
       more: false,
       // Cloudflare caches the screenshots by URL; change this whenever they're retaken so it fetches the new ones
-      shotVersion: '2026-12-03b',
+      shotVersion: '2026-12-04',
       after: true,
       // Side by side: the page showing, and how far across the old screenshot reaches
       screenshot: 'home',
