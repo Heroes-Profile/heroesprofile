@@ -169,8 +169,8 @@
       <template v-else>
       <!-- The same pages screenshotted on the old site and the new one; drag the handle to wipe between them -->
       <panel-box :divider="false">
-        <!-- The width of the nav card under it, so the toggle ends at its right edge -->
-        <div class="w-full max-w-[105rem] mx-auto flex flex-wrap items-end justify-between gap-4">
+        <!-- The full width of the card, as the nav card and screenshot under it, so the toggle ends at their right edge -->
+        <div class="w-full flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold">{{ $t('Side by side') }}</h2>
             <p class="text-sm text-subtext mt-1">{{ $t('Browse the site with its own menus: each page shows on the old site and the new one. Drag the handle to compare.') }}</p>
@@ -180,7 +180,7 @@
         </div>
         <!-- A copy of the site's nav, on the nav's own classes; its links pick a screenshot instead of leaving the page.
              Desktop opens menus on hover like the real nav, phones on a tap -->
-        <nav class="main-navigation-wrapper w-full max-w-[105rem] mx-auto rounded bg-surface-1 px-4 md:px-6 py-1 flex max-md:flex-col md:items-center gap-x-6 text-sm" :aria-label="$t('Side by side')">
+        <nav class="main-navigation-wrapper w-full rounded bg-surface-1 px-4 md:px-6 py-1 flex max-md:flex-col md:items-center gap-x-6 text-sm" :aria-label="$t('Side by side')">
           <a href="#" :class="['flex shrink-0 items-center whitespace-nowrap font-logo text-xl max-md:self-center max-md:py-2']" @click.prevent="pickScreenshot('home')">
             Heroes<img class="w-8 shrink-0 mx-2" src="/images/logo/heroesprofilelogo.png" alt="" />Profile
           </a>
@@ -223,7 +223,7 @@
             </template>
           </div>
         </nav>
-        <div :class="['relative w-full mx-auto rounded overflow-hidden select-none bg-surface-1', phoneShots ? 'max-w-[24rem] aspect-[390/844]' : 'max-w-[105rem] aspect-video']" :style="{ '--wipe': wipe + '%' }">
+        <div :class="['relative w-full mx-auto rounded overflow-hidden select-none bg-surface-1', phoneShots ? 'max-w-[24rem] aspect-[390/844]' : 'aspect-video']" :style="{ '--wipe': wipe + '%' }">
           <!-- The new shot only on its own side of the handle, so a rounding pixel under the old one can't show it -->
           <img :src="`/images/redesign/2026/${screenshot}-after${shotSuffix}.jpg?v=${shotVersion}`" :alt="$t('After')" class="absolute inset-0 w-full h-full object-cover object-top" :class="afterOnly.includes(screenshot) ? '' : phoneShots ? '[clip-path:inset(var(--wipe)_0_0_0)]' : '[clip-path:inset(0_0_0_var(--wipe))]'" draggable="false" />
           <!-- A page with no old version (new, or unreachable on the old site) shows the new shot alone -->

@@ -38,9 +38,9 @@
           <div class="flex items-center gap-3">
             <icon-with-hover v-if="realRank && realRank.current && realRank.current.league != 'unranked'" popupsize="fit">
               <template #trigger>
-                <!-- A league badge's height; Master and Grand Master art is larger and spills over it, so the card keeps one height -->
+                <!-- The name's height; the badge spills over it above and below, so the header keeps its height -->
                 <div class="h-12 flex items-center">
-                  <real-rank-badge :rank="realRank.current" :width="48"></real-rank-badge>
+                  <real-rank-badge :rank="realRank.current" :width="64"></real-rank-badge>
                 </div>
               </template>
               <image-hover-box :title="$t('Storm League')"></image-hover-box>
