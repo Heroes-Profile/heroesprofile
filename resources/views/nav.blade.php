@@ -9,8 +9,9 @@
 <div id="mobile-header" class="md:hidden max-md:bg-surface max-md:sticky max-md:top-0 max-md:order-first max-md:z-40 max-md:w-full">
     <div class="relative flex items-center py-2 px-4 justify-center">
 {{-- The logo's words sit in boxes as wide as they are in the logo font, and the image has its size, so nothing moves while they load.
-     decoding="sync": the image is decoded before the page is drawn, so the fade between pages doesn't catch a frame without it --}}
-<a id="mobile-logo" class="flex shrink-0 items-center whitespace-nowrap font-logo text-xl sm:text-2xl md:hidden" href="/">
+     decoding="sync": the image is decoded before the page is drawn, so the fade between pages doesn't catch a frame without it.
+     h-11 as the open menu's logo row (#nav-logo), so the logo and button don't move when the menu opens --}}
+<a id="mobile-logo" class="flex shrink-0 items-center h-11 whitespace-nowrap font-logo text-xl sm:text-2xl md:hidden" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
                 <img class="w-11 sm:w-12 shrink-0 mx-2" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
                 <span class="inline-block w-[4.32em] text-center">Profile</span>
