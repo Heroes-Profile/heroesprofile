@@ -1526,10 +1526,10 @@ class GlobalDataService
 
         $value ??= request()->cookie('talentbuilderstyle');
 
-        return $value === 'horizontal' ? 'horizontal' : 'vertical';
+        return in_array($value, ['horizontal', 'table'], true) ? $value : 'vertical';
     }
 
-    // The talent stats grid's Vertical/Horizontal layout, saved like talentbuilderstyle
+    // The talent stats grid's Vertical/Horizontal/Table layout, saved like talentbuilderstyle
     public function getTalentStatsStyle(): string
     {
         $value = Auth::check()
@@ -1538,7 +1538,7 @@ class GlobalDataService
 
         $value ??= request()->cookie('talentstatsstyle');
 
-        return $value === 'horizontal' ? 'horizontal' : 'vertical';
+        return in_array($value, ['horizontal', 'table'], true) ? $value : 'vertical';
     }
 
     public function getTalentBuilderLoad(): string

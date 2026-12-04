@@ -109,9 +109,33 @@
                   <th @click="sortTable('base_win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('base_win_rate')" @keydown.space.prevent="sortTable('base_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'base_win_rate' }">
                     <span class="md:hidden">{{ $t('Their WR') }}</span><span class="max-md:hidden">{{ $t('Their win rate') }}</span><sort-indicator :column="'base_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
-                  <th @click="sortTable('win_rate_as_ally')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_as_ally')" @keydown.space.prevent="sortTable('win_rate_as_ally')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_as_ally' }"><span class="md:hidden">{{ $t('WR with') }}</span><span class="max-md:hidden">{{ $t('Win rate with') }}</span><sort-indicator :column="'win_rate_as_ally'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+                  <th @click="sortTable('win_rate_as_ally')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_as_ally')" @keydown.space.prevent="sortTable('win_rate_as_ally')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_as_ally' || sortKey === 'ally_difference' }">
+                    <!-- Two sorts in one column: the win rate, and the bracketed difference from expected beside it. The one
+                         in use is a light pill and the other is dimmed; ml-6 leaves room for the first arrow, which takes no width -->
+                    <span :class="['rounded px-1.5 py-0.5', sortKey === 'ally_difference' ? 'opacity-60' : { 'bg-white/20': sortKey === 'win_rate_as_ally' }]"><span class="md:hidden">{{ $t('WR with') }}</span><span class="max-md:hidden">{{ $t('Win rate with') }}</span><sort-indicator :column="'win_rate_as_ally'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                    <span role="button" tabindex="0" :class="['ml-6 rounded px-1.5 py-0.5 text-[0.625rem]', sortKey === 'ally_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_as_ally' ? 'opacity-60' : 'opacity-80']]"
+                      @click.stop="sortTable('ally_difference')" @keydown.enter.stop.prevent="sortTable('ally_difference')" @keydown.space.stop.prevent="sortTable('ally_difference')">{{ $t('Difference') }}<sort-indicator :column="'ally_difference'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                    <!-- What the difference is measured against; a click on the icon doesn't sort -->
+                    <span class="inline-block align-middle ml-1" @click.stop @keydown.stop>
+                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                        <p class="font-normal whitespace-normal">{{ $t(":hero's win rate with this hero, minus this hero's own win rate. Positive: they win more together than this hero usually does.", { hero: $heroName(selectedHero) }) }}</p>
+                      </round-image>
+                    </span>
+                  </th>
                   <th @click="sortTable('games_played_as_ally')" tabindex="0" @keydown.enter.prevent="sortTable('games_played_as_ally')" @keydown.space.prevent="sortTable('games_played_as_ally')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played_as_ally' }">{{ $t('Games with') }}<sort-indicator :column="'games_played_as_ally'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
-                  <th @click="sortTable('win_rate_against')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_against')" @keydown.space.prevent="sortTable('win_rate_against')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_against' }"><span class="md:hidden">{{ $t('WR against') }}</span><span class="max-md:hidden">{{ $t('Win rate against') }}</span><sort-indicator :column="'win_rate_against'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+                  <th @click="sortTable('win_rate_against')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_against')" @keydown.space.prevent="sortTable('win_rate_against')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_against' || sortKey === 'enemy_difference' }">
+                    <!-- Two sorts in one column: the win rate, and the bracketed difference from expected beside it. The one
+                         in use is a light pill and the other is dimmed; ml-6 leaves room for the first arrow, which takes no width -->
+                    <span :class="['rounded px-1.5 py-0.5', sortKey === 'enemy_difference' ? 'opacity-60' : { 'bg-white/20': sortKey === 'win_rate_against' }]"><span class="md:hidden">{{ $t('WR against') }}</span><span class="max-md:hidden">{{ $t('Win rate against') }}</span><sort-indicator :column="'win_rate_against'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                    <span role="button" tabindex="0" :class="['ml-6 rounded px-1.5 py-0.5 text-[0.625rem]', sortKey === 'enemy_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_against' ? 'opacity-60' : 'opacity-80']]"
+                      @click.stop="sortTable('enemy_difference')" @keydown.enter.stop.prevent="sortTable('enemy_difference')" @keydown.space.stop.prevent="sortTable('enemy_difference')">{{ $t('Difference') }}<sort-indicator :column="'enemy_difference'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                    <!-- What the difference is measured against; a click on the icon doesn't sort -->
+                    <span class="inline-block align-middle ml-1" @click.stop @keydown.stop>
+                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
+                        <p class="font-normal whitespace-normal">{{ $t(":hero's win rate against this hero, minus what an average hero gets against them (100% minus their win rate). Positive: :hero beats them more than most heroes do.", { hero: $heroName(selectedHero) }) }}</p>
+                      </round-image>
+                    </span>
+                  </th>
                   <th @click="sortTable('games_played_against')" tabindex="0" @keydown.enter.prevent="sortTable('games_played_against')" @keydown.space.prevent="sortTable('games_played_against')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played_against' }">{{ $t('Games against') }}<sort-indicator :column="'games_played_against'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
                 </tr>
               </thead>
@@ -346,12 +370,15 @@ const MIN_TOP_GAMES = 40;
           }else if (this.sortKey === 'base_win_rate') {
             valA = a.ally && a.ally.stats && a.ally.stats.win_rate ? a.ally.stats.win_rate : 0;
             valB = b.ally && b.ally.stats && b.ally.stats.win_rate ? b.ally.stats.win_rate : 0; 
-          }else if (this.sortKey === 'ally_difference') {
-            valA = a.ally && a.ally.stats && a.ally.stats.win_rate ? a.ally.stats.win_rate.toFixed(2) - a.ally.win_rate.toFixed(2) : 0;
-            valB = b.ally && b.ally.stats && b.ally.stats.win_rate ? b.ally.stats.win_rate.toFixed(2) - b.ally.win_rate.toFixed(2) : 0; 
-          }else if (this.sortKey === 'enemy_difference') {
-            valA = a.enemy && a.enemy.stats && a.enemy.stats.win_rate ? a.enemy.stats.win_rate.toFixed(2) - a.enemy.win_rate.toFixed(2) : 0;
-            valB = b.enemy && b.enemy.stats && b.enemy.stats.win_rate ? b.enemy.stats.win_rate.toFixed(2) - b.enemy.win_rate.toFixed(2) : 0; 
+          }else if (this.sortKey === 'ally_difference' || this.sortKey === 'enemy_difference') {
+            // The bracketed number shown in the cell; a hero with no games or no win rate of its own goes last
+            const side = this.sortKey === 'ally_difference' ? 'ally' : 'enemy';
+            const differenceOf = row => row[side] && row[side].games_played && this.baseRate(row) !== null ? this.difference(row, side) : null;
+            valA = differenceOf(a);
+            valB = differenceOf(b);
+            if (valA === null || valB === null) {
+              return valA === valB ? 0 : valA === null ? 1 : -1;
+            }
           }
 
 

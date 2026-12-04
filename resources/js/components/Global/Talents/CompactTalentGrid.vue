@@ -25,8 +25,67 @@
       <span v-if="!isMobile" class="flex items-center gap-2">{{ $t('Layout') }}<tab-button :small="true" :dark="true" :tabs="layoutTabs" :overridedefaultside="effectiveStyle" :ignoreclick="true" @tab-click="layoutStyleSelected"></tab-button></span>
     </div>
 
+    <!-- Table (desktop): a row per talent, as the Figma "Builds & Talent Stats — Table" -->
+    <!-- One table per level, a gap between them, each with its own header row as on the old design. table-fixed with
+         the same column widths, so the columns line up from level to level -->
+    <div v-if="table" class="overflow-x-auto flex flex-col gap-4">
+      <table v-for="tier in shownTiers" :key="tier.level" class="w-full rounded-table table-fixed min-w-[48rem]">
+        <colgroup>
+          <col class="w-[34%]">
+          <col><col><col><col>
+          <col v-if="statFilter && statFilter !== 'win_rate'">
+        </colgroup>
+        <thead>
+          <!-- The level as a band across the top, then the column headers, as on the old design -->
+          <tr>
+            <th :colspan="tableColumns.length" class="py-2 px-4 text-center text-base font-bold leading-5 border-b border-white/20">{{ $t('Level :level', { level: tier.level }) }}</th>
+          </tr>
+          <tr>
+            <!-- Sortable as the site's other tables: a click (or Enter/Space) sorts every level's table by that column;
+                 until then talents keep their in-game order -->
+            <th v-for="column in tableColumns" :key="column.key" tabindex="0" :title="column.title || null"
+              :class="['py-2 px-4 text-sm leading-4 whitespace-nowrap cursor-pointer', column.key === 'name' ? 'text-left' : 'text-center', { 'bg-teal text-white': sortKey === column.key }]"
+              @click="sortTable(column.key)" @keydown.enter.prevent="sortTable(column.key)" @keydown.space.prevent="sortTable(column.key)">
+              {{ column.label }}<sort-indicator :column="column.key" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-if="skeleton">
+            <tr v-for="talent in tier.count" :key="talent">
+              <td class="py-2.5 px-4"><span class="flex items-center gap-3"><skeleton-box class="w-10 h-10 shrink-0"></skeleton-box><span class="text-sm font-semibold skeleton-text">Pressurized Glands</span></span></td>
+              <td class="py-2.5 px-4 text-center"><span class="skeleton-text">00.00%</span></td>
+              <td v-if="showWinRateChange" class="py-2.5 px-4 text-center"><span class="skeleton-text">▲ +0.00</span></td>
+              <td class="py-2.5 px-4 text-center"><span class="skeleton-text">±0.00%</span></td>
+              <td class="py-2.5 px-4 text-center"><span class="skeleton-text">00.00%</span></td>
+              <td class="py-2.5 px-4 text-center"><span class="skeleton-text">000</span></td>
+            </tr>
+          </template>
+          <tr v-else v-for="talent in sortedTalents(tier.talents)" :key="talent.talentInfo.talent_id">
+            <td class="py-2.5 px-4">
+              <span class="flex items-center gap-3 min-w-0">
+                <talent-image-wrapper class="shrink-0" :talent="talent.talentInfo" :popup-hoverable="true"></talent-image-wrapper>
+                <span class="text-sm font-semibold">{{ $talentName(talent.talentInfo) }}</span>
+                <span v-if="isBest(talent, tier)" class="rounded px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-teal/20 text-lteal">{{ $t('Best') }}</span>
+              </span>
+            </td>
+            <!-- The level's best has its Best by stat in teal -->
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <span :class="['font-semibold tabular-nums', { 'text-lteal': bestBy === 'win_rate' && isBest(talent, tier) }]">{{ talent.win_rate.toFixed(2) }}%</span>
+            </td>
+            <!-- The change from the previous patch, its own column as on Hero Stats and Compositions -->
+            <td v-if="showWinRateChange" :class="['py-2.5 px-4 text-center whitespace-nowrap tabular-nums', hasChange(talent) ? changeClass(talent) : 'text-subtext']">{{ hasChange(talent) ? changeText(talent) : '-' }}</td>
+            <td class="py-2.5 px-4 text-center text-subtext tabular-nums whitespace-nowrap">{{ confidenceText(talent) }}</td>
+            <td :class="['py-2.5 px-4 text-center font-semibold tabular-nums whitespace-nowrap', { 'text-lteal': bestBy === 'popularity' && isBest(talent, tier) }]">{{ talent.popularity.toFixed(2) }}%</td>
+            <td class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent.games_played) }}</td>
+            <td v-if="statFilter && statFilter !== 'win_rate'" class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent.total_filter_type) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <!-- Padded, so the scroll box doesn't clip a selected level's ring -->
-    <div :class="horizontal ? 'overflow-x-auto p-1 -m-1' : ''">
+    <div v-else :class="horizontal ? 'overflow-x-auto p-1 -m-1' : ''">
       <div :class="horizontal ? 'grid grid-cols-[repeat(7,minmax(10rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2'">
         <!-- A click on a level highlights it and fades the others, as on the Party page; a second click, or a click
              anywhere outside that level, undoes it -->
@@ -122,8 +181,11 @@ export default {
       // The stat that picks each level's Best (and its teal bar)
       bestBy: 'win_rate',
       bestByTabs: [{ key: 'win_rate', text: 'Win rate' }, { key: 'popularity', text: 'Popularity' }],
-      layoutTabs: [{ key: 'vertical', text: 'Vertical' }, { key: 'horizontal', text: 'Horizontal' }],
+      layoutTabs: [{ key: 'vertical', text: 'Vertical' }, { key: 'horizontal', text: 'Horizontal' }, { key: 'table', text: 'Table' }],
       localStyle: this.layoutStyle || Cookies.get('talentstatsstyle') || 'vertical',
+      // The table layout's sort; null keeps the in-game order
+      sortKey: null,
+      sortDir: 'desc',
       isMobile: window.innerWidth < 1024,
     };
   },
@@ -148,6 +210,27 @@ export default {
     },
     horizontal() {
       return this.effectiveStyle === 'horizontal';
+    },
+    table() {
+      return this.effectiveStyle === 'table';
+    },
+    // A Change column only when there's a previous patch to compare with, as on the other pages
+    showWinRateChange() {
+      return this.tiers.some(tier => tier.talents.some(talent => this.hasChange(talent)));
+    },
+    tableColumns() {
+      const columns = [
+        { key: 'name', label: this.$t('Talent') },
+        { key: 'win_rate', label: this.$t('Win rate') },
+        ...(this.showWinRateChange ? [{ key: 'win_rate_change', label: this.$t('Change') }] : []),
+        { key: 'confidence', label: this.$t('Confidence'), title: this.$t('How far the win rate could be off, from how many games it is based on (95% confidence)') },
+        { key: 'popularity', label: this.$t('Popularity') },
+        { key: 'games_played', label: this.$t('Games') },
+      ];
+      if (this.statFilter && this.statFilter !== 'win_rate') {
+        columns.push({ key: 'total_filter_type', label: statFilterLabel(this.statFilter) });
+      }
+      return columns;
     },
     shownTiers() {
       if (this.skeleton) {
@@ -180,7 +263,7 @@ export default {
       return this.focusedLevel === tier.level ? this.$t('Show all levels') : this.$t('Show only this level');
     },
     layoutStyleSelected(key) {
-      this.localStyle = key === 'horizontal' ? 'horizontal' : 'vertical';
+      this.localStyle = ['horizontal', 'table'].includes(key) ? key : 'vertical';
       Cookies.set('talentstatsstyle', this.localStyle, { expires: 365, path: '/' });
       // A guest's save is refused by the server, harmlessly
       this.$axios.post('/api/v1/profile/save/settings', { talentstatsstyle: this.localStyle }).catch(() => {});
@@ -188,6 +271,48 @@ export default {
     isBest(talent, tier) {
       const highest = this.bestBy === 'popularity' ? tier.highestPopularity : tier.highestWinRate;
       return talent.talentInfo?.status !== 'removed' && talent.games_played > 0 && talent[this.bestBy] === highest && tier.contenders > 1;
+    },
+    // A click sorts by the column, a second reverses it, and a third goes back to the in-game order
+    sortTable(key) {
+      const firstDir = key === 'name' ? 'asc' : 'desc';
+      if (key !== this.sortKey) {
+        this.sortKey = key;
+        this.sortDir = firstDir;
+      } else if (this.sortDir === firstDir) {
+        this.sortDir = firstDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.sortKey = null;
+        this.sortDir = 'desc';
+      }
+    },
+    sortedTalents(talents) {
+      if (!this.sortKey) {
+        return talents;
+      }
+      const value = talent => this.sortKey === 'name' ? this.$talentName(talent.talentInfo)
+        : this.sortKey === 'confidence' ? this.confidenceMargin(talent)
+        : Number(talent[this.sortKey]) || 0;
+      const direction = this.sortDir === 'asc' ? 1 : -1;
+      return [...talents].sort((a, b) => {
+        // No change from the previous patch (a new talent): always last, whichever way it's sorted
+        if (this.sortKey === 'win_rate_change' && this.hasChange(a) !== this.hasChange(b)) {
+          return this.hasChange(a) ? -1 : 1;
+        }
+        const valueA = value(a);
+        const valueB = value(b);
+        return (typeof valueA === 'string' ? valueA.localeCompare(valueB) : valueA - valueB) * direction;
+      });
+    },
+    confidenceMargin(talent) {
+      const games = Number(talent.games_played) || 0;
+      if (!games) return Infinity;
+      const rate = Math.min(1, Math.max(0, (Number(talent.win_rate) || 0) / 100));
+      return 1.96 * Math.sqrt((rate * (1 - rate)) / games) * 100;
+    },
+    // The win rate's 95% margin of error from its number of games, as the builds table's Confidence
+    confidenceText(talent) {
+      const margin = this.confidenceMargin(talent);
+      return margin === Infinity ? '—' : '±' + margin.toFixed(2) + '%';
     },
     // The win rate change from the previous patch, shown beside the win rate
     hasChange(talent) {
