@@ -212,6 +212,11 @@
               <h4 class="font-medium">{{ $t('Talent Builder Layout') }}</h4>
               <tab-button class="shrink-0 self-start sm:self-auto" tab1text="Vertical" tab2text="Horizontal" :small="true" :ignoreclick="true" @tab-click="talentbuilderstylesetting" :overridedefaultside="talentbuilderstyle"></tab-button>
             </div>
+            <!-- The Talents page's talent stats grid; the grid's own Layout switch saves the same setting -->
+            <div class="flex max-sm:flex-col sm:items-center justify-between gap-x-6 gap-y-2">
+              <h4 class="font-medium">{{ $t('Talent Stats Layout') }}</h4>
+              <tab-button class="shrink-0 self-start sm:self-auto" :tabs="talentStatsStyleTabs" :small="true" :ignoreclick="true" @tab-click="talentstatsstylesetting" :overridedefaultside="talentstatsstyle"></tab-button>
+            </div>
             <div class="flex max-sm:flex-col sm:items-center justify-between gap-x-6 gap-y-2">
               <div class="min-w-0">
                 <h4 class="font-medium">{{ $t('Talent Builder Load') }}</h4>
@@ -362,6 +367,8 @@ export default {
       advancedfiltering: null,
       talentBuildType: null,
       talentbuilderstyle: 'left',
+      talentstatsstyle: 'table',
+      talentStatsStyleTabs: [{ key: 'vertical', text: 'Vertical' }, { key: 'horizontal', text: 'Horizontal' }, { key: 'table', text: 'Table' }],
       talentbuilderload: 'left',
       userLocale: this.locale,
       playerhistorytable: 'left',
@@ -388,6 +395,9 @@ export default {
     this.advancedfiltering = this.defaultAdvancedFiltering;
     this.talentBuildType = this.defaultBuildType;
     this.talentbuilderstyle = this.defaultTalentBuilderStyle;
+    // Table until one is picked, as GlobalDataService::getTalentStatsStyle
+    const talentStatsStyle = this.user.user_settings.find(item => item.setting === 'talentstatsstyle');
+    this.talentstatsstyle = talentStatsStyle && ['vertical', 'horizontal'].includes(talentStatsStyle.value) ? talentStatsStyle.value : 'table';
     this.talentbuilderload = this.user.user_settings.some(item => item.setting === 'talentbuilderload' && item.value === 'filter') ? 'right' : 'left';
     this.playerhistorytable = this.defaultPlayerhistorytable;
     this.customgames = this.defaultCustomGames;
@@ -518,6 +528,7 @@ export default {
         advancedfiltering: this.advancedfiltering,
         talentbuildtype: this.talentBuildType,
         talentbuilderstyle: this.talentbuilderstyle === 'right' ? 'horizontal' : 'vertical',
+        talentstatsstyle: this.talentstatsstyle,
         talentbuilderload: this.talentbuilderload === 'right' ? 'filter' : 'auto',
         playerload: this.playerload,
         customgames: this.customgames,
@@ -583,6 +594,12 @@ export default {
     },
     talentbuilderstylesetting(side) {
       this.talentbuilderstyle = side;
+      this.saveSettings();
+    },
+    talentstatsstylesetting(key) {
+      this.talentstatsstyle = key;
+      // The grid reads the cookie first on pages that don't pass the account setting, so keep it in step
+      Cookies.set('talentstatsstyle', key, { expires: 365, path: '/' });
       this.saveSettings();
     },
     talentbuilderloadsetting(side) {
