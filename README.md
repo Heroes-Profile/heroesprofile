@@ -101,9 +101,8 @@ missing snapshot fails the test instead of being recorded, so new snapshots have
 
 The `old` suite runs on every push to `develop` and on pull requests
 (`.github/workflows/old-design-contract.yaml`), and fails the run when something the old design reads has
-gone. Its baseline is recorded on `develop`, the old frontend's own branch, with
-`php artisan hp:test old --update-snapshots`; re-record it only when the old frontend itself changes. From
-go-live, when `resources/old` exists, its requests go to the `old.` host.
+gone. Its requests go to the `old.` host. Its baseline is recorded with
+`php artisan hp:test old --update-snapshots`; re-record it only when the old frontend in `resources/old` changes.
 
 Two of the `backend` tests guard the filter bars:
 
