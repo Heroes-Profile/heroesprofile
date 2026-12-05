@@ -215,9 +215,13 @@
     </nav>
     
 <nav id="alt-account-nav" class="relative md:z-[51] flex justify-end items-center md:gap-4 max-md:justify-center max-md:gap-2 max-md:px-3 max-md:pb-6 max-md:mt-4 w-full max-w-[120rem] mx-auto md:px-8 md:py-4 alt-acct-nav max-md:flex-wrap">
-  {{-- Desktop: the site notice (site_notice) floats centred in this strip, over its empty middle (phones: layouts/app) --}}
-  @if(isset($sitenotice) && $sitenotice !== null && request()->cookie('site_notice_dismissed') !== md5($sitenotice))
+  {{-- Desktop: the site notice (site_notice), then once it's closed the classic design banner, float centred in this
+       strip, over its empty middle (phones: layouts/app) --}}
+  @if($siteNoticeShowing ?? false)
     <site-notice class="max-md:hidden" :centred="true" :alert="{{ json_encode($sitenotice) }}" :dismiss-key="{{ json_encode(md5($sitenotice)) }}"></site-notice>
+  @endif
+  @if($classicBannerShowing ?? false)
+    <classic-banner class="max-md:hidden" :centred="true" :to="{{ json_encode(request()->getRequestUri()) }}" :wait-for-notice="{{ json_encode($siteNoticeShowing ?? false) }}"></classic-banner>
   @endif
   {{-- League row colours, from each league's logo --}}
   @php($esportRowColours = ['NGS' => 'bg-[#f26b30]', 'CCL' => 'bg-[#d42a0e]', 'MastersClash' => 'bg-[#5a5ad6]', 'hi' => 'bg-[#6b6b6b]', 'hi_nc' => 'bg-[#6b6b6b]', 'Other' => 'bg-lblue'])

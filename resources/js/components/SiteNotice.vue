@@ -43,6 +43,8 @@ export default {
     close() {
       this.open = false;
       Cookies.set('site_notice_dismissed', this.dismissKey, { expires: 365, path: '/' });
+      // The classic design banner waits for this to close
+      window.dispatchEvent(new Event('site-notice-closed'));
     },
   },
 };
