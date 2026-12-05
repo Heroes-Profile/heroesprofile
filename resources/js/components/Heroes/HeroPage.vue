@@ -9,7 +9,7 @@
             <hero-heading-select :heroes="allHeroes" :value="hero.id" textclass="" @hero-changed="goToHero"></hero-heading-select>
           </template>
           <template #aboveHeading>
-            <a href="/Heroes" class="inline-flex max-md:flex max-md:w-fit items-center text-sm font-normal text-lteal mb-1 link-back">{{ $t('All heroes') }}</a>
+            <a href="/Heroes" class="inline-flex max-md:flex max-md:w-fit max-md:mx-auto items-center text-sm font-normal text-lteal mb-1 link-back">{{ $t('All heroes') }}</a>
           </template>
           <template v-if="metadata" #subheading>
             <span class="inline-flex items-center gap-2">

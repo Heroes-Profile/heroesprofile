@@ -77,8 +77,9 @@ function followableLink(target) {
   if (url.pathname === window.location.pathname && url.search === window.location.search) {
     return null;
   }
-  // Any case: the Battle.net login is /redirect/authenticate/battlenet, and prefetching it starts a second sign-in
-  if (/\/(authenticate|logout|download)\b/i.test(url.pathname)) {
+  // Any case: the Battle.net login is /redirect/authenticate/battlenet, and prefetching it starts a second sign-in.
+  // /Design/{new|classic} saves the design choice, so prefetching it switched people to the classic design on a hover
+  if (/\/(authenticate|logout|download|design)\b/i.test(url.pathname)) {
     return null;
   }
   return url;

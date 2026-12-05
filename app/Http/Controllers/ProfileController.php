@@ -323,6 +323,11 @@ class ProfileController extends Controller
     // account, so RedirectToClassicDesign doesn't bounce a "New design" click straight back to old
     public function switchDesign(Request $request, string $design)
     {
+        // A browser prefetching the link (Sec-Purpose / Purpose: prefetch) isn't a choice: save nothing
+        if (str_contains(strtolower($request->header('Sec-Purpose', '').$request->header('Purpose', '')), 'prefetch')) {
+            return response('', 204);
+        }
+
         if (Auth::check()) {
             Auth::user()->userSettings()->updateOrCreate(
                 ['setting' => 'design'],
