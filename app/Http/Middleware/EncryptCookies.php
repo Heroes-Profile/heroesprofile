@@ -26,6 +26,7 @@ class EncryptCookies extends Middleware
         'talentstatsstyle',
         'talentbuilderload',
         'talentbuilderwinrates',
+        'herostatsbanphases',
         'playerhistorytable',
         'talentStatsLayout',
         'advancedfiltering',

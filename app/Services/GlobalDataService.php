@@ -1562,6 +1562,18 @@ class GlobalDataService
         return $value === 'filter' ? 'filter' : 'auto';
     }
 
+    /** Hero Stats shows Ban Rate split into Early Ban and Mid Ban (account setting, else cookie) */
+    public function getHeroStatsBanPhases(): bool
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'herostatsbanphases')?->value
+            : null;
+
+        $value ??= request()->cookie('herostatsbanphases');
+
+        return $value === '1';
+    }
+
     public function getTalentBuilderWinRates(): bool
     {
         $value = Auth::check()

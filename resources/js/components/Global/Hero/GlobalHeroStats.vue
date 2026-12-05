@@ -123,7 +123,11 @@
 
       <panel-box title="Hero Win Rates">
         <template #right>
-          <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
+          <div class="ml-auto flex flex-wrap items-center gap-4">
+            <!-- Ban Rate as one column, or split into the two ban phases -->
+            <span v-if="showBanRate && !togglechart" class="flex items-center gap-2 text-sm text-subtext">{{ $t('Bans') }}<tab-button :small="true" :tabs="[{ key: 'total', text: 'Total' }, { key: 'phases', text: 'Early / Mid' }]" :ignoreclick="true" :overridedefaultside="banPhases ? 'phases' : 'total'" @tab-click="setBanPhases($event === 'phases')"></tab-button></span>
+            <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
+          </div>
         </template>
 
         <bubble-chart v-if="togglechart" :heroData="this.data.data"></bubble-chart>
@@ -172,8 +176,12 @@
                 <th @click="sortTable('pick_rate')" tabindex="0" @keydown.enter.prevent="sortTable('pick_rate')" @keydown.space.prevent="sortTable('pick_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'pick_rate' }">
                   <span class="md:hidden">{{ $t('Pick') }}</span><span class="max-md:hidden">{{ $t('Pick Rate') }}</span><sort-indicator :column="'pick_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th v-if="this.gametype.includes('sl') && !this.groupSizeActive" @click="sortTable('ban_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ban_rate')" @keydown.space.prevent="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
+                <th v-if="showBanRate && !showBanPhases" @click="sortTable('ban_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ban_rate')" @keydown.space.prevent="sortTable('ban_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ban_rate' }">
                   <span class="md:hidden">{{ $t('Ban') }}</span><span class="max-md:hidden">{{ $t('Ban Rate') }}</span><sort-indicator :column="'ban_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                </th>
+                <!-- Ban Rate split by draft phase: the first ban phase (four bans) and the second (two, mid draft) -->
+                <th v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" @click="sortTable(phase.key)" tabindex="0" @keydown.enter.prevent="sortTable(phase.key)" @keydown.space.prevent="sortTable(phase.key)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === phase.key }">
+                  <span class="md:hidden">{{ $t(phase.short) }}</span><span class="max-md:hidden">{{ $t(phase.text) }}</span><sort-indicator :column="phase.key" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('influence')" tabindex="0" @keydown.enter.prevent="sortTable('influence')" @keydown.space.prevent="sortTable('influence')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'influence' }">
                   <div class="inline-flex items-center">
@@ -208,7 +216,8 @@
                 <td v-if="showWinRateChange" class="py-3 px-3 text-subtext whitespace-nowrap">{{ getValueFixed(data.average_positive_win_rate_change) }} / {{ getValueFixed(data.average_negative_win_rate_change) }}</td>
                 <td class="max-md:hidden py-3 px-3">{{ getValueFixed(data.average_popularity) }}%</td>
                 <td class="py-3 px-3">{{ getValueFixed(data.average_pick_rate) }}%</td>
-                <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-3 px-3">{{ getValueFixed(data.average_ban_rate) }}%</td>
+                <td v-if="showBanRate && !showBanPhases" class="py-3 px-3">{{ getValueFixed(data.average_ban_rate) }}%</td>
+                <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-3 px-3">{{ getValueFixed(data['average_' + phase.key]) }}%</td>
                 <td class="max-md:hidden py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
                 <td class="py-3 px-3">{{ getValueLocal(data.average_games_played) }}</td>
                 <td v-if="this.showStatTypeColumn" class="py-3 px-3">{{ getValueLocal(getValueFixed(data.average_total_filter_type)) }}</td>
@@ -230,7 +239,8 @@
                   </td>
                   <td class="max-md:hidden py-2 px-3">{{ getValueFixed(row.popularity) }}%</td>
                   <td class="py-2 px-3">{{ getValueFixed(row.pick_rate) }}%</td>
-                  <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-2 px-3">{{ getValueFixed(row.ban_rate) }}%</td>
+                  <td v-if="showBanRate && !showBanPhases" class="py-2 px-3">{{ getValueFixed(row.ban_rate) }}%</td>
+                  <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-2 px-3">{{ getValueFixed(row[phase.key]) }}%</td>
                   <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
                   <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
@@ -345,6 +355,8 @@ export default {
     defaultbuildtype: String,
     heroes: Object,
     urlparameters: Object,
+    herostatsbanphases: Boolean,
+    authenticated: Boolean,
   },
   data(){
     return {
@@ -365,6 +377,12 @@ export default {
       sortDir: 'desc',
       data: [],
       togglechart: false,
+      // Ban Rate split into Early Ban and Mid Ban (saved like the Talent Builder's layout)
+      banPhases: this.herostatsbanphases,
+      banPhaseColumns: [
+        { key: 'early_ban_rate', text: 'Early Ban Rate', short: 'Early Ban' },
+        { key: 'mid_ban_rate', text: 'Mid Ban Rate', short: 'Mid Ban' },
+      ],
       // The column the tier list groups by
       tierStat: 'win_rate',
       // The tier list's role: 'All' or one role, picked separately from the filters' Role
@@ -420,6 +438,14 @@ export default {
   	this.getData();
   },
   computed: {
+    // Storm League only, and the group size table has no bans
+    showBanRate() {
+      return this.gametype.includes('sl') && !this.groupSizeActive;
+    },
+    // Split once the data carries it, so the columns don't sit empty while it loads
+    showBanPhases() {
+      return this.showBanRate && this.banPhases && this.data?.average_early_ban_rate !== undefined;
+    },
     isSLRank(){
       return this.ranksource === 'sl';
     },
@@ -639,6 +665,24 @@ export default {
     },
   },
   methods: {
+    setBanPhases(on) {
+      if (this.banPhases === on) {
+        return;
+      }
+      this.banPhases = on;
+      Cookies.set('herostatsbanphases', on ? '1' : '0', { expires: 365, path: '/' });
+      if (this.authenticated) {
+        this.$axios.post('/api/v1/profile/save/settings', { herostatsbanphases: on }).catch(() => {});
+      }
+      // A sort on a column that's going away goes back to the default order
+      if (['early_ban_rate', 'mid_ban_rate', 'ban_rate'].includes(this.sortKey)) {
+        this.sortKey = '';
+      }
+      // The split comes from its own query
+      if (on && this.data?.average_early_ban_rate === undefined) {
+        this.getData();
+      }
+    },
   	async getData(){
   	  this.loadError = null;
       this.loadError = null;
@@ -670,6 +714,8 @@ export default {
           groupsize: this.groupsize,
           rank_source: this.isSLRank ? 'sl' : null,
           sl_rank: this.isSLRank ? this.slrank : null,
+          // Only sent when on, so the usual request (and its cache) is unchanged
+          ...(this.banPhases ? { ban_phases: true } : {}),
         },
         {
           cancelToken: this.cancelTokenSource.token,

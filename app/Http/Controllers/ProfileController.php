@@ -53,6 +53,7 @@ class ProfileController extends Controller
             'talentstatsstyle' => 'nullable|in:vertical,horizontal,table',
             'talentbuilderload' => 'nullable|in:auto,filter',
             'talentbuilderwinrates' => 'nullable|boolean',
+            'herostatsbanphases' => 'nullable|boolean',
             'talentStatsLayout' => 'nullable|in:table,compact',
             'locale' => ['nullable', Rule::in(array_keys(config('app.supported_locales')))],
             // The classic design's light/dark toggle; the redesign is always dark
@@ -180,6 +181,13 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'talentbuilderload'],
                 ['value' => $request['talentbuilderload']]
+            );
+        }
+
+        if (! is_null($request['herostatsbanphases'])) {
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'herostatsbanphases'],
+                ['value' => $request->boolean('herostatsbanphases') ? '1' : '0']
             );
         }
 
