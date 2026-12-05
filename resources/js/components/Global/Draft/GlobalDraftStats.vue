@@ -17,6 +17,14 @@
             <template #headingText>
               <hero-heading-select :heroes="heroes" :value="selectedHero.id" textclass="" @hero-changed="handleInputChange({ value: $event })"></hero-heading-select>
             </template>
+            <template v-if="isSLRank" #headingInfo>
+              <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                <p class="font-normal">
+                  {{ $t("In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.") }}
+                  <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">How rank reading works</a>
+                </p>
+              </round-image>
+            </template>
           </page-heading>
         </template>
         <filters
@@ -32,6 +40,8 @@
           :playerrankinput="playerrank"
           :herorankinput="herorank"
           :rolerankinput="rolerank"
+          :ranksourceinput="ranksource"
+          :slrankinput="slrank"
           :gametypedefault="gametypedefault"
           :includetimeframe="true"
           :includeregion="true"
@@ -40,6 +50,7 @@
           :includeplayerrank="true"
           :includeherorank="true"
           :includerolerank="true"
+          :includeranksource="true"
           :advancedfiltering="advancedfiltering"
           >
         </filters>
@@ -237,6 +248,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         playerrank: null,
         herorank: null,
         rolerank: null,
+        ranksource: 'hp',
+        slrank: null,
       }
     },
     created(){
@@ -255,6 +268,9 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
     mounted() {
     },
     computed: {
+      isSLRank() {
+        return this.ranksource === 'sl';
+      },
       // The draft's slots in order, each marked ban or pick
       rows() {
         return (Array.isArray(this.draftdata) ? this.draftdata : [])
@@ -341,6 +357,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             league_tier: this.playerrank,
             hero_league_tier: this.herorank,
             role_league_tier: this.rolerank,
+            rank_source: this.isSLRank ? 'sl' : null,
+            sl_rank: this.isSLRank ? this.slrank : null,
           },
           {
             cancelToken: this.cancelTokenSource.token,
@@ -397,7 +415,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         this.playerrank = filteredData.multi["HP Player Rank"] ? Array.from(filteredData.multi["HP Player Rank"]) : null;
         this.herorank = filteredData.multi["HP Hero Rank"] ? Array.from(filteredData.multi["HP Hero Rank"]) : null;
         this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
-
+        this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
+        this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
         this.updateQueryString();
         this.draftdata = null;
@@ -430,6 +449,14 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
 
         if(this.rolerank){
           queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
+        }
+
+        if(this.isSLRank){
+          queryString += `&rank_source=sl`;
+
+          if(this.slrank){
+            queryString += `&sl_rank=${this.slrank}`;
+          }
         }
 
         const currentUrl = window.location.href;
@@ -522,6 +549,14 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
             return tier?.code;
         });
+      }
+
+      if (this.urlparameters["rank_source"]) {
+        this.ranksource = this.urlparameters["rank_source"];
+      }
+
+      if (this.urlparameters["sl_rank"] && this.isSLRank) {
+        this.slrank = this.urlparameters["sl_rank"].split(',');
       }
     },
     handleInputChange(eventPayload){
