@@ -247,7 +247,8 @@
                 "player_mmr": 2916,
                 "hero_mmr": 2432,
                 "role_mmr": 2940,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51986971,
@@ -471,7 +472,8 @@
                 "player_mmr": 2911,
                 "hero_mmr": 1932,
                 "role_mmr": 2936,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51986763,
@@ -674,7 +676,8 @@
                 "player_mmr": 2914,
                 "hero_mmr": 2379,
                 "role_mmr": 2939,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51986620,
@@ -919,7 +922,8 @@
                 "player_mmr": 2912,
                 "hero_mmr": 2563,
                 "role_mmr": 2550,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51986355,
@@ -1164,7 +1168,8 @@
                 "player_mmr": 2916,
                 "hero_mmr": 1814,
                 "role_mmr": 2608,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51986175,
@@ -1388,7 +1393,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 2330,
                 "role_mmr": 2557,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51977659,
@@ -1633,7 +1639,8 @@
                 "player_mmr": 2920,
                 "hero_mmr": 2364,
                 "role_mmr": 2937,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51976986,
@@ -1878,7 +1885,8 @@
                 "player_mmr": 2924,
                 "hero_mmr": 1758,
                 "role_mmr": 2206,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51976638,
@@ -2123,7 +2131,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 2437,
                 "role_mmr": 2942,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51976580,
@@ -2368,7 +2377,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 1678,
                 "role_mmr": 2545,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51976244,
@@ -2613,7 +2623,8 @@
                 "player_mmr": 2929,
                 "hero_mmr": 2751,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51964730,
@@ -2837,7 +2848,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2316,
                 "role_mmr": 2934,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51964603,
@@ -3082,7 +3094,8 @@
                 "player_mmr": 2924,
                 "hero_mmr": 2074,
                 "role_mmr": 2856,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51964572,
@@ -3306,7 +3319,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 2594,
                 "role_mmr": 2932,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51964507,
@@ -3509,7 +3523,8 @@
                 "player_mmr": 2916,
                 "hero_mmr": 2123,
                 "role_mmr": 2852,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51948336,
@@ -3754,7 +3769,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 1898,
                 "role_mmr": 2560,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51948221,
@@ -3978,7 +3994,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 1804,
                 "role_mmr": 2930,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51946126,
@@ -4223,7 +4240,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 2472,
                 "role_mmr": 2855,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51946022,
@@ -4447,7 +4465,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2367,
                 "role_mmr": 2617,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51945975,
@@ -4692,7 +4711,8 @@
                 "player_mmr": 2921,
                 "hero_mmr": 2276,
                 "role_mmr": 2935,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51945693,
@@ -4937,7 +4957,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2408,
                 "role_mmr": 2850,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51945231,
@@ -5161,7 +5182,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 1854,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51941039,
@@ -5385,7 +5407,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 2458,
                 "role_mmr": 2853,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51848012,
@@ -5630,7 +5653,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2394,
                 "role_mmr": 2937,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51847956,
@@ -5875,7 +5899,8 @@
                 "player_mmr": 2918,
                 "hero_mmr": 2419,
                 "role_mmr": 2936,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51847880,
@@ -6099,7 +6124,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 1897,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51847567,
@@ -6344,7 +6370,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 2409,
                 "role_mmr": 2852,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51847519,
@@ -6568,7 +6595,8 @@
                 "player_mmr": 2931,
                 "hero_mmr": 1848,
                 "role_mmr": 2325,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51801002,
@@ -6813,7 +6841,8 @@
                 "player_mmr": 2934,
                 "hero_mmr": 2463,
                 "role_mmr": 2857,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51800680,
@@ -7037,7 +7066,8 @@
                 "player_mmr": 2930,
                 "hero_mmr": 2038,
                 "role_mmr": 2844,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51800453,
@@ -7282,7 +7312,8 @@
                 "player_mmr": 2935,
                 "hero_mmr": 2430,
                 "role_mmr": 2850,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51800233,
@@ -7527,7 +7558,8 @@
                 "player_mmr": 2939,
                 "hero_mmr": 2375,
                 "role_mmr": 2946,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51799943,
@@ -7772,7 +7804,8 @@
                 "player_mmr": 2935,
                 "hero_mmr": 2370,
                 "role_mmr": 2943,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51799762,
@@ -8017,7 +8050,8 @@
                 "player_mmr": 2932,
                 "hero_mmr": 2387,
                 "role_mmr": 2940,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51799553,
@@ -8262,7 +8296,8 @@
                 "player_mmr": 2929,
                 "hero_mmr": 2389,
                 "role_mmr": 2938,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51769098,
@@ -8507,7 +8542,8 @@
                 "player_mmr": 2932,
                 "hero_mmr": 1794,
                 "role_mmr": 2597,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51768597,
@@ -8752,7 +8788,8 @@
                 "player_mmr": 2936,
                 "hero_mmr": 2640,
                 "role_mmr": 2854,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51768536,
@@ -8997,7 +9034,8 @@
                 "player_mmr": 2935,
                 "hero_mmr": 2130,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51768477,
@@ -9242,7 +9280,8 @@
                 "player_mmr": 2939,
                 "hero_mmr": 2392,
                 "role_mmr": 2948,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51762588,
@@ -9487,7 +9526,8 @@
                 "player_mmr": 2938,
                 "hero_mmr": 2245,
                 "role_mmr": 2852,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51762533,
@@ -9732,7 +9772,8 @@
                 "player_mmr": 2940,
                 "hero_mmr": 2343,
                 "role_mmr": 2855,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51762462,
@@ -9977,7 +10018,8 @@
                 "player_mmr": 2943,
                 "hero_mmr": 2706,
                 "role_mmr": 2946,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51762404,
@@ -10222,7 +10264,8 @@
                 "player_mmr": 2947,
                 "hero_mmr": 2113,
                 "role_mmr": 2350,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51746930,
@@ -10467,7 +10510,8 @@
                 "player_mmr": 2950,
                 "hero_mmr": 1908,
                 "role_mmr": 2565,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51746895,
@@ -10712,7 +10756,8 @@
                 "player_mmr": 2952,
                 "hero_mmr": 2356,
                 "role_mmr": 2951,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51746783,
@@ -10957,7 +11002,8 @@
                 "player_mmr": 2950,
                 "hero_mmr": 2370,
                 "role_mmr": 2948,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51746562,
@@ -11202,7 +11248,8 @@
                 "player_mmr": 2947,
                 "hero_mmr": 2020,
                 "role_mmr": 2859,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51745826,
@@ -11426,7 +11473,8 @@
                 "player_mmr": 2943,
                 "hero_mmr": 2156,
                 "role_mmr": 2380,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51745753,
@@ -11671,7 +11719,8 @@
                 "player_mmr": 2941,
                 "hero_mmr": 2330,
                 "role_mmr": 2944,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51714865,
@@ -11916,7 +11965,8 @@
                 "player_mmr": 2936,
                 "hero_mmr": 2311,
                 "role_mmr": 2940,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51714783,
@@ -12161,7 +12211,8 @@
                 "player_mmr": 2932,
                 "hero_mmr": 2730,
                 "role_mmr": 2936,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51714733,
@@ -12385,7 +12436,8 @@
                 "player_mmr": 2937,
                 "hero_mmr": 1943,
                 "role_mmr": 2854,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51714313,
@@ -12609,7 +12661,8 @@
                 "player_mmr": 2939,
                 "hero_mmr": 2437,
                 "role_mmr": 2860,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51693658,
@@ -12854,7 +12907,8 @@
                 "player_mmr": 2937,
                 "hero_mmr": 2320,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51693500,
@@ -13099,7 +13153,8 @@
                 "player_mmr": 2932,
                 "hero_mmr": 2359,
                 "role_mmr": 2858,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51693458,
@@ -13344,7 +13399,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 2306,
                 "role_mmr": 2937,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51693404,
@@ -13589,7 +13645,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 1832,
                 "role_mmr": 2937,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51685304,
@@ -13834,7 +13891,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 1886,
                 "role_mmr": 2332,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51684570,
@@ -14058,7 +14116,8 @@
                 "player_mmr": 2924,
                 "hero_mmr": 2567,
                 "role_mmr": 2935,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51684281,
@@ -14303,7 +14362,8 @@
                 "player_mmr": 2929,
                 "hero_mmr": 2369,
                 "role_mmr": 2855,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51605482,
@@ -14548,7 +14608,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 2345,
                 "role_mmr": 2845,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51605421,
@@ -14793,7 +14854,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 1698,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51605281,
@@ -15038,7 +15100,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 1845,
                 "role_mmr": 2612,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51567174,
@@ -15283,7 +15346,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2323,
                 "role_mmr": 2601,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51567018,
@@ -15528,7 +15592,8 @@
                 "player_mmr": 2921,
                 "hero_mmr": 1701,
                 "role_mmr": 2569,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51566957,
@@ -15773,7 +15838,8 @@
                 "player_mmr": 2927,
                 "hero_mmr": 2331,
                 "role_mmr": 2844,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51566801,
@@ -16018,7 +16084,8 @@
                 "player_mmr": 2924,
                 "hero_mmr": 1945,
                 "role_mmr": 2946,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51566723,
@@ -16263,7 +16330,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2278,
                 "role_mmr": 2839,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51558188,
@@ -16508,7 +16576,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 2270,
                 "role_mmr": 2588,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51558103,
@@ -16732,7 +16801,8 @@
                 "player_mmr": 2914,
                 "hero_mmr": 1851,
                 "role_mmr": 2570,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51558019,
@@ -16956,7 +17026,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 2306,
                 "role_mmr": 2837,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51557980,
@@ -17201,7 +17272,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 2594,
                 "role_mmr": 2944,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51557947,
@@ -17425,7 +17497,8 @@
                 "player_mmr": 2920,
                 "hero_mmr": 2724,
                 "role_mmr": 2942,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51550225,
@@ -17670,7 +17743,8 @@
                 "player_mmr": 2918,
                 "hero_mmr": 1951,
                 "role_mmr": 2583,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51549934,
@@ -17915,7 +17989,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2252,
                 "role_mmr": 2582,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51549604,
@@ -18160,7 +18235,8 @@
                 "player_mmr": 2921,
                 "hero_mmr": 1802,
                 "role_mmr": 2289,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51549321,
@@ -18384,7 +18460,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 2341,
                 "role_mmr": 2938,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51549117,
@@ -18629,7 +18706,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2336,
                 "role_mmr": 2935,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51548714,
@@ -18874,7 +18952,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2350,
                 "role_mmr": 2939,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51548307,
@@ -19119,7 +19198,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2092,
                 "role_mmr": 2311,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51539742,
@@ -19364,7 +19444,8 @@
                 "player_mmr": 2916,
                 "hero_mmr": 2744,
                 "role_mmr": 2936,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51522762,
@@ -19609,7 +19690,8 @@
                 "player_mmr": 2914,
                 "hero_mmr": 1990,
                 "role_mmr": 2841,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51521224,
@@ -19854,7 +19936,8 @@
                 "player_mmr": 2911,
                 "hero_mmr": 1920,
                 "role_mmr": 2570,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51520398,
@@ -20099,7 +20182,8 @@
                 "player_mmr": 2914,
                 "hero_mmr": 2695,
                 "role_mmr": 2932,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 51344991,
@@ -20344,7 +20428,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 2188,
                 "role_mmr": 2574,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50705451,
@@ -20589,7 +20674,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 2595,
                 "role_mmr": 2597,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50705396,
@@ -20834,7 +20920,8 @@
                 "player_mmr": 2918,
                 "hero_mmr": 2466,
                 "role_mmr": 2935,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50686132,
@@ -21058,7 +21145,8 @@
                 "player_mmr": 2923,
                 "hero_mmr": 2324,
                 "role_mmr": 2838,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50685996,
@@ -21282,7 +21370,8 @@
                 "player_mmr": 2919,
                 "hero_mmr": 1763,
                 "role_mmr": 2582,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50685904,
@@ -21527,7 +21616,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 1987,
                 "role_mmr": 2830,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614969,
@@ -21772,7 +21862,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2694,
                 "role_mmr": 2942,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614785,
@@ -22017,7 +22108,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 2260,
                 "role_mmr": 2833,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614664,
@@ -22262,7 +22354,8 @@
                 "player_mmr": 2924,
                 "hero_mmr": 1906,
                 "role_mmr": 2581,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614610,
@@ -22507,7 +22600,8 @@
                 "player_mmr": 2922,
                 "hero_mmr": 1849,
                 "role_mmr": 2945,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614559,
@@ -22752,7 +22846,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2423,
                 "role_mmr": 2828,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50614466,
@@ -22997,7 +23092,8 @@
                 "player_mmr": 2928,
                 "hero_mmr": 2304,
                 "role_mmr": 2832,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50613716,
@@ -23242,7 +23338,8 @@
                 "player_mmr": 2931,
                 "hero_mmr": 2282,
                 "role_mmr": 2949,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50613675,
@@ -23487,7 +23584,8 @@
                 "player_mmr": 2926,
                 "hero_mmr": 2014,
                 "role_mmr": 2834,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50599786,
@@ -23732,7 +23830,8 @@
                 "player_mmr": 2929,
                 "hero_mmr": 2206,
                 "role_mmr": 2946,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             },
             {
                 "replayID": 50599728,
@@ -23956,7 +24055,8 @@
                 "player_mmr": 2925,
                 "hero_mmr": 2180,
                 "role_mmr": 2941,
-                "map_mmr": null
+                "map_mmr": null,
+                "mmr_status": "rated"
             }
         ],
         "first_page_url": "http://localhost/api/external/v1/players/matches?battletag=Zemill%23194&region=NA&pagination_page=1",

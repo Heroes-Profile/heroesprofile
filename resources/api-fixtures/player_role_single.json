@@ -2365,6 +2365,7 @@
                     "required_talent_id": null
                 },
                 "player_mmr": 2921,
+                "mmr_status": "rated",
                 "hero_mmr": 1903,
                 "role_mmr": 2861
             },
@@ -2514,6 +2515,7 @@
                 },
                 "level_twenty": null,
                 "player_mmr": 2925,
+                "mmr_status": "rated",
                 "hero_mmr": 1869,
                 "role_mmr": 2865
             },
@@ -2679,6 +2681,7 @@
                     "required_talent_id": null
                 },
                 "player_mmr": 2928,
+                "mmr_status": "rated",
                 "hero_mmr": 1912,
                 "role_mmr": 2871
             },
@@ -2844,6 +2847,7 @@
                     "required_talent_id": null
                 },
                 "player_mmr": 2920,
+                "mmr_status": "rated",
                 "hero_mmr": 1821,
                 "role_mmr": 2861
             },
@@ -2993,6 +2997,7 @@
                 },
                 "level_twenty": null,
                 "player_mmr": 2942,
+                "mmr_status": "rated",
                 "hero_mmr": 2415,
                 "role_mmr": 2865
             }

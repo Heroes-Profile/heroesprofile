@@ -8,6 +8,7 @@
         "game_type": "ARAM",
         "game_type_short": "ar",
         "game_date": "2024-02-09 16:12:08",
+        "mmr_status": "rated",
         "game_map": {
             "map_id": 17,
             "name": "Industrial District",

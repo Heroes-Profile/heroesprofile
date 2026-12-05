@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AbilityLink;
+use App\Support\MmrStatus;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -171,7 +172,7 @@ class AnalyticsReplayService
             ->when($filters['hero'] > 0, fn ($q) => $q->where('player.hero', $filters['hero']))
             ->orderByDesc('replay.game_date')
             ->get(array_merge([
-                'replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner',
+                'replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'replay.mmr_ran', 'player.hero', 'player.winner',
                 'player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change',
                 'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change',
                 'replay_deep.replayID as processed_id',
@@ -185,15 +186,16 @@ class AnalyticsReplayService
                     'hero_id' => (int) $row->hero,
                     'hero' => $heroes->get((int) $row->hero),
                     'winner' => (int) $row->winner,
-                    'player_mmr' => round(1800 + (40 * $row->player_conservative_rating)),
-                    'player_change' => $row->player_change,
-                    'hero_mmr' => round(1800 + (40 * $row->hero_conservative_rating)),
-                    'hero_change' => $row->hero_change,
-                    'role_mmr' => round(1800 + (40 * $row->role_conservative_rating)),
-                    'role_change' => $row->role_change,
-                    // A game whose MMR is not calculated yet has no map rating
+                    // Null until the game is rated
+                    'player_mmr' => $row->player_conservative_rating === null ? null : round(1800 + (40 * $row->player_conservative_rating)),
+                    'player_change' => $row->player_conservative_rating === null ? null : $row->player_change,
+                    'hero_mmr' => $row->hero_conservative_rating === null ? null : round(1800 + (40 * $row->hero_conservative_rating)),
+                    'hero_change' => $row->hero_conservative_rating === null ? null : $row->hero_change,
+                    'role_mmr' => $row->role_conservative_rating === null ? null : round(1800 + (40 * $row->role_conservative_rating)),
+                    'role_change' => $row->role_conservative_rating === null ? null : $row->role_change,
                     'map_mmr' => $row->map_conservative_rating === null ? null : round(1800 + (40 * $row->map_conservative_rating)),
                     'map_change' => $row->map_conservative_rating === null ? null : $row->map_change,
+                    'mmr_status' => MmrStatus::of($row->mmr_ran),
                     'processed' => $row->processed_id !== null,
                     // Null until processed; false until a nightly run has taken it in (Coaching, Sessions,
                     // Positioning and Objectives leave it out until then)

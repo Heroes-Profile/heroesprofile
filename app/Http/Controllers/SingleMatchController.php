@@ -9,6 +9,7 @@ use App\Models\ReplayExperienceBreakdownBlob;
 use App\Rules\ReplayIDValidation;
 use App\Services\GlobalDataService;
 use App\Support\GameLength;
+use App\Support\MmrStatus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,39 @@ class SingleMatchController extends Controller
         }
 
         return $this->fullBattletags ? $battletag : explode('#', $battletag)[0];
+    }
+
+    /** Null until the game is rated */
+    private function mmr($rating): ?float
+    {
+        return $rating === null ? null : round(1800 + 40 * $rating);
+    }
+
+    private function mmrChange($rating, $change): ?float
+    {
+        return $rating === null ? null : round($change, 2);
+    }
+
+    /** Whether the game's MMR has been calculated yet, for the match page to check until it is */
+    public function getMmrStatus(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'replayID' => ['required', 'integer', new ReplayIDValidation],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'failure to validate inputs'], 422);
+        }
+
+        $replayID = (int) $request['replayID'];
+
+        if (! $this->globalDataService->canViewMatchReplay($replayID)) {
+            return $this->denyUnauthorizedCustomMatch();
+        }
+
+        $mmrRan = DB::table('replay')->where('replayID', $replayID)->value('mmr_ran');
+
+        return ['mmr_status' => MmrStatus::of($mmrRan)];
     }
 
     public function withFullBattletags(): self
@@ -273,6 +307,7 @@ class SingleMatchController extends Controller
                 return $query->addSelect([
                     $this->schema.'.replay.game_type',
                     $this->schema.'.replay.date_added',
+                    $this->schema.'.replay.mmr_ran',
                     $this->schema.'.player.player_conservative_rating',
                     $this->schema.'.player.player_change',
                     $this->schema.'.player.hero_conservative_rating',
@@ -352,6 +387,8 @@ class SingleMatchController extends Controller
                 // For links to the MMR page, which takes ?game_type= by short name
                 'game_type_short' => ! $this->esport ? $this->globalDataService->getGameTypeIDtoString()[$replayGroup[0]->game_type]['short_name'] : null,
                 'game_date' => $replayGroup[0]->game_date,
+                // Null for esports, which have no MMR
+                'mmr_status' => $this->esport ? null : MmrStatus::of($replayGroup[0]->mmr_ran),
                 'game_map' => $maps[$replayGroup[0]->game_map],
                 'game_length' => $timeFormat,
                 'winner' => ($replayGroup[0]->team == 0 && $replayGroup[0]->winner == 1) ? 0 : 1,
@@ -467,17 +504,17 @@ class SingleMatchController extends Controller
                         'avg_hero_level' => $containsAccount ? null : $avg_hero_level,
                         'account_level' => ($this->esport || $containsAccount) ? null : $row->account_level,
                         'player_conservative_rating' => ($this->esport || $containsAccount) ? null : $row->player_conservative_rating,
-                        'player_mmr' => ($this->esport || $containsAccount) ? null : round(1800 + 40 * $row->player_conservative_rating),
-                        'player_change' => ($this->esport || $containsAccount) ? null : round($row->player_change, 2),
+                        'player_mmr' => ($this->esport || $containsAccount) ? null : $this->mmr($row->player_conservative_rating),
+                        'player_change' => ($this->esport || $containsAccount) ? null : $this->mmrChange($row->player_conservative_rating, $row->player_change),
                         'hero_conservative_rating' => ($this->esport || $containsAccount) ? null : $row->hero_conservative_rating,
-                        'hero_mmr' => ($this->esport || $containsAccount) ? null : round(1800 + 40 * $row->hero_conservative_rating),
-                        'hero_change' => ($this->esport || $containsAccount) ? null : round($row->hero_change, 2),
+                        'hero_mmr' => ($this->esport || $containsAccount) ? null : $this->mmr($row->hero_conservative_rating),
+                        'hero_change' => ($this->esport || $containsAccount) ? null : $this->mmrChange($row->hero_conservative_rating, $row->hero_change),
                         'role_conservative_rating' => ($this->esport || $containsAccount) ? null : $row->role_conservative_rating,
-                        'role_mmr' => ($this->esport || $containsAccount) ? null : round(1800 + 40 * $row->role_conservative_rating),
-                        'role_change' => ($this->esport || $containsAccount) ? null : round($row->role_change, 2),
+                        'role_mmr' => ($this->esport || $containsAccount) ? null : $this->mmr($row->role_conservative_rating),
+                        'role_change' => ($this->esport || $containsAccount) ? null : $this->mmrChange($row->role_conservative_rating, $row->role_change),
                         // Null for brawls and games the map MMR hasn't reached
-                        'map_mmr' => ($this->esport || $containsAccount || $row->map_conservative_rating === null) ? null : round(1800 + 40 * $row->map_conservative_rating),
-                        'map_change' => ($this->esport || $containsAccount || $row->map_conservative_rating === null) ? null : round($row->map_change, 2),
+                        'map_mmr' => ($this->esport || $containsAccount) ? null : $this->mmr($row->map_conservative_rating),
+                        'map_change' => ($this->esport || $containsAccount) ? null : $this->mmrChange($row->map_conservative_rating, $row->map_change),
                         'score' => [
                             'level' => $row->level,
                             'takedowns' => $row->takedowns,

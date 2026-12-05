@@ -3,7 +3,7 @@
   <!-- Phones: the compact row as two short lines -->
   <match-row-mobile v-if="compact" class="md:hidden !mb-0" bg="group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2" :href="getHref()" :hero="data.hero" :title="$mapName(data.game_map)" :date="formatRowDate(data.game_date)" :winner="data.winner === 1" :result="data.winner === 1 ? 'Win' : 'Loss'" :map-art="data.game_map.sanitized_map_name" :action-icons="phoneActionIcons">
     <template v-if="esport">{{ $t('Game :game · Round :round · :team vs :team2', { game: data.game, round: data.round, team: $ngsTeam(data.own_team).name, team2: $ngsTeam(data.opponent_team).name }) }}</template>
-    <template v-else>{{ $t(data.game_type.name) }} · <span class="text-white font-medium">{{ data.player_mmr.toLocaleString('en-US') }}</span><span v-if="data.player_change !== null" :class="data.player_change >= 0 ? 'text-win' : 'text-loss'"> ({{ data.player_change > 0 ? '+' : '' }}{{ data.player_change.toFixed(2) }})</span><template v-if="data.kills !== undefined"> · {{ data.kills }}/{{ data.deaths }}/{{ data.assists }}</template></template>
+    <template v-else>{{ $t(data.game_type.name) }}<template v-if="data.player_mmr != null"> · <span class="text-white font-medium">{{ data.player_mmr.toLocaleString('en-US') }}</span><span v-if="data.player_change !== null" :class="data.player_change >= 0 ? 'text-win' : 'text-loss'"> ({{ data.player_change > 0 ? '+' : '' }}{{ data.player_change.toFixed(2) }})</span></template><template v-else-if="data.mmr_status === 'pending'"> · <span class="italic">{{ $t('Pending') }}</span></template><template v-if="data.kills !== undefined"> · {{ data.kills }}/{{ data.deaths }}/{{ data.assists }}</template></template>
   </match-row-mobile>
   <!-- One line per game: the match history's Compact view -->
   <div v-if="compact" class="max-md:hidden group/row relative flex items-center justify-between rounded overflow-hidden group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2">
@@ -29,7 +29,8 @@
       <span class="text-sm text-subtext truncate">{{ $t('vs :team', { team: $ngsTeam(data.opponent_team).name }) }}</span>
     </div>
     <div v-else class="relative w-[8.125rem] shrink-0 px-4 flex flex-col">
-      <span class="text-2xl font-semibold">{{ data.player_mmr.toLocaleString('en-US') }}</span>
+      <span v-if="data.player_mmr != null" class="text-2xl font-semibold">{{ data.player_mmr.toLocaleString('en-US') }}</span>
+      <span v-else-if="data.mmr_status === 'pending'" class="text-sm text-subtext italic">{{ $t('Pending') }}</span>
       <span v-if="data.player_change !== null" class="text-sm font-medium" :class="data.player_change >= 0 ? 'text-win' : 'text-loss'">{{ data.player_change > 0 ? '+' : '' }}{{ data.player_change.toFixed(2) }}</span>
     </div>
     <!-- Esports rows give this space to the teams -->
@@ -85,9 +86,10 @@
 
     <div v-else class="relative flex gap-3 md:gap-4 items-center px-4 w-full 2xl:w-[31rem] shrink-0">
       <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-1 min-w-0 2xl:flex-none 2xl:w-[6.5rem]">
-        <template v-if="stat.value !== null && stat.value !== undefined">
+        <template v-if="(stat.value !== null && stat.value !== undefined) || stat.pending">
           <span class="text-sm 2xl:text-base font-medium text-subtext whitespace-nowrap truncate" :title="$t(stat.title)">{{ $t(stat.title) }}</span>
-          <span class="text-xl md:text-2xl font-semibold">{{ stat.value.toLocaleString('en-US') }}</span>
+          <span v-if="stat.pending" class="text-sm text-subtext italic">{{ $t('Pending') }}</span>
+          <span v-else class="text-xl md:text-2xl font-semibold">{{ stat.value.toLocaleString('en-US') }}</span>
           <span v-if="stat.change !== null && stat.change !== undefined" class="text-sm font-medium" :class="stat.change >= 0 ?'text-win' : 'text-loss'">{{ stat.change > 0 ? '+' : '' }}{{ Number(stat.change).toFixed(2) }}</span>
         </template>
       </div>
@@ -239,10 +241,12 @@ import { siteLocale } from '../utils/translate';
     computed: {
       mmrStats(){
         const hasChange = this.data.player_change !== null;
+        // Map MMR is left out of Pending: brawls never get one
+        const pending = this.data.mmr_status === 'pending';
         return [
-          { title: 'Player MMR', value: this.data.player_mmr, change: hasChange ? this.data.player_change : null },
-          { title: 'Hero MMR', value: this.data.hero_mmr, change: hasChange ? this.data.hero_change : null },
-          { title: 'Role MMR', value: this.data.role_mmr, change: hasChange ? this.data.role_change : null },
+          { title: 'Player MMR', value: this.data.player_mmr, change: hasChange ? this.data.player_change : null, pending },
+          { title: 'Hero MMR', value: this.data.hero_mmr, change: hasChange ? this.data.hero_change : null, pending },
+          { title: 'Role MMR', value: this.data.role_mmr, change: hasChange ? this.data.role_change : null, pending },
           { title: 'Map MMR', value: this.data.map_mmr, change: hasChange ? this.data.map_change : null },
         ];
       },

@@ -16,6 +16,7 @@ use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
 use App\Support\GameLength;
 use App\Support\GlobalCacheKey;
+use App\Support\MmrStatus;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -337,6 +338,7 @@ class PlayerMatchHistory extends Controller
                 'replay.game_type AS game_type',
                 'replay.game_date as game_date',
                 'replay.game_map AS game_map',
+                'replay.mmr_ran AS mmr_ran',
                 'player.winner AS winner',
                 'player.hero AS hero',
                 'player_conservative_rating',
@@ -380,15 +382,14 @@ class PlayerMatchHistory extends Controller
 
             $item->game_map = $maps[$item->game_map];
 
-            $item->player_mmr = round(1800 + (40 * $item->player_conservative_rating));
-            $item->player_change = $item->player_change;
-            $item->hero_mmr = round(1800 + (40 * $item->hero_conservative_rating));
-            $item->hero_change = $item->hero_change;
-            $item->role_mmr = round(1800 + (40 * $item->role_conservative_rating));
-            $item->role_change = $item->role_change;
-            // A game whose MMR is not calculated yet has no map rating
-            $item->map_mmr = $item->map_conservative_rating === null ? null : round(1800 + (40 * $item->map_conservative_rating));
-            $item->map_change = $item->map_conservative_rating === null ? null : $item->map_change;
+            // Null until the game is rated; map MMR stays null for brawls
+            foreach (['player', 'hero', 'role', 'map'] as $type) {
+                $rating = $item->{"{$type}_conservative_rating"};
+                $item->{"{$type}_mmr"} = $rating === null ? null : round(1800 + (40 * $rating));
+                $item->{"{$type}_change"} = $rating === null ? null : $item->{"{$type}_change"};
+            }
+            $item->mmr_status = MmrStatus::of($item->mmr_ran);
+            unset($item->mmr_ran);
 
             if ($item->level_one) {
                 if ($item->level_one != 0) {

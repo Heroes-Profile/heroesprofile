@@ -399,12 +399,12 @@
             <hero-image-wrapper :size="'medium'" :hero="item.hero" :mobileClick="true"></hero-image-wrapper><a v-if="!item.check" :href="'/Player/' + item.battletag + '/' + item.blizz_id + '/' + data.region + '/MMR'">{{ item.battletag }}</a><span v-else>Hidden</span>
           </div>
         </td>
-        <td>{{ Math.round(item.player_mmr - item.player_change)  }}</td>
-        <td>{{ Math.round(item.hero_mmr - item.hero_change) }}</td>
-        <td>{{ Math.round(item.role_mmr - item.role_change)}}</td>
-        <td>{{ item.player_mmr }} ({{ item.player_change }})</td>
-        <td>{{ item.hero_mmr }} ({{ item.hero_change }})</td>
-        <td>{{ item.role_mmr }} ({{ item.role_change }})</td>
+        <td>{{ item.player_mmr == null ? '' : Math.round(item.player_mmr - item.player_change) }}</td>
+        <td>{{ item.hero_mmr == null ? '' : Math.round(item.hero_mmr - item.hero_change) }}</td>
+        <td>{{ item.role_mmr == null ? '' : Math.round(item.role_mmr - item.role_change) }}</td>
+        <td>{{ item.player_mmr == null ? '' : item.player_mmr + ' (' + item.player_change + ')' }}</td>
+        <td>{{ item.hero_mmr == null ? '' : item.hero_mmr + ' (' + item.hero_change + ')' }}</td>
+        <td>{{ item.role_mmr == null ? '' : item.role_mmr + ' (' + item.role_change + ')' }}</td>
       </tr>
       <tr>
         <td class="color-cell bg-blue text-white border-white border">Average</td>
@@ -452,12 +452,12 @@
             <hero-image-wrapper :size="'medium'" :hero="item.hero" :mobileClick="true"></hero-image-wrapper><a v-if="!item.check" :href="'/Player/' + item.battletag + '/' + item.blizz_id + '/' + data.region + '/MMR'">{{ item.battletag }}</a><span v-else>Hidden</span>
           </div>
         </td>
-        <td>{{ Math.round(item.player_mmr - item.player_change)  }}</td>
-        <td>{{ Math.round(item.hero_mmr - item.hero_change) }}</td>
-        <td>{{ Math.round(item.role_mmr - item.role_change)}}</td>
-        <td>{{ item.player_mmr }} ({{ item.player_change }})</td>
-        <td>{{ item.hero_mmr }} ({{ item.hero_change }})</td>
-        <td>{{ item.role_mmr }} ({{ item.role_change }})</td>
+        <td>{{ item.player_mmr == null ? '' : Math.round(item.player_mmr - item.player_change) }}</td>
+        <td>{{ item.hero_mmr == null ? '' : Math.round(item.hero_mmr - item.hero_change) }}</td>
+        <td>{{ item.role_mmr == null ? '' : Math.round(item.role_mmr - item.role_change) }}</td>
+        <td>{{ item.player_mmr == null ? '' : item.player_mmr + ' (' + item.player_change + ')' }}</td>
+        <td>{{ item.hero_mmr == null ? '' : item.hero_mmr + ' (' + item.hero_change + ')' }}</td>
+        <td>{{ item.role_mmr == null ? '' : item.role_mmr + ' (' + item.role_change + ')' }}</td>
       </tr>
       <tr>
         <td class="color-cell bg-blue text-white border-white border">Average</td>
@@ -798,7 +798,12 @@
         return 0;
       }
 
-      const filteredData = data.filter(obj => obj.blizz_id !== null);
+      // Games not rated yet have null MMR
+      const mmrKey = type.replace('prev_', '');
+      const filteredData = data.filter(obj => obj.blizz_id !== null && (!mmrKey.endsWith('_mmr') || obj[mmrKey] != null));
+      if (filteredData.length === 0) {
+        return '';
+      }
 
       let sum;
       if (type === "prev_player_mmr") {

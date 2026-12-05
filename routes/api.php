@@ -242,6 +242,7 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/awards/games', [PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
 
     Route::post('match/single', [SingleMatchController::class, 'getData']);
+    Route::post('match/single/mmr', [SingleMatchController::class, 'getMmrStatus'])->middleware('throttle:60,1');
     Route::post('prematch', [PreMatchController::class, 'getData']);
     Route::post('prematch/recent', [PreMatchController::class, 'getRecentGames']);
     Route::post('prematch/mode', [PreMatchController::class, 'getMode']);

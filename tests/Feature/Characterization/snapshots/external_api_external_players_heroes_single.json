@@ -1156,6 +1156,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2925,
                     "hero_mmr": 2408,
                     "role_mmr": 2850,
@@ -1362,6 +1363,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2935,
                     "hero_mmr": 2430,
                     "role_mmr": 2850,
@@ -1568,6 +1570,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2947,
                     "hero_mmr": 2469,
                     "role_mmr": 2852,
@@ -1753,6 +1756,7 @@
                         "is_quest": null
                     },
                     "level_twenty": null,
+                    "mmr_status": "rated",
                     "player_mmr": 2961,
                     "hero_mmr": 2443,
                     "role_mmr": 2855,
@@ -1959,6 +1963,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2986,
                     "hero_mmr": 2462,
                     "role_mmr": 2878,
@@ -2144,6 +2149,7 @@
                         "is_quest": null
                     },
                     "level_twenty": null,
+                    "mmr_status": "rated",
                     "player_mmr": 3016,
                     "hero_mmr": 2488,
                     "role_mmr": 2881,
@@ -2350,6 +2356,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 3026,
                     "hero_mmr": 2454,
                     "role_mmr": 2862,
