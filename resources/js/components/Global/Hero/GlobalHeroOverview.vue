@@ -7,6 +7,11 @@
           <template #headingText>
             <hero-heading-select :heroes="heroes" :value="inputhero.id" textclass="" @hero-changed="changeHero"></hero-heading-select>
           </template>
+          <!-- Back to every hero, as on the hero pages. On desktop it hangs above the name without taking height, so the
+               heading still ends level with the filter card -->
+          <template #aboveHeading>
+            <a href="/Global/Hero" class="inline-flex max-md:flex max-md:w-fit max-md:mx-auto max-md:mb-1 md:absolute md:-translate-y-full items-center text-sm font-normal text-lteal link-back">{{ $t('All heroes') }}</a>
+          </template>
         </page-heading>
       </template>
       <filters

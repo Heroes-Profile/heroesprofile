@@ -359,7 +359,7 @@
               ></nav-search-flyout>
               <a href="{{ $esportPlayerUrl }}/Match/History{{ $esportQuery }}">{{ __('Match History') }}</a>
               <a href="{{ $esportPlayerUrl }}/Match/Latest{{ $esportQuery }}">{{ __('Latest Match') }}</a>
-              <remove-battletag-nav :index="{{ $index }}" class="remove-account text-right bg-surface-3"></remove-battletag-nav>
+              <remove-battletag-nav :index="{{ $index }}" class="remove-account bg-red text-white"></remove-battletag-nav>
             </div>
         </div>
       </div>
@@ -418,7 +418,7 @@
               <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Awards">{{ __('Awards') }}</a>
               <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Match/History">{{ __('Match History') }}</a>
               <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}/Match/Latest">{{ __('Latest Match') }}</a>
-              <remove-battletag-nav :index="{{ $index }}" class="remove-account text-right bg-surface-3"></remove-battletag-nav>
+              <remove-battletag-nav :index="{{ $index }}" class="remove-account bg-red text-white"></remove-battletag-nav>
             </div>
         </div>
       </div>

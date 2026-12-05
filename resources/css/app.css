@@ -553,8 +553,9 @@ nav .search-component{
     right: -0.625rem;
   }
 }
+/* Remove from the recent list: a red button at the foot of the battletag menu, as the nav's other red button */
 .nav-dropdown a.remove-account {
-  @apply hover:bg-surface-4;
+  @apply hover:bg-lred;
 }
 
 @media (max-width: 1023.98px) {
@@ -689,6 +690,11 @@ input[type="radio"].form-checkbox:checked{
 .rounded-table{
   @apply border-separate border-spacing-0 rounded-lg overflow-clip;
   background-color: transparent !important;
+  /* Table text doesn't shrink with the site scale below 2133px, so it stays near the old design's size */
+  font-size: max(1rem, 16px);
+}
+.rounded-table th{
+  font-size: max(0.875rem, 14px);
 }
 .rounded-table tbody{
   @apply bg-gray-light;
@@ -812,6 +818,11 @@ thead{
 }
 thead input{
   user-select: text;
+}
+/* An open header search (search-input collapsible) is just text on the header, so while it's open whatever shares its
+   header cell (the column's label and sort arrow) is hidden rather than showing through */
+:has(> .search-input-collapsible.is-open, > * > .search-input-collapsible.is-open) > :not(.search-input-collapsible):not(:has(.search-input-collapsible)){
+  visibility: hidden;
 }
 /* Buttons, and links styled as buttons, don't highlight their text on a quick double click */
 button, .btn, [role="button"]{

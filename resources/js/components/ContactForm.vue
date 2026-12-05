@@ -43,7 +43,13 @@
               <span class="font-semibold">{{ $t(link.title) }}</span>
               <span class="text-sm text-subtext [overflow-wrap:anywhere]">{{ link.external ? $t(link.subtitle) : link.subtitle }}</span>
             </span>
-            <basil-icon name="arrow-small" class="ml-auto shrink-0 text-sm"></basil-icon>
+            <!-- Chrome does nothing on a mailto link when Windows has no email app, so the address can be copied too
+                 (the build code's copy pill); the click copies without following the link -->
+            <button v-if="link.copy" type="button" class="group/copy ml-auto shrink-0 inline-flex items-center gap-2 rounded bg-black/20 hover:bg-black/30 transition-colors px-3 py-1.5 text-sm text-white" :title="emailCopied ? $t('Copied') : $t('Copy email address')" :aria-label="emailCopied ? $t('Copied') : $t('Copy email address')" @click.stop.prevent="copyEmail(link.copy)">
+              {{ $t('Copy') }}
+              <i :class="[emailCopied ? 'fas fa-check text-lteal' : 'fas fa-copy group-hover/copy:text-lteal', 'text-xs transition-colors']"></i>
+            </button>
+            <basil-icon name="arrow-small" :class="['shrink-0 text-sm', { 'ml-auto': !link.copy }]"></basil-icon>
           </a>
         </div>
       </panel-box>
@@ -80,12 +86,13 @@ export default {
       },
       // The same addresses the nav's Help and Donate menus use
       otherWays: [
-        { title: 'Email', subtitle: 'Zemill@heroesprofile.com', href: 'mailto:zemill@heroesprofile.com', icon: 'fas fa-at', iconClass: 'bg-teal/20 text-lteal' },
+        { title: 'Email', subtitle: 'Zemill@heroesprofile.com', href: 'mailto:zemill@heroesprofile.com', copy: 'zemill@heroesprofile.com', icon: 'fas fa-at', iconClass: 'bg-teal/20 text-lteal' },
         { title: 'Report a bug', subtitle: 'Open an issue on GitHub', href: 'https://github.com/Heroes-Profile/heroesprofile/issues/new?assignees=&labels=&projects=&template=bug_report.md', icon: 'fas fa-bullhorn', iconClass: 'bg-red/20 text-lred', external: true },
         { title: 'Request a feature', subtitle: 'Start a discussion on GitHub', href: 'https://github.com/Heroes-Profile/heroesprofile/discussions/new?category=ideas', icon: 'fas fa-square-plus', iconClass: 'bg-blue/60 text-[#5aa9ff]', external: true },
         { title: 'Patreon', subtitle: 'Support the site and remove ads', href: 'https://www.patreon.com/heroesprofile', icon: 'fas fa-heart', iconClass: 'bg-red/20 text-lred', external: true },
       ],
       emailSent: false,
+      emailCopied: false,
       sendError: null,
     }
   },
@@ -99,6 +106,17 @@ export default {
   watch: {
   },
   methods: {
+    async copyEmail(address) {
+      try {
+        await navigator.clipboard.writeText(address);
+      } catch (error) {
+        // The browser refused the clipboard
+        return;
+      }
+      this.emailCopied = true;
+      clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => { this.emailCopied = false; }, 2000);
+    },
     loadRecaptcha() {
       // Load reCAPTCHA script if not already loaded
       if (!window.grecaptcha && this.recaptchaSiteKey) {
