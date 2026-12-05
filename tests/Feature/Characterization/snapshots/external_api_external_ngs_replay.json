@@ -8,6 +8,7 @@
         "game_type": null,
         "game_type_short": null,
         "game_date": "2020-07-20 01:33:45",
+        "mmr_status": null,
         "game_map": {
             "map_id": 12,
             "name": "Towers of Doom",

@@ -835,17 +835,15 @@ class PlayerController extends Controller
                 }
             }
 
-            foreach (['player', 'hero', 'role'] as $type) {
-                $rating = $match["{$type}_conservative_rating"];
-                $match["{$type}_conservative_rating"] = round($rating, 2);
-                $match["{$type}_mmr"] = round(1800 + 40 * $rating);
-                $match["{$type}_change"] = round($match["{$type}_change"], 2);
+            // Null until the game is rated; map MMR stays null for brawls
+            $match['mmr_status'] = $match['player_conservative_rating'] !== null ? 'rated' : (! empty($match['mmr_failed']) ? 'failed' : 'pending');
+            unset($match['mmr_failed']);
+            foreach (['player', 'hero', 'role', 'map'] as $type) {
+                $rating = $match["{$type}_conservative_rating"] ?? null;
+                $match["{$type}_conservative_rating"] = $rating === null ? null : round($rating, 2);
+                $match["{$type}_mmr"] = $rating === null ? null : round(1800 + 40 * $rating);
+                $match["{$type}_change"] = $rating === null ? null : round($match["{$type}_change"], 2);
             }
-
-            // A game whose MMR is not calculated yet has no map rating
-            $mapRating = $match['map_conservative_rating'] ?? null;
-            $match['map_mmr'] = $mapRating === null ? null : round(1800 + 40 * $mapRating);
-            $match['map_change'] = $mapRating === null ? null : round($match['map_change'], 2);
 
             // Matches cached before these fields existed don't have them
             if (! empty($match['players'])) {
@@ -870,9 +868,10 @@ class PlayerController extends Controller
     private function refreshPendingRatings(string $paramsHash, array $state, $blizz_id): array
     {
         $ratings = [];
+        $failed = [];
 
         foreach ($state['matches'] as $match) {
-            if (round(1800 + 40 * $match['player_conservative_rating']) != 1800) {
+            if (round(1800 + 40 * $match['player_conservative_rating']) != 1800 || ! empty($match['mmr_failed'])) {
                 continue;
             }
 
@@ -880,17 +879,24 @@ class PlayerController extends Controller
 
             if ($updated && round(1800 + 40 * $updated->player_conservative_rating) != 1800) {
                 $ratings[$match['replayID']] = $updated;
+            } elseif ($updated && $updated->mmr_ran == -1) {
+                // The calculator couldn't rate it, so it never will: stop looking
+                $failed[$match['replayID']] = true;
             }
         }
 
-        if (! $ratings) {
+        if (! $ratings && ! $failed) {
             return $state;
         }
 
-        $apply = function (array $state) use ($ratings) {
+        $apply = function (array $state) use ($ratings, $failed) {
             $state['matches'] = $this->stateMatches($state);
 
             foreach ($state['matches'] as &$match) {
+                if (isset($failed[$match['replayID']])) {
+                    $match['mmr_failed'] = true;
+                }
+
                 if (! $rating = $ratings[$match['replayID']] ?? null) {
                     continue;
                 }
@@ -933,9 +939,10 @@ class PlayerController extends Controller
 
     private function getUpdatedMMRValues($replayID, $blizz_id)
     {
-        return Player::select('player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change')
-            ->where('replayID', $replayID)
-            ->where('blizz_id', $blizz_id)
+        return Player::join('replay', 'replay.replayID', '=', 'player.replayID')
+            ->select('player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change', 'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change', 'replay.mmr_ran')
+            ->where('player.replayID', $replayID)
+            ->where('player.blizz_id', $blizz_id)
             ->first();
     }
 }

@@ -55,10 +55,10 @@
                     :title="$heroName(player.hero)"
                     :played-by="player.battletag"
                     :paragraph-two="$t('Account Level') + ': ' + player.account_level"
-                    :paragraph-three="$t('HP Player MMR') + ': ' + player.player_mmr"
-                    :paragraph-four="$t('HP Hero MMR') + ': ' + player.hero_mmr"
-                    :paragraph-five="$t('HP Role MMR') + ': ' + player.role_mmr"
-                    :paragraph-six="player.map_mmr != null ? $t('HP Map MMR') + ': ' + player.map_mmr : null"
+                    :paragraph-three="mmrLine('HP Player MMR', player.player_mmr)"
+                    :paragraph-four="mmrLine('HP Hero MMR', player.hero_mmr)"
+                    :paragraph-five="mmrLine('HP Role MMR', player.role_mmr)"
+                    :paragraph-six="mmrLine('HP Map MMR', player.map_mmr, true)"
                     :paragraph-seven="$t('Hero Level') + ': ' + player.hero_level"
                   ></image-hover-box>
                 </hero-image-wrapper>
@@ -196,7 +196,7 @@
         <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
         <!-- HP MMR Change: before → after, and the change, for each player -->
-        <panel-box v-if="!esport" :title="$t('HP MMR Change')" :subtitle="$t('Heroes Profile MMR before → after this match.')" :divider="false">
+        <panel-box v-if="!esport && data.mmr_status !== 'failed'" :title="$t('HP MMR Change')" :subtitle="$t('Heroes Profile MMR before → after this match.')" :divider="false">
           <scroll-hint-container>
             <table class="w-full min-w-[50rem] rounded-table sticky-first-column auto-width-table">
               <thead>
@@ -228,7 +228,8 @@
                     <!-- No divider between the value and its chevron -->
                     <td class="!border-r-0">
                       <span v-if="player.check" class="text-subtext">{{ $t('Hidden') }}</span>
-                      <!-- No map MMR for brawls or games it hasn't reached -->
+                      <span v-else-if="player[kind + '_mmr'] == null && mmrPending(kind == 'map')" class="text-subtext italic">{{ $t('Pending') }}</span>
+                      <!-- No map MMR for brawls -->
                       <span v-else-if="player[kind + '_mmr'] == null" class="text-subtext">—</span>
                       <span v-else class="inline-flex items-center gap-2 whitespace-nowrap">
                         <span class="text-subtext">{{ Math.round(player[kind + '_mmr'] - player[kind + '_change']) }}</span>
@@ -338,6 +339,10 @@
         loadError: null,
         userTimezone: moment.tz.guess(),
         data: null,
+        // Checks for the game's MMR while it's still being calculated
+        mmrPollTimer: null,
+        mmrPollStarted: null,
+        mmrChecking: false,
         // Match Scores: grouped by team until a column is clicked
         scoreSort: null,
         scoreSortDir: 'desc',
@@ -426,6 +431,7 @@
     },
     beforeUnmount() {
       window.removeEventListener('resize', this.measureNav);
+      this.stopMmrPoll();
     },
     computed: {
       advancedSections() {
@@ -556,12 +562,28 @@
         const averages = this.esport
           ? [{ title: this.$t('Hero Level'), value: this.getAverageValue('avg_hero_level', players) }]
           : [
-            { title: this.$t('HP MMR'), value: this.getAverageValue('player_mmr', players) },
-            { title: this.$t('HP Hero MMR'), value: this.getAverageValue('hero_mmr', players) },
-            { title: this.$t('HP Role MMR'), value: this.getAverageValue('role_mmr', players) },
+            ...(this.data.mmr_status === 'failed' ? [] : [
+              { title: this.$t('HP MMR'), value: this.averageMmr('player_mmr', players) },
+              { title: this.$t('HP Hero MMR'), value: this.averageMmr('hero_mmr', players) },
+              { title: this.$t('HP Role MMR'), value: this.averageMmr('role_mmr', players) },
+            ]),
             { title: this.$t('Account Level'), value: this.getAverageValue('account_level', players) },
           ];
         return { totals, averages };
+      },
+      // Waiting on the MMR calculator; brawls never get a map MMR
+      mmrPending(isMap = false) {
+        return this.data.mmr_status === 'pending' && !(isMap && this.data.game_map?.type === 'brawl');
+      },
+      // A hover line: the MMR, Pending until it's calculated, or nothing
+      mmrLine(label, value, isMap = false) {
+        if (value != null) {
+          return this.$t(label) + ': ' + value;
+        }
+        return this.mmrPending(isMap) ? this.$t(label) + ': ' + this.$t('Pending') : null;
+      },
+      averageMmr(key, players) {
+        return this.mmrPending() ? this.$t('Pending') : this.getAverageValue(key, players.filter(player => player[key] != null));
       },
       mapBans(team) {
         const bans = team == 0 ? this.data.map_bans?.team_zero_ban_data : this.data.map_bans?.team_one_ban_data;
@@ -647,6 +669,7 @@
         }
 
         this.data = response.data;
+        this.startMmrPoll();
       }catch(error){
         if (error.response?.data?.status === 'incomplete') {
           window.location.href = '/';
@@ -667,6 +690,67 @@
     cancelAxiosRequest() {
       if (this.cancelTokenSource) {
         this.cancelTokenSource.cancel('Request canceled by user');
+      }
+    },
+    // A game uploaded before the MMR calculator reached it: check every 5 seconds for 5 minutes, then fill it in
+    startMmrPoll() {
+      if (this.esport || this.data?.mmr_status !== 'pending' || this.mmrPollTimer) {
+        return;
+      }
+      this.mmrPollStarted = Date.now();
+      this.mmrPollTimer = setInterval(this.checkMmr, 5000);
+      document.addEventListener('visibilitychange', this.onMmrVisible);
+    },
+    stopMmrPoll() {
+      clearInterval(this.mmrPollTimer);
+      this.mmrPollTimer = null;
+      document.removeEventListener('visibilitychange', this.onMmrVisible);
+    },
+    // Browsers slow timers in background tabs; check as soon as the page is looked at
+    onMmrVisible() {
+      if (document.visibilityState === 'visible') {
+        this.checkMmr();
+      }
+    },
+    async checkMmr() {
+      if (!this.mmrPollTimer || this.mmrChecking) {
+        return;
+      }
+      if (Date.now() - this.mmrPollStarted > 5 * 60 * 1000) {
+        this.stopMmrPoll();
+        return;
+      }
+      this.mmrChecking = true;
+      try {
+        const response = await this.$axios.post('/api/v1/match/single/mmr', { replayID: this.replayid });
+        if (response.data?.mmr_status && response.data.mmr_status !== 'pending') {
+          this.stopMmrPoll();
+          await this.reloadQuietly();
+        }
+      } catch (e) {
+        // Tried again on the next tick
+      } finally {
+        this.mmrChecking = false;
+      }
+    },
+    // The match again behind what's shown, so nothing blanks while it loads
+    async reloadQuietly() {
+      try {
+        const response = await this.$axios.post('/api/v1/match/single', {
+          esport: this.esport,
+          replayID: this.replayid,
+          tournament: this.tournament,
+        });
+        if (response.data?.game_map) {
+          this.data = response.data;
+          this.$nextTick(() => {
+            if (this.windowWidth < 1500) {
+              this.resizeTables();
+            }
+          });
+        }
+      } catch (e) {
+        // Kept as it was
       }
     },
     getAverageValue(type, data) {

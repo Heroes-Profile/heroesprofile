@@ -1214,6 +1214,7 @@
                         "is_quest": null
                     },
                     "level_twenty": null,
+                    "mmr_status": "rated",
                     "player_mmr": 2975,
                     "hero_mmr": 1907,
                     "role_mmr": 2868,
@@ -1420,6 +1421,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2940,
                     "hero_mmr": 2891,
                     "role_mmr": 2861,
@@ -1626,6 +1628,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2899,
                     "hero_mmr": 2432,
                     "role_mmr": 2809,
@@ -1832,6 +1835,7 @@
                         "raw_description": null,
                         "is_quest": null
                     },
+                    "mmr_status": "rated",
                     "player_mmr": 2898,
                     "hero_mmr": 1839,
                     "role_mmr": 2790,
@@ -2017,6 +2021,7 @@
                         "is_quest": null
                     },
                     "level_twenty": null,
+                    "mmr_status": "rated",
                     "player_mmr": 2879,
                     "hero_mmr": 1918,
                     "role_mmr": 2748,
@@ -2202,6 +2207,7 @@
                         "is_quest": null
                     },
                     "level_twenty": null,
+                    "mmr_status": "rated",
                     "player_mmr": 2873,
                     "hero_mmr": 1978,
                     "role_mmr": 2734,

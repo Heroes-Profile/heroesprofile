@@ -41,7 +41,8 @@
             <span v-if="row.player_change !== null" :class="['sm:hidden ml-1', row.player_change >= 0 ? 'text-win' : 'text-loss']">{{ (row.player_change >= 0 ? '+' : '') + Number(row.player_change).toFixed(2) }}</span>
           </td>
           <td class="px-4 max-sm:px-1.5 py-3 text-center max-sm:hidden">
-            <span>
+            <span v-if="row.player_mmr == null && row.mmr_status === 'pending'" class="text-subtext italic">{{ $t('Pending') }}</span>
+            <span v-else-if="row.player_mmr != null">
               {{ row.player_mmr.toLocaleString('en-US') }}
               <span v-if="row.player_change !== null" :class="row.player_change >= 0 ? 'text-win' : 'text-loss'">({{ (row.player_change >= 0 ? '+' : '') + Number(row.player_change).toFixed(2) }})</span>
             </span>

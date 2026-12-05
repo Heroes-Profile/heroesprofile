@@ -817,6 +817,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2916,
                 "hero_mmr": 2432,
                 "role_mmr": 2940,
@@ -1144,6 +1145,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2911,
                 "hero_mmr": 1932,
                 "role_mmr": 2936,
@@ -1340,6 +1342,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2914,
                 "hero_mmr": 2379,
                 "role_mmr": 2939,
@@ -1661,6 +1664,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2912,
                 "hero_mmr": 2563,
                 "role_mmr": 2550,
@@ -1955,6 +1959,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2916,
                 "hero_mmr": 1814,
                 "role_mmr": 2608,
@@ -2172,6 +2177,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2922,
                 "hero_mmr": 2330,
                 "role_mmr": 2557,
@@ -2520,6 +2526,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2920,
                 "hero_mmr": 2364,
                 "role_mmr": 2937,

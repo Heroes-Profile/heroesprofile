@@ -539,17 +539,14 @@ class PlayerHeroesMapsRolesController extends Controller
                     $game[$level] = $game[$level] && isset($talentData[$game[$level]]) ? $talentData[$game[$level]] : null;
                 }
 
-                $game['player_mmr'] = round(1800 + 40 * $game['player_conservative_rating']);
-                $game['hero_mmr'] = round(1800 + 40 * $game['hero_conservative_rating']);
-                $game['role_mmr'] = round(1800 + 40 * $game['role_conservative_rating']);
-
-                $game['player_change'] = round($game['player_change'], 2);
-                $game['hero_change'] = round($game['hero_change'], 2);
-                $game['role_change'] = round($game['role_change'], 2);
-
-                // A game whose MMR is not calculated yet has no map rating
-                $game['map_mmr'] = $game['map_conservative_rating'] === null ? null : round(1800 + 40 * $game['map_conservative_rating']);
-                $game['map_change'] = $game['map_conservative_rating'] === null ? null : round($game['map_change'], 2);
+                // Null until the game is rated; map MMR stays null for brawls
+                $game['mmr_status'] = $game['player_conservative_rating'] !== null ? 'rated' : (! empty($game['mmr_failed']) ? 'failed' : 'pending');
+                unset($game['mmr_failed']);
+                foreach (['player', 'hero', 'role', 'map'] as $type) {
+                    $rating = $game["{$type}_conservative_rating"];
+                    $game["{$type}_mmr"] = $rating === null ? null : round(1800 + 40 * $rating);
+                    $game["{$type}_change"] = $rating === null ? null : round($game["{$type}_change"], 2);
+                }
 
                 return $game;
             });
@@ -904,25 +901,31 @@ class PlayerHeroesMapsRolesController extends Controller
      */
     private function refreshPendingRatings(string $paramsHash, array $state, $blizz_id): array
     {
-        $pending = array_filter($state['latest'] ?? [], fn ($game) => round(1800 + 40 * $game['player_conservative_rating']) == 1800);
+        $pending = array_filter($state['latest'] ?? [], fn ($game) => round(1800 + 40 * $game['player_conservative_rating']) == 1800 && empty($game['mmr_failed']));
 
         if (! $pending) {
             return $state;
         }
 
-        $ratings = Player::select('replayID', 'player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change')
-            ->whereIn('replayID', array_column($pending, 'replayID'))
-            ->where('blizz_id', $blizz_id)
-            ->get()
-            ->reject(fn ($rating) => round(1800 + 40 * $rating->player_conservative_rating) == 1800)
-            ->keyBy('replayID');
+        $found = Player::join('replay', 'replay.replayID', '=', 'player.replayID')
+            ->select('player.replayID', 'player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change', 'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change', 'replay.mmr_ran')
+            ->whereIn('player.replayID', array_column($pending, 'replayID'))
+            ->where('player.blizz_id', $blizz_id)
+            ->get();
+        $ratings = $found->reject(fn ($rating) => round(1800 + 40 * $rating->player_conservative_rating) == 1800)->keyBy('replayID');
+        // The calculator couldn't rate these, so they never will be: stop looking
+        $failed = $found->where('mmr_ran', -1)->pluck('replayID')->flip();
 
-        if ($ratings->isEmpty()) {
+        if ($ratings->isEmpty() && $failed->isEmpty()) {
             return $state;
         }
 
-        $apply = function (array $state) use ($ratings) {
+        $apply = function (array $state) use ($ratings, $failed) {
             foreach ($state['latest'] as &$game) {
+                if ($failed->has($game['replayID'])) {
+                    $game['mmr_failed'] = true;
+                }
+
                 if (! $rating = $ratings->get($game['replayID'])) {
                     continue;
                 }

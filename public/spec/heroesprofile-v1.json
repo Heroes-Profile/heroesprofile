@@ -74416,6 +74416,9 @@
                                             "type": "string",
                                             "description": "When the match was played, as `YYYY-MM-DD HH:MM:SS` UTC."
                                         },
+                                        "mmr_status": {
+                                            "type": "null"
+                                        },
                                         "game_map": {
                                             "type": "object",
                                             "properties": {
@@ -75909,6 +75912,7 @@
                                         "replay_download_blocked",
                                         "game_type",
                                         "game_date",
+                                        "mmr_status",
                                         "game_map",
                                         "game_length",
                                         "winner",
@@ -83010,6 +83014,9 @@
                                                     "player_mmr": {
                                                         "type": "integer"
                                                     },
+                                                    "mmr_status": {
+                                                        "type": "string"
+                                                    },
                                                     "hero_mmr": {
                                                         "type": "integer"
                                                     },
@@ -83038,6 +83045,7 @@
                                                     "level_sixteen",
                                                     "level_twenty",
                                                     "player_mmr",
+                                                    "mmr_status",
                                                     "hero_mmr",
                                                     "role_mmr"
                                                 ]
@@ -88094,6 +88102,9 @@
                                                         "player_mmr": {
                                                             "type": "integer"
                                                         },
+                                                        "mmr_status": {
+                                                            "type": "string"
+                                                        },
                                                         "hero_mmr": {
                                                             "type": "integer"
                                                         },
@@ -88124,6 +88135,7 @@
                                                         "level_sixteen",
                                                         "level_twenty",
                                                         "player_mmr",
+                                                        "mmr_status",
                                                         "hero_mmr",
                                                         "role_mmr"
                                                     ]
@@ -92081,6 +92093,9 @@
                                                         "player_mmr": {
                                                             "type": "integer"
                                                         },
+                                                        "mmr_status": {
+                                                            "type": "string"
+                                                        },
                                                         "hero_mmr": {
                                                             "type": "integer"
                                                         },
@@ -92111,6 +92126,7 @@
                                                         "level_sixteen",
                                                         "level_twenty",
                                                         "player_mmr",
+                                                        "mmr_status",
                                                         "hero_mmr",
                                                         "role_mmr"
                                                     ]
@@ -93175,6 +93191,9 @@
                                                     "player_mmr": {
                                                         "type": "integer"
                                                     },
+                                                    "mmr_status": {
+                                                        "type": "string"
+                                                    },
                                                     "hero_mmr": {
                                                         "type": "integer"
                                                     },
@@ -93247,6 +93266,7 @@
                                                     "hero_id",
                                                     "game_type_id",
                                                     "player_mmr",
+                                                    "mmr_status",
                                                     "hero_mmr",
                                                     "role_mmr"
                                                 ]
@@ -102685,6 +102705,9 @@
                                                         "player_mmr": {
                                                             "type": "integer"
                                                         },
+                                                        "mmr_status": {
+                                                            "type": "string"
+                                                        },
                                                         "hero_mmr": {
                                                             "type": "integer"
                                                         },
@@ -102715,6 +102738,7 @@
                                                         "level_sixteen",
                                                         "level_twenty",
                                                         "player_mmr",
+                                                        "mmr_status",
                                                         "hero_mmr",
                                                         "role_mmr"
                                                     ]
@@ -104728,6 +104752,9 @@
                                             "type": "string",
                                             "description": "When the match was played, as `YYYY-MM-DD HH:MM:SS` UTC."
                                         },
+                                        "mmr_status": {
+                                            "type": "string"
+                                        },
                                         "game_map": {
                                             "type": "object",
                                             "properties": {
@@ -105824,6 +105851,7 @@
                                         "replay_download_blocked",
                                         "game_type",
                                         "game_date",
+                                        "mmr_status",
                                         "game_map",
                                         "game_length",
                                         "winner",
