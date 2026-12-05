@@ -143,6 +143,10 @@
             "q": "什么是天赋构建器？",
             "a": "<a href=\"/Global/Talents/Builder\" class=\"link\">天赋构建器</a>让你组建特定的天赋构筑，并查看该组合的胜率数据。用它基于真实比赛数据对比两套构筑非常方便。"
         },
+        "4fb43134dc8b74b1": {
+            "q": "我能查看某个英雄在每个版本中的表现吗？",
+            "a": "<p>可以，在该英雄的英雄概览页面查看，例如 <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>。将鼠标悬停在菜单中的<strong>英雄统计</strong>上并选择一名英雄，或使用页面顶部的英雄选择器。该页面涵盖自 2014 年以来上传的所有录像，不含镜像对局，并且每小时更新新的比赛。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部时间</strong>和<strong>最新版本</strong>卡片：胜率、场次、最佳和最差版本、选取率和禁用率。</li><li>一张<strong>按版本划分的图表</strong>，显示胜率、选取率、禁用率或热度。可以按主要版本、主要子版本或次要补丁分组，拖动图表下方的滑条进行缩放，并查看测试版、上线和 2.0 的起始位置。</li><li><strong>平均数据</strong>：所有版本中最多 40 项数据的每场平均值，每项数据均有按版本划分的图表。录像从 0.16 版本（2016 年 2 月）起才开始记录这些数据，因此更早的版本会显示为空缺。</li><li>所有版本的<strong>选择与禁用顺序</strong>和<strong>组队人数</strong>。较早的录像没有保存禁用、选秀顺序或组队信息，因此这些数据只统计包含相关信息的比赛。</li><li>自上线以来的<strong>热门构筑</strong>及其胜利概率。包含已不在游戏中的天赋的构筑会被隐藏，勾选“显示旧天赋”后才会显示。</li><li>所有版本中的最佳和最差<strong>地图</strong>、<strong>队友</strong>和<strong>对手</strong>。</li></ul><p>可按游戏模式和区域筛选。如只需查看当前版本，请使用<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>、<a href=\"/Global/Talents\" class=\"link\">天赋</a>及其他全球页面。</p>"
+        },
         "131c7f95c7434b69": {
             "q": "现在哪个英雄最强？",
             "a": "打开<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>。这里列出最新补丁中每个英雄的胜率、热门度、选取率和禁用率，顶部还可以展开强度榜。按<strong>胜率</strong>排序，并留意场次：场次少的英雄可能看起来比实际更强。用<strong>游戏模式</strong>和<strong>HP 玩家段位</strong>筛选，可以查看风暴联赛或你所在段位中最强的英雄。英雄的最佳天赋和构筑请看<a href=\"/Global/Talents\" class=\"link\">天赋</a>。"
@@ -150,10 +154,6 @@
         "970140e24d9bb059": {
             "q": "某个英雄的最佳构筑是什么？",
             "a": "在<a href=\"/Global/Talents\" class=\"link\">天赋</a>中打开该英雄，例如 <a href=\"/Global/Talents/Valla\" class=\"link\">/Global/Talents/Valla</a>。默认显示最新补丁。构筑表列出了 1 级到 20 级的完整构筑；按<strong>胜利概率</strong>排序，并查看比赛场次，因为场次较少的构筑可能看起来比实际更好。<strong>天赋构筑类型</strong>可在最常用构筑和不同的前期路线之间切换。上方的天赋表显示每个天赋单独的胜率，这与完整构筑的胜率并不相同。如需测试你自己的天赋组合，请使用<a href=\"/Global/Talents/Builder\" class=\"link\">天赋构建器</a>。"
-        },
-        "4fb43134dc8b74b1": {
-            "q": "我能查看某个英雄在每个版本中的表现吗？",
-            "a": "<p>可以，在该英雄的英雄概览页面查看，例如 <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>。将鼠标悬停在菜单中的<strong>英雄统计</strong>上并选择一名英雄，或使用页面顶部的英雄选择器。该页面涵盖自 2014 年以来上传的所有录像，不含镜像对局，并且每小时更新新的比赛。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部时间</strong>和<strong>最新版本</strong>卡片：胜率、场次、最佳和最差版本、选取率和禁用率。</li><li>一张<strong>按版本划分的图表</strong>，显示胜率、选取率、禁用率或热度。可以按主要版本、主要子版本或次要补丁分组，拖动图表下方的滑条进行缩放，并查看测试版、上线和 2.0 的起始位置。</li><li><strong>平均数据</strong>：所有版本中最多 40 项数据的每场平均值，每项数据均有按版本划分的图表。录像从 0.16 版本（2016 年 2 月）起才开始记录这些数据，因此更早的版本会显示为空缺。</li><li>所有版本的<strong>选择与禁用顺序</strong>和<strong>组队人数</strong>。较早的录像没有保存禁用、选秀顺序或组队信息，因此这些数据只统计包含相关信息的比赛。</li><li>自上线以来的<strong>热门构筑</strong>及其胜利概率。包含已不在游戏中的天赋的构筑会被隐藏，勾选“显示旧天赋”后才会显示。</li><li>所有版本中的最佳和最差<strong>地图</strong>、<strong>队友</strong>和<strong>对手</strong>。</li></ul><p>可按游戏模式和区域筛选。如只需查看当前版本，请使用<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>、<a href=\"/Global/Talents\" class=\"link\">天赋</a>及其他全球页面。</p>"
         },
         "2df01fc91ad6f6f6": {
             "q": "筛选功能如何使用？",
@@ -342,6 +342,10 @@
         "f9ae99a59d56f8f0": {
             "q": "Heroes Profile 有 API 吗？",
             "a": "有，我们提供公开 API。文档见 <a href=\"/Api/Docs\" class=\"link\">heroesprofile.com/Api/Docs</a>。API 有请求频率限制，仅供合理使用——不得用于批量下载整个录像数据库。任意付费 API 方案还包含<a href=\"/Analytics\" class=\"link\">玩家分析</a>，适用于你在 API 账号页面关联的一个 Battle.net 账号。"
+        },
+        "2ce98e239ae9c85a": {
+            "q": "如何关联我的 Patreon 会员资格以去除广告？",
+            "a": "使用 Battle.net 登录后，打开<a href=\"/Profile/Settings\" class=\"link\">设置</a>，在<strong>关联账号</strong>下点击<strong>使用 Patreon 登录</strong>，并使用持有会员资格的 Patreon 账号登录。关联成功后，Patreon 会显示为已连接，并附上你的 Patreon 电子邮箱。<br><br>订阅并关联之后，去广告及其他支持者功能最多可能需要 15 分钟才能生效，你可能还需要关闭并重新打开浏览器。如果之后仍然看到广告，或者会员资格无法关联，请附上你的战网昵称<a href=\"/Contact\" class=\"link\">联系我们</a>。"
         }
     }
 }
