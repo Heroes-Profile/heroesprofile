@@ -8,8 +8,14 @@
     <span :class="['flex flex-col min-w-0', horizontal ? 'items-center' : 'flex-1']">
       <!-- Horizontal: two lines kept for the name, so a long name doesn't make its card taller than the rest -->
       <span :class="['leading-tight', horizontal ? 'text-xs min-h-[2.5em] line-clamp-2' : 'text-[0.9375rem]', isClicked ? 'font-semibold text-white' : dimmed || noGames ? 'text-subtext' : 'font-medium text-white']">{{ $talentName(talent) }}</span>
-      <span v-if="talent.games_played" :class="['text-subtext tabular-nums', horizontal ? 'text-[0.625rem]' : 'text-[0.8125rem] mt-0.5']"><span :class="['font-bold', talent.win_rate > 50 ? 'text-win' : 'text-white']">{{ (talent.win_rate ?? 0).toFixed(2) }}%</span> · {{ $t(':played games', { played: talent.games_played.toLocaleString('en-US') }) }}</span>
-      <span v-else-if="noGames" :class="['text-subtext/70', horizontal ? 'text-[0.625rem]' : 'text-[0.8125rem] mt-0.5']">{{ $t('No games') }}</span>
+      <!-- No smaller than the old design's 14px win rate and 12px games as the site scales down. Horizontal: games on a
+           line of its own under the win rate, as there, so the narrow columns don't wrap mid-line.
+           Once the build has stats every card keeps the line, so they stay one size: "No games" where the build has
+           none, and blank on the other talents of a picked level (they never share a build with the pick) -->
+      <span v-if="talent.games_played || noGames || dimmed" :aria-hidden="talent.games_played || (noGames && !dimmed) ? null : 'true'"
+        :class="['tabular-nums mt-1 [font-size:max(0.9375rem,14px)]', horizontal ? 'flex flex-col items-center' : '', talent.games_played ? 'text-subtext' : 'text-subtext/70', !talent.games_played && dimmed ? 'invisible' : '']">
+        <span v-if="talent.games_played || horizontal" :class="['font-bold', talent.games_played ? '' : 'invisible', talent.win_rate > 50 ? 'text-win' : 'text-white']">{{ (talent.win_rate ?? 0).toFixed(2) }}%</span><span v-if="!horizontal && talent.games_played"> · </span><span class="[font-size:max(0.8125rem,12px)]">{{ talent.games_played ? $t(':played games', { played: talent.games_played.toLocaleString('en-US') }) : $t('No games') }}</span>
+      </span>
     </span>
     <span v-if="isClicked" :class="['w-4 h-4 shrink-0 rounded-[0.25rem] bg-teal flex items-center justify-center text-[0.625rem]', horizontal ? 'absolute top-1.5 right-1.5' : '']">
       <basil-icon name="check"></basil-icon>

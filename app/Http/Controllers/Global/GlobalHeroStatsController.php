@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Global;
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\GlobalHeroChange;
+use App\Models\GlobalHeroDraftOrder;
+use App\Models\GlobalHeroDraftOrderRealRank;
 use App\Models\GlobalHeroStackSize;
 use App\Models\GlobalHeroStats;
 use App\Models\GlobalHeroStatsBans;
@@ -33,6 +35,13 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const HERO_STATS_CACHE_VERSION = 1;
+
+    private const BAN_PHASES_CACHE_VERSION = 2;
+
+    // Draft slots (global_hero_draft_order.pick_number) of the first and second ban phases, as the Draft page splits them
+    private const FIRST_BAN_SLOTS = [0, 1, 2, 3];
+
+    private const SECOND_BAN_SLOTS = [9, 10];
 
     public function show(Request $request)
     {
@@ -70,12 +79,16 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 'defaultbuildtype' => $this->globalDataService->getDefaultBuildType(),
                 'heroes' => $this->globalDataService->getHeroes(),
                 'urlparameters' => $request->all(),
+                'herostatsbanphases' => $this->globalDataService->getHeroStatsBanPhases(),
             ]);
     }
 
     public function getGlobalHeroData(Request $request)
     {
-        $validationRules = $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']);
+        $validationRules = $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']) + [
+            // Ban rate split into the first and second ban phases
+            'ban_phases' => 'sometimes|nullable|in:0,1,true,false',
+        ];
 
         $validator = Validator::make($request->all(), $validationRules);
 
@@ -88,7 +101,9 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $cacheKey = $this->globalCacheKey('GlobalHeroStats', $gameVersionIDs, $request->all(), self::HERO_STATS_CACHE_VERSION);
+        // The ban phase split has its own version, so it can change without rebuilding the usual responses
+        $version = $request->boolean('ban_phases') ? self::BAN_PHASES_CACHE_VERSION : self::HERO_STATS_CACHE_VERSION;
+        $cacheKey = $this->globalCacheKey('GlobalHeroStats', $gameVersionIDs, $request->all(), $version);
 
         return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeGlobalHeroData');
     }
@@ -188,6 +203,21 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 ->get();
         }
 
+        // Bans by draft phase, from each hero's draft slots
+        $phaseData = null;
+
+        if (! $groupSize && $request->boolean('ban_phases')) {
+            $phaseData = $this->banPhases(GlobalHeroDraftOrder::query()
+                ->filterByGameVersion($gameVersionIDs)
+                ->filterByGameType($gameType)
+                ->filterByLeagueTier($leagueTier)
+                ->filterByHeroLeagueTier($heroLeagueTier)
+                ->filterByRoleLeagueTier($roleLeagueTier)
+                ->filterByGameMap($gameMap)
+                ->filterByHeroLevel($heroLevel)
+                ->filterByRegion($region), 'global_hero_draft_order');
+        }
+
         $changeData = null;
 
         if (! $groupSize && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
@@ -199,7 +229,22 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 ->get();
         }
 
-        return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role);
+        return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
+    }
+
+    /**
+     * Each hero's bans in the first ban phase (draft slots 0-3) and the second (9-10), keyed by hero id.
+     */
+    private function banPhases($query, string $table)
+    {
+        return $query
+            ->whereIn($table.'.pick_number', [...self::FIRST_BAN_SLOTS, ...self::SECOND_BAN_SLOTS])
+            ->select($table.'.hero')
+            ->selectRaw('SUM(CASE WHEN '.$table.'.pick_number IN ('.implode(',', self::FIRST_BAN_SLOTS).') THEN '.$table.'.count ELSE 0 END) as early_bans')
+            ->selectRaw('SUM(CASE WHEN '.$table.'.pick_number IN ('.implode(',', self::SECOND_BAN_SLOTS).') THEN '.$table.'.count ELSE 0 END) as mid_bans')
+            ->groupBy($table.'.hero')
+            ->get()
+            ->keyBy('hero');
     }
 
     /**
@@ -242,7 +287,13 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             ->orderBy('heroes.name', 'asc')
             ->get();
 
-        return $this->combineData($data, $statFilter, $banData, null, $hero, $role);
+        $phaseData = $request->boolean('ban_phases') ? $this->banPhases(GlobalHeroDraftOrderRealRank::query()
+            ->filterByGameVersion($gameVersionIDs)
+            ->filterByRealLeagueTier($realLeagueTier)
+            ->filterByGameMap($gameMap)
+            ->filterByRegion($region), 'global_hero_draft_order_real_rank') : null;
+
+        return $this->combineData($data, $statFilter, $banData, null, $hero, $role, $phaseData);
     }
 
     /**
@@ -274,12 +325,12 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         return $values === [] ? null : array_values(array_unique($values));
     }
 
-    private function combineData($data, $statFilter, $banData, $changeData, $hero, $role)
+    private function combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData = null)
     {
         $totalGamesPlayed = collect($data)->sum('games_played') / 10;
 
         $sortBy = $statFilter == 'win_rate' ? 'win_rate' : 'total_filter_type';
-        $combinedData = collect($data)->groupBy('name')->map(function ($group) use ($banData, $changeData, $totalGamesPlayed) {
+        $combinedData = collect($data)->groupBy('name')->map(function ($group) use ($banData, $changeData, $totalGamesPlayed, $phaseData) {
             $firstItem = $group->first();
 
             $wins = $group->where('win_loss', 1)->sum('games_played');
@@ -321,6 +372,19 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
             $statFilterTotal = $group->sum('total_filter_type');
 
+            // Only when asked for, so the usual response (and its cache) stays as it was
+            // Ban Rate shared between the phases in the draft slots' proportion, so the two add up to it (a few games
+            // have their bans but no draft order, so the slots alone come up slightly short)
+            $phases = $phaseData === null ? [] : (function () use ($phaseData, $firstItem, $banRate) {
+                $row = $phaseData->get($firstItem['hero_id']);
+                $early = (float) ($row?->early_bans ?? 0);
+                $mid = (float) ($row?->mid_bans ?? 0);
+                $total = round($banRate, 2);
+                $earlyRate = $early + $mid > 0 ? round($total * $early / ($early + $mid), 2) : 0;
+
+                return ['early_ban_rate' => $earlyRate, 'mid_ban_rate' => $early + $mid > 0 ? round($total - $earlyRate, 2) : 0];
+            })();
+
             return [
                 'name' => $firstItem['name'],
                 'short_name' => $firstItem['short_name'],
@@ -337,7 +401,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 'influence' => $influence,
                 'confidence_interval' => round($confidenceInterval, 2),
                 'total_filter_type' => $gamesPlayed > 0 ? round($statFilterTotal / $gamesPlayed, 2) : 0,
-            ];
+            ] + $phases;
         })->sortByDesc($sortBy)->values()->toArray();
 
         if ($hero) {
@@ -395,6 +459,9 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             'average_games_played' => round($averageGamesPlayed, 0),
             'average_total_filter_type' => round($averageTotalFilterType, 0),
             'data' => $combinedData,
-        ];
+        ] + ($phaseData === null ? [] : [
+            'average_early_ban_rate' => round($combinedCollection->avg('early_ban_rate'), 2),
+            'average_mid_ban_rate' => round($combinedCollection->avg('mid_ban_rate'), 2),
+        ]);
     }
 }

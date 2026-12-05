@@ -15,6 +15,8 @@
     :defaulttimeframetype="{{ json_encode($defaulttimeframetype) }}" 
     :advancedfiltering="{{ json_encode($advancedfiltering) }}"
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
+    :herostatsbanphases="{{ json_encode($herostatsbanphases) }}"
+    :authenticated="{{ json_encode(auth()->check()) }}"
   >
   </global-hero-stats>
 @endsection

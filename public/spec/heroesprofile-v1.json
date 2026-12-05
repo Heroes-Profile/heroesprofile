@@ -4381,6 +4381,19 @@
                         "example": "win_rate"
                     },
                     {
+                        "name": "ban_phases",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        },
+                        "description": "Also report the ban rate split by draft phase for every hero: `early_ban_rate` (the first ban phase, four bans) and `mid_ban_rate` (the second, two bans mid draft), plus their averages. Storm League and other drafted modes only; not with `groupsize`."
+                    },
+                    {
                         "name": "group_by_map",
                         "in": "query",
                         "required": false,

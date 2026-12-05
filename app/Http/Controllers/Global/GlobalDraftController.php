@@ -6,6 +6,7 @@ use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\GlobalHeroDraftChange;
 use App\Models\GlobalHeroDraftOrder;
+use App\Models\GlobalHeroDraftOrderRealRank;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
 use Illuminate\Http\Request;
@@ -114,30 +115,46 @@ class GlobalDraftController extends GlobalsInputValidationController
         $heroLevel = $request['hero_level'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $data = GlobalHeroDraftOrder::query()
-            ->select('pick_number', 'win_loss')
-            ->selectRaw('SUM(count) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->filterByRegion($region)
-            ->filterByHero($hero)
-            ->groupBy('pick_number', 'win_loss')
-            ->orderBy('pick_number')
-            ->orderBy('win_loss')
-                // ->toSql();
-                // $data;
-            ->get();
+        $realRank = $request['rank_source'] === 'sl';
+
+        if ($realRank) {
+            $data = GlobalHeroDraftOrderRealRank::query()
+                ->select('pick_number', 'win_loss')
+                ->selectRaw('SUM(count) as games_played')
+                ->filterByGameVersion($gameVersionIDs)
+                ->filterByRealLeagueTier($this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
+                ->filterByGameMap($gameMap)
+                ->filterByRegion($region)
+                ->filterByHero($hero)
+                ->groupBy('pick_number', 'win_loss')
+                ->orderBy('pick_number')
+                ->orderBy('win_loss')
+                ->get();
+        } else {
+            $data = GlobalHeroDraftOrder::query()
+                ->select('pick_number', 'win_loss')
+                ->selectRaw('SUM(count) as games_played')
+                ->filterByGameVersion($gameVersionIDs)
+                ->filterByGameType($gameType)
+                ->filterByLeagueTier($leagueTier)
+                ->filterByHeroLeagueTier($heroLeagueTier)
+                ->filterByRoleLeagueTier($roleLeagueTier)
+                ->filterByGameMap($gameMap)
+                ->filterByHeroLevel($heroLevel)
+                ->filterByRegion($region)
+                ->filterByHero($hero)
+                ->groupBy('pick_number', 'win_loss')
+                ->orderBy('pick_number')
+                ->orderBy('win_loss')
+                ->get();
+        }
 
         $totalGamesPlayed = $data->sum('games_played');
 
         $changeData = null;
 
-        if ($this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
+        // The change table is HP rank only
+        if (! $realRank && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
             $changeData = GlobalHeroDraftChange::query()
                 ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
                 ->filterByGameType($gameType)

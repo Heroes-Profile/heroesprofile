@@ -143,6 +143,10 @@
             "q": "什麼是天賦建構器？",
             "a": "<a href=\"/Global/Talents/Builder\" class=\"link\">天賦建構器</a>讓你建立特定的天賦組合，並查看該組合確切的勝率資料。非常適合用真實比賽資料直接比較兩個組合。"
         },
+        "4fb43134dc8b74b1": {
+            "q": "我可以查看某位英雄在每個版本的表現嗎？",
+            "a": "<p>可以，請前往該英雄的英雄概覽，例如 <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>。將游標移到選單中的<strong>英雄統計</strong>並選擇英雄，或使用頁面頂端的英雄選擇器。資料涵蓋自 2014 年以來所有上傳的重播（不含鏡像對局），並每小時加入新場次。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部時間</strong>與<strong>最新版本</strong>卡片：勝率、場次、最佳與最差版本、選取率與禁用率。</li><li><strong>各版本圖表</strong>，顯示勝率、選取率、禁用率或熱度。可依主要版本、主要子版本或次要版本分組，拖曳圖表下方的橫條即可縮放，並可看到測試版、推出與 2.0 的起始點。</li><li><strong>平均統計</strong>：所有版本中最多 40 項統計的每場平均值，每項皆有各版本圖表。重播從 0.16 版本（2016 年 2 月）起才記錄這些資料，因此更早的版本會出現空缺。</li><li>所有版本的<strong>選擇與禁用順序</strong>及<strong>組隊人數</strong>。較舊的重播並未儲存禁用、選角順序或組隊資訊，因此這些資料只計算有記錄的場次。</li><li>自推出以來的<strong>熱門組合</strong>及其勝利機率。包含已不存在於遊戲中之天賦的組合會被隱藏，勾選「顯示舊天賦」即可顯示。</li><li>所有版本中最佳與最差的<strong>地圖</strong>、<strong>隊友</strong>及<strong>對手</strong>。</li></ul><p>可依遊戲模式與地區篩選。若只想查看目前版本，請使用<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>、<a href=\"/Global/Talents\" class=\"link\">天賦</a>及其他全球頁面。</p>"
+        },
         "131c7f95c7434b69": {
             "q": "現在哪個英雄最強？",
             "a": "打開<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>。這裡列出最新修正檔中每個英雄的勝率、熱門度、選取率和禁用率，頂部還可以展開強度榜。依<strong>勝率</strong>排序，並留意場次：場次少的英雄可能看起來比實際更強。用<strong>遊戲模式</strong>和<strong>HP 玩家段位</strong>篩選，可以查看風暴聯賽或你所在段位中最強的英雄。英雄的最佳天賦和組合請看<a href=\"/Global/Talents\" class=\"link\">天賦</a>。"
@@ -150,10 +154,6 @@
         "970140e24d9bb059": {
             "q": "某位英雄的最佳組合是什麼？",
             "a": "在<a href=\"/Global/Talents\" class=\"link\">天賦</a>中開啟該英雄，例如 <a href=\"/Global/Talents/Valla\" class=\"link\">/Global/Talents/Valla</a>。預設顯示最新版本。組合表格列出 1 級到 20 級的完整組合；請依<strong>勝利機率</strong>排序並查看場次，因為場次少的組合可能看起來比實際更好。<strong>天賦組合類型</strong>可在最常用組合與不同的前期路線之間切換。上方的天賦表格顯示各天賦單獨的勝率，這與完整組合並不相同。若要測試你自己的天賦搭配，請使用<a href=\"/Global/Talents/Builder\" class=\"link\">天賦建構器</a>。"
-        },
-        "4fb43134dc8b74b1": {
-            "q": "我可以查看某位英雄在每個版本的表現嗎？",
-            "a": "<p>可以，請前往該英雄的英雄概覽，例如 <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>。將游標移到選單中的<strong>英雄統計</strong>並選擇英雄，或使用頁面頂端的英雄選擇器。資料涵蓋自 2014 年以來所有上傳的重播（不含鏡像對局），並每小時加入新場次。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部時間</strong>與<strong>最新版本</strong>卡片：勝率、場次、最佳與最差版本、選取率與禁用率。</li><li><strong>各版本圖表</strong>，顯示勝率、選取率、禁用率或熱度。可依主要版本、主要子版本或次要版本分組，拖曳圖表下方的橫條即可縮放，並可看到測試版、推出與 2.0 的起始點。</li><li><strong>平均統計</strong>：所有版本中最多 40 項統計的每場平均值，每項皆有各版本圖表。重播從 0.16 版本（2016 年 2 月）起才記錄這些資料，因此更早的版本會出現空缺。</li><li>所有版本的<strong>選擇與禁用順序</strong>及<strong>組隊人數</strong>。較舊的重播並未儲存禁用、選角順序或組隊資訊，因此這些資料只計算有記錄的場次。</li><li>自推出以來的<strong>熱門組合</strong>及其勝利機率。包含已不存在於遊戲中之天賦的組合會被隱藏，勾選「顯示舊天賦」即可顯示。</li><li>所有版本中最佳與最差的<strong>地圖</strong>、<strong>隊友</strong>及<strong>對手</strong>。</li></ul><p>可依遊戲模式與地區篩選。若只想查看目前版本，請使用<a href=\"/Global/Hero\" class=\"link\">英雄統計</a>、<a href=\"/Global/Talents\" class=\"link\">天賦</a>及其他全球頁面。</p>"
         },
         "2df01fc91ad6f6f6": {
             "q": "篩選功能怎麼用？",
@@ -342,6 +342,10 @@
         "f9ae99a59d56f8f0": {
             "q": "Heroes Profile 有提供 API 嗎？",
             "a": "有，我們提供公開 API。說明文件請見 <a href=\"/Api/Docs\" class=\"link\">heroesprofile.com/Api/Docs</a>。API 設有請求頻率限制，僅供合理使用，不得用於大量下載整個重播資料庫。任一付費 API 方案也包含<a href=\"/Analytics\" class=\"link\">玩家分析</a>，適用於你在 API 帳號頁面連結的一個 Battle.net 帳號。"
+        },
+        "2ce98e239ae9c85a": {
+            "q": "如何連結我的 Patreon 會員資格以享有無廣告體驗？",
+            "a": "使用 Battle.net 登入，打開<a href=\"/Profile/Settings\" class=\"link\">設定</a>，然後在<strong>連結帳號</strong>下按下<strong>使用 Patreon 登入</strong>，並以持有會員資格的 Patreon 帳號登入。連結完成後，Patreon 會顯示為已連結，並列出你的 Patreon 電子郵件。<br><br>訂閱並連結之後，無廣告及其他支持者功能最多可能需要 15 分鐘才會生效，你也可能需要關閉並重新打開瀏覽器。如果之後仍然看到廣告，或會員資格無法連結，請附上你的 BattleTag <a href=\"/Contact\" class=\"link\">聯絡我們</a>。"
         }
     }
 }

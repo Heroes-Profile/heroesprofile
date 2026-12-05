@@ -704,6 +704,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
                     'description' => 'Which statistic to report. Defaults to `win_rate`. Anything other than `win_rate` needs `timeframe_type=minor` and at most five timeframes, and is ignored when `groupsize` is sent — party-size data carries win rate only.',
                     'example' => 'win_rate',
                 ],
+                'ban_phases' => ['enum' => ['true', 'false'], 'description' => 'Also report the ban rate split by draft phase for every hero: `early_ban_rate` (the first ban phase, four bans) and `mid_ban_rate` (the second, two bans mid draft), plus their averages. Storm League and other drafted modes only; not with `groupsize`.'],
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
             ],
         ],
