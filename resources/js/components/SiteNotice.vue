@@ -1,0 +1,49 @@
+<template>
+  <!-- The site notice (site_notice): under the nav, floating over the page rather than pushing it down (a zero-height
+       layer); gone once closed. header_alert is the bar across the top of the page (layouts/app) -->
+  <!-- centred (desktop, in the strip under the nav): over the strip, centred both ways; the strip's own buttons stay
+       clickable around it. Otherwise (phones) a zero-height layer under the header -->
+  <div v-if="open" :class="centred ? 'absolute inset-0 z-[1] pointer-events-none' : 'relative z-40 h-0'">
+    <div :class="['flex justify-center px-4 md:px-8 text-sm', centred ? 'h-full items-center' : 'absolute inset-x-0 top-0 max-md:pt-2']">
+      <div class="pointer-events-auto bg-red rounded px-4 py-3 flex items-center gap-4 w-fit max-w-[100rem] shadow-lg max-md:hidden">
+        <basil-icon name="notification"></basil-icon>
+        <div v-html="alert"></div>
+        <button type="button" class="ml-2 hover:opacity-75" :aria-label="$t('Close')" @click="close"><basil-icon name="cross"></basil-icon></button>
+      </div>
+      <details class="pointer-events-auto group bg-red rounded px-4 py-3 w-full shadow-lg md:hidden">
+        <summary class="cursor-pointer list-none flex items-center gap-2">
+          <basil-icon name="notification"></basil-icon>
+          <span>{{ $t('Site update.') }} <span class="link group-open:hidden">{{ $t('Read more') }}</span></span>
+          <button type="button" class="ml-auto hover:opacity-75" :aria-label="$t('Close')" @click.prevent="close"><basil-icon name="cross"></basil-icon></button>
+        </summary>
+        <div v-html="alert"></div>
+      </details>
+    </div>
+  </div>
+</template>
+
+<script>
+import Cookies from 'js-cookie';
+
+export default {
+  name: 'SiteNotice',
+  props: {
+    // Admin-written HTML from site_notice, so it can carry links
+    alert: String,
+    dismissKey: String,
+    // Desktop: centred in the strip under the nav (nav.blade.php)
+    centred: Boolean,
+  },
+  data() {
+    return {
+      open: true,
+    };
+  },
+  methods: {
+    close() {
+      this.open = false;
+      Cookies.set('site_notice_dismissed', this.dismissKey, { expires: 365, path: '/' });
+    },
+  },
+};
+</script>

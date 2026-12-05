@@ -25,6 +25,7 @@ use App\Models\Player;
 use App\Models\Replay;
 use App\Models\SeasonDate;
 use App\Models\SeasonGameVersion;
+use App\Models\SiteNotice;
 use App\Rules\SlRankInputValidation;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
@@ -124,6 +125,14 @@ class GlobalDataService
             $text = HeaderAlert::where('valid', 1)->value('text');
 
             return $text ?? null;
+        });
+    }
+
+    // The dismissible notice under the nav (site_notice); header_alert is the bar across the top
+    public function getSiteNotice()
+    {
+        return Cache::memo()->remember('global_site_notice', 60, function () {
+            return SiteNotice::where('valid', 1)->value('text');
         });
     }
 
@@ -728,6 +737,7 @@ class GlobalDataService
             'latestGameDate' => $latestGame,
             'isBackendOff' => $isBackendOff,
             'headeralert' => $this->getHeaderAlert(),
+            'sitenotice' => $this->getSiteNotice(),
             'heroes' => $this->getHeroes()->sortBy('name')->values(),
             'maps' => $this->getMaps(),
             'xalatathRecapAvailable' => $this->isXalatathRecapAvailable(),
@@ -1550,6 +1560,17 @@ class GlobalDataService
         $value ??= request()->cookie('talentbuilderload');
 
         return $value === 'filter' ? 'filter' : 'auto';
+    }
+
+    public function getTalentBuilderWinRates(): bool
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'talentbuilderwinrates')?->value
+            : null;
+
+        $value ??= request()->cookie('talentbuilderwinrates');
+
+        return $value === '1';
     }
 
     /**

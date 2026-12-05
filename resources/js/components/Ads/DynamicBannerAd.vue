@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import { adBlocker, markAdBlocker } from '../../utils/adBlocker';
+import { adBlocker, markAdBlocker, placementBlocked } from '../../utils/adBlocker';
 
 export default {
   name: 'DynamicBannerAd',
@@ -53,8 +53,7 @@ export default {
         setTimeout(() => {
           const container = document.querySelector(htmlComponent);
           if (container) {
-            const placement = container.querySelector('.vm-placement');
-            if (!placement || !placement.hasChildNodes()) {
+            if (placementBlocked(container)) {
               markAdBlocker('empty');
             }
           }

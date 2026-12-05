@@ -28,7 +28,6 @@
         >
       </filters>
     </player-page-top>
-    <takeover-ad :patreon-user="patreonUser"></takeover-ad>
     <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
     <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">

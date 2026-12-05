@@ -27,8 +27,8 @@
       </span>
     </div>
     <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
-    <!-- As wide as its longest option, lined up under the box -->
-    <div v-if="showOptions" class="absolute mt-2 w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50 flex flex-col gap-2" :class="[compact ? 'left-0' : 'left-2', { '!min-w-0': !nosearch }]">
+    <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
+    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50 flex flex-col gap-2" :class="[compact ? 'left-0 mt-1.5' : 'left-2 -mt-0.5', { '!min-w-0': !nosearch }]">
       <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
       <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
         <div class="flex flex-col gap-1" :class="{ 'pr-4 whitespace-nowrap': text === 'Stat Filter' }">

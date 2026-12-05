@@ -30,7 +30,7 @@
       <skeleton-box class="w-20 h-6"></skeleton-box>
       <skeleton-box class="w-14 h-3"></skeleton-box>
     </div>
-    <div class="w-[26.625rem] flex gap-1.5 items-center px-4 pr-20 shrink-0">
+    <div class="w-[26.625rem] flex gap-1.5 items-center pl-0 pr-24 shrink-0">
       <skeleton-box v-for="talent in 7" :key="talent" class="w-[2.625rem] h-[2.625rem] shrink-0 !rounded"></skeleton-box>
     </div>
   </div>
@@ -72,7 +72,7 @@
       <skeleton-box class="w-14 h-3"></skeleton-box>
     </div>
 
-    <div class="flex flex-wrap gap-1.5 items-center px-4 w-full 2xl:w-[22.625rem] shrink-0">
+    <div class="flex flex-wrap gap-1.5 items-center px-4 w-full 2xl:w-[23.875rem] shrink-0">
       <skeleton-box v-for="talent in 7" :key="talent" class="w-[2.625rem] h-[2.625rem] shrink-0 !rounded"></skeleton-box>
     </div>
 

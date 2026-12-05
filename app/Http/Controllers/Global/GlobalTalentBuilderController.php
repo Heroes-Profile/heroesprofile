@@ -79,6 +79,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
                 'urlparameters' => $request->all(),
                 'talentbuilderstyle' => $this->globalDataService->getTalentBuilderStyle(),
                 'talentbuilderload' => $this->globalDataService->getTalentBuilderLoad(),
+                'talentbuilderwinrates' => $this->globalDataService->getTalentBuilderWinRates(),
             ]);
     }
 
@@ -93,6 +94,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
         $validationRules = array_merge($this->globalsValidationRules($request['timeframe_type'], $request['timeframe']), [
             'hero' => ['required', new HeroInputValidation],
             'selectedtalents' => ['sometimes', 'nullable', new SelectedTalentInputValidation],
+            'win_rates' => 'sometimes|boolean',
         ]);
 
         $validator = Validator::make($request->all(), $validationRules);
@@ -295,10 +297,10 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             }
         }
 
-        // Nothing picked: the talents and build stay blank as before, only the paths are filled
+        // Nothing picked: only the paths are filled, plus each talent's win rate when the page asks for it
         if (! $level_one && ! $level_four && ! $level_seven && ! $level_ten && ! $level_thirteen && ! $level_sixteen && ! $level_twenty) {
             return [
-                'talentData' => $this->formatTalentData(HeroesDataTalent::where('hero_name', $hero_name)->orderBy('level', 'ASC')->orderBy('sort', 'ASC')->limit(100)->get(), []),
+                'talentData' => $this->formatTalentData(HeroesDataTalent::where('hero_name', $hero_name)->orderBy('level', 'ASC')->orderBy('sort', 'ASC')->limit(100)->get(), $request->boolean('win_rates') ? $transformedData : []),
                 'paths' => $this->buildPaths($data),
             ];
         }

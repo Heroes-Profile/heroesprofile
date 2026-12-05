@@ -29,6 +29,16 @@ class RememberViewedPlayer
             return $next($request);
         }
 
+        // Hovering a player link prefetches their page (app.js); that isn't a visit, so nothing is remembered.
+        // no-store, so the click fetches the page again (and remembers them) instead of reusing the prefetch
+        $purpose = strtolower($request->header('Sec-Purpose', '').$request->header('Purpose', '').$request->header('X-Moz', ''));
+        if (str_contains($purpose, 'prefetch')) {
+            $response = $next($request);
+            $response->headers->set('Cache-Control', 'no-store');
+
+            return $response;
+        }
+
         $slots = $this->remember($request, $account);
 
         // This render reads the request's cookies

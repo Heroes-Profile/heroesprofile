@@ -23,7 +23,7 @@
 
       <div ref="messageList" class="relative flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-3 text-sm">
         <!-- The Heroes Profile logo answers, like the Analytics announcer -->
-        <!-- First visit: the panel opens itself with this on the first page only -->
+        <!-- Opened from the first-visit note, the panel greets them with this -->
         <analytics-speech-bubble v-if="!messages.length && showIntro" :talking="true">
           <span class="font-bold">{{ $t('New:') }}</span>
           {{ $t(`Got a question about Heroes Profile? Ask it here, like ":one" or ":two" I'll find the right page or FAQ answer, and if you're logged in with Battle.net the assistant can help with the rest.`, { one: $t("What's the best Valla build?"), two: $t('How do I upload my replays?') }) }}
@@ -88,8 +88,8 @@
       >
         <basil-icon v-if="open" name="cross"></basil-icon><i v-else class="fas fa-question"></i>
       </button>
-      <!-- Phones' first visit, instead of opening the panel over the page -->
-      <div v-if="teaser && !open" class="help-teaser animate-bounce flex items-center gap-2 rounded-xl pl-3 pr-1 py-1 text-sm">
+      <!-- A first visit's note, instead of opening the panel over the page -->
+      <div v-if="teaser && !open" class="help-teaser flex items-center gap-2 rounded-xl pl-3 pr-1 py-1 text-sm">
         <button class="text-left" @click="toggle"><span class="font-bold">{{ $t('New:') }}</span> {{ $t('questions? Ask here') }}</button>
         <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10" :aria-label="$t('Dismiss')" :title="$t('Dismiss')" @click="teaser = false">
           <basil-icon name="cross"></basil-icon>
@@ -135,15 +135,9 @@ export default {
   },
   created() {
     try {
-      // Only the first page they land on, closed or not
+      // The first page they land on: a small note by the button, never the panel opening over the page
       if (!localStorage.getItem(INTRO_KEY)) {
-        // Phones get the small note instead: the panel would cover the page
-        if (window.matchMedia('(min-width: 1024px)').matches) {
-          this.showIntro = true;
-          this.open = true;
-        } else {
-          this.teaser = true;
-        }
+        this.teaser = true;
         localStorage.setItem(INTRO_KEY, 'true');
       }
     } catch (e) {
@@ -203,7 +197,7 @@ export default {
     },
     toggle() {
       this.open = !this.open;
-      // Opened from the phone note: the panel greets them with the intro
+      // Opened from the first-visit note: the panel greets them with the intro
       if (this.open && this.teaser) {
         this.teaser = false;
         this.showIntro = true;

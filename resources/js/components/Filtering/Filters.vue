@@ -48,6 +48,7 @@
             :headings="timeframeHeadingsOf"
             :values="timeframes"
             :text="'Timeframes'"
+            :optional="excludetimeframes"
             :defaultValue="timeframeDefault"
             :selectedlabel="timeframe.join(', ')"
             @input-changed="handleInputChange"
@@ -63,11 +64,18 @@
           ></multi-select-filter>
 
           <!-- All Game Types Multiselect -->
-          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegametypefull"
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegametypefull" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
             :values="filters.game_types_full" 
             :text="'Game Type'" 
             @input-changed="handleInputChange" 
             :defaultValue="gametype"
+          ></multi-select-filter>
+
+          <!-- Esports leagues searched as well as the site's replays (Replay Search); none picked, none searched -->
+          <multi-select-filter :compact="compact" placeholder="None" v-bind="autoApplyBindings" v-if="includeesports"
+            :values="filters.esports || []"
+            :text="'Esports'"
+            @input-changed="handleInputChange"
           ></multi-select-filter>
 
           <!-- All Game Types Multiselect -->
@@ -189,8 +197,20 @@
 
 
 
-          <!-- Role, then Heroes -->
-          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincluderole && !swapRolesFilter"
+          <!-- Role, then Heroes; several of each where the page allows it -->
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="multiheroandrole && modifiedincluderole && !swapRolesFilter"
+            :values="filters.role"
+            :text="'Role'"
+            :defaultValue="selectedMultiFilters['Role']"
+            @input-changed="handleInputChange"
+          ></multi-select-filter>
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="multiheroandrole && modifiedincludeheroes && !swapHeroesFilter"
+            :values="filters.heroes"
+            :text="'Heroes'"
+            :defaultValue="selectedMultiFilters['Heroes']"
+            @input-changed="handleInputChange"
+          ></multi-select-filter>
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="!multiheroandrole && modifiedincluderole && !swapRolesFilter"
             :values="filters.role"
             :text="'Role'"
             :defaultValue="role"
@@ -198,7 +218,7 @@
           ></single-select-filter>
 
           <!-- Heroes -->
-          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludeheroes && !swapHeroesFilter"
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="!multiheroandrole && modifiedincludeheroes && !swapHeroesFilter"
             :values="filters.heroes"
             :text="'Heroes'"
             :defaultValue="heroinput"
@@ -272,11 +292,11 @@
           <player-picker-filter v-if="includeplayerpicker"
             :text="'Players'"
             @input-changed="handleInputChange"
-            @searching="(searching) => onFfSearching && onFfSearching(searching)"
           ></player-picker-filter>
 
-          <!-- Game Version Multiselect -->
-          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegameversion"
+          <!-- Game Version Multiselect: builds under their major and sub patch, as Timeframes -->
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegameversion" class="md:!min-w-[17rem]" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
+            :headings="timeframeHeadingsOf"
             :values="filters.timeframes"
             :text="'Game Version'"
             @input-changed="handleInputChange"
@@ -395,8 +415,6 @@
       </div>
       <!-- Advanced filters: their own row under a divider, laid out like the row above (the toggle beside Filter hides them) -->
       <div v-if="toggleExtraFilters && hasAdvancedFilters" :class="compact ? 'mt-3' : 'relative border-t border-surface-3 mt-4 pt-4'">
-        <!-- Its name sits on the divider -->
-        <span v-if="!compact" class="absolute -top-2 left-0 bg-surface pr-2 text-xs uppercase text-subtext leading-none">{{ $t('Advanced filters') }}</span>
         <div ref="advancedrow" :class="compact ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 items-end' : 'filter-row'">
           <!-- Team One Party -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeteamoneparty && toggleExtraFilters"
@@ -441,31 +459,31 @@
           ></multi-select-filter>
           <!-- HP MMR ranges and rank tiers (advanced) -->
           <template v-if="includemmrranges && toggleExtraFilters">
-            <number-range-filter v-for="mmrType in ['HP Player MMR', 'HP Hero MMR', 'HP Role MMR', 'HP Map MMR']" :key="mmrType"
+            <number-range-filter v-for="mmrType in ['HP Player MMR', 'HP Hero MMR', 'HP Role MMR', 'HP Map MMR']" :key="mmrType" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :text="mmrType"
               @input-changed="handleInputChange"
             ></number-range-filter>
-            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings"
+            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
               :text="'HP Player Rank'"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
             <!-- Hero tiers are per hero, so this needs heroes to look up -->
-            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="selectedMultiFilters['Heroes'] && selectedMultiFilters['Heroes'].length"
+            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null" v-if="selectedMultiFilters['Heroes'] && selectedMultiFilters['Heroes'].length"
               :values="rankTiersByMmr"
               :text="'HP Hero Rank'"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
-            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings"
+            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
               :text="'HP Role Rank'"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
             <!-- Map tiers are per map: the chosen maps, or every map -->
-            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings"
+            <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
               :text="'HP Map Rank'"
               :showrankinfo="true"
@@ -575,8 +593,8 @@
       regioninput: Array,
       statfilterinput: String,
       herolevelinput: Array,
-      heroinput: Number,
-      roleinput: String,
+      heroinput: [Number, Array],
+      roleinput: [String, Array],
       // The map for Type = Map, by name
       mapinput: String,
       gamemapinput: Array,
@@ -629,6 +647,11 @@
       includemultiseason: Boolean,
       includegamedaterange: Boolean,
       includemultihero: Boolean,
+      // Role and Heroes as multi-selects; heroinput and roleinput are then arrays
+      multiheroandrole: Boolean,
+      // Replay Search's Esports filter; with a league picked only esports games are searched, and the
+      // filters they don't have (game type, game version, HP MMR, ranks) are greyed
+      includeesports: Boolean,
       includemmrranges: Boolean,
       includeplayerpicker: Boolean,
       includegameversion: Boolean,
@@ -826,10 +849,13 @@
       }
 
       // URL values the dropdowns show, so the next Filter press sends them too
-      if(this.heroinput && this.modifiedincludeheroes && !this.swapHeroesFilter){
+      if(this.multiheroandrole){
+        this.selectedMultiFilters['Heroes'] = this.heroinput ? [...this.heroinput] : [];
+        this.selectedMultiFilters['Role'] = this.roleinput ? [...this.roleinput] : [];
+      }else if(this.heroinput && this.modifiedincludeheroes && !this.swapHeroesFilter){
         this.selectedSingleFilters['Heroes'] = this.heroinput;
       }
-      if(this.roleinput && this.modifiedincluderole && !this.swapRolesFilter){
+      if(!this.multiheroandrole && this.roleinput && this.modifiedincluderole && !this.swapRolesFilter){
         this.selectedSingleFilters['Role'] = this.roleinput;
       }
       if(this.teamonepartyinput && this.includeteamoneparty){
@@ -943,6 +969,9 @@
       },
       defaultStatType(){
         return this.filters.stat_filter[0].code;
+      },
+      esportsearch(){
+        return !!(this.includeesports && this.selectedMultiFilters['Esports']?.length);
       },
       timeframes(){
         const timeframes = this.filters.timeframes;

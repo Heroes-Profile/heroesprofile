@@ -152,15 +152,22 @@ class PlayerMatchHistory extends Controller
     public function getData(Request $request)
     {
 
-        // return response()->json($request->all());
+        // One hero or role, or several
+        foreach (['role', 'hero'] as $field) {
+            if (! is_null($request[$field]) && ! is_array($request[$field])) {
+                $request->merge([$field => [$request[$field]]]);
+            }
+        }
 
         $validationRules = [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
             'region' => 'required|integer',
             'game_type' => ['required', new GameTypeInputValidation],
-            'role' => ['sometimes', 'nullable', new RoleInputValidation],
-            'hero' => ['sometimes', 'nullable', new HeroInputByIDValidation],
+            'role' => 'sometimes|nullable|array',
+            'role.*' => [new RoleInputValidation],
+            'hero' => 'sometimes|nullable|array',
+            'hero.*' => [new HeroInputByIDValidation],
             'game_map' => ['sometimes', 'nullable', new GameMapInputValidation],
             'season' => ['sometimes', 'nullable', new SeasonInputValidation],
             'start_date' => ['sometimes', 'nullable', new DateInputValidation],
@@ -231,8 +238,8 @@ class PlayerMatchHistory extends Controller
     private function listFilters(Request $request): callable
     {
         $game_type = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        $role = $request['role'];
-        $hero = $request['hero'];
+        $role = $request['role'] ? (array) $request['role'] : null;
+        $hero = $request['hero'] ? (array) $request['hero'] : null;
         $game_map = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;
         $season = $request['season'];
         $startDate = $request['start_date'];
@@ -258,10 +265,10 @@ class PlayerMatchHistory extends Controller
                 })
                 ->when(! is_null($role), function ($query) use ($role) {
                     return $query->join('heroes', 'heroes.id', '=', 'player.hero')
-                        ->where('heroes.new_role', $role);
+                        ->whereIn('heroes.new_role', $role);
                 })
                 ->when(! is_null($hero), function ($query) use ($hero) {
-                    return $query->where('player.hero', $hero);
+                    return $query->whereIn('player.hero', $hero);
                 })
                 ->when(! is_null($stack_size), function ($query) use ($stack_size) {
                     return is_array($stack_size)

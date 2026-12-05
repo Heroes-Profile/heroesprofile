@@ -128,17 +128,6 @@
 
         <bubble-chart v-if="togglechart" :heroData="this.data.data"></bubble-chart>
         <div v-else id="table-container" ref="tablecontainer" class="overflow-clip">
-          <!-- Phones: every hero's average as cards above the table, in place of its first row -->
-          <div v-if="sortedData.length" class="md:hidden flex flex-col gap-2 mb-4">
-            <span class="text-sm font-semibold text-subtext">{{ $t('Average across all heroes') }}</span>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div v-for="stat in averageCards" :key="stat.label" class="flex flex-col gap-1 p-4 rounded-control bg-surface-1 min-w-0">
-                <span class="text-sm text-subtext truncate">{{ stat.label }}</span>
-                <!-- The note drops under the value when they don't fit side by side -->
-                <span class="flex flex-wrap items-baseline gap-x-1.5"><span class="text-xl font-semibold text-header whitespace-nowrap">{{ stat.value }}</span><span v-if="stat.note" class="text-xs text-subtext whitespace-nowrap">{{ stat.note }}</span></span>
-              </div>
-            </div>
-          </div>
           <table class="w-full rounded-table relative" ref="responsivetable">
             <thead>
               <tr>
@@ -211,16 +200,16 @@
             </thead>
             <tbody class="text-center">
               <!-- Every hero's average for the filters, set apart from the heroes by a heavier line (on the cells: the
-                   rounded table's separate borders ignore a border on the row) -->
-              <tr class="max-md:hidden font-medium [&>td]:border-b-2 [&>td]:border-b-teal/60">
+                   rounded table's separate borders ignore a border on the row). Phones too, with the columns the hero rows hide there hidden -->
+              <tr class="font-medium [&>td]:border-b-2 [&>td]:border-b-teal/60">
                 <td class="py-3 px-3 text-subtext">—</td>
                 <td class="py-3 px-3 text-left">{{ $t('Average (all heroes)') }}</td>
-                <td class="py-3 px-3 whitespace-nowrap">{{ getValueFixed(data.average_win_rate) }}%<span class="text-xs text-subtext ml-2">&#177;{{ getValueFixed(data.average_confidence_interval) }}</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">{{ getValueFixed(data.average_win_rate) }}%<span class="text-xs text-subtext ml-2 max-md:block max-md:ml-0">&#177;{{ getValueFixed(data.average_confidence_interval) }}</span></td>
                 <td v-if="showWinRateChange" class="py-3 px-3 text-subtext whitespace-nowrap">{{ getValueFixed(data.average_positive_win_rate_change) }} / {{ getValueFixed(data.average_negative_win_rate_change) }}</td>
-                <td class="py-3 px-3">{{ getValueFixed(data.average_popularity) }}%</td>
+                <td class="max-md:hidden py-3 px-3">{{ getValueFixed(data.average_popularity) }}%</td>
                 <td class="py-3 px-3">{{ getValueFixed(data.average_pick_rate) }}%</td>
                 <td v-if="this.gametype.includes('sl') && !this.groupSizeActive" class="py-3 px-3">{{ getValueFixed(data.average_ban_rate) }}%</td>
-                <td class="py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
+                <td class="max-md:hidden py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
                 <td class="py-3 px-3">{{ getValueLocal(data.average_games_played) }}</td>
                 <td v-if="this.showStatTypeColumn" class="py-3 px-3">{{ getValueLocal(getValueFixed(data.average_total_filter_type)) }}</td>
                 <td v-if="!groupSizeActive"></td>
@@ -325,12 +314,6 @@
             <skeleton-box class="absolute inset-0"></skeleton-box>
           </div>
         </template>
-        <div class="md:hidden flex flex-col gap-2">
-          <span class="text-sm font-semibold skeleton-text self-start">{{ $t('Average across all heroes') }}</span>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <skeleton-box v-for="index in 6" :key="index" class="h-[4.75rem] rounded-control"></skeleton-box>
-          </div>
-        </div>
         <table-skeleton :bare="true" :rows="15" :columns="skeletonColumns"></table-skeleton>
       </panel-box>
     </div>
@@ -459,22 +442,6 @@ export default {
       const selectedVersion = this.timeframe[0];
       const match = this.filters.timeframes.find(t => t.code === selectedVersion);
       return match && match.patch_notes_url ? match.patch_notes_url : null;
-    },
-    // Phones: the average row as cards
-    averageCards() {
-      const data = this.data;
-      const cards = [{ label: this.$t('Win Rate'), value: this.getValueFixed(data.average_win_rate) + '%', note: '±' + this.getValueFixed(data.average_confidence_interval) + ' ' + this.$t('conf.') }];
-      if (this.showWinRateChange) {
-        const best = Number(data.average_positive_win_rate_change);
-        cards.push({ label: this.$t('Change'), value: (best > 0 ? '+' : '') + this.getValueFixed(best) + ' / ' + this.getValueFixed(data.average_negative_win_rate_change), note: this.$t('best / worst') });
-      }
-      cards.push({ label: this.$t('Popularity'), value: this.getValueFixed(data.average_popularity) + '%' });
-      cards.push({ label: this.$t('Pick Rate'), value: this.getValueFixed(data.average_pick_rate) + '%' });
-      if (this.gametype.includes('sl') && !this.groupSizeActive) {
-        cards.push({ label: this.$t('Ban Rate'), value: this.getValueFixed(data.average_ban_rate) + '%' });
-      }
-      cards.push({ label: this.$t('Games'), value: this.getValueLocal(data.average_games_played), note: this.$t('per hero') });
-      return cards;
     },
     showWinRateChange(){
       return (

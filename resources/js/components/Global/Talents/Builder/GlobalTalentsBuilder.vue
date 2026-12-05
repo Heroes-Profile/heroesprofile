@@ -115,6 +115,11 @@
         <!-- While a pick reloads the stats, the cards stay and fade, with the message on the first card's tab -->
         <div v-else class="grid xl:grid-cols-[minmax(0,1fr)_35rem] gap-6 xl:gap-8 items-start">
           <panel-box title="Pick talents" subtitle="Stats update for builds that match your picks. Greyed talents have no games with this build." :divider="false" :class="{ 'relative md:!rounded-tl-none': isLoading }">
+            <template #right>
+              <label class="ml-auto flex items-center gap-2 text-sm text-subtext cursor-pointer">
+                <input type="checkbox" class="form-checkbox" :checked="localWinRates" @change="winRatesSelected($event.target.checked)">{{ $t('Always show win rates') }}
+              </label>
+            </template>
             <template v-if="isLoading">
               <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
               <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
@@ -262,6 +267,7 @@ import { toRaw } from 'vue';
       urlparameters: Object,
       talentbuilderstyle: { type: String, default: 'vertical' },
       talentbuilderload: { type: String, default: 'auto' },
+      talentbuilderwinrates: { type: Boolean, default: false },
       authenticated: Boolean,
     },
     data(){
@@ -309,11 +315,13 @@ import { toRaw } from 'vue';
         isMobile: window.innerWidth < 1024,
         localStyle: 'vertical',
         localLoad: 'auto',
+        localWinRates: false,
       }
     },
     created(){
       this.localStyle = this.talentbuilderstyle;
       this.localLoad = this.talentbuilderload;
+      this.localWinRates = this.talentbuilderwinrates;
       this.selectedHero = this.inputhero;
       this.timeframe = this.defaulttimeframe;
       this.gametype = this.gametypedefault;
@@ -404,6 +412,19 @@ import { toRaw } from 'vue';
           this.$axios.post('/api/v1/profile/save/settings', { talentbuilderload: this.localLoad }).catch(() => {});
         }
       },
+      // With nothing picked the talents show their win rates only when this is on
+      winRatesSelected(checked) {
+        this.localWinRates = checked;
+        Cookies.set('talentbuilderwinrates', checked ? '1' : '0', { expires: 365, path: '/' });
+
+        if (this.authenticated) {
+          this.$axios.post('/api/v1/profile/save/settings', { talentbuilderwinrates: checked }).catch(() => {});
+        }
+
+        if (this.selectedHero && !this.pickedCount) {
+          this.getData();
+        }
+      },
       async getData(){
         if(this.showReplayList){
           this.showReplayList = false;
@@ -433,6 +454,7 @@ import { toRaw } from 'vue';
             role_league_tier: this.rolerank,
             mirror: this.mirrormatch,
             build_paths: true,
+            ...(this.localWinRates && !this.pickedCount ? { win_rates: true } : {}),
           },
           {
             cancelToken: this.cancelTokenSource.token,

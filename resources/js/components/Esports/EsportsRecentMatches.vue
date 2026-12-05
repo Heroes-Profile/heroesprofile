@@ -68,7 +68,8 @@
 
           <div class="relative flex-1 max-md:basis-full md:max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center max-md:justify-center pl-6 py-4">
             <div class="absolute inset-0 bg-cover bg-center opacity-40 [mask-image:linear-gradient(to_right,black_70%,transparent)]" :style="mapArt(row)"></div>
-            <div class="absolute inset-y-0 left-0 w-1.5 bg-teal"></div>
+            <div v-if="teamResult(row) !== null" class="absolute inset-0 [mask-image:linear-gradient(to_right,black_60%,transparent)]" :class="teamResult(row) ? 'bg-[rgba(0,139,139,0.35)]' : 'bg-[rgba(179,54,22,0.13)]'"></div>
+            <div :class="['absolute inset-y-0 left-0 w-1.5', teamResult(row) === false ? 'bg-loss' : teamResult(row) ? 'bg-win' : 'bg-teal']"></div>
             <div class="relative flex flex-col gap-1.5 whitespace-nowrap">
               <span class="font-bold">{{ row.game_map ? $mapName(row.game_map) : '' }}</span>
               <span class="text-base font-medium text-header">{{ $t('Game :game · Round :round', { game: row.game, round: row.round }) }}</span>
@@ -154,7 +155,7 @@
             </div>
           </template>
           <template v-for="(row, index) in data" :key="row.replayID">
-            <match-row-mobile class="md:hidden" :bg="index % 2 ? 'bg-surface-2' : 'bg-surface-1'" :href="matchUrl(row)" :title="row.game_map ? $mapName(row.game_map) : ''" :date="formatRowDate(row.game_date)" :map-art="row.game_map ? row.game_map.sanitized_map_name : null">
+            <match-row-mobile class="md:hidden" :bg="index % 2 ? 'bg-surface-2' : 'bg-surface-1'" :href="matchUrl(row)" :title="row.game_map ? $mapName(row.game_map) : ''" :date="formatRowDate(row.game_date)" :map-art="row.game_map ? row.game_map.sanitized_map_name : null" :winner="teamResult(row)">
               {{ teamName(row, sidesOf(row)[0]) }} <span class="text-white font-medium">{{ seriesScore(row, sidesOf(row)[0]) }} – {{ seriesScore(row, sidesOf(row)[1]) }}</span> {{ $t(':teamname · Game :game · Round :round', { teamname: teamName(row, sidesOf(row)[1]), game: row.game, round: row.round }) }}
             </match-row-mobile>
 <div :class="['max-md:hidden group/row relative flex items-center justify-between rounded overflow-hidden mb-1', index % 2 ? 'bg-surface-2' : 'bg-surface-1']">
@@ -162,7 +163,8 @@
             <a :href="matchUrl(row)" class="absolute inset-0 z-[1]" :aria-label="$t('Open match')"></a>
             <div class="relative w-[20rem] shrink-0 self-stretch flex items-center pl-5 py-2.5">
               <div class="absolute inset-0 bg-cover bg-center opacity-40 [mask-image:linear-gradient(to_right,black_70%,transparent)]" :style="mapArt(row)"></div>
-              <div class="absolute inset-y-0 left-0 w-1.5 bg-teal"></div>
+              <div v-if="teamResult(row) !== null" class="absolute inset-0 [mask-image:linear-gradient(to_right,black_60%,transparent)]" :class="teamResult(row) ? 'bg-[rgba(0,139,139,0.35)]' : 'bg-[rgba(179,54,22,0.13)]'"></div>
+              <div :class="['absolute inset-y-0 left-0 w-1.5', teamResult(row) === false ? 'bg-loss' : teamResult(row) ? 'bg-win' : 'bg-teal']"></div>
               <div class="relative flex flex-col whitespace-nowrap">
                 <span class="font-bold">{{ row.game_map ? $mapName(row.game_map) : '' }}</span>
                 <span class="text-xs">{{ formatRowDate(row.game_date) }}</span>
@@ -211,6 +213,8 @@ export default {
     // Other's series, for its links and name
     series: String,
     tournament: String,
+    // A team's own page: each row shows that team's win or loss
+    focusTeam: String,
     // A short list on another page: always Expanded, without the toggle
     alwaysExpanded: Boolean,
 
@@ -291,6 +295,15 @@ export default {
     // [left side, right side] for this row, the same way round for every game of its series
     sidesOf(row) {
       return this.seriesScores.left[row.replayID] ?? [0, 1];
+    },
+    // The focus team's result in this game: true, false, or null when there's no focus team or it isn't found
+    teamResult(row) {
+      if (!this.focusTeam || (row.winner !== 0 && row.winner !== 1)) {
+        return null;
+      }
+      const focus = String(this.focusTeam).toLowerCase();
+      const side = [0, 1].find(team => String(this.teamName(row, team) ?? '').toLowerCase() === focus);
+      return side === undefined ? null : side === row.winner;
     },
     teamName(row, team) {
       if (row.side_names && row.side_names[team]) {

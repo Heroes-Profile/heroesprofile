@@ -24,6 +24,18 @@ if (adBlocker.value) {
   showNotice();
 }
 
+// A placement that should hold an ad by now but doesn't show one: empty, or filled and then hidden with display:none
+// (element hiding, as AdBlock does), which leaves the slot's reserved space blank
+export function placementBlocked(container) {
+  const placement = container.querySelector('.vm-placement');
+  if (!placement || !placement.hasChildNodes()) {
+    return true;
+  }
+  const shown = element => element.getClientRects().length > 0;
+  const children = [...placement.children];
+  return !shown(placement) || (children.length > 0 && children.every(child => !shown(child)));
+}
+
 export function markAdBlocker(by) {
   adBlocker.value = true;
   showNotice();

@@ -16,7 +16,6 @@
       </template>
       <filters
         :onFilter="filterData"
-        :onFfSearching="setPlayerSearching"
         :filters="filters"
         :isLoading="isLoading"
         :gametypedefault="gametypedefault"
@@ -30,14 +29,11 @@
         :includeplayerpicker="true"
         :excludetimeframes="true"
         :advancedfiltering="advancedfiltering"
+        :includeesports="true"
         >
       </filters>
     </player-page-top>
 
-    <!-- Blocks the page while a battletag lookup runs -->
-    <div v-if="playerSearching" class="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center">
-      <loading-component :textoverride="true">{{ $t('Searching for players...') }}</loading-component>
-    </div>
 
 
     <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
@@ -55,7 +51,7 @@
       </panel-box>
 
       <template v-if="rows">
-        <p v-if="rows.length == 0 && !isLoading && !nextBeforeReplayID">{{ $t('No replays match those filters.') }}</p>
+        <p v-if="rows.length == 0 && !isLoading && !hasMore">{{ $t('No replays match those filters.') }}</p>
         <div v-if="rows.length" class="flex flex-wrap justify-end items-center gap-4">
           <tab-button :tab1text="'Compact'" :tab2text="'Expanded'" :ignoreclick="true" @tab-click="setStyle" :overridedefaultside="expanded ? 'right' : 'left'"></tab-button>
           <pagination-bar :current="currentPage" :last="lastPage" @page="goToPage"></pagination-bar>
@@ -68,7 +64,9 @@
             <span class="w-[22.625rem] shrink-0 px-4">{{ $t('Players') }}</span>
           </div>
 
-          <div v-for="row in shownRows" :key="row.replayID" class="group/replay relative mb-1.5">
+          <div v-for="(row, index) in shownRows" :key="row.key || row.replayID" class="group/replay relative mb-1.5">
+            <!-- An ad every 50 games, as on the leaderboard: one in the middle of each 100-game page -->
+            <div v-if="!patreonUser && index != 0 && index % 50 === 0" class="mb-1.5"><dynamic-banner-ad :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad></div>
             <div class="group/row relative flex flex-wrap items-center justify-between gap-y-4 rounded overflow-hidden 2xl:flex-nowrap group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2">
               <div class="absolute inset-0 pointer-events-none group-hover/row:bg-white/10"></div>
               <a :href="matchUrl(row)" class="absolute inset-0 z-[1]" :aria-label="$t('Open match')"></a>
@@ -78,7 +76,7 @@
                 <div class="absolute inset-y-0 left-0 w-1.5 bg-teal"></div>
                 <div class="relative flex flex-col gap-1.5 whitespace-nowrap">
                   <span class="font-bold">{{ row.game_map ? row.game_map.name : '' }}</span>
-                  <span class="text-base font-medium text-header">{{ row.game_type ? $t(row.game_type.name) : '' }}</span>
+                  <span class="text-base font-medium text-header"><span v-if="row.league" class="inline-flex items-center gap-2"><img class="w-6 h-6 shrink-0 rounded-full object-contain bg-surface-3 text-[0rem]" :src="row.league.logo" alt=""/>{{ row.league.name }}</span><template v-else>{{ row.game_type ? $t(row.game_type.name) : '' }}</template></span>
                   <span class="text-sm">{{ $t(':round minutes · :region · :version', { round: Math.round(row.game_length / 60), region: row.region, version: row.game_version }) }}</span>
                   <span class="text-xs">{{ formatDate(row.game_date) }}</span>
                   <span class="relative z-[2] text-sm">
@@ -91,16 +89,17 @@
               <!-- Each team's kills | deaths | assists, drawn like the match history's KDA column -->
               <div class="relative z-[2] flex-1 flex flex-wrap justify-center gap-x-16 gap-y-4 px-4 py-4 min-w-0">
                 <div v-for="side in sides(row)" :key="side.team" class="flex flex-col gap-0.5 items-center text-center">
-                  <span :class="['text-sm font-semibold', side.won ? 'text-win' : 'text-red']">{{ side.won ? $t('Winner') : $t('Loser') }}</span>
+                  <span :class="['text-sm font-semibold', side.won ? 'text-win' : 'text-red']">{{ row.team_names?.[side.team] || (side.won ? $t('Winner') : $t('Loser')) }}</span>
                   <!-- One grid for the icons and the totals, at least 7.375rem but as wide as the numbers need,
                        so two- and three-digit team totals never run into the separators and the icons stay over their numbers -->
-                  <span class="grid grid-cols-[1fr_0.5rem_minmax(0.875rem,auto)_0.5rem_1fr] gap-x-[0.5rem] gap-y-1 w-max min-w-[7.375rem] items-center my-1">
+                  <!-- Team totals reach three digits, so this grid grows to fit; its three columns stay equal -->
+                  <span class="kda-grid !w-max min-w-[8.75rem] gap-y-1 items-center my-1">
                     <kda-icon v-for="(stat, index) in ['kills', 'deaths', 'assists']" :key="stat" :stat="stat" class="justify-self-center" :style="{ gridColumn: index * 2 + 1, gridRow: 1 }"></kda-icon>
-                    <span class="row-start-2 text-2xl font-semibold whitespace-nowrap tabular-nums text-right text-win">{{ teamTotal(row, side.team, 'kills') }}</span>
+                    <span class="row-start-2 text-2xl font-semibold whitespace-nowrap tabular-nums text-win">{{ teamTotal(row, side.team, 'kills') }}</span>
                     <span class="row-start-2 text-2xl font-semibold">|</span>
                     <span class="row-start-2 text-2xl whitespace-nowrap tabular-nums text-center text-red">{{ teamTotal(row, side.team, 'deaths') }}</span>
                     <span class="row-start-2 text-2xl font-semibold">|</span>
-                    <span class="row-start-2 text-2xl whitespace-nowrap tabular-nums text-left">{{ teamTotal(row, side.team, 'assists') }}</span>
+                    <span class="row-start-2 text-2xl whitespace-nowrap tabular-nums">{{ teamTotal(row, side.team, 'assists') }}</span>
                   </span>
                   <span class="text-sm font-medium text-subtext">{{ $t(':teamkda KDA', { teamkda: teamKda(row, side.team) }) }}</span>
                 </div>
@@ -122,7 +121,8 @@
                         <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">{{ $t('Hidden') }}</span>
                         <icon-with-hover v-else class="flex-1" popupsize="fit" :popup-hoverable="false">
                           <template #trigger>
-                            <a :href="`/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="$redirectToProfile(player.battletag, player.blizz_id, player.region, false)" class="min-w-0 inline-flex items-center text-sm font-medium text-subtext link-row"><span class="truncate">{{ player.battletag }}</span></a>
+                            <a v-if="player.url" :href="player.url" class="min-w-0 inline-flex items-center text-sm font-medium text-subtext link-row"><span class="truncate">{{ player.battletag }}</span></a>
+                            <a v-else :href="`/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="$redirectToProfile(player.battletag, player.blizz_id, player.region, false)" class="min-w-0 inline-flex items-center text-sm font-medium text-subtext link-row"><span class="truncate">{{ player.battletag }}</span></a>
                           </template>
                           <!-- As the redesign's popup: 18px name, then grey labels with white values -->
                           <div class="flex flex-col gap-1.5 text-base">
@@ -169,9 +169,11 @@
                 <span class="w-[18rem] shrink-0 px-4">{{ $t('Loser') }}</span>
                 <span class="w-20 shrink-0"></span>
               </div>
-              <div v-for="(row, index) in shownRows" :key="row.replayID" class="group/replay relative">
+              <div v-for="(row, index) in shownRows" :key="row.key || row.replayID" class="group/replay relative">
+                <!-- An ad every 50 games, as on the leaderboard: one in the middle of each 100-game page -->
+                <div v-if="!patreonUser && index != 0 && index % 50 === 0" class="mb-1.5"><dynamic-banner-ad :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad></div>
                 <match-row-mobile class="md:hidden" :bg="index % 2 ? 'bg-surface-2' : 'bg-surface-1'" :href="matchUrl(row)" :title="row.game_map ? row.game_map.name : ''" :date="formatDate(row.game_date)" :map-art="row.game_map ? row.game_map.sanitized_map_name : null" :action-icons="isWatchable(row) ? 1 : 0">
-                  {{ row.game_type ? $t(row.game_type.name) : '' }} · {{ formatLength(row.game_length) }} · {{ row.region }}
+                  {{ row.league ? row.league.name : row.game_type ? $t(row.game_type.name) : '' }} · {{ formatLength(row.game_length) }} · {{ row.region }}
                 </match-row-mobile>
                 <div :class="['max-md:hidden group/row relative flex items-center justify-between rounded overflow-hidden mb-1', index % 2 ? 'bg-surface-2' : 'bg-surface-1']">
                   <div class="absolute inset-0 pointer-events-none group-hover/row:bg-white/10"></div>
@@ -184,7 +186,7 @@
                       <span class="text-xs">{{ formatDate(row.game_date) }}</span>
                     </div>
                   </div>
-                  <span class="relative w-[10rem] shrink-0 px-4 font-medium text-header">{{ row.game_type ? $t(row.game_type.name) : '' }}</span>
+                  <span class="relative w-[10rem] shrink-0 px-4 font-medium text-header truncate"><span v-if="row.league" class="inline-flex items-center gap-2"><img class="w-6 h-6 shrink-0 rounded-full object-contain bg-surface-3 text-[0rem]" :src="row.league.logo" alt=""/>{{ row.league.name }}</span><template v-else>{{ row.game_type ? $t(row.game_type.name) : '' }}</template></span>
                   <span class="relative z-[2] w-[8.75rem] shrink-0 px-4"><a class="inline-flex items-center link-row" :href="matchUrl(row)">{{ row.replayID }}</a></span>
                   <span class="relative w-[5.5rem] shrink-0 px-4">{{ formatLength(row.game_length) }}</span>
                   <span class="relative w-[5.5rem] shrink-0 px-4">{{ row.region }}</span>
@@ -209,7 +211,7 @@
         </div>
 
         <!-- A search that ran out of time before filling a page says how far it got -->
-        <p v-if="nextBeforeReplayID && !pageFull && searchedBackTo && !isLoading" class="text-sm text-center">
+        <p v-if="hasMore && !pageFull && searchedBackTo && !isLoading" class="text-sm text-center">
           {{ rows.length ? $t('Found :count so far.', { count: rows.length.toLocaleString('en-US') }) : $t('No matches yet.') }} {{ $t('Searched back to :date.', { date: formatDay(searchedBackTo) }) }}
           <button type="button" class="underline" @click="loadMore">{{ $t('Keep Searching') }}</button>
         </p>
@@ -253,7 +255,7 @@
                 <!-- Label, the three scoreboard icons, kills | deaths | assists, KDA -->
                 <div v-for="side in 2" :key="side" class="flex flex-col gap-0.5 items-center">
                   <skeleton-box class="w-14 h-4"></skeleton-box>
-                  <span class="grid grid-cols-[1fr_0.5rem_minmax(0.875rem,auto)_0.5rem_1fr] gap-x-[0.5rem] w-[7.375rem] justify-items-center my-1">
+                  <span class="kda-grid !w-max min-w-[8.75rem] my-1">
                     <skeleton-box v-for="(icon, index) in 3" :key="icon" class="w-6 h-6" :style="{ gridColumn: index * 2 + 1 }"></skeleton-box>
                   </span>
                   <skeleton-box class="w-[8.75rem] h-8 rounded"></skeleton-box>
@@ -348,12 +350,14 @@ import { toRaw } from 'vue';
         pageSize: 100,
         rows: null,
         nextBeforeReplayID: null,
+        // The esports leagues picked (searched instead of the site's replays) and where their last page ended
+        esports: [],
+        esportsBefore: null,
         pageFull: false,
         searchedBackTo: null,
         errors: [],
         loadError: null,
         searchParams: null,
-        playerSearching: false,
         // Shares Match History's Compact / Expanded setting
         expanded: this.playermatchtablestyle == 1,
         // One page per search batch; the page after the last loaded one fetches the next
@@ -372,13 +376,17 @@ import { toRaw } from 'vue';
           this.$t('Several heroes or players use their OR / AND switch.'),
           this.$t('HP MMR and rank filters (under Advanced Filters) must all hold for the same player: with heroes on OR, one player on any chosen hero; on AND, the player on every chosen hero.'),
           this.$t('Ranks use the current league boundaries for each game type.'),
+          this.$t("Picking esports leagues searches only their games, from every season; game type, game version, HP MMR and rank filters don't apply to them."),
         ];
       },
       loadedPages() {
         return Math.ceil((this.rows?.length || 0) / this.pageSize);
       },
       lastPage() {
-        return Math.max(1, this.loadedPages + (this.nextBeforeReplayID ? 1 : 0), this.currentPage);
+        return Math.max(1, this.loadedPages + (this.hasMore ? 1 : 0), this.currentPage);
+      },
+      hasMore() {
+        return !!(this.nextBeforeReplayID || this.esportsBefore);
       },
       shownRows() {
         return (this.rows || []).slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
@@ -387,7 +395,8 @@ import { toRaw } from 'vue';
     watch: {
     },
     methods: {
-      async getData(beforeReplayID){
+      async getData(cursor){
+        const more = !!cursor;
         this.isLoading = true;
         this.errors = [];
         this.loadError = null;
@@ -401,7 +410,9 @@ import { toRaw } from 'vue';
         try{
           const response = await this.$axios.post("/api/v1/match/search", {
             ...this.searchParams,
-            before_replayID: beforeReplayID,
+            before_replayID: cursor?.beforeReplayID ?? null,
+            esports: this.esports,
+            esports_before: cursor?.esportsBefore ?? null,
           },
           {
             cancelToken: this.cancelTokenSource.token,
@@ -412,15 +423,16 @@ import { toRaw } from 'vue';
             return;
           }
 
-          this.rows = beforeReplayID ? [...this.rows, ...response.data.data] : response.data.data;
+          this.rows = more ? [...this.rows, ...response.data.data] : response.data.data;
           this.nextBeforeReplayID = response.data.next_before_replayID;
+          this.esportsBefore = response.data.esports_before ?? null;
           this.pageFull = response.data.page_full;
           this.searchedBackTo = response.data.searched_back_to;
         }catch(error){
           if (error.response?.status === 429) {
             this.errors = ['Too many searches. Please wait a minute and try again.'];
           } else {
-            this.loadError = this.$loadError(error, () => this.getData(beforeReplayID));
+            this.loadError = this.$loadError(error, () => this.getData(cursor));
           }
         }finally {
           // A request a newer one cancelled leaves the newer one's state alone
@@ -436,6 +448,7 @@ import { toRaw } from 'vue';
         }
       },
       filterData(filteredData){
+        this.esports = filteredData.multi.Esports ? Array.from(filteredData.multi.Esports) : [];
         this.searchParams = {
           game_type: filteredData.multi["Game Type"] ? Array.from(filteredData.multi["Game Type"]) : this.gametypedefault,
           game_map: filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null,
@@ -464,6 +477,7 @@ import { toRaw } from 'vue';
         this.rows = null;
         this.currentPage = 1;
         this.nextBeforeReplayID = null;
+        this.esportsBefore = null;
         this.pageFull = false;
         this.searchedBackTo = null;
         this.getData(null);
@@ -476,9 +490,9 @@ import { toRaw } from 'vue';
           this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.expanded }).catch(() => {});
         }
       },
-      // Same rules as the match history's Watch Replay icon
+      // Same rules as the match history's Watch Replay icon; esports games have no replay viewer
       isWatchable(row) {
-        return !!this.analyticsCutover && row.game_date >= this.analyticsCutover;
+        return !row.league && !!this.analyticsCutover && row.game_date >= this.analyticsCutover;
       },
       // Winners first; a game without a recorded winner keeps team order
       sides(row) {
@@ -509,23 +523,20 @@ import { toRaw } from 'vue';
         }, []);
       },
       matchUrl(row) {
-        return '/Match/Single/' + row.replayID;
+        return row.league ? row.league.url : '/Match/Single/' + row.replayID;
       },
       mapArt(row) {
         return { backgroundImage: `url('/images/maps/match/match-${row.game_map.sanitized_map_name}.jpg')` };
       },
-      setPlayerSearching(searching){
-        this.playerSearching = searching;
-      },
       async goToPage(page){
         this.currentPage = page;
-        if(page * this.pageSize > this.rows.length && this.nextBeforeReplayID){
+        if(page * this.pageSize > this.rows.length && this.hasMore){
           await this.loadMore();
         }
       },
       async loadMore(){
-        if(!this.isLoading && this.nextBeforeReplayID){
-          await this.getData(this.nextBeforeReplayID);
+        if(!this.isLoading && this.hasMore){
+          await this.getData({ beforeReplayID: this.nextBeforeReplayID, esportsBefore: this.esportsBefore });
           // Back to the last page with results if the search ended short
           this.currentPage = Math.min(this.currentPage, Math.max(1, this.loadedPages));
         }

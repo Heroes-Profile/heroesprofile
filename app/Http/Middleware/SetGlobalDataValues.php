@@ -25,6 +25,7 @@ class SetGlobalDataValues
         $globalDataService->getLatestPatch();
         $globalDataService->getLatestGameDate();
         $globalDataService->getHeaderAlert();
+        $globalDataService->getSiteNotice();
 
         return $next($request);
     }

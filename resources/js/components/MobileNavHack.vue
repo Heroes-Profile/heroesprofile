@@ -69,6 +69,8 @@ const dropdowns = document.querySelectorAll('nav-dropdown');
 openButtons.forEach(function(button) {
   button.addEventListener('click', function(event) {
     if(isSmallScreen()){
+    // The avatar is also a link to the profile (desktop); on a phone the tap opens its menu instead
+    event.preventDefault();
     // Get the data-battletag value from the clicked link
     var battletag = button.getAttribute('data-battletag');
     
@@ -149,7 +151,8 @@ mobileNavButtons.forEach(function(button){
             elementToToggle.addEventListener('click', function (event) {
                 const link = event.target.closest('a[href]');
                 const href = link ? link.getAttribute('href') : '';
-                if(!isSmallScreen() || !link || link.target === '_blank' || !href || href === '#' || href.startsWith('javascript:')){
+                // A link that opens its own menu on a phone (the avatar) isn't followed, so the menu stays open
+                if(!isSmallScreen() || !link || link.target === '_blank' || !href || href === '#' || href.startsWith('javascript:') || link.classList.contains('mobile-secondary-nav-open')){
                     return;
                 }
                 closeMobileMenu();
