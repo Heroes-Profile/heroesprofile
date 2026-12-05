@@ -75,4 +75,42 @@ class ApiSiteParityTest extends FeatureTestCase
 
         $this->assertSame($matches(self::PLAYER_HERO) + $matches(self::HERO), $matches(self::PLAYER_HERO.','.self::HERO));
     }
+
+    public function test_hero_stats_ban_phases_match_the_page_and_add_up_to_ban_rate(): void
+    {
+        $api = $this->get(route('api.external.heroes.stats', [], false).'?'.http_build_query([
+            'timeframe_type' => 'minor', 'timeframe' => self::GAME_VERSION, 'game_type' => 'Storm League',
+            'ban_phases' => 'true', 'api_token' => self::key(),
+        ]));
+
+        $site = $this->postJson('/api/v1/global/hero', [
+            'timeframe_type' => 'minor',
+            'timeframe' => [self::GAME_VERSION],
+            'game_type' => ['sl'],
+            'statfilter' => 'win_rate',
+            'mirror' => 0,
+            'ban_phases' => true,
+        ]);
+
+        $api->assertOk();
+        $site->assertOk();
+        $this->assertEquals($site->json('data'), $api->json('data'));
+
+        $rows = collect($site->json('data'));
+        $this->assertTrue($rows->contains(fn ($row) => $row['ban_rate'] > 0), 'The seeded patch should have bans');
+        foreach ($rows as $row) {
+            $this->assertEqualsWithDelta($row['ban_rate'], $row['early_ban_rate'] + $row['mid_ban_rate'], 0.011, $row['name'].': early and mid should add up to the ban rate');
+        }
+    }
+
+    public function test_hero_stats_leave_out_ban_phases_unless_asked(): void
+    {
+        $site = $this->postJson('/api/v1/global/hero', [
+            'timeframe_type' => 'minor', 'timeframe' => [self::GAME_VERSION], 'game_type' => ['sl'], 'statfilter' => 'win_rate', 'mirror' => 0,
+        ]);
+
+        $site->assertOk();
+        $this->assertArrayNotHasKey('early_ban_rate', $site->json('data.0'));
+        $this->assertArrayNotHasKey('average_early_ban_rate', $site->json());
+    }
 }

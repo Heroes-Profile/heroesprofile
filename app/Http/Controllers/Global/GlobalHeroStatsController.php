@@ -87,7 +87,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']) + [
             // Ban rate split into the first and second ban phases
-            'ban_phases' => 'sometimes|nullable|boolean',
+            'ban_phases' => 'sometimes|nullable|in:0,1,true,false',
         ];
 
         $validator = Validator::make($request->all(), $validationRules);
