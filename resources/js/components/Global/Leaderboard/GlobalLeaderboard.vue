@@ -163,13 +163,13 @@
                     <template v-else>{{ $t('Rank') }}<sort-indicator :column="'rank'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></template>
                   </th>
                   <th :class="['py-2 px-3 text-center text-sm leading-4',{ 'bg-teal text-white': sortKey === 'battletag'}]">
-                    <!-- "Player" is centred on its own and the glass sits after it; the open search box centres on the column -->
-                    <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-[1.125rem]">
-                      <span></span>
-                      <span class="cursor-pointer" @click="sortTable('battletag')" tabindex="0" @keydown.enter.prevent="sortTable('battletag')" @keydown.space.prevent="sortTable('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
-                      <span class="justify-self-start flex">
-                        <search-input v-model="searchTerm" :placeholder="$t('Search player')" :collapsible="true" align="center" class="w-40"></search-input>
+                    <!-- "Player" is centred on its own with the glass just before it -->
+                    <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                      <span class="justify-self-end flex">
+                        <search-input v-model="searchTerm" :placeholder="$t('Search player')" :collapsible="true" class="w-40"></search-input>
                       </span>
+                      <span class="cursor-pointer" @click="sortTable('battletag')" tabindex="0" @keydown.enter.prevent="sortTable('battletag')" @keydown.space.prevent="sortTable('battletag')">{{ $t('Player') }}<sort-indicator :column="'battletag'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                      <span></span>
                     </div>
                   </th>            
                   <th @click="sortTable('region_id')" tabindex="0" @keydown.enter.prevent="sortTable('region_id')" @keydown.space.prevent="sortTable('region_id')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'region_id'}]">

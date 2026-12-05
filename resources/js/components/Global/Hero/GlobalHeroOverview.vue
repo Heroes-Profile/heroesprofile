@@ -20,11 +20,17 @@
         :isLoading="isLoading"
         :gametypeinput="gametype"
         :gametypedefault="allGameTypes"
+        :timeframetypeinput="timeframetype"
+        :timeframeinput="timeframe"
+        :includetimeframe="true"
+        :excludetimeframes="true"
         :includegametypefull="true"
         :includeregion="true"
         :hideadvancedfilteringbutton="true"
       ></filters>
     </player-page-top>
+
+    <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
     <div v-if="data && patches.length" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- /Global/Hero/DataVisualization: made-up numbers for design work -->
@@ -37,7 +43,7 @@
       </div>
       <panel-box>
         <div class="grid xl:grid-cols-2 gap-6">
-          <panel-box :inner="true" :title="$t('All-Time')" :subtitle="$t('Every patch since launch, mirror matches excluded')" link-text="Abilities & Talents" :link-href="'/Heroes/' + encodeURIComponent(inputhero.name)">
+          <panel-box :inner="true" :title="rangeLabel ? $t('Patches :range', { range: rangeLabel }) : $t('All-Time')" :subtitle="rangeLabel ? $t('Mirror matches excluded') : $t('Every patch since launch, mirror matches excluded')" link-text="Abilities & Talents" :link-href="'/Heroes/' + encodeURIComponent(inputhero.name)">
             <overview-stats :win-rate="allTime.win_rate" :stats="allTimeStats"></overview-stats>
           </panel-box>
 
@@ -75,8 +81,10 @@
         </panel-box>
       </div>
 
+      <dynamic-banner-ad :patreon-user="patreonUser" :index="4" :mobile-override="false"></dynamic-banner-ad>
+
       <!-- Every patch, the latest on the right, a window at a time; the toggle picks what is charted -->
-      <panel-box :title="$t(selectedChart.title)" :subtitle="$t('Every patch since launch, for the selected game types')">
+      <panel-box :title="$t(selectedChart.title)" :subtitle="rangeLabel ? $t('Patches :range, for the selected game types', { range: rangeLabel }) : $t('Every patch since launch, for the selected game types')">
         <template #right>
           <div :style="{ paddingRight: `${chartInset.right}px` }">
             <tab-button :small="true" :tabs="chartTabs" :ignoreclick="true" :overridedefaultside="chartStat" @tab-click="chartStat = $event"></tab-button>
@@ -111,7 +119,7 @@
       </panel-box>
 
       <!-- Average stats: the latest patch against all time; the picked stat is charted per patch -->
-      <panel-box :title="$t('Average Stats')" :subtitle="$t('Per game over every patch. Pick a stat to see it per patch.')">
+      <panel-box :title="$t('Average Stats')" :subtitle="rangeLabel ? $t('Per game over patches :range. Pick a stat to see it per patch.', { range: rangeLabel }) : $t('Per game over every patch. Pick a stat to see it per patch.')">
         <template #right>
           <column-chooser :stats="stats" :note="$t('Pick a tile to chart it per patch')" @apply="applyStats"></column-chooser>
         </template>
@@ -178,6 +186,8 @@
       </div>
 
       <!-- Draft order, party size and top builds: the latest patch against all time -->
+      <dynamic-banner-ad :patreon-user="patreonUser" :index="5" :mobile-override="false"></dynamic-banner-ad>
+
       <div class="grid xl:grid-cols-2 gap-6">
         <panel-box :title="$t('Pick & ban order')" :subtitle="$t('How often :hero is picked or banned at each draft slot, and how the team does afterwards.', { hero: $heroName(inputhero) })" link-text="Latest Draft" :link-href="'/Global/Draft/' + encodeURIComponent(inputhero.name)">
           <table class="w-full rounded-table">
@@ -229,8 +239,8 @@
             </table>
           </panel-box>
 
-          <!-- The most played builds since launch -->
-          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="$t('The most played builds since launch')">
+          <!-- The most played builds since launch, or in the picked timeframe -->
+          <panel-box class="flex-1" :title="$t('Top Builds')" :subtitle="rangeLabel ? $t('The most played builds in patches :range', { range: rangeLabel }) : $t('The most played builds since launch')">
             <!-- The checkbox and the link side by side on the right, as the player Talents page groups its header controls -->
             <template #right>
               <div class="flex flex-wrap items-center gap-4">
@@ -450,6 +460,9 @@ export default {
   data() {
     return {
       region: null,
+      // No timeframe is every patch since launch; one narrows every card to it
+      timeframetype: 'major',
+      timeframe: [],
       // Every game type to start with, so the all-time numbers cover the whole history
       gametype: (this.filters.game_types_full || []).map(gameType => gameType.code),
       data: null,
@@ -480,6 +493,16 @@ export default {
     };
   },
   computed: {
+    // With a timeframe picked, its first and last patch ("2.55.0 – 2.57.1") for the cards that otherwise say all-time
+    rangeLabel() {
+      const patches = this.data?.patches || [];
+      if (!this.timeframe.length || !patches.length) {
+        return null;
+      }
+      const first = patches[0].x_label;
+      const last = patches[patches.length - 1].x_label;
+      return first === last ? first : `${first} – ${last}`;
+    },
     allGameTypes() {
       return (this.filters.game_types_full || []).map(gameType => gameType.code);
     },
@@ -768,6 +791,8 @@ export default {
           hero: this.inputhero.name,
           game_type: this.gametype,
           region: this.region,
+          timeframe_type: this.timeframe.length ? this.timeframetype : null,
+          timeframe: this.timeframe.length ? this.timeframe : null,
         }, {
           cancelToken: source.token,
         });
@@ -797,6 +822,8 @@ export default {
     filterData(filteredData) {
       this.region = filteredData.multi.Regions ? Array.from(filteredData.multi.Regions) : null;
       this.gametype = filteredData.multi['Game Type'] ? Array.from(filteredData.multi['Game Type']) : this.gametype;
+      this.timeframetype = filteredData.single['Timeframe Type'] || this.timeframetype;
+      this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes) : [];
       if (!this.sample) {
         this.getData();
       }

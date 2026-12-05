@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { adBlocker, markAdBlocker } from '../../utils/adBlocker';
+import { adBlocker, markAdBlocker, placementBlocked } from '../../utils/adBlocker';
 
 export default {
   name: 'HorizontalBannerAd',
@@ -48,8 +48,7 @@ export default {
         setTimeout(() => {
           const container = document.querySelector('#horizontal-banner-ad-container');
           if (container) {
-            const placement = container.querySelector('.vm-placement');
-            if (!placement || !placement.hasChildNodes()) {
+            if (placementBlocked(container)) {
               markAdBlocker('empty');
             }
           }

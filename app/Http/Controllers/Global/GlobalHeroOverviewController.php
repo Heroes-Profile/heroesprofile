@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\Validator;
  */
 class GlobalHeroOverviewController extends GlobalsInputValidationController
 {
+    // The picked timeframe's patch ids (season_game_versions.id), or null for every patch; set per request in getData
+    private ?array $versionIds = null;
+
     // The score stats summed per patch, averaged per game on the page
     private const STATS = [
         'assists', 'clutch_heals', 'creep_damage', 'damage_taken', 'deaths', 'escapes', 'experience_contribution',
@@ -96,6 +99,10 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             'hero' => ['required', new HeroInputValidation],
             'game_type' => ['required', new GameTypeInputValidation],
             'region' => ['sometimes', 'nullable', new RegionInputValidation],
+            // Optional: none is every patch since launch
+            'timeframe_type' => ['sometimes', 'nullable', 'in:major,major_grouped,minor'],
+            'timeframe' => ['sometimes', 'nullable', 'array', 'max:500'],
+            'timeframe.*' => ['string', 'regex:/^\d+(\.\d+){1,3}$/'],
         ]);
 
         if ($validator->fails()) {
@@ -113,7 +120,10 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             sort($regions);
         }
 
-        $cacheKey = 'GlobalHeroOverview|'.self::CACHE_VERSION.'|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all');
+        $this->versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe']);
+
+        $cacheKey = 'GlobalHeroOverview|'.self::CACHE_VERSION.'|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all')
+            .'|'.($this->versionIds === null ? 'all' : md5(implode(',', $this->versionIds)));
 
         $data = Cache::remember($cacheKey, self::CACHE_SECONDS, fn () => $this->overview($hero, $gameTypes, $regions));
 
@@ -589,6 +599,35 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     {
         return $query
             ->whereIn($alias.'.game_type', $gameTypes)
-            ->when($regions, fn ($query) => $query->whereIn($alias.'.region', $regions));
+            ->when($regions, fn ($query) => $query->whereIn($alias.'.region', $regions))
+            ->when($this->versionIds !== null, fn ($query) => $query->whereIn($alias.'.game_version', $this->versionIds));
+    }
+
+    /**
+     * The picked timeframe's season_game_versions ids, sorted, or null for every patch. Majors and sub patches match by
+     * prefix and builds exactly, as getTimeframeFilterValues does, but over every patch since launch: that one only
+     * allows the global stats pages' floor.
+     */
+    private function timeframeVersionIds(?string $type, $timeframes): ?array
+    {
+        $timeframes = array_values(array_filter((array) $timeframes));
+        if (! $timeframes) {
+            return null;
+        }
+
+        $query = SeasonGameVersion::query();
+        if ($type === 'minor') {
+            $query->whereIn('game_version', $timeframes);
+        } else {
+            $query->where(function ($query) use ($timeframes) {
+                foreach ($timeframes as $timeframe) {
+                    $query->orWhere('game_version', 'like', $timeframe.'.%');
+                }
+            });
+        }
+
+        $ids = $query->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+
+        return $ids ?: [0];
     }
 }

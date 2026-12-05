@@ -5,7 +5,7 @@
 
     <!-- The league pages' match rows, a page at a time, like the other match histories -->
     <div v-if="data" class="mt-4">
-      <esports-recent-matches :current="data.pagination.current_page" :last="data.pagination.last_page" @page="getData" v-if="data.data.length" :data="data.data" :esport="recentMatchesEsport" :series="series" :tournament="tournament"></esports-recent-matches>
+      <esports-recent-matches :current="data.pagination.current_page" :last="data.pagination.last_page" @page="getData" v-if="data.data.length" :data="data.data" :esport="recentMatchesEsport" :focus-team="team" :series="series" :tournament="tournament"></esports-recent-matches>
       <p v-else class="text-center text-subtext mt-10">{{ $t('No games for :teamname', { teamname: teamName(team) }) }}<template v-if="subtitle"> {{ $t('in :subtitle', { subtitle: subtitle }) }}</template>.</p>
     </div>
     <!-- The load failed: the error page's card in place of the data -->

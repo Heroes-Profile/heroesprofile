@@ -7,12 +7,13 @@
 
     <div class="nav-flyout">
       <div class="nav-dropdown-inner-wrapper !pt-0 rounded-b rounded-r flex flex-col" style="max-height: 26.25rem;">
+        <!-- The panel's 0.75rem corner less the 0.5rem it sits in by -->
         <div class="px-2 pt-2 pb-1 ">
           <input
             v-model="search"
             type="text"
             :placeholder="$t('Search')"
-            class="w-full px-2 py-2 text-sm bg-field text-white rounded focus:outline-none"
+            class="w-full px-2 py-2 text-sm bg-field text-white rounded-[0.25rem] focus:outline-none"
             @click.stop
           />
         </div>

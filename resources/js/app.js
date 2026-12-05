@@ -34,7 +34,7 @@ const eagerComponents = import.meta.glob([
     './components/CustomButton.vue',
     './components/RoundImage.vue',
     './components/TranslationNotice.vue',
-    './components/HeaderAlert.vue',
+    './components/SiteNotice.vue',
     './components/ClassicBanner.vue',
     './components/FooterPopupDisclaimer.vue',
     './components/LoginPopup.vue',

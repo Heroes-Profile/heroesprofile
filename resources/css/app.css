@@ -84,10 +84,11 @@ html{background-color:#141725; font-family: 'Roboto', 'Roboto Fallback', var(--l
 :root:lang(zh-TW) { --lang-font: 'Noto Sans TC'; --text-scale: 1.1; --text-scale-small: 1.25; }
 
 /* Site scale. Sizes are in rem, so this one value scales text, spacing and layout together.
-   Between 1500px and 2133px the root size follows the window width, so every width in that
-   range shows the 2133px page shrunk to fit (16px * 1500 / 2133 = 11.25px at 1500). */
-@media (min-width: 1024px){ html{ font-size: 70.31%; } }               /* below 1500: held at the 1500px size */
-@media (min-width: 1500px){ html{ font-size: calc(100vw / 2133 * 16); } } /* 1500-2133: scales with the window */
+   Between 1667px and 2133px the root size follows the window width, so every width in that
+   range shows the 2133px page shrunk to fit. Below 1667 it holds at 12.5px (16px * 1667 / 2133), so small laptops
+   aren't shrunk past that. */
+@media (min-width: 1024px){ html{ font-size: 78.125%; } }              /* below 1667: held at 12.5px */
+@media (min-width: 1667px){ html{ font-size: calc(100vw / 2133 * 16); } } /* 1667-2133: scales with the window, from 12.5px */
 @media (min-width: 2133px){ html{ font-size: 100%; } }                 /* 2133-2500: 16px */
 @media (min-width: 2500px){ html{ font-size: calc(100vw / 2500 * 16); } } /* 2500 and up: scales again, so 4K shows the 2500px page enlarged */
 
@@ -328,6 +329,19 @@ body{
 .nav-flyout.nav-flyout-flip::before {
   left: -1.25rem;
   right: 0;
+}
+/* The avatar's menu sits at the right edge of the page, so its flyouts always open to the left */
+@media (min-width: 1024px){
+  .nav-flyouts-left .nav-flyout {
+    left: auto;
+    right: 100%;
+    padding-left: 0;
+    padding-right: 2px;
+  }
+  .nav-flyouts-left .nav-flyout::before {
+    left: -1.25rem;
+    right: 0;
+  }
 }
 /* Set by MobileNavHack when the panel would run off the right edge */
 .nav-flyout.nav-flyout-flip {
@@ -684,6 +698,16 @@ input[type="radio"].form-checkbox:checked{
   outline: 2px solid #008b8b;
   outline-offset: 2px;
 }
+/* Kills | deaths | assists: three equal columns, each wide enough for two digits, with the bars between them. The
+   header's icons and every row's numbers sit centred in the same three columns, so they line up wherever they are.
+   No width here (plain CSS would beat the w-* classes): each use sets its own, the KDA column's 8.75rem */
+.kda-grid{
+  display: grid;
+  grid-template-columns: 1fr 0.5rem 1fr 0.5rem 1fr;
+  column-gap: 0.25rem;
+  justify-items: center;
+}
+
 /* A table with rounded corners. Separate borders (collapsed ones ignore a radius), clipped so a striped last row is
    rounded too (clip, not hidden, so the header still sticks). The table's own background moves to its body: drawn
    under the header too, it showed as a pale fringe round the header's curved corners. */
@@ -695,6 +719,23 @@ input[type="radio"].form-checkbox:checked{
 }
 .rounded-table th{
   font-size: max(0.875rem, 14px);
+}
+
+/* The nav's links don't shrink with the site scale either: 14px, as on the old design */
+@media (min-width: 1024px){
+  #nav-links{
+    font-size: max(0.875rem, 14px);
+  }
+}
+/* Below 1366 the links sit closer together, so they still fit on one line at 1280 */
+@media (min-width: 1024px) and (max-width: 1365px){
+  #nav-links{
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  #nav-links.md\:space-x-5 > :not([hidden]) ~ :not([hidden]){
+    margin-left: 0.75rem;
+  }
 }
 .rounded-table tbody{
   @apply bg-gray-light;
@@ -772,6 +813,10 @@ th.bg-teal .search-input-glass{
 }
 .dark-mode th{
   @apply text-base font-medium;
+}
+/* Table headers no smaller than 14px as the site scales down, as on the old design */
+.dark-mode .rounded-table th{
+  font-size: max(calc(1rem * var(--text-scale)), 14px);
 }
 
 td{

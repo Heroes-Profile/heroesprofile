@@ -35,13 +35,14 @@
     <!-- Esports rows give this space to the teams -->
     <div v-if="!esport" class="relative w-[8.75rem] shrink-0 flex flex-col items-center text-center">
       <template v-if="data.kills !== undefined">
-        <span class="grid grid-cols-[1fr_0.5rem_minmax(0.875rem,auto)_0.5rem_1fr] gap-x-[0.5rem] w-max min-w-[7.375rem] text-2xl font-semibold whitespace-nowrap tabular-nums">
-          <span class="text-right text-win">{{ data.kills }}</span><span>|</span><span class="font-normal text-loss">{{ data.deaths }}</span><span>|</span><span class="text-left font-normal">{{ data.assists }}</span>
+        <span class="kda-grid w-full text-2xl font-semibold whitespace-nowrap tabular-nums">
+          <span class="text-win">{{ data.kills }}</span><span>|</span><span class="font-normal text-loss">{{ data.deaths }}</span><span>|</span><span class="font-normal">{{ data.assists }}</span>
         </span>
         <span class="text-sm font-medium text-subtext">{{ $t(':kda KDA', { kda: kda }) }}</span>
       </template>
     </div>
-    <div class="relative z-[2] w-[26.625rem] flex gap-1.5 items-center px-4 pr-20 shrink-0">
+    <!-- The right 6rem is kept for the Download / Watch / Analyze icons, which sit over the end of this column -->
+    <div class="relative z-[2] w-[26.625rem] flex gap-1.5 items-center pl-0 pr-24 shrink-0">
       <template v-for="level in talentLevels" :key="level">
         <talent-image-wrapper v-if="data[level]" :talent="data[level]" size="talent" :popup-hoverable="false"></talent-image-wrapper>
         <div v-else class="w-[2.625rem] h-[2.625rem] shrink-0 rounded bg-surface-3"></div>
@@ -96,8 +97,8 @@
       <template v-if="data.kills !== undefined">
         <!-- Same grid as the header's icons, 7.375rem wide in the middle of the column, deaths in a one-digit slot that widens for the odd 10+, the whole grid growing evenly both ways when it no longer fits. Kills right-align against the first bar so their
              ones digits line up row to row; deaths sit centred; assists start right after the second bar. -->
-        <span class="grid grid-cols-[1fr_0.5rem_minmax(0.875rem,auto)_0.5rem_1fr] gap-x-[0.5rem] w-max min-w-[7.375rem] text-2xl font-semibold whitespace-nowrap text-center tabular-nums">
-          <span class="text-right text-win">{{ data.kills }}</span><span>|</span><span class="font-normal text-loss">{{ data.deaths }}</span><span>|</span><span class="text-left font-normal">{{ data.assists }}</span>
+        <span class="kda-grid w-full text-2xl font-semibold whitespace-nowrap text-center tabular-nums">
+          <span class="text-win">{{ data.kills }}</span><span>|</span><span class="font-normal text-loss">{{ data.deaths }}</span><span>|</span><span class="font-normal">{{ data.assists }}</span>
         </span>
         <span class="text-sm font-medium text-subtext">{{ $t(':kda KDA', { kda: kda }) }}</span>
       </template>
@@ -150,7 +151,7 @@
     </div>
   </div>
 
-  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-4 max-md:top-auto max-md:bottom-2 max-md:translate-y-0' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
+  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-3 max-md:top-auto max-md:bottom-2 max-md:translate-y-0' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
     <replay-action-button v-if="data.downloadable && replayViewerAllowed && !replayDownloadBlocked" class="max-md:hidden" :href="'/Match/Single/' + data.replayID + '/Download'" label="Download Replay" description="Download the replay file, to watch it in the game."><basil-icon name="download"></basil-icon></replay-action-button>
     <login-required-hover v-else-if="data.downloadable && !replayViewerAllowed" class="max-md:hidden" message="You need to be logged in to download replays."><span class="opacity-60 cursor-pointer"><basil-icon name="download"></basil-icon></span></login-required-hover>
     <!-- Watch opens the replay viewer; Analyze, only on the logged-in player's own games, the game's Analytics page -->

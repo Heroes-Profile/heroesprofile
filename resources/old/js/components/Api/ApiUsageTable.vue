@@ -24,7 +24,7 @@
         </tbody>
       </table>
 
-      <div v-if="totals.cost > 0" class="mb-3">
+      <div v-if="showCost && totals.cost > 0" class="mb-3">
         <p class="text-sm text-gray-medium">
           Served {{ formatBytes(totals.bytes) }} this window, costing roughly
           <span class="text-lteal">{{ formatCost(totals.cost) }}</span> to deliver.
@@ -47,7 +47,7 @@
         No endpoints are registered yet.
       </p>
 
-      <div v-if="totals.cost > 0" class="bg-darken p-4 mb-6">
+      <div v-if="showCost && totals.cost > 0" class="bg-darken p-4 mb-6">
         <div class="flex flex-wrap gap-x-8 gap-y-2 mb-2">
           <div>
             <div class="text-xs text-gray-medium">Data Transferred</div>
@@ -88,7 +88,7 @@
               <th class="py-2 px-3 text-left text-sm">Calls Left</th>
               <th class="py-2 px-3 text-left text-sm">Available Calls</th>
               <th class="py-2 px-3 text-left text-sm">Calls Reset</th>
-              <th class="py-2 px-3 text-left text-sm">Cost</th>
+              <th v-if="showCost" class="py-2 px-3 text-left text-sm">Cost</th>
             </tr>
           </thead>
           <tbody>
@@ -100,10 +100,10 @@
                 <td class="py-2 px-3">{{ format(row.remaining) }}</td>
                 <td class="py-2 px-3">{{ format(row.limit) }}</td>
                 <td class="py-2 px-3">{{ row.resets_at || 'Not started' }}</td>
-                <td class="py-2 px-3">{{ row.cost_usd > 0 ? formatCost(row.cost_usd) : '—' }}</td>
+                <td v-if="showCost" class="py-2 px-3">{{ row.cost_usd > 0 ? formatCost(row.cost_usd) : '—' }}</td>
               </template>
 
-              <td v-else class="py-2 px-3" colspan="5">Not included in your plan</td>
+              <td v-else class="py-2 px-3" :colspan="showCost ? 5 : 4">Not included in your plan</td>
             </tr>
           </tbody>
         </table>
@@ -123,6 +123,11 @@ export default {
     usage: {
       type: Array,
       default: () => [],
+    },
+    // Cost, egress and server time are for the admin console only.
+    showCost: {
+      type: Boolean,
+      default: false,
     },
     // Short list of what has actually been used, for the account page.
     compact: {

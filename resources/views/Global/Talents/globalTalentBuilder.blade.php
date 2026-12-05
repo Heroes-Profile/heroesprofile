@@ -25,6 +25,7 @@
     :urlparameters="{{ json_encode($urlparameters) }}"
     :talentbuilderstyle="{{ json_encode($talentbuilderstyle) }}"
     :talentbuilderload="{{ json_encode($talentbuilderload) }}"
+    :talentbuilderwinrates="{{ json_encode($talentbuilderwinrates) }}"
     :authenticated="{{ json_encode(auth()->check()) }}"
 
   >

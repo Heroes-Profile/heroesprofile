@@ -44,8 +44,8 @@
       </span>
     </div>
     <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
-    <!-- As wide as its longest option, lined up under the box -->
-    <div v-if="showOptions" class="absolute mt-2 w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="compact ? 'left-0 !min-w-0' : 'left-2 !min-w-0'">
+    <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
+    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="compact ? 'left-0 mt-1.5 !min-w-0' : 'left-2 -mt-0.5 !min-w-0'">
       <div class="flex flex-col gap-1">
         <div v-if="toggletabs" class="flex justify-center">
           <tab-button :tab1text="$t(toggletabs[0])" :tab2text="$t(toggletabs[1])" :ignoreclick="true" :small="true"
@@ -176,6 +176,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       groupbyyear: Boolean,
       // Replaces the closed dropdown's list of picked names
       selectedlabel: String,
+      // A Timeframes or Game Type pick the page doesn't need: empty reads as the placeholder (All), not a red None
+      optional: Boolean,
       // Name sent with input-changed when it differs from the label
       field: String,
       // Two labels for a switch at the top of the dropdown; flipping it clears the selection and emits toggle-click
@@ -234,7 +236,7 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       },
       // Timeframes and Game Type need at least one pick: empty, the label and box turn red and Filter is off
       missingRequired(){
-        return (this.text === 'Timeframes' || this.text === 'Game Type') && this.selectedOptions.length == 0;
+        return !this.optional && (this.text === 'Timeframes' || this.text === 'Game Type') && this.selectedOptions.length == 0;
       },
       // Options with their headings in between, each heading holding the codes under it
       rows() {

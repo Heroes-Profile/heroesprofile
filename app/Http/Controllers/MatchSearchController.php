@@ -13,6 +13,7 @@ use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\RegionInputValidation;
 use App\Rules\TimeframeMinorInputValidation;
+use App\Services\EsportsMatchSearch;
 use App\Support\GameLength;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -37,6 +38,7 @@ class MatchSearchController extends Controller
         $filters = $this->globalDataService->getFilterData();
         $filters->timeframes = $filters->timeframes->whereIn('code', $this->searchableGameVersions())->values();
         $filters->game_types_full = $filters->game_types_full->whereIn('code', self::GAME_TYPES)->values();
+        $filters->esports = app(EsportsMatchSearch::class)->options();
 
         return view('matchSearch')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
@@ -85,6 +87,10 @@ class MatchSearchController extends Controller
             'players.*.region' => 'required|integer|in:1,2,3,5',
             'players_match' => 'sometimes|nullable|in:any,all',
             'before_replayID' => 'sometimes|nullable|integer|min:1',
+            // Esports leagues to search instead of the site's replays, and where the last page ended
+            'esports' => 'sometimes|nullable|array',
+            'esports.*' => 'string|max:100',
+            'esports_before' => 'sometimes|nullable|date',
         ]);
 
         if ($validator->fails()) {
@@ -103,6 +109,25 @@ class MatchSearchController extends Controller
                 'data' => $request->all(),
                 'errors' => ['One or more of those players cannot be searched for.'],
                 'status' => 'failure to validate inputs',
+            ];
+        }
+
+        // Esports leagues picked: only their games, a page at a time by date. They have no game type,
+        // patch, HP MMR or rank, so those filters don't apply
+        $esports = array_values(array_filter((array) $request['esports'], 'is_string'));
+        if ($esports) {
+            $rows = app(EsportsMatchSearch::class)->search($request, $esports, $request['esports_before'], self::PAGE_SIZE + 1);
+            $more = count($rows) > self::PAGE_SIZE;
+            $rows = array_slice($rows, 0, self::PAGE_SIZE);
+
+            return [
+                'data' => $rows,
+                'next_before_replayID' => null,
+                // Send back as esports_before for the next page; null once there are no more
+                'esports_before' => $more ? end($rows)['game_date'] : null,
+                'page_full' => $more,
+                'searched_back_to' => null,
+                'oldest_date' => $this->searchWindowStart(),
             ];
         }
 

@@ -186,6 +186,20 @@
     @endif
 
 
+    {{-- The header alert (header_alert): a bar across the top, above the nav, as on the old design. Admin-written HTML, so
+         it can carry links; not dismissible. Phones get one line that opens it --}}
+    @if(isset($headeralert) && $headeralert !== null)
+      <div class="bg-red text-sm text-center px-4 py-1.5 max-md:hidden [&_a]:underline">{!! $headeralert !!}</div>
+      <details class="group bg-red text-sm text-center px-4 py-2 md:hidden [&_a]:underline">
+        <summary class="cursor-pointer list-none">{{ __('Site update.') }} <span class="underline group-open:hidden">{{ __('Read more') }}</span></summary>
+        {!! $headeralert !!}
+      </details>
+    @endif
+
+    {{-- The site notice and the classic design banner float in the same spot; the notice goes first and the banner
+         waits until it's closed --}}
+    @php($siteNoticeShowing = isset($sitenotice) && $sitenotice !== null && request()->cookie('site_notice_dismissed') !== md5($sitenotice))
+    @php($classicBannerShowing = ! request()->cookie('classic_banner_dismissed'))
     @include('nav', [
     'isAuthenticated' => Auth::check(),
     'mainSearchAccount' => $main_search_account,
@@ -193,14 +207,15 @@
     'regions' => $bladeGlobals["regions"],
     ])
 
-    {{-- In the page flow under the nav; dismissing it removes the space too --}}
-    @if(isset($headeralert) && $headeralert !== null && request()->cookie('header_alert_dismissed') !== md5($headeralert))
-      <header-alert :alert="{{ json_encode($headeralert) }}" :dismiss-key="{{ json_encode(md5($headeralert)) }}"></header-alert>
-    @endif
 
-    @unless(request()->cookie('classic_banner_dismissed'))
-      <classic-banner :to="{{ json_encode(request()->getRequestUri()) }}"></classic-banner>
-    @endunless
+    {{-- Phones: the site notice (site_notice) and the classic design banner float over the page under the header.
+         Desktop shows them centred in the strip under the nav (nav.blade.php) --}}
+    @if($siteNoticeShowing)
+      <site-notice class="md:hidden" :alert="{{ json_encode($sitenotice) }}" :dismiss-key="{{ json_encode(md5($sitenotice)) }}"></site-notice>
+    @endif
+    @if($classicBannerShowing)
+      <classic-banner class="md:hidden" :to="{{ json_encode(request()->getRequestUri()) }}" :wait-for-notice="{{ json_encode($siteNoticeShowing) }}"></classic-banner>
+    @endif
 
     
 

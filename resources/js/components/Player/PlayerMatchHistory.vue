@@ -14,6 +14,7 @@
         :minimumgamesdefault="'0'"
         :includehero="true"
         :includerole="true"
+        :multiheroandrole="true"
         :heroinput="getHeroID()"
         :roleinput="role"
         :includegametypefull="showcustomgames ? false : true"
@@ -163,8 +164,8 @@ export default {
     const url = this.urlparameters;
     const gameTypes = [...this.filters.game_types_full, ...(this.filters.game_types_full_add_custom || [])].map(type => type.code);
     this.gametype = this.$urlList(url, 'game_type', gameTypes) || this.gametypedefault;
-    if (this.$urlValue(url, 'hero')) this.hero = this.$urlValue(url, 'hero');
-    this.role = this.$urlList(url, 'role', this.filters.role.map(role => role.code))?.[0] ?? null;
+    this.hero = this.$urlList(url, 'hero', this.filters.heroes.map(hero => hero.name));
+    this.role = this.$urlList(url, 'role', this.filters.role.map(role => role.code));
     const maps = this.filters.game_maps.map(map => map.code);
     this.gamemap = this.$urlList(url, 'map', maps) || this.$urlList(url, 'game_map', maps);
     this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
@@ -270,11 +271,9 @@ export default {
       }
     },
     getHeroID() {
-      if (this.hero) {
-        const match = this.filters.heroes.find(h => h.name === this.hero);
-        return match ? match.code : null;
-      }
-      return null;
+      // The heroes picked, by ID
+      const ids = (this.hero || []).map(name => this.filters.heroes.find(h => h.name === name)?.code).filter(id => id != null);
+      return ids.length ? ids : null;
     },
     cancelAxiosRequest() {
       if (this.cancelTokenSource) {
@@ -282,9 +281,9 @@ export default {
       }
     },
     filterData(filteredData){
-      this.role = filteredData.single["Role"] ? filteredData.single["Role"] : null;
-      this.hero = filteredData.single.Heroes ? filteredData.single.Heroes : null;
-      this.hero = this.hero ? this.filters.heroes.find(h => h.code === this.hero)?.name : null;
+      this.role = filteredData.multi.Role?.length ? Array.from(filteredData.multi.Role) : null;
+      const heroes = filteredData.multi.Heroes ? Array.from(filteredData.multi.Heroes).map(id => this.filters.heroes.find(h => h.code === id)?.name).filter(Boolean) : [];
+      this.hero = heroes.length ? heroes : null;
       this.season = filteredData.multi.Season ? Array.from(filteredData.multi.Season) : null;
       this.startdate = filteredData.single["From Date"] || null;
       this.enddate = filteredData.single["To Date"] || null;

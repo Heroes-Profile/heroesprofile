@@ -86,10 +86,10 @@
           <thead>
             <tr>
               <th class="py-2 px-2 md:px-6 text-left text-xs md:text-sm leading-4">
-                <div class="relative flex items-center gap-[1.125rem]">
-                  <span class="cursor-pointer" @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')">{{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                <div class="relative flex items-center gap-2">
                   <!-- Phones use the search above the table instead -->
-                      <span class="max-md:hidden"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" align="left" class="w-40"></search-input></span>
+                      <span class="max-md:hidden"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" class="w-40"></search-input></span>
+                  <span class="cursor-pointer" @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')">{{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
                 </div>
               </th>
               <th @click="sortTable('ally_win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('ally_win_rate')" @keydown.space.prevent="sortTable('ally_win_rate')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'ally_win_rate' }">{{ $t('Win rate with') }}<sort-indicator :column="'ally_win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
@@ -101,7 +101,7 @@
           <tbody>
             <tr v-for="row in shownData" :key="row.hero.id">
               <td class="py-2.5 px-2 md:px-6">
-                <a class="inline-flex items-center link-row" :href="heroUrl(row.hero)">
+                <a class="flex w-full items-center justify-start link-row" :href="heroUrl(row.hero)">
                   <hero-image-wrapper :hero="row.hero"></hero-image-wrapper><span class="hidden md:block ml-3 font-medium">{{ $heroName(row.hero) }}</span>
                 </a>
               </td>
@@ -175,9 +175,9 @@
           <thead>
             <tr>
               <th class="py-2 px-2 md:px-6 text-left text-xs md:text-sm leading-4">
-                <div class="flex items-center gap-[1.125rem]">
-                  <span class="skeleton-text">{{ $t('Hero') }}</span>
+                <div class="flex items-center gap-2">
                   <span class="invisible max-md:hidden" aria-hidden="true"><search-input class="w-40" :collapsible="true"></search-input></span>
+                  <span class="skeleton-text">{{ $t('Hero') }}</span>
                 </div>
               </th>
               <th class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4"><span class="skeleton-text">{{ $t('Win rate with') }}</span></th>

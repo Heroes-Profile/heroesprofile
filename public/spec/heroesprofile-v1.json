@@ -92467,9 +92467,15 @@
                         "in": "query",
                         "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
                         },
-                        "description": "Restrict to one hero by name."
+                        "style": "form",
+                        "explode": false,
+                        "description": "Restrict to one hero, or several comma-separated, by name.",
+                        "example": "Dehaka,Leoric"
                     },
                     {
                         "name": "pagination_page",
@@ -92495,10 +92501,15 @@
                         "in": "query",
                         "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
                         },
-                        "description": "Filter to one role, by name.",
-                        "example": "Healer"
+                        "style": "form",
+                        "explode": false,
+                        "description": "Filter to one role, or several comma-separated, by name.",
+                        "example": "Tank,Healer"
                     },
                     {
                         "name": "stack_size",

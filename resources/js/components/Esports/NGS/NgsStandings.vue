@@ -12,9 +12,9 @@
               <th class="py-2 px-3 text-center text-sm leading-4 w-12">#</th>
               <th class="py-2 px-3 text-left text-sm leading-4">
                 <!-- One search for every division, so it finds a team wherever it plays -->
-                <div class="flex items-center gap-3">
-                  <span>{{ $t('Team') }}</span>
+                <div class="flex items-center gap-2">
                   <search-input v-model="teamSearch" :placeholder="$t('Search team')" :collapsible="true" class="w-40"></search-input>
+                  <span>{{ $t('Team') }}</span>
                 </div>
               </th>
               <th class="py-2 px-3 text-center text-sm leading-4" :title="$t('Points')">{{ $t('Pts') }}</th>

@@ -16,7 +16,7 @@
         <!-- The talent level over each column of talent icons -->
         <tr>
           <!-- Narrows the list by hero, English or translated name, like All Maps' search; opens rightward, being the first column -->
-          <th class="pb-2 px-4 text-left font-normal"><div class="relative"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" align="left" class="w-40"></search-input></div></th>
+          <th class="pb-2 px-4 text-left font-normal"><div class="relative"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" class="w-40"></search-input></div></th>
           <th v-for="gt in gameTypes" :key="gt.key" :class="['pb-2 px-4 font-normal text-xs', mobileHidden(gt)]">
             <div class="flex gap-1.5">
               <span v-for="level in levels" :key="level" class="w-[2.625rem] text-center">{{ level }}</span>

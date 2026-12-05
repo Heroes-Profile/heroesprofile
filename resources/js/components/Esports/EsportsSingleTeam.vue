@@ -176,7 +176,7 @@
     </div>
     <!-- The league pages' own recent match rows -->
     <div v-if="data" class="mt-4 pb-8">
-      <esports-recent-matches v-if="recentMatches.length" :data="recentMatches" :esport="recentMatchesEsport" :series="series" :tournament="tournament" :always-expanded="true"></esports-recent-matches>
+      <esports-recent-matches v-if="recentMatches.length" :data="recentMatches" :esport="recentMatchesEsport" :focus-team="team" :series="series" :tournament="tournament" :always-expanded="true"></esports-recent-matches>
       <p v-else class="max-w-[120rem] mx-auto px-4 md:px-8 text-subtext">{{ $t('No recent games.') }}</p>
     </div>
 

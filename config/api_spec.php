@@ -402,10 +402,10 @@ return [
             'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
-                'hero' => ['description' => 'Restrict to one hero by name.'],
+                'hero' => ['multi' => true, 'description' => 'Restrict to one hero, or several comma-separated, by name.', 'example' => 'Dehaka,Leoric'],
                 'pagination_page' => ['type' => 'integer', 'description' => 'Page of results. Defaults to 1.'],
                 'game_map' => ['description' => 'Filter to one map, or several comma-separated, by name.', 'example' => 'Alterac Pass'],
-                'role' => ['description' => 'Filter to one role, by name.', 'example' => 'Healer'],
+                'role' => ['multi' => true, 'description' => 'Filter to one role, or several comma-separated, by name.', 'example' => 'Tank,Healer'],
                 'stack_size' => ['enum' => ['All', 'Solo', 'Duo', '3 Players', '4 Players', '5 Players'], 'description' => 'Party size the player queued at.'],
             ],
         ],
