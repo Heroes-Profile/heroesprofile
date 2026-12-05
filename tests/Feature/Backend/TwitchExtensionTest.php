@@ -244,7 +244,7 @@ class TwitchExtensionTest extends FeatureTestCase
 
         $this->getJson('/api/twitch/v1/broadcaster/status', ['Authorization' => 'Extension '.$this->extensionToken('viewer')])->assertForbidden();
         $this->getJson('/api/twitch/v1/broadcaster/status', ['Authorization' => 'Extension forged.token.here'])->assertUnauthorized();
-        $this->getJson('/api/twitch/v1/broadcaster/status', ['Authorization' => 'Extension '.$this->extensionToken('broadcaster', '1')])->assertOk()->assertExactJson(['linked' => false]);
+        $this->getJson('/api/twitch/v1/broadcaster/status', ['Authorization' => 'Extension '.$this->extensionToken('broadcaster', '1')])->assertOk()->assertExactJson(['linked' => false, 'belial' => false]);
     }
 
     private function fakeTwitchSignIn(string $id, string $login): void

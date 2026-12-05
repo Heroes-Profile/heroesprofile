@@ -3,7 +3,7 @@
 namespace Tests\Unit\Twitch;
 
 use App\Services\Twitch\TwitchPayload;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class TwitchPayloadTest extends TestCase
 {
@@ -73,7 +73,8 @@ class TwitchPayloadTest extends TestCase
 
     public function test_inactive_message_is_tiny(): void
     {
-        $this->assertSame(['v' => TwitchPayload::VERSION, 'inactive' => true], json_decode(TwitchPayload::inactive(), true));
+        config(['twitch.belial' => false]);
+        $this->assertSame(['v' => TwitchPayload::VERSION, 'inactive' => true, 'belial' => false], json_decode(TwitchPayload::inactive(), true));
     }
 
     /** @return array<int, array<string, mixed>> */

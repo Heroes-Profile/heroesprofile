@@ -4,15 +4,15 @@ namespace App\Http\Controllers\Api\External;
 
 use App\Http\Controllers\Api\External\Concerns\TranslatesInternalFailures;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V1\Player\FriendFoeController;
-use App\Http\Controllers\V1\Player\PlayerAwardsController;
-use App\Http\Controllers\V1\Player\PlayerController as InternalPlayerController;
-use App\Http\Controllers\V1\Player\PlayerHeroesMapsRolesController;
-use App\Http\Controllers\V1\Player\PlayerMatchHistory;
-use App\Http\Controllers\V1\Player\PlayerMatchupsController;
-use App\Http\Controllers\V1\Player\PlayerMMRController;
-use App\Http\Controllers\V1\Player\PlayerPartyController;
-use App\Http\Controllers\V1\Player\PlayerTalentsController;
+use App\Http\Controllers\V2\Player\FriendFoeController;
+use App\Http\Controllers\V2\Player\PlayerAwardsController;
+use App\Http\Controllers\V2\Player\PlayerController as InternalPlayerController;
+use App\Http\Controllers\V2\Player\PlayerHeroesMapsRolesController;
+use App\Http\Controllers\V2\Player\PlayerMatchHistory;
+use App\Http\Controllers\V2\Player\PlayerMatchupsController;
+use App\Http\Controllers\V2\Player\PlayerMMRController;
+use App\Http\Controllers\V2\Player\PlayerPartyController;
+use App\Http\Controllers\V2\Player\PlayerTalentsController;
 use App\Http\Middleware\ServeApiFixtures;
 use App\Models\Battletag;
 use App\Services\PlayerMmrService;
@@ -137,10 +137,11 @@ class PlayerController extends Controller
             'query' => Arr::except($request->query(), ['api_token', 'pagination_page', 'links']),
         ]]);
 
+        // Several heroes or roles, comma-separated, as on the page
         return $this->delegate($request, PlayerMatchHistory::class, 'getData', [
             'pagination_page' => 1,
             'game_type' => self::DEFAULT_GAME_TYPES,
-        ], ['hero' => 'id', 'game_type' => 'array', 'game_map' => 'array', 'season' => 'array']);
+        ], ['hero' => 'ids', 'role' => 'array', 'game_type' => 'array', 'game_map' => 'array', 'season' => 'array']);
     }
 
     /**
@@ -585,6 +586,19 @@ class PlayerController extends Controller
             }
 
             $request->merge(['hero' => $heroId]);
+        }
+
+        // Several heroes by name, comma-separated, to their ids
+        if (($expects['hero'] ?? null) === 'ids' && $request->filled('hero')) {
+            $names = is_array($request->input('hero')) ? $request->input('hero') : explode(',', (string) $request->input('hero'));
+            $heroes = $this->globalDataService->getHeroes()->keyBy('name');
+            $unknown = collect($names)->map(fn ($name) => trim($name))->reject(fn ($name) => $heroes->has($name))->values();
+
+            if ($unknown->isNotEmpty()) {
+                return $this->error('unknown_hero', __('No hero by that name.'), 422);
+            }
+
+            $request->merge(['hero' => collect($names)->map(fn ($name) => $heroes[trim($name)]->id)->values()->all()]);
         }
 
         // Any parameter declared `array` is split, not just game_type. Which ones

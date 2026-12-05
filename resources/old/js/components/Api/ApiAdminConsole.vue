@@ -646,7 +646,7 @@
         </api-admin-card>
 
         <api-admin-card title="Endpoint Limits" storage-key="limits">
-          <api-usage-table :usage="detail.usage"></api-usage-table>
+          <api-usage-table :usage="detail.usage" :show-cost="true"></api-usage-table>
         </api-admin-card>
       </Teleport>
 
