@@ -1142,7 +1142,6 @@
           return;
         }
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const minBox = 10 * rem;
         const width = row.clientWidth;
         const actions = items.find(item => item.classList.contains('filter-actions'));
         const boxes = items.filter(item => item !== actions);
@@ -1155,9 +1154,22 @@
           item.style.setProperty('max-width', maxWidth, maxWidth ? 'important' : '');
         };
         items.forEach(item => size(item, ''));
+        const minBox = 10 * rem;
+        // No box narrower than it needs to show its value whole (Storm League), up to 16rem
+        const needed = boxes.map(item => {
+          const box = item.querySelector('[class*="h-[2.5rem]"]');
+          if(!box){
+            return 0;
+          }
+          const edges = item.offsetWidth - box.offsetWidth;
+          box.style.width = 'max-content';
+          const content = box.offsetWidth;
+          box.style.width = '';
+          return Math.min(Math.ceil(content + edges) + 1, 16 * rem);
+        });
         const actionsWidth = actions ? actions.offsetWidth : 0;
-        if(boxes.length * minBox + actionsWidth <= width){
-          boxes.forEach(item => size(item, '1 1 0', '0'));
+        if(boxes.reduce((sum, item, i) => sum + Math.max(minBox, needed[i]), 0) + actionsWidth <= width){
+          boxes.forEach((item, i) => size(item, '1 1 0', needed[i] ? `${needed[i]}px` : '0'));
           if(actions){
             size(actions, '0 0 auto');
           }
@@ -1173,11 +1185,14 @@
         const perRow = Math.ceil(items.length / Math.ceil(items.length / perRowMax));
         // Still one line: the boxes share what Filter leaves, rather than squeezing Filter to a box's width
         if(perRow >= items.length && actions){
-          boxes.forEach(item => size(item, '1 1 0', '0'));
+          boxes.forEach((item, i) => size(item, '1 1 0', needed[i] ? `${needed[i]}px` : '0'));
           size(actions, '0 0 auto');
           return;
         }
-        items.forEach(item => size(item, `1 1 calc(${100 / perRow}% - 0.1px)`, '0', '100%'));
+        items.forEach(item => {
+          const i = boxes.indexOf(item);
+          size(item, `1 1 calc(${100 / perRow}% - 0.1px)`, i >= 0 && needed[i] ? `${needed[i]}px` : '0', '100%');
+        });
         // With no Filter button (filters that apply themselves) the toggle takes only its own width; the boxes grow into the rest
         if(actions && this.autoapply){
           size(actions, '0 0 auto');

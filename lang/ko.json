@@ -4450,6 +4450,7 @@
     "Team :team is ahead by :mmr MMR": ":team팀이 MMR :mmr 앞서 있습니다",
     "Team :team won": ":team팀 승리",
     "Team :team · then pick talents and lock in.": ":team팀 · 그다음 특성을 선택하고 확정하세요.",
+    "Team Party Size": "팀 내 파티 규모",
     "Team averages": "팀 평균",
     "Team cards, Match Scores sorted by HP Rating, Draft Order, talents and each player's MMR change, map MMR included.": "팀 카드, HP 평점순 경기 점수, 드래프트 순서, 특성, 각 플레이어의 MMR 변화(전장 MMR 포함).",
     "Team Compositions": "팀 조합",

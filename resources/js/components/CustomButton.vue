@@ -9,8 +9,9 @@
         'text-lg': size === 'big', 
         'py-1' : size === 'small',
         'text-sm' : size === 'small',
+        'cursor-default': loading,
       }
-      ]" 
+      ]"
       :href="disabled ? '#' : href" 
       :alt="alt"
       role="button"
@@ -20,10 +21,13 @@
       @keydown.enter="handleKey"
       @keydown.space="handleKey"
       >
-     <span v-if="!loading"><slot>{{ $t(text) }}</slot></span>
-      <!-- The word stays put; the dots fill in one at a time and start over. Every dot is always there (unseen until
-           its turn), so the button keeps its full width -->
-      <span v-else>{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
+     <span v-if="!showsLoading"><slot>{{ $t(text) }}</slot></span>
+      <!-- The label and the loading text share one spot, the unseen one still taking its room, so the button is the
+           same size in both. The word stays put; the dots fill in one at a time and start over -->
+      <span v-else class="grid">
+        <span :class="['[grid-area:1/1]', { invisible: loading }]"><slot>{{ $t(text) }}</slot></span>
+        <span :class="['[grid-area:1/1]', { invisible: !loading }]">{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="loading && index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
+      </span>
     </a>
 </template>
 
@@ -91,6 +95,10 @@
         const defaultClass = 'bg-blue hover:bg-lblue';
         return colorToClassMap[this.color] || defaultClass;
       },
+      // Only buttons given :loading keep room for it
+      showsLoading() {
+        return this.$.vnode.props?.loading !== undefined;
+      },
     },
     methods: {
       stopDots() {
@@ -104,7 +112,7 @@
         if (!this.disabled) this.$el.click();
       },
       handleClick() {
-        if (this.ignoreclick || this.disabled) return;
+        if (this.ignoreclick || this.disabled || this.loading) return;
 
         if (this.targetblank) {
           window.open(this.href, '_blank');

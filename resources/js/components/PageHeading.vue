@@ -1,7 +1,7 @@
 <template>
-  <div :class="['max-w-[120rem] w-full mx-auto px-4 py-6 md:pt-0 flex items-end gap-6 md:gap-20 max-md:flex-wrap max-md:justify-center', hasInfo ? 'md:px-8' : 'md:pl-8 md:pr-0']">
-    <!-- A portrait beside the title (Talents, Draft, Matchups, hero pages) sits 24px from it, not the 80px gap kept for the filters -->
-    <div v-if="$slots.default" :class="['shrink-0 md:-mr-14 md:self-center', { 'max-md:hidden': portraitDesktopOnly }]">
+  <div :class="['max-w-[120rem] w-full mx-auto px-4 py-6 md:pt-0 flex items-end gap-6 md:gap-8 max-md:flex-wrap max-md:justify-center', hasInfo ? 'md:px-8' : 'md:pl-8 md:pr-0']">
+    <!-- A portrait beside the title (Talents, Draft, Matchups, hero pages) sits 24px from it, not the 32px gap kept for the filters -->
+    <div v-if="$slots.default" :class="['shrink-0 md:-mr-2 md:self-center', { 'max-md:hidden': portraitDesktopOnly }]">
       <slot></slot>
     </div>
 

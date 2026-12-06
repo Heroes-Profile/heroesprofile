@@ -239,8 +239,8 @@
                       </span>
                     </td>
                     <!-- To this player's MMR page on this MMR -->
-                    <td class="py-2 px-3">
-                      <a v-if="!player.check && player[kind + '_mmr'] != null" :href="mmrPageLink(player, kind)" :title="$t('HP MMR Breakdown')" class="w-full flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+                    <td class="relative">
+                      <a v-if="!player.check && player[kind + '_mmr'] != null" :href="mmrPageLink(player, kind)" :title="$t('HP MMR Breakdown')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
                     </td>
                     </template>
                   </tr>

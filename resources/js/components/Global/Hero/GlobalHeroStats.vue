@@ -244,9 +244,9 @@
                   <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
                   <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
-                  <td v-if="!groupSizeActive" class="py-2 px-3">
+                  <td v-if="!groupSizeActive" class="relative">
                     <!-- Like Friend Foe's Matches column: a chevron that opens this hero's builds below the row -->
-                    <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="w-full flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors">
+                    <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="link-cell">
                       <img v-if="loadingStates[row.name]" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="Loading"/>
                       <basil-icon v-else name="arrow-small" :class="['transition-transform', { 'rotate-90': toggletalentbuilds[row.name] }]"></basil-icon>
                     </button>

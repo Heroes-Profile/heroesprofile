@@ -282,7 +282,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus, text
 }
 
 body{
-  font-size: calc(1rem * var(--text-scale));
+  font-size: max(calc(1.125rem * var(--text-scale)), calc(18px * var(--text-scale)));
 }
 
 /* The page's blue glow, with a fine grain over it so the gradient doesn't band. The grain is a tile of faint light and
@@ -518,6 +518,10 @@ nav .search-component{
   .nav-dropdown-inner-wrapper a{
     @apply mx-1.5 rounded-lg;
   }
+  /* The last row's gap below matches the one at its sides */
+  .nav-dropdown-inner-wrapper{
+    @apply pb-1.5;
+  }
   .nav-dropdown-inner-wrapper a:not([class*="bg-"]):hover,
   .nav-flyout-wrapper:hover > a:not([class*="bg-"]){
     @apply bg-teal;
@@ -714,11 +718,11 @@ input[type="radio"].form-checkbox:checked{
 .rounded-table{
   @apply border-separate border-spacing-0 rounded-lg overflow-clip;
   background-color: transparent !important;
-  /* Table text doesn't shrink with the site scale below 2133px, so it stays near the old design's size */
-  font-size: max(1rem, 16px);
+  /* Table text doesn't shrink with the site scale below 2133px, so it stays at the old design's size */
+  font-size: max(1.125rem, 18px);
 }
 .rounded-table th{
-  font-size: max(0.875rem, 14px);
+  font-size: max(1rem, 16px);
 }
 
 /* The nav's links don't shrink with the site scale either: 14px, as on the old design */
@@ -727,14 +731,24 @@ input[type="radio"].form-checkbox:checked{
     font-size: max(0.875rem, 14px);
   }
 }
-/* Below 1366 the links sit closer together, so they still fit on one line at 1280 */
-@media (min-width: 1024px) and (max-width: 1365px){
+/* Below 1500 the header sits closer together, so the links and buttons stay on one row down to about 1366 */
+@media (min-width: 1024px) and (max-width: 1499px){
   #nav-links{
     padding-left: 1rem;
     padding-right: 1rem;
   }
   #nav-links.md\:space-x-5 > :not([hidden]) ~ :not([hidden]){
     margin-left: 0.75rem;
+  }
+  #nav-buttons{
+    gap: 0.5rem;
+  }
+  #nav-buttons > .btn, #nav-login-button{
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  #nav-language-picker, #nav-language-picker > span, #nav-login-button{
+    margin-left: 0.5rem;
   }
 }
 .rounded-table tbody{
@@ -814,9 +828,9 @@ th.bg-teal .search-input-glass{
 .dark-mode th{
   @apply text-base font-medium;
 }
-/* Table headers no smaller than 14px as the site scales down, as on the old design */
+/* Table headers no smaller than 16px as the site scales down */
 .dark-mode .rounded-table th{
-  font-size: max(calc(1rem * var(--text-scale)), 14px);
+  font-size: max(calc(1.125rem * var(--text-scale)), 16px);
 }
 
 td{
@@ -1099,6 +1113,16 @@ h1{
 }
 .link-row:hover::after {
   opacity: 1;
+}
+/* A table cell that's one link or button (a row's chevron), clickable all over: a layer over the whole cell
+   (its td is `relative`) belongs to the link */
+.link-cell {
+  @apply w-full min-h-[2rem] flex items-center justify-center hover:text-lteal transition-colors;
+}
+.link-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 /* Back links ("‹ All heroes"): the chevron points back and leads the text, always showing; underlined on hover */
 .link-back {

@@ -127,8 +127,8 @@
                   </td>
                   <td class="py-3.5 px-4 text-center text-lg font-semibold text-header tabular-nums">{{ row.popularity.toFixed(2) }}%</td>
                   <td class="py-3.5 px-4 text-center text-lg">{{ row.games_played.toLocaleString('en-US') }}</td>
-                  <td class="py-3.5 px-4 text-center">
-                    <button type="button" class="w-9 h-9 inline-flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :aria-expanded="!!expanded[row.composition_id]" :aria-label="expanded[row.composition_id] ? $t('Hide heroes') : $t('Top heroes')" :title="expanded[row.composition_id] ? $t('Hide heroes') : $t('Top heroes')" @click="viewTopHeroes(row)">
+                  <td class="relative">
+                    <button type="button" class="link-cell" :aria-expanded="!!expanded[row.composition_id]" :aria-label="expanded[row.composition_id] ? $t('Hide heroes') : $t('Top heroes')" :title="expanded[row.composition_id] ? $t('Hide heroes') : $t('Top heroes')" @click="viewTopHeroes(row)">
                       <img v-if="loadingStates[row.composition_id]" class="logo-spin h-4 w-auto" src="/images/logo/heroesprofilelogo.png" alt="" />
                       <basil-icon v-else name="arrow-small" :class="['text-xs transition-transform', expanded[row.composition_id] ? 'rotate-90' : '']"></basil-icon>
                     </button>

@@ -2,7 +2,7 @@
   <!-- Phones: mr-1.5 makes room for the EN badge that overhangs the right edge -->
   <div class="relative group flex md:ml-4 max-md:mr-1.5">
     <div :data-battletag="menuKey" class="mobile-secondary-nav-open nav-menu-trigger flex cursor-pointer" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" :aria-label="$t('Language') + ': ' + locales[current]">
-      <span class="relative flex w-11 h-11 bg-teal rounded">
+      <span class="relative flex self-stretch aspect-square min-w-11 min-h-11 bg-teal rounded">
         <span class="w-full h-full rounded flex items-center justify-center text-surface hover:bg-lteal transition-colors">
           <basil-icon name="globe" class="text-xl"></basil-icon>
         </span>

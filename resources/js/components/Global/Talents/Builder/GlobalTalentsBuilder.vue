@@ -78,11 +78,30 @@
             <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
             <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
             <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
-            <div class="flex flex-col gap-2.5">
+            <!-- In the chosen layout, each card grey at the size of a talent-builder-click-box with its stats line -->
+            <div v-if="effectiveStyle === 'horizontal'" class="overflow-x-auto">
+              <div class="grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start">
+                <div v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col gap-2 min-w-0">
+                  <span class="rounded py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: level }) }}</span>
+                  <div v-for="talent in 3" :key="talent" class="flex flex-col items-center gap-1.5 px-2 py-3 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
+                    <span class="block w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
+                    <span class="text-xs leading-tight min-h-[2.5em]">&nbsp;</span>
+                    <span class="flex flex-col items-center tabular-nums mt-1 [font-size:max(0.9375rem,14px)]"><span class="font-bold">0.00%</span><span class="[font-size:max(0.8125rem,12px)]">0 games</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="flex flex-col gap-2.5">
               <div v-for="level in 7" :key="level" class="grid grid-cols-[4.25rem_minmax(0,1fr)] md:grid-cols-[5rem_minmax(0,1fr)] gap-2.5">
-                <skeleton-box class="h-[4.25rem] rounded-control"></skeleton-box>
+                <skeleton-box class="rounded-control"></skeleton-box>
                 <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2.5">
-                  <skeleton-box v-for="talent in 3" :key="talent" class="h-[4.25rem] rounded-control"></skeleton-box>
+                  <div v-for="talent in 3" :key="talent" class="flex items-center gap-3 px-3 py-2.5 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
+                    <span class="block shrink-0 w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
+                    <span class="flex flex-col min-w-0 flex-1">
+                      <span class="leading-tight text-[0.9375rem]">&nbsp;</span>
+                      <span class="tabular-nums mt-1 [font-size:max(0.9375rem,14px)]">&nbsp;</span>
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -127,7 +146,7 @@
             </template>
             <div :class="['transition-opacity', effectiveStyle === 'horizontal' ? 'overflow-x-auto' : '', { 'opacity-60 pointer-events-none': isLoading }]">
               <div :class="effectiveStyle === 'horizontal' ? 'grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2.5'">
-                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
+                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" :reserve-stats="true" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
               </div>
             </div>
           </panel-box>
@@ -225,7 +244,7 @@
                       </div>
                     </td>
                     <td class="py-2 px-3"><span v-if="row.winner !== undefined" :class="['rounded-md px-2 py-0.5 text-xs font-bold uppercase', row.winner ? 'bg-win/20 text-win' : 'bg-loss/20 text-loss']">{{ row.winner ? $t('Win') : $t('Loss') }}</span></td>
-                    <td class="py-2 px-3"><a :href="`/Match/Single/${row.replayID}`" class="inline-flex w-8 h-8 items-center justify-center rounded hover:bg-surface-3" :aria-label="$t('Open match')"><basil-icon name="arrow-small"></basil-icon></a></td>
+                    <td class="relative"><a :href="`/Match/Single/${row.replayID}`" class="link-cell" :aria-label="$t('Open match')"><basil-icon name="arrow-small"></basil-icon></a></td>
                   </tr>
                 </tbody>
               </table>

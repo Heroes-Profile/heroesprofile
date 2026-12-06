@@ -6,7 +6,7 @@
     <button type="button" :class="['rounded py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-center', picked ? 'bg-teal text-white hover:bg-lteal' : 'bg-surface-1 text-subtext']"
       :title="picked ? $t('Clear') : ''" @click="picked && removeAnySelections()">{{ $t('Level :level', { level: level }) }}</button>
     <talent-builder-click-box v-for="(talent, index) in data" :key="talent.title"
-      :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played" :horizontal="true"
+      :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played" :reserve-stats="reserveStats" :horizontal="true"
       @click="talentClicked(talent, index, level)"></talent-builder-click-box>
   </div>
 
@@ -18,7 +18,7 @@
     </div>
     <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2.5 content-start min-w-0">
       <talent-builder-click-box v-for="(talent, index) in data" :key="talent.title"
-        :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played"
+        :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played" :reserve-stats="reserveStats"
         @click="talentClicked(talent, index, level)"></talent-builder-click-box>
     </div>
   </div>
@@ -32,6 +32,7 @@ export default {
     data: [Object, Array],
     clickedData: Object,
     horizontal: { type: Boolean, default: false },
+    reserveStats: { type: Boolean, default: false },
     // Kept for callers that pass it; the layout is the same size everywhere now
     compact: { type: Boolean, default: false },
   },

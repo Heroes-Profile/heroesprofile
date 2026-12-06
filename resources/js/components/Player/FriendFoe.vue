@@ -101,8 +101,8 @@
               </td>
               <td class="py-2 px-3 text-center">{{ row.total_games_played.toLocaleString('en-US') }}</td>
               <td class="py-2 px-3 text-center">{{ row.win_rate.toFixed(2) }}</td>
-              <td v-if="!esport" class="py-2 px-3">
-                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+              <td v-if="!esport" class="relative">
+                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
               </td>
             </tr>
           </tbody>
@@ -161,8 +161,8 @@
               </td>
               <td class="py-2 px-3 text-center">{{ row.total_games_played.toLocaleString('en-US') }}</td>
               <td class="py-2 px-3 text-center">{{ row.win_rate.toFixed(2) }}</td>
-              <td v-if="!esport" class="py-2 px-3">
-                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+              <td v-if="!esport" class="relative">
+                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
               </td>
             </tr>
           </tbody>

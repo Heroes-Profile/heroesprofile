@@ -7,18 +7,18 @@
 
 
     <!-- Short windows (laptops at 125-150% scaling): smaller logo, icons and gaps so the cards stay on the first screen -->
-    <div class="flex-[1_1_0] min-h-12 md:[@media(max-height:700px)]:min-h-6 max-md:hidden"></div>
+    <div class="flex-[1_1_0] min-h-12 md:[@media(max-height:1100px)]:min-h-6 max-md:hidden"></div>
 
     <div class="text-center px-4 max-md:hidden">
       <!-- Equal-width words put the hexagon on the page's centre line; PROFILE is the wider word -->
-      <h1 class="flex items-center justify-center font-logo text-4xl md:text-8xl md:[@media(max-height:700px)]:text-6xl normal-case">
+      <h1 class="flex items-center justify-center font-logo text-4xl md:text-8xl md:[@media(max-height:1100px)]:text-5xl normal-case">
         <span class="flex-1 basis-0 text-right whitespace-nowrap">Heroes</span>
         <img class="w-[1.667em] mx-[0.333em] shrink-0" src="/images/logo/heroesprofilelogo.png" alt=""/>
         <span class="flex-1 basis-0 text-left whitespace-nowrap">Profile</span>
       </h1>
       <!-- Count rolls up at the last day's average upload rate; no requests after page load -->
       <!-- Digits shift by % of their 0-9 strip, not em: the root font size scales with the window, and an em shift would roll on resize -->
-      <div v-if="tickerCount" class="mt-6 md:[@media(max-height:700px)]:mt-3 flex flex-col items-center gap-1">
+      <div v-if="tickerCount" class="mt-6 md:[@media(max-height:1100px)]:mt-3 flex flex-col items-center gap-1">
         <p class="text-2xl font-bold">
           <span class="inline-flex tabular-nums leading-none align-baseline" :aria-label="tickerCount.toLocaleString('en-US')">
             <template v-for="(char, index) in tickerChars" :key="tickerChars.length - index">
@@ -41,16 +41,16 @@
          </div>
 
     <!-- Wider than the gaps inside each group, so the logo and the cards read as two groups -->
-    <div class="flex-[1.5_1_0] min-h-28 md:[@media(max-height:700px)]:min-h-10 max-md:min-h-0"></div>
+    <div class="flex-[1.5_1_0] min-h-28 md:[@media(max-height:1100px)]:min-h-10 max-md:min-h-0"></div>
 
     <!-- md+: one row of cards that shrink to fit; below md the two wrappers keep the mobile order -->
     <!-- Full width on desktop with the outer cards on its edges, so they line up with the nav above -->
     <div class="flex flex-wrap md:flex-nowrap justify-center md:justify-between gap-x-10 md:gap-x-6 2xl:gap-x-10 gap-y-16 w-full max-w-[120rem] mx-auto px-4 md:px-8 max-md:pt-8">
       <div class="flex flex-wrap justify-center gap-x-10 gap-y-16 max-w-[120rem] md:contents">
       <div :class="cardClasses">
-        <i class="fas fa-address-card text-[5rem] md:[@media(max-height:700px)]:text-[3.5rem]"></i>
-        <h3 class="text-3xl font-semibold mt-6 mb-4">{{ $t('Player Profiles') }}</h3>
-        <p class="text-sm text-left mb-8">{{ $t('See all player stats in one place.  See data for individual maps or heroes played, match history, real in-game Storm League rank and comparisons all from within a streamlined profile.') }}</p>
+        <i class="fas fa-address-card text-[5rem] md:[@media(max-height:1100px)]:text-[3.5rem]"></i>
+        <h3 class="text-3xl font-semibold mt-6 mb-4 md:[@media(max-height:1100px)]:mt-3 md:[@media(max-height:1100px)]:mb-2">{{ $t('Player Profiles') }}</h3>
+        <p class="text-sm text-left mb-8 md:[@media(max-height:1100px)]:mb-4">{{ $t('See all player stats in one place.  See data for individual maps or heroes played, match history, real in-game Storm League rank and comparisons all from within a streamlined profile.') }}</p>
         <div class="flex mt-auto">
           <!-- Turns into the header's BattleTag search, ready to type in -->
           <search-component v-if="showPlayerSearch" ref="playerSearch" :type="'alt'" :buttonText="'Find Player'" :labelText="'Enter a BattleTag'" class="flex-1 !mt-0 !py-0"></search-component>
@@ -58,18 +58,18 @@
         </div>
       </div>
       <div :class="cardClasses">
-        <i class="fas fa-chart-line text-[5rem] md:[@media(max-height:700px)]:text-[3.5rem]"></i>
-        <h3 class="text-3xl font-semibold mt-6 mb-4">{{ $t('Player Analytics') }}</h3>
-        <p class="text-sm text-left mb-8">{{ $t('Deep analysis of your season replays: where and how you die, time spent, performance ahead or behind, habit coaching, and a replay viewer for every game. Alpha: try it free, then keep it with Patreon or any paid API plan.') }}</p>
+        <i class="fas fa-chart-line text-[5rem] md:[@media(max-height:1100px)]:text-[3.5rem]"></i>
+        <h3 class="text-3xl font-semibold mt-6 mb-4 md:[@media(max-height:1100px)]:mt-3 md:[@media(max-height:1100px)]:mb-2">{{ $t('Player Analytics') }}</h3>
+        <p class="text-sm text-left mb-8 md:[@media(max-height:1100px)]:mb-4">{{ $t('Deep analysis of your season replays: where and how you die, time spent, performance ahead or behind, habit coaching, and a replay viewer for every game. Alpha: try it free, then keep it with Patreon or any paid API plan.') }}</p>
         <div class="flex mt-auto">
           <custom-button v-if="analyticsAllowed" :href="'/Analytics'" :text="'Open Analytics'" :alt="'Open Analytics'" :color="'teal'" class="flex-1 font-semibold"></custom-button>
           <custom-button v-else :href="'/Analytics'" :text="'Try It Free'" :alt="'Try Player Analytics free'" :color="'teal'" class="flex-1 font-semibold"></custom-button>
         </div>
       </div>
       <div :class="cardClasses" class="max-md:order-first">
-        <i class="fa-solid fa-globe text-[5rem] md:[@media(max-height:700px)]:text-[3.5rem]"></i>
-        <h3 class="text-3xl font-semibold mt-6 mb-4">{{ $t('Global Stats') }}</h3>
-        <p class="text-sm text-left mb-8">{{ $t('Variety of Heroes of the Storm stats, including global stats for heroes, talent stats, overall stats, builds, compositions, draft, matchups, and more.') }}</p>
+        <i class="fa-solid fa-globe text-[5rem] md:[@media(max-height:1100px)]:text-[3.5rem]"></i>
+        <h3 class="text-3xl font-semibold mt-6 mb-4 md:[@media(max-height:1100px)]:mt-3 md:[@media(max-height:1100px)]:mb-2">{{ $t('Global Stats') }}</h3>
+        <p class="text-sm text-left mb-8 md:[@media(max-height:1100px)]:mb-4">{{ $t('Variety of Heroes of the Storm stats, including global stats for heroes, talent stats, overall stats, builds, compositions, draft, matchups, and more.') }}</p>
         <div class="flex flex-wrap gap-4 mt-auto">
           <custom-button :href="'/Global/Hero'" :text="'Hero Stats'" :alt="'Hero Stats'" :color="'teal'" class="grow basis-auto font-semibold"></custom-button>
           <custom-button :href="'/Global/Talents'" :text="'Talent Stats'" :alt="'Talent Stats'" :color="'teal'" class="grow basis-auto font-semibold"></custom-button>
@@ -78,17 +78,17 @@
 </div>
 <div class="flex flex-wrap justify-center gap-x-10 gap-y-16 max-w-[120rem] md:contents">
       <div :class="cardClasses">
-        <i class="fa-solid fa-grip text-[5rem] md:[@media(max-height:700px)]:text-[3.5rem]"></i>
-        <h3 class="text-3xl font-semibold mt-6 mb-4">{{ $t('Drafter') }}</h3>
-        <p class="text-sm text-left mb-8">{{ $t('Get ban and pick suggestions at every step of a Storm League draft, based on how often heroes are taken at that point, their win rates and bans, and the team compositions they fit into.') }}</p>
+        <i class="fa-solid fa-grip text-[5rem] md:[@media(max-height:1100px)]:text-[3.5rem]"></i>
+        <h3 class="text-3xl font-semibold mt-6 mb-4 md:[@media(max-height:1100px)]:mt-3 md:[@media(max-height:1100px)]:mb-2">{{ $t('Drafter') }}</h3>
+        <p class="text-sm text-left mb-8 md:[@media(max-height:1100px)]:mb-4">{{ $t('Get ban and pick suggestions at every step of a Storm League draft, based on how often heroes are taken at that point, their win rates and bans, and the team compositions they fit into.') }}</p>
         <div class="flex mt-auto">
           <custom-button :href="'/Drafter'" :text="'Drafter'" :alt="'Drafter'" :color="'teal'" class="flex-1 font-semibold"></custom-button>
         </div>
       </div>
       <div :class="cardClasses" class="max-md:order-first">
-        <i class="fas fa-list-ol text-[5rem] md:[@media(max-height:700px)]:text-[3.5rem]"></i>
-        <h3 class="text-3xl font-semibold mt-6 mb-4">{{ $t('Leaderboards') }}</h3>
-        <p class="text-sm text-left mb-8">{{ $t("View leaderboards based on Player, Hero, or Role using Heroes Profile Rating, real in-game Storm League ranks, and the Match Prediction game. Get talent builds, and navigate directly to player's profiles.") }}</p>
+        <i class="fas fa-list-ol text-[5rem] md:[@media(max-height:1100px)]:text-[3.5rem]"></i>
+        <h3 class="text-3xl font-semibold mt-6 mb-4 md:[@media(max-height:1100px)]:mt-3 md:[@media(max-height:1100px)]:mb-2">{{ $t('Leaderboards') }}</h3>
+        <p class="text-sm text-left mb-8 md:[@media(max-height:1100px)]:mb-4">{{ $t("View leaderboards based on Player, Hero, or Role using Heroes Profile Rating, real in-game Storm League ranks, and the Match Prediction game. Get talent builds, and navigate directly to player's profiles.") }}</p>
         <div class="flex mt-auto">
           <custom-button :href="'/Global/Leaderboard'" :text="'View Leaderboards'" :alt="'View Leaderboards'" :color="'teal'" class="flex-1 font-semibold"></custom-button>
         </div>
@@ -96,12 +96,12 @@
     </div>
 
 </div>
-    <div class="h-[8.75rem] md:[@media(max-height:700px)]:h-12 shrink-0 max-md:h-12"></div>
+    <div class="flex-[0.5_1_0] min-h-12 md:[@media(max-height:1100px)]:min-h-6 max-md:min-h-12"></div>
 
     <div>
       <dynamic-banner-ad :patreon-user="patreonUser" :index="0" :mobile-override="false"></dynamic-banner-ad>
     </div>
-    <div class="bg-surface-2 text-sm px-4 md:px-8 py-6">
+    <div class="bg-surface-2 text-xs px-4 md:px-8 py-6 md:[@media(max-height:1100px)]:py-4">
       <div class="max-w-[116rem] mx-auto space-y-2">
         <p>{{ $t('Heroes Profile uses data from the Heroes Profile API, a Heroes of the Storm replay database built from user-uploaded replays.') }}
           {{ $t('So far, Heroes Profile has pulled :count replays into its dataset, up to and including patch :patch and games played through :date.', { count: getValueLocal(maxreplayid), patch: latestpatch, date: formatGameDate(latestgamedate) }) }}</p>

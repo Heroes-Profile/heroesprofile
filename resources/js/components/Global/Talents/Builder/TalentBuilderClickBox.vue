@@ -11,9 +11,10 @@
       <!-- No smaller than the old design's 14px win rate and 12px games as the site scales down. Horizontal: games on a
            line of its own under the win rate, as there, so the narrow columns don't wrap mid-line.
            Once the build has stats every card keeps the line, so they stay one size: "No games" where the build has
-           none, and blank on the other talents of a picked level (they never share a build with the pick) -->
-      <span v-if="talent.games_played || noGames || dimmed" :aria-hidden="talent.games_played || (noGames && !dimmed) ? null : 'true'"
-        :class="['tabular-nums mt-1 [font-size:max(0.9375rem,14px)]', horizontal ? 'flex flex-col items-center' : '', talent.games_played ? 'text-subtext' : 'text-subtext/70', !talent.games_played && dimmed ? 'invisible' : '']">
+           none, and blank on the other talents of a picked level (they never share a build with the pick).
+           reserveStats keeps it blank before there are stats too, so picking doesn't resize the cards -->
+      <span v-if="talent.games_played || noGames || dimmed || reserveStats" :aria-hidden="talent.games_played || (noGames && !dimmed) ? null : 'true'"
+        :class="['tabular-nums mt-1 [font-size:max(0.9375rem,14px)]', horizontal ? 'flex flex-col items-center' : '', talent.games_played ? 'text-subtext' : 'text-subtext/70', !talent.games_played && (dimmed || !noGames) ? 'invisible' : '']">
         <span v-if="talent.games_played || horizontal" :class="['font-bold', talent.games_played ? '' : 'invisible', talent.win_rate > 50 ? 'text-win' : 'text-white']">{{ (talent.win_rate ?? 0).toFixed(2) }}%</span><span v-if="!horizontal && talent.games_played"> · </span><span class="[font-size:max(0.8125rem,12px)]">{{ talent.games_played ? $t(':played games', { played: talent.games_played.toLocaleString('en-US') }) : $t('No games') }}</span>
       </span>
     </span>
@@ -34,6 +35,8 @@ export default {
     horizontal: { type: Boolean, default: false },
     // The build has stats, but none for this talent
     noGames: Boolean,
+    // The page shows stats after a pick (Talent Builder), so the line is kept from the start
+    reserveStats: Boolean,
   },
 };
 </script>

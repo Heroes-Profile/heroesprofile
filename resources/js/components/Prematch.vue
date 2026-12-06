@@ -5,12 +5,12 @@
         <h1 class="text-4xl md:text-6xl font-bold">{{ $t('Prematch') }}</h1>
         <p class="text-base md:text-2xl uppercase text-subtext">{{ $t("Who you're playing with and against") }}</p>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-stretch gap-3">
         <tab-button :dark="true" :tabs="modes.map(item => ({ key: item.key, text: item.label }))" :overridedefaultside="mode" :ignoreclick="true" @tab-click="selectMode"></tab-button>
         <!-- How to read the rows: floats over the page, like Choose columns -->
-        <div :class="['relative', { 'z-50': legendOpen }]">
+        <div :class="['relative flex', { 'z-50': legendOpen }]">
           <div v-if="legendOpen" class="fixed inset-0 bg-black/50" @click="legendOpen = false"></div>
-          <custom-button class="relative" @click="legendOpen = !legendOpen" text="How to read this" alt="How to read this" :ignoreclick="true"></custom-button>
+          <custom-button class="relative" size="small" @click="legendOpen = !legendOpen" text="How to read this" alt="How to read this" :ignoreclick="true"></custom-button>
           <div v-if="legendOpen" class="md:absolute md:right-0 md:top-full md:mt-3 max-md:fixed max-md:inset-x-4 max-md:top-1/2 max-md:-translate-y-1/2 max-md:max-h-[85dvh] max-md:overflow-y-auto z-50 md:w-[34rem] bg-surface-4 border border-surface-3 rounded shadow-2xl p-5 flex flex-col gap-3 text-sm text-subtext">
             <div class="flex justify-between gap-4">
               <h3 class="flex items-center gap-2 text-base font-semibold text-header"><basil-icon name="info" class="text-lg"></basil-icon>{{ $t('How to read this') }}</h3>

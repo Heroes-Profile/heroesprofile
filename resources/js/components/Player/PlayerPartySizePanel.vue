@@ -27,7 +27,7 @@ export default {
     // Profile, hero, map and role pages count the player's own party; the Party pages pass their own wording
     title: {
       type: String,
-      default: 'Win Rate by Own Party Size',
+      default: 'Team Party Size',
     },
     linkText: String,
     linkHref: String,
