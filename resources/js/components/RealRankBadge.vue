@@ -4,7 +4,8 @@
       <img :src="image" :alt="name" class="w-full">
       <span v-if="rank.league == 'grandmaster' && rank.ladder_position" class="absolute left-0 right-0 text-center font-bold text-white leading-none" :style="ladderStyle">{{ rank.ladder_position }}</span>
     </div>
-    <div v-if="label" :class="labelClass">{{ name }}</div>
+    <!-- after-label: right after the name, e.g. the leaderboard's out-of-date warning on the number -->
+    <div v-if="label" :class="labelClass">{{ name }}<slot name="after-label"></slot></div>
   </div>
 </template>
 
@@ -31,9 +32,8 @@ export function localRankName(rank) {
   return rankName(rank, translateText);
 }
 
-// Image widths in public/images/ranks: league badges are 292 wide (cropped from the game's 350), Master and Grand Master 380,
-// all at the game's scale
-const IMAGE_WIDTHS = { master: 380, grandmaster: 380 };
+// Every badge is drawn at the same width, Master and Grand Master included (their art is larger at the game's scale:
+// 380 wide against the leagues' 292), so they take the same space as the other ranks
 // Bump when the badge art changes so Cloudflare and browsers fetch the new files
 const IMAGE_VERSION = 2;
 
@@ -63,7 +63,7 @@ export default {
       return localRankName(this.rank);
     },
     badgeWidth(){
-      return Math.round(this.width * (IMAGE_WIDTHS[this.rank.league] || 292) / 292);
+      return this.width;
     },
     // The ladder number, bare as the game shows it, centred in the gap between the "Grand Master" label (ends 36% down)
     // and the crown's spikes (start 53% down). Longer numbers get a smaller font so "999" still fits the disc.

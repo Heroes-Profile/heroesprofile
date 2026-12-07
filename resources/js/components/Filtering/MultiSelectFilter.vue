@@ -38,7 +38,7 @@
         </span>
         <!-- Clears the filter without opening it -->
         <button v-if="clearable" type="button" class="ml-auto shrink-0 w-5 h-5 -my-1 rounded-full flex items-center justify-center text-subtext hover:text-white hover:bg-surface-2 transition-colors" :aria-label="$t('Clear')" :title="$t('Clear')" @click.stop="clearSelection">
-          <basil-icon name="cross" class="text-[0.625rem]"></basil-icon>
+          <basil-icon name="cross" class="text-2xs"></basil-icon>
         </button>
         <basil-icon name="arrow" :class="['rotate-90 shrink-0 text-xs transition-transform', { 'ml-auto': !clearable, '-rotate-90': showOptions }]"></basil-icon>
       </span>

@@ -1,12 +1,12 @@
 <template>
   <!-- Phones: mr-1.5 makes room for the EN badge that overhangs the right edge -->
-  <div class="relative group flex md:ml-4 max-md:mr-1.5">
+  <div class="relative group flex md:ml-3 max-md:mr-1.5">
     <div :data-battletag="menuKey" class="mobile-secondary-nav-open nav-menu-trigger flex cursor-pointer" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" :aria-label="$t('Language') + ': ' + locales[current]">
-      <span class="relative flex self-stretch aspect-square min-w-11 min-h-11 bg-teal rounded">
+      <span class="relative flex w-12 h-12 shrink-0 bg-teal rounded">
         <span class="w-full h-full rounded flex items-center justify-center text-surface hover:bg-lteal transition-colors">
           <basil-icon name="globe" class="text-xl"></basil-icon>
         </span>
-        <span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-[0.625rem] font-bold leading-[0.875rem]" aria-hidden="true">{{ shortCode }}</span>
+        <span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-[max(0.625rem,10px)] font-bold leading-[max(0.875rem,14px)]" aria-hidden="true">{{ shortCode }}</span>
       </span>
     </div>
     <!-- md:top-full: this wrapper is flex, so unlike the user menu's the panel would start level with the button, over it -->

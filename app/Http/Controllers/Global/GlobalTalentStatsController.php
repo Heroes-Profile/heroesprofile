@@ -587,6 +587,10 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             // Add win rate to the item (as object properties)
             $item->games_played = (int) round($gamesPlayed);
             $item->win_rate = round($winRate * 100, 2);
+            // Hero Stats' ± on the effective game count: games that ended before level 20 count for less
+            $weightSquared = $buildData['weight_squared'] ?? 0;
+            $effectiveGames = $weightSquared > 0 ? $gamesPlayed * $gamesPlayed / $weightSquared : 0;
+            $item->confidence_interval = round($this->globalDataService->calculateWinRateConfidenceInterval($winRate * $effectiveGames, $effectiveGames), 2);
             $item->hero = $heroModel;
             $item->level_one = isset($talentData[$item->level_one]) ? $talentData[$item->level_one] : null;
             $item->level_four = isset($talentData[$item->level_four]) ? $talentData[$item->level_four] : null;

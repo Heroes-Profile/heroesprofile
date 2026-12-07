@@ -27,7 +27,6 @@
       </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 flex flex-col gap-6">
       <!-- The player across the top: name, win rate and their latest team, then the eight numbers -->

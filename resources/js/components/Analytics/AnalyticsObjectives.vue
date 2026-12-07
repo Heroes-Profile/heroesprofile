@@ -156,9 +156,9 @@ export default {
     objectiveTakeaway() {
       const series = this.presenceSeries.find(s => s.label === this.whoLabel('you'));
       if (!series || series.data[0] === null) return null;
-      const share = series.data[0] + '%';
+      const share = this.pct(series.data[0]);
       return (this.game ? this.$t('You were at :share of the contested map objectives', { share }) : this.$t('You are at :share of the contested map objectives', { share }))
-        + (series.data[1] !== null ? this.$t(' and :share of the enemy pushes you could defend.', { share: series.data[1] + '%' }) : '.');
+        + (series.data[1] !== null ? this.$t(' and :share of the enemy pushes you could defend.', { share: this.pct(series.data[1]) }) : '.');
     },
   },
   methods: {
@@ -189,7 +189,9 @@ export default {
     bossCount(who) {
       const r = this.pick(this.data.per_game, who);
       if (!r.games) return '-';
-      return this.round(r.own_takes, 1) + ' - ' + this.round(r.enemy_takes, 1);
+      // One match's own takes are a count
+      const shown = v => (this.game && who === 'you' ? this.round(v, 0) : this.num(v));
+      return shown(r.own_takes) + ' - ' + shown(r.enemy_takes);
     },
     presence(who, side, name) {
       return (this.data.presence || []).find(r => r.who === who && r.side === side && r.name === name) || {};

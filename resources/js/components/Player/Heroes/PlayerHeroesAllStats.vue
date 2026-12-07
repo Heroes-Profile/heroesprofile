@@ -44,7 +44,6 @@
       </filters>
       </div>
     </player-page-top>
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
     
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8">
       <panel-box title="All Heroes" :subtitle="$t(':count heroes · averages are per game', { count: data.length })">

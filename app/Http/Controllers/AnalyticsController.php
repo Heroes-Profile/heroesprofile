@@ -117,6 +117,8 @@ class AnalyticsController extends Controller
             'battletag' => explode('#', (string) $user->battletag)[0],
             'status' => $this->analytics->status((int) $user->blizz_id, (int) $user->region) + ['free' => $this->analytics->freeGames($user, $access)],
             'filters' => $this->globalDataService->getFilterData(),
+            // Full hero rows (portraits, roles) for the Ability usage hero picker
+            'heroes' => $this->globalDataService->getHeroes(),
             'gametypedefault' => $this->globalDataService->getPlayerGameTypeDefault(),
             'maps' => $this->globalDataService->getAllMapsKeyed()->map(fn ($map) => $map->name),
             'urlparameters' => $request->query(),
@@ -332,6 +334,7 @@ class AnalyticsController extends Controller
             'battletag' => $meta['battletag'],
             'status' => $meta['status'],
             'filters' => $filters,
+            'heroes' => $this->globalDataService->getHeroes(),
             'gametypedefault' => [],
             'maps' => $this->globalDataService->getAllMapsKeyed()->map(fn ($map) => $map->name),
             'urlparameters' => $request->query(),

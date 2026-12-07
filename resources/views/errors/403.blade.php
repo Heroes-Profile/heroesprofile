@@ -17,7 +17,7 @@
 @if (isset($ban_reason) || isset($banned_date))
     @section('error_extra')
         <div class="border-t border-surface-3 pt-5 flex flex-col gap-3">
-            <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ __('Ban details') }}</span>
+            <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ __('Ban details') }}</span>
             <div class="rounded bg-surface-1 p-4 flex flex-col gap-2 text-sm">
                 @isset($ban_reason)
                     <p><span class="text-subtext">{{ __('Reason') }}:</span> {{ $ban_reason }}</p>

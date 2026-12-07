@@ -12,7 +12,7 @@
       <!-- As the other global hero pages: the hero's heading, its name the hero picker, with the filters beside it -->
       <player-page-top>
         <template #heading>
-          <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Best maps & map win rates'" :portrait-desktop-only="true">
+          <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Map data'" :portrait-desktop-only="true">
             <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
             <template #headingText>
               <hero-heading-select :heroes="heroes" :value="selectedHero.id" textclass="" @hero-changed="handleInputChange({ value: $event })"></hero-heading-select>
@@ -47,12 +47,14 @@
           >
         </filters>
       </player-page-top>
-      <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false" ref="dynamicAddPlacement"></dynamic-banner-ad>
 
       <div v-if="data" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
         <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
 
         <panel-box title="Map win rates" :subtitle="$t('Win rate for :hero on each map. Click a column to sort.', { hero: $heroName(selectedHero) })">
+          <template #right>
+            <div v-if="columnInfo.length" class="ml-auto"><column-info :items="columnInfo"></column-info></div>
+          </template>
           <div id="table-container" ref="tablecontainer" class="overflow-clip max-sm:text-xs">
             <table class="w-full rounded-table relative" ref="responsivetable">
               <thead>
@@ -98,6 +100,9 @@
         </panel-box>
         <!-- The table is what's loading, so the message sits on its card's tab -->
         <panel-box title="Map win rates" :subtitle="$t('Win rate for :hero on each map. Click a column to sort.', { hero: $heroName(selectedHero) })" :skeleton="true" class="relative md:!rounded-tl-none">
+          <template #right>
+            <div v-if="timeframe && timeframe.length === 1" class="ml-auto"><column-info :skeleton="true"></column-info></div>
+          </template>
           <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
           <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
           <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
@@ -198,6 +203,13 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
         const selectedVersion = this.timeframe[0];
         const match = this.filters.timeframes.find(t => t.code === selectedVersion);
         return match && match.patch_notes_url ? match.patch_notes_url : null;
+      },
+      // What the Change column means (column-info by the title), only while the table shows it
+      columnInfo() {
+        const hero = this.$heroName(this.selectedHero);
+        return [
+          ...(this.showWinRateChange ? [{ title: this.$t('Change'), text: this.$t('How many points :hero\'s win rate on the map moved since the previous patch.', { hero }) }] : []),
+        ];
       },
        dynamicColumns() {
         return [
@@ -374,13 +386,17 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
       redirectChangeHero(){
         window.location.href = "/Global/Hero/Maps";
       },
+      // A click sorts by the column, a second reverses it, and a third goes back to the default order
       sortTable(key) {
-        if (key === this.sortKey) {
-          this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        if (key !== this.sortKey) {
+          this.sortKey = key;
+          this.sortDir = 'desc';
+        } else if (this.sortDir === 'desc') {
+          this.sortDir = 'asc';
         } else {
+          this.sortKey = '';
           this.sortDir = 'desc';
         }
-        this.sortKey = key;
       },
       convertRankIDtoName(rankIDs) {
         return rankIDs.map(rankID => this.filters.rank_tiers.find(tier => tier.code == rankID).name);

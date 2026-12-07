@@ -1,18 +1,20 @@
 <template>
   <!-- Closed it's a small dropdown; open it's the full guide, one tab per system, in four sections. Eases in either way -->
   <transition name="drop" mode="out-in">
-  <button v-if="!open" type="button" class="self-start w-full sm:w-[13rem] h-10 rounded bg-surface-3 hover:bg-surface-4 px-3 flex items-center justify-between gap-2 text-sm" @click="open = true">
+  <button v-if="!open" type="button" class="self-start w-full sm:w-auto sm:min-w-[13rem] h-10 whitespace-nowrap rounded bg-surface-3 hover:bg-surface-4 px-3 flex items-center justify-between gap-2 text-sm" @click="open = true">
     {{ $t('How to set this up') }}
     <basil-icon name="arrow" class="rotate-90 text-xs"></basil-icon>
   </button>
 
   <div v-else class="bg-surface-3 rounded p-4 md:p-6 flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <button type="button" class="flex items-center gap-2 text-sm font-semibold" @click="open = false">
+    <!-- A click anywhere on the header row closes it, except on the system tabs. The row reaches over the card's top and
+         side padding, so the space above it counts too -->
+    <div class="flex flex-wrap items-center justify-between gap-3 cursor-pointer -mx-4 -mt-4 px-4 pt-4 md:-mx-6 md:-mt-6 md:px-6 md:pt-6 rounded-t" @click="open = false">
+      <button type="button" class="flex items-center gap-2 text-sm font-semibold">
         {{ $t('How to set this up') }}
         <basil-icon name="arrow" class="-rotate-90 text-xs"></basil-icon>
       </button>
-      <tab-button :small="true" :tabs="systemTabs" :ignoreclick="true" :overridedefaultside="system" @tab-click="system = $event"></tab-button>
+      <tab-button :small="true" :tabs="systemTabs" :ignoreclick="true" :overridedefaultside="system" @tab-click="system = $event" @click.stop></tab-button>
     </div>
     <p class="text-sm text-subtext">{{ $t('Takes about 5 minutes. You only need steps 1–9 once; after that, start from step 10.') }}</p>
     <p v-if="system !== 'windows'" class="text-xs text-subtext">{{ $t('Heroes of the Storm finds the map the same way on every system; only the game folder and file tools differ. The screenshots are from Windows.') }}</p>
@@ -28,7 +30,7 @@
         </div>
         <ol class="flex flex-col gap-2">
           <li v-for="step in section.steps" :key="step.number" class="flex gap-3 text-sm">
-            <span class="w-5 h-5 shrink-0 rounded-[0.25rem] bg-surface-1 flex items-center justify-center text-[0.625rem] text-subtext">{{ step.number }}</span>
+            <span class="w-5 h-5 shrink-0 rounded-[0.25rem] bg-surface-1 flex items-center justify-center text-2xs text-subtext">{{ step.number }}</span>
             <a v-if="step.builder" href="#auto-battler" class="text-lteal link">{{ $t(step.text) }}</a>
             <a v-else-if="step.href" :href="step.href" target="_blank" rel="noopener" class="text-lteal link">{{ $t(step.text) }}</a>
             <span v-else>{{ $t(step.text) }}</span>

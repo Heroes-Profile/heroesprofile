@@ -6,7 +6,7 @@
       <!-- The answers first -->
       <div class="flex flex-wrap gap-4">
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Sessions'" :value="sessions.length"></stat-box>
-        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Games per Session'" :value="round(sessions.reduce((sum, s) => sum + s.length, 0) / Math.max(1, sessions.length))"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Games per Session'" :value="num(sessions.reduce((sum, s) => sum + s.length, 0) / Math.max(1, sessions.length))"></stat-box>
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate After a Win'" :value="winRate(afterResult(true))"></stat-box>
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Win Rate After a Loss'" :value="winRate(afterResult(false))"></stat-box>
       </div>
@@ -187,7 +187,7 @@ export default {
       }
       const changes = [];
       const winDrop = this.winRatePercent(early) - this.winRatePercent(late);
-      if (winDrop >= 5) changes.push(this.$t('win rate :from to :to', { from: this.winRatePercent(early) + '%', to: this.winRatePercent(late) + '%' }));
+      if (winDrop >= 5) changes.push(this.$t('win rate :from to :to', { from: this.pct(this.winRatePercent(early)), to: this.pct(this.winRatePercent(late)) }));
       SESSION_MEASURES.forEach(m => {
         const [a, b] = [this.measureValue(early, m), this.measureValue(late, m)];
         if (a === null || b === null) return;
@@ -237,24 +237,25 @@ export default {
       const after = { win: this.afterResult(true), loss: this.afterResult(false) };
       if (!after.win.length || !after.loss.length) return null;
       const [win, loss] = [this.winRatePercent(after.win), this.winRatePercent(after.loss)];
-      const gap = this.round(Math.abs(win - loss));
-      if (gap < 1) return this.$t('You win about as often after a loss (:share) as after a win.', { share: loss + '%' });
+      const diff = Math.abs(win - loss);
+      if (this.round(diff) < 1) return this.$t('You win about as often after a loss (:share) as after a win.', { share: this.pct(loss) });
+      const gap = diff.toFixed(1);
       return loss < win
-        ? this.$t('You win :share after a loss, :gap points lower than after a win.', { share: loss + '%', gap })
-        : this.$t('You win :share after a loss, :gap points higher than after a win.', { share: loss + '%', gap });
+        ? this.$t('You win :share after a loss, :gap points lower than after a win.', { share: this.pct(loss), gap })
+        : this.$t('You win :share after a loss, :gap points higher than after a win.', { share: this.pct(loss), gap });
     },
     timeTakeaway() {
       const hour = this.best(this.hourBuckets);
       const day = this.best(this.dayBuckets);
       if (!hour || !day) return null;
-      return this.$t('You win most from :hours (:hourShare) and on :day (:dayShare).', { hours: hour.label, hourShare: this.winRatePercent(hour.games) + '%', day: day.label, dayShare: this.winRatePercent(day.games) + '%' });
+      return this.$t('You win most from :hours (:hourShare) and on :day (:dayShare).', { hours: hour.label, hourShare: this.pct(this.winRatePercent(hour.games)), day: day.label, dayShare: this.pct(this.winRatePercent(day.games)) });
     },
     lengthTakeaway() {
       const buckets = this.lengthBuckets.map(b => ({ label: b.label, games: this.inBucket(this.games, b) }));
       const best = this.best(buckets);
       const worst = this.best(buckets, true);
       if (!best || !worst || best === worst) return null;
-      return this.$t('Across all maps you win most in :best games (:bestShare) and least in :worst games (:worstShare).', { best: best.label, bestShare: this.winRatePercent(best.games) + '%', worst: worst.label, worstShare: this.winRatePercent(worst.games) + '%' });
+      return this.$t('Across all maps you win most in :best games (:bestShare) and least in :worst games (:worstShare).', { best: best.label, bestShare: this.pct(this.winRatePercent(best.games)), worst: worst.label, worstShare: this.pct(this.winRatePercent(worst.games)) });
     },
     dcTakeaway() {
       if (!this.dc.mate_dc_games || this.dc.win_rate_no_dc === null || this.dc.win_rate_no_dc === undefined) return null;
@@ -271,7 +272,7 @@ export default {
       return seconds ? (600 * used.reduce((sum, g) => sum + Number(g[m.key]), 0)) / seconds : null;
     },
     measureText(value, m) {
-      return m.kind === 'share' ? this.round(value) + '%' : this.round(value, 2);
+      return m.kind === 'share' ? this.pct(value) : this.num(value);
     },
     measureSeries(m) {
       return {
@@ -292,7 +293,7 @@ export default {
       return games.length ? this.round((100 * games.filter(g => g.winner).length) / games.length, 1) : null;
     },
     winRate(games) {
-      return games.length ? this.winRatePercent(games) + '%' : '-';
+      return games.length ? this.pct(this.winRatePercent(games)) : '-';
     },
     inBucket(games, bucket) {
       return games.filter(g => g.length_s >= bucket.min && g.length_s < bucket.max);

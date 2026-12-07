@@ -11,7 +11,7 @@
       <template #actions="{ row }">
         <span class="relative inline-flex">
           <custom-button
-            class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+            class="!px-3.5 !py-1.5 !text-[max(0.8125rem,12px)] font-semibold !rounded-lg"
             :text="'Analyze'"
             :alt="'See every Analytics section for this match'"
             size="small"
@@ -22,7 +22,7 @@
         </span>
         <custom-button
           v-if="replayLink(row.replayID)"
-          class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+          class="!px-3.5 !py-1.5 !text-[max(0.8125rem,12px)] font-semibold !rounded-lg"
           :href="replayLink(row.replayID)"
           :text="'Watch'"
           :alt="'Watch this game in the replay viewer'"
@@ -43,7 +43,7 @@ export default {
   props: {
     games: Array,
     selected: { type: Number, default: null },
-    replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
+    replayLink: { default: () => replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
   },
   emits: ['select', 'close'],
   data() {

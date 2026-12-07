@@ -21,7 +21,6 @@
     </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data == ''" class="flex md:p-20 gap-10 mx-auto justify-center items-between">
       <div class="flex items-center">

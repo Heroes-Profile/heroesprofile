@@ -15,11 +15,11 @@
         <div class="flex-1 min-w-0 flex flex-col gap-0.5 text-left">
           <div class="flex items-center gap-2 min-w-0">
             <a class="inline-flex items-center min-w-0 text-lg font-semibold link-row" :href="profileLink" @click.stop="$redirectToProfile(player.battletag, player.blizz_id, player.region, false)"><span class="truncate">{{ player.battletag }}</span></a>
-            <span v-if="party" :class="['ml-auto shrink-0 rounded-md px-1.5 text-[0.625rem] font-bold uppercase', partyClass]">{{ $t('Party') }}</span>
+            <span v-if="party" :class="['ml-auto shrink-0 rounded-md px-1.5 text-2xs font-bold uppercase', partyClass]">{{ $t('Party') }}</span>
           </div>
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-sm text-subtext truncate">{{ $t('Lvl :level', { level: player.account_level }) }} · {{ $t(':count games', { count: gamesPlayed }) }}</span>
-            <span v-if="lowSample" class="shrink-0 rounded-md bg-surface-3 px-1.5 text-[0.625rem] font-bold uppercase text-subtext">{{ $t('Few games') }}</span>
+            <span v-if="lowSample" class="shrink-0 rounded-md bg-surface-3 px-1.5 text-2xs font-bold uppercase text-subtext">{{ $t('Few games') }}</span>
           </div>
           <span class="flex gap-1 mt-1 md:hidden"><span v-for="(square, i) in squares" :key="i" :class="['w-2.5 h-2.5 rounded-[3px]', square, { 'animate-pulse': recentloading }]"></span></span>
         </div>
@@ -40,7 +40,7 @@
         </template>
         <template v-else>
           <div class="flex items-center justify-between gap-3 pb-1">
-            <h4 class="text-[0.6875rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Last :games :modelabel games', { games: games.length, modelabel: modelabel }) }}</h4>
+            <h4 class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Last :games :modelabel games', { games: games.length, modelabel: modelabel }) }}</h4>
             <span v-if="games.length" :class="['text-sm font-semibold', wins >= games.length - wins ? 'text-win' : 'text-loss']">{{ $t(':wins W · :losses L', { wins: wins, losses: games.length - wins }) }}</span>
           </div>
           <div v-if="!games.length" class="text-subtext">{{ $t('No games') }}</div>

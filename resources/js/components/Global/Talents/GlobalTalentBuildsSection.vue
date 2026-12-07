@@ -20,19 +20,17 @@
     <p v-if="copyOnly" class="text-xs text-subtext">{{ $t('Tap the copy button to put the build code in your clipboard, then paste it in game chat.') }}</p>
   </div>
   <div id="table-container2" ref="tablecontainer2" class="min-w-0 max-md:hidden">
+    <!-- What the columns mean, right-aligned above the table, unless the page shows it in its own header -->
+    <div v-if="columnInfo" class="flex justify-end mb-4">
+      <talent-builds-column-info :hero-win-rate="heroWinRate"></talent-builds-column-info>
+    </div>
     <table class="w-full rounded-table" ref="responsivetable2">
       <thead>
         <tr>
           <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Build') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('Games') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">
-            <span class="inline-flex items-center gap-1.5">
-              {{ $t('Win chance') }}
-              <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                <p class="font-normal whitespace-normal">{{ $t('Win Chance is our calculated probability that a full talent build leads to a win, from level 1 through level 20. It is not a simple win rate. Because many games end before level 20, we infer what build a player was heading toward from the talents they did pick, and factor in both games that reached level 20 and games that did not.') }}</p>
-                <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 font-normal link-more">{{ $t('Read more in the FAQ') }}</a>
-              </round-image>
-            </span>
+            {{ $t('Win chance') }}
           </th>
           <th v-if="heroWinRate != null" class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('Win chance against the hero\'s win rate in these filters')">{{ $t('vs hero avg') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('How far the win chance could be off, from how many games it is based on (95% confidence)')">{{ $t('Confidence') }}</th>
@@ -75,6 +73,8 @@ export default {
     heroWinRate: { type: Number, default: null },
     // Phones: each build's copy button only, without its code
     copyOnly: { type: Boolean, default: false },
+    // The "What the columns mean" button above the table; off where the page puts it in its header (Talents)
+    columnInfo: { type: Boolean, default: true },
   },
   data() {
     return {
@@ -110,6 +110,8 @@ export default {
     },
     // The 95% margin of error for a win rate from this many games
     confidenceText(row) {
+      // The server's, on the effective game count; worked out from games for results cached before it had one
+      if (row.confidence_interval != null) return '±' + Number(row.confidence_interval).toFixed(2) + '%';
       const games = Number(row.games_played) || 0;
       if (!games) return '—';
       const rate = Math.min(1, Math.max(0, (Number(row.win_rate) || 0) / 100));

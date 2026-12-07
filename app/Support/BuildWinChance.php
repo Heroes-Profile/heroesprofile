@@ -14,7 +14,10 @@ class BuildWinChance
      * $builds: full builds (level_one ... level_twenty). $rows: every game on each build's level 1-10 path as
      * (win_loss, level_one ... level_twenty, games_played, total_filter_type), 0 for a level not reached.
      *
-     * @return array<string, array{wins: float, losses: float, total_filter_type: float}> keyed "l1-l4-l7-l10-l13-l16-l20"
+     * weight_squared: each game's weight squared, summed, for the effective game count (games_played² / weight_squared)
+     * the confidence range uses. full_games: games that reached level 20 on exactly this build.
+     *
+     * @return array<string, array{wins: float, losses: float, total_filter_type: float, weight_squared: float, full_games: int}> keyed "l1-l4-l7-l10-l13-l16-l20"
      */
     public static function compute(Collection $builds, Collection $rows, bool $withFilterTotal = false): array
     {
@@ -55,6 +58,8 @@ class BuildWinChance
                 'wins' => 0,
                 'losses' => 0,
                 'total_filter_type' => 0,
+                'weight_squared' => 0,
+                'full_games' => 0,
             ];
 
             foreach ($pathRows as $row) {
@@ -77,6 +82,8 @@ class BuildWinChance
                 $buildDataMap[$fullBuildKey]['wins'] += $row->win_loss == 1 ? $row->games_played * $weight : 0;
                 $buildDataMap[$fullBuildKey]['losses'] += $row->win_loss == 0 ? $row->games_played * $weight : 0;
                 $buildDataMap[$fullBuildKey]['total_filter_type'] += $withFilterTotal ? ($row->total_filter_type ?? 0) * $weight : 0;
+                $buildDataMap[$fullBuildKey]['weight_squared'] += $row->games_played * $weight * $weight;
+                $buildDataMap[$fullBuildKey]['full_games'] += $row->level_twenty == $build->level_twenty ? $row->games_played : 0;
             }
         }
 

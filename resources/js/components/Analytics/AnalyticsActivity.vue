@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-6">
     <!-- The answers first -->
     <div class="flex flex-wrap gap-4">
-      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Orders/Min'" :value="orDash(round(ordersPerMinute('you'), 1))" :secondstat="orDash(round(ordersPerMinute('global'), 1))" :secondcaption="'global'"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Orders/Min'" :value="num(ordersPerMinute('you'))" :secondstat="num(ordersPerMinute('global'))" :secondcaption="'global'"></stat-box>
       <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Lvl 10 Talent'" :value="clock(talentRow('you', 3).avg_seconds)" :secondstat="clock(talentRow('global', 3).avg_seconds)" :secondcaption="'global'"></stat-box>
       <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Lvl 20 Talent'" :value="clock(talentRow('you', 6).avg_seconds)" :secondstat="clock(talentRow('global', 6).avg_seconds)" :secondcaption="'global'"></stat-box>
     </div>
@@ -33,14 +33,22 @@
         :series="talentSeries"
       ></multi-series-chart>
     </analytics-heading>
-    <analytics-heading :title="'Ability usage'" :takeaway="abilityTakeaway">
+    <analytics-heading :title="'Ability usage'">
       <template #info>
         {{ $t("Presses count every time you pressed an ability's key or gave that order. Casts estimate how many times you actually used it: a press within 2 seconds of the previous press is the same cast, and for single-charge abilities with a known cooldown, a press before 60% of the base cooldown has passed isn't a new cast. Attack shows the difference best: you give hundreds of attack orders a game, but casts roughly count separate bursts of attacking, since the auto-attacks themselves aren't in replays. Per game figures average over all your games on that hero, including games where you never pressed it.") }}
       </template>
-      <p v-if="!abilityHeroes.length" class="text-center text-gray-light">{{ $t('No ability data for these filters yet.') }}</p>
+      <!-- As on the Talents page: pick a hero from the grid (the heroes you played with ability data); once picked, All heroes goes
+           back to the grid and the hero's name switches to another -->
+      <p v-if="!pickableHeroes.length" class="text-center text-gray-light">{{ $t('No ability data for these filters yet.') }}</p>
+      <hero-selection v-else-if="abilityHero === null && pickableHeroes.length > 1" :heroes="pickableHeroes" :inner="true" :subtitle="'Pick a hero to see how you use their abilities.'" @hero-clicked="abilityHero = $event.id"></hero-selection>
       <div v-for="hero in abilityHeroes" :key="hero.id" class="flex flex-col gap-3">
         <div>
-          <h3 class="font-bold">{{ heroName(hero.id) }} <span class="text-sm font-normal text-subtext">{{ $t('(:games games)', { games: hero.games }) }}</span></h3>
+          <button v-if="pickableHeroes.length > 1" type="button" class="inline-flex items-center text-sm text-lteal link-back mb-2" @click="abilityHero = null">{{ $t('All heroes') }}</button>
+          <h3 class="font-bold flex flex-wrap items-baseline gap-x-2">
+            <hero-heading-select v-if="pickableHeroes.length > 1" :heroes="pickableHeroes" :value="hero.id" textclass="" @hero-changed="abilityHero = Number($event)"></hero-heading-select>
+            <template v-else>{{ heroName(hero.id) }}</template>
+            <span class="text-sm font-normal text-subtext">{{ $t('(:games games)', { games: hero.games }) }}</span>
+          </h3>
           <p v-if="hero.takeaway" class="text-sm text-subtext">{{ hero.takeaway }}</p>
         </div>
         <multi-series-chart type="bar" :horizontal="true" :labels="hero.chart.labels" :title="$t(':hero · presses and casts per game', { hero: heroName(hero.id) })" :series="hero.chart.series"></multi-series-chart>
@@ -156,6 +164,8 @@ export default {
     data: Object,
     maps: Object,
     heroes: Array,
+    // Full hero rows (portraits, roles), for the Ability usage hero picker
+    heroList: { type: Array, default: () => [] },
     // The page's current filters as sent to /Analytics/Data
     filterParams: Object,
     // Where tab data comes from: /Analytics/Data/, or the public sample's
@@ -165,7 +175,8 @@ export default {
     return {
       tierLabels: [1, 4, 7, 10, 13, 16, 20].map(level => this.$t('Level :level', { level })),
       slotOrder: ['Basic', 'Trait', 'Heroic', 'Activable', 'Mount', 'Hearth'],
-      maxHeroes: 5,
+      // The hero Ability usage shows; null: the hero grid to pick one from
+      abilityHero: null,
       selected: null,
       timeline: null,
       timelineLoading: false,
@@ -189,7 +200,7 @@ export default {
     apmTakeaway() {
       const mine = this.ordersPerMinute('you');
       if (mine === null) return null;
-      const count = this.round(mine);
+      const count = this.num(mine);
       return (this.game ? this.$t('You gave :count orders a minute on average', { count }) : this.$t('You give :count orders a minute on average', { count })) + this.versus(mine, this.ordersPerMinute('global')) + '.';
     },
     talentTakeaway() {
@@ -204,9 +215,6 @@ export default {
       if (gap > 0) return this.game ? this.$t('You picked talents :time later than most players, on average.', { time }) : this.$t('You pick talents :time later than most players, on average.', { time });
       return this.game ? this.$t('You picked talents :time sooner than most players, on average.', { time }) : this.$t('You pick talents :time sooner than most players, on average.', { time });
     },
-    abilityTakeaway() {
-      return this.moreHeroes ? this.$t('Your :count most played heroes; choose a hero in the filters to see another.', { count: this.abilityHeroes.length }) : null;
-    },
     // Your heroes, most played first, each with its abilities paired you / global
     heroesPlayed() {
       return (this.data.hero_games || [])
@@ -214,10 +222,23 @@ export default {
         .sort((a, b) => b.games - a.games)
         .map(r => ({ id: r.hero_id, games: r.games }));
     },
+    // The full hero rows (portraits, roles) of your heroes that have ability data, most played first: the picker's heroes
+    pickableHeroes() {
+      const withData = new Set((this.data.ability_usage || []).filter(r => r.who === 'you').map(r => Number(r.hero_id)));
+      return this.heroesPlayed
+        .filter(hero => withData.has(Number(hero.id)))
+        .map(hero => (this.heroList || []).find(row => Number(row.id) === Number(hero.id)))
+        .filter(Boolean);
+    },
+    // The picked hero; with only one hero to pick from, that one
+    shownAbilityHero() {
+      if (this.pickableHeroes.length === 1) return Number(this.pickableHeroes[0].id);
+      return this.pickableHeroes.some(hero => Number(hero.id) === this.abilityHero) ? this.abilityHero : null;
+    },
     abilityHeroes() {
       const rows = this.data.ability_usage || [];
       const shared = this.sharedAbilityNames();
-      return this.heroesPlayed.slice(0, this.maxHeroes).map(hero => {
+      return this.heroesPlayed.filter(hero => Number(hero.id) === this.shownAbilityHero).map(hero => {
         const byAbility = {};
         rows.filter(r => r.hero_id === hero.id).forEach(r => {
           byAbility[r.ability_id] = byAbility[r.ability_id] || { ability_id: r.ability_id, name: r.name, localized_name: r.localized_name || shared[r.name], slot: r.slot, icon: r.icon };
@@ -251,9 +272,6 @@ export default {
         { label: this.$t('Your deaths'), data: line('you', 'deaths'), color: 'red', axis: 'right', hidden: true },
         { label: this.$t('Your takedowns'), data: line('you', 'takedowns'), color: 'blue', axis: 'right', hidden: true },
       ];
-    },
-    moreHeroes() {
-      return this.heroesPlayed.length > this.maxHeroes;
     },
   },
   methods: {
@@ -308,7 +326,7 @@ export default {
         if (!best) return null;
         return this.game ? this.$t('You used your abilities about as often as most players.') : this.$t('You use your abilities about as often as most players.');
       }
-      const params = { ability: best.name, mine: best.mine, global: best.global };
+      const params = { ability: best.name, mine: this.num(best.mine), global: this.num(best.global) };
       if (this.game) {
         return best.mine > best.global
           ? this.$t('You cast :ability more than most players: :mine times vs :global a game.', params)
@@ -370,14 +388,14 @@ export default {
       return labels[base] || base;
     },
     castsPerGame(row) {
-      return this.orDash(this.castsValue(row));
+      return this.num(this.castsValue(row));
     },
     castsValue(row) {
       // A game loaded just before casts were recorded has none yet; scale from the games that do
       if (!row || !row.games || !row.casts_games) {
         return null;
       }
-      return this.round((row.casts * (row.games_used / row.casts_games)) / row.games, 1);
+      return this.round((row.casts * (row.games_used / row.casts_games)) / row.games, 2);
     },
     isSelected(heroId, row) {
       return this.selected && this.selected.hero === heroId && this.selected.ability === row.ability_id;
@@ -410,10 +428,10 @@ export default {
       }
     },
     perGame(row) {
-      return this.orDash(this.perGameValue(row));
+      return this.num(this.perGameValue(row));
     },
     perGameValue(row) {
-      return row && row.games ? this.round(row.uses / row.games, 1) : null;
+      return row && row.games ? this.round(row.uses / row.games, 2) : null;
     },
     talents(who) {
       return [0, 1, 2, 3, 4, 5, 6].map(tier => {

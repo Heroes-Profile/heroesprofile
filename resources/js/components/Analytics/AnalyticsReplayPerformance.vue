@@ -86,7 +86,7 @@
                   </span>
                 </span>
               </td>
-              <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="orDash(row.overall === null ? null : Math.round(row.overall))" :color="row.player.team === 0 ? 'teal' : 'red'"></stat-bar></td>
+              <td class="min-w-[8em]"><stat-bar :value="row.overall ?? 0" :display-text="num(row.overall)" :color="row.player.team === 0 ? 'teal' : 'red'"></stat-bar></td>
               <td v-for="area in areas" :key="area.key">{{ ratingText(row.areas[area.key]) }}</td>
             </tr>
           </template>
@@ -125,7 +125,7 @@
               </td>
               <td>{{ format(m, m.value) }}</td>
               <td class="min-w-[8em]">
-                <stat-bar v-if="m.rating !== null" :value="m.rating" :display-text="Math.round(m.rating)" color="teal"></stat-bar>
+                <stat-bar v-if="m.rating !== null" :value="m.rating" :display-text="num(m.rating)" color="teal"></stat-bar>
                 <span v-else class="text-subtext">-</span>
               </td>
               <td>{{ m.winners ? $t(':low to :high', { low: format(m, m.winners.p25), high: format(m, m.winners.p75) }) : '-' }}</td>
@@ -292,7 +292,7 @@ export default {
       if (!rated.length) return null;
       const best = rated.reduce((a, b) => (b.overall > a.overall ? b : a));
       const hero = this.$heroName(best.player.hero);
-      return this.$t('Best game: :player on :hero (:rating).', { player: best.player.battletag || hero, hero, rating: Math.round(best.overall) }) + ' ' + this.$t('Each score rates the player against the same hero on the same map.');
+      return this.$t('Best game: :player on :hero (:rating).', { player: best.player.battletag || hero, hero, rating: this.num(best.overall) }) + ' ' + this.$t('Each score rates the player against the same hero on the same map.');
     },
     // The selected player's strongest and weakest areas
     playerTakeaway() {
@@ -300,7 +300,7 @@ export default {
       if (rated.length < 2) return null;
       rated.sort((a, b) => b.rating - a.rating);
       const weakest = rated[rated.length - 1];
-      return this.$t('Strongest: :best (:bestRating). Weakest: :worst (:worstRating).', { best: rated[0].label, bestRating: Math.round(rated[0].rating), worst: weakest.label, worstRating: Math.round(weakest.rating) });
+      return this.$t('Strongest: :best (:bestRating). Weakest: :worst (:worstRating).', { best: rated[0].label, bestRating: this.num(rated[0].rating), worst: weakest.label, worstRating: this.num(weakest.rating) });
     },
   },
   watch: {
@@ -331,7 +331,7 @@ export default {
     },
     teamColor,
     ratingText(block) {
-      return block && block.rating !== null ? Math.round(block.rating) : '-';
+      return block ? this.num(block.rating) : '-';
     },
     label(m) {
       if (m.name) return this.$t(':ability casts per 10 min', { ability: m.name });
@@ -340,11 +340,11 @@ export default {
     format(m, value) {
       if (value === null || value === undefined) return '-';
       const kind = m.name ? 'rate10' : (METRICS[m.metric]?.[1] ?? 'number');
-      if (kind === 'rate') return Math.round(value).toLocaleString('en-US');
-      if (kind === 'rate10') return this.round(value * 10, 1);
-      if (kind === 'share') return this.round(value * 100, 1) + '%';
+      if (kind === 'rate') return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (kind === 'rate10') return this.num(value * 10);
+      if (kind === 'share') return this.pct(value * 100);
       if (kind === 'seconds') return this.clock(value);
-      return this.round(value, 1);
+      return this.num(value);
     },
   },
 };

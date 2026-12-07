@@ -9,7 +9,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <h3 class="text-2xl font-bold">{{ $t('Patch Notes') }}</h3>
           <!-- Compact, no chip, so the bar is only as tall and wide as its title -->
-          <span v-if="!compact" class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-lteal text-[0.8125rem] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
+          <span v-if="!compact" class="px-2.5 py-[0.1875rem] rounded-[0.375rem] bg-teal/[0.18] text-lteal text-[max(0.8125rem,12px)] font-bold whitespace-nowrap">{{ version }}<template v-if="notes && notes.version === version && notes.title"> · {{ notes.title }}</template></span>
         </div>
         <span v-if="open && notes && notes.version === version && notes.date" class="text-sm text-subtext">{{ notes.date }}</span>
       </div>
@@ -18,7 +18,7 @@
           <span :class="['text-xs font-bold', badge.color]">{{ badge.glyph }}</span><span class="text-sm text-subtext">{{ $t(badge.label) }}</span>
         </span>
       </div>
-      <button type="button" class="flex items-center gap-1.5 md:pl-4 text-[0.9375rem] font-medium text-subtext hover:text-white transition-colors" :aria-expanded="open" @click.stop="toggle">
+      <button type="button" class="flex items-center gap-1.5 md:pl-4 text-[max(0.9375rem,14px)] font-medium text-subtext hover:text-white transition-colors" :aria-expanded="open" @click.stop="toggle">
         {{ open ? $t('Hide') : $t('Show') }}
         <basil-icon name="arrow-small" :class="['text-xs transition-transform', open ? '-rotate-90' : 'rotate-90']"></basil-icon>
       </button>

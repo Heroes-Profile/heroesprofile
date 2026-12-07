@@ -30,7 +30,7 @@
         {{-- Padding inside the 120rem box, like the page content, so the logo and the right-hand buttons line up with it --}}
         <div class="flex items-start justify-center flex-wrap mx-auto max-md:flex-col max-md:items-stretch max-w-[120rem] md:px-8" >
              <div id="nav-left" class="flex justify-start items-start flex-wrap max-md:flex-col max-md:items-stretch grow mr-auto max-md:mr-0 max-md:w-full max-md:justify-center">
-            {{-- On one row this box takes the same share as the buttons on the right, so the links sit in the page's centre (app.css) --}}
+            {{-- On one row the links follow it on the left and the buttons take the rest on the right (app.css) --}}
             <div id="nav-logo-wrap" class="contents">
             <a id="nav-logo"class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.375rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
@@ -39,7 +39,7 @@
             </a>
             </div>
             <div id="nav-content" class="ml-auto flex justify-between flex-wrap  text-sm md:flex-1 max-md:flex-col max-md:ml-0 max-md:w-full">
-                {{-- Its own group: equal space to the logo and to the buttons, as in the redesign; the padding is the least of it --}}
+                {{-- Its own group, right after the logo; the padding is its gap from the logo and the buttons --}}
                 <div id="nav-links" class="flex md:self-center md:space-x-5 md:mx-auto md:px-8 flex-wrap md:flex-nowrap max-md:flex-col max-md:w-full ">
                     
                     <div id="nav-global-stats" class="relative group inline-block nav-item">
@@ -201,12 +201,12 @@
                 @endphp
                 {{-- Phones show the language button and avatar beside the saved players instead (alt-account-nav). The nav's
                      component tags hold plain copies of their buttons, picker and search, shown until Vue draws them --}}
-                <language-picker id="nav-language-picker" class="max-md:hidden" :locale="'{{ app()->getLocale() }}'" :locales="{{ json_encode(config('app.supported_locales')) }}" :authenticated="{{ json_encode($isAuthenticated) }}"><span class="relative flex md:ml-4 max-md:mr-1.5"><span class="relative flex self-stretch aspect-square min-w-11 min-h-11 bg-teal rounded"><span class="w-full h-full rounded flex items-center justify-center text-surface">@include('globeIcon', ['class' => 'text-xl'])</span><span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-[0.625rem] font-bold leading-[0.875rem]" aria-hidden="true">{{ $navLanguageBadge }}</span></span></span></language-picker>
+                <language-picker id="nav-language-picker" class="max-md:hidden" :locale="'{{ app()->getLocale() }}'" :locales="{{ json_encode(config('app.supported_locales')) }}" :authenticated="{{ json_encode($isAuthenticated) }}"><span class="relative flex md:ml-3 max-md:mr-1.5"><span class="relative flex w-12 h-12 shrink-0 bg-teal rounded"><span class="w-full h-full rounded flex items-center justify-center text-surface">@include('globeIcon', ['class' => 'text-xl'])</span><span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-2xs font-bold leading-[0.875rem]" aria-hidden="true">{{ $navLanguageBadge }}</span></span></span></language-picker>
 
                 @if($isAuthenticated)
-                    @include('navUserMenu', ['menuId' => 'nav-user-menu', 'menuClass' => 'md:ml-4 max-md:hidden'])
+                    @include('navUserMenu', ['menuId' => 'nav-user-menu', 'menuClass' => 'md:ml-3 max-md:hidden'])
                 @else
-                    <custom-button id="nav-login-button" class="btn bg-teal hover:bg-lteal inline-flex items-center min-h-11 md:ml-4 max-md:hidden font-semibold" :href="'/Authenticate/Battlenet'" :text="'Login'" :alt="'Login'" :color="'teal'">{{ __('Login') }}</custom-button>
+                    <custom-button id="nav-login-button" class="btn bg-teal hover:bg-lteal inline-flex items-center min-h-11 md:ml-3 max-md:hidden font-semibold" :href="'/Authenticate/Battlenet'" :text="'Login'" :alt="'Login'" :color="'teal'">{{ __('Login') }}</custom-button>
                 @endif
                 </div>
                 {{-- Phones only: straight under the buttons, edge to edge --}}
@@ -214,9 +214,10 @@
         </div>
     </nav>
     
-<nav id="alt-account-nav" class="relative md:z-[51] flex justify-end items-center md:gap-4 max-md:justify-center max-md:gap-2 max-md:px-3 max-md:pb-6 max-md:mt-4 w-full max-w-[120rem] mx-auto md:px-8 md:py-4 alt-acct-nav max-md:flex-wrap">
+<nav id="alt-account-nav" class="relative md:z-[51] flex justify-end items-center md:gap-4 max-md:justify-center max-md:gap-2 max-md:px-3 max-md:pb-6 max-md:mt-4 w-full max-w-[120rem] mx-auto md:px-8 md:py-4 alt-acct-nav flex-wrap">
   {{-- Desktop: the site notice (site_notice), then once it's closed the classic design banner, float centred in this
-       strip, over its empty middle (phones: layouts/app) --}}
+       strip, over its empty middle, or drop to a row of their own below its buttons when they'd cover them
+       (phones: layouts/app) --}}
   @if($siteNoticeShowing ?? false)
     <site-notice class="max-md:hidden" :centred="true" :alert="{{ json_encode($sitenotice) }}" :dismiss-key="{{ json_encode(md5($sitenotice)) }}"></site-notice>
   @endif
@@ -241,7 +242,7 @@
       @php($esportHover = preg_match('/#[0-9a-f]{6}/i', $esportRowClass, $hex) ? $hex[0] : '#315bb6')
       <div id="alt-account-{{ $index }}" class="relative group inline-block text-sm {{ in_array($index, $phoneAltKeys, true) ? '' : 'max-md:hidden' }}">
         <a data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" class="mobile-secondary-nav-open nav-menu-trigger btn bg-teal hover:bg-lteal inline-flex items-center" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ $account['battletag'] }}<span class="ml-2 inline-flex items-center"><img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span></a>
-        <div data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" style="--esport-hover: {{ $esportHover }};" class="nav-dropdown esport-nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
+        <div data-battletag="{{ $account['battletag'] }} {{ $esportNav['name'] }}" style="--esport-hover: {{ $esportHover }};" class="nav-dropdown esport-nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:left-auto md:w-max md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
             <div class="nav-dropdown-inner-wrapper">
               <div class="mobile-secondary-nav-name flex justify-between items-center md:hidden p-3 pl-4 bg-teal"><span class="inline-flex items-center">{{ $account['battletag'] }}<img src="{{ $esportNav['logo'] }}" @if($esportLogoSize) width="{{ $esportLogoSize[0] }}" height="{{ $esportLogoSize[1] }}" @endif alt="{{ $esportNav['name'] }}" class="h-[1.4em] w-auto ml-2 {{ $esportNav['key'] === 'Other' ? 'rounded-sm' : 'brightness-0 invert' }}"></span> <button class="close-secondary-nav bg-blue rounded px-3 py-1 min-w-[2.75rem] min-h-[2.5rem] text-lg" aria-label="{{ __('Close menu') }}">x</button></div>
               <!-- The league's own pages, where a player's menu has Analytics -->
@@ -305,7 +306,7 @@
     @elseif($account)
       <div id="alt-account-{{ $index }}" class="relative group inline-block text-sm {{ in_array($index, $phoneAltKeys, true) ? '' : 'max-md:hidden' }}">
         <a data-battletag="{{ $account['battletag'] }}" class="mobile-secondary-nav-open nav-menu-trigger btn bg-teal hover:bg-lteal " tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">{{ $account['battletag'] }}@if(isset($regions[$account['region']]))<span class="ml-1 self-start text-xs font-bold leading-none">{{ $regions[$account['region']] }}</span>@endif</a>
-        <div data-battletag="{{ $account['battletag'] }}" class="nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
+        <div data-battletag="{{ $account['battletag'] }}" class="nav-dropdown absolute hidden z-50 md:pt-3 md:right-0 md:left-auto md:w-max md:min-w-[12.5rem] max-md:top-0 max-md:fixed max-md:w-full nav-dropdown-secondary-nav max-md:bg-gray-dark max-md:h-full">
             <div class="nav-dropdown-inner-wrapper">
               <div class="mobile-secondary-nav-name flex justify-between items-center md:hidden p-3 pl-4 bg-teal">{{ $account['battletag'] }}@if(isset($regions[$account['region']])) ({{ $regions[$account['region']] }})@endif <button class="close-secondary-nav bg-blue rounded px-3 py-1 min-w-[2.75rem] min-h-[2.5rem] text-lg" aria-label="{{ __('Close menu') }}">x</button></div>
               <a href="/Player/{{ $account['battletag'] }}/{{ $account['blizz_id'] }}/{{ $account['region'] }}" >{{ __('Profile') }}</a>
@@ -364,7 +365,7 @@
     @endif
   @endforeach
   {{-- Phones: the language button and avatar follow the saved players --}}
-  <language-picker id="nav-language-picker-phone" menu-key="nav-language-menu-phone" class="md:hidden" :locale="'{{ app()->getLocale() }}'" :locales="{{ json_encode(config('app.supported_locales')) }}" :authenticated="{{ json_encode($isAuthenticated) }}"><span class="relative flex md:ml-4 max-md:mr-1.5"><span class="relative flex self-stretch aspect-square min-w-11 min-h-11 bg-teal rounded"><span class="w-full h-full rounded flex items-center justify-center text-surface">@include('globeIcon', ['class' => 'text-xl'])</span><span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-[0.625rem] font-bold leading-[0.875rem]" aria-hidden="true">{{ $navLanguageBadge }}</span></span></span></language-picker>
+  <language-picker id="nav-language-picker-phone" menu-key="nav-language-menu-phone" class="md:hidden" :locale="'{{ app()->getLocale() }}'" :locales="{{ json_encode(config('app.supported_locales')) }}" :authenticated="{{ json_encode($isAuthenticated) }}"><span class="relative flex md:ml-4 max-md:mr-1.5"><span class="relative flex w-12 h-12 shrink-0 bg-teal rounded"><span class="w-full h-full rounded flex items-center justify-center text-surface">@include('globeIcon', ['class' => 'text-xl'])</span><span class="absolute -top-1.5 -right-1.5 px-1 rounded bg-surface text-white text-2xs font-bold leading-[0.875rem]" aria-hidden="true">{{ $navLanguageBadge }}</span></span></span></language-picker>
   @if($isAuthenticated)
     @include('navUserMenu', ['menuId' => 'nav-user-menu-phone', 'menuClass' => 'md:hidden'])
   @else

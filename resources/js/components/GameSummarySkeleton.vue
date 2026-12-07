@@ -36,7 +36,7 @@
   </div>
   <!-- A game-summary-box row with empty slots, same column widths, while matches load -->
   <div v-else class="mb-1.5 flex flex-wrap items-center justify-between gap-y-4 rounded overflow-hidden bg-surface-1 2xl:flex-nowrap">
-    <div class="relative flex-1 md:max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
+    <div class="relative flex-1 grow-[999] md:max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
       <div class="absolute inset-y-0 left-0 w-1.5 bg-surface-3"></div>
       <div class="flex items-center gap-4">
         <skeleton-box class="w-[5.125rem] h-[5.125rem] shrink-0 !rounded-full"></skeleton-box>
@@ -55,28 +55,31 @@
     </div>
 
     <!-- Esports: the Win/Loss tag and the team they played -->
-    <div v-if="esport" class="flex flex-col gap-1.5 justify-center items-start px-4 w-full 2xl:w-[31rem] shrink-0">
+    <div v-if="esport" class="flex flex-col gap-1.5 justify-center items-start px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
       <skeleton-box class="w-10 h-4"></skeleton-box>
       <skeleton-box class="w-40 h-4"></skeleton-box>
     </div>
-    <div v-else class="flex gap-4 items-center px-4 w-full 2xl:w-[31rem] shrink-0">
-      <div v-for="stat in 4" :key="stat" class="flex flex-col gap-2 flex-1 min-w-0 2xl:flex-none 2xl:w-[6.5rem]">
+    <div v-else class="flex gap-4 items-center px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
+      <div v-for="stat in 4" :key="stat" class="flex flex-col gap-2 flex-1 min-w-0 md:flex-none md:w-[8.75rem] 2xl:w-[6.5rem] 2xl:max-[1666px]:w-[8.75rem]">
         <skeleton-box class="w-20 h-4"></skeleton-box>
         <skeleton-box class="w-16 h-6"></skeleton-box>
         <skeleton-box class="w-12 h-3"></skeleton-box>
       </div>
     </div>
 
-    <div class="w-full 2xl:w-[8.75rem] shrink-0 flex flex-col gap-2 max-2xl:items-start max-2xl:px-4 2xl:items-center">
+    <!-- As the row: Match and the MMR on the first line (md to 2xl), the rest on the second -->
+    <div class="hidden md:max-2xl:block basis-full h-0" aria-hidden="true"></div>
+
+    <div class="w-full md:w-[8.75rem] shrink-0 flex flex-col gap-2 max-md:items-start max-md:px-4 md:items-center">
       <skeleton-box class="w-20 h-6"></skeleton-box>
       <skeleton-box class="w-14 h-3"></skeleton-box>
     </div>
 
-    <div class="flex flex-wrap gap-1.5 items-center px-4 w-full 2xl:w-[23.875rem] shrink-0">
+    <div class="flex flex-wrap gap-1.5 items-center px-4 w-full md:w-[24.5rem] 2xl:max-[1666px]:w-[15.5rem] shrink-0">
       <skeleton-box v-for="talent in 7" :key="talent" class="w-[2.625rem] h-[2.625rem] shrink-0 !rounded"></skeleton-box>
     </div>
 
-    <div v-if="!hidePlayers" class="flex gap-2 pl-4 2xl:pl-1.5 pr-12 py-4 w-full 2xl:w-[22.625rem] shrink-0">
+    <div v-if="!hidePlayers" class="flex gap-2 pl-4 2xl:pl-1.5 pr-12 py-4 w-full md:w-[22.625rem] md:grow shrink-0">
       <div v-for="team in 2" :key="team" class="flex flex-col gap-1.5 w-[9.375rem]">
         <div v-for="player in 5" :key="player" class="flex gap-1 h-4 items-center">
           <!-- Party icon and line slot, then hero icon and name -->

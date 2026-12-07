@@ -19,7 +19,7 @@
               <span v-else class="block text-xs" aria-hidden="true">&nbsp;</span>
             </div>
             <!-- A small sketch of each, in the site's own colours -->
-            <div class="h-32 rounded-lg overflow-hidden bg-page p-2 text-[0.625rem] leading-tight select-none" aria-hidden="true">
+            <div class="h-32 rounded-lg overflow-hidden bg-page p-2 text-2xs leading-tight select-none" aria-hidden="true">
 
               <div v-if="feature.key === 'analytics'" class="h-full grid grid-cols-[1fr_2fr] gap-1.5">
                 <div class="flex flex-col gap-1">
@@ -264,7 +264,7 @@
           <div v-for="card in lookCards" :key="card.key" class="rounded-control bg-surface-1 p-4 flex flex-col gap-3">
             <h3 class="text-lg font-bold">{{ $t(card.title) }}</h3>
             <!-- A small slice of the site; Before is drawn in the old colours, After in the site's own -->
-            <div class="h-40 rounded-lg overflow-hidden text-[0.625rem] leading-tight select-none" aria-hidden="true">
+            <div class="h-40 rounded-lg overflow-hidden text-2xs leading-tight select-none" aria-hidden="true">
 
               <div v-if="card.key === 'palette'" class="h-full grid grid-rows-2 gap-1">
                 <div class="grid grid-flow-col auto-cols-fr gap-1">
@@ -347,7 +347,7 @@
                 <img v-if="!after" src="/images/logo/heroesprofilelogo.png" alt="" class="logo-spin h-14 w-auto" />
                 <!-- The site's loading line (spinning logo and message) over a row of cards and text lines, as on its pages -->
                 <div v-else class="h-full flex flex-col gap-2">
-                  <loading-component :compact="true" :textoverride="true" class="[&_img]:!h-5 !text-[0.625rem]">{{ $t('Loading hero stats...') }}</loading-component>
+                  <loading-component :compact="true" :textoverride="true" class="[&_img]:!h-5 !text-2xs">{{ $t('Loading hero stats...') }}</loading-component>
                   <div class="grid grid-cols-3 gap-1.5">
                     <skeleton-box v-for="box in 3" :key="box" class="h-10 rounded-lg"></skeleton-box>
                   </div>

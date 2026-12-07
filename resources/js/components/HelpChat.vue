@@ -2,7 +2,8 @@
   <!-- Bottom-left help (the video ad takes bottom-right). One box: the FAQ and site pages answer first, the assistant only when asked. Sits above the cookie banner while it shows. -->
   <!-- Above the nav (z-[52]), so a tall panel's close button isn't under it -->
   <!-- Bottom left, lifted above the footer once it scrolls into view (footerLift); the cookie notice may sit beside or under it -->
-  <div class="fixed left-4 z-[53] flex flex-col items-start gap-3" :style="{ bottom: `calc(${footerLift}px + 1rem)` }">
+  <!-- Closed up to laptop widths (1666): a slim tab against the left edge, so it covers next to nothing -->
+  <div :class="['fixed z-[53] flex flex-col items-start gap-3', open ? 'left-4' : 'left-4 max-[1666px]:left-0']" :style="{ bottom: `calc(${footerLift}px + 1rem)` }">
     <div v-if="open" :class="expanded ? 'w-[47.5rem]' : 'w-[26.25rem] h-[35rem] max-md:h-[65dvh]'" :style="{ height: expanded ? `calc(100dvh - 8rem - ${footerLift}px)` : null, maxHeight: `calc(100dvh - 8rem - ${footerLift}px)` }" class="max-w-[calc(100vw-2rem)] bg-surface-4 rounded-2xl border border-white/20 shadow-[0_0.5rem_2rem_rgba(0,0,0,0.7)] flex flex-col overflow-hidden">
       <!-- Window controls top-right: expand, divider, close -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -81,7 +82,7 @@
 
     <div class="flex items-center gap-3">
       <button
-        class="w-11 h-11 text-lg md:w-14 md:h-14 md:text-2xl shrink-0 rounded-full bg-teal hover:bg-lteal text-white shadow-[0_0.25rem_1rem_rgba(0,0,0,0.5)] flex items-center justify-center transition-colors"
+        :class="['w-11 h-11 text-lg md:w-14 md:h-14 md:text-2xl shrink-0 rounded-full bg-teal hover:bg-lteal text-white shadow-[0_0.25rem_1rem_rgba(0,0,0,0.5)] flex items-center justify-center transition-colors', { 'max-[1666px]:!w-7 max-[1666px]:!h-20 max-[1666px]:!text-sm max-[1666px]:rounded-l-none max-[1666px]:!rounded-r-lg': !open }]"
         :aria-label="$t(open ? $t('Close help') : $t('Open help'))"
         :aria-expanded="open"
         @click="toggle"

@@ -17,8 +17,8 @@
               <button type="button" class="w-9 h-9 -mt-1.5 -mr-1.5 flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :aria-label="$t('Close')" @click="legendOpen = false"><basil-icon name="cross" class="text-xl"></basil-icon></button>
             </div>
             <p class="flex items-center gap-3"><span class="flex gap-1 shrink-0"><span class="w-3.5 h-3.5 rounded-[3px] bg-[#4dcc8c]"></span><span class="w-3.5 h-3.5 rounded-[3px] bg-loss"></span><span class="w-3.5 h-3.5 rounded-[3px] bg-[#4dcc8c]"></span></span>{{ $t('Squares are the last 10 games in this mode, newest first.') }}</p>
-            <p class="flex items-center gap-3"><span class="flex gap-1 shrink-0"><span class="rounded-md bg-[#b22122] px-1.5 text-[0.625rem] font-bold uppercase text-white">{{ $t('Party') }}</span><span class="rounded-md bg-[#1f5faf] px-1.5 text-[0.625rem] font-bold uppercase text-white">{{ $t('Party') }}</span></span>{{ $t('Players who partied together in their recent QM, SL or ARAM games. Same colour, same party.') }}</p>
-            <p class="flex items-center gap-3"><span class="shrink-0 rounded-md bg-surface-3 px-1.5 text-[0.625rem] font-bold uppercase text-subtext">{{ $t('Few games') }}</span>{{ $t('Faded players have fewer than 25 games in this mode.') }}</p>
+            <p class="flex items-center gap-3"><span class="flex gap-1 shrink-0"><span class="rounded-md bg-[#b22122] px-1.5 text-2xs font-bold uppercase text-white">{{ $t('Party') }}</span><span class="rounded-md bg-[#1f5faf] px-1.5 text-2xs font-bold uppercase text-white">{{ $t('Party') }}</span></span>{{ $t('Players who partied together in their recent QM, SL or ARAM games. Same colour, same party.') }}</p>
+            <p class="flex items-center gap-3"><span class="shrink-0 rounded-md bg-surface-3 px-1.5 text-2xs font-bold uppercase text-subtext">{{ $t('Few games') }}</span>{{ $t('Faded players have fewer than 25 games in this mode.') }}</p>
             <p class="flex items-center gap-3"><span class="flex shrink-0"><span v-for="(heroEntry, i) in legendHeroes" :key="i" :class="['rounded-full ring-2 ring-surface-4', { '-ml-2.5': i > 0 }]"><hero-image-wrapper size="small" :hero="heroEntry.hero" :excludehover="true"></hero-image-wrapper></span></span>{{ $t("Each player's three most played heroes.") }}</p>
           </div>
         </div>
@@ -65,7 +65,7 @@
               <stat-box class="!m-0 !min-w-0" :title="$t('Best :modeshort HP Rank', { modeshort: modeShort })" :value="data[team]['highest_' + mode + '_mmr_battletag'] || '—'"></stat-box>
             </div>
 
-            <div class="flex gap-4 px-6 pt-3 pb-2 text-[0.6875rem] font-bold uppercase tracking-wider text-subtext max-md:hidden">
+            <div class="flex gap-4 px-6 pt-3 pb-2 text-2xs font-bold uppercase tracking-wider text-subtext max-md:hidden">
               <span class="flex-1">{{ $t('Player') }}</span>
               <span class="w-[12.5rem]">{{ $t('Last 10 games') }}</span>
               <span class="w-[13.75rem]">{{ $t(':modeshort HP MMR', { modeshort: modeShort }) }}</span>

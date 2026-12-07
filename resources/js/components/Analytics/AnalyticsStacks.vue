@@ -116,7 +116,7 @@
               </td>
               <td>{{ format(row, row.won) }}</td>
               <td>{{ format(row, row.lost) }}</td>
-              <td>{{ (row.relative > 0 ? '+' : '') + round(row.relative * 100, 0) + '%' }}</td>
+              <td>{{ (row.relative > 0 ? '+' : '') + pct(row.relative * 100) }}</td>
               <td><span :class="confidenceClass(row.confidence)">{{ $t(row.confidence) }}</span></td>
               <td>{{ mineVs.facing ? format(row, mineVs.facing[row.key]) : '-' }}</td>
               <td>{{ mineVs.other ? format(row, mineVs.other[row.key]) : '-' }}</td>
@@ -223,7 +223,7 @@ export default {
       };
       const you = bigger('you');
       if (you === null) return null;
-      return this.$t('When the enemy has the bigger stack you win :share', { share: this.round(you) + '%' }) + this.versus(you, bigger('global'), '%') + '.';
+      return this.$t('When the enemy has the bigger stack you win :share', { share: this.pct(you) }) + this.versus(you, bigger('global'), '%') + '.';
     },
     partyTakeaway() {
       if (!this.partyPlayed.length) return null;
@@ -233,7 +233,7 @@ export default {
     beatTakeaway() {
       const top = this.suggestions[0];
       if (!top) return null;
-      return this.$t('Across :teams teams, the biggest gap: :advice (:gap).', { teams: this.beatTeams.toLocaleString('en-US'), advice: top.advice.replace(/\.$/, '').toLowerCase(), gap: '+' + this.round(top.relative * 100, 0) + '%' });
+      return this.$t('Across :teams teams, the biggest gap: :advice (:gap).', { teams: this.beatTeams.toLocaleString('en-US'), advice: top.advice.replace(/\.$/, '').toLowerCase(), gap: '+' + this.pct(top.relative * 100) });
     },
     beatTeams() {
       return (this.data.beat_stacks || []).reduce((sum, r) => sum + Number(r.teams), 0);
@@ -332,7 +332,7 @@ export default {
         return '-';
       }
       const points = (Number(row.you.win_rate) - Number(row.global.win_rate)) * 100;
-      return this.$t(':points pts', { points: (points >= 0 ? '+' : '') + this.round(points, 1) });
+      return this.$t(':points pts', { points: (points >= 0 ? '+' : '') + points.toFixed(1) });
     },
     winRateChart(rows, enemy) {
       const rate = r => (r ? this.round(Number(r.win_rate) * 100, 1) : null);
@@ -360,7 +360,7 @@ export default {
       if (value === null || value === undefined || value === '' || isNaN(Number(value))) {
         return '-';
       }
-      return metric.share ? this.round(Number(value) * 100, 1) + '%' : this.round(Number(value), 2);
+      return metric.share ? this.pct(Number(value) * 100) : this.num(value);
     },
   },
 };

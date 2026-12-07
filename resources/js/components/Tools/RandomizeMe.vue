@@ -9,7 +9,7 @@
         </div>
 
         <div class="border-t border-surface-3 pt-4 flex flex-col gap-3">
-          <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Hero pool') }}</span>
+          <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Hero pool') }}</span>
           <div class="flex flex-wrap gap-2">
             <toggle-chip :model-value="!roles.length" text="All roles" @update:model-value="roles = []"></toggle-chip>
             <toggle-chip v-for="role in ROLES" :key="role" :model-value="roles.includes(role)" :text="role" @update:model-value="toggleRole(role)"></toggle-chip>
@@ -17,7 +17,7 @@
         </div>
 
         <div class="flex flex-col gap-3">
-          <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Game modes') }}</span>
+          <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Game modes') }}</span>
           <div class="flex flex-wrap gap-2">
             <toggle-chip v-for="mode in MODES" :key="mode.code" :model-value="modes.includes(mode.code)" :text="mode.name" @update:model-value="toggleMode(mode.code)"></toggle-chip>
           </div>
@@ -46,7 +46,7 @@
 
           <div class="flex flex-col gap-4 min-w-0">
             <div v-if="showHero" class="flex flex-col gap-1">
-              <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Your random hero') }}</span>
+              <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Your random hero') }}</span>
               <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-4xl md:text-5xl font-bold">{{ $heroName(pick.hero) }}</h2>
                 <span v-if="pick.hero.new_role" class="px-1.5 py-0.5 rounded-[0.25rem] bg-teal/20 text-lteal text-xs">{{ $t(pick.hero.new_role) }}</span>
@@ -62,7 +62,11 @@
             <div v-else-if="showHero && options.build" class="rounded-control bg-surface-1 p-5 flex flex-col gap-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-2xl font-bold">{{ $t('Talent build') }}</h3>
-                <build-code v-if="pick.build" :build="pick.build" :hero="pick.hero" show="code" align="end"></build-code>
+                <div v-if="pick.build" class="flex flex-wrap items-center gap-4">
+                  <!-- The real game this build was played in -->
+                  <a v-if="pick.build.replay_id" :href="'/Match/Single/' + pick.build.replay_id" target="_blank" class="inline-flex items-center text-sm link-more">{{ $t('Review game') }}</a>
+                  <build-code :build="pick.build" :hero="pick.hero" show="code" align="end"></build-code>
+                </div>
               </div>
               <div class="min-h-[5.75rem]">
               <div v-if="buildLoading" class="flex flex-wrap gap-3 max-md:gap-2">
@@ -92,7 +96,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="text-subtext">{{ $t('Reroll only:') }}</span>
               <button v-for="reroll in rerolls" :key="reroll.key" type="button" :disabled="loading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-surface-1 enabled:hover:bg-surface-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" @click="roll(reroll.parts)">
-                <i class="fa-solid fa-shuffle text-[0.625rem] text-subtext"></i>{{ $t(reroll.text) }}
+                <i class="fa-solid fa-shuffle text-2xs text-subtext"></i>{{ $t(reroll.text) }}
               </button>
             </div>
           </div>

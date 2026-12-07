@@ -103,8 +103,8 @@
       </template>
       <div class="flex flex-wrap gap-4">
         <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Participation'" :value="percent(takedowns.you.participation)" :secondstat="percent(takedowns.base.participation)" :secondcaption="'global'"></stat-box>
-        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Takedowns') : $t('Takedowns/Game')" :value="round(takedowns.you.takedowns)" :secondstat="round(takedowns.base.takedowns)" :secondcaption="'global'"></stat-box>
-        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Solo Kills') : $t('Solo Kills/Game')" :value="round(takedowns.you.solo_kills, 2)" :secondstat="round(takedowns.base.solo_kills, 2)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Takedowns') : $t('Takedowns/Game')" :value="game ? orDash(round(takedowns.you.takedowns, 2)) : num(takedowns.you.takedowns)" :secondstat="num(takedowns.base.takedowns)" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" :inner="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="game ? $t('Solo Kills') : $t('Solo Kills/Game')" :value="game ? orDash(round(takedowns.you.solo_kills, 2)) : num(takedowns.you.solo_kills)" :secondstat="num(takedowns.base.solo_kills)" :secondcaption="'global'"></stat-box>
       </div>
       <multi-series-chart
         type="bar"
@@ -222,8 +222,8 @@ export default {
       const won = this.leadAt('you', 15, 'lead_won');
       const lost = this.leadAt('you', 15, 'lead_lost');
       if (won === null && lost === null) return null;
-      const inWins = v => (v < 0 ? this.$t('in wins your team is :count levels behind', { count: -v }) : this.$t('in wins your team is :count levels ahead', { count: v }));
-      const inLosses = v => (v < 0 ? this.$t('in losses your team is :count levels behind', { count: -v }) : this.$t('in losses your team is :count levels ahead', { count: v }));
+      const inWins = v => (v < 0 ? this.$t('in wins your team is :count levels behind', { count: this.num(-v) }) : this.$t('in wins your team is :count levels ahead', { count: this.num(v) }));
+      const inLosses = v => (v < 0 ? this.$t('in losses your team is :count levels behind', { count: this.num(-v) }) : this.$t('in losses your team is :count levels ahead', { count: this.num(v) }));
       const parts = [won === null ? null : inWins(won), lost === null ? null : inLosses(lost)].filter(Boolean).join('; ');
       return this.$t('At 15 min, :parts.', { parts });
     },
@@ -240,7 +240,7 @@ export default {
       if (!you) return null;
       const base = this.comebackRow('global', 15, 'behind');
       const mine = 100 * you.win_rate;
-      return this.$t('When behind at 15 min you still win :share of games', { share: this.round(mine) + '%' }) + this.versus(mine, base ? 100 * base.win_rate : null, '%') + '.';
+      return this.$t('When behind at 15 min you still win :share of games', { share: this.pct(mine) }) + this.versus(mine, base ? 100 * base.win_rate : null, '%') + '.';
     },
     tierTakeaway() {
       const { you, base } = this.tiers;
@@ -252,7 +252,7 @@ export default {
       }
       const mine = (100 * you.first_to_10) / you.games;
       const global = base.games ? (100 * base.first_to_10) / base.games : null;
-      return this.$t('Your team hits level 10 first in :share of games', { share: this.round(mine) + '%' }) + this.versus(mine, global, '%')
+      return this.$t('Your team hits level 10 first in :share of games', { share: this.pct(mine) }) + this.versus(mine, global, '%')
         + (you.win_rate_first_to_10 !== null && you.win_rate_first_to_10 !== undefined ? this.$t(', and wins :share of those.', { share: this.percent(you.win_rate_first_to_10) }) : '.');
     },
     objectiveTakeaway() {
@@ -269,9 +269,9 @@ export default {
       const best = rates.reduce((b, v, i) => (v !== null && (b === -1 || v > rates[b]) ? i : b), -1);
       if (best === -1) return null;
       const lines = [
-        this.$t('Getting the first objective before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
-        this.$t('Getting the first merc camp before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
-        this.$t('Getting the first fort before the enemy matters most for you: you win :share of those games.', { share: rates[best] + '%' }),
+        this.$t('Getting the first objective before the enemy matters most for you: you win :share of those games.', { share: this.pct(rates[best]) }),
+        this.$t('Getting the first merc camp before the enemy matters most for you: you win :share of those games.', { share: this.pct(rates[best]) }),
+        this.$t('Getting the first fort before the enemy matters most for you: you win :share of those games.', { share: this.pct(rates[best]) }),
       ];
       return lines[best];
     },
@@ -284,7 +284,7 @@ export default {
       [0, 1, 2, 3].forEach(i => {
         if (gap === -1 || won[i] - lost[i] > won[gap] - lost[gap]) gap = i;
       });
-      return this.$t('Your wins and losses differ most in XP from :source (:won vs :lost).', { source: this.xpLabels[gap].toLowerCase(), won: won[gap].toLocaleString('en-US'), lost: lost[gap].toLocaleString('en-US') });
+      return this.$t('Your wins and losses differ most in XP from :source (:won vs :lost).', { source: this.xpLabels[gap].toLowerCase(), won: won[gap].toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), lost: lost[gap].toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
     },
     takedownTakeaway() {
       const mine = this.takedowns.you.participation;
@@ -304,7 +304,7 @@ export default {
       return row ? this.round(row[field], 2) : null;
     },
     signed(value) {
-      return value === null ? '-' : (value > 0 ? '+' : '') + value;
+      return value === null ? '-' : (value > 0 ? '+' : '') + this.num(value);
     },
     // clock() with a sign, for leads that can be negative
     comebackRow(who, minute, state) {
@@ -320,7 +320,7 @@ export default {
     },
     xp(who, won) {
       const row = this.data.xp_sources.find(r => r.who === who && r.winner === won);
-      return row ? ['minion', 'creep', 'structure', 'hero', 'trickle'].map(k => Math.round(row[k])) : [];
+      return row ? ['minion', 'creep', 'structure', 'hero', 'trickle'].map(k => this.round(row[k] ?? 0, 2)) : [];
     },
     xpGames(who, won) {
       const row = this.data.xp_sources.find(r => r.who === who && r.winner === won);

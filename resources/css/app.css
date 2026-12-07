@@ -159,6 +159,9 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
   }
   .btn{
     @apply flex items-center justify-center text-white text-center whitespace-nowrap rounded px-4 py-3 transition-colors cursor-pointer disabled:cursor-default;
+    /* The text's px floors make it taller than its rem size, so the padding gives that back and a button stays 3rem tall */
+    padding-top: max(0.25rem, calc((3rem - 1lh) / 2));
+    padding-bottom: max(0.25rem, calc((3rem - 1lh) / 2));
   }
   /* A dropdown that opens text under its header, as the UI Kit's Dropdown - secondary: open, the header turns level 4
      and its body hangs from it as one piece (header's bottom corners and body's top corners square, no gap) */
@@ -402,18 +405,19 @@ body{
   white-space:nowrap;
 }
 
-/* The nav's links and buttons wrapped onto two rows (MobileNavHack): a right padding as wide as the logo puts both
-   rows' centre on the page's centre instead of the space beside the logo */
+/* The links sit left, right after the logo, and the buttons right, as most sites do. When they don't fit on one row
+   (MobileNavHack sets nav-wrapped) it stacks instead, centred: the logo, then the links, then the buttons */
 @media (min-width:1024px){
-  /* On one row: the logo and the buttons take equal shares either side of the links, so the links centre on the page.
-     If the buttons need more than their share, the links move left of centre rather than overlap */
   #main-nav:not(.nav-wrapped) #nav-left,
   #main-nav:not(.nav-wrapped) #nav-content{ display: contents; }
-  #main-nav:not(.nav-wrapped) #nav-logo-wrap{ display: flex; flex: 1 1 0; }
-  #main-nav:not(.nav-wrapped) #nav-links{ flex: none; }
+  #main-nav:not(.nav-wrapped) #nav-logo-wrap{ display: flex; flex: none; }
+  #main-nav:not(.nav-wrapped) #nav-links{ flex: none; margin-left: 0; }
   #main-nav:not(.nav-wrapped) #right-nav-wrapper{ flex: 1 1 0; justify-content: flex-end; }
-  #main-nav.nav-wrapped #nav-content{ padding-right: var(--nav-logo-w); }
-  #main-nav.nav-wrapped #right-nav-wrapper{ margin-left: auto; margin-right: auto; }
+  #main-nav.nav-wrapped #nav-left{ flex-direction: column; align-items: center; width: 100%; margin-right: 0; row-gap: 0.75rem; }
+  #main-nav.nav-wrapped #nav-content{ flex: none; flex-direction: column; align-items: center; width: 100%; margin-left: 0; }
+  #main-nav.nav-wrapped #nav-links{ margin-left: auto; margin-right: auto; }
+  /* The buttons wrap below the links' block (they aren't inside it), so their gap from the links is their own margin */
+  #main-nav.nav-wrapped #right-nav-wrapper{ margin: 1.25rem auto 0; }
 }
 /* A Patreon member's nav avatar: a steady gold glow, brighter on hover */
 .patreon-glow{
@@ -480,8 +484,9 @@ body{
   .main-navigation-wrapper .nav-item > .nav-dropdown{
     top:calc(100% - 0.625rem);
   }
+  /* As wide as its longest item, so a long label (HP MMR Breakdown) doesn't run past the edge */
   .nav-dropdown{
-      @apply group-hover:block rounded;
+      @apply group-hover:block rounded w-max;
   }
   .nav-dropdown-inner-wrapper{
      @apply rounded;
@@ -725,12 +730,6 @@ input[type="radio"].form-checkbox:checked{
   font-size: max(1rem, 16px);
 }
 
-/* The nav's links don't shrink with the site scale either: 14px, as on the old design */
-@media (min-width: 1024px){
-  #nav-links{
-    font-size: max(0.875rem, 14px);
-  }
-}
 /* Below 1500 the header sits closer together, so the links and buttons stay on one row down to about 1366 */
 @media (min-width: 1024px) and (max-width: 1499px){
   #nav-links{
@@ -747,7 +746,7 @@ input[type="radio"].form-checkbox:checked{
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
-  #nav-language-picker, #nav-language-picker > span, #nav-login-button{
+  #nav-language-picker, #nav-language-picker > span, #nav-login-button, #nav-user-menu{
     margin-left: 0.5rem;
   }
 }
@@ -982,7 +981,7 @@ h1{
 @layer components {
   .api-guide section > p,
   .api-guide-list > li {
-    font-size: 1.0625rem;
+    font-size: max(1.0625rem, 16px);
     line-height: 1.55;
     color: theme('colors.subtext');
   }
@@ -1019,20 +1018,20 @@ h1{
   /* Through .api-guide too, to outweigh the site's own th size */
   .api-guide .api-guide-table th {
     padding: 0.625rem 1.25rem;
-    font-size: 0.875rem;
+    font-size: max(0.875rem, 14px);
     line-height: 1.17;
     font-weight: 600;
     text-align: left;
   }
   .api-guide-table td {
     padding: 0.875rem 1.25rem;
-    font-size: 0.9375rem;
+    font-size: max(0.9375rem, 14px);
     line-height: 1.45;
     color: theme('colors.subtext');
   }
   .api-guide-table td:not(:last-child) {
     font-family: theme('fontFamily.mono');
-    font-size: 0.875rem;
+    font-size: max(0.875rem, 14px);
     color: #ffffff;
   }
   /* A value such as status: not_found stays on one line */

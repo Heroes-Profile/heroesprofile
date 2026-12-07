@@ -24,7 +24,6 @@
       </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <!-- Laid out like the esports player profile -->
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-8 md:mt-0 space-y-8">

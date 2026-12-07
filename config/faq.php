@@ -151,6 +151,10 @@ return [
                     'a' => 'On <a href="/Global/Hero" class="link">Hero Stats</a>, pick rate is the share of games a hero was picked in and ban rate is the share they were banned in. Popularity adds the two together, so it counts every game where the hero was part of the draft. A hero can be very popular mostly from bans. Sort by pick rate to see how often they\'re actually played.',
                 ],
                 [
+                    'q' => 'What are Early and Mid Ban Rate on Hero Stats?',
+                    'a' => 'On <a href="/Global/Hero" class="link">Hero Stats</a>, Ban Rate is the share of games a hero was banned in. The <strong>Bans</strong> switch above the table changes it from <strong>Total</strong> to <strong>Early / Mid</strong>, which splits it by ban phase. <strong>Early Ban Rate</strong> is the first ban phase, the four bans before any picks. <strong>Mid Ban Rate</strong> is the second, the two bans in the middle of the draft. The split follows how the hero\'s bans fall across those draft slots, so Early and Mid always add up to its Ban Rate. Your choice is saved.',
+                ],
+                [
                     'id' => 'hero-pages',
                     'q' => 'Where can I see a hero\'s abilities, talents and base stats?',
                     'a' => 'The <a href="/Heroes" class="link">Heroes</a> page, also under Tools in the top menu, has a page for every hero, such as <a href="/Heroes/Abathur" class="link">Abathur</a>. It is built from the game files for the current patch and has three tabs: <strong>About</strong> (role, difficulty, description, ratings, base stats and lore), <strong>Abilities</strong> and <strong>Talents</strong>. Hover or tap an ability or talent icon for its full tooltip. The level slider scales health, attack damage and ability numbers to any level from 1 to 30, and the scaling numbers show their per-level rate, e.g. 62 (+4% per level). The links under the tabs open that hero on the stats pages, such as Talent Stats and the Talent Builder, for win rates and builds.',

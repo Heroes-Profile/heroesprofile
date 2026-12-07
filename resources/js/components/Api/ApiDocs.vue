@@ -88,7 +88,7 @@
 
         <p v-if="!groups.length" class="text-sm text-gray-medium">{{ $t('Nothing matches ":search".', { search: search }) }}</p>
 
-        <section v-if="!search" id="getting-started" class="bg-surface rounded-panel p-8 flex flex-col gap-5 scroll-mt-4 text-[1.0625rem] leading-[1.55] text-subtext">
+        <section v-if="!search" id="getting-started" class="bg-surface rounded-panel p-8 flex flex-col gap-5 scroll-mt-4 text-[max(1.0625rem,16px)] leading-[1.55] text-subtext">
           <h2 class="text-3xl font-bold text-white leading-[1.17]">{{ $t('Getting started') }}</h2>
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Base URL') }}</h3>
@@ -113,7 +113,7 @@
           </p>
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
-          <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
+          <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
         </section>
 
         <api-variables
@@ -133,12 +133,12 @@
             class="bg-surface-1 rounded-control px-7 py-6 scroll-mt-4"
           >
             <div class="flex flex-wrap items-baseline gap-3 mb-2">
-              <span class="bg-teal text-white rounded-md px-2.5 py-[0.1875rem] text-[0.8125rem] font-medium uppercase">{{ op.method }}</span>
+              <span class="bg-teal text-white rounded-md px-2.5 py-[0.1875rem] text-[max(0.8125rem,12px)] font-medium uppercase">{{ op.method }}</span>
               <code class="font-mono font-medium text-lg text-white break-all">{{ baseUrl }}{{ op.path }}</code>
               <span v-if="!op.secured" class="text-base font-semibold text-quest">{{ $t('no key needed') }}</span>
             </div>
 
-            <p class="text-[1.0625rem] leading-[1.55] text-subtext mb-4">{{ $t(op.summary) }}</p>
+            <p class="text-[max(1.0625rem,16px)] leading-[1.55] text-subtext mb-4">{{ $t(op.summary) }}</p>
 
             <!-- The page this endpoint answers for. Faster than any description at
                  showing what the data is — go and look at it.
@@ -472,7 +472,7 @@ export default {
   methods: {
     // A sidebar row; the section being read gets the Figma's lvl-2 fill and teal text
     navRowClass(id) {
-      return ['block px-3 py-[0.4375rem] rounded-lg text-[0.9375rem] leading-[1.2] transition-colors',
+      return ['block px-3 py-[0.4375rem] rounded-lg text-[max(0.9375rem,14px)] leading-[1.2] transition-colors',
         this.activeId === id ? 'bg-surface-1 font-semibold text-lteal' : 'text-white hover:bg-surface-1'];
     },
 

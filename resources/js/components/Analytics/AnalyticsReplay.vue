@@ -162,7 +162,7 @@
                   </span>
                   <tab-button :tabs="modeOptions.map(o => ({ key: o.key, text: o.label }))" :ignoreclick="true" :overridedefaultside="mode" @tab-click="mode = $event"></tab-button>
                 </span>
-                <span class="flex-1 min-w-[12rem] text-[0.8125rem] text-subtext">
+                <span class="flex-1 min-w-[12rem] text-[max(0.8125rem,12px)] text-subtext">
                   {{ mode === 'follow' ? $t("Between the game's own position updates, heroes walk along their move orders.") : $t("Between the game's own position updates, heroes glide straight to the next one.") }}
                 </span>
               </div>
@@ -173,7 +173,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
               <div>
                 <h3 class="text-2xl font-semibold">{{ $t('XP Graph') }}</h3>
-                <div class="text-[0.8125rem] text-subtext mt-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
+                <div class="text-[max(0.8125rem,12px)] text-subtext mt-1">{{ $t('Team XP: :xplead', { xplead: xpLead }) }}</div>
               </div>
               <div class="flex gap-2">
                 <div v-for="team in [0, 1]" :key="'team' + team" class="bg-surface-1 rounded-xl px-4 py-2.5">
@@ -185,7 +185,7 @@
               </div>
             </div>
             <!-- The chart's own legend is off; squares are the XP leads, dashes the levels -->
-            <div class="flex flex-wrap gap-x-6 gap-y-2 mb-5 text-[0.8125rem] text-subtext">
+            <div class="flex flex-wrap gap-x-6 gap-y-2 mb-5 text-[max(0.8125rem,12px)] text-subtext">
               <span v-for="team in [0, 1]" :key="'lead' + team" class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm" :style="{ background: teamColor(team) }"></span>{{ team === 0 ? $t('Blue Exp. Lead') : $t('Red Exp. Lead') }}</span>
               <span v-for="team in [0, 1]" :key="'level' + team" class="inline-flex items-center gap-2"><span class="w-4 h-[0.1875rem] rounded-sm" :style="{ background: teamColor(team) }"></span>{{ team === 0 ? $t('Blue Level') : $t('Red Level') }}</span>
             </div>
@@ -202,7 +202,7 @@
           <div class="bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2 pb-3">
               <h3 class="text-2xl font-semibold">{{ $t('Players') }}</h3>
-              <span class="text-[0.8125rem] text-subtext">{{ $t('takedowns / deaths') }}</span>
+              <span class="text-[max(0.8125rem,12px)] text-subtext">{{ $t('takedowns / deaths') }}</span>
             </div>
             <!-- Grouped by team as How each player played is; rows alternate shades down the whole list -->
             <template v-for="team in [0, 1]" :key="'players' + team">
@@ -221,10 +221,10 @@
                   <hero-image-wrapper v-if="p.short_name" :hero="{ name: p.hero, short_name: p.short_name }" :size="'small'"></hero-image-wrapper>
                 </div>
                 <span class="flex-1 min-w-0 flex flex-col gap-0.5">
-                  <span class="text-[0.9375rem] font-semibold truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> {{ $t('(you)') }}</span></span>
-                  <span v-if="p.battletag" class="text-[0.8125rem] text-subtext truncate">{{ $heroName(p.hero) }}</span>
+                  <span class="text-[max(0.9375rem,14px)] font-semibold truncate">{{ p.battletag || $heroName(p.hero) }}<span v-if="p.you" class="text-yellow"> {{ $t('(you)') }}</span></span>
+                  <span v-if="p.battletag" class="text-[max(0.8125rem,12px)] text-subtext truncate">{{ $heroName(p.hero) }}</span>
                 </span>
-                <span class="shrink-0 text-[0.9375rem] font-medium">{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
+                <span class="shrink-0 text-[max(0.9375rem,14px)] font-medium">{{ takedownsAt(p.idx) }} / {{ deathsAt(p.idx) }}</span>
               </div>
             </template>
           </div>
@@ -267,8 +267,8 @@
                 <span :style="{ color: e.color }">{{ e.label }}</span>
               </div>
               <div v-if="feed.length === 0" class="h-full min-h-[6rem] flex flex-col items-center justify-center gap-1 text-center bg-surface-1 rounded-2xl px-3 py-8">
-                <span class="text-[0.9375rem] font-semibold">{{ $t('Nothing yet') }}</span>
-                <span class="text-[0.8125rem] text-subtext">{{ $t('Kills, objectives and camps appear here as the game plays.') }}</span>
+                <span class="text-[max(0.9375rem,14px)] font-semibold">{{ $t('Nothing yet') }}</span>
+                <span class="text-[max(0.8125rem,12px)] text-subtext">{{ $t('Kills, objectives and camps appear here as the game plays.') }}</span>
               </div>
             </div>
           </div>

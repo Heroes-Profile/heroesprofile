@@ -230,7 +230,7 @@
     <p>
       {{ __('The old API answered errors as plain strings with') }} <code>HTTP 200</code>{{ __('. v1 uses real status codes and a consistent body, so a client can branch on the status rather than pattern-matching prose:') }}
     </p>
-    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto">{<span class="text-win">"error"</span>:{<span class="text-win">"code"</span>:<span class="text-win">"quota_exceeded"</span>,<span class="text-win">"message"</span>:<span class="text-win">"Weekly limit of 1,000 calls reached for this endpoint."</span>}}</pre>
+    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto">{<span class="text-win">"error"</span>:{<span class="text-win">"code"</span>:<span class="text-win">"quota_exceeded"</span>,<span class="text-win">"message"</span>:<span class="text-win">"Weekly limit of 1,000 calls reached for this endpoint."</span>}}</pre>
     <p>
       <code class="text-lteal">401</code> {{ __('no key,') }} <code class="text-lteal">403</code> {{ __('not in your plan,') }} <code class="text-lteal">404</code> {{ __('nothing found,') }}
       <code class="text-lteal">422</code> {{ __('a bad parameter (with an') }} <code>errors</code> {{ __('list saying what),') }}
@@ -249,8 +249,8 @@
       <code class="text-lteal">200</code>{{ __(', exactly as before — which is what most calls get. A cache miss starts the work in the background and hands you a job to collect it from.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('1. Your call returns 202') }}</h4>
-    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/heroes/stats?timeframe_type=minor&amp;timeframe=2.55.17.97771&amp;game_type=sl
+    <h4 class="text-[max(1.0625rem,16px)] font-semibold leading-[1.17] text-lteal">{{ __('1. Your call returns 202') }}</h4>
+    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/heroes/stats?timeframe_type=minor&amp;timeframe=2.55.17.97771&amp;game_type=sl
 
 <span class="text-quest">HTTP/1.1 202 Accepted</span>
 Location: /v1/jobs/9f2c1a7e-...
@@ -261,8 +261,8 @@ Retry-After: 10
       <code>Location</code> {{ __('is where to collect it and') }} <code>Retry-After</code> {{ __('is how long to wait between attempts, in seconds.') }} <strong>{{ __('Your quota is charged here') }}</strong>{{ __(', once, when the job is created. With') }} <code>mode=csv</code> {{ __('this answer is still JSON; the CSV comes from the job.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('2. Poll the job until it is ready') }}</h4>
-    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[0.9375rem] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/jobs/9f2c1a7e-...
+    <h4 class="text-[max(1.0625rem,16px)] font-semibold leading-[1.17] text-lteal">{{ __('2. Poll the job until it is ready') }}</h4>
+    <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">GET</span> /v1/jobs/9f2c1a7e-...
 
 <span class="text-quest">HTTP/1.1 202 Accepted</span>        still working
 {<span class="text-win">"async"</span>: true, <span class="text-win">"status"</span>: <span class="text-win">"processing"</span>, <span class="text-win">"job_id"</span>: <span class="text-win">"9f2c1a7e-..."</span>}
@@ -274,7 +274,7 @@ Retry-After: 10
       <code class="text-lteal">200</code> {{ __('the body is the result, in exactly the shape the endpoint documents — there is no envelope to unwrap.') }}
     </p>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('3. Handle the failure cases') }}</h4>
+    <h4 class="text-[max(1.0625rem,16px)] font-semibold leading-[1.17] text-lteal">{{ __('3. Handle the failure cases') }}</h4>
     <table class="w-full rounded-table api-guide-table">
       <thead>
         <tr>
@@ -302,7 +302,7 @@ Retry-After: 10
       </tbody>
     </table>
 
-    <h4 class="text-[1.0625rem] font-semibold leading-[1.17] text-lteal">{{ __('What this means for your code') }}</h4>
+    <h4 class="text-[max(1.0625rem,16px)] font-semibold leading-[1.17] text-lteal">{{ __('What this means for your code') }}</h4>
     <ul class="api-guide-list">
       <li>{{ __('Treat') }} <code>202</code> {{ __('as success-in-progress, not an error. Anything checking') }} <code>status === 200</code> {{ __('will drop these on the floor.') }}</li>
       <li>{{ __('Follow') }} <code>Location</code> {{ __('rather than building the job URL yourself.') }}</li>

@@ -34,7 +34,7 @@
         <div v-else>
           <player-page-top>
           <template #heading>
-            <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Builds & talent stats'" :portrait-desktop-only="true">
+            <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Talent data'" :portrait-desktop-only="true">
               <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
               <!-- The hero name is the hero picker (no Heroes filter on this page) -->
               <template #headingText>
@@ -90,14 +90,16 @@
             >
           </filters>
         </player-page-top>
-        <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false" ref="dynamicAddPlacement"></dynamic-banner-ad>
 
         <div v-if="talentdetaildata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
           <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
           <panel-box title="Talent stats" subtitle="Win rate, popularity and games for every talent. The best win rate on each tier is highlighted.">
             <!-- The builds are below a long talent list, on phones most of all -->
-            <template v-if="talentbuilddata" #right>
-              <button type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+            <template #right>
+              <div class="ml-auto flex flex-wrap items-center gap-6">
+                <column-info :items="talentColumnInfo"></column-info>
+                <button v-if="talentbuilddata" type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+              </div>
             </template>
             <compact-talent-grid :talent-data="talentdetaildata" :stat-filter="statfilter" :layout-style="talentstatsstyle"></compact-talent-grid>
           </panel-box>
@@ -110,6 +112,9 @@
             </template>
           </panel-box>
           <panel-box title="Talent stats" subtitle="Win rate, popularity and games for every talent. The best win rate on each tier is highlighted." :skeleton="true" class="relative md:!rounded-tl-none">
+            <template #right>
+              <div class="ml-auto"><column-info :skeleton="true"></column-info></div>
+            </template>
             <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
             <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
             <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talent stats...') }}</loading-component>
@@ -126,11 +131,15 @@
         <div v-if="talentbuilddata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 mt-6">
           <panel-box id="builds" title="Talent builds" subtitle="Copy a build code and paste it in game chat." class="scroll-mt-4">
             <template #right>
-              <div class="w-full sm:w-[11rem]">
-                <single-select-filter :values="buildtypes" :text="'Build type'" :compact="true" :nosearch="true" :defaultValue="talentbuildtype" @input-changed="buildtypechange"></single-select-filter>
+              <!-- What the columns mean, beside Build type and level with its box; self-end sits both on the subtitle line so the label doesn't make the header taller -->
+              <div class="ml-auto self-end flex flex-wrap items-end gap-4 max-sm:w-full">
+                <talent-builds-column-info class="max-md:hidden" :hero-win-rate="heroWinRate" button-class="h-10"></talent-builds-column-info>
+                <div class="w-full sm:w-[11rem]">
+                  <single-select-filter :values="buildtypes" :text="'Build type'" :compact="true" :nosearch="true" :defaultValue="talentbuildtype" @input-changed="buildtypechange"></single-select-filter>
+                </div>
               </div>
             </template>
-            <global-talent-builds-section :talentbuilddata="talentbuilddata" :buildtype="talentbuildtype" :statfilter="statfilter" :hero-win-rate="heroWinRate"></global-talent-builds-section>
+            <global-talent-builds-section :talentbuilddata="talentbuilddata" :buildtype="talentbuildtype" :statfilter="statfilter" :hero-win-rate="heroWinRate" :column-info="false"></global-talent-builds-section>
             <div class="flex flex-wrap items-center justify-between gap-4">
               <span class="text-sm text-subtext">{{ $t('Want something else? Make your own build in the Talent Builder.') }}</span>
               <custom-button :href="talentBuilderUrl()" :text="'Open Talent Builder'" :alt="'Open Talent Builder'" color="teal" :targetblank="true"></custom-button>
@@ -279,6 +288,14 @@
       window.handlesHistory = false;
     },
     computed: {
+      // What the talent table's columns mean (column-info by the Talent stats title)
+      talentColumnInfo() {
+        return [
+          { title: this.$t('Change'), text: this.$t('How many points the talent\'s win rate moved since the previous patch.') },
+          { title: this.$t('Confidence'), text: this.$t('The ± figure is the 95% confidence range of the win rate: the talent\'s true win rate is very likely within that many points of the one shown. Fewer games mean a wider range.') },
+          { title: this.$t('Popularity'), text: this.$t('How often the talent was picked, out of every game that reached its level.') },
+        ];
+      },
       isSLRank() {
         return this.ranksource === 'sl';
       },

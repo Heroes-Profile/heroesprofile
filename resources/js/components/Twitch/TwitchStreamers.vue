@@ -21,13 +21,14 @@
             <h3 class="text-xl font-bold">{{ $t('On a computer') }}</h3>
             <ol class="flex flex-col gap-2.5">
               <li v-for="(step, index) in steps" :key="index" class="flex items-start gap-3">
-                <span class="shrink-0 w-7 h-7 rounded-full bg-teal flex items-center justify-center text-[0.8125rem] font-bold">{{ index + 1 }}</span>
+                <span class="shrink-0 w-7 h-7 rounded-full bg-teal flex items-center justify-center text-[max(0.8125rem,12px)] font-bold">{{ index + 1 }}</span>
                 <span class="pt-0.5">{{ step }}</span>
               </li>
             </ol>
             <div class="grid sm:grid-cols-[1fr_auto_1fr] gap-4">
               <figure v-for="shot in screenshots" :key="shot.src" class="flex flex-col gap-2 min-w-0">
-                <img :src="shot.src" :alt="shot.alt" :class="['rounded border border-gray-dark h-[14rem] object-cover', shot.narrow ? 'w-full sm:w-[13rem]' : 'w-full']" loading="lazy" />
+                <!-- A click opens it full size -->
+                <zoomable-image :src="shot.src" :alt="shot.alt" :lazy="true" :class="shot.narrow ? 'w-full sm:w-[13rem]' : 'w-full'" img-class="w-full rounded border border-gray-dark h-[14rem] object-cover"></zoomable-image>
                 <figcaption class="text-xs text-subtext">{{ shot.caption }}</figcaption>
               </figure>
             </div>
@@ -90,7 +91,7 @@
         </panel-box>
 
         <panel-box :divider="false" class="border-t-4 border-[#9145ff] !gap-4">
-          <span class="text-[0.8125rem] font-bold uppercase tracking-wider text-[#9145ff]">{{ $t('For streamers') }}</span>
+          <span class="text-[max(0.8125rem,12px)] font-bold uppercase tracking-wider text-[#9145ff]">{{ $t('For streamers') }}</span>
           <h2 class="text-2xl font-bold">{{ $t('Stream Heroes of the Storm?') }}</h2>
           <p class="text-subtext">{{ $t("The extension shows your viewers everyone in your game: heroes, talents as they're picked, win rates and account levels, with no work from you.") }}</p>
           <ul class="flex flex-col gap-2 text-sm">

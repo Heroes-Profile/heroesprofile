@@ -45,13 +45,16 @@
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
       <panel-box title="Match Scores" subtitle="Best value in each column is highlighted." :skeleton="true" :divider="false">
+        <template #right>
+          <div class="ml-auto"><column-info :skeleton="true"></column-info></div>
+        </template>
         <div class="overflow-hidden">
           <table class="w-full min-w-[60rem] rounded-table">
             <thead>
               <tr>
                 <th class="py-2 px-3 text-left text-sm leading-4">{{ $t('Player') }}</th>
                 <th v-for="column in scoreColumns" :key="column.label" :class="['py-2 px-3 text-center text-sm leading-4', column.width]">
-                  {{ $t(column.label) }}<span v-if="column.info" class="inline-flex align-middle ml-1"><round-image size="small" icon="fas fa-info" title="info"></round-image></span>
+                  {{ $t(column.label) }}
                 </th>
               </tr>
             </thead>
@@ -87,7 +90,7 @@
                 <skeleton-box class="w-10 h-10 shrink-0 !rounded-full"></skeleton-box>
                 <span class="flex flex-col items-start gap-0.5 min-w-0">
                   <span class="font-bold skeleton-text">Player</span>
-                  <span class="text-[0.8125rem] skeleton-text">Samuro</span>
+                  <span class="text-[max(0.8125rem,12px)] skeleton-text">Samuro</span>
                 </span>
               </span>
               <div class="flex gap-1.5">
@@ -157,15 +160,15 @@ export default {
     return {
       // Match Scores' columns and widths, as on the match page
       scoreColumns: [
-        { label: 'HP Rating', width: 'w-[180px]', info: true },
-        { label: 'Kills', width: 'w-[110px]' },
-        { label: 'Takedowns', width: 'w-[130px]' },
-        { label: 'Deaths', width: 'w-[110px]' },
-        { label: 'Siege Dmg', width: 'w-[160px]' },
-        { label: 'Hero Dmg', width: 'w-[160px]' },
-        { label: 'Healing', width: 'w-[160px]' },
-        { label: 'Dmg Taken', width: 'w-[160px]' },
-        { label: 'XP Contrib.', width: 'w-[160px]' },
+        { label: 'HP Rating', width: 'w-[11.25rem]' },
+        { label: 'Kills', width: 'w-[6rem]' },
+        { label: 'Takedowns', width: 'w-[8rem]' },
+        { label: 'Deaths', width: 'w-[6rem]' },
+        { label: 'Siege Dmg', width: 'w-[9rem]' },
+        { label: 'Hero Dmg', width: 'w-[9rem]' },
+        { label: 'Healing', width: 'w-[9rem]' },
+        { label: 'Dmg Taken', width: 'w-[9rem]' },
+        { label: 'XP Contrib.', width: 'w-[9rem]' },
       ],
     };
   },

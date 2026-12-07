@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-6">
     <!-- The answers first -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <stat-box :inline="true" class="!m-0 !min-w-0" :title="game ? $t('Deaths') : $t('Deaths per Game')" :value="orDash(round(deathsPerGame(youTiming), 2))" :secondstat="orDash(round(deathsPerGame(baseTiming), 2))" :secondcaption="'global'"></stat-box>
+      <stat-box :inline="true" class="!m-0 !min-w-0" :title="game ? $t('Deaths') : $t('Deaths per Game')" :value="game ? orDash(deathsPerGame(youTiming)) : num(deathsPerGame(youTiming))" :secondstat="num(deathsPerGame(baseTiming))" :secondcaption="'global'"></stat-box>
       <stat-box :inline="true" class="!m-0 !min-w-0" :title="game ? $t('Deathless') : $t('Deathless Games')" :value="game ? yesNo(youTiming.deathless_share) : percent(youTiming.deathless_share)" :secondstat="percent(baseTiming.deathless_share)" :secondcaption="'global'"></stat-box>
       <stat-box :inline="true" class="!m-0 !min-w-0" :title="'First Death'" :value="clock(youTiming.avg_first_death)" :secondstat="clock(baseTiming.avg_first_death)" :secondcaption="'global'"></stat-box>
       <stat-box :inline="true" class="!m-0 !min-w-0" :title="'On Enemy Half'" :value="share(you.enemy_half, you.deaths)" :secondstat="share(base.enemy_half, base.deaths)" :secondcaption="'global'"></stat-box>
@@ -45,6 +45,7 @@
           type="bar"
           :labels="phaseLabels"
           :title="'Deaths per game'"
+          format="decimal2"
           :series="whos().map(w => ({ label: whoLabel(w), data: phases(pick(data.death_timing, w)), color: whoColor(w), n: phaseGames(pick(data.death_timing, w)) }))"
         ></multi-series-chart>
         <multi-series-chart
@@ -212,7 +213,7 @@ export default {
       if (!this.you.deaths) return null;
       const ganked = (100 * Number(this.you.ganked)) / Number(this.you.deaths);
       const global = this.base.deaths ? (100 * Number(this.base.ganked)) / Number(this.base.deaths) : null;
-      const share = this.round(ganked) + '%';
+      const share = this.pct(ganked);
       return (this.game
         ? this.$t(':share of your deaths were ganks by 1-2 heroes', { share })
         : this.$t(':share of your deaths are ganks by 1-2 heroes', { share })) + this.versus(ganked, global, '%') + '.';
@@ -227,7 +228,7 @@ export default {
           ? this.$t('Your deadliest stretch was :stretch (1 death).', { stretch })
           : this.$t('Your deadliest stretch was :stretch (:count deaths).', { stretch, count: you[worst] });
       }
-      return this.$t('Your deadliest stretch is :stretch (:count deaths per game).', { stretch, count: you[worst] });
+      return this.$t('Your deadliest stretch is :stretch (:count deaths per game).', { stretch, count: this.num(you[worst]) });
     },
     nemesisTakeaway() {
       const top = (this.data.nemesis_heroes || [])[0];

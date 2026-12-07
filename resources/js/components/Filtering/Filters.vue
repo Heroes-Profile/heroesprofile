@@ -398,17 +398,25 @@
           <!-- Loading: the disabled colours, reading Filtering. to Filtering.... over and over; the label swaps with the
                site's drop transition and each dot fades in -->
           <button v-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 flex-1 min-w-[7.5rem] disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
-            <transition name="drop" mode="out-in">
-              <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-              <span v-else key="filter">{{ $t('Filter') }}</span>
-            </transition>
+            <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
+            <span class="grid">
+              <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+              <transition name="drop" mode="out-in">
+                <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+                <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+              </transition>
+            </span>
           </button>
         </div>
         <button v-else-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] px-5 h-10 disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
-          <transition name="drop" mode="out-in">
-            <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-            <span v-else key="filter">{{ $t('Filter') }}</span>
-          </transition>
+          <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
+          <span class="grid">
+            <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+            <transition name="drop" mode="out-in">
+              <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+              <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+            </transition>
+          </span>
         </button>
 
         

@@ -10,6 +10,8 @@
       <analytics-speech-bubble v-else :talking="talking" @done="talking = false">
         <div v-for="(line, index) in summary" :key="index" :class="{ 'mt-1': index > 0 }">
           <span class="font-bold">{{ line.lead }}</span> {{ line.text }}
+          <!-- What the habit means and what to do about it, as in the signals table -->
+          <p v-if="line.note" class="text-sm text-subtext">{{ line.note }}</p>
         </div>
       </analytics-speech-bubble>
     </analytics-heading>
@@ -311,36 +313,36 @@ import analytics from '../../utils/analyticsFormat.js';
 // Each signal: how to read your number from the coaching totals, which way is better, and which
 // flagged moments are its examples. Order is roughly by how much evidence there is so far.
 const SIGNALS = [
-  { key: 'overstay', name: 'Overstaying lost fights', description: 'Deaths after your team was already 2+ deaths behind in that fight', per: 'game', better: 'lower',
+  { key: 'overstay', name: 'Overstaying lost fights', description: "You died after your team was already losing the fight by 2 or more deaths. Once a fight is lost, back off and save your life instead of dying with it.", per: 'game', better: 'lower',
     value: m => m.overstay / m.games, events: ['overstay'] },
-  { key: 'missed_lost_fight', name: 'Missing fights your team lost', description: 'Lost fights (2+ deaths) you were nowhere near', per: 'game', better: 'lower',
+  { key: 'missed_lost_fight', name: 'Missing fights your team lost', description: "Your team lost a fight (2 or more of them died) while you were nowhere near. Being there might have turned it, or let your team back off together.", per: 'game', better: 'lower',
     value: m => m.lost_absent / m.games, events: ['missed_lost_fight'] },
-  { key: 'missed_costly_fight', name: 'Missing costly lost fights', description: 'Lost fights you missed where the team then gave up an objective, camp or structure', per: 'game', better: 'lower',
+  { key: 'missed_costly_fight', name: 'Missing costly lost fights', description: "Like missing a lost fight, but the enemy then took an objective, camp or structure because of it. These are the fights where being there mattered most.", per: 'game', better: 'lower',
     value: m => m.lost_absent_costly / m.games, events: ['missed_lost_fight'], filter: e => e.detail.includes('gave up') },
-  { key: 'objective_presence', name: 'Objective presence', description: 'Share of your team\'s camp captures and enemy structure kills you were there for', share: true, better: 'higher',
+  { key: 'objective_presence', name: 'Objective presence', description: "How many of your team's camp captures and enemy structure kills you were there for. Being there makes them faster and safer.", share: true, better: 'higher',
     value: m => (m.obj_events ? m.obj_present / m.obj_events : null), events: ['missed_objective'] },
-  { key: 'tier_down_fights', name: 'Fights a talent tier down', description: 'Fights you took part in while the enemy had a talent tier (10 or 20) your team didn\'t', per: 'game', better: 'lower',
+  { key: 'tier_down_fights', name: 'Fights a talent tier down', description: "Fights you joined while the enemy had reached level 10 or 20 and your team hadn't. Their heroics or stronger talents make those fights hard to win, so wait until you catch up.", per: 'game', better: 'lower',
     value: m => m.tier_down_present / m.games, events: ['tier_down_fight'],
     caveat: 'This mostly reflects your team being behind on levels, not just the choice to fight, so read it alongside the result.' },
-  { key: 'caught_first', name: 'Caught first', description: 'Being the first death of a fight', per: 'game', better: 'lower',
+  { key: 'caught_first', name: 'Caught first', description: "You were the first to die when a fight broke out. Your team starts the fight a hero down, which often loses it.", per: 'game', better: 'lower',
     value: m => m.caught_first / m.games, events: ['caught_first'] },
-  { key: 'picked_alone', name: 'Picked off alone', description: 'Deaths with no other death within 15 seconds', per: 'game', better: 'lower',
+  { key: 'picked_alone', name: 'Picked off alone', description: "You died on your own, with no other death within 15 seconds. Usually you were caught out away from your team.", per: 'game', better: 'lower',
     value: m => m.picked_alone / m.games, events: ['picked_alone'] },
-  { key: 'fight_presence', name: 'Fight presence', description: 'Share of fights (2+ deaths) you were in or near', share: true, better: 'higher',
+  { key: 'fight_presence', name: 'Fight presence', description: "How many of your team's fights (2 or more deaths) you were in or near. Fights are usually decided by numbers, so being there counts.", share: true, better: 'higher',
     value: m => (m.fights ? m.fights_present / m.fights : null), events: [] },
-  { key: 'unmounted_travel', name: 'Walking without mounting', description: 'Share of your travel time (outside fights) spent unmounted (games without mounts are skipped)', share: true, better: 'lower',
+  { key: 'unmounted_travel', name: 'Walking without mounting', description: "How much of your travel between fights you spent walking instead of mounted. Mounting gets you where you need to be sooner. Games on heroes without a mount are skipped.", share: true, better: 'lower',
     value: m => m.unmounted_share, sampleGames: m => m.travel_games, events: ['unmounted_trip'],
     caveat: 'Travel follows where you click, so it is approximate; some heroes (e.g. Abathur) barely register.' },
-  { key: 'camp_duty', name: 'Camp duty', description: 'On heroes that are strong at camps: your camp presence compared with the norm for that hero', delta: true, better: 'higher',
+  { key: 'camp_duty', name: 'Camp duty', description: "On heroes that are good at taking camps: how often you were at your team's camp captures, compared with other players of that hero.", delta: true, better: 'higher',
     value: m => m.camp_duty, sampleGames: m => m.camp_games, events: ['skipped_camp'] },
-  { key: 'repeat_nemesis', name: 'Dying to the same hero again', description: 'Your 3rd and later deaths in a game to the same enemy hero in a duel or small gank', per: 'game', better: 'lower',
+  { key: 'repeat_nemesis', name: 'Dying to the same hero again', description: "Your 3rd and later deaths in a game to the same enemy hero in a duel or small gank. Once a hero has beaten you twice, avoid fighting them alone.", per: 'game', better: 'lower',
     value: m => m.repeat_deaths / m.games, events: ['repeat_nemesis'] },
-  { key: 'matchup_unadapted', name: 'Not adapting to a losing matchup', description: 'Died twice to the same hero before 8:00, then again within 5 minutes', per: 'game', better: 'lower',
+  { key: 'matchup_unadapted', name: 'Not adapting to a losing matchup', description: "A hero killed you twice in the first 8 minutes, and you died to them again within 5 minutes. Play safer around that hero, or stay closer to your team.", per: 'game', better: 'lower',
     value: m => m.matchups_unadapted / m.games, events: ['matchup_unadapted'] },
-  { key: 'bush_deaths', name: 'Caught at a bush', description: 'First or only death of a fight, within 3 units of a bush (the closest we can get to face-checking)', per: 'game', better: 'lower',
+  { key: 'bush_deaths', name: 'Caught at a bush', description: "You were the first or only death of a fight right next to a bush, which usually means walking into one without vision (face-checking). Check bushes with an ability or from a distance first.", per: 'game', better: 'lower',
     value: m => (m.bush_games ? m.bush_deaths / m.bush_games : null), sampleGames: m => m.bush_games, events: ['bush_death'],
     caveat: 'We know where bushes are but not what you could see, so this counts deaths beside bushes, not proven face-checks.' },
-  { key: 'heroic_delay', name: 'Time to first heroic', description: 'Seconds from picking your heroic to first casting it', seconds: true, better: 'lower',
+  { key: 'heroic_delay', name: 'Time to first heroic', description: "How long after picking your heroic you first used it. A heroic you hold back is power you aren't using.", seconds: true, better: 'lower',
     value: m => m.heroic_delay, sampleGames: m => m.heroic_games, events: ['slow_heroic', 'unused_heroic'] },
 ];
 
@@ -372,7 +374,7 @@ export default {
     // The page's current filters, so "global" is compared under the same ones
     filterParams: Object,
     // A game's replay viewer link, or null when it has none (the public sample)
-    replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
+    replayLink: { default: () => replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
   },
   data() {
     return {
@@ -414,32 +416,32 @@ export default {
     // SIGNALS' names, descriptions and caveats in the chosen language
     signalText() {
       return {
-        overstay: { name: this.$t('Overstaying lost fights'), description: this.$t('Deaths after your team was already 2+ deaths behind in that fight') },
-        missed_lost_fight: { name: this.$t('Missing fights your team lost'), description: this.$t('Lost fights (2+ deaths) you were nowhere near') },
-        missed_costly_fight: { name: this.$t('Missing costly lost fights'), description: this.$t('Lost fights you missed where the team then gave up an objective, camp or structure') },
-        objective_presence: { name: this.$t('Objective presence'), description: this.$t("Share of your team's camp captures and enemy structure kills you were there for") },
+        overstay: { name: this.$t('Overstaying lost fights'), description: this.$t("You died after your team was already losing the fight by 2 or more deaths. Once a fight is lost, back off and save your life instead of dying with it.") },
+        missed_lost_fight: { name: this.$t('Missing fights your team lost'), description: this.$t("Your team lost a fight (2 or more of them died) while you were nowhere near. Being there might have turned it, or let your team back off together.") },
+        missed_costly_fight: { name: this.$t('Missing costly lost fights'), description: this.$t("Like missing a lost fight, but the enemy then took an objective, camp or structure because of it. These are the fights where being there mattered most.") },
+        objective_presence: { name: this.$t('Objective presence'), description: this.$t("How many of your team's camp captures and enemy structure kills you were there for. Being there makes them faster and safer.") },
         tier_down_fights: {
           name: this.$t('Fights a talent tier down'),
-          description: this.$t("Fights you took part in while the enemy had a talent tier (10 or 20) your team didn't"),
+          description: this.$t("Fights you joined while the enemy had reached level 10 or 20 and your team hadn't. Their heroics or stronger talents make those fights hard to win, so wait until you catch up."),
           caveat: this.$t('This mostly reflects your team being behind on levels, not just the choice to fight, so read it alongside the result.'),
         },
-        caught_first: { name: this.$t('Caught first'), description: this.$t('Being the first death of a fight') },
-        picked_alone: { name: this.$t('Picked off alone'), description: this.$t('Deaths with no other death within 15 seconds') },
-        fight_presence: { name: this.$t('Fight presence'), description: this.$t('Share of fights (2+ deaths) you were in or near') },
+        caught_first: { name: this.$t('Caught first'), description: this.$t("You were the first to die when a fight broke out. Your team starts the fight a hero down, which often loses it.") },
+        picked_alone: { name: this.$t('Picked off alone'), description: this.$t("You died on your own, with no other death within 15 seconds. Usually you were caught out away from your team.") },
+        fight_presence: { name: this.$t('Fight presence'), description: this.$t("How many of your team's fights (2 or more deaths) you were in or near. Fights are usually decided by numbers, so being there counts.") },
         unmounted_travel: {
           name: this.$t('Walking without mounting'),
-          description: this.$t('Share of your travel time (outside fights) spent unmounted (games without mounts are skipped)'),
+          description: this.$t("How much of your travel between fights you spent walking instead of mounted. Mounting gets you where you need to be sooner. Games on heroes without a mount are skipped."),
           caveat: this.$t('Travel follows where you click, so it is approximate; some heroes (e.g. Abathur) barely register.'),
         },
-        camp_duty: { name: this.$t('Camp duty'), description: this.$t('On heroes that are strong at camps: your camp presence compared with the norm for that hero') },
-        repeat_nemesis: { name: this.$t('Dying to the same hero again'), description: this.$t('Your 3rd and later deaths in a game to the same enemy hero in a duel or small gank') },
-        matchup_unadapted: { name: this.$t('Not adapting to a losing matchup'), description: this.$t('Died twice to the same hero before 8:00, then again within 5 minutes') },
+        camp_duty: { name: this.$t('Camp duty'), description: this.$t("On heroes that are good at taking camps: how often you were at your team's camp captures, compared with other players of that hero.") },
+        repeat_nemesis: { name: this.$t('Dying to the same hero again'), description: this.$t("Your 3rd and later deaths in a game to the same enemy hero in a duel or small gank. Once a hero has beaten you twice, avoid fighting them alone.") },
+        matchup_unadapted: { name: this.$t('Not adapting to a losing matchup'), description: this.$t("A hero killed you twice in the first 8 minutes, and you died to them again within 5 minutes. Play safer around that hero, or stay closer to your team.") },
         bush_deaths: {
           name: this.$t('Caught at a bush'),
-          description: this.$t('First or only death of a fight, within 3 units of a bush (the closest we can get to face-checking)'),
+          description: this.$t("You were the first or only death of a fight right next to a bush, which usually means walking into one without vision (face-checking). Check bushes with an ability or from a distance first."),
           caveat: this.$t('We know where bushes are but not what you could see, so this counts deaths beside bushes, not proven face-checks.'),
         },
-        heroic_delay: { name: this.$t('Time to first heroic'), description: this.$t('Seconds from picking your heroic to first casting it') },
+        heroic_delay: { name: this.$t('Time to first heroic'), description: this.$t("How long after picking your heroic you first used it. A heroic you hold back is power you aren't using.") },
       };
     },
     rows() {
@@ -543,18 +545,22 @@ export default {
     // What the announcer says: up to two things to work on, and your best area
     summary() {
       const work = this.ranked.filter(r => r.ahead > 50).slice(0, 2);
-      const best = [...this.ranked].reverse().find(r => r.ahead < 50);
+      // Your best signal only where you're ahead of a real share of players (25%+), not one most players tie on
+      // (e.g. 94% at 0): the one where you beat the most
+      const best = [...this.ranked]
+        .filter(r => r.ahead < 50 && this.playersBehind(r) >= 25)
+        .sort((a, b) => this.playersBehind(b) - this.playersBehind(a))[0];
       const lines = [];
       if (work.length) {
-        lines.push({ lead: this.$t('Work on :signal.', { signal: work[0].name.toLowerCase() }), text: this.standingText(work[0]) + '.' });
+        lines.push({ lead: this.$t('Work on :signal.', { signal: work[0].name.toLowerCase() }), text: this.standingText(work[0]) + '.', note: work[0].description });
         if (work[1]) {
-          lines.push({ lead: this.$t('Then :signal.', { signal: work[1].name.toLowerCase() }), text: this.standingText(work[1]) + '.' });
+          lines.push({ lead: this.$t('Then :signal.', { signal: work[1].name.toLowerCase() }), text: this.standingText(work[1]) + '.', note: work[1].description });
         }
       } else {
         lines.push({ lead: this.$t('Nothing stands out to fix yet.'), text: this.$t('You are at or above most players on every signal with enough evidence behind it.') });
       }
       if (best) {
-        lines.push({ lead: this.$t('Keep it up: :signal.', { signal: best.name.toLowerCase() }), text: this.standingText(best) + '.' });
+        lines.push({ lead: this.$t('Your best signal: :signal.', { signal: best.name.toLowerCase() }), text: this.standingText(best) + '.', note: best.description });
       }
       if (this.mine.games < 10) {
         lines.push({ lead: this.$t('Early read:'), text: this.$t('only :count games so far, so this will firm up as more are processed.', { count: this.mine.games }) });
@@ -584,15 +590,15 @@ export default {
         return '-';
       }
       if (signal.share) {
-        return this.round(value * 100, 1) + '%';
+        return this.pct(value * 100);
       }
       if (signal.seconds) {
-        return this.$t(':count s', { count: Math.round(value) });
+        return this.$t(':count s', { count: this.num(value) });
       }
       if (signal.delta) {
-        return this.$t(':points pts', { points: (value >= 0 ? '+' : '') + this.round(value * 100, 1) });
+        return this.$t(':points pts', { points: (value >= 0 ? '+' : '') + (value * 100).toFixed(1) });
       }
-      return this.$t(':count / game', { count: this.round(value, 2) });
+      return this.$t(':count / game', { count: this.num(value) });
     },
     // Share of players doing better than you on this signal (ties count neither way)
     playersAhead(signal) {
@@ -611,20 +617,20 @@ export default {
       const ahead = this.playersAhead(signal);
       const behind = this.playersBehind(signal);
       const same = Math.max(0, 100 - ahead - behind);
-      const text = ahead > 50 ? this.$t(':share of players are better than you', { share: ahead + '%' }) : this.$t('Better than :share of players', { share: behind + '%' });
-      return same >= 10 ? text + this.$t(', :share the same', { share: same + '%' }) : text;
+      const text = ahead > 50 ? this.$t(':share of players are better than you', { share: this.pct(ahead) }) : this.$t('Better than :share of players', { share: this.pct(behind) });
+      return same >= 10 ? text + this.$t(', :share the same', { share: this.pct(same) }) : text;
     },
     evidenceText(signal) {
       const s = signal.stat || {};
       const parts = [];
       if (s.early_effect_pts !== null && s.early_effect_pts !== undefined) {
-        parts.push(this.$t('early-game effect on win rate :points pts', { points: (s.early_effect_pts > 0 ? '+' : '') + this.round(s.early_effect_pts, 1) }));
+        parts.push(this.$t('early-game effect on win rate :points pts', { points: (s.early_effect_pts > 0 ? '+' : '') + Number(s.early_effect_pts).toFixed(1) }));
       }
       if (s.partial_r !== null && s.partial_r !== undefined) {
-        parts.push(this.$t('link to win rate beyond deaths r=:r', { r: this.round(s.partial_r, 2) }));
+        parts.push(this.$t('link to win rate beyond deaths r=:r', { r: this.num(s.partial_r) }));
       }
       if (s.consistency_r !== null && s.consistency_r !== undefined) {
-        parts.push(this.$t('habit consistency r=:r', { r: this.round(s.consistency_r, 2) }));
+        parts.push(this.$t('habit consistency r=:r', { r: this.num(s.consistency_r) }));
       }
       return parts.length
         ? this.$t('Evidence: :parts (:count player-games).', { parts: parts.join(', '), count: Number(s.player_games || 0).toLocaleString('en-US') })
@@ -636,12 +642,12 @@ export default {
     changeText(row) {
       const sign = row.diff >= 0 ? '+' : '';
       if (row.share || row.delta) {
-        return sign + this.round(row.diff * 100, 1) + ' pts';
+        return sign + (row.diff * 100).toFixed(1) + ' pts';
       }
       if (row.seconds) {
-        return sign + Math.round(row.diff) + ' s';
+        return sign + this.num(row.diff) + ' s';
       }
-      return sign + this.round(row.diff, 2) + ' / game';
+      return sign + this.num(row.diff) + ' / game';
     },
     // Recent values (one game, or the last few) against your earlier games. The usual swing of an
     // n-game average is one standard error of the earlier games; a floor of 1% of the earlier

@@ -41,7 +41,6 @@
       </filters>
       </div>
     </player-page-top>
-  <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
   <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-8">
     <!-- The five best allies and toughest enemies with 5+ games -->
@@ -67,11 +66,11 @@
         <div class="grid grid-cols-[18.1%_40.95%_40.95%] max-md:text-xs">
           <div></div>
           <div class="py-3 px-1 md:px-3 text-center bg-teal/[0.18] rounded-tl-control">
-            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · On your team') }}</span>
+            <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · On your team') }}</span>
             <span class="block text-xs text-subtext mt-1">{{ $t('Your win rate when this hero is your ally') }}</span>
           </div>
           <div class="py-3 px-1 md:px-3 text-center bg-red/[0.18] rounded-tr-control">
-            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · On enemy team') }}</span>
+            <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · On enemy team') }}</span>
             <span class="block text-xs text-subtext mt-1">{{ $t('Your win rate when this hero is your opponent') }}</span>
           </div>
         </div>
@@ -108,7 +107,7 @@
               <td class="py-2.5 px-2 md:px-6">
                 <div v-if="row.ally_games_played" class="flex items-center gap-3">
                   <stat-bar class="flex-1 max-md:hidden" :value="row.ally_win_rate ?? 0" display-text="" :color="$winRateColor(row.ally_win_rate)"></stat-bar>
-                  <span :class="['max-md:flex-1 max-md:text-center md:w-[3.6rem] md:text-right font-semibold tabular-nums', rateClass(row.ally_win_rate)]">{{ (row.ally_win_rate ?? 0).toFixed(2) }}%</span>
+                  <span :class="['max-md:flex-1 max-md:text-center md:w-[7ch] md:text-right whitespace-nowrap font-semibold tabular-nums', rateClass(row.ally_win_rate)]">{{ (row.ally_win_rate ?? 0).toFixed(2) }}%</span>
                 </div>
                 <span v-else class="block text-center text-subtext">{{ $t('No data') }}</span>
               </td>
@@ -116,7 +115,7 @@
               <td class="py-2.5 px-2 md:px-6">
                 <div v-if="row.enemy_games_played" class="flex items-center gap-3">
                   <stat-bar class="flex-1 max-md:hidden" :value="row.enemy_win_rate ?? 0" display-text="" :color="$winRateColor(row.enemy_win_rate)"></stat-bar>
-                  <span :class="['max-md:flex-1 max-md:text-center md:w-[3.6rem] md:text-right font-semibold tabular-nums', rateClass(row.enemy_win_rate)]">{{ (row.enemy_win_rate ?? 0).toFixed(2) }}%</span>
+                  <span :class="['max-md:flex-1 max-md:text-center md:w-[7ch] md:text-right whitespace-nowrap font-semibold tabular-nums', rateClass(row.enemy_win_rate)]">{{ (row.enemy_win_rate ?? 0).toFixed(2) }}%</span>
                 </div>
                 <span v-else class="block text-center text-subtext">{{ $t('No data') }}</span>
               </td>
@@ -156,11 +155,11 @@
         <div class="grid grid-cols-[18.1%_40.95%_40.95%] max-md:text-xs">
           <div></div>
           <div class="py-3 px-1 md:px-3 text-center bg-teal/[0.18] rounded-tl-control">
-            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide"><span class="skeleton-text">{{ $t('With them · On your team') }}</span></span>
+            <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide"><span class="skeleton-text">{{ $t('With them · On your team') }}</span></span>
             <span class="block text-xs mt-1"><span class="skeleton-text">{{ $t('Your win rate when this hero is your ally') }}</span></span>
           </div>
           <div class="py-3 px-1 md:px-3 text-center bg-red/[0.18] rounded-tr-control">
-            <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide"><span class="skeleton-text">{{ $t('Against them · On enemy team') }}</span></span>
+            <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide"><span class="skeleton-text">{{ $t('Against them · On enemy team') }}</span></span>
             <span class="block text-xs mt-1"><span class="skeleton-text">{{ $t('Your win rate when this hero is your opponent') }}</span></span>
           </div>
         </div>
@@ -189,9 +188,9 @@
           <tbody>
             <tr v-for="row in 15" :key="row">
               <td class="py-2.5 px-2 md:px-6"><span class="inline-flex items-center"><skeleton-box class="w-10 h-10 !rounded-full shrink-0"></skeleton-box><span class="hidden md:block ml-3 font-medium skeleton-text">Alexstrasza</span></span></td>
-              <td class="py-2.5 px-2 md:px-6"><div class="flex items-center gap-3"><stat-bar class="flex-1 max-md:hidden" value="0" display-text=""></stat-bar><span class="max-md:flex-1 max-md:text-center md:w-[3.6rem] md:text-right font-semibold"><span class="skeleton-text">00.00%</span></span></div></td>
+              <td class="py-2.5 px-2 md:px-6"><div class="flex items-center gap-3"><stat-bar class="flex-1 max-md:hidden" value="0" display-text=""></stat-bar><span class="max-md:flex-1 max-md:text-center md:w-[7ch] md:text-right whitespace-nowrap font-semibold"><span class="skeleton-text">00.00%</span></span></div></td>
               <td class="py-2.5 px-1 md:px-3 text-center"><span class="skeleton-text">000</span></td>
-              <td class="py-2.5 px-2 md:px-6"><div class="flex items-center gap-3"><stat-bar class="flex-1 max-md:hidden" value="0" display-text=""></stat-bar><span class="max-md:flex-1 max-md:text-center md:w-[3.6rem] md:text-right font-semibold"><span class="skeleton-text">00.00%</span></span></div></td>
+              <td class="py-2.5 px-2 md:px-6"><div class="flex items-center gap-3"><stat-bar class="flex-1 max-md:hidden" value="0" display-text=""></stat-bar><span class="max-md:flex-1 max-md:text-center md:w-[7ch] md:text-right whitespace-nowrap font-semibold"><span class="skeleton-text">00.00%</span></span></div></td>
               <td class="py-2.5 px-1 md:px-3 text-center"><span class="skeleton-text">000</span></td>
             </tr>
           </tbody>

@@ -55,7 +55,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
     // The rank board's cache: kept a week, refreshed in the background once older than 10 minutes
     // (a past season's once a day; late uploads still add reads to it). Bump when the rows change shape.
-    private const REAL_RANK_CACHE_VERSION = 2;
+    private const REAL_RANK_CACHE_VERSION = 3;
 
     private const REAL_RANK_CACHE_TTL = 604800;
 
@@ -401,7 +401,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
         $periods = BattletagRealRank::query()->toBase()
             ->where('season', $seasonDates->id)
             ->when($region, fn ($query) => $query->where('region', $region))
-            ->select('player_id', 'blizz_id', 'region', 'league_tier', 'division', 'grandmaster', 'ladder_position', 'unranked', 'read_count')
+            ->select('player_id', 'blizz_id', 'region', 'league_tier', 'division', 'grandmaster', 'ladder_position', 'unranked', 'read_count', 'last_game_date')
             ->selectRaw('ROW_NUMBER() OVER (PARTITION BY blizz_id, region ORDER BY last_game_date DESC) AS row_num');
 
         // Each player's latest rank this season; unranked reads don't place anyone. Battletags come after
@@ -411,7 +411,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
             ->where('periods.row_num', 1)
             ->where('periods.unranked', 0)
             ->whereNotNull('periods.league_tier')
-            ->get(['periods.player_id', 'periods.blizz_id', 'periods.region', 'periods.league_tier', 'periods.division', 'periods.grandmaster', 'periods.ladder_position', 'periods.read_count'])
+            ->get(['periods.player_id', 'periods.blizz_id', 'periods.region', 'periods.league_tier', 'periods.division', 'periods.grandmaster', 'periods.ladder_position', 'periods.read_count', 'periods.last_game_date'])
             ->map(fn ($period) => [
                 'player_id' => (int) $period->player_id,
                 'blizz_id' => (int) $period->blizz_id,
@@ -421,6 +421,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
                 'division' => $period->division === null ? null : (int) $period->division,
                 'ladder_position' => $period->ladder_position === null ? null : (int) $period->ladder_position,
                 'read_count' => (int) $period->read_count,
+                'last_seen' => $period->last_game_date,
             ]);
 
         // League and division come before games in board order, so only the divisions that reach each
@@ -482,6 +483,8 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
                 'division' => $period['division'],
                 'ladder_position' => $period['ladder_position'],
                 'read_count' => $period['read_count'],
+                // The latest game this rank was read in
+                'last_seen' => $period['last_seen'],
                 'games_played' => $gamesPlayed,
                 'win_rate' => $gamesPlayed > 0 ? round($wins / $gamesPlayed * 100, 2) : null,
                 'eligible' => $gamesPlayed >= $minGames,
@@ -503,8 +506,9 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
     }
 
     /**
-     * Rank board order, best first: league, Grandmasters by ladder position, division, then players with the
-     * games requirement by win rate, then those under it by games played, then read count.
+     * Rank board order, best first: league, Grandmasters by ladder position (the more recently seen first when two
+     * share one), division, then players with the games requirement by win rate, then those under it by games
+     * played, then read count.
      */
     private function compareRealRanks(array $a, array $b): int
     {
@@ -512,6 +516,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
         return [$b['grandmaster'], $b['league_tier']] <=> [$a['grandmaster'], $a['league_tier']]
             ?: ($a['grandmaster'] ? ($a['ladder_position'] ?? 1000) <=> ($b['ladder_position'] ?? 1000) : 0)
+            ?: ($a['grandmaster'] ? strcmp((string) ($b['last_seen'] ?? ''), (string) ($a['last_seen'] ?? '')) : 0)
             ?: ($a['division'] ?? 0) <=> ($b['division'] ?? 0)
             ?: $b['eligible'] <=> $a['eligible']
             ?: $score($b) <=> $score($a)

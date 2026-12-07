@@ -27,7 +27,6 @@
       </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 space-y-8">
       <panel-box :title="$t('Awards')" :subtitle="$t('Earned in :games games · :earned of :total award types unlocked', { games: data.total_games.toLocaleString('en-US'), earned: earnedCount, total: data.awards.length })">

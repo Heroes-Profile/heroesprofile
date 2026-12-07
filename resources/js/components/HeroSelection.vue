@@ -1,6 +1,7 @@
 <template>
-  <div class="w-full max-w-[120rem] mx-auto px-4 md:px-8">
-    <panel-box title="Choose a hero" :subtitle="subtitle">
+  <!-- inner: inside another card (Analytics' Ability usage), without the page's width and padding -->
+  <div :class="inner ? 'w-full' : 'w-full max-w-[120rem] mx-auto px-4 md:px-8'">
+    <panel-box title="Choose a hero" :subtitle="subtitle" :inner="inner">
       <!-- A page can put the filters elsewhere (the Heroes page, beside its heading) and pass them in -->
       <template v-if="roleFilter === null && searchFilter === null" #right>
         <div class="flex flex-wrap items-center gap-4 max-md:w-full">
@@ -61,7 +62,9 @@ export default {
     // Set by a page that shows the role and search filters itself
     roleFilter: { type: String, default: null },
     searchFilter: { type: String, default: null },
+    inner: { type: Boolean, default: false },
   },
+  emits: ['search', 'role', 'hero-clicked'],
   data(){
     return {
       searchQuery: "",
@@ -97,8 +100,12 @@ export default {
       this.role = event.value;
       this.$emit('role', this.role);
     },
+    // Pages without a clickedHero method (Analytics' Ability usage) listen for hero-clicked instead
     clickedHero(hero) {
-      this.$parent.clickedHero(hero);
+      this.$emit('hero-clicked', hero);
+      if (typeof this.$parent?.clickedHero === 'function') {
+        this.$parent.clickedHero(hero);
+      }
     },
     // A plain click stays in the page as before; ctrl/cmd/shift-click opens the link normally.
     linkClicked(event, hero) {

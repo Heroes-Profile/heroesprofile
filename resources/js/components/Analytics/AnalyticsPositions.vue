@@ -19,8 +19,8 @@
         <stat-box :inline="true" class="!m-0 !min-w-0" :title="'Maps with Positions'" :value="mapsPlayed.length"></stat-box>
       </template>
       <!-- The lane thirds need one map's layout; across all maps, which base you played from instead -->
-      <stat-box v-if="selectedMap !== null" :inline="true" class="!m-0 !min-w-0" :title="'Most Time In'" :value="mainLane ? mainLane.label + ' (' + mainLane.value + '%)' : '-'"></stat-box>
-      <stat-box v-else :inline="true" class="!m-0 !min-w-0" :title="'Left / Right Base'" :value="baseSplit ? baseSplit.left + '% / ' + baseSplit.right + '%' : '-'"></stat-box>
+      <stat-box v-if="selectedMap !== null" :inline="true" class="!m-0 !min-w-0" :title="'Most Time In'" :value="mainLane ? mainLane.label + ' (' + pct(mainLane.value) + ')' : '-'"></stat-box>
+      <stat-box v-else :inline="true" class="!m-0 !min-w-0" :title="'Left / Right Base'" :value="baseSplit ? pct(baseSplit.left) + ' / ' + pct(baseSplit.right) : '-'"></stat-box>
     </div>
 
     <!-- Heatmaps -->
@@ -124,8 +124,8 @@ export default {
         if (c.team === leftTeam) left += c.n;
       });
       if (!total) return null;
-      const share = Math.round((100 * left) / total);
-      return { left: share, right: 100 - share };
+      const share = this.round((100 * left) / total, 1);
+      return { left: share, right: this.round(100 - share, 1) };
     },
     positionCounts() {
       const counts = {};
@@ -231,7 +231,7 @@ export default {
     },
     laneTakeaway() {
       if (!this.mainLane) return null;
-      const params = { map: this.mapName(this.selectedMap), lane: this.mainLane.label.toLowerCase(), share: this.mainLane.value + '%' };
+      const params = { map: this.mapName(this.selectedMap), lane: this.mainLane.label.toLowerCase(), share: this.pct(this.mainLane.value) };
       return this.game
         ? this.$t('On :map you spent most of your time in the :lane third (:share).', params)
         : this.$t('On :map you spend most of your time in the :lane third (:share).', params);

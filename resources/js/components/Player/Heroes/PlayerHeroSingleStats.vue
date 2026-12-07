@@ -39,7 +39,6 @@
     </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
     
     <div v-if="data && esport && !data.games_played" class="flex items-center justify-center mt-8">
       {{ $t('No :heroobject games in :league for these filters.', { heroobject: $heroName(heroobject), league: league.name }) }}

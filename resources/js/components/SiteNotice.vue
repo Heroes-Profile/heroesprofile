@@ -3,9 +3,11 @@
        layer); gone once closed. header_alert is the bar across the top of the page (layouts/app) -->
   <!-- centred (desktop, in the strip under the nav): over the strip, centred both ways; the strip's own buttons stay
        clickable around it. Otherwise (phones) a zero-height layer under the header -->
-  <div v-if="open" :class="centred ? 'absolute inset-0 z-[1] pointer-events-none' : 'relative z-40 h-0'">
-    <div :class="['flex justify-center px-4 md:px-8 text-sm', centred ? 'h-full items-center' : 'absolute inset-x-0 top-0 max-md:pt-2']">
-      <div class="pointer-events-auto bg-red rounded px-4 py-3 flex items-center gap-4 w-fit max-w-[100rem] shadow-lg max-md:hidden">
+  <!-- Dropped to a row of its own at the bottom of the strip when, centred, it would cover the strip's buttons
+       (utils/stripOverlap) -->
+  <div v-if="open" :class="centred ? (dropped ? 'w-full order-last' : 'absolute inset-0 z-[1] pointer-events-none') : 'relative z-40 h-0'">
+    <div :class="['flex justify-center text-sm', centred ? (dropped ? '' : 'px-4 md:px-8 h-full items-center') : 'px-4 md:px-8 absolute inset-x-0 top-0 max-md:pt-2']">
+      <div ref="box" class="pointer-events-auto bg-red rounded px-4 py-3 flex items-center gap-4 w-fit max-w-[100rem] shadow-lg max-md:hidden">
         <basil-icon name="notification"></basil-icon>
         <div v-html="alert"></div>
         <button type="button" class="ml-2 hover:opacity-75" :aria-label="$t('Close')" @click="close"><basil-icon name="cross"></basil-icon></button>
@@ -24,6 +26,7 @@
 
 <script>
 import Cookies from 'js-cookie';
+import { watchStripOverlap } from '../utils/stripOverlap';
 
 export default {
   name: 'SiteNotice',
@@ -37,7 +40,16 @@ export default {
   data() {
     return {
       open: true,
+      dropped: false,
     };
+  },
+  mounted() {
+    if (this.centred) {
+      this._stopOverlap = watchStripOverlap(this, 'box', dropped => { this.dropped = dropped; });
+    }
+  },
+  beforeUnmount() {
+    this._stopOverlap?.();
   },
   methods: {
     close() {

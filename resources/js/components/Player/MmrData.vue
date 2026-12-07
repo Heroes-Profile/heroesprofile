@@ -28,7 +28,6 @@
       </div>
     </player-page-top>
     
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <p v-if="data === ''" class="text-center text-subtext mt-10">{{ $t('No data for this player and filters') }}</p>
     <div v-else-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-8">

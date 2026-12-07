@@ -48,7 +48,6 @@
           >
         </filters>
       </player-page-top>
-      <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false" ref="dynamicAddPlacement"></dynamic-banner-ad>
 
       <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
         <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
@@ -82,7 +81,7 @@
             <div v-if="effectiveStyle === 'horizontal'" class="overflow-x-auto">
               <div class="grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start">
                 <div v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col gap-2 min-w-0">
-                  <span class="rounded py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: level }) }}</span>
+                  <span class="rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: level }) }}</span>
                   <div v-for="talent in 3" :key="talent" class="flex flex-col items-center gap-1.5 px-2 py-3 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
                     <span class="block w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
                     <span class="text-xs leading-tight min-h-[2.5em]">&nbsp;</span>
@@ -98,7 +97,7 @@
                   <div v-for="talent in 3" :key="talent" class="flex items-center gap-3 px-3 py-2.5 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
                     <span class="block shrink-0 w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
                     <span class="flex flex-col min-w-0 flex-1">
-                      <span class="leading-tight text-[0.9375rem]">&nbsp;</span>
+                      <span class="leading-tight text-[max(0.9375rem,14px)]">&nbsp;</span>
                       <span class="tabular-nums mt-1 [font-size:max(0.9375rem,14px)]">&nbsp;</span>
                     </span>
                   </div>
@@ -146,7 +145,7 @@
             </template>
             <div :class="['transition-opacity', effectiveStyle === 'horizontal' ? 'overflow-x-auto' : '', { 'opacity-60 pointer-events-none': isLoading }]">
               <div :class="effectiveStyle === 'horizontal' ? 'grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2.5'">
-                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" :reserve-stats="true" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
+                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" :reserve-stats="true" :loading-dots="isLoading ? loadingDots : 0" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
               </div>
             </div>
           </panel-box>
@@ -189,7 +188,9 @@
             <div v-if="suggestions.length" class="flex flex-col gap-2 pt-4 border-t border-surface-3">
               <h3 class="text-lg font-semibold">{{ $t('Most played from here') }}</h3>
               <p class="text-sm text-subtext mb-1">{{ $t('The talent most games took on each open level.') }}</p>
-              <div v-for="item in suggestions" :key="item.level" class="flex items-center gap-3 rounded-lg bg-surface-1 px-3 py-2">
+              <!-- The whole card picks the talent, + included -->
+              <div v-for="item in suggestions" :key="item.level" role="button" tabindex="0" class="flex items-center gap-3 rounded-lg bg-surface-1 hover:bg-surface-3 transition-colors px-3 py-2 cursor-pointer" :title="$t('Pick :talent', { talent: $talentName(item.talent) })"
+                @click="talentClicked(item.talent, 0, item.level)" @keydown.enter.prevent="talentClicked(item.talent, 0, item.level)" @keydown.space.prevent="talentClicked(item.talent, 0, item.level)">
                 <span class="w-8 shrink-0 rounded-md bg-teal/20 py-0.5 text-center text-xs text-lteal">{{ item.level }}</span>
                 <talent-image-wrapper :talent="item.talent" size="small"></talent-image-wrapper>
                 <span class="flex flex-col flex-1 min-w-0">
@@ -197,7 +198,7 @@
                   <span class="text-xs text-subtext">{{ $t(':played games', { played: item.talent.games_played.toLocaleString('en-US') }) }}</span>
                 </span>
                 <span :class="['font-semibold tabular-nums', item.talent.win_rate > 50 ? 'text-win' : '']">{{ Number(item.talent.win_rate).toFixed(2) }}%</span>
-                <button type="button" class="w-8 h-8 shrink-0 flex items-center justify-center rounded hover:bg-surface-3 transition-colors text-lg" :title="$t('Pick :talent', { talent: $talentName(item.talent) })" @click="talentClicked(item.talent, 0, item.level)">+</button>
+                <span class="w-8 h-8 shrink-0 flex items-center justify-center rounded text-lg" aria-hidden="true">+</span>
               </div>
             </div>
           </panel-box>
@@ -299,6 +300,9 @@ import { toRaw } from 'vue';
         loadError: null,
         cancelTokenSource: null,
         isLoading: false,
+        // The talent cards' Loading dots, 1-4, one timer for all of them
+        loadingDots: 1,
+        loadingDotsTimer: null,
         selectedHero: null,
         data: null,
         replays: null,
@@ -360,6 +364,7 @@ import { toRaw } from 'vue';
     },
     beforeUnmount() {
       window.removeEventListener('resize', this._onResize);
+      clearInterval(this.loadingDotsTimer);
     },
     computed: {
       effectiveStyle() {
@@ -399,6 +404,14 @@ import { toRaw } from 'vue';
       },
     },
     watch: {
+      // The cards' Loading dots run only while a pick reloads, as the Filter button's (every 400ms)
+      isLoading(loading) {
+        clearInterval(this.loadingDotsTimer);
+        this.loadingDots = 1;
+        if (loading) {
+          this.loadingDotsTimer = setInterval(() => { this.loadingDots = this.loadingDots % 4 + 1; }, 400);
+        }
+      },
       showReplayList(newValue) {
         if (newValue) {
           this.getReplayData();

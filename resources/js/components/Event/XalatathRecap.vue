@@ -4,13 +4,13 @@
     <div class="xalatath-scoreboard px-4 py-8">
       <article class="void-gazette max-w-[68.75rem] mx-auto px-5 md:px-10 py-6 md:py-8">
         <header class="text-center">
-          <div class="flex justify-between text-[0.6875rem] md:text-xs uppercase border-b border-[#1a1a1a] pb-1">
+          <div class="flex justify-between text-2xs md:text-xs uppercase border-b border-[#1a1a1a] pb-1">
             <span>{{ $t('Final Edition') }}</span>
             <span class="max-md:hidden">Heroes Profile</span>
             <span>{{ $t('Price: One Soul') }}</span>
           </div>
           <h1 class="void-gazette-masthead text-5xl md:text-7xl py-3">{{ $t('The Void Gazette') }}</h1>
-          <div class="flex justify-between text-[0.6875rem] md:text-xs uppercase border-y-[0.1875rem] border-double border-[#1a1a1a] py-1">
+          <div class="flex justify-between text-2xs md:text-xs uppercase border-y-[0.1875rem] border-double border-[#1a1a1a] py-1">
             <span>{{ $t(':formatdate to :formatdate2', { formatdate: formatDate(recap.startsAt), formatdate2: formatDate(recap.endsAt) }) }}</span>
             <span class="max-md:hidden">"{{ $t("All the news that's fit to consume") }}"</span>
             <span>{{ $t('Stage :stage of 5', { stage: final.stage }) }}</span>
@@ -93,7 +93,7 @@
               </span>
 
               <!-- 0: the eye hunt; her eye turns up tucked into a page -->
-              <div v-if="stage.stage === 0" class="w-full mt-4 text-[0.625rem]">
+              <div v-if="stage.stage === 0" class="w-full mt-4 text-2xs">
                 <div class="relative h-24 rounded overflow-hidden text-left" style="background-color: #0F121D;">
                   <div class="px-2 py-1" style="background-color: #333333;">Heroes Profile</div>
                   <div class="px-2 pt-2 opacity-50 leading-relaxed">{{ $t('Player stats · Match history') }}<br />{{ $t('Talent builds · Leaderboards') }}</div>
@@ -103,7 +103,7 @@
               </div>
 
               <!-- 1: the nav picking up the purple glow -->
-              <div v-else-if="stage.stage === 1" class="w-full mt-4 rounded overflow-hidden text-[0.625rem] text-left" style="background-color: #0F121D;">
+              <div v-else-if="stage.stage === 1" class="w-full mt-4 rounded overflow-hidden text-2xs text-left" style="background-color: #0F121D;">
                 <div class="px-2 py-1 void-palette-mock"
                   :style="{ backgroundColor: '#333333', boxShadow: paletteOn ? '0 4px 14px rgba(123, 63, 228, 0.8)' : 'none' }">
                   {{ $t('Heroes Profile · Global Stats · Tools') }}
@@ -124,7 +124,7 @@
               </div>
 
               <!-- 4: a tiny slice of the site flipping to the stage 4 palette -->
-              <div v-else-if="stage.stage === 4" class="w-full mt-4 text-[0.625rem] text-left">
+              <div v-else-if="stage.stage === 4" class="w-full mt-4 text-2xs text-left">
                 <div class="rounded overflow-hidden border border-[#5b21b6] void-palette-mock" :style="{ backgroundColor: palette.page }">
                   <div class="px-2 py-1 flex justify-between" :style="{ backgroundColor: palette.nav }">
                     <span>Heroes Profile</span>

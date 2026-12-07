@@ -1,6 +1,11 @@
 <template>
   <!-- A card per division, two to a row, its rounded table inside -->
   <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-4">
+    <!-- What the columns and WD mean, above the tables -->
+    <p class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-subtext">
+      <span><span class="font-bold text-white mr-1.5">{{ $t('WD') }}</span>{{ $t('Withdrawn from the season') }}</span>
+      <span><span class="font-bold text-white mr-1.5">{{ $t('Pts') }}</span>{{ $t('Points · Dom. dominations (2–0 wins) · W wins · L losses · MP matches played') }}</span>
+    </p>
     <p v-if="teamSearch.trim() && !Object.keys(shownData).length" class="text-subtext">{{ $t('No teams match ":teamsearch".', { teamsearch: teamSearch }) }}</p>
     <div class="grid xl:grid-cols-2 gap-6">
       <panel-box v-for="(division, divisionName) in shownData" :key="divisionName" :title="$t('Division :divisionname', { divisionname: divisionName })" :subtitle="divisionSummary(division)" link-text="View stats" :link-href="'/Esports/NGS/Division/' + divisionName" :divider="false">
@@ -33,7 +38,7 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <a class="link-row" :class="['inline-flex items-center min-w-0 max-md:break-words', { 'text-subtext': withdrawn(team) }]" :href="`/Esports/NGS/Team/${encodeURIComponent($ngsTeam(team.team_name).name)}?season=${season}&division=${divisionName}`"><span class="font-semibold">{{ $ngsTeam(team.team_name).name }}</span></a>
                   <icon-with-hover v-if="withdrawn(team)" popupsize="fit">
-                    <template #trigger><span class="rounded-md bg-red/25 text-lred px-1.5 text-[0.625rem] font-bold leading-4 cursor-default">{{ $t('WD') }}</span></template>
+                    <template #trigger><span class="rounded-md bg-red/25 text-lred px-1.5 text-2xs font-bold leading-4 cursor-default">{{ $t('WD') }}</span></template>
                     <p>{{ $t('Withdrawn') }}</p>
                   </icon-with-hover>
                 </div>
@@ -49,10 +54,6 @@
         </div>
       </panel-box>
     </div>
-    <p class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-subtext">
-      <span><span class="font-bold text-white mr-1.5">{{ $t('WD') }}</span>{{ $t('Withdrawn from the season') }}</span>
-      <span><span class="font-bold text-white mr-1.5">{{ $t('Pts') }}</span>{{ $t('Points · Dom. dominations (2–0 wins) · W wins · L losses · MP matches played') }}</span>
-    </p>
   </div>
 </template>
 

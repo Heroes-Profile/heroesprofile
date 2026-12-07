@@ -44,7 +44,6 @@
       </div>
     </player-page-top>
     
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="frienddata && enemydata" class="max-w-[120rem] mx-auto px-4 md:px-8 max-md:text-sm max-md:max-w-[100vw]">
       <!-- One panel around both tables, like the leaderboard's -->

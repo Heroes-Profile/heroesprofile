@@ -49,7 +49,7 @@
           <!-- Locked with games left: say they're waiting on a subscription, so it doesn't read as stuck -->
           <span v-else-if="locked && status.done < status.total" class="font-semibold">{{ $t(':done of :total season games processed. The other :left are processed once you subscribe.', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US'), left: (status.total - status.done).toLocaleString('en-US') }) }}</span>
           <span v-else class="font-semibold">{{ $t(':done of :total season games processed', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US') }) }}</span>
-          <stat-bar class="w-full md:w-80" :value="processing ? upToDatePercent : percent" :display-text="(processing ? upToDatePercent : percent) + '%'" color="teal"></stat-bar>
+          <stat-bar class="w-full md:w-80" :value="processing ? upToDatePercent : percent" :display-text="(processing ? upToDatePercent : percent).toFixed(1) + '%'" color="teal"></stat-bar>
           <custom-button
             v-if="!processing && !locked && ((status.done < status.total && (!status.free || status.free.left > 0)) || status.outdated > 0)"
             class="md:ml-auto"
@@ -150,7 +150,7 @@
           <analytics-positioning v-else-if="activeTab === 'positioning'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-positioning>
           <analytics-objectives v-else-if="activeTab === 'objectives'" :game="gameInfo" :data="tabData"></analytics-objectives>
           <analytics-timelines v-else-if="activeTab === 'timelines'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-timelines>
-          <analytics-activity v-else-if="activeTab === 'activity'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :filter-params="filterParams" :data-url="dataUrl"></analytics-activity>
+          <analytics-activity v-else-if="activeTab === 'activity'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :hero-list="heroList" :filter-params="filterParams" :data-url="dataUrl"></analytics-activity>
           <analytics-sessions v-else-if="activeTab === 'sessions'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-sessions>
           <analytics-coaching v-else-if="activeTab === 'coaching'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :filter-params="filterParams" :replay-link="replayLink"></analytics-coaching>
           <analytics-stacks v-else-if="activeTab === 'stacks'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-stacks>
@@ -210,6 +210,8 @@ export default {
     battletag: String,
     initialStatus: Object,
     filters: Object,
+    // Full hero rows, for the Ability usage hero picker
+    heroList: { type: Array, default: () => [] },
     gametypedefault: Array,
     maps: Object,
     urlparameters: { type: Object, default: () => ({}) },
@@ -326,14 +328,14 @@ export default {
       return left !== null && left < pending ? this.$t('Process my latest :count games', { count: left }) : this.$t('Process my games');
     },
     percent() {
-      return this.status.total > 0 ? Math.floor((this.status.done / this.status.total) * 100) : 0;
+      return this.status.total > 0 ? Math.floor((this.status.done / this.status.total) * 1000) / 10 : 0;
     },
     // Processed at the latest version
     upToDate() {
       return this.status.done - (this.status.outdated || 0);
     },
     upToDatePercent() {
-      return this.status.total > 0 ? Math.floor((this.upToDate / this.status.total) * 100) : 0;
+      return this.status.total > 0 ? Math.floor((this.upToDate / this.status.total) * 1000) / 10 : 0;
     },
     // The maps the open tab shows: its own pick, else the Map filter
     tabMaps() {

@@ -27,15 +27,27 @@
 
 <script>
 import { markRaw } from 'vue';
-import { Chart, registerables } from 'chart.js';
+import { Chart, Tooltip, registerables } from 'chart.js';
 Chart.register(...registerables);
+
+// Tooltips beside the pointer along the bars, on the hovered row (or column) the other way, so a long bar's tooltip
+// doesn't sit over the middle of it
+Tooltip.positioners.pointer = function (elements, eventPosition) {
+  if (!elements.length) {
+    return false;
+  }
+  const average = key => elements.reduce((sum, element) => sum + element.element[key], 0) / elements.length;
+  return this.chart.options.indexAxis === 'y'
+    ? { x: eventPosition.x, y: average('y') }
+    : { x: average('x'), y: eventPosition.y };
+};
 
 // Like LineChart, but several series on one axis (e.g. you vs global).
 // series: [{ label, data: [numbers aligned with labels], color: 'teal' | 'yellow' | 'red' | 'blue' | 'green' | 'gray',
 //            dashed?, hidden? (off until clicked in the legend), axis?: 'right' (own scale, y2Label),
 //            n?: [games behind each value, shown in the tooltip],
 //            points?: [a colour name per value, drawn as a dot on a line, e.g. win/loss] }]
-// format / y2Format: 'number' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
+// format / y2Format: 'number' | 'decimal2' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
 // reference: a dashed line across the chart at that value (50 for win rates, 0 for leads), named referenceLabel.
 const COLORS = {
   teal: '0, 139, 139',
@@ -52,13 +64,23 @@ const TICK_COLOR = '#ffffff';
 
 export function formatValue(value, format) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
-  if (format === 'percent') return round(value) + '%';
+  // As Analytics shows them: percentages with one decimal (21.0%), other numbers with two (21.20)
+  if (format === 'percent') return Number(value).toFixed(1) + '%';
+  if (format === 'decimal2') return Number(value).toFixed(2);
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
   if (format === 'mmss') {
     const sign = value < 0 ? '-' : '';
     const s = Math.round(Math.abs(value));
     return sign + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
+  return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Axis ticks stay plain (10%, 0.4, 1,000): the decimals are for the values themselves
+function formatTick(value, format) {
+  if (format === 'percent') return round(value) + '%';
+  if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
+  if (format === 'mmss') return formatValue(value, format);
   return round(value).toLocaleString('en-US');
 }
 
@@ -158,7 +180,7 @@ export default {
         ...(this.min !== null ? { min: this.min } : {}),
         ...(this.max !== null ? { max: this.max } : {}),
         grid: { display: true },
-        ticks: { display: true, color: TICK_COLOR, callback: value => formatValue(value, format) },
+        ticks: { display: true, color: TICK_COLOR, callback: value => formatTick(value, format) },
         title: { display: !!this.yLabel, text: this.$t(this.yLabel || ''), color: TICK_COLOR },
       },
     };
@@ -168,7 +190,7 @@ export default {
         position: 'right',
         beginAtZero: true,
         grid: { display: false },
-        ticks: { color: TICK_COLOR, callback: value => formatValue(value, y2Format) },
+        ticks: { color: TICK_COLOR, callback: value => formatTick(value, y2Format) },
         title: { display: !!this.y2Label, text: this.$t(this.y2Label || ''), color: TICK_COLOR },
       };
     }
@@ -181,12 +203,16 @@ export default {
         aspectRatio,
         maintainAspectRatio: !this.rowsHeight,
         indexAxis: this.horizontal ? 'y' : 'x',
-        interaction: { mode: 'index', intersect: false },
+        // Horizontal bars: the row under the pointer (y), so moving between rows switches straight away
+        interaction: { mode: 'index', intersect: false, axis: this.horizontal ? 'y' : 'x' },
         plugins: {
           // The card draws the title and legend
           title: { display: false },
           legend: { display: false },
           tooltip: {
+            // Jumps to the new row instead of gliding over from the last one
+            animation: { duration: 0 },
+            position: 'pointer',
             filter: item => !item.dataset.reference,
             callbacks: {
               label: item => {

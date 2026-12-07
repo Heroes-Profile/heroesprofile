@@ -54,7 +54,7 @@
     <div class="absolute inset-0 pointer-events-none transition-colors duration-200 ease-out group-hover/row:bg-white/10"></div>
     <!-- The whole row opens the match; talents, player names and the replay icons sit on top of it -->
     <a :href="getHref()" class="absolute inset-0 z-[1]" :aria-label="$t('Open match')"></a>
-    <div class="relative flex-1 max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
+    <div class="relative flex-1 grow-[999] max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
       <div class="absolute inset-0 [mask-image:linear-gradient(to_right,black_60%,transparent)]" :class="data.winner === 1 ?'bg-[rgba(0,139,139,0.35)]' : 'bg-[rgba(179,54,22,0.13)]'"></div>
       <div class="absolute inset-0 bg-cover bg-center opacity-40 [mask-image:linear-gradient(to_right,black_70%,transparent)]" :style="{ backgroundImage: `url('/images/maps/match/match-${data.game_map.sanitized_map_name}.jpg')` }"></div>
       <div class="absolute inset-y-0 left-0 w-1.5" :class="data.winner === 1 ?'bg-win' : 'bg-loss'"></div>
@@ -77,15 +77,15 @@
     </div>
 
     <!-- Esports games: a Win/Loss tag and the team they played, where a ranked game shows MMR -->
-    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start px-4 w-full 2xl:w-[31rem] shrink-0">
-      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase tracking-wider', data.winner === 1 ? 'bg-teal/20 text-lteal' : 'bg-loss/20 text-loss']">{{ data.winner === 1 ? $t('Win') : $t('Loss') }}</span>
+    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
+      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase tracking-wider', data.winner === 1 ? 'bg-teal/20 text-lteal' : 'bg-loss/20 text-loss']">{{ data.winner === 1 ? $t('Win') : $t('Loss') }}</span>
       <span class="text-sm text-subtext truncate max-w-full">{{ $t('vs :team', { team: $ngsTeam(data.opponent_team).name }) }}</span>
     </div>
     <!-- Player, hero, role and map MMR; a game whose map rating is not calculated yet leaves its slot empty so the columns
          stay lined up row to row. Narrower than 2xl the row stacks into a card and the four share its width -->
 
-    <div v-else class="relative flex gap-3 md:gap-4 items-center px-4 w-full 2xl:w-[31rem] shrink-0">
-      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-1 min-w-0 2xl:flex-none 2xl:w-[6.5rem]">
+    <div v-else class="relative flex gap-3 md:gap-4 items-center px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
+      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-1 min-w-0 md:flex-none md:w-[8.75rem] 2xl:w-[6.5rem] 2xl:max-[1666px]:w-[8.75rem]">
         <template v-if="(stat.value !== null && stat.value !== undefined) || stat.pending">
           <span class="text-sm 2xl:text-base font-medium text-subtext whitespace-nowrap truncate" :title="$t(stat.title)">{{ $t(stat.title) }}</span>
           <span v-if="stat.pending" class="text-sm text-subtext italic">{{ $t('Pending') }}</span>
@@ -94,6 +94,9 @@
         </template>
       </div>
     </div>
+
+    <!-- Stacked (md to 2xl): Match and the MMR on the first line, KDA, talents and players on the second -->
+    <div class="hidden md:max-2xl:block basis-full h-0" aria-hidden="true"></div>
 
     <div class="relative w-[8.75rem] max-md:w-full shrink-0 flex flex-col gap-0.5 items-center text-center">
       <template v-if="data.kills !== undefined">
@@ -106,16 +109,18 @@
       </template>
     </div>
 
-    <!-- As far from the row's right edge as the talents sit from its top and bottom -->
-    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center pl-4 pr-9 w-[23.875rem] shrink-0">
+    <!-- As far from the row's right edge as the talents sit from its top and bottom. Up to 1666 wide they sit 4 + 3,
+         which the row's height has room for, and the MMR column gets the width (so "Player MMR" fits) -->
+    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center pl-4 pr-9 w-[24.5rem] 2xl:max-[1666px]:w-[15.5rem] shrink-0">
       <template v-for="level in talentLevels" :key="level">
         <talent-image-wrapper v-if="data[level]" :talent="data[level]" size="talent" :popup-hoverable="false"></talent-image-wrapper>
         <div v-else class="w-[2.625rem] h-[2.625rem] shrink-0 rounded bg-surface-3"></div>
       </template>
     </div>
 
-    <div v-if="!hidePlayers && data.players && data.players.length" class="relative z-[2] flex gap-2 pl-1.5 pr-12 py-4 w-[22.625rem] shrink-0">
-      <div v-for="(team, teamIndex) in data.players" :key="teamIndex" class="flex flex-col gap-1.5 w-[9.375rem]">
+    <!-- Takes its line's spare width (after the Match column has its full width, its grow-[999]), so the columns sit together and names cut off later -->
+    <div v-if="!hidePlayers && data.players && data.players.length" class="relative z-[2] flex gap-2 pl-1.5 pr-12 py-4 w-[22.625rem] md:grow shrink-0">
+      <div v-for="(team, teamIndex) in data.players" :key="teamIndex" class="flex flex-col gap-1.5 w-[9.375rem] 2xl:w-auto 2xl:flex-1 2xl:min-w-[9.375rem]">
         <!-- A party's icon sits centred beside a line in its colour running down the group -->
         <div v-for="group in partyGroups(team)" :key="group.start" class="flex items-center">
           <span class="w-4 shrink-0 flex items-center justify-center">
