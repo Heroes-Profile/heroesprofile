@@ -21,7 +21,7 @@
             <th v-if="showRegion" :class="['py-2 px-3 text-center text-sm leading-4', { 'w-[11%]': standalone }]">{{ $t('Region') }}</th>
             <th v-if="showTogether" class="py-2 px-3 text-center text-sm leading-4">{{ $t('Games Together') }}</th>
             <template v-if="!namesOnly">
-            <th :class="['py-2 px-3 text-center text-sm leading-4', { 'w-[13%]': standalone }]">{{ $t('Games Played') }}</th>
+            <th :class="['py-2 px-3 text-center text-sm leading-4', { 'w-[13%]': standalone }]">{{ $t('Games') }}</th>
             <!-- Phones have no room for the latest game; the popup picker drops the latest hero too -->
             <th :class="['py-2 px-3 text-left text-sm leading-4', { 'max-md:hidden': picker, 'w-[19%]': standalone }]">{{ $t('Latest Hero') }}</th>
             <th class="py-2 px-3 text-center text-sm leading-4 max-md:hidden">{{ $t('Latest Game') }}</th>

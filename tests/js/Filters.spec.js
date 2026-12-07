@@ -27,7 +27,8 @@ function mountBar(props = {}) {
 
 // What the page gets when Filter is pressed
 async function pressFilter(wrapper) {
-    const button = wrapper.findAll('button').find(b => b.text().trim() === 'Filter');
+    // By its aria-busy: its text also holds the hidden "Filtering...." that sizes it
+    const button = wrapper.findAll('button').find(b => b.attributes('aria-busy') !== undefined);
     expect(button, 'the Filter button').toBeTruthy();
     await button.trigger('click');
     const calls = wrapper.props('onFilter').mock.calls;

@@ -12,7 +12,7 @@
           <!-- Phones drop Game Type, Game Map, Talents and the MMR column (its change shows beside the result), shorten the
                date and tighten the cells, so the table fits rather than shrinking -->
           <th class="px-4 max-sm:px-1.5 text-center max-sm:hidden">{{ $t('Game Type') }}</th>
-          <th class="px-4 max-sm:px-1.5 text-center max-sm:hidden">{{ $t('Game Map') }}</th>
+          <th class="px-4 max-sm:px-1.5 text-center max-sm:hidden">{{ $t('Map') }}</th>
           <th class="px-4 max-sm:px-1.5">{{ $t('Hero') }}</th>
           <th class="px-4 max-sm:px-1.5 text-center">{{ $t('Result') }}</th>
           <!-- Up to 1666 wide (laptops and phones) the MMR column is left out so the table fits without scrolling; its change

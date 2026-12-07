@@ -134,7 +134,7 @@ export default {
         { key: 'hero', text: 'Hero' },
         { key: 'map', text: 'Map' },
         { key: 'region', text: 'Region' },
-        { key: 'mode', text: 'Game mode' },
+        { key: 'mode', text: 'Game Type' },
         { key: 'build', text: 'Talent build' },
       ],
       options: { hero: true, map: true, region: true, mode: true, build: true },
@@ -159,7 +159,7 @@ export default {
     },
     tiles() {
       const tiles = [];
-      if (this.options.mode && this.pick.mode) tiles.push({ title: 'Mode', value: this.$t(this.modeName(this.pick.mode)) });
+      if (this.options.mode && this.pick.mode) tiles.push({ title: 'Game Type', value: this.$t(this.modeName(this.pick.mode)) });
       if (this.options.region && this.pick.region) tiles.push({ title: 'Region', value: this.pick.region });
       if (this.options.map && this.pick.map) tiles.push({ title: 'Map', value: this.$mapName(this.pick.map.name) });
       return tiles;
@@ -200,7 +200,7 @@ export default {
       if (this.options.hero) rerolls.push({ key: 'hero', text: 'Hero', parts: ['hero', 'build'] });
       if (this.options.hero && this.options.build) rerolls.push({ key: 'build', text: 'Build', parts: ['build'] });
       if (this.options.map) rerolls.push({ key: 'map', text: 'Map', parts: ['map'] });
-      if (this.options.mode) rerolls.push({ key: 'mode', text: 'Mode', parts: ['mode'] });
+      if (this.options.mode) rerolls.push({ key: 'mode', text: 'Game Type', parts: ['mode'] });
       return rerolls;
     },
   },

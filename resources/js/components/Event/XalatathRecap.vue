@@ -318,7 +318,7 @@
           <scroll-hint-container :fit="true">
           <table class="w-full rounded-table">
             <thead>
-              <tr><th class="py-2 px-3 text-left text-sm">{{ $t('Game mode') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Games') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Win rate') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Bans') }}</th></tr>
+              <tr><th class="py-2 px-3 text-left text-sm">{{ $t('Game Type') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Games') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Win rate') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Bans') }}</th></tr>
             </thead>
             <tbody>
               <tr v-for="row in gameModes" :key="row.game_type">
@@ -432,7 +432,7 @@
         <scroll-hint-container :fit="true">
         <table class="w-full rounded-table">
           <thead>
-            <tr><th class="py-2 px-3 text-left text-sm">{{ $t('Battleground') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Games') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Win rate') }}</th></tr>
+            <tr><th class="py-2 px-3 text-left text-sm">{{ $t('Map') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Games') }}</th><th class="py-2 px-3 text-left text-sm">{{ $t('Win rate') }}</th></tr>
           </thead>
           <tbody>
             <tr v-for="row in maps" :key="row.game_map">
@@ -525,7 +525,7 @@
 
                 <!-- Labels once as column headers, numbers lined up underneath -->
                 <div v-if="card.modes && card.modes.length" class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-6 gap-y-1 text-sm mb-4 max-w-[26.25rem]">
-                  <span class="text-xs uppercase opacity-75">{{ $t('Mode') }}</span>
+                  <span class="text-xs uppercase opacity-75">{{ $t('Game Type') }}</span>
                   <span class="text-xs uppercase opacity-75 text-right">{{ $t('Games') }}</span>
                   <span class="text-xs uppercase opacity-75 text-right">{{ $t('Win rate') }}</span>
                   <template v-for="mode in card.modes" :key="mode.name">

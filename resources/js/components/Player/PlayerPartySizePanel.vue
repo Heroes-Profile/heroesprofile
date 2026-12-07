@@ -38,10 +38,10 @@ export default {
     partySizes(){
       return [
         { label: 'Solo', key: 'one' },
-        { label: '2 - Stack', key: 'two' },
-        { label: '3 - Stack', key: 'three' },
-        { label: '4 - Stack', key: 'four' },
-        { label: '5 - Stack', key: 'five' },
+        { label: 'Duo', key: 'two' },
+        { label: 'Trio', key: 'three' },
+        { label: 'Quad', key: 'four' },
+        { label: '5-Stack', key: 'five' },
       ].map(stack => ({
         label: stack.label,
         games: this.data[`${this.prefix}${stack.key}_wins`] + this.data[`${this.prefix}${stack.key}_losses`],

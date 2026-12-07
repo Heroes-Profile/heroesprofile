@@ -207,7 +207,7 @@
                     {{ $t('HP Tier') }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>    
                   <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'games_played'}]">
-                    {{ $t('Games Played') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                    {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>     
 
 
@@ -271,7 +271,7 @@
                       <div class="flex items-center min-h-10">
                         <template v-if="row.most_played_hero">
                         <hero-image-wrapper :hero="row.most_played_hero">
-                          <image-hover-box :title="$heroName(row.most_played_hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_build_games_played"></image-hover-box>
+                          <image-hover-box :title="$heroName(row.most_played_hero)" :paragraph-one="$t('Games') + ': ' + row.hero_build_games_played"></image-hover-box>
                         </hero-image-wrapper><a :href="`/Player/${row.split_battletag}/${row.blizz_id}/${row.region_id}/Hero/${encodeURIComponent(row.most_played_hero.name)}`" class="hidden md:inline-flex items-center ml-2 link-row">{{ $heroName(row.most_played_hero) }}</a>
                         </template>
                       </div>
@@ -361,7 +361,7 @@ export default {
         { text: 'Heroes Profile Rating', value: 'rating', sortable: true },
         { text: 'Player MMR', value: 'conservative_rating', sortable: true }, 
         { text: 'Tier', value: 'tier', sortable: true }, 
-        { text: 'Games Played', value: 'games_played', sortable: true }, 
+        { text: 'Games', value: 'games_played', sortable: true }, 
         { text: 'Most Played Hero', value: 'most_played_hero', sortable: false }, 
       ],
       leaderboardtype: "Player",

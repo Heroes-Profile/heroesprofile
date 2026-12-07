@@ -93,7 +93,7 @@
               <td class="py-2 px-3">
                 <div class="flex items-center">
                   <hero-image-wrapper class="mr-2" :hero="row.heroData.hero" :mobile-click="true">
-                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
+                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
                   </hero-image-wrapper>
                   <a :href="heroLink(row)" class="hidden md:inline-flex items-center link-row">{{ $heroName(row.heroData.hero) }}</a>
                 </div>
@@ -153,7 +153,7 @@
               <td class="py-2 px-3">
                 <div class="flex items-center">
                   <hero-image-wrapper class="mr-2" :hero="row.heroData.hero" :mobile-click="true">
-                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
+                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
                   </hero-image-wrapper>
                   <a :href="heroLink(row)" class="hidden md:inline-flex items-center link-row">{{ $heroName(row.heroData.hero) }}</a>
                 </div>

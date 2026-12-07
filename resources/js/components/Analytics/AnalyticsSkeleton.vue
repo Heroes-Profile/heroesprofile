@@ -121,11 +121,11 @@ const LAYOUTS = {
     { title: 'All signals', table: 14 },
   ] },
   stacks: { panels: [
-    { title: 'Stacks (experimental)', bubble: true },
-    { title: 'Against enemy stacks', charts: [['bar']], numbers: true },
-    { title: 'Stack advantage', charts: [['bar']] },
+    { title: 'Party (experimental)', bubble: true },
+    { title: 'Against enemy parties', charts: [['bar']], numbers: true },
+    { title: 'Party advantage', charts: [['bar']] },
     { title: 'Your party size', charts: [['bar']], numbers: true },
-    { title: 'How teams beat bigger stacks', table: 11 },
+    { title: 'How teams beat bigger parties', table: 11 },
   ] },
   games: { stats: 3, panels: [
     { title: 'Processed games', table: 10 },

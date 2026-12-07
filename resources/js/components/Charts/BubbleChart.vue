@@ -100,7 +100,7 @@
                 y: {
                   title: {
                     display: true,
-                    text: 'Games Played'
+                    text: 'Games'
                   }
                 }
               },

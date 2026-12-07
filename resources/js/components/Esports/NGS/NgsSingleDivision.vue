@@ -54,7 +54,7 @@
                   <h3 class="text-2xl font-bold">{{ $t('Maps Played') }}</h3>
                   <div class="w-0 min-w-full flex flex-wrap gap-3 max-md:gap-2 max-md:justify-center">
                     <map-image-wrapper v-for="item in data.maps" :key="item.map_id" size="tile" :map="item.map">
-                      <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games Played') + ': ' + (item.wins + item.losses)"></image-hover-box>
+                      <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games') + ': ' + (item.wins + item.losses)"></image-hover-box>
                     </map-image-wrapper>
                   </div>
                 </div>
@@ -88,7 +88,7 @@
                 <h3 class="text-2xl font-bold">{{ $t('Heroes Played') }}</h3>
                 <div class="flex flex-wrap gap-3 max-md:gap-2 max-md:justify-center">
                   <hero-image-wrapper v-for="item in data.heroes" :key="item.hero_id" size="tile" :hero="item.hero">
-                    <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games Played') + ': ' + (item.wins + item.losses)"></image-hover-box>
+                    <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games') + ': ' + (item.wins + item.losses)"></image-hover-box>
                   </hero-image-wrapper>
                 </div>
               </div>

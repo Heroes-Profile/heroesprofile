@@ -70,7 +70,7 @@
 
         <div class="flex flex-wrap gap-2 justify-center mt-10">
           <hero-image-wrapper v-for="(item, index) in data.heroes" :size="'big'" :hero="item.hero">
-            <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games Played') + ': ' + (item.wins + item.losses)"></image-hover-box>
+            <image-hover-box :title="item.name" :paragraph-one="$t('Win Rate') + ': ' + item.win_rate + '%'" :paragraph-two="$t('Games') + ': ' + (item.wins + item.losses)"></image-hover-box>
           </hero-image-wrapper>
         </div>
       </div>

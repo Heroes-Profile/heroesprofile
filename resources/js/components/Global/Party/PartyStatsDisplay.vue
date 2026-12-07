@@ -115,16 +115,16 @@ const COMPOSITIONS = [
   { key: 'triple', code: '00302', label: '1 Trio, 2 Solo', groups: [3, 1, 1] },
   { key: 'triple_double', code: '00320', label: '1 Trio, 1 Duo', groups: [3, 2] },
   { key: 'quadruple', code: '04001', label: '1 Quad, 1 Solo', groups: [4, 1] },
-  { key: 'quintuple', code: '50000', label: '5 Stack', groups: [5] },
+  { key: 'quintuple', code: '50000', label: '5-Stack', groups: [5] },
 ];
 
 // The party size bars: the size of the party you're in, whatever the rest of your team is
 const PARTY_SIZES = [
   { field: 'one', label: 'Solo', keys: ['solo'] },
-  { field: 'two', label: '2 - Stack', keys: ['double', 'double_double'] },
-  { field: 'three', label: '3 - Stack', keys: ['triple', 'triple_double'] },
-  { field: 'four', label: '4 - Stack', keys: ['quadruple'] },
-  { field: 'five', label: '5 - Stack', keys: ['quintuple'] },
+  { field: 'two', label: 'Duo', keys: ['double', 'double_double'] },
+  { field: 'three', label: 'Trio', keys: ['triple', 'triple_double'] },
+  { field: 'four', label: 'Quad', keys: ['quadruple'] },
+  { field: 'five', label: '5-Stack', keys: ['quintuple'] },
 ];
 
 export default {

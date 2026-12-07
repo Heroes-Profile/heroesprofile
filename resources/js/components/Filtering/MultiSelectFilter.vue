@@ -4,7 +4,7 @@
     <div ref="trigger" @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" tabindex="0" role="button" :aria-expanded="showOptions ? 'true' : 'false'" @keydown.self="openFromKey">
       <span v-if="!hidelabel" :class="['relative transition-colors', { 'text-red': missingRequired }]">
         <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
-        <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
+        <span class="relative inline-flex items-center gap-1.5">{{ $t(label || text) }}
           <round-image :popup-hoverable="true" v-if="infolink" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
             <div>
               <p class="max-sm:text-xs">{{ $t('Timeframes correspond to game patches.') }} <a :href="infolink" target="_blank" class="inline-flex items-center link-more">{{ $t('View the full patch & season history') }}</a></p>
@@ -157,6 +157,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       placeholder: String,
       values: Array,
       text: String,
+      // What the box is called on screen, when it differs from text (the filter's key the pages read, e.g. Group Size shown as Party Size)
+      label: String,
       defaultValue: Array,
       trackclosure: Boolean,
       showrankinfo: Boolean,

@@ -217,7 +217,7 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
           { text: 'Win Rate', value: 'win_rate', sortable: true, percent: true },
           ...(this.showWinRateChange ? [{ text: 'Change', value: 'win_rate_change', sortable: true }] : []),
           ...(this.gametype.includes("sl") ? [{ text: 'Ban Rate', value: 'ban_rate', sortable: true, percent: true }] : []),
-          { text: 'Games Played', short: 'Games', value: 'games_played', sortable: true },
+          { text: 'Games', short: 'Games', value: 'games_played', sortable: true },
         ];
       },
       // Before the data: the change column is expected for a single patch
@@ -227,7 +227,7 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
           { text: 'Win Rate', value: 'win_rate' },
           ...(this.timeframe && this.timeframe.length === 1 ? [{ text: 'Change', value: 'win_rate_change' }] : []),
           ...(this.gametype.includes("sl") ? [{ text: 'Ban Rate', value: 'ban_rate' }] : []),
-          { text: 'Games Played', short: 'Games', value: 'games_played' },
+          { text: 'Games', short: 'Games', value: 'games_played' },
         ];
       },
       // The server only sends change for one unfiltered patch and game type

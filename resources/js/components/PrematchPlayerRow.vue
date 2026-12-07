@@ -7,7 +7,7 @@
         <div class="flex shrink-0">
           <span v-for="(heroEntry, i) in player.top_heroes" :key="i" :class="['rounded-full ring-2 ring-surface', { '-ml-2.5 max-sm:hidden': i > 0 }]">
             <hero-image-wrapper size="small" :hero="heroEntry.hero">
-              <image-hover-box :title="$heroName(heroEntry.hero)" :paragraph-one="$t('Games Played') + ': ' + heroEntry.count"></image-hover-box>
+              <image-hover-box :title="$heroName(heroEntry.hero)" :paragraph-one="$t('Games') + ': ' + heroEntry.count"></image-hover-box>
             </hero-image-wrapper>
           </span>
         </div>

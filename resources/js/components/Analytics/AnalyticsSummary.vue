@@ -66,7 +66,7 @@ export default {
         { tab: 'activity', title: this.$t('Activity'), icon: 'fas fa-mouse-pointer', text: this.$t('How busy you are over a game, when you pick talents, and how you use each of your hero\'s abilities.') },
         { tab: 'sessions', title: this.$t('Sessions'), icon: 'fas fa-clock', text: this.$t('Whether you play worse the longer you play, how you do after a win or a loss, by time of day, game length and disconnects.') },
         { tab: 'coaching', title: this.$t('Coaching'), icon: 'fas fa-chalkboard-teacher', text: this.$t('Habits that go with winning and losing, like overstaying lost fights or missing objectives, with what to work on and examples from your replays.') },
-        { tab: 'stacks', title: this.$t('Stacks'), icon: 'fas fa-users', text: this.$t('How you do solo and in a party, against premade stacks, and what the teams that beat bigger stacks do differently.') },
+        { tab: 'stacks', title: this.$t('Party'), icon: 'fas fa-users', text: this.$t('How you do solo and in a party, against parties, and what the teams that beat bigger parties do differently.') },
         { tab: 'games', title: this.$t('Match History'), icon: 'fas fa-list', text: this.$t('Every season match, with a replay viewer for each one and a button to see all of Analytics for that single match.') },
       ],
     };

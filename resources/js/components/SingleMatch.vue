@@ -95,7 +95,7 @@
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Match ID') }}</th>
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Round') }}</th>
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Game') }}</th>
-                <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Game Map') }}</th>
+                <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Map') }}</th>
               </tr>
             </thead>
             <tbody class="text-center">
@@ -118,7 +118,7 @@
               <!-- Same rules as Watch Replay -->
               <a v-if="isWatchableGame && replayViewerAllowed" class="self-center text-sm font-semibold text-lteal link" :href="'/Analytics/Match/Single/' + replayid + '/Replay#analytic-performance'">{{ $t('How each player played') }}</a>
               <login-required-hover v-else-if="isWatchableGame" class="self-center" message="You need to be logged in with Battle.net to see how each player played."><span class="text-sm opacity-60 cursor-pointer">{{ $t('How each player played') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></login-required-hover>
-              <column-info :items="[{ title: $t('HP Rating'), text: $t('Heroes Profile Score is a match based analysis ranking showing how a player performed in the match compared to other players in the same match. 100 would be a perfect match with most MVPs hovering between 70-75.') }]"></column-info>
+              <column-info :items="[{ title: $t('HP Score'), text: $t('Heroes Profile Score is a match based analysis ranking showing how a player performed in the match compared to other players in the same match. 100 would be a perfect match with most MVPs hovering between 70-75.') }]"></column-info>
             </div>
           </template>
           <scroll-hint-container>
@@ -472,7 +472,8 @@
       // In rem, so they shrink with the site's scale and the table fits a laptop's card without scrolling
       scoreColumns() {
         return [
-          { key: 'total_rank', label: this.$t('HP Rating'), value: player => player.total_rank, width: 'w-[11.25rem]' },
+          // HP Score, not HP Rating: that's the Leaderboard's season rating, a different number
+          { key: 'total_rank', label: this.$t('HP Score'), value: player => player.total_rank, width: 'w-[11.25rem]' },
           { key: 'kills', label: this.$t('Kills'), value: player => player.score.kills, width: 'w-[6rem]' },
           { key: 'takedowns', label: this.$t('Takedowns'), value: player => player.score.takedowns, width: 'w-[8rem]' },
           { key: 'deaths', label: this.$t('Deaths'), value: player => player.score.deaths, lowest: true, width: 'w-[6rem]' },
@@ -492,7 +493,7 @@
         }));
       },
       scoreGroups() {
-        // Unsorted: by team, each team by HP Rating
+        // Unsorted: by team, each team by HP Score
         if (!this.scoreSort) {
           return [0, 1].map(team => ({ key: team, label: this.teamTitle(team) + ' · ' + (this.data.winner == team ? this.$t('Victory') : this.$t('Defeat')), won: this.data.winner == team, players: [...this.data.players[team]].sort((a, b) => (Number(b.total_rank) || 0) - (Number(a.total_rank) || 0)) }));
         }

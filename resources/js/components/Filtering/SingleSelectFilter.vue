@@ -4,7 +4,7 @@
     <div ref="trigger" @click="showOptions = !showOptions" class="flex flex-col gap-1.5 text-sm font-medium text-subtext cursor-pointer transition-colors" :class="compact ? 'p-0' : 'p-2'" @keydown="handleKeyPress" tabindex="0" role="button" :aria-expanded="showOptions ? 'true' : 'false'">
       <span v-if="!hidelabel" class="relative">
         <!-- The info icon sits beside the label, so a longer or larger label pushes it along instead of under it -->
-        <span class="relative inline-flex items-center gap-1.5">{{ $t(text) }}
+        <span class="relative inline-flex items-center gap-1.5">{{ $t(label || text) }}
           <round-image v-if="showrankinfo" size="small"    icon="fas fa-info"   title="info"  popupsize="large" mobileClick="true">
             <slot>
               <div>
@@ -73,6 +73,8 @@ export default {
     hidelabel: Boolean,
     values: Array,
     text: String,
+    // What the box is called on screen, when it differs from text (the filter's key the pages read, e.g. Group Size shown as Party Size)
+    label: String,
     defaultValue: {
       type: [String, Number, Boolean ]
     },

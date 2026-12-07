@@ -103,7 +103,7 @@
               <thead>
                 <tr>
                   <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Season') }}</th>
-                  <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Game Version') }}</th>
+                  <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Patch') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('Start Date') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('End Date') }}</th>
                 </tr>

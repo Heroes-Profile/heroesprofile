@@ -248,7 +248,7 @@ export default {
         { key: 'activity', label: this.$t('Activity') },
         { key: 'sessions', label: this.$t('Sessions') },
         { key: 'coaching', label: this.$t('Coaching') },
-        { key: 'stacks', label: this.$t('Stacks') },
+        { key: 'stacks', label: this.$t('Party') },
         { key: 'games', label: this.$t('Match History') },
       ],
       // The section comes from the page's path (/Analytics/Deaths...); the sample still uses ?tab=
@@ -378,7 +378,7 @@ export default {
     gameInfo() {
       return this.game ? this.tabData?.game || null : null;
     },
-    // Sessions and Stacks need many games, so one game leaves them out
+    // Sessions and Party need many games, so one game leaves them out
     shownTabs() {
       if (this.game) return this.tabs.filter(t => !ONE_GAME_HIDDEN.includes(t.key) && t.key !== 'games');
       // Older samples were captured before Positioning, so show only the tabs a sample has

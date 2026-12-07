@@ -14,7 +14,7 @@
             <a href="/Analytics/Activity">{{ __('Activity') }}</a>
             <a href="/Analytics/Sessions">{{ __('Sessions') }}</a>
             <a href="/Analytics/Coaching">{{ __('Coaching') }}</a>
-            <a href="/Analytics/Stacks">{{ __('Stacks') }}</a>
+            <a href="/Analytics/Stacks">{{ __('Party') }}</a>
             <a href="/Analytics/Match/History">{{ __('Match History') }}</a>
         </div>
     </div>

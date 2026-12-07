@@ -498,7 +498,7 @@ export default {
               { key: 'analyticsactivity', label: 'Activity' },
               { key: 'analyticssessions', label: 'Sessions' },
               { key: 'analyticscoaching', label: 'Coaching' },
-              { key: 'analyticsstacks', label: 'Stacks' },
+              { key: 'analyticsstacks', label: 'Party' },
               { key: 'analyticsgames', label: 'Match History' },
             ] },
             { key: 'drafter', label: 'Drafter' },
@@ -634,7 +634,7 @@ export default {
       pageCards: [
         { key: 'profile', title: 'Player profile', text: 'Rank, recent matches, best heroes and maps, awards and week day win rates, each in its own card.', href: '/Player/Zemill/67280/1',
           layout: layout('"a a a" "b c c" "b d d"', '1fr 1fr 1fr', [{ area: 'a' }, { area: 'b' }, { area: 'c' }, { area: 'd' }]) },
-        { key: 'match', title: 'Single match', text: 'Team cards, Match Scores sorted by HP Rating, Draft Order, talents and each player\'s MMR change, map MMR included.', href: '/Match/Single/66811216',
+        { key: 'match', title: 'Single match', text: 'Team cards, Match Scores sorted by HP Score, Draft Order, talents and each player\'s MMR change, map MMR included.', href: '/Match/Single/66811216',
           layout: layout('"a b" "c c" "d d"', '1fr 1fr', [{ area: 'a', class: 'bg-win' }, { area: 'b', class: 'bg-loss' }, { area: 'c' }, { area: 'd' }]) },
         { key: 'tierlist', title: 'Hero Stats', text: 'The tier list, a chart view, and the patch notes for the patch you picked.', href: '/Global/Hero',
           layout: layout('"a a" "b c" "b c"', '1fr 2fr', [{ area: 'a' }, { area: 'b' }, { area: 'c' }]) },

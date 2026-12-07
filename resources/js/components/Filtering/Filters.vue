@@ -88,10 +88,10 @@
 
           
 
-          <!-- Group Size -->
+          <!-- Group Size, shown as Party Size (the site's name for it); the key stays Group Size -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && !groupsizeadvanced && !groupsizemulti" :fit="true"
             :values="filters.group_size"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             :class="leaderboardOrder('Group Size')"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
@@ -100,7 +100,7 @@
 
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && !groupsizeadvanced && groupsizemulti" :fit="true"
             :values="groupSizeOptions"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             :class="leaderboardOrder('Group Size')"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
@@ -298,7 +298,7 @@
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegameversion" class="md:!min-w-[17rem]" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
             :headings="timeframeHeadingsOf"
             :values="filters.timeframes"
-            :text="'Game Version'"
+            :text="'Game Version'" :label="'Patch'"
             @input-changed="handleInputChange"
           ></multi-select-filter>
 
@@ -531,7 +531,7 @@
           <!-- Group Size (advanced, global pages) -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && !groupsizemulti"
             :values="filters.group_size"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
             :disabledeselectfilters="disabledeselectfilters"
@@ -539,7 +539,7 @@
 
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && groupsizemulti"
             :values="groupSizeOptions"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
           ></multi-select-filter>

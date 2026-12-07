@@ -160,7 +160,7 @@ export default {
     return {
       // Match Scores' columns and widths, as on the match page
       scoreColumns: [
-        { label: 'HP Rating', width: 'w-[11.25rem]' },
+        { label: 'HP Score', width: 'w-[11.25rem]' },
         { label: 'Kills', width: 'w-[6rem]' },
         { label: 'Takedowns', width: 'w-[8rem]' },
         { label: 'Deaths', width: 'w-[6rem]' },

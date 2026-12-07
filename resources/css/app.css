@@ -804,8 +804,9 @@ input[type="radio"].form-checkbox:checked{
   }
 }
 /* Words in a loading skeleton: the text keeps its exact size but is hidden under a grey block, like skeleton-box */
+/* Not selectable either, so highlighting or copying it doesn't pick up the placeholder text (0.0% and the like) */
 .skeleton-text{
-  @apply bg-surface-3 animate-pulse;
+  @apply bg-surface-3 animate-pulse select-none;
   color: transparent !important;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

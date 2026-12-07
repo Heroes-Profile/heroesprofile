@@ -436,7 +436,7 @@ const STAGES = [
 ];
 
 // The Party page's names for each party size
-const PARTY_LABELS = { 1: 'Solo', 2: '2 - Stack', 3: '3 - Stack', 4: '4 - Stack', 5: '5 - Stack' };
+const PARTY_LABELS = { 1: 'Solo', 2: 'Duo', 3: 'Trio', 4: 'Quad', 5: '5-Stack' };
 
 // Best and worst patches need this many games; Teammates and Opponents this many, as on the Matchups page
 const MIN_PATCH_GAMES = 500;
