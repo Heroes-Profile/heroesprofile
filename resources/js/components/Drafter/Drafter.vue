@@ -137,7 +137,12 @@
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
-            <button v-if="isBanStep" type="button" class="btn bg-surface-3 enabled:hover:bg-surface-4 disabled:opacity-50" :disabled="waiting" @click="skipBan">{{ $t('No Ban') }}</button>
+          </template>
+          <template #first>
+            <button v-if="isBanStep" type="button" class="group flex flex-col items-center gap-1.5 min-w-0" @click="skipBan">
+              <span class="w-16 h-16 rounded-full bg-surface-3 group-hover:bg-surface-4 flex items-center justify-center text-2xl text-subtext" aria-hidden="true">⊘</span>
+              <span class="text-xs text-subtext text-center truncate max-w-full">{{ $t('No Ban') }}</span>
+            </button>
           </template>
           <template #above>
             <!-- Stacked layouts: the board is below both teams, far from the draft bar, so whose turn it is shows here too -->

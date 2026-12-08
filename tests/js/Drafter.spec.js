@@ -54,7 +54,7 @@ function mountDrafter(post = vi.fn().mockResolvedValue({ data: {} })) {
                 HeroBoard: {
                     name: 'HeroBoard',
                     props: ['heroes'],
-                    template: '<section><slot name="controls" /><slot name="above" /></section>',
+                    template: '<section><slot name="controls" /><slot name="above" /><slot name="first" /></section>',
                 },
                 CustomButton: {
                     props: ['text'],
@@ -118,7 +118,7 @@ it('can skip bans in both phases, then undo or reset the skipped slot', async ()
     const wrapper = mountDrafter();
     await flushPromises();
     const board = wrapper.getComponent({ name: 'HeroBoard' });
-    const noBan = () => board.findAll('button').find(button => button.text() === 'No Ban');
+    const noBan = () => board.findAll('button').find(button => button.text().endsWith('No Ban'));
 
     await noBan().trigger('click');
     expect(wrapper.get('button[title="Go back to Your team · Ban 1 · No Ban"]').text()).toBe('—');
