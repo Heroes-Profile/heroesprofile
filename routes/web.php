@@ -57,6 +57,7 @@ use App\Http\Controllers\ReplayDownloadController;
 use App\Http\Controllers\SingleMatchController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TermsOfServiceController;
+use App\Http\Controllers\TestClickHouseController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
 use App\Http\Controllers\Tools\AutoBattlerController;
 use App\Http\Controllers\Tools\RandomizeMeController;
@@ -132,6 +133,8 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
         ->name('replay.download');
 
     Route::get('/Github/Change/Log', [GithubChangeController::class, 'show']);
+
+    Route::get('/test/clickhouse', [TestClickHouseController::class, 'show']);
 
     Route::get('/battletag/searched/{userinput}/{type}', [BattletagSearchController::class, 'show']);
 

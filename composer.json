@@ -18,6 +18,7 @@
         "laravel/socialite": "^5.8",
         "laravel/tinker": "^3.0",
         "laravel/ui": "^4.2",
+        "smi2/phpclickhouse": "^1.26",
         "socialiteproviders/battlenet": "^4.1",
         "socialiteproviders/patreon": "^5.0",
         "spatie/laravel-google-cloud-storage": "^2.4",

@@ -330,6 +330,16 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) + $sslVerify : [],
         ],
+
+        // Read with App\Support\ClickHouse (smi2/phpclickhouse), not DB::connection()
+        'clickhouse' => [
+            'driver' => 'clickhouse',
+            'host' => env('CLICKHOUSE_HOST'),
+            'port' => env('CLICKHOUSE_PORT', '8123'),
+            'database' => env('CLICKHOUSE_DATABASE', 'hp'),
+            'username' => env('CLICKHOUSE_USERNAME'),
+            'password' => env('CLICKHOUSE_PASSWORD'),
+        ],
     ],
 
     /*

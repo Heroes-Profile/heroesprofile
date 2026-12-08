@@ -33,6 +33,7 @@ use App\Http\Middleware\RequireNgsAccess;
 use App\Http\Middleware\RequireWebsiteAuthForAll;
 use App\Http\Middleware\ResolveApiKey;
 use App\Http\Middleware\RestrictCustomGames;
+use App\Http\Middleware\RestrictTestSiteToOwner;
 use App\Http\Middleware\ServeApiFixtures;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetGlobalDataValues;
@@ -115,6 +116,7 @@ class Kernel extends HttpKernel
             RememberViewedPlayer::class,
             SetLocale::class,
             RedirectToClassicDesign::class,
+            RestrictTestSiteToOwner::class,
         ],
 
         'api' => [
@@ -132,6 +134,7 @@ class Kernel extends HttpKernel
          * client there is.
          */
         'api.external' => [
+            RestrictTestSiteToOwner::class,
             // First, so every error after it is in the caller's ?lang=
             SetApiLocale::class,
             ResolveApiKey::class,
@@ -153,6 +156,7 @@ class Kernel extends HttpKernel
          * a Twitch JWT, and Cloud Tasks with an OIDC token — each per route.
          */
         'twitch' => [
+            RestrictTestSiteToOwner::class,
             SubstituteBindings::class,
         ],
     ];
