@@ -39,6 +39,9 @@ class PlayerHeroesMapsRolesController extends Controller
     // Bump when the stored state changes shape or maths
     private const CACHE_VERSION = 1;
 
+    // All Maps also counts each hero's results per map (the heroes-by-maps view), so its states are rebuilt
+    private const ALL_MAPS_CACHE_VERSION = 2;
+
     /** The Max columns the player pages offer, and the only columns findMatch may search. */
     private const FINDABLE_STATS = [
         'assists', 'clutch_heals', 'creep_damage', 'damage_taken', 'deaths', 'escapes',
@@ -357,6 +360,14 @@ class PlayerHeroesMapsRolesController extends Controller
                 'stats' => array_fill_keys(self::STATS, [0, 0, null]),
             ];
             $this->addToGroup($group, $row);
+
+            if (! $single && $filters['page'] == 'map') {
+                $heroResults = &$group['heroes'][$row->hero];
+                $heroResults ??= [0, 0];
+                $heroResults[0] += $row->winner == 1 ? 1 : 0;
+                $heroResults[1] += $row->winner == 0 ? 1 : 0;
+                unset($heroResults);
+            }
             unset($group);
 
             if (! $single) {
@@ -828,6 +839,11 @@ class PlayerHeroesMapsRolesController extends Controller
                 $data['sum_'.$stat] = $sum($stat);
             }
 
+            // hero id => [wins, losses] on this map
+            if ($type == 'all' && $page == 'map') {
+                $data['hero_results'] = (object) ($group['heroes'] ?? []);
+            }
+
             return $data + [
                 'season_win_rate_data' => $newSeasonData,
                 'season_history' => $seasonHistory,
@@ -1039,7 +1055,7 @@ class PlayerHeroesMapsRolesController extends Controller
             'season' => $request['season'],
             'start_date' => $request['start_date'],
             'end_date' => $request['end_date'],
-            'version' => self::CACHE_VERSION,
+            'version' => $request['type'] == 'all' && $request['page'] == 'map' ? self::ALL_MAPS_CACHE_VERSION : self::CACHE_VERSION,
             'seasons' => $this->seasonDatesKey(),
         ])));
     }

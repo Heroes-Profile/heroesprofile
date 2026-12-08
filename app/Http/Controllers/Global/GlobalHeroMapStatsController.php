@@ -181,6 +181,77 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
         return $this->combineData($gameType, $hero, $data, $gamesPlayedPerMap, $banData, $changeData);
     }
 
+    // Every hero's win rate on every map, for the table under the hero picker
+    public function getAllHeroesMapData(Request $request)
+    {
+        $validator = Validator::make($request->all(), $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']));
+
+        if ($validator->fails()) {
+            return [
+                'data' => $request->all(),
+                'errors' => $validator->errors()->all(),
+                'status' => 'failure to validate inputs',
+            ];
+        }
+
+        $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
+        $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
+
+        $cacheKey = $this->globalCacheKey('GlobalHeroMapStatsAll', $gameVersionIDs, $request->all(), self::MAP_STATS_CACHE_VERSION);
+
+        return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeAllHeroesMapData');
+    }
+
+    public function executeAllHeroesMapData(Request $request)
+    {
+        $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
+        $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
+        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
+
+        $data = GlobalHeroStats::query()
+            ->select('hero', 'game_map', 'win_loss')
+            ->selectRaw('SUM(games_played) as games_played')
+            ->filterByGameVersion($gameVersionIDs)
+            ->filterByGameType($gameType)
+            ->filterByLeagueTier($request['league_tier'])
+            ->filterByHeroLeagueTier($request['hero_league_tier'])
+            ->filterByRoleLeagueTier($request['role_league_tier'])
+            ->filterByHeroLevel($request['hero_level'])
+            ->excludeMirror($request['mirror'])
+            ->filterByRegion($this->globalDataService->getRegionFilterValues($request['region']))
+            ->groupBy('hero', 'game_map', 'win_loss')
+            ->get();
+
+        $maps = Map::all()->keyBy('map_id');
+        $aramOnly = count($gameType) == 1 && $gameType[0] == '6';
+
+        // Same as the single hero: an ARAM-only pick keeps only ARAM maps
+        $data = $data->filter(fn ($row) => isset($maps[$row->game_map]) && (! $aramOnly || $maps[$row->game_map]->type == 'ARAM'));
+
+        $heroes = $data->groupBy('hero')->map(function ($rows, $hero) {
+            return [
+                'hero_id' => (int) $hero,
+                'maps' => $rows->groupBy('game_map')->map(function ($mapRows) {
+                    $wins = $mapRows->where('win_loss', 1)->sum('games_played');
+                    $gamesPlayed = $mapRows->sum('games_played');
+
+                    return [
+                        'win_rate' => $gamesPlayed ? round($wins / $gamesPlayed * 100, 2) : 0,
+                        'games_played' => (int) $gamesPlayed,
+                    ];
+                }),
+            ];
+        })->values();
+
+        return [
+            'maps' => $data->pluck('game_map')->unique()
+                ->map(fn ($mapId) => ['map_id' => (int) $mapId, 'name' => $maps[$mapId]->name])
+                ->sortBy('name')
+                ->values(),
+            'heroes' => $heroes,
+        ];
+    }
+
     private function combineData($gameType, $hero, $data, $gamesPlayedPerMap, $banData, $changeData)
     {
 

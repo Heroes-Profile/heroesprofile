@@ -46,11 +46,60 @@
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8">
       <panel-box title="All Maps" :subtitle="$t(':count maps · averages are per game', { count: data.length })">
         <template #right>
+          <!-- Rows: maps (with their stats) or heroes, with a column per map -->
+          <div class="flex flex-wrap items-center gap-4">
+          <!-- The 10 most played maps to start; the rest can be turned on -->
+          <span v-if="view === 'heroes'" class="flex items-center gap-2">{{ $t('Maps') }}<span class="w-56"><multi-select-filter :compact="true" :hidelabel="true" :text="'Maps'" :values="heroMapOptions" :defaultValue="heroMapDefaults" @input-changed="heroMaps = $event.value"></multi-select-filter></span></span>
+          <span v-if="canFlip" class="flex items-center gap-2">{{ $t('Rows') }}<tab-button :small="true" :dark="true" :tabs="viewTabs" :overridedefaultside="view" :ignoreclick="true" @tab-click="view = $event"></tab-button></span>
+          <!-- What a map column sorts the heroes by, as Talents' Best by -->
+          <span v-if="view === 'heroes'" class="flex items-center gap-2">{{ $t('Sort by') }}<tab-button :small="true" :dark="true" :tabs="heroSortStatTabs" :overridedefaultside="heroSortStat" :ignoreclick="true" @tab-click="heroSortStat = $event"></tab-button></span>
+          <template v-if="view === 'maps'">
           <!-- A phone fits two columns after Win Rate, Games one of the choices; turning on a third swaps out the last one turned on -->
-          <column-chooser v-if="phone" key="phone" :stats="phoneChooserStats" :max="2" :replace-at-cap="true" :selected-order="phoneColumns" note="Map and Win Rate are always visible" @apply="phoneColumns = $event"></column-chooser>
-          <column-chooser v-else key="wide" :stats="stats" note="Map, Win Rate and Games are always visible" @apply="applyColumns"></column-chooser>
+          <column-chooser v-if="phone" key="phone" :small="true" :stats="phoneChooserStats" :max="2" :replace-at-cap="true" :selected-order="phoneColumns" note="Map and Win Rate are always visible" @apply="phoneColumns = $event"></column-chooser>
+          <column-chooser v-else key="wide" :small="true" :stats="stats" note="Map, Win Rate and Games are always visible" @apply="applyColumns"></column-chooser>
+          </template>
+          </div>
         </template>
-        <div id="table-container" ref="tablecontainer" class="overflow-clip">
+        <!-- Heroes as rows: each hero's win rate and games on every map, the hero column kept in view as the maps scroll.
+             Coloured as the Party matchups, with a hero on a map under lowSampleGames games in grey, as on esports -->
+        <div v-if="view === 'heroes'" class="flex flex-wrap items-center gap-x-6 gap-y-1 mb-3 text-subtext">
+          <span v-for="item in heroLegend" :key="item.label" class="flex items-center gap-2">
+            <span :class="['w-4 h-4 rounded-[0.25rem]', item.swatch]"></span>
+            <span>{{ $t(item.label, typeof item.value === 'object' ? item.value : { value: item.value }) }}</span>
+          </span>
+        </div>
+        <scroll-hint-container v-if="view === 'heroes'">
+          <table class="w-full rounded-table sticky-first-column">
+            <thead>
+              <tr>
+                <th :class="['py-2 px-3 text-left text-sm leading-4', { 'bg-teal text-white': heroSortKey === 'name' }]">
+                  <div class="flex items-center gap-2">
+                    <search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" class="w-40"></search-input>
+                    <span class="cursor-pointer whitespace-nowrap" tabindex="0" @click="sortHeroes('name')" @keydown.enter.prevent="sortHeroes('name')" @keydown.space.prevent="sortHeroes('name')">{{ $t('Hero') }}<sort-indicator column="name" :sort-key="heroSortKey" :sort-dir="heroSortDir"></sort-indicator></span>
+                  </div>
+                </th>
+                <th v-for="map in heroViewMaps" :key="map" :class="['py-2 px-2 text-center text-sm leading-4 min-w-[6rem] cursor-pointer', { 'bg-teal text-white': heroSortKey === map }]" tabindex="0" @click="sortHeroes(map)" @keydown.enter.prevent="sortHeroes(map)" @keydown.space.prevent="sortHeroes(map)">
+                  {{ $mapName(map) }}<sort-indicator :column="map" :sort-key="heroSortKey" :sort-dir="heroSortDir"></sort-indicator>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="text-center">
+              <tr v-for="row in heroRows" :key="row.hero.id">
+                <td class="py-2 px-3 text-left">
+                  <a :href="getPlayerHeroPageUrl(row.hero.name)" class="flex items-center font-medium link-row"><hero-image-wrapper :hero="row.hero" :includehover="false"></hero-image-wrapper><span class="max-md:hidden ml-2 whitespace-nowrap">{{ $heroName(row.hero) }}</span></a>
+                </td>
+                <td v-for="map in heroViewMaps" :key="map" class="py-1.5 px-1.5 tabular-nums">
+                  <div v-if="row.maps[map]" :class="['rounded-lg px-2 py-1.5', heroCellClass(row.maps[map])]">
+                    <div class="font-semibold">{{ row.maps[map].win_rate.toFixed(2) }}%</div>
+                    <div class="text-xs text-subtext">{{ $t(':played games', { played: row.maps[map].games }) }}</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="!heroRows.length" class="text-center text-subtext py-6">{{ $t('No games match these filters.') }}</p>
+        </scroll-hint-container>
+        <div v-else id="table-container" ref="tablecontainer" class="overflow-clip">
           <table class="w-full rounded-table relative" ref="responsivetable">
             <thead>
               <tr>
@@ -99,7 +148,7 @@
         <loading-component v-else :compact="true" :tab="true" :textoverride="true" :timer="!esport" :starttime="timertime" :overrideimage="league?.loaderImage">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
         <template #right>
           <div class="relative">
-            <custom-button class="invisible min-w-[11.75rem]" text="Choose columns" alt="" :ignoreclick="true" aria-hidden="true"></custom-button>
+            <custom-button class="invisible min-w-[11.75rem] min-h-[2.375rem]" size="small" text="Choose columns" alt="" :ignoreclick="true" aria-hidden="true"></custom-button>
             <skeleton-box class="absolute inset-0"></skeleton-box>
           </div>
         </template>
@@ -142,6 +191,12 @@
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../utils/scaleTable';
+
+// How many of the most played maps start ticked: as many as fit across the screen
+const DEFAULT_MAP_COUNT = () => {
+  const width = window.innerWidth;
+  return width < 768 ? 3 : width < 1024 ? 5 : width < 1440 ? 7 : 10;
+};
 export default {
   name: 'PlayerHeroesAllStats',
   components: {
@@ -163,6 +218,7 @@ export default {
     isPatreon: Boolean,
     patreonUser: Boolean,
     gametypedefault: Array,
+    heroes: { type: Array, default: () => [] },
     // The league on its esports player pages (NGS, CCL, MastersClash, HeroesInternational, Other), with its filters from the URL
     esport: String,
     esportfilters: Object,
@@ -195,6 +251,19 @@ showOptions: false,
       minimumgames: 0,
       searchQuery: '',
       mapSearch: '',
+      // Rows: 'maps' (the stats table) or 'heroes' (a column per map); not remembered
+      view: 'maps',
+      viewTabs: [{ key: 'maps', text: 'Maps' }, { key: 'heroes', text: 'Heroes' }],
+      heroSearch: '',
+      heroSortKey: 'name',
+      heroSortDir: 'asc',
+      heroSortStat: 'win_rate',
+      // The picked maps; null until the dropdown sends its first pick
+      heroMaps: null,
+      // The Party matchups' win rate bands, and the games under which a cell is grey
+      heroBands: { high: 52, low: 48, red: 42 },
+      lowSampleGames: 10,
+      heroSortStatTabs: [{ key: 'win_rate', text: 'Win rate' }, { key: 'games', text: 'Games' }],
       season: null,
       startdate: null,
       enddate: null,
@@ -334,6 +403,54 @@ if(this.playerloadsetting == null || this.playerloadsetting == true || this.play
     filteredStats() {
       return this.stats.filter(stat => stat.name.toLowerCase().includes(this.searchQuery.toLowerCase()));
     },
+    heroLegend() {
+      return [
+        { label: ':value% and higher', value: this.heroBands.high, swatch: 'bg-teal/25 border border-teal/50' },
+        { label: ':low% to :high%', value: { low: this.heroBands.red, high: this.heroBands.low }, swatch: 'bg-yellow/25 border border-yellow/50' },
+        { label: 'Under :value%', value: this.heroBands.red, swatch: 'bg-red/25 border border-red/50' },
+        { label: 'Grey — fewer than :value games', value: this.lowSampleGames, swatch: 'bg-surface-3 border border-subtext/60' },
+      ];
+    },
+    // Esports pages' rows don't carry each hero's results
+    canFlip() {
+      return !this.esport && Array.isArray(this.data) && this.data.some(row => row.hero_results);
+    },
+    // The table's maps (after Minimum Games), alphabetical by shown name
+    // Alphabetical, by the shown name
+    heroMapOptions() {
+      return (this.data || []).map(row => ({ code: row.name, name: row.name, label: this.$mapName(row.name) })).sort((a, b) => a.label.localeCompare(b.label));
+    },
+    // The most played maps
+    heroMapDefaults() {
+      return (this.data || []).slice().sort((a, b) => b.games_played - a.games_played).slice(0, DEFAULT_MAP_COUNT()).map(row => row.name);
+    },
+    heroViewMaps() {
+      const picked = this.heroMaps ?? this.heroMapDefaults;
+      return (this.data || []).map(row => row.name).filter(name => picked.includes(name)).sort((a, b) => this.$mapName(a).localeCompare(this.$mapName(b)));
+    },
+    heroRows() {
+      const results = {};
+      (this.data || []).forEach(row => Object.entries(row.hero_results || {}).forEach(([heroId, [wins, losses]]) => {
+        const games = wins + losses;
+        (results[heroId] ??= {})[row.name] = { games, win_rate: games ? wins / games * 100 : 0 };
+      }));
+      const strip = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const q = strip(this.heroSearch.trim());
+      const rows = this.heroes
+        .filter(hero => results[hero.id] && (!q || [hero.name, this.$heroName(hero)].some(name => strip(name).includes(q))))
+        .map(hero => ({ hero, maps: results[hero.id] }));
+      const dir = this.heroSortDir === 'asc' ? 1 : -1;
+      return rows.sort((a, b) => {
+        if (this.heroSortKey === 'name') {
+          return dir * this.$heroName(a.hero).localeCompare(this.$heroName(b.hero));
+        }
+        // No games on the map: always last
+        const valA = a.maps[this.heroSortKey]?.[this.heroSortStat] ?? null;
+        const valB = b.maps[this.heroSortKey]?.[this.heroSortStat] ?? null;
+        if (valA === null || valB === null) return valA === null ? (valB === null ? 0 : 1) : -1;
+        return dir * (valA - valB);
+      });
+    },
     shownData() {
       const search = this.mapSearch.trim().toLowerCase();
       return search ? this.sortedData.filter(row => row.name.toLowerCase().includes(search) || this.$mapName(row.name).toLowerCase().includes(search)) : this.sortedData;
@@ -385,6 +502,15 @@ if(this.playerloadsetting == null || this.playerloadsetting == true || this.play
   watch: {
   },
   methods: {
+    // A map's column sorts highest first (by Sort by), the hero column A to Z; a second click reverses it
+    sortHeroes(key) {
+      if (key !== this.heroSortKey) {
+        this.heroSortKey = key;
+        this.heroSortDir = key === 'name' ? 'asc' : 'desc';
+      } else {
+        this.heroSortDir = this.heroSortDir === 'asc' ? 'desc' : 'asc';
+      }
+    },
     ngsParams(extra = {}) {
       return { ...this.league.params, battletag: this.battletag, blizz_id: this.blizzid, season: this.ngsSeason, division: this.ngsDivision, team: this.ngsTeam, ...extra };
     },
@@ -544,6 +670,17 @@ async getData(type){
     },
     showGameTypeColumn(game_type){
       return this.gametype.includes(game_type);
+    },
+    // As the Party matchups' tiles; grey when there are too few games to go by
+    heroCellClass(cell) {
+      if (cell.games < this.lowSampleGames) return 'bg-surface-3 text-subtext';
+      if (cell.win_rate >= this.heroBands.high) return 'bg-teal/25 text-win';
+      if (cell.win_rate < this.heroBands.red) return 'bg-red/25 text-lred';
+      if (cell.win_rate <= this.heroBands.low) return 'bg-yellow/25 text-lyellow';
+      return 'text-header';
+    },
+    getPlayerHeroPageUrl(hero){
+      return "/Player/" + this.battletag + "/" + this.blizzid + "/" + this.region + "/Hero/" + hero;
     },
     getPlayerMapPageUrl(map){
       if (this.esport) {

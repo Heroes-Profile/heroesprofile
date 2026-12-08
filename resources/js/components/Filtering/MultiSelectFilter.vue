@@ -53,16 +53,17 @@
             @tab-click="handleToggle"
           ></tab-button>
         </div>
+        <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
         <!-- Heading checkboxes stand in for Select All -->
         <label v-if="!headings && !groupbyyear" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
           <input 
           type="checkbox" 
           :id="idPrefix + 'select-all'"
-          :checked="selectedOptions.length === selectableValues.length"
+          :checked="selectAllChecked"
           @click="toggleAll"
           class="form-checkbox"
           >
-          <span :class="['text-sm transition-colors', selectedOptions.length === selectableValues.length ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
+          <span :class="['text-sm transition-colors', selectAllChecked ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
         </label>
         <!-- pr-3 keeps the longest option clear of the scrollbar -->
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
@@ -185,6 +186,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       // Two labels for a switch at the top of the dropdown; flipping it clears the selection and emits toggle-click
       toggletabs: Array,
       toggleside: { type: String, default: 'left' },
+      // No search box above the options, for short lists
+      nosearch: Boolean,
     },
     data(){
       return {
@@ -196,6 +199,7 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         selectedOptions: this.defaultValue || [],
         // A pick waiting on the second-group warning
         pendingSelection: null,
+        searchQuery: '',
       }
     },
     created(){
@@ -264,8 +268,23 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         });
         return rows;
       },
-      // The rows not folded away under a collapsed heading
+      // The codes matching the search, or null when nothing is typed
+      matchingCodes() {
+        const query = this.searchText(this.searchQuery);
+        if(!query){
+          return null;
+        }
+        return new Set((this.values || []).filter(value => {
+          const shown = this.groupbyyear ? this.seasonLabel(value.name) : (value.detail ? this.$t(value.detail) : (value.label || this.$t(value.name)));
+          // Translated heroes and maps match on either name
+          return this.searchText(`${value.name} ${shown} ${value.badge || ''}`).includes(query);
+        }).map(value => value.code));
+      },
+      // The rows not folded away under a collapsed heading; while searching, the matches and their headings
       visibleRows() {
+        if(this.matchingCodes){
+          return this.rows.filter(row => row.heading ? row.codes.some(code => this.matchingCodes.has(code)) : this.matchingCodes.has(row.value.code));
+        }
         if(!this.collapsed){
           return this.rows;
         }
@@ -329,13 +348,25 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
 
         return this.values.filter(value => groups.includes(this.groupby(value.code)));
       },
+      // Select All covers the options the search shows
+      selectAllValues() {
+        return this.matchingCodes ? this.selectableValues.filter(value => this.matchingCodes.has(value.code)) : this.selectableValues;
+      },
+      selectAllChecked() {
+        return this.selectAllValues.length > 0 && this.selectAllValues.every(value => this.selectedOptions.includes(value.code));
+      },
       inputWidth() {
         return this.selectedOptions.length > 3 ? 'auto' : '200px';
       },
     },
     watch: {
+      // Pages that pass back what this emits (Match History's Role and Heroes) would loop on a fresh copy
       defaultValue: function (newVal) {
-        this.selectedOptions = [...newVal];
+        const next = newVal || [];
+        if(next.length === this.selectedOptions.length && next.every(code => this.selectedOptions.includes(code))){
+          return;
+        }
+        this.selectedOptions = [...next];
       },
       selectedOptions: function (newVal) {
         this.$emit('input-changed', { field: this.field || this.text, value: newVal, type: 'multi' });
@@ -359,6 +390,10 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
     methods: {
       // Enter, Space or Down opens the list and moves into it
       openFromKey(event) {
+        if (!this.nosearch && /^[a-z0-9]$/i.test(event.key)) {
+          this.searchQuery += event.key;
+          return;
+        }
         if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return;
         event.preventDefault();
         this.showOptions = true;
@@ -387,6 +422,10 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         const rest = String(name).split(' ').slice(1).join(' ');
         const numbered = rest.match(/^Season (.+)$/);
         return numbered ? this.$t('Season :season', { season: numbered[1] }) : this.$t(rest);
+      },
+      // Lowercase, without accents or punctuation, so dva finds D.Va and etc finds E.T.C.
+      searchText(text) {
+        return String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').toLowerCase();
       },
       patchAge,
       patchDate,
@@ -483,6 +522,14 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         this.selectedOptions = [];
       },
       toggleAll() {
+        if(this.matchingCodes){
+          const codes = this.selectAllValues.map(value => value.code);
+          this.selectedOptions = this.selectAllChecked
+            ? this.selectedOptions.filter(code => !codes.includes(code))
+            : [...this.selectedOptions, ...codes.filter(code => !this.selectedOptions.includes(code))];
+          return;
+        }
+
         let selectable = this.selectableValues;
 
         // Nothing picked yet, so Select All takes the first option's group

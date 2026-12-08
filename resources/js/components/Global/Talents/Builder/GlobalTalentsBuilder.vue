@@ -208,8 +208,11 @@
 
         <!-- Every full build that has the picked talents, from the paths each load already returns -->
         <panel-box v-if="showCombinations && pickedCount" id="build-combinations" :class="['scroll-mt-4 transition-opacity', { 'opacity-60 pointer-events-none': isLoading }]" title="Build combinations" :subtitle="combinationsSubtitle" :divider="false">
+          <template #right>
+            <div v-if="combinations.length" class="ml-auto self-end max-md:hidden"><talent-builds-column-info :raw-win-rate="true"></talent-builds-column-info></div>
+          </template>
           <p v-if="!combinations.length" class="text-subtext">{{ $t('No full builds match these talents.') }}</p>
-          <global-talent-builds-section v-else :talentbuilddata="combinations"></global-talent-builds-section>
+          <global-talent-builds-section v-else :talentbuilddata="combinations" :column-info="false" :raw-win-rate="true" :ads="true" :patreon-user="patreonUser"></global-talent-builds-section>
         </panel-box>
 
         <panel-box v-if="showReplayList" id="matching-replays" :class="['scroll-mt-4', { 'relative md:!rounded-tl-none': replaysLoading }]" title="Matching replays" :subtitle="replaysSubtitle" :skeleton="replaysLoading" :divider="false">

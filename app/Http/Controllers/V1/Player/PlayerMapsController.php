@@ -56,7 +56,7 @@ class PlayerMapsController extends Controller
             'filters' => $this->globalDataService->getFilterData(),
             'patreon' => $this->globalDataService->checkIfSiteFlair($blizz_id, $region),
             'gametypedefault' => $this->globalDataService->getPlayerGameTypeDefault(),
-
+            'heroes' => $this->globalDataService->getHeroes(),
         ]);
     }
 
