@@ -30,7 +30,7 @@
         <button type="button" class="inline-flex items-center text-sm text-lteal link-back" @click="$emit('pick-map', null)">{{ $t('All maps') }}</button>
       </template>
       <template #info>
-        {{ $t("Two heatmaps of your games on the selected map. A replay only records your hero's real position every several seconds, plus the spots where you died or picked up a regen globe. Most other recorded points are estimates: the spot you clicked to move or aim an ability. The first map uses only real positions, so it shows where your hero actually was. The second uses only the click targets. Each side of the map has its own heatmaps, since you start in a different base; the map with the most data is selected first.") }}
+        {{ $t("Two heatmaps of your games on the selected map. A replay only records your hero's real position every several seconds, plus the spots where you died or picked up a regen globe. Most other recorded points are estimates: the spot you clicked to move or aim an ability. The first map uses only real positions, so it shows where your hero actually was. The second uses only the click targets. Each side of the map has its own heatmaps, since you start in a different base. With no single map in the filter, pick one from the map tiles.") }}
       </template>
       <analytics-map-list v-if="selectedMap === null" :count-text="n => $t(':count games', { count: n })" :badge="$t('Most Played')" :highlight="false" :rows="positionsByMap" :prompt="$t('Pick a map to see where you are on it. Everything on this tab then shows that map only.')" :pickable="pickableMaps" @pick="$emit('pick-map', $event)"></analytics-map-list>
       <template v-else>

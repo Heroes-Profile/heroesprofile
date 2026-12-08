@@ -1,12 +1,18 @@
 @extends('layouts.app', $bladeGlobals)
 
 @if ($userinput)
-  @section('title', __(':hero Builds & Talent Stats', ['hero' => $userinput["name"]]))
-  @if ($topbuild && data_get($topbuild, 'games_played'))
-    @section('meta_description', 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $defaulttimeframe[0] . '. The top build wins ' . data_get($topbuild, 'win_rate') . '% over ' . number_format(data_get($topbuild, 'games_played')) . ' games. Talent win rates and popularity at every level.')
-  @else
-    @section('meta_description', 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $defaulttimeframe[0] . '. Talent win rates and popularity at every level.')
-  @endif
+  @section('title', __('Best :hero Builds & Talent Stats — Patch :patch', ['hero' => $userinput["name"], 'patch' => $majorpatch]))
+  @php
+    $metaDescription = ($herogames
+        ? $userinput["name"] . ' builds from ' . number_format($herogames) . ' games on patch ' . $majorpatch
+        : 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $majorpatch)
+      . ', from the largest Heroes of the Storm replay database.'
+      . ($topbuild && data_get($topbuild, 'games_played')
+        ? ' The top build wins ' . data_get($topbuild, 'win_rate') . '% over ' . number_format(data_get($topbuild, 'games_played')) . ' games.'
+        : '')
+      . ' Talent win rates at every level.';
+  @endphp
+  @section('meta_description', $metaDescription)
 @else
   @section('title', __('Heroes of the Storm Talent Stats & Builds'))
   @section('meta_description', 'Heroes of the Storm talent win rates and builds for every hero, by patch, hero level, game mode, map and rank. Pick a hero to see its best builds.')

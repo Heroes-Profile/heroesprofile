@@ -89,7 +89,7 @@ export default {
             ] },
             { heading: this.$t('Definitions'), body: [
               { list: [
-                this.$t('Death map: one dot per death of yours with a recorded position, on the selected map. Colour is the engagement type; hovering shows the game time and whether the death was on the enemy half. Any map can be picked; the one with the most deaths is selected first.'),
+                this.$t('Death map: one dot per death of yours with a recorded position, on the selected map. Colour is the engagement type; hovering shows the game time and whether the death was on the enemy half. With no single map in the filter, the player picks one from tiles showing each map's death count.'),
                 this.$t('Ganked: share of your deaths where one or two enemy players were credited with the kill.'),
                 this.$t('Teamfight: share of your deaths where three or more enemy players were credited with the kill.'),
                 this.$t('No hero killer: deaths with no enemy player credited (minions, structures, mercenaries, bosses). Shown on the map only; these deaths still count in the denominator of every share.'),
@@ -134,8 +134,8 @@ export default {
                 this.$t('Real position: a point where the hero actually stood, taken from the game\'s periodic position updates, death locations or regeneration-globe pickups. Each second keeps only its first real point.'),
                 this.$t('Estimated position: the target point of a move or ability order. It shows where the player clicked, not where the hero was.'),
                 this.$t('Cell: a 4 × 4 map-unit square; its value is the number of points that fall inside it across the player\'s filtered games.'),
-                this.$t('Team 1 / Team 2: the side the player started on. Bases differ by side and the map is not mirrored, so each side is shown separately.'),
-                this.$t('Map list: every map, in alphabetical order; the map with the most real-position data is selected first.'),
+                this.$t('Left base / Right base: the side the player started on, told apart by where the map's structures are. Bases differ by side and the map is not mirrored, so each side is shown separately. When the side can't be told, they show as Team 1 / Team 2.'),
+                this.$t('Map list: with no single map in the filter, every map the player has data on, as tiles in alphabetical order; the player picks one to draw.'),
               ] },
             ] },
             { heading: this.$t('Methods'), body: [

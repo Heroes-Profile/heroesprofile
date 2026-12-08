@@ -80,10 +80,11 @@ trait HandlesAsyncGlobalQueries
     /**
      * What the API endpoint would answer from cache, or null. Never runs the query;
      * a stale hit is returned and queued for refresh like `asyncGlobalResponse()` does.
+     * `$queueOnMiss` also queues the query when nothing is cached yet.
      *
      * @param  array<string, mixed>  $parameters
      */
-    protected function cachedGlobalResult(string $cacheKey, array $gameVersion, string $executeMethod, array $parameters): mixed
+    protected function cachedGlobalResult(string $cacheKey, array $gameVersion, string $executeMethod, array $parameters, bool $queueOnMiss = false): mixed
     {
         if ($this->globalDataService->shouldBypassGlobalCache() || ! $this->globalDataService->usesProductionCaching()) {
             return null;
@@ -92,6 +93,16 @@ trait HandlesAsyncGlobalQueries
         $cached = Cache::store('database')->get($cacheKey);
 
         if ($cached === null) {
+            if ($queueOnMiss && $this->globalDataService->isGlobalAsyncEnabled()) {
+                app(GlobalQueryService::class)->dispatchIfNotPending(
+                    $cacheKey,
+                    static::class,
+                    $executeMethod,
+                    $parameters,
+                    $this->globalDataService->calculateCacheWindow($gameVersion)->ttl
+                );
+            }
+
             return null;
         }
 

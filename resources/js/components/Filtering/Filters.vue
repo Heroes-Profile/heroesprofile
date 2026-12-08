@@ -528,6 +528,13 @@
             @input-changed="handleInputChange" 
             :defaultValue="mirrormatch"
           ></single-select-filter>
+          <!-- Wins or losses -->
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeresult && toggleExtraFilters"
+            :values="filters.match_result"
+            :text="'Result'"
+            @input-changed="handleInputChange"
+            :defaultValue="resultinput"
+          ></single-select-filter>
           <!-- Group Size (advanced, global pages) -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && !groupsizemulti"
             :values="filters.group_size"
@@ -613,6 +620,7 @@
       mirrormatchinput: {
         type: [String, Number]
       },
+      resultinput: String,
       teamonepartyinput: String,
       teamtwopartyinput: String,
       includesingleregion: Boolean,
@@ -640,6 +648,7 @@
       includeherorank: Boolean,
       includerolerank: Boolean,
       includemirror: Boolean,
+      includeresult: Boolean,
       includetalentbuildtype: Boolean,
       includeminimumgames: Boolean,
       includeteamoneparty: Boolean,
@@ -1013,13 +1022,14 @@
           || (this.includeherorank && set(this.herorankinput))
           || (this.includerolerank && set(this.rolerankinput))
           || (this.includemirror && set(this.mirrormatchinput) && this.filters.mirror && String(this.mirrormatchinput) !== String(this.filters.mirror[0].code))
+          || (this.includeresult && set(this.resultinput))
           || (this.includetalentbuildtype && set(this.talentbuildtypeinput) && this.talentbuildtypeinput !== 'Popular')
           || (this.modifiedincludegroupsize && this.groupsizeadvanced && set(groupSize) && ![].concat(groupSize).every(value => value === 'All')));
       },
       // Whether this page has any filter that lives in the advanced row
       hasAdvancedFilters(){
         return !!(this.includestatfilter || this.includeteamoneparty || this.includeteamtwoparty || (this.includeminimumgames && !this.hideadvancedfilteringbutton) || this.includeherolevel || this.includemmrranges || this.includeherorank || this.includerolerank
-          || this.includetalentbuildtype || this.includemirror || (this.modifiedincludegroupsize && this.groupsizeadvanced)
+          || this.includetalentbuildtype || this.includemirror || this.includeresult || (this.modifiedincludegroupsize && this.groupsizeadvanced)
           || this.matchhistorybattletagsearch);
       },
       toggleButtonText(){

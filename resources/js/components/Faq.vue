@@ -210,9 +210,10 @@ const TOPIC_SUBTITLES = {
   'Global Stats & Data': 'Where the numbers come from and how to read them.',
   'Filters': 'What each filter on the site does.',
   'Site Features': 'PreMatch, Friends & Foes, Replay Search and more.',
+  'Player Analytics': 'Access, Coaching, every tab and the replay viewer.',
   'Drafter': 'Suggestions, pick rates and filters in the Drafter.',
   'Leaderboards': 'Requirements, HP Rating and seasons.',
-  'Supporting Heroes Profile': 'Patreon, Analytics, API and open source.',
+  'Supporting Heroes Profile': 'Patreon, API and open source.',
 };
 // Rows per page in the reference tables
 const PER_PAGE = 8;

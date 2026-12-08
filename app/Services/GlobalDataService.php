@@ -85,7 +85,7 @@ class GlobalDataService
     private const HERO_WIN_RATES_ALL_CACHE_VERSION = 1;
 
     // Also bump when a filter list gains an option: the live sites share this cache with their own lists
-    private const FILTER_DATA_CACHE_VERSION = 4;
+    private const FILTER_DATA_CACHE_VERSION = 5;
 
     /**
      * Hour (America/New_York) at/after which the leaderboard "weeks since season start" value
@@ -2022,6 +2022,11 @@ class GlobalDataService
         $filterData->mirror = [
             ['code' => '0', 'name' => 'Exclude'],
             ['code' => '1', 'name' => 'Include'],
+        ];
+
+        $filterData->match_result = [
+            ['code' => 'win', 'name' => 'Wins'],
+            ['code' => 'loss', 'name' => 'Losses'],
         ];
 
         $filterData->talent_build_types = [
