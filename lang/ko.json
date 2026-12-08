@@ -5260,6 +5260,7 @@
     "When it's on, it captures the game window for the first ~15 seconds of the loading screen.": "켜면 로딩 화면의 처음 약 15초 동안 게임 창을 캡처합니다.",
     "When registering for an account, we store a minimal amount of information from you. This includes your name and contact email. We do not store any credit card or payment information. Payment, billing address collection and all credit card processing is handled by Stripe's API.": "계정을 등록할 때 최소한의 정보만 저장합니다. 여기에는 이름과 연락용 이메일이 포함됩니다. 신용카드나 결제 정보는 저장하지 않습니다. 결제, 청구지 주소 수집 및 모든 신용카드 처리는 Stripe API가 담당합니다.",
     "When suspending, also cancel their subscription, refund the unused time and remove d_approved": "정지 시 구독도 취소하고, 미사용 기간을 환불하며 d_approved를 제거",
+    "When the enemy has the bigger party you win :share": "상대 파티가 더 클 때 승률 :share",
     "When the enemy has the bigger stack you win :share": "상대 파티가 더 클 때 승률 :share",
     "When the match was played, as `YYYY-MM-DD HH:MM:SS` UTC.": "경기가 플레이된 시각. `YYYY-MM-DD HH:MM:SS` UTC 형식.",
     "When the queue empties": "대기열이 비었을 때",
