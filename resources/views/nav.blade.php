@@ -12,9 +12,9 @@
      decoding="sync": the image is decoded before the page is drawn, so the fade between pages doesn't catch a frame without it.
      h-11 as the open menu's logo row (#nav-logo), so the logo and button don't move when the menu opens --}}
 <a id="mobile-logo" class="flex shrink-0 items-center h-11 whitespace-nowrap font-logo text-xl sm:text-2xl md:hidden" href="/">
-                <span class="inline-block w-[4.09em] text-center">Heroes</span>
+                <span class="inline-block relative top-[0.1em] w-[4.09em] text-center">Heroes</span>
                 <img class="w-11 sm:w-12 shrink-0 mx-2" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
-                <span class="inline-block w-[4.32em] text-center">Profile</span>
+                <span class="inline-block relative top-[0.1em] w-[4.32em] text-center">Profile</span>
         </a>
         <button  id="mobile-toggle" class="md:hidden absolute right-4 top-1/2 -translate-y-1/2 bg-blue rounded w-11 h-11 flex items-center justify-center text-2xl leading-none" aria-label="{{ __('Open menu') }}">=</button>
          
@@ -33,9 +33,9 @@
             {{-- On one row the links follow it on the left and the buttons take the rest on the right (app.css) --}}
             <div id="nav-logo-wrap" class="contents">
             <a id="nav-logo"class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.675rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
-                <span class="inline-block w-[4.09em] text-center">Heroes</span>
+                <span class="inline-block relative top-[0.1em] w-[4.09em] text-center">Heroes</span>
                 <img class="w-10 max-md:w-11 sm:max-md:w-12 shrink-0 mx-2" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
-                <span class="inline-block w-[4.32em] text-center">Profile</span>
+                <span class="inline-block relative top-[0.1em] w-[4.32em] text-center">Profile</span>
             </a>
             </div>
             <div id="nav-content" class="ml-auto flex justify-between flex-wrap  text-sm md:flex-1 max-md:flex-col max-md:ml-0 max-md:w-full">
