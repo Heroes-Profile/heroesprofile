@@ -8,6 +8,9 @@ import filters from './fixtures/filters.js';
 const heroes = [
     { id: 1, name: 'Abathur', short_name: 'abathur', new_role: 'Support' },
     { id: 2, name: 'Jaina', short_name: 'jaina', new_role: 'Ranged Assassin' },
+    { id: 3, name: 'Muradin', short_name: 'muradin', new_role: 'Tank' },
+    { id: 4, name: 'Uther', short_name: 'uther', new_role: 'Healer' },
+    { id: 5, name: 'Yrel', short_name: 'yrel', new_role: 'Bruiser' },
 ];
 
 beforeEach(() => {
@@ -108,5 +111,44 @@ it('reloads recommendations for the map selected in No data mode', async () => {
     await flushPromises();
     expect(post).toHaveBeenCalledTimes(6);
     expect(post.mock.calls.at(-1)[1].game_map).toEqual(['Dragon Shire']);
+    wrapper.unmount();
+});
+
+it('can skip bans in both phases, then undo or reset the skipped slot', async () => {
+    const wrapper = mountDrafter();
+    await flushPromises();
+    const board = wrapper.getComponent({ name: 'HeroBoard' });
+    const noBan = () => board.findAll('button').find(button => button.text() === 'No Ban');
+
+    await noBan().trigger('click');
+    expect(wrapper.get('button[title="Go back to Your team · Ban 1 · No Ban"]').text()).toBe('—');
+    expect(wrapper.text()).toContain('Enemy team · Ban 1');
+    expect(board.props('heroes').every(hero => !hero.unavailable)).toBe(true);
+
+    await wrapper.get('button[title="Go back to Your team · Ban 1 · No Ban"]').trigger('click');
+    expect(wrapper.find('button[title="Go back to Your team · Ban 1 · No Ban"]').exists()).toBe(false);
+
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    for (let ban = 0; ban < 4; ban++) {
+        await noBan().trigger('click');
+    }
+    expect(noBan()).toBeUndefined();
+    expect(board.props('heroes').every(hero => !hero.unavailable)).toBe(true);
+
+    for (const hero of heroes) {
+        board.vm.$emit('pick', hero);
+        await wrapper.vm.$nextTick();
+    }
+    expect(wrapper.text()).toContain('Enemy team · Ban 3');
+    await noBan().trigger('click');
+    expect(wrapper.text()).toContain('Your team · Ban 3');
+    await noBan().trigger('click');
+    expect(noBan()).toBeUndefined();
+    expect(wrapper.text()).toContain('Enemy team · Pick 3');
+
+    await wrapper.findAll('button').find(button => button.text() === 'Reset draft').trigger('click');
+    expect(noBan()).toBeDefined();
+    expect(wrapper.find('button[title$=" · No Ban"]').exists()).toBe(false);
+    expect(board.props('heroes').every(hero => !hero.unavailable)).toBe(true);
     wrapper.unmount();
 });
