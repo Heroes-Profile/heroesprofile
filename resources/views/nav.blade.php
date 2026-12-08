@@ -32,7 +32,7 @@
              <div id="nav-left" class="flex justify-start items-start flex-wrap max-md:flex-col max-md:items-stretch grow mr-auto max-md:mr-0 max-md:w-full max-md:justify-center">
             {{-- On one row the links follow it on the left and the buttons take the rest on the right (app.css) --}}
             <div id="nav-logo-wrap" class="contents">
-            <a id="nav-logo"class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.375rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
+            <a id="nav-logo"class="flex shrink-0 items-center whitespace-nowrap font-logo text-2xl md:mt-[0.675rem] max-md:self-center max-md:mb-2 max-md:h-11 max-sm:text-xl" href="/">
                 <span class="inline-block w-[4.09em] text-center">Heroes</span>
                 <img class="w-10 max-md:w-11 sm:max-md:w-12 shrink-0 mx-2" src="{{ $navLogo }}" width="96" height="85" decoding="sync" alt="{{ __('Heroes Profile Logo') }}" />
                 <span class="inline-block w-[4.32em] text-center">Profile</span>

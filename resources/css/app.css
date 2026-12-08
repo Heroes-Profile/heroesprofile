@@ -556,10 +556,18 @@ nav .search-component{
   .nav-dropdown.nav-aiming .nav-flyout-wrapper:not(.nav-flyout-held):hover > a:not([class*="bg-"]){
     background: transparent;
   }
-  /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow */
+  /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow. The pill's side
+     padding (--nav-pill-x) is well under half the gap between labels, so a hovered pill keeps clear of the next label */
+  .main-navigation-wrapper{
+    --nav-pill-x: 0.625rem;
+  }
   .main-navigation-wrapper .nav-item > a,
   .main-navigation-wrapper a.nav-item > span{
-    @apply px-2.5 py-1.5 -mx-2.5 -my-1.5 rounded-lg transition-colors;
+    @apply py-1.5 -my-1.5 rounded-lg transition-colors;
+    padding-left: var(--nav-pill-x);
+    padding-right: var(--nav-pill-x);
+    margin-left: calc(-1 * var(--nav-pill-x));
+    margin-right: calc(-1 * var(--nav-pill-x));
   }
   /* Also while its menu is held open (nav-open, utils/navMenuAim.js) with the pointer outside it */
   .main-navigation-wrapper .nav-item:hover > a,
@@ -569,11 +577,11 @@ nav .search-component{
   }
   /* Dropdown edge lines up with the pill's edge, not the label's */
   .main-navigation-wrapper .nav-item > .nav-dropdown{
-    left: -0.625rem;
+    left: calc(-1 * var(--nav-pill-x));
   }
   .main-navigation-wrapper .nav-item > .nav-dropdown.nav-dropdown-flip{
     left: auto;
-    right: -0.625rem;
+    right: calc(-1 * var(--nav-pill-x));
   }
 }
 /* Remove from the recent list: a red button at the foot of the battletag menu, as the nav's other red button */
@@ -736,8 +744,12 @@ input[type="radio"].form-checkbox:checked{
     padding-left: 1rem;
     padding-right: 1rem;
   }
+  /* A narrower hover pill and a slightly wider gap, so a hovered pill still leaves 0.5rem before the next label */
+  .main-navigation-wrapper{
+    --nav-pill-x: 0.375rem;
+  }
   #nav-links.md\:space-x-5 > :not([hidden]) ~ :not([hidden]){
-    margin-left: 0.75rem;
+    margin-left: 0.875rem;
   }
   #nav-buttons{
     gap: 0.5rem;
