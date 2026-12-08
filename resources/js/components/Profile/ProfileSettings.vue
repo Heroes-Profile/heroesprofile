@@ -85,7 +85,7 @@
               <div class="w-full sm:w-2/5 sm:max-w-[20rem] shrink-0">
                 <multi-select-filter :compact="true" :hidelabel="true"
                   :values="filters.game_types_full"
-                  :text="'Game Type'"
+                  :text="'Game Type'" :nosearch="true"
                   @dropdown-closed="dropdownOpen = false; saveSettings()"
                   @input-changed="handleInputChange"
                   :defaultValue="usermultigametype"
@@ -163,7 +163,7 @@
               <div class="w-full sm:w-2/5 sm:max-w-[20rem] shrink-0">
                 <multi-select-filter :compact="true" :hidelabel="true" placeholder="All game types"
                   :values="filters.game_types_full"
-                  :text="'Player Game Type'"
+                  :text="'Player Game Type'" :nosearch="true"
                   @dropdown-closed="dropdownOpen = false; saveSettings()"
                   @input-changed="handleInputChange"
                   :defaultValue="playermultigametype"

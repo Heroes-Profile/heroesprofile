@@ -251,7 +251,7 @@
             <multi-select-filter
               class="mb-4"
               :values="eventTypes"
-              :text="'Show'"
+              :text="'Show'" :nosearch="true"
               :compact="true"
               :defaultValue="defaultTypes"
               @input-changed="shownTypes = $event.value"

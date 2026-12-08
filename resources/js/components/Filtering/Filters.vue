@@ -58,7 +58,7 @@
           <!-- Current Game Type Multiselect-->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegametype"
             :values="globalGameTypes" 
-            :text="'Game Type'" 
+            :text="'Game Type'" :nosearch="true" 
             @input-changed="handleInputChange" 
             :defaultValue="gametype"
           ></multi-select-filter>
@@ -66,7 +66,7 @@
           <!-- All Game Types Multiselect -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegametypefull" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
             :values="filters.game_types_full" 
-            :text="'Game Type'" 
+            :text="'Game Type'" :nosearch="true" 
             @input-changed="handleInputChange" 
             :defaultValue="gametype"
           ></multi-select-filter>
@@ -74,14 +74,14 @@
           <!-- Esports leagues searched as well as the site's replays (Replay Search); none picked, none searched -->
           <multi-select-filter :compact="compact" placeholder="None" v-bind="autoApplyBindings" v-if="includeesports"
             :values="filters.esports || []"
-            :text="'Esports'"
+            :text="'Esports'" :nosearch="true"
             @input-changed="handleInputChange"
           ></multi-select-filter>
 
           <!-- All Game Types Multiselect -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegametypefullcustom"
             :values="filters.game_types_full_add_custom" 
-            :text="'Game Type'" 
+            :text="'Game Type'" :nosearch="true" 
             @input-changed="handleInputChange" 
             :defaultValue="gametype"
           ></multi-select-filter>
@@ -100,7 +100,7 @@
 
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && !groupsizeadvanced && groupsizemulti" :fit="true"
             :values="groupSizeOptions"
-            :text="'Group Size'" :label="'Party Size'"
+            :text="'Group Size'" :nosearch="true" :label="'Party Size'"
             :class="leaderboardOrder('Group Size')"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
@@ -171,7 +171,7 @@
           <!-- Regions Multiselect-->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeregion"
             :values="filters.regions" 
-            :text="'Regions'" 
+            :text="'Regions'" :nosearch="true" 
             :defaultValue="region"
             @input-changed="handleInputChange"
           ></multi-select-filter>
@@ -200,7 +200,7 @@
           <!-- Role, then Heroes; several of each where the page allows it -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="multiheroandrole && modifiedincluderole && !swapRolesFilter"
             :values="filters.role"
-            :text="'Role'"
+            :text="'Role'" :nosearch="true"
             :defaultValue="selectedMultiFilters['Role']"
             @input-changed="handleInputChange"
           ></multi-select-filter>
@@ -461,7 +461,7 @@
           <!-- Hero Level -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeherolevel && toggleExtraFilters && !rankSourceSL"
             :values="filters.hero_level" 
-            :text="'Hero Level'" 
+            :text="'Hero Level'" :nosearch="true" 
             :defaultValue="herolevel"
             @input-changed="handleInputChange"
           ></multi-select-filter>
@@ -473,27 +473,27 @@
             ></number-range-filter>
             <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
-              :text="'HP Player Rank'"
+              :text="'HP Player Rank'" :nosearch="true"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
             <!-- Hero tiers are per hero, so this needs heroes to look up -->
             <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null" v-if="selectedMultiFilters['Heroes'] && selectedMultiFilters['Heroes'].length"
               :values="rankTiersByMmr"
-              :text="'HP Hero Rank'"
+              :text="'HP Hero Rank'" :nosearch="true"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
             <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
-              :text="'HP Role Rank'"
+              :text="'HP Role Rank'" :nosearch="true"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
             <!-- Map tiers are per map: the chosen maps, or every map -->
             <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
               :values="rankTiersByMmr"
-              :text="'HP Map Rank'"
+              :text="'HP Map Rank'" :nosearch="true"
               :showrankinfo="true"
               @input-changed="handleInputChange"
             ></multi-select-filter>
@@ -501,7 +501,7 @@
           <!-- Hero Rank -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeherorank && toggleExtraFilters && !rankSourceSL"
             :values="filters.rank_tiers" 
-            :text="'HP Hero Rank'" 
+            :text="'HP Hero Rank'" :nosearch="true" 
             :showrankinfo="true"
             :defaultValue="herorank"
             @input-changed="handleInputChange"
@@ -509,7 +509,7 @@
           <!-- Role Rank -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includerolerank && toggleExtraFilters && !rankSourceSL"
             :values="filters.rank_tiers" 
-            :text="'HP Role Rank'" 
+            :text="'HP Role Rank'" :nosearch="true" 
             :showrankinfo="true"
             :defaultValue="rolerank"
             @input-changed="handleInputChange"
