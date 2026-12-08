@@ -130,9 +130,7 @@
           </div>
         </div>
 
-        <!-- The draft data failed to load: the error page's card in place of the board -->
-        <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
-        <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
+        <hero-board class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete || boardError ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
@@ -147,7 +145,11 @@
               </span>
             </div>
             <!-- The three best HP Draft Values for this step. It always keeps its place, so the board doesn't move as the draft goes on -->
-            <div v-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !waiting && !topSuggestions.length }]">
+            <div v-if="boardError" role="alert" class="rounded bg-surface-1 px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-3">
+              <span class="min-w-0 break-words">{{ boardError.message || $t('Something broke in the Nexus') }}</span>
+              <custom-button text="Try again" color="teal" :ignoreclick="true" @click="boardError.retry"></custom-button>
+            </div>
+            <div v-else-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !waiting && !topSuggestions.length }]">
               <loading-component v-if="waiting" :compact="true" :textoverride="true">{{ $t('Loading draft options...') }}</loading-component>
               <template v-else>
               <div class="flex flex-col">
@@ -348,7 +350,7 @@ export default {
       return Object.fromEntries(this.heroes.map(hero => [hero.id, hero]));
     },
     suggestions() {
-      if (this.draftComplete) return [];
+      if (this.draftComplete || this.boardError) return [];
       if (this.mockDraft) {
         return this.heroes
           .filter(hero => !this.pickedIds.includes(hero.id))
@@ -373,10 +375,10 @@ export default {
     },
     // Compositions only matter once the draft reaches them
     boardError() {
-      return this.loadError || (this.needsCompositions ? this.compositionsLoadError : null);
+      return this.mockDraft ? null : this.loadError || (this.needsCompositions ? this.compositionsLoadError : null);
     },
     waiting() {
-      return this.isLoading || (this.needsCompositions && this.compositionsLoading);
+      return !this.mockDraft && (this.isLoading || (this.needsCompositions && this.compositionsLoading));
     },
     compositionData() {
       if (this.mockDraft || this.loadError || this.currentPick < 6 || this.draftComplete) return null;
@@ -456,7 +458,7 @@ export default {
     },
     setMockDraft(mock) {
       this.mockDraft = mock;
-      if (!mock && !Object.keys(this.heroStats).length) {
+      if (!mock) {
         this.loadBaseData();
       }
     },
@@ -470,7 +472,7 @@ export default {
       return hero ? { backgroundImage: 'url(/images/heroes/' + hero.short_name + '.png)' } : {};
     },
     pickHero(hero) {
-      if (this.waiting || this.draftComplete) return;
+      if (this.waiting || this.boardError || this.draftComplete) return;
 
       this.picks.push({ heroId: hero.id, auto: false });
 
@@ -539,33 +541,40 @@ export default {
       this.compositionsLoading = true;
       this.compositionsLoadError = null;
 
+      const load = async (url, parameters = {}) => {
+        const { data } = await this.$globalAsyncPost(url, { ...this.filterParameters(), ...parameters });
+        if (data?.status === 'failure to validate inputs') {
+          throw new Error(data.status);
+        }
+        return data;
+      };
+
       // Same parameters the Global Hero Stats page sends, so both share its cache entry
       const baseRequests = Promise.all([
-        this.$globalAsyncPost('/api/v1/global/hero', {
-          ...this.filterParameters(),
+        load('/api/v1/global/hero', {
           statfilter: 'win_rate',
           role: null,
           hero: null,
           mirror: 0,
           groupsize: [],
         }),
-        this.$globalAsyncPost('/api/v1/drafter/draft-order', this.filterParameters()),
+        load('/api/v1/drafter/draft-order'),
       ]);
 
       // Slower and not needed until pick 6, so it's sent last and doesn't hold up the first suggestions
-      this.$globalAsyncPost('/api/v1/drafter/composition', { ...this.filterParameters(), mirror: 0 })
-        .then(response => { if (loadId === this.loadId) this.compositions = response.data || {}; })
+      load('/api/v1/drafter/composition', { mirror: 0 })
+        .then(data => { if (loadId === this.loadId) this.compositions = data || {}; })
         .catch(error => { if (loadId === this.loadId) this.compositionsLoadError = this.$loadError(error, () => this.loadBaseData()); })
         .finally(() => { if (loadId === this.loadId) this.compositionsLoading = false; });
 
       try {
-        const [statsResponse, orderResponse] = await baseRequests;
+        const [heroData, draftOrder] = await baseRequests;
         if (loadId !== this.loadId) return;
 
-        const stats = statsResponse.data.data || [];
+        const stats = heroData.data || [];
         this.totalGames = stats.reduce((sum, row) => sum + row.games_played, 0) / 10;
         this.heroStats = Object.fromEntries(stats.map(row => [row.hero_id, row]));
-        this.draftOrder = orderResponse.data || {};
+        this.draftOrder = draftOrder || {};
       } catch (error) {
         if (loadId === this.loadId) this.loadError = this.$loadError(error, () => this.loadBaseData());
       } finally {
