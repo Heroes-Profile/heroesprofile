@@ -4,7 +4,7 @@
   <div :class="['relative', { 'z-50': open }]">
     <!-- Dims the page behind the open panel so it stands off the table; a click on it closes the panel -->
     <div v-if="open" class="fixed inset-0 bg-black/50" @click="open = false"></div>
-    <custom-button class="relative min-w-[11.75rem]" @click="toggle" :text="open ? 'Hide columns' : 'Choose columns'" :alt="open ? 'Hide columns' : 'Choose columns'" :ignoreclick="true"></custom-button>
+    <custom-button :class="['relative min-w-[11.75rem]', { 'min-h-[2.375rem]': small }]" :size="small ? 'small' : null" @click="toggle" :text="open ? 'Hide columns' : 'Choose columns'" :alt="open ? 'Hide columns' : 'Choose columns'" :ignoreclick="true"></custom-button>
 
     <!-- Phones: centred over the backdrop, since the button can sit anywhere in the header -->
     <div v-if="open" class="md:absolute md:right-0 md:top-full md:mt-[1.125rem] max-md:fixed max-md:inset-x-4 max-md:top-1/2 max-md:-translate-y-1/2 max-md:max-h-[85dvh] max-md:overflow-y-auto z-50 md:w-[min(77.5rem,calc(100vw-2rem))] bg-surface-4 border border-surface-3 rounded shadow-2xl p-4 md:p-[1.5625rem] flex flex-col gap-5 text-sm">
@@ -64,6 +64,8 @@ export default {
     replaceAtCap: { type: Boolean, default: false },
     // The shown columns in the order they were turned on, for replaceAtCap; otherwise the stats' own order
     selectedOrder: { type: Array, default: null },
+    // As tall as a toggle (tab-button) beside it
+    small: { type: Boolean, default: false },
   },
   emits: ['apply'],
   data() {

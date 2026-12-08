@@ -4,25 +4,29 @@
   <!-- Phones: a card per build, its talents, numbers and copy button stacked, so nothing has to shrink to fit -->
   <div class="md:hidden flex flex-col gap-2">
     <!-- copyOnly: the talents and numbers side by side where they fit, and just the copy button, not the code -->
-    <div v-for="(row, index) in talentbuilddata" :key="index" :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col']">
+    <template v-for="(row, index) in talentbuilddata" :key="index">
+    <!-- An ad every 50 builds, as on the leaderboard; only in whichever list is showing, so the ids don't repeat -->
+    <dynamic-banner-ad v-if="ads && phone && !patreonUser && index != 0 && index % 50 === 0" :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad>
+    <div :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col']">
       <!-- As wide as all seven talents; the numbers drop below when they don't fit beside them -->
       <div ref="mobiletalents" :class="['min-w-0 overflow-clip', { 'max-w-full': copyOnly }]"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
       <!-- Packed to the left, not spread over the card: inside the Global Hero table the card is as wide as the table -->
       <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Games') }}</span><span class="font-semibold tabular-nums">{{ getValueLocal(row.games_played) }}</span></span>
-        <span class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Win chance') }}</span><span class="font-semibold tabular-nums">{{ (Number(row.win_rate) || 0).toFixed(2) }}%</span></span>
+        <span class="flex flex-col"><span class="text-xs text-subtext">{{ rawWinRate ? $t('Win rate') : $t('Win chance') }}</span><span class="font-semibold tabular-nums">{{ (Number(row.win_rate) || 0).toFixed(2) }}%</span></span>
         <span v-if="heroWinRate != null" class="flex flex-col"><span class="text-xs text-subtext">{{ $t('vs hero avg') }}</span><span :class="['font-semibold tabular-nums', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</span></span>
         <span v-else class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Confidence') }}</span><span class="tabular-nums text-subtext">{{ confidenceText(row) }}</span></span>
       </div>
       <span v-if="statfilter && statfilter != 'win_rate'" class="text-xs text-subtext">{{ statFilterLabel(statfilter) }}: {{ getValueLocal(row.total_filter_type) }}</span>
       <build-code :build="row" :hero="row.hero" show="code" :align="copyOnly ? 'end' : 'start'" :copy-only="copyOnly" :class="{ 'ml-auto': copyOnly }"></build-code>
     </div>
+    </template>
     <p v-if="copyOnly" class="text-xs text-subtext">{{ $t('Tap the copy button to put the build code in your clipboard, then paste it in game chat.') }}</p>
   </div>
   <div id="table-container2" ref="tablecontainer2" class="min-w-0 max-md:hidden">
     <!-- What the columns mean, right-aligned above the table, unless the page shows it in its own header -->
     <div v-if="columnInfo" class="flex justify-end mb-4">
-      <talent-builds-column-info :hero-win-rate="heroWinRate"></talent-builds-column-info>
+      <talent-builds-column-info :hero-win-rate="heroWinRate" :raw-win-rate="rawWinRate"></talent-builds-column-info>
     </div>
     <table class="w-full rounded-table" ref="responsivetable2">
       <thead>
@@ -30,7 +34,7 @@
           <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Build') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('Games') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">
-            {{ $t('Win chance') }}
+            {{ rawWinRate ? $t('Win rate') : $t('Win chance') }}
           </th>
           <th v-if="heroWinRate != null" class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('Win chance against the hero\'s win rate in these filters')">{{ $t('vs hero avg') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('How far the win chance could be off, from how many games it is based on (95% confidence)')">{{ $t('Confidence') }}</th>
@@ -39,7 +43,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(row, index) in talentbuilddata" :key="index">
+        <template v-for="(row, index) in talentbuilddata" :key="index">
+        <tr v-if="ads && !phone && !patreonUser && index != 0 && index % 50 === 0">
+          <td colspan="7">
+            <dynamic-banner-ad :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad>
+          </td>
+        </tr>
+        <tr>
           <td class="py-2.5 px-4"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></td>
           <td class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row.games_played) }}</td>
           <td class="py-2.5 px-4"><stat-bar class="min-w-[9rem]" :value="Number(row.win_rate) || 0" :display-text="(Number(row.win_rate) || 0).toFixed(2)" suffix="%" color="teal"></stat-bar></td>
@@ -48,6 +58,7 @@
           <td v-if="statfilter && statfilter != 'win_rate'" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row.total_filter_type) }}</td>
           <td class="py-2.5 px-4 text-center"><build-code :build="row" :hero="row.hero" show="code" align="center"></build-code></td>
         </tr>
+        </template>
       </tbody>
     </table>
   </div>
@@ -75,10 +86,17 @@ export default {
     copyOnly: { type: Boolean, default: false },
     // The "What the columns mean" button above the table; off where the page puts it in its header (Talents)
     columnInfo: { type: Boolean, default: true },
+    // Plain win rates of games that reached level 20 (the Talent Builder), labelled Win rate, not Win chance
+    rawWinRate: { type: Boolean, default: false },
+    // An ad every 50 builds, as on the leaderboard (long lists only: the Talent Builder's combinations)
+    ads: { type: Boolean, default: false },
+    patreonUser: Boolean,
   },
   data() {
     return {
       windowWidth: window.innerWidth,
+      // Phones get the cards, larger screens the table; the ads go only in the one that shows
+      phone: window.matchMedia('(max-width: 767px)').matches,
     };
   },
 

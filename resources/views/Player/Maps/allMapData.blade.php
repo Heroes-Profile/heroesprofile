@@ -19,6 +19,7 @@
     :esport="{{ json_encode($esport ?? null) }}"
     :esportfilters="{{ json_encode($esportfilters ?? null) }}"
     :gametypedefault="{{ json_encode($gametypedefault) }}" 
+    :heroes="{{ json_encode($heroes ?? []) }}"
 
   ></player-maps-all-stats>
 @endsection

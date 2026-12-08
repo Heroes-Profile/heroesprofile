@@ -5,7 +5,61 @@
     <div v-if="!selectedHero">
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
       <page-heading scope="Global" :heading="'Hero Map Win Rates'" :subheading="'Win rates by map'"></page-heading>
-      <hero-selection :heroes="heroes"></hero-selection>
+      <div class="flex flex-col gap-6">
+        <hero-selection :heroes="heroes" @search="heroSearchQuery = $event" @role="heroRole = $event"></hero-selection>
+
+        <!-- Every hero's win rate on each map, narrowed by the picker's search and role, as Talents' builds table -->
+        <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8">
+          <panel-box title="All heroes by map" :subtitle="defaulttimeframe && defaulttimeframe.length ? $t('Win rate on each map · Patch :patch. Click a column to sort.', { patch: defaulttimeframe[0] }) : 'Win rate on each map. Click a column to sort.'">
+            <div v-if="!allData" class="flex flex-col gap-4">
+              <loading-component v-if="!allLoadError" :compact="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
+              <error-card v-else :status="allLoadError.status" :message="allLoadError.message" @retry="allLoadError.retry"></error-card>
+              <table-skeleton v-if="!allLoadError" :bare="true" :rows="15" :columns="['hero', 'stat', 'stat', 'stat', 'stat', 'stat', 'stat', 'stat', 'stat']"></table-skeleton>
+            </div>
+            <div v-else class="flex flex-col gap-3">
+            <!-- The most played maps to start; the rest can be turned on. Then Sort by and the legend: coloured as the Party matchups, grey under lowSampleGames games -->
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-subtext">
+              <span class="flex items-center gap-2">{{ $t('Maps') }}<span class="w-56"><multi-select-filter :compact="true" :hidelabel="true" :text="'Maps'" :values="allMapOptions" :defaultValue="allMapDefaults" @input-changed="allMaps = $event.value"></multi-select-filter></span></span>
+              <span class="flex items-center gap-2">{{ $t('Sort by') }}<tab-button :small="true" :dark="true" :tabs="sortStatTabs" :overridedefaultside="allSortStat" :ignoreclick="true" @tab-click="allSortStat = $event"></tab-button></span>
+              <span v-for="item in legend" :key="item.label" class="flex items-center gap-2">
+                <span :class="['w-4 h-4 rounded-[0.25rem]', item.swatch]"></span>
+                <span>{{ $t(item.label, typeof item.value === 'object' ? item.value : { value: item.value }) }}</span>
+              </span>
+            </div>
+            <scroll-hint-container>
+              <table class="w-full rounded-table sticky-first-column">
+                <thead>
+                  <tr>
+                    <th :class="['py-2 px-3 text-left text-sm leading-4 whitespace-nowrap cursor-pointer', { 'bg-teal text-white': allSortKey === 'name' }]" tabindex="0" @click="sortAll('name')" @keydown.enter.prevent="sortAll('name')" @keydown.space.prevent="sortAll('name')">
+                      {{ $t('Hero') }}<sort-indicator column="name" :sort-key="allSortKey" :sort-dir="allSortDir"></sort-indicator>
+                    </th>
+                    <th v-for="map in shownAllMaps" :key="map.map_id" :class="['py-2 px-2 text-center text-sm leading-4 min-w-[6rem] cursor-pointer', { 'bg-teal text-white': allSortKey === String(map.map_id) }]" tabindex="0" @click="sortAll(String(map.map_id))" @keydown.enter.prevent="sortAll(String(map.map_id))" @keydown.space.prevent="sortAll(String(map.map_id))">
+                      {{ $mapName(map.name) }}<sort-indicator :column="String(map.map_id)" :sort-key="allSortKey" :sort-dir="allSortDir"></sort-indicator>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="text-center">
+                  <tr v-for="row in shownAllRows" :key="row.hero.id">
+                    <td class="py-2 px-3 text-left">
+                      <a :href="`/Global/Hero/Maps/${encodeURIComponent(row.hero.name)}`" class="flex items-center font-medium link-row">
+                        <hero-image-wrapper :hero="row.hero" :includehover="false"></hero-image-wrapper><span class="max-md:hidden ml-2 whitespace-nowrap">{{ $heroName(row.hero) }}</span>
+                      </a>
+                    </td>
+                    <td v-for="map in shownAllMaps" :key="map.map_id" class="py-1.5 px-1.5 tabular-nums">
+                      <div v-if="row.maps[map.map_id]" :class="['rounded-lg px-2 py-1.5', cellClass(row.maps[map.map_id])]">
+                        <div class="font-semibold">{{ row.maps[map.map_id].win_rate.toFixed(2) }}%</div>
+                        <div class="text-xs text-subtext">{{ $t(':played games', { played: row.maps[map.map_id].games_played.toLocaleString('en-US') }) }}</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="!shownAllRows.length" class="text-center text-subtext py-6">{{ $t('No heroes match.') }}</p>
+            </scroll-hint-container>
+            </div>
+          </panel-box>
+        </div>
+      </div>
     </div>
 
     <div v-else>
@@ -138,6 +192,12 @@
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../../utils/scaleTable';
+
+// How many of the most played maps start ticked: as many as fit across the screen
+const DEFAULT_MAP_COUNT = () => {
+  const width = window.innerWidth;
+  return width < 768 ? 3 : width < 1024 ? 5 : width < 1440 ? 7 : 10;
+};
   export default {
     name: 'GlobalHeroMapStats',
     components: {
@@ -177,6 +237,20 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
         herorank: null,
         rolerank: null,
         mirrormatch: 0,
+        allData: null,
+        allLoadError: null,
+        allSortKey: 'name',
+        allSortDir: 'asc',
+        heroSearchQuery: '',
+        heroRole: 'All',
+        // The picked maps; null until the dropdown sends its first pick
+        allMaps: null,
+        // The Party matchups' win rate bands, and the games under which a cell is grey (as the player Map page)
+        bands: { high: 52, low: 48, red: 42 },
+        lowSampleGames: 10,
+        // What a map column sorts the heroes by
+        allSortStat: 'win_rate',
+        sortStatTabs: [{ key: 'win_rate', text: 'Win rate' }, { key: 'games_played', text: 'Games' }],
       }
     },
     created(){
@@ -191,6 +265,8 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
       if(this.inputhero){
         this.selectedHero = this.inputhero;
         this.getData();
+      } else {
+        this.getAllData();
       }
     },
     mounted() {
@@ -233,6 +309,54 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
       // The server only sends change for one unfiltered patch and game type
       showWinRateChange() {
         return Array.isArray(this.data) && this.data.some(row => row.win_rate_change !== null && row.win_rate_change !== undefined);
+      },
+      legend() {
+        return [
+          { label: ':value% and higher', value: this.bands.high, swatch: 'bg-teal/25 border border-teal/50' },
+          { label: ':low% to :high%', value: { low: this.bands.red, high: this.bands.low }, swatch: 'bg-yellow/25 border border-yellow/50' },
+          { label: 'Under :value%', value: this.bands.red, swatch: 'bg-red/25 border border-red/50' },
+          { label: 'Grey — fewer than :value games', value: this.lowSampleGames, swatch: 'bg-surface-3 border border-subtext/60' },
+        ];
+      },
+      // Alphabetical, by the shown name
+      allMapOptions() {
+        if (!this.allData) return [];
+        return this.allData.maps.map(map => ({ code: map.map_id, name: map.name, label: this.$mapName(map.name) }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+      },
+      // The most played maps: every hero's games on the map added up
+      allMapDefaults() {
+        if (!this.allData) return [];
+        const games = id => this.allData.heroes.reduce((sum, row) => sum + (row.maps[id]?.games_played || 0), 0);
+        return this.allData.maps.map(map => ({ id: map.map_id, games: games(map.map_id) }))
+          .sort((a, b) => b.games - a.games).slice(0, DEFAULT_MAP_COUNT()).map(map => map.id);
+      },
+      shownAllMaps() {
+        const picked = this.allMaps ?? this.allMapDefaults;
+        return this.allData.maps.filter(map => picked.includes(map.map_id));
+      },
+      // Heroes with games, narrowed by the picker's search and role, in the chosen order
+      shownAllRows() {
+        if (!this.allData) return [];
+        const strip = text => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const q = strip(this.heroSearchQuery);
+        const byId = Object.fromEntries(this.allData.heroes.map(row => [row.hero_id, row.maps]));
+        const rows = this.heroes
+          .filter(hero => byId[hero.id]
+            && (this.heroRole === 'All' || hero.new_role === this.heroRole)
+            && (!q || [hero.name, this.$heroName(hero)].some(name => strip(name).includes(q))))
+          .map(hero => ({ hero, maps: byId[hero.id] }));
+        const dir = this.allSortDir === 'asc' ? 1 : -1;
+        return rows.sort((a, b) => {
+          if (this.allSortKey === 'name') {
+            return dir * this.$heroName(a.hero).localeCompare(this.$heroName(b.hero));
+          }
+          // No games on the map: always last
+          const valA = a.maps[this.allSortKey]?.[this.allSortStat] ?? null;
+          const valB = b.maps[this.allSortKey]?.[this.allSortStat] ?? null;
+          if (valA === null || valB === null) return valA === null ? (valB === null ? 0 : 1) : -1;
+          return dir * (valA - valB);
+        });
       },
       sortedData() {
         if (!this.sortKey) return this.data;
@@ -316,6 +440,40 @@ import { scaleTableToFit } from '../../../../utils/scaleTable';
               }
             });
           }
+        }
+      },
+      // As the Party matchups' tiles; grey when there are too few games to go by
+      cellClass(cell) {
+        if (cell.games_played < this.lowSampleGames) return 'bg-surface-3 text-subtext';
+        if (cell.win_rate >= this.bands.high) return 'bg-teal/25 text-win';
+        if (cell.win_rate < this.bands.red) return 'bg-red/25 text-lred';
+        if (cell.win_rate <= this.bands.low) return 'bg-yellow/25 text-lyellow';
+        return 'text-header';
+      },
+      async getAllData(){
+        this.allLoadError = null;
+        try{
+          const response = await this.$globalAsyncPost("/api/v1/global/hero/map/all", {
+            timeframe_type: this.defaulttimeframetype,
+            timeframe: this.defaulttimeframe,
+            game_type: this.gametypedefault,
+            mirror: 0,
+          });
+          if(response.data.status == "failure to validate inputs"){
+            throw new Error("Failure to validate inputs");
+          }
+          this.allData = response.data;
+        }catch(error){
+          this.allLoadError = this.$loadError(error, () => this.getAllData());
+        }
+      },
+      // A map's column sorts highest first, the hero column A to Z; a second click reverses it
+      sortAll(key) {
+        if (key !== this.allSortKey) {
+          this.allSortKey = key;
+          this.allSortDir = key === 'name' ? 'asc' : 'desc';
+        } else {
+          this.allSortDir = this.allSortDir === 'asc' ? 'desc' : 'asc';
         }
       },
       cancelAxiosRequest() {

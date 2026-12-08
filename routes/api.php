@@ -191,6 +191,7 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('global/leaderboard/calculate/rating', [GlobalLeaderboardController::class, 'getLeaderboardRating']);
 
     Route::post('global/hero/map', [GlobalHeroMapStatsController::class, 'getHeroStatMapData']);
+    Route::post('global/hero/map/all', [GlobalHeroMapStatsController::class, 'getAllHeroesMapData']);
 
     Route::post('global/matchups', [GlobalHeroMatchupStatsController::class, 'getHeroMatchupData']);
 
