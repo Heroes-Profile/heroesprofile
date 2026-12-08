@@ -174,6 +174,7 @@ class PlayerMatchHistory extends Controller
             'start_date' => ['sometimes', 'nullable', new DateInputValidation],
             'end_date' => ['sometimes', 'nullable', new DateInputValidation],
             'stack_size' => ['sometimes', 'nullable', 'string', 'in:All,Solo,Duo,3 Players,4 Players,5 Players'],
+            'result' => 'sometimes|nullable|in:win,loss',
             'pagination_page' => 'required|integer|min:1',
             'ff_blizzid' => 'sometimes|nullable|integer',
             'ff_region' => 'sometimes|nullable|integer',
@@ -253,10 +254,15 @@ class PlayerMatchHistory extends Controller
             '5 Players' => 5,
             default => null,
         };
+        $winner = match ($request['result'] ?? null) {
+            'win' => 1,
+            'loss' => 0,
+            default => null,
+        };
         $ff_blizzid = $request['ff_blizzid'] ?? null;
         $ff_region = $request['ff_region'] ?? null;
 
-        return function ($query) use ($game_type, $role, $hero, $game_map, $season, $startDate, $endDate, $stack_size, $ff_blizzid, $ff_region) {
+        return function ($query) use ($game_type, $role, $hero, $game_map, $season, $startDate, $endDate, $stack_size, $winner, $ff_blizzid, $ff_region) {
             $query->whereIn('replay.game_type', $game_type)
                 ->tap(function ($query) use ($season, $startDate, $endDate) {
                     $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate, 'replay.game_date');
@@ -276,6 +282,7 @@ class PlayerMatchHistory extends Controller
                         ? $query->whereIn('player.stack_size', $stack_size)
                         : $query->where('player.stack_size', $stack_size);
                 })
+                ->when(! is_null($winner), fn ($query) => $query->where('player.winner', $winner))
                 ->when($ff_blizzid && $ff_region, function ($query) use ($ff_blizzid, $ff_region) {
                     return $query->where('replay.region', $ff_region)
                         ->whereExists(fn ($sub) => $sub->select(DB::raw(1))
@@ -554,6 +561,7 @@ class PlayerMatchHistory extends Controller
             'start_date' => $request['start_date'],
             'end_date' => $request['end_date'],
             'stack_size' => $request['stack_size'],
+            'result' => $request['result'],
             'ff_blizzid' => $request['ff_blizzid'],
             'ff_region' => $request['ff_region'],
         ];

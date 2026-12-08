@@ -85,6 +85,9 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         $initialTalentData = null;
         $initialBuildData = null;
+        $majorBuildData = null;
+        $heroGames = 0;
+        $majorPatch = implode('.', array_slice(explode('.', $defaultTimeframe), 0, 2));
 
         // Default view only: anything in the query string means the page asks for something else.
         if ($userinput && empty($request->query())) {
@@ -113,6 +116,28 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'executeGlobalHeroTalentBuildData',
                 $buildParameters
             );
+
+            // Search snippet's numbers come from the whole major patch, not the newest build
+            $majorParameters = array_merge($parameters, ['timeframe_type' => 'major', 'timeframe' => [$majorPatch]]);
+            $majorBuildParameters = array_merge($buildParameters, ['timeframe_type' => 'major', 'timeframe' => [$majorPatch]]);
+            $majorGameVersion = $this->globalDataService->getTimeframeFilterValues('major', [$majorPatch]);
+            $majorVersionIds = $this->gameVersionIds($majorGameVersion);
+            $majorTalentData = $this->cachedGlobalResult(
+                $this->globalCacheKey('GlobalHeroTalentStats', $majorVersionIds, $majorParameters, self::TALENT_STATS_CACHE_VERSION),
+                $majorGameVersion,
+                'executeGlobalHeroTalentData',
+                $majorParameters,
+                true
+            );
+            $majorBuildData = $this->cachedGlobalResult(
+                $this->globalCacheKey('GlobalHeroTalentStatsBuilds', $majorVersionIds, $majorBuildParameters, self::BUILDS_CACHE_VERSION),
+                $majorGameVersion,
+                'executeGlobalHeroTalentBuildData',
+                $majorBuildParameters,
+                true
+            );
+            // Every game picks a level 1 talent
+            $heroGames = $majorTalentData ? (int) collect(data_get($majorTalentData, 1))->sum('games_played') : 0;
 
             // Embedded in the page, so they miss the API's LocalizeGameStrings middleware
             $locale = App::getLocale();
@@ -144,7 +169,9 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'urlparameters' => $request->all(),
                 'initialtalentdata' => $initialTalentData,
                 'initialbuilddata' => $initialBuildData,
-                'topbuild' => $initialBuildData ? collect($initialBuildData)->first() : null,
+                'topbuild' => $majorBuildData ? collect($majorBuildData)->first() : null,
+                'majorpatch' => $majorPatch,
+                'herogames' => $heroGames,
             ]);
     }
 

@@ -27,6 +27,8 @@
         :includegroupsize="true"
         :groupsizeadvanced="true"
         :groupSizeDefaultValue="stack_size || 'All'"
+        :includeresult="true"
+        :resultinput="result"
         :matchhistorybattletagsearch="true"
         :ffbattletaginput="ffBattletag"
         :ffblizzidinput="ffBlizzid"
@@ -150,6 +152,7 @@ export default {
       startdate: null,
       enddate: null,
       stack_size: null,
+      result: null,
       sortKey: '',
       sortDir: 'desc',
       gametype: null,
@@ -169,6 +172,7 @@ export default {
     this.gamemap = this.$urlList(url, 'map', maps) || this.$urlList(url, 'game_map', maps);
     this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
     this.stack_size = this.$urlList(url, 'group_size', this.filters.group_size.map(size => size.code).filter(code => code !== 'All'))?.[0] ?? null;
+    this.result = this.$urlList(url, 'result', this.filters.match_result.map(result => result.code))?.[0] ?? null;
     if (this.$urlValue(url, 'ff_battletag')) {
       this.ffBattletag = this.$urlValue(url, 'ff_battletag');
       this.ffBlizzid = this.$urlValue(url, 'ff_blizzid');
@@ -244,6 +248,7 @@ export default {
           start_date: this.startdate,
           end_date: this.enddate,
           stack_size: this.stack_size,
+          result: this.result,
           ff_blizzid: this.ffBlizzid,
           ff_region: this.ffRegion,
         }, 
@@ -288,13 +293,14 @@ export default {
       this.enddate = filteredData.single["To Date"] || null;
       // Group Size only comes through once it's changed; until then the one from the URL stands
       this.stack_size = filteredData.single["Group Size"] !== undefined ? (filteredData.single["Group Size"] && filteredData.single["Group Size"] !== 'All' ? filteredData.single["Group Size"] : null) : this.stack_size;
+      this.result = filteredData.single.Result !== undefined ? (filteredData.single.Result || null) : this.result;
       this.gametype = filteredData.multi["Game Type"] ? Array.from(filteredData.multi["Game Type"]) : this.gametype;
       this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
       this.ffBattletag = filteredData.ffBattletag || null;
       this.ffBlizzid = filteredData.ffBlizzid || null;
       this.ffRegion = filteredData.ffRegion || null;
       this.$setFilterUrl({
-        game_type: this.gametype, hero: this.hero, role: this.role, map: this.gamemap, season: this.season, group_size: this.stack_size,
+        game_type: this.gametype, hero: this.hero, role: this.role, map: this.gamemap, season: this.season, group_size: this.stack_size, result: this.result,
         ff_battletag: this.ffBattletag, ff_blizzid: this.ffBattletag ? this.ffBlizzid : null, ff_region: this.ffBattletag ? this.ffRegion : null,
       });
 

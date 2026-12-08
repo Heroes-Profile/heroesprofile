@@ -77,7 +77,7 @@
               </div>
               <div v-else>
                 <p class="font-bold">{{ $t('HP Rating') }}</p>
-                <p>{{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season, each measured against the other players on this leaderboard. Games played is capped relative to the top players, so playing lots of games alone can't carry someone to the top.") }}
+                <p>{{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season. Games played is measured against the most active players on this leaderboard and capped, so playing lots of games alone can't carry someone to the top.") }}
                   <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
                 </p>
               </div>

@@ -183,6 +183,8 @@
 
             <custom-button v-if="pickedCount" class="w-full font-semibold" color="teal" :text="'Find matching replays'" :alt="'Find matching replays'" :ignoreclick="true" @click="findReplays"></custom-button>
             <span v-else class="btn bg-teal w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')">{{ $t('Find matching replays') }}</span>
+            <custom-button v-if="pickedCount" class="w-full font-semibold" :text="'Show build combinations'" :alt="'Show build combinations'" :ignoreclick="true" @click="showBuildCombinations"></custom-button>
+            <span v-else class="btn w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')">{{ $t('Show build combinations') }}</span>
 
             <!-- The talent most games took on each open level -->
             <div v-if="suggestions.length" class="flex flex-col gap-2 pt-4 border-t border-surface-3">
@@ -203,6 +205,12 @@
             </div>
           </panel-box>
         </div>
+
+        <!-- Every full build that has the picked talents, from the paths each load already returns -->
+        <panel-box v-if="showCombinations && pickedCount" id="build-combinations" :class="['scroll-mt-4 transition-opacity', { 'opacity-60 pointer-events-none': isLoading }]" title="Build combinations" :subtitle="combinationsSubtitle" :divider="false">
+          <p v-if="!combinations.length" class="text-subtext">{{ $t('No full builds match these talents.') }}</p>
+          <global-talent-builds-section v-else :talentbuilddata="combinations"></global-talent-builds-section>
+        </panel-box>
 
         <panel-box v-if="showReplayList" id="matching-replays" :class="['scroll-mt-4', { 'relative md:!rounded-tl-none': replaysLoading }]" title="Matching replays" :subtitle="replaysSubtitle" :skeleton="replaysLoading" :divider="false">
           <template #title>
@@ -309,6 +317,7 @@ import { toRaw } from 'vue';
         builddata: null,
         paths: null,
         pathsOpen: false,
+        showCombinations: false,
         infoText1: "Pick a talent in any tier below to start. The tool will calculate talent win rates dynamically as you change your build choices.",
         infoText2: "Build win chance and win rate, along with games played by the build can be found below the talents.",
         clickedData: {
@@ -388,6 +397,27 @@ import { toRaw } from 'vue';
         const names = this.builddata ? LEVEL_KEYS.map(key => this.builddata[key]).filter(Boolean).map(talent => this.$talentName(talent)) : [];
         return names.length ? this.$t('Games where :hero took :talents.', { hero: this.$heroName(this.selectedHero), talents: names.join(', ') }) : '';
       },
+      // Full level 20 builds among the loaded paths, most played first, as the builds table wants them
+      combinations() {
+        if (!this.paths || !this.data) {
+          return [];
+        }
+        const talents = {};
+        Object.values(this.data).forEach(level => Object.values(level).forEach(talent => { talents[talent.talent_id] = talent; }));
+        // Paths with a talent no longer in the game are left out, there's nothing to draw for it
+        return this.paths
+          .filter(path => path.talents.length === 7 && path.talents.every(id => talents[id]))
+          .sort((a, b) => b.games_played - a.games_played)
+          .map(path => ({
+            ...Object.fromEntries(LEVEL_KEYS.map((key, index) => [key, talents[path.talents[index]]])),
+            hero: this.selectedHero,
+            games_played: path.games_played,
+            win_rate: path.win_rate,
+          }));
+      },
+      combinationsSubtitle() {
+        return this.$t(':count builds', { count: this.combinations.length.toLocaleString('en-US') });
+      },
       replayPages() {
         return Math.ceil((this.replays?.length || 0) / this.REPLAYS_PER_PAGE);
       },
@@ -427,6 +457,10 @@ import { toRaw } from 'vue';
           this.showReplayList = true;
         }
         this.$nextTick(() => document.getElementById('matching-replays')?.scrollIntoView({ behavior: 'smooth' }));
+      },
+      showBuildCombinations() {
+        this.showCombinations = true;
+        this.$nextTick(() => document.getElementById('build-combinations')?.scrollIntoView({ behavior: 'smooth' }));
       },
       layoutStyleSelected(key) {
         this.localStyle = key === 'horizontal' ? 'horizontal' : 'vertical';
@@ -603,6 +637,7 @@ import { toRaw } from 'vue';
         this.clearTalentSelections();
         this.paths = null;
         this.pathsOpen = false;
+        this.showCombinations = false;
         this.getData();
       },
       filterData(filteredData){
@@ -614,6 +649,7 @@ import { toRaw } from 'vue';
           this.clearTalentSelections();
           this.paths = null;
           this.pathsOpen = false;
+          this.showCombinations = false;
         }
         this.timeframetype = filteredData.single["Timeframe Type"] ? filteredData.single["Timeframe Type"] : this.timeframetype;
         this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes): this.defaulttimeframe;

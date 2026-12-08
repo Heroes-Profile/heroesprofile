@@ -27,7 +27,7 @@
           <div>
             <h3 class="text-2xl font-bold">{{ $t('Free trial: :trialdays days', { trialdays: trialDays }) }}</h3>
             <p class="text-sm text-subtext mt-1">
-              {{ $t('Player Analytics is in :value, and every Battle.net account gets a free :trialdays-day trial of it. The trial starts when you press the button, not before, and processes your newest :freegames games. Each new stage of development (alpha, beta and on) comes with a new free trial, so you can come back and see what changed.', { value: (trialStage || '').toLowerCase(), trialdays: trialDays, freegames: freeGames }) }}
+              {{ $t('Player Analytics is in :value, and every Battle.net account gets a free :trialdays-day trial of it. The trial starts when you press the button, not before, and free processing covers your newest :freegames games. Each new stage of development (alpha, beta and on) comes with a new free trial, so you can come back and see what changed.', { value: (trialStage || '').toLowerCase(), trialdays: trialDays, freegames: freeGames }) }}
             </p>
           </div>
           <custom-button

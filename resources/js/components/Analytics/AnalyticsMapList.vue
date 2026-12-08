@@ -26,7 +26,7 @@
 </template>
 
 <script>
-// With no single map picked: the player's maps as tiles, alphabetical; picking one sets the page's Map filter
+// With no single map picked: the player's maps as tiles, alphabetical; picking one shows it on this tab only
 export default {
   name: 'AnalyticsMapList',
   props: {

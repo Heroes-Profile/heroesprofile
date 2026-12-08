@@ -3,7 +3,7 @@
 @if ($userinput)
   @section('title', $userinput["name"] . ' Builds & Talent Stats')
   @if ($topbuild && data_get($topbuild, 'games_played'))
-    @section('meta_description', 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $defaulttimeframe[0] . '. The top build wins ' . data_get($topbuild, 'win_rate') . '% over ' . number_format(data_get($topbuild, 'games_played')) . ' games. Talent win rates and popularity at every level.')
+    @section('meta_description', 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $majorpatch . '. The top build wins ' . data_get($topbuild, 'win_rate') . '% over ' . number_format(data_get($topbuild, 'games_played')) . ' games. Talent win rates and popularity at every level.')
   @else
     @section('meta_description', 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $defaulttimeframe[0] . '. Talent win rates and popularity at every level.')
   @endif
