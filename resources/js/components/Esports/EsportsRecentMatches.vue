@@ -24,7 +24,7 @@
       <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-dark font-medium text-subtext max-2xl:hidden">
         <span class="flex-1 max-w-[25.625rem] pl-6">{{ $t('Match') }}</span>
         <span class="flex-1 px-4 text-center">{{ $t('Teams') }}</span>
-        <span class="w-[22.625rem] shrink-0 px-4">{{ $t('Players') }}</span>
+        <span class="w-[28rem] shrink-0 px-4">{{ $t('Players') }}</span>
       </div>
 
       <!-- Loading: the rows' own layout with grey text -->
@@ -51,8 +51,8 @@
                 <span class="text-xs whitespace-nowrap skeleton-text">{{ $t('Series after game :game', { game: 1 }) }}</span>
               </div>
             </div>
-            <div class="relative flex items-center gap-4 max-md:justify-center 2xl:border-l border-gray-dark pl-4 2xl:pl-6 pr-4 py-4 w-full 2xl:w-[22.625rem] shrink-0">
-              <div v-for="position in [0, 1]" :key="position" class="flex flex-col items-start gap-0.5 w-[8.5rem] min-w-0">
+            <div class="relative flex items-center gap-4 max-md:justify-center 2xl:border-l border-gray-dark pl-4 2xl:pl-6 pr-4 py-4 w-full 2xl:w-[28rem] shrink-0">
+              <div v-for="position in [0, 1]" :key="position" class="flex flex-col items-start gap-0.5 w-[11rem] min-w-0">
                 <span class="w-6 h-[3px] mb-1 rounded-full bg-surface-3"></span>
                 <span v-for="player in 5" :key="player" class="text-sm skeleton-text">Player name</span>
               </div>
@@ -98,8 +98,8 @@
           </div>
 
           <!-- Each team's five names under a short bar in its colour; a team plays together, so no party marks or heroes -->
-          <div class="relative z-[2] flex items-center gap-4 max-md:justify-center 2xl:border-l border-gray-dark pl-4 2xl:pl-6 pr-4 py-4 w-full 2xl:w-[22.625rem] shrink-0">
-            <div v-for="(team, position) in sidesOf(row)" :key="team" class="flex flex-col gap-0.5 w-[8.5rem] min-w-0">
+          <div class="relative z-[2] flex items-center gap-4 max-md:justify-center 2xl:border-l border-gray-dark pl-4 2xl:pl-6 pr-4 py-4 w-full 2xl:w-[28rem] shrink-0">
+            <div v-for="(team, position) in sidesOf(row)" :key="team" class="flex flex-col gap-0.5 w-[11rem] min-w-0">
               <span :class="['w-6 h-[3px] mb-1 rounded-full', position === 0 ? 'bg-teal' : 'bg-loss']"></span>
               <template v-for="(player, playerIndex) in teamPlayers(row, team)" :key="playerIndex">
                 <a v-if="player.battletag" :href="playerUrl(row, player)" class="min-w-0 inline-flex items-center text-sm text-subtext hover:text-white link-row"><span class="truncate">{{ player.battletag }}</span></a>

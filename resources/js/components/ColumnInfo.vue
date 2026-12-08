@@ -4,7 +4,8 @@
        edge. items: [{ title, text }], already translated, or the default slot for sections with links. buttonClass: its
        height beside other buttons. skeleton: the button in grey, for a loading card -->
   <span v-if="skeleton" :class="['rounded px-4 py-2 text-sm font-bold flex items-center skeleton-text', buttonClass]">{{ $t('What the columns mean') }}<basil-icon name="arrow" class="text-xs ml-3 rotate-90"></basil-icon></span>
-  <div v-else class="max-md:w-full relative z-40">
+  <!-- Phones: under the sticky header (z-40) as the page scrolls -->
+  <div v-else class="max-md:w-full relative z-40 max-md:z-30">
     <button type="button" :class="['dropdown-head w-full bg-surface-1 rounded px-4 py-2 text-sm font-bold flex items-center justify-between gap-3 transition-colors', buttonClass, open ? 'is-open' : 'hover:bg-surface-3']" :aria-expanded="open" @click="open = !open">
       {{ $t('What the columns mean') }}<basil-icon name="arrow" :class="['text-xs transition-transform', open ? '-rotate-90' : 'rotate-90']"></basil-icon>
     </button>
