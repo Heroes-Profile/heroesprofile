@@ -35,7 +35,7 @@
           <slot name="popup" :hero="hero"><h2>{{ $heroName(hero) }}</h2></slot>
         </hero-image-wrapper>
         <slot name="badge" :hero="hero"></slot>
-        <span class="text-xs text-subtext text-center truncate max-w-full">{{ $heroName(hero) }}</span>
+        <span class="text-xs text-subtext text-center truncate max-w-full" :title="$heroName(hero)">{{ boardName(hero) }}</span>
       </div>
     </div>
     </div>
@@ -74,6 +74,11 @@ export default {
     },
   },
   methods: {
+    // The three English names too long for a portrait's width are shortened here; the full name stays in the hover and everywhere else
+    boardName(hero) {
+      const short = { 'Sgt. Hammer': 'Hammer', 'The Butcher': 'Butcher', 'The Lost Vikings': 'Vikings' };
+      return !window.gameStrings?.heroes?.[hero.name] && short[hero.name] ? short[hero.name] : this.$heroName(hero);
+    },
     // The same width at which the popup turns tap-to-open
     tapToConfirm() {
       return !!this.pickText && window.innerWidth < 1024;

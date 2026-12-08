@@ -50,18 +50,19 @@
       </template>
     </div>
   </div>
-  <div v-else :class="['group/row relative flex flex-wrap items-center justify-between gap-y-4 rounded overflow-hidden group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2']">
+  <div v-else :class="['group/row relative flex flex-wrap items-center justify-between max-md:justify-start gap-y-4 rounded overflow-hidden group-odd/replay:bg-surface-1 group-even/replay:bg-surface-2']">
     <div class="absolute inset-0 pointer-events-none transition-colors duration-200 ease-out group-hover/row:bg-white/10"></div>
     <!-- The whole row opens the match; talents, player names and the replay icons sit on top of it -->
     <a :href="getHref()" class="absolute inset-0 z-[1]" :aria-label="$t('Open match')"></a>
-    <div class="relative flex-1 grow-[999] max-w-[25.625rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
+    <div class="relative flex-1 grow-[999] max-w-[23rem] min-w-[18.75rem] self-stretch flex items-center pl-6 py-4">
       <div class="absolute inset-0 [mask-image:linear-gradient(to_right,black_60%,transparent)]" :class="data.winner === 1 ?'bg-[rgba(0,139,139,0.35)]' : 'bg-[rgba(179,54,22,0.13)]'"></div>
       <div class="absolute inset-0 bg-cover bg-center opacity-40 [mask-image:linear-gradient(to_right,black_70%,transparent)]" :style="{ backgroundImage: `url('/images/maps/match/match-${data.game_map.sanitized_map_name}.jpg')` }"></div>
       <div class="absolute inset-y-0 left-0 w-1.5" :class="data.winner === 1 ?'bg-win' : 'bg-loss'"></div>
 
       <div class="relative flex items-center gap-4">
         <hero-image-wrapper size="match" :hero="data.hero" :excludehover="true"></hero-image-wrapper>
-        <div class="flex flex-col gap-1.5 whitespace-nowrap">
+        <!-- Phones let the date wrap rather than run past the card -->
+        <div class="flex flex-col gap-1.5 whitespace-nowrap max-sm:whitespace-normal min-w-0">
           <span class="font-bold">{{ $mapName(data.game_map) }}</span>
           <!-- Esports rows, as the esports Figma: game, round and length on one line, no date -->
           <span v-if="esport" class="text-sm font-medium text-header">{{ [$t('Game :game · Round :round', { game: data.game, round: data.round }), data.game_length ? $t(':minute min', { minute: Math.round(data.game_length / 60) }) : null].filter(Boolean).join(' · ') }}</span>
@@ -77,15 +78,17 @@
     </div>
 
     <!-- Esports games: a Win/Loss tag and the team they played, where a ranked game shows MMR -->
-    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
+    <div v-if="esport" class="relative flex flex-col gap-1.5 justify-center items-start pl-4 pr-5 w-full md:w-auto md:flex-1 md:basis-[31.25rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31.25rem] 2xl:max-[1666px]:w-[40.25rem] min-[1667px]:max-[2133px]:w-[33.25rem] shrink-0">
       <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase tracking-wider', data.winner === 1 ? 'bg-teal/20 text-lteal' : 'bg-loss/20 text-loss']">{{ data.winner === 1 ? $t('Win') : $t('Loss') }}</span>
       <span class="text-sm text-subtext truncate max-w-full">{{ $t('vs :team', { team: $ngsTeam(data.opponent_team).name }) }}</span>
     </div>
     <!-- Player, hero, role and map MMR; a game whose map rating is not calculated yet leaves its slot empty so the columns
          stay lined up row to row. Narrower than 2xl the row stacks into a card and the four share its width -->
 
-    <div v-else class="relative flex gap-3 md:gap-4 items-center px-4 w-full md:w-auto md:flex-1 md:basis-[31rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31rem] 2xl:max-[1666px]:w-[40rem] shrink-0">
-      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 flex-1 min-w-0 md:flex-none md:w-[8.75rem] 2xl:w-[6.5rem] 2xl:max-[1666px]:w-[8.75rem]">
+    <!-- Phones put the four in two rows of two so their labels fit; from sm they keep set widths, side by side. From 1667 to
+         2133 wide the columns are wider, as the labels' text doesn't shrink with the rem there -->
+    <div v-else class="relative grid grid-cols-2 gap-y-3 sm:flex gap-3 md:gap-4 items-center pl-4 pr-5 w-full md:w-auto md:flex-1 md:basis-[31.25rem] 2xl:flex-none 2xl:basis-auto 2xl:w-[31.25rem] 2xl:max-[1666px]:w-[40.25rem] min-[1667px]:max-[2133px]:w-[33.25rem] shrink-0">
+      <div v-for="stat in mmrStats" :key="stat.title" class="flex flex-col gap-0.5 min-w-0 sm:w-[7.5rem] md:w-[8.75rem] 2xl:w-[6.5rem] 2xl:max-[1666px]:w-[8.75rem] min-[1667px]:max-[2133px]:w-[7rem]">
         <template v-if="(stat.value !== null && stat.value !== undefined) || stat.pending">
           <span class="text-sm 2xl:text-base font-medium text-subtext whitespace-nowrap truncate" :title="$t(stat.title)">{{ $t(stat.title) }}</span>
           <span v-if="stat.pending" class="text-sm text-subtext italic">{{ $t('Pending') }}</span>
@@ -98,7 +101,7 @@
     <!-- Stacked (md to 2xl): Match and the MMR on the first line, KDA, talents and players on the second -->
     <div class="hidden md:max-2xl:block basis-full h-0" aria-hidden="true"></div>
 
-    <div class="relative w-[8.75rem] max-md:w-full shrink-0 flex flex-col gap-0.5 items-center text-center">
+    <div class="relative w-[8.75rem] max-md:ml-4 shrink-0 flex flex-col gap-0.5 items-center text-center">
       <template v-if="data.kills !== undefined">
         <!-- Same grid as the header's icons, 7.375rem wide in the middle of the column, deaths in a one-digit slot that widens for the odd 10+, the whole grid growing evenly both ways when it no longer fits. Kills right-align against the first bar so their
              ones digits line up row to row; deaths sit centred; assists start right after the second bar. -->
@@ -109,24 +112,26 @@
       </template>
     </div>
 
-    <!-- As far from the row's right edge as the talents sit from its top and bottom. Up to 1666 wide they sit 4 + 3,
+    <!-- As wide as the talents, so Statistics, KDA, Talents and Players are each 1.25rem apart. Up to 1666 wide they sit 4 + 3,
          which the row's height has room for, and the MMR column gets the width (so "Player MMR" fits) -->
-    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center pl-4 pr-9 w-[24.5rem] 2xl:max-[1666px]:w-[15.5rem] shrink-0">
+    <div class="relative z-[2] flex flex-wrap gap-1.5 items-center pl-5 max-sm:pr-5 max-sm:w-full w-[21.875rem] 2xl:max-[1666px]:w-[12.875rem] shrink-0">
       <template v-for="level in talentLevels" :key="level">
         <talent-image-wrapper v-if="data[level]" :talent="data[level]" size="talent" :popup-hoverable="false"></talent-image-wrapper>
         <div v-else class="w-[2.625rem] h-[2.625rem] shrink-0 rounded bg-surface-3"></div>
       </template>
     </div>
 
-    <!-- Takes its line's spare width (after the Match column has its full width, its grow-[999]), so the columns sit together and names cut off later -->
-    <div v-if="!hidePlayers && data.players && data.players.length" class="relative z-[2] flex gap-2 pl-1.5 pr-12 py-4 w-[22.625rem] md:grow shrink-0">
-      <div v-for="(team, teamIndex) in data.players" :key="teamIndex" class="flex flex-col gap-1.5 w-[9.375rem] 2xl:w-auto 2xl:flex-1 2xl:min-w-[9.375rem]">
+    <!-- Takes its line's spare width (after the Match column has its full width, its grow-[999]), so the columns sit together and names cut off later.
+         The right padding is just the Download / Watch icons' width -->
+    <div v-if="!hidePlayers && data.players && data.players.length" class="relative z-[2] flex gap-2 pl-5 max-md:pl-4 pr-8 max-md:pr-4 py-4 max-md:w-full w-[22.625rem] md:grow shrink-0">
+      <div v-for="(team, teamIndex) in data.players" :key="teamIndex" class="flex flex-col gap-1.5 flex-1 min-w-0 max-w-[14rem] md:min-w-[9.375rem]">
         <!-- A party's icon sits centred beside a line in its colour running down the group -->
         <div v-for="group in partyGroups(team)" :key="group.start" class="flex items-center">
-          <span class="w-4 shrink-0 flex items-center justify-center">
+          <!-- Phones leave out the party slot when nobody in the game queued together -->
+          <span :class="['w-4 shrink-0 flex items-center justify-center', { 'max-md:hidden': !hasParty }]">
             <img v-if="group.party" class="w-4 h-4" :src="`/images/party_icons/ui_ingame_loadscreen_partylink_${group.party}.png`" alt=""/>
           </span>
-          <span class="w-[2px] ml-[0.1875rem] self-stretch shrink-0 rounded-l-full" :style="group.party && group.players.length > 1 ? { backgroundColor: partyColors[group.party] } : null"></span>
+          <span :class="['w-[2px] ml-[0.1875rem] self-stretch shrink-0 rounded-l-full', { 'max-md:hidden': !hasParty }]" :style="group.party && group.players.length > 1 ? { backgroundColor: partyColors[group.party] } : null"></span>
           <div class="flex flex-col gap-1.5 flex-1 min-w-0 ml-0.5">
             <div v-for="(player, groupIndex) in group.players" :key="groupIndex" class="flex gap-1 h-4 items-center">
               <img v-if="player.hero" class="w-4 h-4 rounded-full object-cover bg-surface-3 text-[0rem]" :src="`/images/heroes/${player.hero.short_name}.png`" :alt="player.hero.name"/>
@@ -134,7 +139,7 @@
               <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">{{ $t('Hidden') }}</span>
               <icon-with-hover v-else class="flex-1" popupsize="fit" :popup-hoverable="false">
                 <template #trigger>
-                  <a class="link-row" :href="player.link || `/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="!player.link && $redirectToProfile(player.battletag, player.blizz_id, player.region, false)" :class="['min-w-0 inline-flex items-center text-sm font-medium', player.own ? 'text-white' : 'text-subtext']"><span class="truncate">{{ player.battletag }}</span></a>
+                  <a class="link-row" :href="player.link || `/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="!player.link && $redirectToProfile(player.battletag, player.blizz_id, player.region, false)" :class="['min-w-0 inline-flex items-center text-sm font-medium after:ml-0.5 after:w-0 hover:after:w-[0.75em]', player.own ? 'text-white' : 'text-subtext']"><span class="truncate">{{ player.battletag }}</span></a>
                 </template>
                 <!-- As the redesign's popup: 18px name, then grey labels with white values -->
                 <div class="flex flex-col gap-1.5 text-base">
@@ -244,6 +249,9 @@ import { siteLocale } from '../utils/translate';
     mounted() {
     },
     computed: {
+      hasParty(){
+        return (this.data.players || []).some(team => team.some(player => player.party));
+      },
       mmrStats(){
         const hasChange = this.data.player_change !== null;
         // Map MMR is left out of Pending: brawls never get one

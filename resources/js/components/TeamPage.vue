@@ -75,7 +75,8 @@
           <search-input v-model="reporterSearch" class="w-full sm:w-[20rem]" :placeholder="$t('Search')"></search-input>
         </template>
         <!-- Chips all one size, as many across as fit; the border is always there so the highlighted one isn't taller -->
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2 text-sm">
+        <!-- From 1667 to 2133 wide the names keep their size while the rem shrinks, so the boxes are wider there (7 to a row at 1920) -->
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] min-[1667px]:max-[2133px]:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 text-sm">
           <span v-for="reporter in shownReporters" :key="reporter.github" :class="['flex items-center gap-2 rounded-lg bg-surface-1 border-2 px-3 py-1.5 min-w-0', reporter.featured ? 'border-teal' : 'border-transparent']">
             <!-- The award sits right after the name, and the hover chevron after the award -->
             <span class="min-w-0 flex items-center gap-1.5 link-row">

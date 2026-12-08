@@ -14,14 +14,15 @@
   </div>
   <!-- Same column widths and padding as the game-summary-box rows -->
   <div v-else class="flex justify-between items-center pb-4 mb-4 border-b border-gray-dark font-medium text-subtext max-2xl:hidden">
-    <span class="flex-1 grow-[999] max-w-[25.625rem] pl-6"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Match') }}</span></span>
-    <span class="w-[31rem] max-[1666px]:w-[40rem] shrink-0 px-4"><span :class="{ 'skeleton-text': skeleton }">{{ esport ? $t('Teams') : $t('Statistics') }}</span></span>
+    <span class="flex-1 grow-[999] max-w-[23rem] pl-6"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Match') }}</span></span>
+    <span class="w-[31.25rem] max-[1666px]:w-[40.25rem] min-[1667px]:max-[2133px]:w-[33.25rem] shrink-0 pl-4 pr-5"><span :class="{ 'skeleton-text': skeleton }">{{ esport ? $t('Teams') : $t('Statistics') }}</span></span>
     <!-- The in-game scoreboard icons, in the same order as the row's kills | deaths | assists -->
     <span class="w-[8.75rem] shrink-0 kda-grid items-center">
       <kda-icon v-for="(stat, index) in kdaStats" :key="stat" :class="{ 'skeleton-text': skeleton }" :stat="stat" :style="{ gridColumn: index * 2 + 1 }"></kda-icon>
     </span>
-    <span class="w-[24.5rem] max-[1666px]:w-[15.5rem] shrink-0 px-4"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Talents') }}</span></span>
-    <span class="w-[22.625rem] grow shrink-0 pl-1.5"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Players') }}</span></span>
+    <span class="w-[21.875rem] max-[1666px]:w-[12.875rem] shrink-0 pl-5"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Talents') }}</span></span>
+    <!-- Past the party slot, over the hero icons -->
+    <span class="w-[22.625rem] grow shrink-0 pl-[calc(2.5625rem+2px)]"><span :class="{ 'skeleton-text': skeleton }">{{ $t('Players') }}</span></span>
   </div>
 </template>
 
