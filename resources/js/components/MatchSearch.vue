@@ -36,7 +36,6 @@
 
 
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <p v-if="errors.length" class="text-red">{{ errors.map(error => $t(error)).join(' ') }}</p>
@@ -108,7 +107,8 @@
               <!-- The match history's players column, winners first -->
               <div class="relative z-[2] flex gap-2 max-md:justify-center pl-4 2xl:pl-1.5 pr-12 py-4 w-full 2xl:w-[22.625rem] shrink-0">
                 <div v-for="side in sides(row)" :key="side.team" class="flex flex-col gap-1.5 w-[9.375rem]">
-                  <span :class="['text-sm font-semibold h-4 flex items-center', side.won ? 'text-win' : 'text-red']">{{ side.won ? $t('Winner') : $t('Loser') }}</span>
+                  <!-- Lined up with the hero icons: past the party icon's column, its line and their margins -->
+                  <span :class="['text-sm font-semibold h-4 flex items-center pl-[calc(1.3125rem+2px)]', side.won ? 'text-win' : 'text-red']">{{ side.won ? $t('Winner') : $t('Loser') }}</span>
                   <!-- A party's icon sits centred beside a line in its colour running down the group -->
                   <div v-for="group in partyGroups(teamPlayers(row, side.team))" :key="group.start" class="flex items-center">
                     <span class="w-4 shrink-0 flex items-center justify-center">

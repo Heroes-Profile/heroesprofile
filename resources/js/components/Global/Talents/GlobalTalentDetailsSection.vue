@@ -23,7 +23,7 @@
               {{ $t('Popularity') }}<sort-indicator :column="'popularity'" :sort-key="sortedColumns[level]" :sort-dir="sortOrders[level] && sortOrders[level]['popularity']"></sort-indicator>
             </th>                
             <th @click="sortTable('games_played', level)" tabindex="0" @keydown.enter.prevent="sortTable('games_played', level)" @keydown.space.prevent="sortTable('games_played', level)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortedColumns[level] === 'games_played' }">
-              {{ $t('Games Played') }}<sort-indicator :column="'games_played'" :sort-key="sortedColumns[level]" :sort-dir="sortOrders[level] && sortOrders[level]['games_played']"></sort-indicator>
+              {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortedColumns[level]" :sort-dir="sortOrders[level] && sortOrders[level]['games_played']"></sort-indicator>
             </th>     
             <th v-if="statfilter && statfilter != 'win_rate'" @click="sortTable('total_filter_type', level)" tabindex="0" @keydown.enter.prevent="sortTable('total_filter_type', level)" @keydown.space.prevent="sortTable('total_filter_type', level)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortedColumns[level] === 'total_filter_type' }">
               {{ statFilterLabel(statfilter) }}<sort-indicator :column="'total_filter_type'" :sort-key="sortedColumns[level]" :sort-dir="sortOrders[level] && sortOrders[level]['total_filter_type']"></sort-indicator>

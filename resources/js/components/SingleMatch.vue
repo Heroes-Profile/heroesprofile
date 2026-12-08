@@ -95,7 +95,7 @@
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Match ID') }}</th>
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Round') }}</th>
                 <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Game') }}</th>
-                <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Game Map') }}</th>
+                <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Map') }}</th>
               </tr>
             </thead>
             <tbody class="text-center">
@@ -114,18 +114,21 @@
         <!-- Match Scores: every player, grouped by team until a column is sorted; each column's best value highlighted -->
         <panel-box :title="$t('Match Scores')" :subtitle="$t('Best value in each column is highlighted.')" :divider="false">
           <template #right>
-            <!-- Same rules as Watch Replay -->
-            <a v-if="isWatchableGame && replayViewerAllowed" class="ml-auto self-center text-sm font-semibold text-lteal link" :href="'/Analytics/Match/Single/' + replayid + '/Replay#analytic-performance'">{{ $t('How each player played') }}</a>
-            <login-required-hover v-else-if="isWatchableGame" class="ml-auto self-center" message="You need to be logged in with Battle.net to see how each player played."><span class="text-sm opacity-60 cursor-pointer">{{ $t('How each player played') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></login-required-hover>
+            <div class="ml-auto flex flex-wrap items-center gap-4">
+              <!-- Same rules as Watch Replay -->
+              <a v-if="isWatchableGame && replayViewerAllowed" class="self-center text-sm font-semibold text-lteal link" :href="'/Analytics/Match/Single/' + replayid + '/Replay#analytic-performance'">{{ $t('How each player played') }}</a>
+              <login-required-hover v-else-if="isWatchableGame" class="self-center" message="You need to be logged in with Battle.net to see how each player played."><span class="text-sm opacity-60 cursor-pointer">{{ $t('How each player played') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></login-required-hover>
+              <column-info :items="[{ title: $t('HP Score'), text: $t('Heroes Profile Score is a match based analysis ranking showing how a player performed in the match compared to other players in the same match. 100 would be a perfect match with most MVPs hovering between 70-75.') }]"></column-info>
+            </div>
           </template>
           <scroll-hint-container>
             <!-- auto-width-table: the Player column is as wide as its longest name, hover chevron included (link-row keeps its space) -->
-            <table class="w-full min-w-[60rem] rounded-table sticky-first-column auto-width-table">
+            <table class="w-full min-w-[60rem] rounded-table sticky-first-column auto-width-table [&_td]:!min-w-0">
               <thead>
                 <tr>
                   <th class="py-2 px-3 text-left text-sm leading-4">{{ $t('Player') }}</th>
                   <th v-for="column in scoreColumns" :key="column.key" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="[column.width, { 'bg-teal text-white': scoreSort === column.key }]" @click="sortScores(column.key)" tabindex="0" @keydown.enter.prevent="sortScores(column.key)" @keydown.space.prevent="sortScores(column.key)">
-                    {{ $t(column.label) }}<span v-if="column.key === 'total_rank'" class="inline-flex align-middle ml-1" @click.stop><round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true"><slot><p class="text-sm p-2 text-left font-normal whitespace-normal">{{ $t('Heroes Profile Score is a match based analysis ranking showing how a player performed in the match compared to other players in the same match. 100 would be a perfect match with most MVPs hovering between 70-75.') }}</p></slot></round-image></span><sort-indicator :column="column.key" :sort-key="scoreSort || 'total_rank'" :sort-dir="scoreSortDir"></sort-indicator>
+                    {{ $t(column.label) }}<sort-indicator :column="column.key" :sort-key="scoreSort || 'total_rank'" :sort-dir="scoreSortDir"></sort-indicator>
                   </th>
                 </tr>
               </thead>
@@ -162,7 +165,7 @@
               <hero-image-wrapper v-if="row.hero !== 'No Pick'" :hero="row.hero" size="medium" :class="{ 'opacity-40 grayscale': row.type == 0 }"></hero-image-wrapper>
               <!-- A skipped ban or pick: an empty grey slot the portraits' size -->
               <span v-else class="w-16 h-16 rounded-full bg-surface-3" :title="row.type == 0 ? $t('No Ban') : $t('No Pick')"></span>
-              <span class="text-[0.625rem] font-bold uppercase">{{ row.type == 0 ? $t('Ban') : $t('Pick') }}</span>
+              <span class="text-2xs font-bold uppercase">{{ row.type == 0 ? $t('Ban') : $t('Pick') }}</span>
             </div>
           </div>
           <p class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-subtext">
@@ -170,7 +173,8 @@
           </p>
         </panel-box>
 
-        <dynamic-banner-ad :patreon-user="patreonUser" :index="2" :mobile-override="false"></dynamic-banner-ad>
+        <!-- Only after a Draft Order; without one (no draft in the mode) the ad above would sit right on top of it -->
+        <dynamic-banner-ad v-if="data.draft_order && data.draft_order.length > 0" :patreon-user="patreonUser" :index="2" :mobile-override="false"></dynamic-banner-ad>
 
         <!-- Talents: a row per player, both teams side by side; the build code copies from the row -->
         <panel-box :title="$t('Talents')" :subtitle="$t('Talents picked at levels 1, 4, 7, 10, 13, 16 and 20. Empty slots were not reached.')" :divider="false">
@@ -182,7 +186,7 @@
                   <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                   <span class="flex flex-col items-start gap-0.5 min-w-0">
                     <a :href="getPlayerProfileLink(player, false)" :class="['inline-flex items-center max-w-full font-bold', player.check ? 'text-subtext hover:underline' : 'link-row']"><span class="truncate">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
-                    <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-[0.8125rem]"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
+                    <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-[max(0.8125rem,12px)]"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
                   </span>
                 </span>
                 <build-code class="md:opacity-0 md:group-hover/row:opacity-100 md:focus-within:opacity-100 transition-opacity" :build="player.talents" :hero="player.hero" show="code" align="end"></build-code>
@@ -198,7 +202,7 @@
         <!-- HP MMR Change: before → after, and the change, for each player -->
         <panel-box v-if="!esport && data.mmr_status !== 'failed'" :title="$t('HP MMR Change')" :subtitle="$t('Heroes Profile MMR before → after this match.')" :divider="false">
           <scroll-hint-container>
-            <table class="w-full min-w-[50rem] rounded-table sticky-first-column auto-width-table">
+            <table class="w-full min-w-[50rem] rounded-table sticky-first-column auto-width-table [&_td]:!min-w-0">
               <thead>
                 <tr>
                   <th class="py-2 px-3 text-left text-sm leading-4">{{ $t('Player') }}</th>
@@ -239,8 +243,8 @@
                       </span>
                     </td>
                     <!-- To this player's MMR page on this MMR -->
-                    <td class="py-2 px-3">
-                      <a v-if="!player.check && player[kind + '_mmr'] != null" :href="mmrPageLink(player, kind)" :title="$t('HP MMR Breakdown')" class="w-full flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+                    <td class="relative">
+                      <a v-if="!player.check && player[kind + '_mmr'] != null" :href="mmrPageLink(player, kind)" :title="$t('HP MMR Breakdown')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
                     </td>
                     </template>
                   </tr>
@@ -465,17 +469,19 @@
         return (minutes ? minutes[1] : '0') + ':' + String(seconds ? seconds[1] : 0).padStart(2, '0');
       },
       // Match Scores' columns; deaths are best low
+      // In rem, so they shrink with the site's scale and the table fits a laptop's card without scrolling
       scoreColumns() {
         return [
-          { key: 'total_rank', label: this.$t('HP Rating'), value: player => player.total_rank, width: 'w-[180px]' },
-          { key: 'kills', label: this.$t('Kills'), value: player => player.score.kills, width: 'w-[110px]' },
-          { key: 'takedowns', label: this.$t('Takedowns'), value: player => player.score.takedowns, width: 'w-[130px]' },
-          { key: 'deaths', label: this.$t('Deaths'), value: player => player.score.deaths, lowest: true, width: 'w-[110px]' },
-          { key: 'siege_damage', label: this.$t('Siege Dmg'), value: player => player.score.siege_damage, width: 'w-[160px]' },
-          { key: 'hero_damage', label: this.$t('Hero Dmg'), value: player => player.score.hero_damage, width: 'w-[160px]' },
-          { key: 'total_healing', label: this.$t('Healing'), value: player => player.score.total_healing, width: 'w-[160px]' },
-          { key: 'damage_taken', label: this.$t('Dmg Taken'), value: player => player.score.damage_taken || 0, width: 'w-[160px]' },
-          { key: 'experience_contribution', label: this.$t('XP Contrib.'), value: player => player.score.experience_contribution, width: 'w-[160px]' },
+          // HP Score, not HP Rating: that's the Leaderboard's season rating, a different number
+          { key: 'total_rank', label: this.$t('HP Score'), value: player => player.total_rank, width: 'w-[11.25rem]' },
+          { key: 'kills', label: this.$t('Kills'), value: player => player.score.kills, width: 'w-[6rem]' },
+          { key: 'takedowns', label: this.$t('Takedowns'), value: player => player.score.takedowns, width: 'w-[8rem]' },
+          { key: 'deaths', label: this.$t('Deaths'), value: player => player.score.deaths, lowest: true, width: 'w-[6rem]' },
+          { key: 'siege_damage', label: this.$t('Siege Dmg'), value: player => player.score.siege_damage, width: 'w-[9rem]' },
+          { key: 'hero_damage', label: this.$t('Hero Dmg'), value: player => player.score.hero_damage, width: 'w-[9rem]' },
+          { key: 'total_healing', label: this.$t('Healing'), value: player => player.score.total_healing, width: 'w-[9rem]' },
+          { key: 'damage_taken', label: this.$t('Dmg Taken'), value: player => player.score.damage_taken || 0, width: 'w-[9rem]' },
+          { key: 'experience_contribution', label: this.$t('XP Contrib.'), value: player => player.score.experience_contribution, width: 'w-[9rem]' },
         ];
       },
       // Each column's best value over all ten players
@@ -487,7 +493,7 @@
         }));
       },
       scoreGroups() {
-        // Unsorted: by team, each team by HP Rating
+        // Unsorted: by team, each team by HP Score
         if (!this.scoreSort) {
           return [0, 1].map(team => ({ key: team, label: this.teamTitle(team) + ' · ' + (this.data.winner == team ? this.$t('Victory') : this.$t('Defeat')), won: this.data.winner == team, players: [...this.data.players[team]].sort((a, b) => (Number(b.total_rank) || 0) - (Number(a.total_rank) || 0)) }));
         }

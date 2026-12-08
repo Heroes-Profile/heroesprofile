@@ -14,7 +14,7 @@
     </div>
 
     <div class="p-6 md:p-14 flex flex-col gap-6 min-w-0">
-      <span class="self-start px-1.5 py-0.5 rounded-[0.25rem] bg-teal/20 text-lteal text-[0.625rem] font-bold uppercase tracking-wider"><slot name="badge">{{ $t('Error :code', { code: status }) }}</slot></span>
+      <span class="self-start px-1.5 py-0.5 rounded-[0.25rem] bg-teal/20 text-lteal text-2xs font-bold uppercase tracking-wider"><slot name="badge">{{ $t('Error :code', { code: status }) }}</slot></span>
       <div class="flex flex-col gap-2">
         <h1 class="text-3xl md:text-[2.5rem] font-bold"><slot name="heading">{{ $t(text.heading) }}</slot></h1>
         <p class="text-subtext md:text-lg"><slot name="text">{{ message || $t(text.body) }}</slot></p>
@@ -40,7 +40,7 @@
       <!-- A page can show something else here (403's ban details); otherwise the popular pages -->
       <slot name="extra">
         <div class="border-t border-surface-3 pt-5 flex flex-col gap-3">
-          <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Popular pages') }}</span>
+          <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Popular pages') }}</span>
           <div class="grid sm:grid-cols-2 gap-3">
             <a v-for="page in popularPages" :key="page.href" :href="page.href" class="flex items-center gap-4 bg-surface-1 p-3 md:p-4 link-tile">
               <span class="flex flex-col min-w-0">

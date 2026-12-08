@@ -26,7 +26,7 @@
       } catch (e) {}
     </script>
 
-    {{-- Pages with @section('no_ads') (the error pages) load no ads at all --}}
+    {{-- Pages with @section('no_ads') (error pages, the home page) load no ads at all --}}
     @sectionMissing('no_ads')
     <script src="https://hb.vntsm.com/v3/live/ad-manager.min.js" type="text/javascript" data-site-id="60f587eddd63d722e7e57bc1" data-mode="scan" async onload="setAdManagerState('loaded')" onerror="setAdManagerState('blocked')"></script>
     @endif

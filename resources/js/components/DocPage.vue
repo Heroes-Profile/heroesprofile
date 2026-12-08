@@ -5,7 +5,7 @@
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 pb-10 grid md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)] gap-6 items-start">
       <nav class="md:sticky md:top-4 rounded-panel bg-surface p-4 flex flex-col gap-1 text-sm">
-        <span class="px-2 pb-2 text-[0.6875rem] font-bold uppercase tracking-wider text-subtext">{{ $t('On this page') }}</span>
+        <span class="px-2 pb-2 text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('On this page') }}</span>
         <a v-for="(section, index) in sections" :key="section.id" :href="'#' + section.id" :class="['flex gap-3 rounded px-2 py-2 transition-colors', active === section.id ? 'bg-teal/15 text-lteal' : 'hover:bg-surface-1']">
           <span :class="['text-xs tabular-nums pt-px', active === section.id ? '' : 'text-subtext']">{{ String(index + 1).padStart(2, '0') }}</span>
           <span>{{ sectionTitle(section) }}</span>

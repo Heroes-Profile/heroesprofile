@@ -1,8 +1,8 @@
 <template>
   <div class="flex flex-col gap-6">
-    <analytics-heading :title="'Stacks (experimental)'">
+    <analytics-heading :title="'Party (experimental)'">
       <template #info>
-        {{ $t("How you do with and against premade parties. A team's stack is its biggest party: a team with a duo and three solo players is a 2-stack. Facing a stack means the enemy's biggest party was 3 or more and bigger than your team's. Global numbers come from the global sample under the same filters. Win rate differences are in percentage points (pts): 55% against a global 50% is +5 pts. Games where anyone's party size isn't known yet are left out.") }}
+        {{ $t("How you do with and against parties. A team's party size is its biggest party: a team with a Duo and three solo players is a Duo. Facing a party means the enemy's biggest party was 3 or more and bigger than your team's. Global numbers come from the global sample under the same filters. Win rate differences are in percentage points (pts): 55% against a global 50% is +5 pts. Games where anyone's party size isn't known yet are left out.") }}
       </template>
       <p v-if="!hasData" class="text-subtext">{{ $t('Party data is still being loaded for your games. Check back soon.') }}</p>
       <analytics-speech-bubble v-else :talking="talking" @done="talking = false">
@@ -13,12 +13,12 @@
     </analytics-heading>
     <template v-if="hasData">
 
-      <!-- Enemy stacks -->
-      <analytics-heading :title="'Against enemy stacks'" :takeaway="enemyTakeaway">
+      <!-- Enemy parties -->
+      <analytics-heading :title="'Against enemy parties'" :takeaway="enemyTakeaway">
         <template #info>
           {{ $t('Win rate by the largest group that queued together on the enemy team; no party means all five queued alone. Global is players in the global sample in the same kind of game, under the same filters. Difference is your win rate minus the global one, in percentage points: positive means you win more than players overall in these games.') }}
         </template>
-        <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate against enemy stacks'" :labels="enemyChart.labels" :yLabel="'Win rate'" :series="enemyChart.series"></multi-series-chart>
+        <multi-series-chart type="bar" format="percent" :reference="50" :referenceLabel="'50%'" :title="'Win rate against enemy parties'" :labels="enemyChart.labels" :yLabel="'Win rate'" :series="enemyChart.series"></multi-series-chart>
         <analytics-numbers>
           <table class="w-full rounded-table">
             <thead>
@@ -43,15 +43,15 @@
         </analytics-numbers>
       </analytics-heading>
 
-      <!-- Stack advantage -->
-      <analytics-heading :title="'Stack advantage'" :takeaway="advantageTakeaway">
+      <!-- Party advantage -->
+      <analytics-heading :title="'Party advantage'" :takeaway="advantageTakeaway">
         <template #info>
-          {{ $t("Win rate by how much bigger the enemy's biggest party was than your team's. +3 is, say, a 5-stack against your duo; -2 is your 3-stack against an all-solo team. Even means both teams' biggest parties were the same size. Gaps beyond 3 count as ±3.") }}
+          {{ $t("Win rate by how much bigger the enemy's biggest party was than your team's. +3 is, say, a 5-Stack against your Duo; -2 is your Trio against an all-solo team. Even means both teams' biggest parties were the same size. Gaps beyond 3 count as ±3.") }}
         </template>
         <multi-series-chart
           type="bar"
           format="percent"
-          :title="'Win rate by stack advantage'"
+          :title="'Win rate by party advantage'"
           :reference="50"
           :referenceLabel="'50%'"
           :labels="advantageLabels"
@@ -92,9 +92,9 @@
       </analytics-heading>
 
       <!-- What winners did -->
-      <analytics-heading :title="'How teams beat bigger stacks'" :takeaway="beatTakeaway">
+      <analytics-heading :title="'How teams beat bigger parties'" :takeaway="beatTakeaway">
         <template #info>
-          {{ $t('Global teams that faced a bigger enemy stack of 3+: how the teams that won played compared with the teams that lost. These are differences in what winning teams did, not proof that each one causes the win. Each number is a team average per player (per game, or a share where shown with %). Difference is how much better the winners were, relative to the losers: winners dying 30% less than losers shows as +30%. Only behaviours where the winners did better are listed, biggest gap first. Confidence: High is a gap of 20%+ with at least 300 winning and 300 losing teams, Medium 10%+ with at least 100 each, Low anything less, so treat it as a hint. The last two columns are your own averages in games facing a stack and in all your other games (including ones where your team had the bigger or equal stack), so you can see where your play slips. The winner and loser columns always use every hero, even with a hero filter, because they need a large sample; your own columns follow the filters.') }}
+          {{ $t('Global teams that faced a bigger enemy party of 3+: how the teams that won played compared with the teams that lost. These are differences in what winning teams did, not proof that each one causes the win. Each number is a team average per player (per game, or a share where shown with %). Difference is how much better the winners were, relative to the losers: winners dying 30% less than losers shows as +30%. Only behaviours where the winners did better are listed, biggest gap first. Confidence: High is a gap of 20%+ with at least 300 winning and 300 losing teams, Medium 10%+ with at least 100 each, Low anything less, so treat it as a hint. The last two columns are your own averages in games facing a party and in all your other games (including ones where your team had the bigger or equal party), so you can see where your play slips. The winner and loser columns always use every hero, even with a hero filter, because they need a large sample; your own columns follow the filters.') }}
         </template>
         <scroll-hint-container><table class="w-full rounded-table">
           <thead>
@@ -104,7 +104,7 @@
               <th>{{ $t('Teams that lost') }}</th>
               <th>{{ $t('Difference') }}</th>
               <th>{{ $t('Confidence') }}</th>
-              <th>{{ $t('You vs stacks') }}</th>
+              <th>{{ $t('You vs parties') }}</th>
               <th>{{ $t('You otherwise') }}</th>
             </tr>
           </thead>
@@ -116,7 +116,7 @@
               </td>
               <td>{{ format(row, row.won) }}</td>
               <td>{{ format(row, row.lost) }}</td>
-              <td>{{ (row.relative > 0 ? '+' : '') + round(row.relative * 100, 0) + '%' }}</td>
+              <td>{{ (row.relative > 0 ? '+' : '') + pct(row.relative * 100) }}</td>
               <td><span :class="confidenceClass(row.confidence)">{{ $t(row.confidence) }}</span></td>
               <td>{{ mineVs.facing ? format(row, mineVs.facing[row.key]) : '-' }}</td>
               <td>{{ mineVs.other ? format(row, mineVs.other[row.key]) : '-' }}</td>
@@ -131,19 +131,19 @@
 <script>
 import analytics from '../../utils/analyticsFormat.js';
 
-// Team behaviours compared between winners and losers against stacks. better: which direction helps.
+// Team behaviours compared between winners and losers against parties. better: which direction helps.
 const METRICS = [
-  { key: 'picked_alone', name: 'Deaths with no other death within 15 s, per player', better: 'lower', advice: 'Stay grouped: stacks punish players caught alone.' },
+  { key: 'picked_alone', name: 'Deaths with no other death within 15 s, per player', better: 'lower', advice: 'Stay grouped: parties punish players caught alone.' },
   { key: 'overstay', name: 'Deaths after the team was 2+ deaths behind in a fight, per player', better: 'lower', advice: 'Leave fights that are already lost.' },
   { key: 'caught_first', name: 'Being the first death of a fight, per player', better: 'lower', advice: "Don't be the one caught out first before a fight." },
-  { key: 'lost_absent', name: 'Lost fights a player was nowhere near, per player', better: 'lower', advice: "Don't let your team fight a stack without you." },
+  { key: 'lost_absent', name: 'Lost fights a player was nowhere near, per player', better: 'lower', advice: "Don't let your team fight a party without you." },
   { key: 'fight_presence', name: 'Share of fights a player was in or near', better: 'higher', share: true, advice: 'Show up to fights together.' },
   { key: 'objective_presence', name: "Share of the team's camp captures and structure kills a player was there for", better: 'higher', share: true, advice: 'Take objectives and camps as a group.' },
   { key: 'camps', name: 'Camp captures a player was present for', better: 'higher', advice: 'Use camps to keep pace with their coordination.' },
   { key: 'tier_down_fights', name: 'Fights joined a talent tier down, per player', better: 'lower', advice: 'Avoid fighting while they have a talent tier you don’t.' },
-  { key: 'bush_deaths', name: 'First or only deaths beside a bush, per player', better: 'lower', advice: "Don't face-check bushes; stacks set up ambushes." },
+  { key: 'bush_deaths', name: 'First or only deaths beside a bush, per player', better: 'lower', advice: "Don't face-check bushes; parties set up ambushes." },
   { key: 'unmounted_travel', name: 'Share of travel time spent unmounted', better: 'lower', share: true, advice: 'Mount up to rotate faster than they do.' },
-  { key: 'deaths', name: 'Deaths per player', better: 'lower', advice: 'Die less: every death gives a stack a free objective window.' },
+  { key: 'deaths', name: 'Deaths per player', better: 'lower', advice: 'Die less: every death gives a party a free objective window.' },
 ];
 
 export default {
@@ -223,7 +223,7 @@ export default {
       };
       const you = bigger('you');
       if (you === null) return null;
-      return this.$t('When the enemy has the bigger stack you win :share', { share: this.round(you) + '%' }) + this.versus(you, bigger('global'), '%') + '.';
+      return this.$t('When the enemy has the bigger party you win :share', { share: this.pct(you) }) + this.versus(you, bigger('global'), '%') + '.';
     },
     partyTakeaway() {
       if (!this.partyPlayed.length) return null;
@@ -233,7 +233,7 @@ export default {
     beatTakeaway() {
       const top = this.suggestions[0];
       if (!top) return null;
-      return this.$t('Across :teams teams, the biggest gap: :advice (:gap).', { teams: this.beatTeams.toLocaleString('en-US'), advice: top.advice.replace(/\.$/, '').toLowerCase(), gap: '+' + this.round(top.relative * 100, 0) + '%' });
+      return this.$t('Across :teams teams, the biggest gap: :advice (:gap).', { teams: this.beatTeams.toLocaleString('en-US'), advice: top.advice.replace(/\.$/, '').toLowerCase(), gap: '+' + this.pct(top.relative * 100) });
     },
     beatTeams() {
       return (this.data.beat_stacks || []).reduce((sum, r) => sum + Number(r.teams), 0);
@@ -266,17 +266,17 @@ export default {
     // METRICS' names and advice in the chosen language
     metricText() {
       return {
-        picked_alone: { name: this.$t('Deaths with no other death within 15 s, per player'), advice: this.$t('Stay grouped: stacks punish players caught alone.') },
+        picked_alone: { name: this.$t('Deaths with no other death within 15 s, per player'), advice: this.$t('Stay grouped: parties punish players caught alone.') },
         overstay: { name: this.$t('Deaths after the team was 2+ deaths behind in a fight, per player'), advice: this.$t('Leave fights that are already lost.') },
         caught_first: { name: this.$t('Being the first death of a fight, per player'), advice: this.$t("Don't be the one caught out first before a fight.") },
-        lost_absent: { name: this.$t('Lost fights a player was nowhere near, per player'), advice: this.$t("Don't let your team fight a stack without you.") },
+        lost_absent: { name: this.$t('Lost fights a player was nowhere near, per player'), advice: this.$t("Don't let your team fight a party without you.") },
         fight_presence: { name: this.$t('Share of fights a player was in or near'), advice: this.$t('Show up to fights together.') },
         objective_presence: { name: this.$t("Share of the team's camp captures and structure kills a player was there for"), advice: this.$t('Take objectives and camps as a group.') },
         camps: { name: this.$t('Camp captures a player was present for'), advice: this.$t('Use camps to keep pace with their coordination.') },
         tier_down_fights: { name: this.$t('Fights joined a talent tier down, per player'), advice: this.$t('Avoid fighting while they have a talent tier you don’t.') },
-        bush_deaths: { name: this.$t('First or only deaths beside a bush, per player'), advice: this.$t("Don't face-check bushes; stacks set up ambushes.") },
+        bush_deaths: { name: this.$t('First or only deaths beside a bush, per player'), advice: this.$t("Don't face-check bushes; parties set up ambushes.") },
         unmounted_travel: { name: this.$t('Share of travel time spent unmounted'), advice: this.$t('Mount up to rotate faster than they do.') },
-        deaths: { name: this.$t('Deaths per player'), advice: this.$t('Die less: every death gives a stack a free objective window.') },
+        deaths: { name: this.$t('Deaths per player'), advice: this.$t('Die less: every death gives a party a free objective window.') },
       };
     },
     mineVs() {
@@ -299,22 +299,22 @@ export default {
         const you = yourWins / yourGames;
         const global = globalGames ? globalWins / globalGames : null;
         lines.push({
-          lead: this.$t('Against stacks of 3+ you win :share.', { share: this.percent(you) }),
+          lead: this.$t('Against parties of 3+ you win :share.', { share: this.percent(you) }),
           text: global === null ? '' : you >= global
             ? this.$t('Players overall win :share of those games, so you hold up well.', { share: this.percent(global) })
             : this.$t('Players overall win :share of those games, so there is room to improve.', { share: this.percent(global) }),
         });
       } else {
-        lines.push({ lead: this.$t('No games against stacks of 3+ yet'), text: this.$t('under these filters.') });
+        lines.push({ lead: this.$t('No games against parties of 3+ yet'), text: this.$t('under these filters.') });
       }
       const top = this.suggestions.filter(s => s.confidence !== 'Low').slice(0, 2);
       if (top.length) {
-        lines.push({ lead: this.$t('Teams that beat stacks:'), text: top.map(s => s.advice.replace(/\.$/, '').toLowerCase()).join('; ') + '.' });
+        lines.push({ lead: this.$t('Teams that beat parties:'), text: top.map(s => s.advice.replace(/\.$/, '').toLowerCase()).join('; ') + '.' });
       }
       if (facing && top.length) {
         const worst = top.find(s => this.mineVs.other && (s.better === 'lower' ? Number(facing[s.key]) > Number(this.mineVs.other[s.key]) : Number(facing[s.key]) < Number(this.mineVs.other[s.key])));
         if (worst) {
-          lines.push({ lead: this.$t('For you:'), text: this.$t('your :measure gets worse against stacks, so start there.', { measure: worst.name.toLowerCase() }) });
+          lines.push({ lead: this.$t('For you:'), text: this.$t('your :measure gets worse against parties, so start there.', { measure: worst.name.toLowerCase() }) });
         }
       }
       return lines;
@@ -325,14 +325,14 @@ export default {
       if (size === 1) {
         return enemy ? this.$t('No party (all solo)') : this.$t('Solo');
       }
-      return size === 2 ? this.$t('Duo') : this.$t(':size-stack', { size });
+      return size === 2 ? this.$t('Duo') : size === 3 ? this.$t('Trio') : size === 4 ? this.$t('Quad') : this.$t('5-Stack');
     },
     difference(row) {
       if (!row.you || !row.global) {
         return '-';
       }
       const points = (Number(row.you.win_rate) - Number(row.global.win_rate)) * 100;
-      return this.$t(':points pts', { points: (points >= 0 ? '+' : '') + this.round(points, 1) });
+      return this.$t(':points pts', { points: (points >= 0 ? '+' : '') + points.toFixed(1) });
     },
     winRateChart(rows, enemy) {
       const rate = r => (r ? this.round(Number(r.win_rate) * 100, 1) : null);
@@ -360,7 +360,7 @@ export default {
       if (value === null || value === undefined || value === '' || isNaN(Number(value))) {
         return '-';
       }
-      return metric.share ? this.round(Number(value) * 100, 1) + '%' : this.round(Number(value), 2);
+      return metric.share ? this.pct(Number(value) * 100) : this.num(value);
     },
   },
 };

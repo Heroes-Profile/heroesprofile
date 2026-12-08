@@ -77,6 +77,8 @@ class RandomizeMeController extends GlobalsInputValidationController
             'game_type' => $gameTypeMap[$row->game_type]->name ?? null,
             'region' => $regionMap[$row->region] ?? null,
             'game_map' => $mapData[$row->game_map]->name ?? null,
+            // The game the build was taken from, for its Review game link
+            'replay_id' => $row->replayID,
         ];
 
         return response()->json(['build' => $build]);
@@ -94,7 +96,7 @@ class RandomizeMeController extends GlobalsInputValidationController
             ->select(
                 'talents.level_one', 'talents.level_four', 'talents.level_seven', 'talents.level_ten',
                 'talents.level_thirteen', 'talents.level_sixteen', 'talents.level_twenty',
-                'replay.game_type', 'replay.region', 'replay.game_map'
+                'replay.game_type', 'replay.region', 'replay.game_map', 'replay.replayID'
             )
             ->where('player.hero', $heroId)
             ->when($gameType, fn ($query) => $query->where('replay.game_type', $gameType), fn ($query) => $query->where('replay.game_type', '!=', 0))

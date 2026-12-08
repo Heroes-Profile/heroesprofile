@@ -2047,13 +2047,14 @@ class GlobalDataService
         }
 
         $filterData->party_combinations = [
-            ['code' => '00005', 'name' => '5 Solos'],
-            ['code' => '00023', 'name' => '3 Solos and 1 Duo'],
-            ['code' => '00041', 'name' => '1 Solo and 2 Duo'],
-            ['code' => '00302', 'name' => '2 Solos and 1 Trio'],
-            ['code' => '00320', 'name' => '1 Duo and 1 Trio'],
-            ['code' => '04001', 'name' => '1 Solo and 1 Quad'],
-            ['code' => '50000', 'name' => '5 Stack'],
+            // As the Party page's grid words them
+            ['code' => '00005', 'name' => '5 Solo'],
+            ['code' => '00023', 'name' => '1 Duo, 3 Solo'],
+            ['code' => '00041', 'name' => '2 Duo, 1 Solo'],
+            ['code' => '00302', 'name' => '1 Trio, 2 Solo'],
+            ['code' => '00320', 'name' => '1 Trio, 1 Duo'],
+            ['code' => '04001', 'name' => '1 Quad, 1 Solo'],
+            ['code' => '50000', 'name' => '5-Stack'],
         ];
 
         $filterData->chart_type = [
@@ -2103,9 +2104,10 @@ class GlobalDataService
             ['code' => 'All', 'name' => 'All'],
             ['code' => 'Solo', 'name' => 'Solo'],
             ['code' => 'Duo', 'name' => 'Duo'],
-            ['code' => '3 Players', 'name' => '3 Players'],
-            ['code' => '4 Players', 'name' => '4 Players'],
-            ['code' => '5 Players', 'name' => '5 Players'],
+            // Codes are what the pages and the API send; names are what the site shows (Solo, Duo, Trio, Quad, 5-Stack)
+            ['code' => '3 Players', 'name' => 'Trio'],
+            ['code' => '4 Players', 'name' => 'Quad'],
+            ['code' => '5 Players', 'name' => '5-Stack'],
         ];
 
         // With the dates each season ran (UTC), which the Season dropdown shows beside it

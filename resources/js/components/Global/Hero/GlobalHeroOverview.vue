@@ -30,7 +30,6 @@
       ></filters>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
     <div v-if="data && patches.length" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- /Global/Hero/DataVisualization: made-up numbers for design work -->
@@ -97,7 +96,7 @@
             <tab-button :small="true" :tabs="zoomTabs" :key="zoomTabs.map(tab => tab.text).join()" :ignoreclick="true" :overridedefaultside="zoom" @tab-click="setZoom"></tab-button>
           </span>
           <div class="w-[9rem]">
-            <single-select-filter :key="minGames" :values="minGamesOptions" :text="'Minimum Games'" :compact="true" :nosearch="true" :defaultValue="String(minGames)" @input-changed="setMinGames"></single-select-filter>
+            <single-select-filter :key="minGames" :values="minGamesOptions" :text="laptop ? 'Min. Games' : 'Minimum Games'" :compact="true" :nosearch="true" :defaultValue="String(minGames)" @input-changed="setMinGames"></single-select-filter>
           </div>
         </div>
         <div class="relative text-sm">
@@ -137,7 +136,7 @@
             <tab-button :small="true" :tabs="zoomTabs" :key="zoomTabs.map(tab => tab.text).join()" :ignoreclick="true" :overridedefaultside="zoom" @tab-click="setZoom"></tab-button>
           </span>
           <div class="w-[9rem]">
-            <single-select-filter :key="minGames" :values="minGamesOptions" :text="'Minimum Games'" :compact="true" :nosearch="true" :defaultValue="String(minGames)" @input-changed="setMinGames"></single-select-filter>
+            <single-select-filter :key="minGames" :values="minGamesOptions" :text="laptop ? 'Min. Games' : 'Minimum Games'" :compact="true" :nosearch="true" :defaultValue="String(minGames)" @input-changed="setMinGames"></single-select-filter>
           </div>
         </div>
         <div class="relative text-sm">
@@ -206,7 +205,7 @@
                 <tr v-for="row in phase.rows" :key="row.label">
                   <td class="text-left">
                     <span :class="['flex items-center gap-2 border-l-2 pl-2', row.ban ? 'border-red' : 'border-teal']">
-                      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
+                      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
                       <span class="font-semibold">{{ $t(row.ban ? 'Ban :number' : 'Pick :number', { number: row.number }) }}</span>
                     </span>
                   </td>
@@ -244,6 +243,13 @@
             <!-- The checkbox and the link side by side on the right, as the player Talents page groups its header controls -->
             <template #right>
               <div class="flex flex-wrap items-center gap-4">
+                <column-info>
+                  <div>
+                    <p class="font-bold">{{ $t('Win chance') }}</p>
+                    <p>{{ $t('Win Chance is our calculated probability that a full talent build leads to a win, from level 1 through level 20. It is not a simple win rate. Because many games end before level 20, we infer what build a player was heading toward from the talents they did pick, and factor in both games that reached level 20 and games that did not.') }}</p>
+                    <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 link-more">{{ $t('Read more in the FAQ') }}</a>
+                  </div>
+                </column-info>
                 <!-- Builds using talents no longer in the game: hidden unless asked for, as on the player Talents page -->
                 <label class="flex items-center gap-2 text-sm text-subtext cursor-pointer">
                   <input v-model="showOldTalents" type="checkbox" class="form-checkbox">{{ $t('Show old talents') }}
@@ -268,13 +274,7 @@
                   <th class="text-left">{{ $t('Build') }}</th>
                   <th class="text-center">{{ $t('Games') }}</th>
                   <th class="text-center whitespace-nowrap">
-                    <span class="inline-flex items-center gap-1.5">
-                      {{ $t('Win chance') }}
-                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                        <p class="font-normal whitespace-normal">{{ $t('Win Chance is our calculated probability that a full talent build leads to a win, from level 1 through level 20. It is not a simple win rate. Because many games end before level 20, we infer what build a player was heading toward from the talents they did pick, and factor in both games that reached level 20 and games that did not.') }}</p>
-                        <a href="/FAQ#win-chance" class="inline-flex items-center mt-2 font-normal link-more">{{ $t('Read more in the FAQ') }}</a>
-                      </round-image>
-                    </span>
+                    {{ $t('Win chance') }}
                   </th>
                   <th><span class="sr-only">{{ $t('Copy build') }}</span></th>
                 </tr>
@@ -436,7 +436,7 @@ const STAGES = [
 ];
 
 // The Party page's names for each party size
-const PARTY_LABELS = { 1: 'Solo', 2: '2 - Stack', 3: '3 - Stack', 4: '4 - Stack', 5: '5 - Stack' };
+const PARTY_LABELS = { 1: 'Solo', 2: 'Duo', 3: 'Trio', 4: 'Quad', 5: '5-Stack' };
 
 // Best and worst patches need this many games; Teammates and Opponents this many, as on the Matchups page
 const MIN_PATCH_GAMES = 500;
@@ -490,6 +490,8 @@ export default {
       chartInset: { left: 0, right: 0 },
       statInset: { left: 0, right: 0 },
       phone: window.matchMedia('(max-width: 767px)').matches,
+      // Up to 1666 the Minimum Games label is shortened to Min. Games, so the chart's controls stay on one line
+      laptop: window.matchMedia('(max-width: 1666px)').matches,
     };
   },
   computed: {
@@ -758,12 +760,16 @@ export default {
     this.phoneQuery = window.matchMedia('(max-width: 767px)');
     this.onPhoneChange = (event) => { this.phone = event.matches; };
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
+    this.laptopQuery = window.matchMedia('(max-width: 1666px)');
+    this.onLaptopChange = (event) => { this.laptop = event.matches; };
+    this.laptopQuery.addEventListener('change', this.onLaptopChange);
   },
   updated() {
     this.fitMobileTalents();
   },
   beforeUnmount() {
     this.phoneQuery?.removeEventListener('change', this.onPhoneChange);
+    this.laptopQuery?.removeEventListener('change', this.onLaptopChange);
     this.cancelTokenSource?.cancel('Request canceled');
   },
   methods: {

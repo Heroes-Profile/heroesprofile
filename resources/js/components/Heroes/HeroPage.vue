@@ -28,7 +28,6 @@
         </div>
       </div>
     </player-page-top>
-    <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
 
     <div :class="['max-w-[120rem] mx-auto px-4 md:px-8 mt-6 grid xl:grid-cols-2 gap-6', activeTab === 'about' ? 'items-stretch' : 'items-start']">

@@ -133,8 +133,9 @@
           { 'pointer-events-none': !popupHoverable && !pinned },
         {
           'w-[14em]' : popupsize != 'large' && popupsize != 'xlarge' && popupsize != 'fit' && !hoverBox,
-          'w-[25rem] max-w-[90vw]' : popupsize == 'large',
-          'w-[32em] max-w-[90vw]' : popupsize == 'xlarge',
+          // Large ones keep at least their 16px-root width (400px, 512px) on laptops, where the text no longer shrinks
+          'w-[max(25rem,400px)] max-w-[90vw]' : popupsize == 'large',
+          'w-[max(32em,512px)] max-w-[90vw]' : popupsize == 'xlarge',
           'w-max max-w-[24em]' : popupsize == 'fit',
           // An image-hover-box card: as wide as its rows need
           'w-max min-w-[15rem] max-w-[22rem]' : hoverBox && popupsize != 'large' && popupsize != 'xlarge' && popupsize != 'fit'
@@ -366,7 +367,8 @@ export default {
       this.showTooltip = true;
       this.$nextTick(this.calculateTooltipPosition);
     },
-    // Above the icon (below it near the top of the window), centred but slid back inside the window near either edge
+    // Above the icon, or below it when there's more room there, centred but slid back inside the window near either
+    // edge. Taller than that room: capped to it and scrolls, so it never runs off the screen
     calculateTooltipPosition() {
       const popup = this.$refs.popup;
       if (!popup || !this.$refs.container) return;
@@ -375,10 +377,16 @@ export default {
       const margin = 8;
       const left = Math.min(Math.max(rect.left + (rect.width / 2) - (width / 2), margin), window.innerWidth - width - margin);
       // The gap is padding on the popup itself, an invisible strip that keeps the pointer inside on its way over
-      const vertical = rect.top - popup.offsetHeight - margin < 0
-        ? { top: `${rect.bottom}px`, paddingTop: `${margin}px` }
-        : { bottom: `${window.innerHeight - rect.top}px`, paddingBottom: `${margin}px` };
-      this.tooltipStyle = { left: `${left}px`, ...vertical };
+      const above = rect.top - margin;
+      const below = window.innerHeight - rect.bottom - margin;
+      const fitsAbove = popup.offsetHeight <= above;
+      const showAbove = fitsAbove || (popup.offsetHeight > below && above >= below);
+      const room = showAbove ? above : below;
+      const vertical = showAbove
+        ? { bottom: `${window.innerHeight - rect.top}px`, paddingBottom: `${margin}px` }
+        : { top: `${rect.bottom}px`, paddingTop: `${margin}px` };
+      const capped = popup.offsetHeight > room ? { maxHeight: `${room}px`, overflowY: 'auto' } : {};
+      this.tooltipStyle = { left: `${left}px`, ...vertical, ...capped };
     }
   }
 }

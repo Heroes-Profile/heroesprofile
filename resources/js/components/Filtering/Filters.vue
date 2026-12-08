@@ -88,10 +88,10 @@
 
           
 
-          <!-- Group Size -->
+          <!-- Group Size, shown as Party Size (the site's name for it); the key stays Group Size -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && !groupsizeadvanced && !groupsizemulti" :fit="true"
             :values="filters.group_size"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             :class="leaderboardOrder('Group Size')"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
@@ -100,7 +100,7 @@
 
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && !groupsizeadvanced && groupsizemulti" :fit="true"
             :values="groupSizeOptions"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             :class="leaderboardOrder('Group Size')"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
@@ -298,7 +298,7 @@
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includegameversion" class="md:!min-w-[17rem]" :class="{ 'opacity-40 pointer-events-none': esportsearch }" :aria-disabled="esportsearch ? 'true' : null"
             :headings="timeframeHeadingsOf"
             :values="filters.timeframes"
-            :text="'Game Version'"
+            :text="'Game Version'" :label="'Patch'"
             @input-changed="handleInputChange"
           ></multi-select-filter>
 
@@ -398,17 +398,25 @@
           <!-- Loading: the disabled colours, reading Filtering. to Filtering.... over and over; the label swaps with the
                site's drop transition and each dot fades in -->
           <button v-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 flex-1 min-w-[7.5rem] disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
-            <transition name="drop" mode="out-in">
-              <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-              <span v-else key="filter">{{ $t('Filter') }}</span>
-            </transition>
+            <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
+            <span class="grid">
+              <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+              <transition name="drop" mode="out-in">
+                <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+                <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+              </transition>
+            </span>
           </button>
         </div>
         <button v-else-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] px-5 h-10 disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
-          <transition name="drop" mode="out-in">
-            <span v-if="isLoading" key="loading">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-            <span v-else key="filter">{{ $t('Filter') }}</span>
-          </transition>
+          <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
+          <span class="grid">
+            <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+            <transition name="drop" mode="out-in">
+              <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+              <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+            </transition>
+          </span>
         </button>
 
         
@@ -523,7 +531,7 @@
           <!-- Group Size (advanced, global pages) -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && !groupsizemulti"
             :values="filters.group_size"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
             :disabledeselectfilters="disabledeselectfilters"
@@ -531,7 +539,7 @@
 
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && groupsizemulti"
             :values="groupSizeOptions"
-            :text="'Group Size'"
+            :text="'Group Size'" :label="'Party Size'"
             @input-changed="handleInputChange"
             :defaultValue="modifiedGroupSizeDefaultValue"
           ></multi-select-filter>
@@ -1142,7 +1150,6 @@
           return;
         }
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const minBox = 10 * rem;
         const width = row.clientWidth;
         const actions = items.find(item => item.classList.contains('filter-actions'));
         const boxes = items.filter(item => item !== actions);
@@ -1155,9 +1162,22 @@
           item.style.setProperty('max-width', maxWidth, maxWidth ? 'important' : '');
         };
         items.forEach(item => size(item, ''));
+        const minBox = 10 * rem;
+        // No box narrower than it needs to show its value whole (Storm League), up to 16rem
+        const needed = boxes.map(item => {
+          const box = item.querySelector('[class*="h-[2.5rem]"]');
+          if(!box){
+            return 0;
+          }
+          const edges = item.offsetWidth - box.offsetWidth;
+          box.style.width = 'max-content';
+          const content = box.offsetWidth;
+          box.style.width = '';
+          return Math.min(Math.ceil(content + edges) + 1, 16 * rem);
+        });
         const actionsWidth = actions ? actions.offsetWidth : 0;
-        if(boxes.length * minBox + actionsWidth <= width){
-          boxes.forEach(item => size(item, '1 1 0', '0'));
+        if(boxes.reduce((sum, item, i) => sum + Math.max(minBox, needed[i]), 0) + actionsWidth <= width){
+          boxes.forEach((item, i) => size(item, '1 1 0', needed[i] ? `${needed[i]}px` : '0'));
           if(actions){
             size(actions, '0 0 auto');
           }
@@ -1173,11 +1193,14 @@
         const perRow = Math.ceil(items.length / Math.ceil(items.length / perRowMax));
         // Still one line: the boxes share what Filter leaves, rather than squeezing Filter to a box's width
         if(perRow >= items.length && actions){
-          boxes.forEach(item => size(item, '1 1 0', '0'));
+          boxes.forEach((item, i) => size(item, '1 1 0', needed[i] ? `${needed[i]}px` : '0'));
           size(actions, '0 0 auto');
           return;
         }
-        items.forEach(item => size(item, `1 1 calc(${100 / perRow}% - 0.1px)`, '0', '100%'));
+        items.forEach(item => {
+          const i = boxes.indexOf(item);
+          size(item, `1 1 calc(${100 / perRow}% - 0.1px)`, i >= 0 && needed[i] ? `${needed[i]}px` : '0', '100%');
+        });
         // With no Filter button (filters that apply themselves) the toggle takes only its own width; the boxes grow into the rest
         if(actions && this.autoapply){
           size(actions, '0 0 auto');

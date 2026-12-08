@@ -60,18 +60,31 @@
       >
       </filters>
     </player-page-top>
-      <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
       <div v-if="data">
         <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
           <!-- One table per group, each under its own heading; the rating sits beside the first heading -->
           <template v-for="(group, groupIndex) in groupedData" :key="group.group">
-          <div v-if="showGroupHeadings || (groupIndex == 0 && (showRating || leaderboardtype != 'SL Rank'))" class="relative flex flex-wrap items-center gap-4">
+          <div v-if="showGroupHeadings || (groupIndex == 0 && (showRating || leaderboardtype != 'Match Prediction'))" class="relative flex flex-wrap items-center gap-4">
             <h2 v-if="showGroupHeadings" class="text-2xl font-bold">
               {{ group.name ?? groupName(group.group) }}<span v-if="group.minGamesRequired !== null"> - {{ $t('At least :count games played', { count: group.minGamesRequired.toLocaleString('en-US') }) }}</span>
             </h2>
+            <!-- What the HP Rating and Storm League Rank columns mean, first of the buttons on the right, next to the rest -->
+            <column-info v-if="groupIndex == 0 && leaderboardtype != 'Match Prediction'" class="md:ml-auto" button-class="h-12">
+              <div v-if="leaderboardtype == 'SL Rank'">
+                <p class="font-bold">{{ $t('Storm League Rank') }}</p>
+                <p>{{ $t("Real in-game Storm League ranks, read off loading screens by the uploader's opt-in rank reader. Each player is listed by the latest rank read for them this season, grouped by league: Grand Masters by ladder position, then Master, then each league by division. Within a division, players with at least :games Storm League games this season (the Player leaderboard's games requirement) come first, by Storm League win rate; players under it follow, by games played. Ties go to the rank read in more games. Shows the top 500 in each league.", { games: data.length ? data[0].min_games : 0 }) }}</p>
+                <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">{{ $t('How rank reading works') }}</a>
+              </div>
+              <div v-else>
+                <p class="font-bold">{{ $t('HP Rating') }}</p>
+                <p>{{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season, each measured against the other players on this leaderboard. Games played is capped relative to the top players, so playing lots of games alone can't carry someone to the top.") }}
+                  <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
+                </p>
+              </div>
+            </column-info>
             <!-- On the right beside Your HP Rating, its panel opening under it over the table. On phones it follows the group
                  heading and opens in place, pushing Your HP Rating down -->
-            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" :class="['max-md:w-full relative ml-auto z-40', { 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
+            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" :class="['max-md:w-full relative z-40', { 'ml-auto': leaderboardtype == 'Match Prediction', 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
               <button type="button" :class="['dropdown-head w-full h-12 bg-surface rounded px-4 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
                 {{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" :class="['text-xs transition-transform', showLeaderboardRequirements ? '-rotate-90' : 'rotate-90']"></basil-icon>
               </button>
@@ -105,7 +118,7 @@
             <!-- Your HP Rating: a small card with the rating, games and how far from Group A; before that, the button.
                  Starts collapsed to its title; Show opens the rest over the table, like Leaderboard Requirements, so the
                  page doesn't move -->
-            <div v-if="groupIndex == 0 && showRating" :class="['relative w-full sm:w-[22rem]', { 'ml-auto': leaderboardtype == 'SL Rank' }]">
+            <div v-if="groupIndex == 0 && showRating" class="relative w-full sm:w-[22rem]">
               <!-- The same height as the Leaderboard Requirements button beside it -->
               <div :class="['bg-surface px-5 h-12 flex items-center', ratingCardOpen ? 'rounded-t shadow-lg' : 'rounded']">
               <div class="flex flex-1 items-center justify-between gap-3">
@@ -176,14 +189,7 @@
                     {{ $t('Region') }}<sort-indicator :column="'region_id'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
                   <th v-if="leaderboardtype == 'SL Rank'" class="py-2 px-3  text-center text-sm leading-4">
-                    <span class="inline-flex items-center gap-2">{{ $t('Storm League Rank') }}
-                      <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-                        <p class="font-normal normal-case">
-                          {{ $t("Real in-game Storm League ranks, read off loading screens by the uploader's opt-in rank reader. Each player is listed by the latest rank read for them this season, grouped by league: Grand Masters by ladder position, then Master, then each league by division. Within a division, players with at least :games Storm League games this season (the Player leaderboard's games requirement) come first, by Storm League win rate; players under it follow, by games played. Ties go to the rank read in more games. Shows the top 500 in each league.", { games: data.length ? data[0].min_games : 0 }) }}
-                          <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">{{ $t('How rank reading works') }}</a>
-                        </p>
-                      </round-image>
-                    </span>
+                    {{ $t('Storm League Rank') }}
                   </th>
                   <th v-if="leaderboardtype != 'Match Prediction'" @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'win_rate'}]">
                     {{ $t('Win Rate') }}<sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
@@ -192,14 +198,7 @@
                     {{ $t('Prediction Rate') }}<sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>
                   <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('rating')" tabindex="0" @keydown.enter.prevent="sortTable('rating')" @keydown.space.prevent="sortTable('rating')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'rating'}]">
-                    <span class="inline-flex items-center gap-2">{{ $t('HP Rating') }}<sort-indicator :column="'rating'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
-                      <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" @click.stop>
-                        <p class="font-normal normal-case">
-                          {{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season, each measured against the other players on this leaderboard. Games played is capped relative to the top players, so playing lots of games alone can't carry someone to the top.") }}
-                          <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
-                        </p>
-                      </round-image>
-                    </span>
+                    {{ $t('HP Rating') }}<sort-indicator :column="'rating'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>      
                   <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
                     {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
@@ -208,7 +207,7 @@
                     {{ $t('HP Tier') }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>    
                   <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'games_played'}]">
-                    {{ $t('Games Played') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                    {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>     
 
 
@@ -245,7 +244,22 @@
                       <player-name :flair-outside="true" :battletag="row.split_battletag" :blizz-id="row.blizz_id" :region="row.region_id" :redirect="true" :hp-owner="!!row.hp_owner" :patreon="!!row.patreon"></player-name>
                     </td>
                     <td>{{ row.region }}</td>
-                    <td v-if="leaderboardtype == 'SL Rank'"><real-rank-badge :rank="row" :width="36" label="right"></real-rank-badge></td>
+                    <td v-if="leaderboardtype == 'SL Rank'">
+                      <!-- A Grandmaster rank last read over 7 days ago is flagged, as the ladder position may have changed since -->
+                      <!-- Small and yellow at the top right of the number, like a superscript; its room kept on every row
+                           (invisible), so the badges line up whether it shows or not -->
+                      <real-rank-badge class="inline-flex" :rank="row" :width="36" label="right">
+                        <template #after-label>
+                          <sup class="ml-0.5 align-super">
+                            <icon-with-hover v-if="rankIsOld(row)" popupsize="fit">
+                              <template #trigger><i class="fa-solid fa-triangle-exclamation text-2xs text-yellow cursor-default" :aria-label="$t('Rank may be out of date')"></i></template>
+                              <p>{{ $t('Last seen :ago. This rank may have changed since.', { ago: timeAgo(row.last_seen) }) }}</p>
+                            </icon-with-hover>
+                            <i v-else class="fa-solid fa-triangle-exclamation text-2xs invisible" aria-hidden="true"></i>
+                          </sup>
+                        </template>
+                      </real-rank-badge>
+                    </td>
                     <td>{{ row.win_rate === null ? '-' : row.win_rate.toFixed(2) + '%' }}</td>
                     <td v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">{{ row.rating.toFixed(2) }}</td>
                     <td v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">{{ row.mmr.toLocaleString('en-US') }}</td>
@@ -257,7 +271,7 @@
                       <div class="flex items-center min-h-10">
                         <template v-if="row.most_played_hero">
                         <hero-image-wrapper :hero="row.most_played_hero">
-                          <image-hover-box :title="$heroName(row.most_played_hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_build_games_played"></image-hover-box>
+                          <image-hover-box :title="$heroName(row.most_played_hero)" :paragraph-one="$t('Games') + ': ' + row.hero_build_games_played"></image-hover-box>
                         </hero-image-wrapper><a :href="`/Player/${row.split_battletag}/${row.blizz_id}/${row.region_id}/Hero/${encodeURIComponent(row.most_played_hero.name)}`" class="hidden md:inline-flex items-center ml-2 link-row">{{ $heroName(row.most_played_hero) }}</a>
                         </template>
                       </div>
@@ -297,9 +311,10 @@
       <!-- The first group's heading, with the rating button where it loads, so nothing moves when the data arrives -->
       <div class="relative flex flex-wrap items-center gap-4">
         <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : 'Group A - At least 35 games played' }}</h2>
+        <column-info v-if="leaderboardtype != 'Match Prediction'" :skeleton="true" class="max-md:w-full md:ml-auto" button-class="h-12"></column-info>
         <!-- The requirements button's place -->
-        <span v-if="leaderboardtype != 'SL Rank'" class="max-md:w-full ml-auto h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
-        <skeleton-box v-if="showRating" :class="['h-12 w-full sm:w-[22rem]', { 'ml-auto': leaderboardtype == 'SL Rank' }]" class="rounded"></skeleton-box>
+        <span v-if="leaderboardtype != 'SL Rank'" :class="{ 'ml-auto': leaderboardtype == 'Match Prediction' }" class="max-md:w-full h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
+        <skeleton-box v-if="showRating" class="h-12 w-full sm:w-[22rem] rounded"></skeleton-box>
       </div>
       <!-- Shaped like the table for this leaderboard type; the message sits on a tab of its panel, as on the profile -->
       <div class="relative">
@@ -313,6 +328,7 @@
 <script>
 import { scaleTableToFit } from '../../../utils/scaleTable';
 import { siteLocale } from '../../../utils/translate';
+import { timeAgo } from '../../../utils/formatGameDate';
 export default {
   name: 'GlobalLeaderboard',
   components: {
@@ -345,7 +361,7 @@ export default {
         { text: 'Heroes Profile Rating', value: 'rating', sortable: true },
         { text: 'Player MMR', value: 'conservative_rating', sortable: true }, 
         { text: 'Tier', value: 'tier', sortable: true }, 
-        { text: 'Games Played', value: 'games_played', sortable: true }, 
+        { text: 'Games', value: 'games_played', sortable: true }, 
         { text: 'Most Played Hero', value: 'most_played_hero', sortable: false }, 
       ],
       leaderboardtype: "Player",
@@ -610,9 +626,23 @@ export default {
       this.data = null;
       this.getData();
     },
+    timeAgo,
+    // The SL Rank board's Grandmasters only, whose ladder positions move: last read more than 7 days ago
+    // (last_seen is the game's UTC end time)
+    rankIsOld(row) {
+      if (!row.grandmaster || !row.last_seen) return false;
+      return Date.now() - new Date(row.last_seen.replace(' ', 'T') + 'Z').getTime() > 7 * 24 * 60 * 60 * 1000;
+    },
+    // A click sorts by the column, a second reverses it, and a third goes back to the leaderboard's own order
     sortTable(key) {
+      if (key === this.sortKey && this.sortDir === 'asc') {
+        this.sortKey = '';
+        this.sortDir = 'desc';
+        this.rankchange = false;
+        return;
+      }
       if (key === this.sortKey) {
-        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        this.sortDir = 'asc';
       } else {
         this.sortDir = 'desc';
       }

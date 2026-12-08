@@ -55,7 +55,6 @@
           >
         </filters>
       </player-page-top>
-      <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false" ref="dynamicAddPlacement"></dynamic-banner-ad>
 
       <div v-if="draftdata" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
         <patch-notes-panel v-if="patchNotesUrl" :version="timeframe[0]" class="!max-w-none !mb-0"></patch-notes-panel>
@@ -112,7 +111,7 @@
                   <tr v-for="row in phase.rows" :key="row.pick_number">
                     <td class="py-2.5 px-4">
                       <span :class="['flex items-center gap-2 border-l-2 pl-2', row.ban ? 'border-red' : 'border-teal']">
-                        <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
+                        <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
                         <span class="font-semibold">{{ slotLabel(row.label) }}</span>
                       </span>
                     </td>
@@ -184,7 +183,7 @@
                 <tr v-for="slot in phase.slots" :key="slot">
                   <td class="py-2.5 px-4">
                     <span :class="['flex items-center gap-2 border-l-2 pl-2', slot.startsWith('Ban') ? 'border-red' : 'border-teal']">
-                      <span class="px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase skeleton-text">{{ slot.startsWith('Ban') ? $t('Ban') : $t('Pick') }}</span>
+                      <span class="px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase skeleton-text">{{ slot.startsWith('Ban') ? $t('Ban') : $t('Pick') }}</span>
                       <span class="font-semibold skeleton-text">{{ slotLabel(slot) }}</span>
                     </span>
                   </td>

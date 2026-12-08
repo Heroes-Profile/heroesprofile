@@ -66,7 +66,7 @@
               <span class="flex items-center gap-3 min-w-0">
                 <talent-image-wrapper class="shrink-0" :talent="talent.talentInfo" :popup-hoverable="true"></talent-image-wrapper>
                 <span class="text-sm font-semibold">{{ $talentName(talent.talentInfo) }}</span>
-                <span v-if="isBest(talent, tier)" class="rounded px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-teal/20 text-lteal">{{ $t('Best') }}</span>
+                <span v-if="isBest(talent, tier)" class="rounded px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wider bg-teal/20 text-lteal">{{ $t('Best') }}</span>
               </span>
             </td>
             <!-- The level's best has its Best by stat in teal -->
@@ -90,16 +90,16 @@
         <!-- A click on a level highlights it and fades the others, as on the Party page; a second click, or a click
              anywhere outside that level, undoes it -->
         <div v-for="tier in shownTiers" :key="tier.level" :data-tier-level="tier.level" :class="horizontal ? 'flex flex-col gap-2 min-w-0' : 'grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2'">
-          <div v-if="skeleton && horizontal" class="rounded-control bg-surface-1 py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-center text-subtext">{{ $t('Level :level', { level: tier.level }) }}</div>
+          <div v-if="skeleton && horizontal" class="rounded-control bg-surface-1 py-1.5 text-2xs font-bold uppercase tracking-wider text-center text-subtext">{{ $t('Level :level', { level: tier.level }) }}</div>
           <div v-else-if="skeleton" class="rounded-control bg-surface-1 flex flex-col items-center justify-center py-3">
-            <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
+            <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
             <span class="text-2xl font-bold leading-none mt-1">{{ tier.level }}</span>
           </div>
-          <button v-else-if="horizontal" type="button" :class="['relative rounded py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-center transition-[colors,opacity]', focusedLevel === tier.level ? 'bg-teal/20 ring-2 ring-teal text-white' : ['bg-surface-1 text-subtext hover:bg-surface-3', { 'opacity-40': focusedLevel }]]" :aria-pressed="focusedLevel === tier.level" :title="levelTitle(tier)" @click="toggleLevel(tier)">
+          <button v-else-if="horizontal" type="button" :class="['relative rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center transition-[colors,opacity]', focusedLevel === tier.level ? 'bg-teal/20 ring-2 ring-teal text-white' : ['bg-surface-1 text-subtext hover:bg-surface-3', { 'opacity-40': focusedLevel }]]" :aria-pressed="focusedLevel === tier.level" :title="levelTitle(tier)" @click="toggleLevel(tier)">
             {{ $t('Level :level', { level: tier.level }) }}
           </button>
           <button v-else type="button" :class="['relative rounded flex flex-col items-center justify-center py-3 transition-[colors,opacity]', focusedLevel === tier.level ? 'bg-teal/20 ring-2 ring-teal' : ['bg-surface-1 hover:bg-surface-3', { 'opacity-40': focusedLevel }]]" :aria-pressed="focusedLevel === tier.level" :title="levelTitle(tier)" @click="toggleLevel(tier)">
-            <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
+            <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
             <span class="text-2xl font-bold leading-none mt-1">{{ tier.level }}</span>
           </button>
 
@@ -134,14 +134,14 @@
               <div :class="horizontal ? 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 items-end' : 'flex flex-wrap gap-x-4 gap-y-2 items-end'">
                 <span class="flex flex-col">
                   <span class="text-xs text-subtext">{{ $t(bestBy === 'popularity' ? 'Popularity' : 'Win rate') }}</span>
-                  <span class="whitespace-nowrap"><span :class="['text-xl font-bold tabular-nums leading-tight', { 'text-lteal': isBest(talent, tier) }]">{{ (bestBy === 'popularity' ? talent.popularity : talent.win_rate).toFixed(2) }}%</span><template v-if="bestBy !== 'popularity'"><span v-if="hasChange(talent)" :class="['ml-1.5 text-[0.625rem] font-normal tabular-nums', changeClass(talent)]">{{ changeText(talent) }}</span></template></span>
+                  <span class="whitespace-nowrap"><span :class="['text-xl font-bold tabular-nums leading-tight', { 'text-lteal': isBest(talent, tier) }]">{{ (bestBy === 'popularity' ? talent.popularity : talent.win_rate).toFixed(2) }}%</span><template v-if="bestBy !== 'popularity'"><span v-if="hasChange(talent)" :class="['ml-1.5 text-2xs font-normal tabular-nums', changeClass(talent)]">{{ changeText(talent) }}</span></template></span>
                 </span>
                 <!-- Win rate scaled 25% to 75%, so the usual 45-55% spread shows as a clear difference; 50% fills half -->
                 <stat-bar :class="['mb-1.5', horizontal ? 'col-span-2 order-last' : 'flex-1 min-w-12']" :value="bestBy === 'popularity' ? talent.popularity : (talent.win_rate - 25) * 2" display-text="" :color="isBest(talent, tier) ? 'teal' : 'gray-medium'"></stat-bar>
                 <span :class="['flex justify-end gap-4', { 'ml-auto': !horizontal }]">
                   <span class="flex flex-col items-center">
                     <span class="text-xs text-subtext">{{ $t(bestBy === 'popularity' ? 'Win rate' : 'Popularity') }}</span>
-                    <span v-if="bestBy === 'popularity'" class="whitespace-nowrap"><span :class="['font-semibold tabular-nums', talent.win_rate > 50 ? 'text-win' : '']">{{ talent.win_rate.toFixed(2) }}%</span><span v-if="hasChange(talent)" :class="['ml-1.5 text-[0.625rem] font-normal tabular-nums', changeClass(talent)]">{{ changeText(talent) }}</span></span>
+                    <span v-if="bestBy === 'popularity'" class="whitespace-nowrap"><span :class="['font-semibold tabular-nums', talent.win_rate > 50 ? 'text-win' : '']">{{ talent.win_rate.toFixed(2) }}%</span><span v-if="hasChange(talent)" :class="['ml-1.5 text-2xs font-normal tabular-nums', changeClass(talent)]">{{ changeText(talent) }}</span></span>
                     <span v-else class="font-semibold tabular-nums">{{ talent.popularity.toFixed(2) }}%</span>
                   </span>
                   <span class="flex flex-col items-end">
@@ -150,7 +150,7 @@
                   </span>
                 </span>
               </div>
-              <span v-if="statFilter && statFilter !== 'win_rate'" class="text-[0.625rem] text-subtext">{{ statFilterLabel(statFilter) }}: {{ formatNumber(talent.total_filter_type) }}</span>
+              <span v-if="statFilter && statFilter !== 'win_rate'" class="text-2xs text-subtext">{{ statFilterLabel(statFilter) }}: {{ formatNumber(talent.total_filter_type) }}</span>
             </div>
           </div>
         </div>

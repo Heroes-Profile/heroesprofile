@@ -168,7 +168,7 @@
             <h2>{{ $heroName(hero) }}</h2>
             <div v-if="!mockDraft && !hero.unavailable" class="text-left">
                   <p>{{ $t('HP Draft Value: :value', { value: hero.value.toFixed(2) }) }}</p>
-                  <p>{{ isBanStep ? $t('Games Banned') : $t('Games Played') }}: {{ hero.games.toLocaleString('en-US') }}</p>
+                  <p>{{ isBanStep ? $t('Games Banned') : $t('Games') }}: {{ hero.games.toLocaleString('en-US') }}</p>
                   <p>{{ $t('Influence: :influence', { influence: hero.influence }) }}</p>
                   <p v-if="isBanStep">{{ $t('Ban Rate: :rate%', { rate: hero.ban_rate }) }}</p>
                   <p>{{ $t('Win Rate: :rate%', { rate: hero.win_rate }) }}</p>
@@ -177,7 +177,7 @@
             </div>
           </template>
           <template #badge="{ hero }">
-            <span v-if="takenHeroes[hero.id]" :class="['absolute top-6 left-1/2 -translate-x-1/2 z-10 px-1.5 py-0.5 rounded-[0.25rem] text-[0.625rem] font-bold uppercase tracking-wide text-white', takenHeroes[hero.id].ban ? 'bg-surface-4' : takenHeroes[hero.id].ours ? 'bg-teal' : 'bg-red']">{{ takenHeroes[hero.id].ban ? $t('Banned') : $t('Picked') }}</span>
+            <span v-if="takenHeroes[hero.id]" :class="['absolute top-6 left-1/2 -translate-x-1/2 z-10 px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase tracking-wide text-white', takenHeroes[hero.id].ban ? 'bg-surface-4' : takenHeroes[hero.id].ours ? 'bg-teal' : 'bg-red']">{{ takenHeroes[hero.id].ban ? $t('Banned') : $t('Picked') }}</span>
           </template>
         </hero-board>
       </div>

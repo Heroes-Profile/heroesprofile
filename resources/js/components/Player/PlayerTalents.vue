@@ -65,7 +65,6 @@
       </div>
     </div>
     <div v-else>
-      <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
       <!-- Same panels as the hero view on /Global/Talents -->
       <div v-if="talentdetaildata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
@@ -97,7 +96,11 @@
 
       <div v-if="talentbuilddata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 mt-6">
         <panel-box id="builds" title="Talent builds" subtitle="Copy a build code and paste it in game chat." class="scroll-mt-4">
-          <global-talent-builds-section :talentbuilddata="shownTalentBuildData" :esport="esport ? 'true' : undefined" :buildtype="'Popular'" :statfilter="'win_rate'"></global-talent-builds-section>
+          <!-- What the columns mean, in the header as on the global Talents page -->
+          <template #right>
+            <div class="ml-auto self-end max-md:hidden"><talent-builds-column-info></talent-builds-column-info></div>
+          </template>
+          <global-talent-builds-section :talentbuilddata="shownTalentBuildData" :esport="esport ? 'true' : undefined" :buildtype="'Popular'" :statfilter="'win_rate'" :column-info="false"></global-talent-builds-section>
           <div class="flex flex-wrap items-center justify-between gap-4">
             <span class="text-sm text-subtext">{{ $t('Want something else? Make your own build in the Talent Builder.') }}</span>
             <custom-button :href="'/Global/Talents/Builder/' + selectedHero.name" :text="'Open Talent Builder'" :alt="'Open Talent Builder'" color="teal"></custom-button>

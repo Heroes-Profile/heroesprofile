@@ -2,14 +2,13 @@
   <div>
     <page-heading :heading="'Match Prediction Game'" :subheading="'Guess the winner from the draft'"></page-heading>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- Game type and Next match -->
       <div class="bg-surface rounded-panel p-4 md:px-6 flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-2 min-w-0 max-w-[44rem]">
           <span v-if="user && practicemode" class="flex flex-wrap items-center gap-3">
-            <span class="px-1.5 py-0.5 rounded-[0.25rem] bg-red/20 text-[0.625rem]">
+            <span class="px-1.5 py-0.5 rounded-[0.25rem] bg-red/20 text-2xs">
               <span class="font-bold uppercase tracking-wider text-lred">{{ $t('Practice mode') }}</span>
               <span class="text-subtext"> · {{ $t(':count practices left', { count: practicesLeft }) }}</span>
             </span>
@@ -26,7 +25,7 @@
           <div class="w-full sm:w-[18.75rem]">
             <single-select-filter :values="gametypes" :text="'Game type'" :compact="true" :nosearch="true" :placeholder="'Choose game type'" :defaultValue="gametype" @input-changed="handleInputChange"></single-select-filter>
           </div>
-          <custom-button color="teal" class="font-semibold px-8 max-sm:flex-1" :ignoreclick="true" :disabled="disableFilterInput" :alt="'Next match'" @click="applyFilter">{{ $t('Next match') }}</custom-button>
+          <custom-button color="teal" class="font-semibold h-10 py-0 px-8 max-sm:flex-1" :ignoreclick="true" :disabled="disableFilterInput" :alt="'Next match'" @click="applyFilter">{{ $t('Next match') }}</custom-button>
         </div>
       </div>
 
@@ -69,17 +68,17 @@
 
         <div class="grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-6 items-center">
           <template v-for="team in [0, 1]" :key="team">
-            <span v-if="team === 1" class="max-md:hidden w-8 h-8 rounded-full bg-surface flex items-center justify-center text-[0.625rem] font-bold text-subtext">VS</span>
+            <span v-if="team === 1" class="max-md:hidden w-8 h-8 rounded-full bg-surface flex items-center justify-center text-2xs font-bold text-subtext">VS</span>
             <div :class="['bg-surface rounded-panel border-2 p-4 md:p-6 flex flex-col gap-4 min-w-0', teamBorder(team)]">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <span class="flex items-center gap-2">
                   <span :class="['w-1 h-5 rounded-full', team === 0 ? 'bg-teal' : 'bg-red']"></span>
                   <span class="text-lg font-bold">{{ $t('Team :team', { team: team + 1 }) }}</span>
-                  <span v-if="userchoiceresult && userchoiceteam === team && winnerTeam !== team" class="px-1.5 py-0.5 rounded-[0.25rem] bg-red/20 text-lred text-[0.625rem] font-bold uppercase">{{ $t('Your pick') }}</span>
-                  <span v-if="userchoiceresult && winnerTeam === team" class="px-1.5 py-0.5 rounded-[0.25rem] bg-teal/20 text-lteal text-[0.625rem] font-bold uppercase">{{ userchoiceteam === team ? $t('Your pick · Winner') : $t('Winner') }}</span>
+                  <span v-if="userchoiceresult && userchoiceteam === team && winnerTeam !== team" class="px-1.5 py-0.5 rounded-[0.25rem] bg-red/20 text-lred text-2xs font-bold uppercase">{{ $t('Your pick') }}</span>
+                  <span v-if="userchoiceresult && winnerTeam === team" class="px-1.5 py-0.5 rounded-[0.25rem] bg-teal/20 text-lteal text-2xs font-bold uppercase">{{ userchoiceteam === team ? $t('Your pick · Winner') : $t('Winner') }}</span>
                 </span>
                 <span v-if="bans(team).length" class="flex items-center gap-2">
-                  <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Bans') }}</span>
+                  <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Bans') }}</span>
                   <!-- Struck through in the banning team's colour, as on the Drafter -->
                   <span v-for="(ban, index) in bans(team)" :key="index" class="relative w-8 h-8 shrink-0" :title="ban.hero ? $heroName(ban.hero) : $t('No Ban')">
                     <span v-if="ban.hero" class="absolute inset-0 rounded-full bg-cover bg-center opacity-60" :style="{ backgroundImage: 'url(/images/heroes/' + ban.hero.short_name + '.png)' }"></span>
@@ -89,7 +88,7 @@
                 </span>
               </div>
 
-              <div class="border-t border-surface-3 pt-3 flex justify-between text-[0.625rem] font-bold uppercase tracking-wider text-subtext">
+              <div class="border-t border-surface-3 pt-3 flex justify-between text-2xs font-bold uppercase tracking-wider text-subtext">
                 <span>{{ $t('Picks') }}</span>
                 <span>{{ $t('Talents to level 10') }}</span>
               </div>

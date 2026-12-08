@@ -63,7 +63,6 @@
         >
       </filters>
     </player-page-top>
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="this.data.data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- Tier List and Patch Notes bars side by side, staying put; opening one closes the other. The open bar is a tab
@@ -124,6 +123,7 @@
       <panel-box title="Hero Win Rates">
         <template #right>
           <div class="ml-auto flex flex-wrap items-center gap-4">
+            <column-info :items="columnInfo"></column-info>
             <!-- Ban Rate as one column, or split into the two ban phases -->
             <span v-if="showBanRate && !togglechart" class="flex items-center gap-2 text-sm text-subtext">{{ $t('Bans') }}<tab-button :small="true" :tabs="[{ key: 'total', text: 'Total' }, { key: 'phases', text: 'Early / Mid' }]" :ignoreclick="true" :overridedefaultside="banPhases ? 'phases' : 'total'" @tab-click="setBanPhases($event === 'phases')"></tab-button></span>
             <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
@@ -143,34 +143,20 @@
                 <th @click="sortTable('name')" tabindex="0" @keydown.enter.prevent="sortTable('name')" @keydown.space.prevent="sortTable('name')" class="py-2 px-3 text-left text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'name' }">
                   {{ $t('Hero') }}<sort-indicator :column="'name'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' }">
-                  <!-- The ± beside each win rate is its 95% confidence interval, named and explained here -->
-                  <div class="inline-flex items-center">
-                    {{ $t('Win Rate') }}<span class="max-md:hidden text-xs text-subtext ml-1.5">{{ $t('± conf.') }}</span>
-                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                      <slot>
-                        <div>
-                          <p>{{ $t('The ± figure is the 95% confidence range of the win rate: the hero’s true win rate is very likely within that many points of the one shown. Fewer games mean a wider range.') }}</p>
-                        </div>
-                      </slot>
-                    </round-image>
-                  </div><sort-indicator :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                <th @click="sortTable('win_rate')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate')" @keydown.space.prevent="sortTable('win_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate' || sortKey === 'confidence_interval' }">
+                  <!-- Two sorts in one column, as on Matchups: the win rate, and the ± beside it (its 95% confidence interval).
+                       The one sorted on is lit; ml-7 clears the win rate's sort arrow, which takes no width -->
+                  <span :class="['rounded px-1.5 py-0.5', sortKey === 'confidence_interval' ? 'opacity-60' : { 'bg-white/20': sortKey === 'win_rate' }]">{{ $t('Win Rate') }}<sort-indicator class="ml-1" :column="'win_rate'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
+                  <span role="button" tabindex="0" :class="['max-md:hidden ml-7 rounded px-1.5 py-0.5 text-xs', sortKey === 'confidence_interval' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate' ? 'opacity-60' : 'text-subtext']]"
+                    @click.stop="sortTable('confidence_interval')" @keydown.enter.stop.prevent="sortTable('confidence_interval')" @keydown.space.stop.prevent="sortTable('confidence_interval')">{{ $t('± conf.') }}<sort-indicator class="ml-1" :column="'confidence_interval'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
                 </th>
                 <th v-if="showWinRateChange" @click="sortTable('win_rate_change')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_change')" @keydown.space.prevent="sortTable('win_rate_change')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_change' }">
                   {{ $t('Change') }}<sort-indicator :column="'win_rate_change'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <!-- Popularity and Influence: in the opened row on phones -->
                 <th @click="sortTable('popularity')" tabindex="0" @keydown.enter.prevent="sortTable('popularity')" @keydown.space.prevent="sortTable('popularity')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'popularity' }">
-                  <!-- How popularity is worked out, explained here rather than under the title -->
                   <div class="inline-flex items-center">
                     {{ $t('Popularity') }}
-                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                      <slot>
-                        <div>
-                          <p>{{ $t('Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.') }}</p>
-                        </div>
-                      </slot>
-                    </round-image>
                   </div><sort-indicator :column="'popularity'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('pick_rate')" tabindex="0" @keydown.enter.prevent="sortTable('pick_rate')" @keydown.space.prevent="sortTable('pick_rate')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'pick_rate' }">
@@ -186,13 +172,6 @@
                 <th @click="sortTable('influence')" tabindex="0" @keydown.enter.prevent="sortTable('influence')" @keydown.space.prevent="sortTable('influence')" class="max-md:hidden py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'influence' }">
                   <div class="inline-flex items-center">
                     {{ $t('Influence') }}
-                    <round-image class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                      <slot>
-                        <div>
-                          <p>{{ $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') }}</p>
-                        </div>
-                      </slot>
-                    </round-image>
                   </div><sort-indicator :column="'influence'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
@@ -244,9 +223,9 @@
                   <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
                   <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
-                  <td v-if="!groupSizeActive" class="py-2 px-3">
+                  <td v-if="!groupSizeActive" class="relative">
                     <!-- Like Friend Foe's Matches column: a chevron that opens this hero's builds below the row -->
-                    <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="w-full flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors">
+                    <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="link-cell">
                       <img v-if="loadingStates[row.name]" class="logo-spin h-5 w-auto" src="/images/logo/heroesprofilelogo.png" alt="Loading"/>
                       <basil-icon v-else name="arrow-small" :class="['transition-transform', { 'rotate-90': toggletalentbuilds[row.name] }]"></basil-icon>
                     </button>
@@ -319,9 +298,12 @@
       <panel-box title="Hero Win Rates" :skeleton="true" class="relative md:!rounded-tl-none">
         <loading-component :compact="true" :tab="true" :textoverride="true">{{ loadingMessage }}</loading-component>
         <template #right>
-          <div class="relative">
-            <tab-button class="invisible" :small="true" tab1text="Table" tab2text="Chart" aria-hidden="true"></tab-button>
-            <skeleton-box class="absolute inset-0"></skeleton-box>
+          <div class="ml-auto flex flex-wrap items-center gap-4">
+            <column-info :skeleton="true"></column-info>
+            <div class="relative">
+              <tab-button class="invisible" :small="true" tab1text="Table" tab2text="Chart" aria-hidden="true"></tab-button>
+              <skeleton-box class="absolute inset-0"></skeleton-box>
+            </div>
           </div>
         </template>
         <table-skeleton :bare="true" :rows="15" :columns="skeletonColumns"></table-skeleton>
@@ -573,6 +555,19 @@ export default {
     },
     rankChanged() {
       return !!this.sortKey && this.sortKey !== 'rank' && this.sortKey !== (this.statfilter === 'win_rate' ? 'win_rate' : 'total_filter_type');
+    },
+    // What the columns mean (column-info by the title): the ban rates only on game types with bans
+    columnInfo() {
+      return [
+        { title: this.$t('± conf.'), text: this.$t('The ± figure is the 95% confidence range of the win rate: the hero’s true win rate is very likely within that many points of the one shown. Fewer games mean a wider range.') },
+        { title: this.$t('Popularity'), text: this.$t('Popularity = pick rate + ban rate: how often the hero was part of the draft, picked or banned.') },
+        ...(this.showBanRate ? [
+          { title: this.$t('Ban Rate'), text: this.$t('The share of games the hero was banned in. Shown with Bans: Total.') },
+          { title: this.$t('Early Ban Rate'), text: this.$t('The part of Ban Rate from the first ban phase, the four bans before any picks.') },
+          { title: this.$t('Mid Ban Rate'), text: this.$t('The part of Ban Rate from the second ban phase, the two bans mid draft. Early and Mid add up to Ban Rate.') },
+        ] : []),
+        { title: this.$t('Influence'), text: this.$t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') },
+      ];
     },
     sortedData() {
       const rows = Array.isArray(this.data?.data) ? this.data.data.filter(row => row) : [];
@@ -836,13 +831,17 @@ export default {
 
       this.getData();
     },
+    // A click sorts by the column, a second reverses it, and a third goes back to the default order (as the Talents grid)
     sortTable(key) {
-      if (key === this.sortKey) {
-        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+      if (key !== this.sortKey) {
+        this.sortKey = key;
+        this.sortDir = 'desc';
+      } else if (this.sortDir === 'desc') {
+        this.sortDir = 'asc';
       } else {
+        this.sortKey = '';
         this.sortDir = 'desc';
       }
-      this.sortKey = key;
     },
     toggleTierList() {
       // A click that closes an open filter menu only closes the menu

@@ -43,7 +43,7 @@
       </div>
       <span class="absolute inset-y-0 z-[2] w-[0.1875rem] bg-white pointer-events-none -translate-x-1/2" :style="{ left: (100 * t / length) + '%' }"></span>
     </div>
-    <p class="text-[0.8125rem] text-subtext">{{ $t('Space plays or pauses, arrows skip 5 seconds.') }}</p>
+    <p class="text-[max(0.8125rem,12px)] text-subtext">{{ $t('Space plays or pauses, arrows skip 5 seconds.') }}</p>
   </div>
 </template>
 

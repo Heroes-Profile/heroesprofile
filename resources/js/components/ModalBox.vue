@@ -3,7 +3,7 @@
   <!-- Focus moves into the popup and Tab stays inside it; Escape closes it like a click on the backdrop -->
   <div class="modal-mask" @keydown.esc.stop="$emit('close')" @keydown.tab="keepFocusInside">
     <div class="modal-wrapper" @click.self="$emit('close')">
-      <div ref="container" :class="['modal-container w-[90%] outline-none', containerClass, width]" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : null" tabindex="-1">
+      <div ref="container" :class="['modal-container w-[90%] outline-none', containerClass, width]" :style="widthFloor" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : null" tabindex="-1">
         <div v-if="title || $slots.header" class="modal-header">
           <h3 v-if="title" :id="titleId" class="text-3xl max-md:text-2xl font-bold text-center mb-6">{{ $t(title) }}</h3>
           <slot name="header"></slot>
@@ -35,6 +35,13 @@ export default {
   computed: {
     titleId() {
       return `modal-title-${this.$.uid}`;
+    },
+    // A max-w-[Xrem] width never narrower than X × 16px, as the text has px floors: on laptops (root 12.5px) the
+    // popup keeps its design width instead of shrinking while its text doesn't, so it needs less scrolling.
+    // Still 90% of the screen at most (w-[90%])
+    widthFloor() {
+      const rem = /max-w-\[([\d.]+)rem\]/.exec(this.width || '');
+      return rem ? { maxWidth: `max(${rem[1]}rem, ${parseFloat(rem[1]) * 16}px)` } : null;
     },
   },
   mounted() {

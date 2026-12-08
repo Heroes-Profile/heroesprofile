@@ -189,8 +189,8 @@ mobileNavButtons.forEach(function(button){
   watch: {
   },
   methods: {
-    // When the text links and buttons don't fit beside the logo they wrap onto two rows. Those rows then centre on
-    // the page (app.css .nav-wrapped) rather than on the space right of the logo.
+    // When the text links and buttons don't fit beside the logo, the nav stacks centred: logo, links, buttons
+    // (app.css .nav-wrapped).
     centreWrappedNav() {
       const nav = document.getElementById('main-nav');
       const content = document.getElementById('nav-content');
@@ -207,8 +207,6 @@ mobileNavButtons.forEach(function(button){
           return;
         }
         if (right.getBoundingClientRect().top > links.getBoundingClientRect().top + 4) {
-          // The links' box has no size of its own on one row (app.css), so the logo's width
-          nav.style.setProperty('--nav-logo-w', logo.getBoundingClientRect().width + 'px');
           nav.classList.add('nav-wrapped');
         }
       };

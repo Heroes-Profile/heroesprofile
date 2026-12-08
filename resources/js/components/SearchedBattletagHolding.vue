@@ -2,7 +2,6 @@
   <page-heading :heading="'Search Players'">
     <template #subheading>{{ battletagresponse === null ? $t('Searching for :query...', { query: userinput }) : $t(':results players named :query', { results: battletagresponse.length, query: userinput }) }}</template>
   </page-heading>
-  <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
   <div>
     <!-- The search failed: an error, not "no BattleTag found" -->
     <div v-if="loadError" class="w-full max-w-[120rem] mx-auto px-4 md:px-8 pt-10 pb-10">

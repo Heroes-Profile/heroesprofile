@@ -6,7 +6,7 @@
         <a v-for="division in data" :key="division.division_0" :href="getUrl(division.division_0)" class="flex flex-col gap-3 bg-surface-1 px-5 py-4 link-tile">
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-col">
-              <span class="text-[0.625rem] font-bold uppercase tracking-wider text-subtext">{{ $t('Division') }}</span>
+              <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Division') }}</span>
               <span class="text-xl font-bold link-tile-title">{{ division.division_0 }}</span>
             </div>
             <basil-icon name="arrow-small" class="text-xs mt-2"></basil-icon>

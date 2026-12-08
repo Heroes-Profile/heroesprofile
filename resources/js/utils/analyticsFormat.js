@@ -28,11 +28,20 @@ export default {
       const factor = Math.pow(10, digits);
       return Math.round(Number(value) * factor) / factor;
     },
+    // Analytics shows every percentage with one decimal (21.0%) and every other number with two (21.20).
+    // pct takes a value already in percent (21.2); num any other number. Both '-' when there's none.
+    pct(value) {
+      return value === null || value === undefined || value === '' || Number.isNaN(Number(value)) ? '-' : Number(value).toFixed(1) + '%';
+    },
+    num(value) {
+      return value === null || value === undefined || value === '' || Number.isNaN(Number(value)) ? '-' : Number(value).toFixed(2);
+    },
+    // A 0-1 share as a percentage
     percent(value) {
-      return value === null || value === undefined ? '-' : this.round(Number(value) * 100, 1) + '%';
+      return value === null || value === undefined ? '-' : this.pct(Number(value) * 100);
     },
     share(part, total) {
-      return total ? this.round((100 * Number(part)) / Number(total), 1) + '%' : '-';
+      return total ? this.pct((100 * Number(part)) / Number(total)) : '-';
     },
     clock(seconds) {
       if (seconds === null || seconds === undefined) {
@@ -57,8 +66,9 @@ export default {
     // ", more than most players (21%)" style comparison for a one-line takeaway; empty without a global value
     versus(mine, global, unit = '', margin = 3) {
       if (global === null || global === undefined || mine === null || mine === undefined) return '';
-      if (mine > global + margin) return this.$t(', more than most players (:value)', { value: this.round(global) + unit });
-      if (mine < global - margin) return this.$t(', less than most players (:value)', { value: this.round(global) + unit });
+      const shown = unit === '%' ? this.pct(global) : this.num(global) + unit;
+      if (mine > global + margin) return this.$t(', more than most players (:value)', { value: shown });
+      if (mine < global - margin) return this.$t(', less than most players (:value)', { value: shown });
       return this.$t(', about the same as most players');
     },
     // High / Medium / Low ratings (Coaching, Stacks)

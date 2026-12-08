@@ -28,7 +28,6 @@
         >
       </filters>
     </player-page-top>
-    <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
 
     <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- No matchup yet: pick both heroes, with how the page works beside them -->

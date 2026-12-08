@@ -15,7 +15,7 @@
           <template #actions="{ row }">
             <span v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)" class="relative inline-flex">
               <custom-button
-                class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+                class="!px-3.5 !py-1.5 !text-[max(0.8125rem,12px)] font-semibold !rounded-lg"
                 :text="'Analyze'"
                 :alt="'See every Analytics section for this match'"
                 size="small"
@@ -26,7 +26,7 @@
             </span>
             <custom-button
               v-if="isProcessed(row) && replayLink(row.replayID)"
-              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+              class="!px-3.5 !py-1.5 !text-[max(0.8125rem,12px)] font-semibold !rounded-lg"
               :href="replayLink(row.replayID)"
               :text="'Watch'"
               :alt="'Watch this game in the replay viewer'"
@@ -34,7 +34,7 @@
             ></custom-button>
             <custom-button
               v-else-if="!sample"
-              class="!px-3.5 !py-1.5 !text-[0.8125rem] font-semibold !rounded-lg"
+              class="!px-3.5 !py-1.5 !text-[max(0.8125rem,12px)] font-semibold !rounded-lg"
               :text="isPending(row) ? 'Processing' : processButtonText(row)"
               :alt="'Process this game'"
               size="small"
@@ -66,7 +66,7 @@ export default {
     sample: Boolean,
     // The sample's one match that has an Analyze view, if it was captured
     sampleMatch: { type: Number, default: null },
-    replayLink: { type: Function, default: replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
+    replayLink: { default: () => replayId => '/Analytics/Match/Single/' + replayId + '/Replay' },
     // Your games are processing, so the ones not in yet are on their way
     processing: Boolean,
   },

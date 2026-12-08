@@ -33,7 +33,7 @@ export default {
     rows: { type: Array, default: () => [] },
     prompt: String,
     // A row's count as text, e.g. n => $t(':count deaths', { count: n })
-    countText: { type: Function, default: n => n },
+    countText: { default: () => n => n },
     // Only these can be picked (the public sample's maps); null for all
     pickable: { type: Array, default: null },
     // A label on the map with the most (Most deaths); none when not passed

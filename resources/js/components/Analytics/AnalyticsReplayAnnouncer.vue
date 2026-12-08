@@ -1,9 +1,9 @@
 <template>
   <div>
     <!-- Win chance, split between the teams -->
-    <div class="flex justify-between text-[0.9375rem] font-semibold mb-4">
-      <span :style="{ color: teamColor(0) }">{{ $t('Blue') }} · {{ pct(chance) }}</span>
-      <span :style="{ color: teamColor(1) }">{{ pct(1 - chance) }} · {{ $t('Red') }}</span>
+    <div class="flex justify-between text-[max(0.9375rem,14px)] font-semibold mb-4">
+      <span :style="{ color: teamColor(0) }">{{ $t('Blue') }} · {{ percent(chance) }}</span>
+      <span :style="{ color: teamColor(1) }">{{ percent(1 - chance) }} · {{ $t('Red') }}</span>
     </div>
     <div class="flex gap-1 h-2">
       <div class="rounded transition-all" :style="{ width: 100 * chance + '%', background: teamColor(0) }"></div>
@@ -174,7 +174,7 @@ function buildAnnouncer(data, events, model = MODEL) {
 
   const lines = [];
   const say = (t, text, why = null) => lines.push({ t, text, why });
-  const pct = p => Math.round(p * 100) + '%';
+  const pct = p => (p * 100).toFixed(1) + '%';
   const favourite = p => (p >= 0.5 ? 0 : 1);
   const odds = p => (p >= 0.5 ? p : 1 - p);
   const reasons = (t, team) => why(state[t], team, model);
@@ -278,7 +278,7 @@ function why(f, team, model = MODEL) {
   }
   const phrase = {
     level_diff: () => plural(Math.abs(f.level_diff), translate('1 level ahead'), translate(':count levels ahead')),
-    xp_diff_k: () => translate(':xpk XP ahead', { xp: Math.abs(f.xp_diff_k).toFixed(1) }),
+    xp_diff_k: () => translate(':xpk XP ahead', { xp: Math.abs(f.xp_diff_k).toFixed(2) }),
     forts_diff: () => plural(Math.abs(f.forts_diff), translate('1 more fort taken'), translate(':count more forts taken')),
     keeps_diff: () => plural(Math.abs(f.keeps_diff), translate('1 more keep taken'), translate(':count more keeps taken')),
     dead_diff: () => plural(Math.abs(f.dead_diff), translate('1 more enemy hero dead right now'), translate(':count more enemy heroes dead right now')),
@@ -353,9 +353,6 @@ export default {
     teamColor,
     fullText(line) {
       return this.clock(line.t) + ' ' + line.text + (line.why ? ' Why: ' + line.why + '.' : '');
-    },
-    pct(p) {
-      return Math.round(p * 100) + '%';
     },
   },
 };

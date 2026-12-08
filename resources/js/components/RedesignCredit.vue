@@ -14,7 +14,7 @@
           <span v-if="!index" class="group-hover/bt:underline">{{ part.trim() }}</span>
           <span class="mx-2 inline-grid place-items-center">
             <span class="[grid-area:1/1] group-hover/bt:opacity-0 transition-opacity">·</span>
-            <basil-icon name="arrow-small" class="[grid-area:1/1] text-[0.625rem] opacity-0 group-hover/bt:opacity-100 transition-opacity"></basil-icon>
+            <basil-icon name="arrow-small" class="[grid-area:1/1] text-2xs opacity-0 group-hover/bt:opacity-100 transition-opacity"></basil-icon>
           </span>
           <span v-if="index" class="group-hover/bt:underline">{{ part.trim() }}</span>
         </a>

@@ -36,7 +36,7 @@
               :status="slotStatus(team, index)"
               :status-highlight="mode !== null && isActiveSlot(team, index) && !slots[team][index].talents"
               @click="selectSlot(team, index)">
-              <span v-if="slots[team][index].talents" class="w-4 h-4 rounded-[0.25rem] bg-teal flex items-center justify-center text-[0.625rem]" :title="$t('Talents locked in')"><basil-icon name="check"></basil-icon></span>
+              <span v-if="slots[team][index].talents" class="w-4 h-4 rounded-[0.25rem] bg-teal flex items-center justify-center text-2xs" :title="$t('Talents locked in')"><basil-icon name="check"></basil-icon></span>
             </team-slot>
           </div>
         </div>

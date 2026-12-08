@@ -58,7 +58,7 @@ export default {
         this.$t('When a game is analyzed, its replay is parsed in full by a modified version of the open-source Heroes.ReplayParser library (version 1.2.20, with the game\'s unit events enabled) into an "extract" (version 3). The extract records every hero death with its time, position, victim and killers; structure and camp captures; team levels; periodic experience breakdowns; talent picks; every ability command and move order with its target; and hero positions. Positions are either real (from the game\'s own position events, deaths and regeneration-globe pickups) or estimated (the target point of a move or ability order). Most positions are estimates, which we flag throughout.'),
         this.$t('Each extract is loaded into an analytical database alongside the site\'s own records of the game (game type, map, players, heroes, teams, results and party sizes). A game counts towards your numbers once it has been processed; the progress bar at the top of the page shows how many of your season games that is.'),
         this.$t('Comparisons labelled "global" use a fixed random sample of all eligible games: those whose replay ID ends in a value below the sample threshold (replay ID mod 1000 < 100, currently a 10% sample). These games are processed nightly regardless of who uses Analytics, so the comparison group is not tilted towards players who use the tool. Unless stated otherwise, global numbers are computed under the same game type, map and hero filters as yours.'),
-        this.$t('One match: when a single match is picked (from the Match list, Match History or the replay viewer), every number labelled "this match" comes from that match alone. Global is then the sample filtered to that game\'s hero, map and game type, and "your usual" is all your other processed games on the same hero, on any map and in any mode. One game is a small sample by nature: read its numbers as what happened in that game, not as a habit. Sessions and Stacks need many games and are not shown for one game.'),
+        this.$t('One match: when a single match is picked (from the Match list, Match History or the replay viewer), every number labelled "this match" comes from that match alone. Global is then the sample filtered to that game\'s hero, map and game type, and "your usual" is all your other processed games on the same hero, on any map and in any mode. One game is a small sample by nature: read its numbers as what happened in that game, not as a habit. Sessions and Party need many games and are not shown for one game.'),
       ],
       // Per tab: { title, version, abstract, sections: [{ heading, shared?, body: [string | { formula } | { list } | { parts: [string | { label, href }] }] }] }.
       // Update a tab's entry whenever its queries or rules change.
@@ -335,39 +335,39 @@ export default {
         },
 
         stacks: {
-          title: this.$t('Premade parties: win rates with and against stacks, and the team behaviours that beat them'),
+          title: this.$t('Parties: win rates with and against parties, and the team behaviours that beat them'),
           version: this.$t('Extract v3 · Coaching rules v1 · October 2026'),
-          abstract: this.$t('Using party information recorded in replays, we measure a player\'s win rate by their own party size and by the size of the largest enemy party, compare both with the global sample, and identify team behaviours that distinguish teams that beat a larger enemy stack from teams that lose to one.'),
+          abstract: this.$t('Using party information recorded in replays, we measure a player\'s win rate by their own party size and by the size of the largest enemy party, compare both with the global sample, and identify team behaviours that distinguish teams that beat a larger enemy party from teams that lose to one.'),
           sections: [
             { heading: this.$t('Introduction'), body: [
-              this.$t('Players frequently report that games against premade groups ("stacks") feel unwinnable. This tab measures how large that effect is for the player and for everyone, and looks for behaviours that teams who overcome it share.'),
+              this.$t('Players frequently report that games against parties feel unwinnable. This tab measures how large that effect is for the player and for everyone, and looks for behaviours that teams who overcome it share.'),
             ] },
             { heading: this.$t('Data'), shared: true, body: [
               this.$t('Each player\'s party size comes from the replay\'s lobby data (players in the same party share a party value), as recorded by Heroes Profile: solo, or a party of 2 to 5. Games in which any player\'s party size is not yet known are left out.'),
             ] },
             { heading: this.$t('Methods'), body: [
-              this.$t('A team\'s stack is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team\'s largest party, and the stack advantage: the enemy\'s largest party minus your team\'s, clamped to ±3.'),
-              this.$t('Facing a stack means the enemy\'s largest party was 3 or more and larger than your team\'s.'),
-              this.$t('How teams beat stacks. Among global-sample teams that faced a stack, we average each team\'s coaching behaviours per player (solo picks, overstays, being caught first, missed lost fights, fight and objective presence, camps, fights a tier down, bush deaths, unmounted travel and deaths) and compare teams that won with teams that lost.'),
+              this.$t('A team\'s party size is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team\'s largest party, and the party advantage: the enemy\'s largest party minus your team\'s, clamped to ±3.'),
+              this.$t('Facing a party means the enemy\'s largest party was 3 or more and larger than your team\'s.'),
+              this.$t('How teams beat parties. Among global-sample teams that faced a party, we average each team\'s coaching behaviours per player (solo picks, overstays, being caught first, missed lost fights, fight and objective presence, camps, fights a tier down, bush deaths, unmounted travel and deaths) and compare teams that won with teams that lost.'),
               { formula: this.$t('relative difference = (losers − winners) / losers   (lower is better);   (winners − losers) / losers   (higher is better)') },
-              this.$t('You against stacks compares your own averages of the same behaviours in games facing a stack with your other games.'),
+              this.$t('You against parties compares your own averages of the same behaviours in games facing a party with your other games.'),
             ] },
             { heading: this.$t('Definitions'), body: [
               { list: [
-                this.$t('Stack: the size of a team\'s largest party. A team with a duo and three solo players is a 2-stack; "No party (all solo)" means every player queued alone.'),
-                this.$t('Your party size: the party you queued in yourself, which can be smaller than your team\'s stack. The global row compares players who queued in the same size of party.'),
+                this.$t('Team party size: the size of a team\'s largest party. A team with a Duo and three solo players is a Duo; "No party (all solo)" means every player queued alone.'),
+                this.$t('Your party size: the party you queued in yourself, which can be smaller than your team\'s largest party. The global row compares players who queued in the same size of party.'),
                 this.$t('Difference (win-rate tables): your win rate minus the global win rate, in percentage points.'),
-                this.$t('Stack advantage: the enemy\'s largest party minus your team\'s, clamped to ±3. Positive means the enemy had the bigger party; Even means both were the same size.'),
+                this.$t('Party advantage: the enemy\'s largest party minus your team\'s, clamped to ±3. Positive means the enemy had the bigger party; Even means both were the same size.'),
                 this.$t('Teams that won / Teams that lost: for each team, the per-player average of each behaviour in that game, then averaged over all teams in the group. Values marked % are shares; the rest are counts per player per game. These use every hero even when a hero filter is set, to keep the sample large; game type and map filters apply.'),
                 this.$t('Difference (suggestions): the winners\' advantage as a share of the losers\' value, signed so that positive always means the winners did better.'),
-                this.$t('You vs stacks / You otherwise: your own per-game averages of the same behaviours in games facing a stack, and in every other game (including games where your team had the equal or bigger stack).'),
+                this.$t('You vs parties / You otherwise: your own per-game averages of the same behaviours in games facing a party, and in every other game (including games where your team had the equal or bigger party).'),
               ] },
             ] },
             { heading: this.$t('Statistical analysis'), body: [
               this.$t('Win rates are simple proportions with their game counts. A suggestion is rated High when the relative difference is at least 20% and the smaller of the winning and losing groups contains at least 300 teams, Medium at 10% and 100 teams, and Low otherwise. Only behaviours where the winners did better are listed, largest difference first.'),
             ] },
             { heading: this.$t('Limitations'), body: [
-              this.$t('The comparison of winners and losers is not causal: teams that are winning for other reasons also tend to group and die less. Party data identify who queued together, not whether they used voice communication or played regularly as a group. Large stacks are uncommon, so the 4- and 5-stack rows rest on fewer games.'),
+              this.$t('The comparison of winners and losers is not causal: teams that are winning for other reasons also tend to group and die less. Party data identify who queued together, not whether they used voice communication or played regularly as a group. Large parties are uncommon, so the Quad and 5-Stack rows rest on fewer games.'),
             ] },
           ],
         },

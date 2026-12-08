@@ -38,11 +38,8 @@
               </li>
             </ul>
           </div>
-          <img
-            src="/images/miscellaneous/uploader.png"
-            alt="The Heroes Profile replay uploader"
-            class="w-full md:w-[23.75rem] rounded"
-          />
+          <!-- A click opens it full size -->
+          <zoomable-image src="/images/miscellaneous/uploader.png" alt="The Heroes Profile replay uploader" class="w-full md:w-[23.75rem]"></zoomable-image>
         </div>
 
         <div class="h-px bg-gray-dark"></div>

@@ -21,7 +21,6 @@
     </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data == ''" class="flex md:p-20 gap-10 mx-auto justify-center items-between">
       <div class="flex items-center">
@@ -86,7 +85,7 @@
         <div class="flex-1 flex flex-col gap-6 min-w-0">
           <div class="grid 2xl:grid-cols-2 gap-6">
             <!-- Win rate by role -->
-            <panel-box :inner="true" :title="$t('Win Rate By Role')" link-text="All Roles" :link-href="profileUrl + '/Role'">
+            <panel-box :inner="true" :title="$t('Role')" link-text="All Roles" :link-href="profileUrl + '/Role'">
               <!-- Spread over the card, so it and the party card beside it line up -->
               <div class="flex-1 flex flex-col justify-between gap-3">
                 <div v-for="role in roleWinRates" :key="role.label" class="flex flex-col gap-1.5">
@@ -114,7 +113,7 @@
 
         <panel-box>
           <!-- The same hourly counts, by day of the week or by hour of the day -->
-          <panel-box v-if="data.weekday_data" class="flex-1" :inner="true" :title="weekdayView === 'hour' ? $t('Time of Day Win Rates') : $t('Week Day Win Rates')">
+          <panel-box v-if="data.weekday_data" class="flex-1" :inner="true" :title="weekdayView === 'hour' ? $t('Time of Day') : $t('Week Day')">
             <template #right>
               <tab-button :small="true" tab1text="Week Day" tab2text="Time of Day" :ignoreclick="true" :overridedefaultside="weekdayView === 'hour' ? 'right' : 'left'" @tab-click="weekdayView = $event === 'right' ? 'hour' : 'week'"></tab-button>
             </template>
@@ -123,7 +122,7 @@
             <player-weekday-win-rates v-else class="flex-1 justify-between" :data="data.weekday_data"></player-weekday-win-rates>
           </panel-box>
           <!-- Week days are only shown to the profile's owner; everyone else sees the panel's shape and why -->
-          <panel-box v-else class="flex-1" :inner="true" :title="$t('Week Day Win Rates')" :link-text="authenticated ? null : $t('Log in with Battle.net to see your week day win rates')" :link-href="authenticated ? null : '/Authenticate/Battlenet'">
+          <panel-box v-else class="flex-1" :inner="true" :title="$t('Week Day')" :link-text="authenticated ? null : $t('Log in with Battle.net to see your week day win rates')" :link-href="authenticated ? null : '/Authenticate/Battlenet'">
             <template v-if="authenticated" #right>
               <span class="text-subtext">{{ $t("Only shown to the profile's owner") }}</span>
             </template>
@@ -192,7 +191,7 @@
 
           <div class="flex-1 flex flex-col gap-6 min-w-0">
             <div class="grid 2xl:grid-cols-2 gap-6">
-              <panel-box :inner="true" :title="$t('Win Rate By Role')" link-text="All Roles" :skeleton="true">
+              <panel-box :inner="true" :title="$t('Role')" link-text="All Roles" :skeleton="true">
                 <div class="flex-1 flex flex-col justify-between gap-3">
                   <div v-for="role in ['Bruiser', 'Healer', 'Melee Assassin', 'Ranged Assassin', 'Support', 'Tank']" :key="role" class="flex flex-col gap-1.5">
                     <span class="skeleton-text leading-[1.2] w-fit">{{ $t(role) }}<basil-icon name="arrow-small" class="text-sm ml-3"></basil-icon></span>
@@ -209,7 +208,7 @@
 
       <div class="grid xl:grid-cols-2 gap-6">
         <!-- The rank card's shape with no rank read (its box and the "How to get your rank" button); the week days' rows stretch beside it -->
-        <panel-box v-for="title in ['Storm League Rank', 'Week Day Win Rates']" :key="title">
+        <panel-box v-for="title in ['Storm League Rank', 'Week Day']" :key="title">
           <panel-box class="flex-1" :inner="true" :title="title">
             <template v-if="title == 'Storm League Rank'">
               <skeleton-box class="flex-1 min-h-[24.125rem] rounded-control"></skeleton-box>
@@ -305,7 +304,7 @@ function cardFonts() {
         realRank: null,
         cardCopied: false,
         cardDownloading: false,
-        // Week Day Win Rates panel: 'week' or 'hour'
+        // Week Day panel: 'week' or 'hour'
         weekdayView: 'week',
         canCopyImage: typeof window.ClipboardItem !== 'undefined' && !!(navigator.clipboard && navigator.clipboard.write),
       }

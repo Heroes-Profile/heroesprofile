@@ -159,6 +159,9 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
   }
   .btn{
     @apply flex items-center justify-center text-white text-center whitespace-nowrap rounded px-4 py-3 transition-colors cursor-pointer disabled:cursor-default;
+    /* The text's px floors make it taller than its rem size, so the padding gives that back and a button stays 3rem tall */
+    padding-top: max(0.25rem, calc((3rem - 1lh) / 2));
+    padding-bottom: max(0.25rem, calc((3rem - 1lh) / 2));
   }
   /* A dropdown that opens text under its header, as the UI Kit's Dropdown - secondary: open, the header turns level 4
      and its body hangs from it as one piece (header's bottom corners and body's top corners square, no gap) */
@@ -282,7 +285,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus, text
 }
 
 body{
-  font-size: calc(1rem * var(--text-scale));
+  font-size: max(calc(1.125rem * var(--text-scale)), calc(18px * var(--text-scale)));
 }
 
 /* The page's blue glow, with a fine grain over it so the gradient doesn't band. The grain is a tile of faint light and
@@ -402,18 +405,19 @@ body{
   white-space:nowrap;
 }
 
-/* The nav's links and buttons wrapped onto two rows (MobileNavHack): a right padding as wide as the logo puts both
-   rows' centre on the page's centre instead of the space beside the logo */
+/* The links sit left, right after the logo, and the buttons right, as most sites do. When they don't fit on one row
+   (MobileNavHack sets nav-wrapped) it stacks instead, centred: the logo, then the links, then the buttons */
 @media (min-width:1024px){
-  /* On one row: the logo and the buttons take equal shares either side of the links, so the links centre on the page.
-     If the buttons need more than their share, the links move left of centre rather than overlap */
   #main-nav:not(.nav-wrapped) #nav-left,
   #main-nav:not(.nav-wrapped) #nav-content{ display: contents; }
-  #main-nav:not(.nav-wrapped) #nav-logo-wrap{ display: flex; flex: 1 1 0; }
-  #main-nav:not(.nav-wrapped) #nav-links{ flex: none; }
+  #main-nav:not(.nav-wrapped) #nav-logo-wrap{ display: flex; flex: none; }
+  #main-nav:not(.nav-wrapped) #nav-links{ flex: none; margin-left: 0; }
   #main-nav:not(.nav-wrapped) #right-nav-wrapper{ flex: 1 1 0; justify-content: flex-end; }
-  #main-nav.nav-wrapped #nav-content{ padding-right: var(--nav-logo-w); }
-  #main-nav.nav-wrapped #right-nav-wrapper{ margin-left: auto; margin-right: auto; }
+  #main-nav.nav-wrapped #nav-left{ flex-direction: column; align-items: center; width: 100%; margin-right: 0; row-gap: 0.75rem; }
+  #main-nav.nav-wrapped #nav-content{ flex: none; flex-direction: column; align-items: center; width: 100%; margin-left: 0; }
+  #main-nav.nav-wrapped #nav-links{ margin-left: auto; margin-right: auto; }
+  /* The buttons wrap below the links' block (they aren't inside it), so their gap from the links is their own margin */
+  #main-nav.nav-wrapped #right-nav-wrapper{ margin: 1.25rem auto 0; }
 }
 /* A Patreon member's nav avatar: a steady gold glow, brighter on hover */
 .patreon-glow{
@@ -480,8 +484,9 @@ body{
   .main-navigation-wrapper .nav-item > .nav-dropdown{
     top:calc(100% - 0.625rem);
   }
+  /* As wide as its longest item, so a long label (HP MMR Breakdown) doesn't run past the edge */
   .nav-dropdown{
-      @apply group-hover:block rounded;
+      @apply group-hover:block rounded w-max;
   }
   .nav-dropdown-inner-wrapper{
      @apply rounded;
@@ -518,6 +523,10 @@ nav .search-component{
   .nav-dropdown-inner-wrapper a{
     @apply mx-1.5 rounded-lg;
   }
+  /* The last row's gap below matches the one at its sides */
+  .nav-dropdown-inner-wrapper{
+    @apply pb-1.5;
+  }
   .nav-dropdown-inner-wrapper a:not([class*="bg-"]):hover,
   .nav-flyout-wrapper:hover > a:not([class*="bg-"]){
     @apply bg-teal;
@@ -547,10 +556,18 @@ nav .search-component{
   .nav-dropdown.nav-aiming .nav-flyout-wrapper:not(.nav-flyout-held):hover > a:not([class*="bg-"]){
     background: transparent;
   }
-  /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow */
+  /* Top-level labels: padded into a pill, pulled back by the same amount so the bar doesn't grow. The pill's side
+     padding (--nav-pill-x) is well under half the gap between labels, so a hovered pill keeps clear of the next label */
+  .main-navigation-wrapper{
+    --nav-pill-x: 0.625rem;
+  }
   .main-navigation-wrapper .nav-item > a,
   .main-navigation-wrapper a.nav-item > span{
-    @apply px-2.5 py-1.5 -mx-2.5 -my-1.5 rounded-lg transition-colors;
+    @apply py-1.5 -my-1.5 rounded-lg transition-colors;
+    padding-left: var(--nav-pill-x);
+    padding-right: var(--nav-pill-x);
+    margin-left: calc(-1 * var(--nav-pill-x));
+    margin-right: calc(-1 * var(--nav-pill-x));
   }
   /* Also while its menu is held open (nav-open, utils/navMenuAim.js) with the pointer outside it */
   .main-navigation-wrapper .nav-item:hover > a,
@@ -560,11 +577,11 @@ nav .search-component{
   }
   /* Dropdown edge lines up with the pill's edge, not the label's */
   .main-navigation-wrapper .nav-item > .nav-dropdown{
-    left: -0.625rem;
+    left: calc(-1 * var(--nav-pill-x));
   }
   .main-navigation-wrapper .nav-item > .nav-dropdown.nav-dropdown-flip{
     left: auto;
-    right: -0.625rem;
+    right: calc(-1 * var(--nav-pill-x));
   }
 }
 /* Remove from the recent list: a red button at the foot of the battletag menu, as the nav's other red button */
@@ -714,27 +731,35 @@ input[type="radio"].form-checkbox:checked{
 .rounded-table{
   @apply border-separate border-spacing-0 rounded-lg overflow-clip;
   background-color: transparent !important;
-  /* Table text doesn't shrink with the site scale below 2133px, so it stays near the old design's size */
-  font-size: max(1rem, 16px);
+  /* Table text doesn't shrink with the site scale below 2133px, so it stays at the old design's size */
+  font-size: max(1.125rem, 18px);
 }
 .rounded-table th{
-  font-size: max(0.875rem, 14px);
+  font-size: max(1rem, 16px);
 }
 
-/* The nav's links don't shrink with the site scale either: 14px, as on the old design */
-@media (min-width: 1024px){
-  #nav-links{
-    font-size: max(0.875rem, 14px);
-  }
-}
-/* Below 1366 the links sit closer together, so they still fit on one line at 1280 */
-@media (min-width: 1024px) and (max-width: 1365px){
+/* Below 1500 the header sits closer together, so the links and buttons stay on one row down to about 1366 */
+@media (min-width: 1024px) and (max-width: 1499px){
   #nav-links{
     padding-left: 1rem;
     padding-right: 1rem;
   }
+  /* A narrower hover pill and a slightly wider gap, so a hovered pill still leaves 0.5rem before the next label */
+  .main-navigation-wrapper{
+    --nav-pill-x: 0.375rem;
+  }
   #nav-links.md\:space-x-5 > :not([hidden]) ~ :not([hidden]){
-    margin-left: 0.75rem;
+    margin-left: 0.875rem;
+  }
+  #nav-buttons{
+    gap: 0.5rem;
+  }
+  #nav-buttons > .btn, #nav-login-button{
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  #nav-language-picker, #nav-language-picker > span, #nav-login-button, #nav-user-menu{
+    margin-left: 0.5rem;
   }
 }
 .rounded-table tbody{
@@ -791,8 +816,9 @@ input[type="radio"].form-checkbox:checked{
   }
 }
 /* Words in a loading skeleton: the text keeps its exact size but is hidden under a grey block, like skeleton-box */
+/* Not selectable either, so highlighting or copying it doesn't pick up the placeholder text (0.0% and the like) */
 .skeleton-text{
-  @apply bg-surface-3 animate-pulse;
+  @apply bg-surface-3 animate-pulse select-none;
   color: transparent !important;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -814,9 +840,9 @@ th.bg-teal .search-input-glass{
 .dark-mode th{
   @apply text-base font-medium;
 }
-/* Table headers no smaller than 14px as the site scales down, as on the old design */
+/* Table headers no smaller than 16px as the site scales down */
 .dark-mode .rounded-table th{
-  font-size: max(calc(1rem * var(--text-scale)), 14px);
+  font-size: max(calc(1.125rem * var(--text-scale)), 16px);
 }
 
 td{
@@ -968,7 +994,7 @@ h1{
 @layer components {
   .api-guide section > p,
   .api-guide-list > li {
-    font-size: 1.0625rem;
+    font-size: max(1.0625rem, 16px);
     line-height: 1.55;
     color: theme('colors.subtext');
   }
@@ -1005,20 +1031,20 @@ h1{
   /* Through .api-guide too, to outweigh the site's own th size */
   .api-guide .api-guide-table th {
     padding: 0.625rem 1.25rem;
-    font-size: 0.875rem;
+    font-size: max(0.875rem, 14px);
     line-height: 1.17;
     font-weight: 600;
     text-align: left;
   }
   .api-guide-table td {
     padding: 0.875rem 1.25rem;
-    font-size: 0.9375rem;
+    font-size: max(0.9375rem, 14px);
     line-height: 1.45;
     color: theme('colors.subtext');
   }
   .api-guide-table td:not(:last-child) {
     font-family: theme('fontFamily.mono');
-    font-size: 0.875rem;
+    font-size: max(0.875rem, 14px);
     color: #ffffff;
   }
   /* A value such as status: not_found stays on one line */
@@ -1099,6 +1125,16 @@ h1{
 }
 .link-row:hover::after {
   opacity: 1;
+}
+/* A table cell that's one link or button (a row's chevron), clickable all over: a layer over the whole cell
+   (its td is `relative`) belongs to the link */
+.link-cell {
+  @apply w-full min-h-[2rem] flex items-center justify-center hover:text-lteal transition-colors;
+}
+.link-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 /* Back links ("‹ All heroes"): the chevron points back and leads the text, always showing; underlined on hover */
 .link-back {

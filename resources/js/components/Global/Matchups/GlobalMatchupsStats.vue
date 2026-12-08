@@ -51,7 +51,6 @@
           >
         </filters>
       </player-page-top>
-      <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false" ref="dynamicAddPlacement"></dynamic-banner-ad>
 
       <div v-if="allyenemydata" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
         <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
@@ -64,8 +63,10 @@
                 <hero-image-wrapper size="big" :hero="item.hero" :includehover="false"></hero-image-wrapper>
                 <span class="text-sm font-bold mt-1.5 truncate max-w-full link-tile-title">{{ $heroName(item.hero) }}</span>
                 <span :class="['text-xl font-bold mt-1.5 tabular-nums', card.valueClass]">{{ item.rate.toFixed(2) }}%</span>
-                <span :class="['text-xs mt-0.5 tabular-nums', item.difference >= 0 ? 'text-win' : 'text-loss']">{{ $t(':difference vs expected', { difference: (item.difference > 0 ? '+' : '') + item.difference.toFixed(2) }) }}</span>
-                <span class="text-xs text-subtext mt-1.5">{{ $t(card.games, { count: item.games_played.toLocaleString('en-US') }) }}</span>
+                <!-- Up to 1666 (laptops and phones) the short labels, so the narrow cards don't wrap; the card's title says
+                     together or against -->
+                <span :class="['text-xs mt-0.5 tabular-nums', item.difference >= 0 ? 'text-win' : 'text-loss']"><span class="max-[1666px]:hidden">{{ $t(':difference vs expected', { difference: (item.difference > 0 ? '+' : '') + item.difference.toFixed(2) }) }}</span><span class="min-[1667px]:hidden">{{ (item.difference > 0 ? '+' : '') + item.difference.toFixed(2) }}</span></span>
+                <span class="text-xs text-subtext mt-1.5"><span class="max-[1666px]:hidden">{{ $t(card.games, { count: item.games_played.toLocaleString('en-US') }) }}</span><span class="min-[1667px]:hidden">{{ $t(':count games', { count: item.games_played.toLocaleString('en-US') }) }}</span></span>
               </a>
               <p v-if="!card.heroes.length" class="col-span-full text-sm text-subtext">{{ $t('No heroes with enough games for these filters.') }}</p>
             </div>
@@ -73,6 +74,9 @@
         </div>
 
         <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="matchupsSubtitle" :divider="false">
+          <template #right>
+            <div class="ml-auto"><column-info :items="columnInfo"></column-info></div>
+          </template>
           <!-- Phones have no room in the Hero heading; the search sits above the table there -->
           <search-input v-model="heroSearch" :placeholder="$t('Search hero')" class="md:hidden w-full"></search-input>
           <div id="table-container" ref="tablecontainer" class="overflow-clip">
@@ -80,11 +84,11 @@
             <div class="grid grid-cols-[30%_35%_35%] max-md:text-xs">
               <div></div>
               <div class="py-3 px-1 md:px-3 text-center bg-teal/[0.18] rounded-tl-control">
-                <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · Same team as :hero', { hero: $heroName(selectedHero) }) }}</span>
+                <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · Same team as :hero', { hero: $heroName(selectedHero) }) }}</span>
                 <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate with this hero', { hero: $heroName(selectedHero) }) }}</span>
               </div>
               <div class="py-3 px-1 md:px-3 text-center bg-red/[0.18] rounded-tr-control">
-                <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · Enemy team', { hero: $heroName(selectedHero) }) }}</span>
+                <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · Enemy team', { hero: $heroName(selectedHero) }) }}</span>
                 <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate against this hero', { hero: $heroName(selectedHero) }) }}</span>
               </div>
             </div>
@@ -113,28 +117,16 @@
                     <!-- Two sorts in one column: the win rate, and the bracketed difference from expected beside it. The one
                          in use is a light pill and the other is dimmed; ml-7 leaves room for the first arrow, which takes no width -->
                     <span :class="['rounded px-1.5 py-0.5', sortKey === 'ally_difference' ? 'opacity-60' : { 'bg-white/20': sortKey === 'win_rate_as_ally' }]"><span class="md:hidden">{{ $t('WR with') }}</span><span class="max-md:hidden">{{ $t('Win rate with') }}</span><sort-indicator class="ml-1" :column="'win_rate_as_ally'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
-                    <span role="button" tabindex="0" :class="['ml-7 rounded px-1.5 py-0.5 text-[0.625rem]', sortKey === 'ally_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_as_ally' ? 'opacity-60' : 'opacity-80']]"
+                    <span role="button" tabindex="0" :class="['ml-7 rounded px-1.5 py-0.5 text-xs', sortKey === 'ally_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_as_ally' ? 'opacity-60' : 'opacity-80']]"
                       @click.stop="sortTable('ally_difference')" @keydown.enter.stop.prevent="sortTable('ally_difference')" @keydown.space.stop.prevent="sortTable('ally_difference')">{{ $t('Difference') }}<sort-indicator class="ml-1" :column="'ally_difference'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
-                    <!-- What the difference is measured against; a click on the icon doesn't sort. Snug to the label, moved over past the sort arrow (which takes no width) only while it's there -->
-                    <span :class="['inline-block align-middle', sortKey === 'ally_difference' ? 'ml-3.5' : '-ml-2']" @click.stop @keydown.stop>
-                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                        <p class="font-normal whitespace-normal">{{ $t(":hero's win rate with this hero, minus this hero's own win rate. Positive: they win more together than this hero usually does.", { hero: $heroName(selectedHero) }) }}</p>
-                      </round-image>
-                    </span>
                   </th>
                   <th @click="sortTable('games_played_as_ally')" tabindex="0" @keydown.enter.prevent="sortTable('games_played_as_ally')" @keydown.space.prevent="sortTable('games_played_as_ally')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played_as_ally' }">{{ $t('Games with') }}<sort-indicator :column="'games_played_as_ally'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
                   <th @click="sortTable('win_rate_against')" tabindex="0" @keydown.enter.prevent="sortTable('win_rate_against')" @keydown.space.prevent="sortTable('win_rate_against')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'win_rate_against' || sortKey === 'enemy_difference' }">
                     <!-- Two sorts in one column: the win rate, and the bracketed difference from expected beside it. The one
                          in use is a light pill and the other is dimmed; ml-7 leaves room for the first arrow, which takes no width -->
                     <span :class="['rounded px-1.5 py-0.5', sortKey === 'enemy_difference' ? 'opacity-60' : { 'bg-white/20': sortKey === 'win_rate_against' }]"><span class="md:hidden">{{ $t('WR against') }}</span><span class="max-md:hidden">{{ $t('Win rate against') }}</span><sort-indicator class="ml-1" :column="'win_rate_against'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
-                    <span role="button" tabindex="0" :class="['ml-7 rounded px-1.5 py-0.5 text-[0.625rem]', sortKey === 'enemy_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_against' ? 'opacity-60' : 'opacity-80']]"
+                    <span role="button" tabindex="0" :class="['ml-7 rounded px-1.5 py-0.5 text-xs', sortKey === 'enemy_difference' ? 'bg-white/20 font-bold' : ['font-normal hover:opacity-100', sortKey === 'win_rate_against' ? 'opacity-60' : 'opacity-80']]"
                       @click.stop="sortTable('enemy_difference')" @keydown.enter.stop.prevent="sortTable('enemy_difference')" @keydown.space.stop.prevent="sortTable('enemy_difference')">{{ $t('Difference') }}<sort-indicator class="ml-1" :column="'enemy_difference'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></span>
-                    <!-- What the difference is measured against; a click on the icon doesn't sort. Snug to the label, moved over past the sort arrow (which takes no width) only while it's there -->
-                    <span :class="['inline-block align-middle', sortKey === 'enemy_difference' ? 'ml-3.5' : '-ml-2']" @click.stop @keydown.stop>
-                      <round-image :popup-hoverable="true" class="hidden md:block" size="small" icon="fas fa-info" title="info" popupsize="large">
-                        <p class="font-normal whitespace-normal">{{ $t(":hero's win rate against this hero, minus what an average hero gets against them (100% minus their win rate). Positive: :hero beats them more than most heroes do.", { hero: $heroName(selectedHero) }) }}</p>
-                      </round-image>
-                    </span>
                   </th>
                   <th @click="sortTable('games_played_against')" tabindex="0" @keydown.enter.prevent="sortTable('games_played_against')" @keydown.space.prevent="sortTable('games_played_against')" class="py-2 px-1 md:px-3 text-center text-xs md:text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played_against' }">{{ $t('Games against') }}<sort-indicator :column="'games_played_against'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
                 </tr>
@@ -186,15 +178,18 @@
           </panel-box>
         </div>
         <panel-box :title="$t(':hero matchups', { hero: $heroName(selectedHero) })" :subtitle="matchupsSubtitle" :divider="false" :skeleton="true">
+          <template #right>
+            <div class="ml-auto"><column-info :skeleton="true"></column-info></div>
+          </template>
           <!-- The real table's With them / Against them row and columns, with grey cells -->
           <div class="grid grid-cols-[30%_35%_35%] max-md:text-xs">
             <div></div>
             <div class="py-3 px-1 md:px-3 text-center bg-teal/[0.18] rounded-tl-control">
-              <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · Same team as :hero', { hero: $heroName(selectedHero) }) }}</span>
+              <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-lteal">{{ $t('With them · Same team as :hero', { hero: $heroName(selectedHero) }) }}</span>
               <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate with this hero', { hero: $heroName(selectedHero) }) }}</span>
             </div>
             <div class="py-3 px-1 md:px-3 text-center bg-red/[0.18] rounded-tr-control">
-              <span class="block text-[0.625rem] md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · Enemy team', { hero: $heroName(selectedHero) }) }}</span>
+              <span class="block text-2xs md:text-sm font-bold uppercase md:tracking-wide text-red">{{ $t('Against them · Enemy team', { hero: $heroName(selectedHero) }) }}</span>
               <span class="block text-xs text-subtext mt-1">{{ $t(':hero\'s win rate against this hero', { hero: $heroName(selectedHero) }) }}</span>
             </div>
           </div>
@@ -310,6 +305,14 @@ const MIN_TOP_GAMES = 40;
       window.removeEventListener('resize', this.onResize);
     },
     computed: {
+      // What the columns mean (column-info by the title)
+      columnInfo() {
+        const hero = this.$heroName(this.selectedHero);
+        return [
+          { title: this.$t('Difference with them'), text: this.$t(":hero's win rate with this hero, minus this hero's own win rate. Positive: they win more together than this hero usually does.", { hero }) },
+          { title: this.$t('Difference against them'), text: this.$t(":hero's win rate against this hero, minus what an average hero gets against them (100% minus their win rate). Positive: :hero beats them more than most heroes do.", { hero }) },
+        ];
+      },
       // Phones don't show the bracketed numbers, so they don't get the sentence about them
       matchupsSubtitle() {
         const text = this.$t(":hero's win rate with and against each hero.", { hero: this.$heroName(this.selectedHero) });
@@ -518,13 +521,17 @@ const MIN_TOP_GAMES = 40;
         let currentPath = window.location.pathname;
         history.pushState(null, null, `${currentPath}${queryString}`);
       },
+      // A click sorts by the column, a second reverses it, and a third goes back to the default order
       sortTable(key) {
-        if (key === this.sortKey) {
-          this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        if (key !== this.sortKey) {
+          this.sortKey = key;
+          this.sortDir = 'desc';
+        } else if (this.sortDir === 'desc') {
+          this.sortDir = 'asc';
         } else {
+          this.sortKey = '';
           this.sortDir = 'desc';
         }
-        this.sortKey = key;
       },
       redirectChangeHero(){
         window.location.href = "/Global/Matchups";

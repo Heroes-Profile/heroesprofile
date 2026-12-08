@@ -9,7 +9,7 @@
       <div class="flex flex-wrap gap-4">
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Lane Time'" :value="percent(rowFor('you', 'all').lane_share)" :secondstat="percent(rowFor('global', 'all').lane_share)" :secondcaption="'global'"></stat-box>
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Laning Alone'" :value="percent(rowFor('you', 'all').solo_lane_share)" :secondstat="percent(rowFor('global', 'all').solo_lane_share)" :secondcaption="'global'"></stat-box>
-        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Front Deaths / 10 Min'" :value="orDash(round(fights('you').front_deaths_10, 2))" :secondstat="orDash(round(fights('global').front_deaths_10, 2))" :secondcaption="'global'"></stat-box>
+        <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Front Deaths / 10 Min'" :value="num(fights('you').front_deaths_10)" :secondstat="num(fights('global').front_deaths_10)" :secondcaption="'global'"></stat-box>
         <stat-box :inline="true" class="!m-0 !min-w-0 flex-1 max-md:basis-[calc(50%-0.5rem)]" :title="'Objective Arrival'" :value="arrival('you')" :secondstat="arrival('global')" :secondcaption="'global'"></stat-box>
       </div>
 
@@ -46,7 +46,7 @@
             </thead>
             <tbody>
               <tr><td>{{ $t('Time in your main lane') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').main_lane_share) }}</td></tr>
-              <tr><td>{{ $t('Lane changes per 10 min') }}</td><td v-for="w in whos()" :key="w">{{ orDash(round(rowFor(w, 'all').switches_10, 1)) }}</td></tr>
+              <tr><td>{{ $t('Lane changes per 10 min') }}</td><td v-for="w in whos()" :key="w">{{ num(rowFor(w, 'all').switches_10) }}</td></tr>
               <tr><td>{{ $t('Lane time past the middle') }}</td><td v-for="w in whos()" :key="w">{{ percent(rowFor(w, 'all').enemy_side_share) }}</td></tr>
               <tr><td>{{ $t('Main lane') }}</td><td v-for="w in whos()" :key="w">{{ mainLanes(w) }}</td></tr>
             </tbody>
@@ -159,7 +159,7 @@ export default {
       if (you.objective_presence === null || you.objective_presence === undefined) return null;
       return this.$t("You were at :share of your team's objectives", { share: this.percent(you.objective_presence) })
         + this.versus(100 * you.objective_presence, global.objective_presence === undefined ? null : 100 * global.objective_presence, '%')
-        + (you.objective_lead ? this.$t(', getting there :seconds s before the capture on average.', { seconds: Math.round(you.objective_lead) }) : '.');
+        + (you.objective_lead ? this.$t(', getting there :seconds s before the capture on average.', { seconds: this.num(you.objective_lead) }) : '.');
     },
     // With one hero: which way being further forward goes with winning on it
     heroNote() {
@@ -202,13 +202,13 @@ export default {
     },
     arrival(who) {
       const v = this.objectives(who).objective_lead;
-      return v === null || v === undefined ? '-' : Math.round(v) + ' s early';
+      return v === null || v === undefined ? '-' : this.num(v) + ' s early';
     },
     mainLanes(who) {
       const rows = (this.data.main_lanes || []).filter(r => r.who === who);
       const total = rows.reduce((sum, r) => sum + Number(r.games), 0);
       if (!total) return '-';
-      return rows.sort((a, b) => b.games - a.games).map(r => r.lane_name + ' ' + this.round((100 * r.games) / total) + '%').join(', ');
+      return rows.sort((a, b) => b.games - a.games).map(r => r.lane_name + ' ' + this.pct((100 * r.games) / total)).join(', ');
     },
   },
 };

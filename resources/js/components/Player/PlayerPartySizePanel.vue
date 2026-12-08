@@ -27,7 +27,7 @@ export default {
     // Profile, hero, map and role pages count the player's own party; the Party pages pass their own wording
     title: {
       type: String,
-      default: 'Win Rate by Own Party Size',
+      default: 'Team Party Size',
     },
     linkText: String,
     linkHref: String,
@@ -38,10 +38,10 @@ export default {
     partySizes(){
       return [
         { label: 'Solo', key: 'one' },
-        { label: '2 - Stack', key: 'two' },
-        { label: '3 - Stack', key: 'three' },
-        { label: '4 - Stack', key: 'four' },
-        { label: '5 - Stack', key: 'five' },
+        { label: 'Duo', key: 'two' },
+        { label: 'Trio', key: 'three' },
+        { label: 'Quad', key: 'four' },
+        { label: '5-Stack', key: 'five' },
       ].map(stack => ({
         label: stack.label,
         games: this.data[`${this.prefix}${stack.key}_wins`] + this.data[`${this.prefix}${stack.key}_losses`],

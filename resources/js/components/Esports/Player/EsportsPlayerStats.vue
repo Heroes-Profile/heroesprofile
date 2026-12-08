@@ -27,7 +27,6 @@
       </div>
     </player-page-top>
 
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 flex flex-col gap-6">
       <!-- The player across the top: name, win rate and their latest team, then the eight numbers -->
@@ -77,7 +76,7 @@
 
       <div class="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6">
         <!-- The roles they played, most played first -->
-        <panel-box :title="$t('Win rate by role')" link-text="All roles" :link-href="ngsPageUrl('/Role')" :divider="false">
+        <panel-box :title="$t('Role')" link-text="All roles" :link-href="ngsPageUrl('/Role')" :divider="false">
           <div class="flex flex-col gap-3">
             <div v-for="role in rolesPlayed" :key="role.role" class="flex flex-col gap-1.5">
               <div class="flex justify-between gap-4 text-sm">
@@ -202,7 +201,7 @@
         </div>
       </panel-box>
       <div class="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6">
-        <panel-box :title="$t('Win rate by role')" link-text="All roles" :skeleton="true" :divider="false">
+        <panel-box :title="$t('Role')" link-text="All roles" :skeleton="true" :divider="false">
           <div class="flex flex-col gap-3">
             <div v-for="role in 3" :key="role" class="flex flex-col gap-1.5">
               <div class="flex justify-between gap-4 text-sm"><span class="skeleton-text">Ranged Assassin · 00 games</span><span class="font-semibold skeleton-text">00.00%</span></div>

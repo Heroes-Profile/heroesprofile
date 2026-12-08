@@ -72,14 +72,16 @@ module.exports = {
       // Tailwind's own stack: setting fontFamily here (not under extend) had dropped it, so font-mono did nothing
       'mono' : ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace'],
     },
-    // Tailwind's sizes, times a scale from app.css: 1 normally, larger for Korean and Chinese.
+    // Tailwind's sizes a step up from its defaults (xs is Tailwind's sm, and so on up to lg), times a scale from app.css: 1 normally, larger for Korean and Chinese.
     // xs and sm (labels, captions) use --text-scale-small, which grows more, since small characters
     // are the hardest to read; the rest use --text-scale. Only text grows; widths, padding and gaps don't.
     fontSize: Object.fromEntries(Object.entries({
-      'xs': ['0.75rem', '1rem'],
-      'sm': ['0.875rem', '1.25rem'],
-      'base': ['1rem', '1.5rem'],
-      'lg': ['1.125rem', '1.75rem'],
+      // For the tiniest labels (badges, tags); no line height, so it keeps the one around it as text-[0.625rem] did
+      '2xs': ['0.625rem'],
+      'xs': ['0.875rem', '1.25rem'],
+      'sm': ['1rem', '1.5rem'],
+      'base': ['1.125rem', '1.75rem'],
+      'lg': ['1.25rem', '1.75rem'],
       'xl': ['1.25rem', '1.75rem'],
       '2xl': ['1.5rem', '2rem'],
       '3xl': ['1.875rem', '2.25rem'],
@@ -90,10 +92,15 @@ module.exports = {
       '8xl': ['6rem', '1'],
       '9xl': ['8rem', '1'],
     }).map(([name, [size, lineHeight]]) => {
-      const scale = ['xs', 'sm'].includes(name) ? 'var(--text-scale-small)' : 'var(--text-scale)';
+      const scale = ['2xs', 'xs', 'sm'].includes(name) ? 'var(--text-scale-small)' : 'var(--text-scale)';
+      // Small sizes don't shrink below these px as the site scales down (root under 16px)
+      const floor = { '2xs': 10, xs: 14, sm: 16, base: 18, lg: 20, xl: 20 }[name];
+      const px = (rem) => `${parseFloat(rem) * floor / parseFloat(size)}px`;
+      const sized = (rem) => floor ? `max(calc(${rem} * ${scale}), calc(${px(rem)} * ${scale}))` : `calc(${rem} * ${scale})`;
+      if (!lineHeight) return [name, sized(size)];
       return [name, [
-        `calc(${size} * ${scale})`,
-        { lineHeight: lineHeight === '1' ? '1' : `calc(${lineHeight} * ${scale})` },
+        sized(size),
+        { lineHeight: lineHeight === '1' ? '1' : sized(lineHeight) },
       ]];
     })),
     extend: {

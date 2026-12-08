@@ -44,7 +44,6 @@
       </div>
     </player-page-top>
     
-    <dynamic-banner-ad :patreon-user="patreonUser"></dynamic-banner-ad>
 
     <div v-if="frienddata && enemydata" class="max-w-[120rem] mx-auto px-4 md:px-8 max-md:text-sm max-md:max-w-[100vw]">
       <!-- One panel around both tables, like the leaderboard's -->
@@ -94,15 +93,15 @@
               <td class="py-2 px-3">
                 <div class="flex items-center">
                   <hero-image-wrapper class="mr-2" :hero="row.heroData.hero" :mobile-click="true">
-                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
+                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
                   </hero-image-wrapper>
                   <a :href="heroLink(row)" class="hidden md:inline-flex items-center link-row">{{ $heroName(row.heroData.hero) }}</a>
                 </div>
               </td>
               <td class="py-2 px-3 text-center">{{ row.total_games_played.toLocaleString('en-US') }}</td>
               <td class="py-2 px-3 text-center">{{ row.win_rate.toFixed(2) }}</td>
-              <td v-if="!esport" class="py-2 px-3">
-                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+              <td v-if="!esport" class="relative">
+                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
               </td>
             </tr>
           </tbody>
@@ -154,15 +153,15 @@
               <td class="py-2 px-3">
                 <div class="flex items-center">
                   <hero-image-wrapper class="mr-2" :hero="row.heroData.hero" :mobile-click="true">
-                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games Played') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
+                    <image-hover-box :title="$heroName(row.heroData.hero)" :paragraph-one="$t('Games') + ': ' + row.hero_games.toLocaleString('en-US')"></image-hover-box>
                   </hero-image-wrapper>
                   <a :href="heroLink(row)" class="hidden md:inline-flex items-center link-row">{{ $heroName(row.heroData.hero) }}</a>
                 </div>
               </td>
               <td class="py-2 px-3 text-center">{{ row.total_games_played.toLocaleString('en-US') }}</td>
               <td class="py-2 px-3 text-center">{{ row.win_rate.toFixed(2) }}</td>
-              <td v-if="!esport" class="py-2 px-3">
-                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="flex items-center justify-center min-h-[2rem] hover:text-lteal transition-colors"><basil-icon name="arrow-small"></basil-icon></a>
+              <td v-if="!esport" class="relative">
+                <a :href="`/Player/${battletag}/${blizzid}/${region}/Match/History?ff_battletag=${row.battletag}&ff_blizzid=${row.blizz_id}&ff_region=${row.region}`" :aria-label="`Matches with ${row.battletag}`" :title="$t('Matches')" class="link-cell"><basil-icon name="arrow-small"></basil-icon></a>
               </td>
             </tr>
           </tbody>
