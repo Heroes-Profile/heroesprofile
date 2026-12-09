@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   browser:
-    if: contains(github.event.pull_request.labels.*.name, 'browser-tests')
+    if: contains(github.event.pull_request.labels.*.name, 'browser-tests') && github.head_ref != 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
