@@ -340,6 +340,30 @@ return [
             'username' => env('CLICKHOUSE_USERNAME'),
             'password' => env('CLICKHOUSE_PASSWORD'),
         ],
+
+        // Admin database dashboard: same server, its own user (system.* reads, KILL QUERY)
+        'clickhouse_monitor' => [
+            'driver' => 'clickhouse',
+            'host' => env('CLICKHOUSE_HOST'),
+            'port' => env('CLICKHOUSE_PORT', '8123'),
+            'database' => 'system',
+            'username' => env('CLICKHOUSE_MONITOR_USERNAME'),
+            'password' => env('CLICKHOUSE_MONITOR_PASSWORD'),
+        ],
+
+        // Admin database dashboard: MySQL on the database VM, monitoring user only
+        'mysql_vm' => [
+            'driver' => 'mysql',
+            'host' => env('MYSQL_VM_HOST'),
+            'port' => env('MYSQL_VM_PORT', '3306'),
+            'database' => 'performance_schema',
+            'username' => env('MYSQL_VM_USERNAME'),
+            'password' => env('MYSQL_VM_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
+        ],
     ],
 
     /*
