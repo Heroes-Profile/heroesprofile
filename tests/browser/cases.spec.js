@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { preparePage, watchPage, waitForLoaders, readFilters, pressFilter } from './helpers.js';
 
@@ -42,6 +43,120 @@ test('Drafter: the filters lock once a draft starts, and Reset draft unlocks the
     await page.getByText('Reset draft', { exact: true }).click();
     await expect.poll(() => filterBar.evaluate(el => !!el.closest('[inert]'))).toBe(false);
 
+    expect(watch.problems).toEqual([]);
+});
+
+const draftStats = JSON.parse(readFileSync(new URL(
+    '../Feature/Characterization/snapshots/post_global_hero.json', import.meta.url,
+), 'utf8')).json;
+const draftEndpoints = ['/api/v1/global/hero', '/api/v1/drafter/draft-order', '/api/v1/drafter/composition'];
+
+async function mockDraftStats(page, failingMap) {
+    await page.route(url => draftEndpoints.includes(url.pathname), async route => {
+        const path = new URL(route.request().url()).pathname;
+        const map = route.request().postDataJSON().game_map?.[0];
+        if (failingMap && map === failingMap && path.endsWith('/draft-order')) {
+            await route.fulfill({ status: 503, json: {} });
+        } else {
+            await route.fulfill({ json: path.endsWith('/hero') ? draftStats : {} });
+        }
+    });
+}
+
+function availableDraftHeroes(page) {
+    // Cho and Gall can fill a second slot automatically.
+    return page.locator('[role="button"][tabindex="0"]').filter({
+        has: page.locator('span.truncate[title]'),
+        hasNot: page.locator('span[title="Cho"], span[title="Gall"]'),
+    });
+}
+
+test('Drafter: repeated battleground changes between drafts and recovery from a failed load', async ({ page }) => {
+    const failingMap = 'Towers of Doom';
+    await mockDraftStats(page, failingMap);
+    const watch = await open(page, '/Drafter');
+    const noBan = page.getByRole('button', { name: 'No Ban', exact: true });
+    const hero = availableDraftHeroes(page).first();
+    const mapFilter = page.locator('[data-filter="Map"]');
+
+    for (const map of ['Cursed Hollow', 'Dragon Shire', 'Tomb of the Spider Queen']) {
+        await pickOption(page, 'Map', map);
+        await expect(mapFilter).toHaveAttribute('data-value', map);
+        await expect(noBan).toBeVisible();
+        for (let step = 0; step < 16; step++) {
+            await hero.click();
+        }
+        await expect(page.getByText('Draft complete', { exact: true }).filter({ visible: true })).toBeVisible();
+        await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
+    }
+
+    await pickOption(page, 'Map', failingMap);
+    const error = page.getByRole('alert').filter({ hasText: 'Something broke in the Nexus' });
+    await expect(error.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(noBan).toHaveCount(0);
+    await pickOption(page, 'Map', 'Cursed Hollow');
+    await expect(error).toHaveCount(0);
+    await expect(noBan).toBeVisible();
+    await expect.poll(() => watch.requests.filter(request =>
+        request.body?.game_map?.[0] === 'Cursed Hollow' && draftEndpoints.includes(request.path),
+    ).length).toBe(6);
+
+    expect(watch.problems).toEqual([expect.stringContaining('HTTP 503 from POST /api/v1/drafter/draft-order')]);
+});
+
+test('Drafter: leaving No data mode loads the battleground selected in that mode', async ({ page }) => {
+    await mockDraftStats(page);
+    const watch = await open(page, '/Drafter');
+    const noData = page.getByRole('checkbox', { name: 'No data', exact: true });
+    const map = 'Dragon Shire';
+    const requestsForMap = () => watch.requests.filter(request =>
+        request.body?.game_map?.[0] === map && draftEndpoints.includes(request.path),
+    );
+
+    await noData.check();
+    await pickOption(page, 'Map', map);
+    expect(requestsForMap()).toEqual([]);
+
+    await noData.uncheck();
+    await expect.poll(() => requestsForMap().map(request => request.path).sort()).toEqual(draftEndpoints.slice().sort());
+    await expect(page.getByRole('button', { name: 'No Ban', exact: true })).toBeVisible();
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: bans can be skipped in either phase and undone or reset', async ({ page }) => {
+    await mockDraftStats(page);
+    const watch = await open(page, '/Drafter');
+    const noBan = page.getByRole('button', { name: 'No Ban', exact: true });
+    const undo = page.getByRole('button', { name: 'Go back to Your team · Ban 1 · No Ban', exact: true });
+    const heroes = availableDraftHeroes(page);
+    const heroCount = await heroes.count();
+    expect(heroCount).toBeGreaterThan(5);
+
+    await noBan.click();
+    await expect(undo).toHaveText('—');
+    await expect(heroes).toHaveCount(heroCount);
+    await undo.click();
+    await expect(undo).toHaveCount(0);
+
+    await page.getByRole('checkbox', { name: 'No data', exact: true }).check();
+    for (let ban = 0; ban < 4; ban++) {
+        await noBan.click();
+    }
+    await expect(noBan).toHaveCount(0);
+    await expect(heroes).toHaveCount(heroCount);
+    for (let pick = 0; pick < 5; pick++) {
+        await heroes.first().click();
+    }
+    await noBan.click();
+    await expect(page.getByRole('button', { name: 'Go back to Enemy team · Ban 3 · No Ban', exact: true })).toBeVisible();
+    await noBan.click();
+    await expect(noBan).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Go back to Your team · Ban 3 · No Ban', exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
+    await expect(noBan).toBeVisible();
+    await expect(page.getByRole('button', { name: /Go back to .* · No Ban$/ })).toHaveCount(0);
+    await expect(heroes).toHaveCount(heroCount);
     expect(watch.problems).toEqual([]);
 });
 
