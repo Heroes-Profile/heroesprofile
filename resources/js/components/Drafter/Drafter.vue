@@ -133,7 +133,8 @@
           </div>
         </div>
 
-        <hero-board class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete || boardError ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
+        <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
+        <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
@@ -154,11 +155,7 @@
               </span>
             </div>
             <!-- The three best HP Draft Values for this step. It always keeps its place, so the board doesn't move as the draft goes on -->
-            <div v-if="boardError" role="alert" class="rounded bg-surface-1 px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-3">
-              <span class="min-w-0 break-words">{{ boardError.message || $t('Something broke in the Nexus') }}</span>
-              <custom-button text="Try again" color="teal" :ignoreclick="true" @click="boardError.retry"></custom-button>
-            </div>
-            <div v-else-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !waiting && !topSuggestions.length }]">
+            <div v-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !waiting && !topSuggestions.length }]">
               <loading-component v-if="waiting" :compact="true" :textoverride="true">{{ $t('Loading draft options...') }}</loading-component>
               <template v-else>
               <div class="flex flex-col">
@@ -362,7 +359,7 @@ export default {
       return Object.fromEntries(this.heroes.map(hero => [hero.id, hero]));
     },
     suggestions() {
-      if (this.draftComplete || this.boardError) return [];
+      if (this.draftComplete) return [];
       if (this.mockDraft) {
         return this.heroes
           .filter(hero => !this.pickedIds.includes(hero.id))
