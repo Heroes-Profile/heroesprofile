@@ -66,6 +66,15 @@ return [
             'featured' => true,
         ],
         [
+            'name' => 'arirang2067',
+            'contribution' => 'Drafter battleground changes and skipped bans',
+            'link' => 'https://github.com/Heroes-Profile/heroesprofile/pulls?q=is%3Apr+is%3Amerged+author%3Aarirang2067',
+            'start' => '2026-12',
+            'end' => '2026-12',
+            'github' => 'arirang2067',
+            'discord' => null,
+        ],
+        [
             'name' => 'cabsil22',
             'contribution' => 'Fixed the player matchups table',
             'link' => 'https://github.com/Heroes-Profile/heroesprofile/pulls?q=is%3Apr+is%3Amerged+author%3Acabsil22',
@@ -127,7 +136,7 @@ return [
     //   count    - how many of their issues count
     //   featured - true for the biggest contribution: a teal border and the award icon
     'bug_reporters' => [
-        ['github' => 'Elitesparkle', 'count' => 30, 'featured' => true],
+        ['github' => 'Elitesparkle', 'count' => 32, 'featured' => true],
         ['github' => 'StolltheStoll', 'count' => 5],
         ['github' => 'VirtueAvatar', 'count' => 5],
         ['github' => 'HenrikRaz', 'count' => 4],
