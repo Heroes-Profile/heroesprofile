@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Prise en main",
         "Uploading Replays": "Envoi de replays",
+        "Uploader Settings": "Paramètres de l'outil d'envoi",
         "MMR & Rankings": "MMR et classements",
         "Global Stats & Data": "Statistiques globales et données",
         "Filters": "Filtres",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "Comment rendre mon profil privé ?",
             "a": "Connectez-vous avec votre compte Battle.net, allez dans <a href=\"/Profile/Settings\" class=\"link\">Paramètres du profil</a> et réglez la Visibilité du compte sur Privé. Votre BattleTag apparaîtra toujours dans l'historique des parties des autres joueurs (puisqu'il fait partie du fichier de replay), mais votre page de profil ne sera pas accessible publiquement."
+        },
+        "1e64e45e269cdb50": {
+            "q": "Où l'outil d'envoi cherche-t-il mes replays ?",
+            "a": "Dans le dossier de replays du jeu, qu'il trouve tout seul : sous Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, sous macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Pour utiliser ce dossier, laissez vide le champ <strong>Dossier des replays</strong> dans les Paramètres de l'outil d'envoi. Ne le remplissez que si le dossier a été déplacé, ou pour indiquer un dossier Accounts situé ailleurs. <strong>Parcourir...</strong> permet d'en choisir un et <strong>Utiliser le dossier par défaut</strong> rétablit le dossier d'origine. La ligne sous le champ indique si le dossier a été trouvé.<br><br>Sous Linux, le jeu tourne avec Wine ou Proton. Indiquez alors le préfixe dans lequel le jeu s'exécute (le dossier qui contient <code>drive_c</code>), un dossier Steam <code>compatdata/&lt;appid&gt;</code> ou directement le dossier Accounts."
+        },
+        "28c85d1013f10f58": {
+            "q": "À quoi sert l'option Page avant la partie de l'outil d'envoi ?",
+            "a": "Lorsque <strong>Page avant la partie</strong> est cochée, l'outil d'envoi ouvre une page dans votre navigateur dès que l'écran de chargement d'une partie apparaît. Cette page présente les 10 joueurs : leurs statistiques, leurs héros les plus joués, leur MMR et plus encore. Vous connaissez ainsi vos coéquipiers et vos adversaires avant le début de la partie. Aucune page ne s'ouvre pour les parties contre l'IA. Voir <a href=\"/FAQ#prematch\" class=\"link\">Qu'est-ce que la fonctionnalité Avant la partie ?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "À quoi sert l'option Page après la partie de l'outil d'envoi ?",
+            "a": "Lorsque <strong>Page après la partie</strong> est cochée, l'outil d'envoi ouvre dans votre navigateur la page de la partie sur Heroes Profile à la fin de chaque partie. Une fois le replay envoyé, il attend jusqu'à une minute que le site le traite, puis ouvre la page. Il ne le fait que pour une partie qui vient de se terminer. Les anciens replays qu'il envoie au démarrage n'ouvrent donc pas chacun une page."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "Comment activer l'extension Twitch dans l'outil d'envoi ?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>Sur votre <a href=\"/Api/Account\" class=\"link\">page du compte API</a>, connectez votre chaîne Twitch, puis créez une clé pour l'outil d'envoi dans la section Extension Twitch.</li><li>Dans les Paramètres de l'outil d'envoi, collez la clé sous <strong>Extension Twitch (Bêta)</strong> et cliquez sur <strong>Vérifier la clé</strong>. <strong>Ouvrir les paramètres Twitch</strong> vous mène à cette page.</li><li>Cochez <strong>Extension Twitch</strong> dans la fenêtre principale de l'outil d'envoi. La ligne en dessous indique si l'extension est connectée.</li></ol>L'outil d'envoi transmet ensuite à l'extension votre salon, vos héros et vos talents pendant que vous jouez. Cette fonctionnalité est en bêta. Voir <a href=\"/FAQ#twitch-extension\" class=\"link\">Qu'est-ce que l'extension Twitch de Heroes Profile ?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "Qu'est-ce que le paramètre Webhook de l'outil d'envoi ?",
+            "a": "Un webhook permet à un autre programme de réagir à vos parties. Saisissez une URL sous <strong>Webhook</strong> dans les Paramètres de l'outil d'envoi. Chaque fois que votre page avant la partie ou après la partie s'ouvre, l'outil d'envoi lui envoie une requête HTTP POST avec un petit contenu JSON : <code>event</code> (<code>prematch</code> ou <code>postmatch</code>), <code>url</code> (la page), ainsi que <code>content</code> et <code>text</code> (un message prêt à publier).<br><br>Les URL de webhook Discord et Slack fonctionnent telles quelles. Vos parties peuvent ainsi être annoncées dans un salon sans bot. Comme la requête est envoyée à l'ouverture de ces pages, l'option <strong>Page avant la partie</strong> ou <strong>Page après la partie</strong> doit être cochée. Laissez le champ vide pour désactiver cette fonction."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "À quoi servent Démarrer avec Windows, Réduire dans la zone de notification et Afficher dans le menu des applications ?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Démarrer avec Windows</strong> (<strong>Démarrer à la connexion</strong> sous macOS et Linux) lance l'outil d'envoi, réduit, lorsque vous vous connectez. Chaque partie est ainsi envoyée sans que vous ayez à l'ouvrir.</li><li><strong>Réduire dans la zone de notification</strong> (<strong>Réduire dans la barre des menus</strong> sous macOS) masque la fenêtre lorsque vous la réduisez et laisse une icône dans la zone de notification. Cliquez sur l'icône pour rouvrir la fenêtre. Son menu propose aussi Afficher le journal et Quitter.</li><li><strong>Afficher dans le menu des applications</strong> (Linux uniquement) ajoute l'outil d'envoi au menu des applications de votre bureau.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "Que modifient les paramètres Thème, Design et Taille de l'outil d'envoi ?",
+            "a": "Ils modifient uniquement l'apparence de l'outil d'envoi. L'envoi fonctionne de la même façon quel que soit votre choix.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Thème</strong> : Clair, Sombre, ou Suivre le système pour reprendre le mode clair ou sombre de votre ordinateur.</li><li><strong>Design</strong> : Par défaut reprend la disposition de l'ancien outil d'envoi Windows. Lite est une disposition compacte qui regroupe les boutons les moins utilisés dans un menu. Elle a été conçue par Azax pour l'outil d'envoi Linux.</li><li><strong>Taille</strong> : affiche l'outil d'envoi de 0,5x à 2x, pour les petits écrans ou les écrans haute résolution.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "À quoi servent les boutons de l'outil d'envoi ?",
+            "a": "Avec le design Lite, tout sauf Paramètres se trouve dans le menu <strong>⋯</strong> en haut.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Réessayer les envois échoués</strong> apparaît lorsque certains envois ont échoué et les relance immédiatement. Ils sont aussi relancés à chaque démarrage de l'outil d'envoi.</li><li><strong>Paramètres</strong> : dossier des replays, apparence, clé Twitch, webhook et lecture du rang.</li><li><strong>Afficher le journal</strong> ouvre le dossier contenant le journal de l'outil d'envoi, utile pour signaler un problème.</li><li><strong>Signaler un problème</strong> ouvre la page <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub issues</a> de l'outil d'envoi.</li><li><strong>Ouvrir le dossier des replays</strong> ouvre le dossier à partir duquel il envoie les replays.</li><li><strong>Rechercher une mise à jour</strong> vérifie immédiatement si une nouvelle version existe. L'outil vérifie aussi automatiquement et affiche un bandeau Redémarrer maintenant lorsqu'une mise à jour est prête.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "Quels sont les paramètres de lecture du rang de l'outil d'envoi ?",
+            "a": "Ils existent uniquement dans la version <strong>avec lecture du rang</strong> de l'outil d'envoi, disponible sur la <a href=\"/Upload\" class=\"link\">page Envoi</a>.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Lire les rangs sur l'écran de chargement</strong> active la fonction. Elle reste désactivée tant que vous ne cochez pas cette case. L'outil d'envoi lit alors le rang de Ligue du Nexus de chaque joueur sur l'écran de chargement et l'envoie avec le replay de la partie. Les profils affichent ainsi les vrais rangs.</li><li><strong>Afficher le contour de Windows autour du jeu pendant la capture</strong> (Windows uniquement) : Windows 11 effectue la capture sans son contour jaune, sauf si cette case est cochée. Windows 10 l'affiche toujours.</li></ul>Sous macOS, autorisez l'outil d'envoi dans Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran lors de la première demande, puis redémarrez-le. Voir <a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile peut-il afficher mon vrai rang en jeu ?</a> et <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">le fonctionnement de la lecture du rang</a>."
         },
         "c4b452b25e56c717": {
             "q": "Comment fonctionne le MMR sur Heroes Profile ?",

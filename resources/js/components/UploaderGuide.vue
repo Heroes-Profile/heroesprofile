@@ -43,6 +43,8 @@
           <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <a class="inline-flex items-center link-more" :href="repository + '/issues'" target="_blank" rel="noopener">{{ $t('Open an issue') }}</a>
             <a class="inline-flex items-center link-more" :href="repository + '/blob/master/packaging/INSTALL.md'" target="_blank" rel="noopener">{{ $t('Install instructions') }}</a>
+            <!-- The FAQ's Uploader Settings topic; the uploader's (i) buttons open its questions -->
+            <a class="inline-flex items-center link-more" href="/FAQ#topic-uploader-settings">{{ $t('What each option does') }}</a>
           </div>
         </panel-box>
       </div>

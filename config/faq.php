@@ -71,6 +71,57 @@ return [
             ],
         ],
         [
+            // Each item has an id: the uploader's (i) buttons open /FAQ#{id}, so keep them as they are.
+            'name' => 'Uploader Settings',
+            'items' => [
+                [
+                    'id' => 'uploader-replay-folder',
+                    'q' => 'Where does the uploader look for my replays?',
+                    'a' => 'In the game\'s own replay folder, which it finds for you: on Windows <code>Documents\Heroes of the Storm\Accounts</code>, on macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Leave <strong>Replay folder</strong> in the uploader\'s Settings empty to use that. Fill it in only if the folder has moved, or to point at an Accounts folder somewhere else; <strong>Browse...</strong> picks one and <strong>Use default</strong> goes back. The line under the box says whether the folder was found.<br><br>On Linux the game runs under Wine or Proton, so set it to the prefix the game runs in (the folder that contains <code>drive_c</code>), a Steam <code>compatdata/&lt;appid&gt;</code> folder, or the Accounts folder itself.',
+                ],
+                [
+                    'id' => 'uploader-prematch',
+                    'q' => 'What does the uploader\'s Prematch Page option do?',
+                    'a' => 'With <strong>Prematch Page</strong> ticked, the uploader opens a page in your browser as soon as a game\'s loading screen starts, showing all 10 players: their stats, most played heroes, MMR and more, so you know your teammates and opponents before the game begins. AI games don\'t open one. See <a href="/FAQ#prematch" class="link">What is the PreMatch feature?</a>',
+                ],
+                [
+                    'id' => 'uploader-postmatch',
+                    'q' => 'What does the uploader\'s Postmatch Page option do?',
+                    'a' => 'With <strong>Postmatch Page</strong> ticked, the uploader opens the game\'s match page on Heroes Profile in your browser after each game: once the replay is uploaded, it waits up to a minute for the site to process it, then opens it. It only does this for a game that has just ended, so the old replays it uploads when it starts up don\'t each open a page.',
+                ],
+                [
+                    'id' => 'uploader-twitch',
+                    'q' => 'How do I turn on the Twitch extension in the uploader?',
+                    'a' => '<ol class="list-decimal pl-6 my-2 space-y-1"><li>On your <a href="/Api/Account" class="link">API account page</a>, connect your Twitch channel and create an uploader key in the Twitch Extension section.</li><li>In the uploader\'s Settings, paste the key under <strong>Twitch Extension (Beta)</strong> and click <strong>Check key</strong>. <strong>Open Twitch settings</strong> takes you to that page.</li><li>Tick <strong>Twitch Extension</strong> on the uploader\'s main window. The line under it says whether it is connected.</li></ol>The uploader then sends your lobby, heroes and talents to the extension as you play. It is in beta. See <a href="/FAQ#twitch-extension" class="link">What is the Heroes Profile Twitch extension?</a>',
+                ],
+                [
+                    'id' => 'uploader-webhook',
+                    'q' => 'What is the uploader\'s Webhook setting?',
+                    'a' => 'A webhook lets another program react to your games. Put a url under <strong>Webhook</strong> in the uploader\'s Settings, and whenever your prematch or postmatch page opens, the uploader sends it an HTTP POST with a small JSON payload: <code>event</code> (<code>prematch</code> or <code>postmatch</code>), <code>url</code> (the page), and <code>content</code> and <code>text</code> (a ready-to-post message).<br><br>Discord and Slack webhook urls work as they are, so your games can be announced in a channel without a bot. Since it is sent when those pages open, it needs the <strong>Prematch Page</strong> or <strong>Postmatch Page</strong> option ticked. Leave it empty to turn it off.',
+                ],
+                [
+                    'id' => 'uploader-startup',
+                    'q' => 'What do Start with Windows, Minimize to tray and Show in app menu do?',
+                    'a' => '<ul class="list-disc list-inside mt-2 space-y-1"><li><strong>Start with Windows</strong> (<strong>Start on login</strong> on macOS and Linux) starts the uploader, minimized, when you log in, so every game is uploaded without you opening it.</li><li><strong>Minimize to tray</strong> (<strong>Minimize to menu bar</strong> on macOS) hides the window when you minimize it, leaving an icon in the system tray. Click the icon to open it again; its menu also has Show log and Quit.</li><li><strong>Show in app menu</strong> (Linux only) adds the uploader to your desktop\'s applications menu.</li></ul>',
+                ],
+                [
+                    'id' => 'uploader-appearance',
+                    'q' => 'What do the uploader\'s Theme, Design and Size settings change?',
+                    'a' => 'Only how the uploader looks; uploading works the same with any of them.<ul class="list-disc list-inside mt-2 space-y-1"><li><strong>Theme</strong>: Light, Dark, or Follow system to match your computer\'s light or dark setting.</li><li><strong>Design</strong>: Default is laid out like the old Windows uploader. Lite is a compact layout with the less used buttons in a menu, designed by Azax for the Linux uploader.</li><li><strong>Size</strong>: draws the uploader at 0.5x to 2x, for small or high resolution screens.</li></ul>',
+                ],
+                [
+                    'id' => 'uploader-buttons',
+                    'q' => 'What do the uploader\'s buttons do?',
+                    'a' => 'In the Lite design, everything but Settings is in the <strong>⋯</strong> menu at the top.<ul class="list-disc list-inside mt-2 space-y-1"><li><strong>Retry failed uploads</strong> shows up when some uploads failed, and tries them again now. They are also retried every time the uploader starts.</li><li><strong>Settings</strong>: replay folder, look, Twitch key, webhook and rank reading.</li><li><strong>Show log</strong> opens the folder with the uploader\'s log, which helps when reporting a problem.</li><li><strong>Report an issue</strong> opens the uploader\'s <a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues" target="_blank" class="link">GitHub issues</a>.</li><li><strong>Open replay folder</strong> opens the folder it uploads from.</li><li><strong>Check for update</strong> looks for a new version now. It also checks on its own, and shows a Restart now banner when one is ready.</li></ul>',
+                ],
+                [
+                    'id' => 'uploader-rank-reading',
+                    'q' => 'What are the uploader\'s Rank reading settings?',
+                    'a' => 'They are only in the <strong>with rank reading</strong> version of the uploader, from the <a href="/Upload" class="link">Upload page</a>.<ul class="list-disc list-inside mt-2 space-y-1"><li><strong>Read ranks from the loading screen</strong> turns it on; it is off until you tick it. The uploader then reads each player\'s Storm League rank from the loading screen and sends it with the game\'s replay, so profiles show real ranks.</li><li><strong>Show Windows\' outline around the game while it\'s captured</strong> (Windows only): Windows 11 captures without its yellow outline unless this is ticked. Windows 10 always shows it.</li></ul>On macOS, allow the uploader under System Settings → Privacy &amp; Security → Screen Recording the first time it asks, then restart it. See <a href="/FAQ#real-rank" class="link">Can Heroes Profile show my real in-game rank?</a> and <a href="/Upload/Uploader#rank-reading" class="link">how rank reading works</a>.',
+                ],
+            ],
+        ],
+        [
             'name' => 'MMR & Rankings',
             'items' => [
                 [
@@ -86,6 +137,7 @@ return [
                     'a' => 'Our MMR is an independent calculation based only on the replays uploaded to our system. It is not sourced from Blizzard\'s servers and does not reflect your official in-game ranking. The more games you upload, the closer it will converge to your actual skill level. If you\'re new to uploading, play more games and the value will stabilize. Your real in-game rank, when we have it, is shown in its own Storm League Rank section on your profile.',
                 ],
                 [
+                    'id' => 'real-rank',
                     'q' => 'Can Heroes Profile show my real in-game rank?',
                     'a' => 'Yes, for Storm League. Ranks aren\'t in replay files, but the game shows every player\'s rank on the loading screen. The <strong>with rank reading</strong> version of the uploader (Windows, macOS or Linux) can read them from there:<ol class="list-decimal pl-6 my-2 space-y-1"><li>Install it from the <a href="/Upload" class="link">Replay Uploader</a> page.</li><li>In the uploader\'s Settings, turn on <strong>Read ranks from the loading screen</strong>. It\'s off until you do.</li><li>Play Storm League. Once a game\'s replay is uploaded, the ranks read from its loading screen are stored and shown in the Storm League Rank section of each player\'s profile.</li></ol>It only captures the game window, only during the loading screen, and only Storm League games are sent. A rank is only kept for a player who is in that game\'s replay, when the reader is confident the rank card is theirs, so you can also get a rank from someone else\'s games. Ranks are shown as read, with when they were last seen and in how many games, and can occasionally be wrong or out of date. <a href="/Upload/Uploader#rank-reading" class="link">How rank reading works</a>.',
                 ],
@@ -278,6 +330,7 @@ return [
             'name' => 'Site Features',
             'items' => [
                 [
+                    'id' => 'prematch',
                     'q' => 'What is the PreMatch feature?',
                     'a' => 'PreMatch is a feature built into the <a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe" class="link">Heroes Profile Uploader</a>. When enabled, it opens a browser page during the loading screen of a match showing information about all 10 players in your game — their stats, most-played heroes, MMR, and more. This helps you understand your teammates and opponents before the match starts.',
                 ],
@@ -306,6 +359,7 @@ return [
                     'a' => 'The Party page, e.g. <a href="/Player/Zemill/67280/1/Party" class="link">/Player/Zemill/67280/1/Party</a>, shows your win rates by your team\'s party size, a summary, and <strong>Party Matchups</strong>: your team\'s party makeup against the enemy\'s, such as a Duo plus 3 solo players against a 5-Stack. You can filter it by hero, map, game type, season and dates. The players you party with, and how those games go, are on Friends &amp; Foes.',
                 ],
                 [
+                    'id' => 'twitch-extension',
                     'q' => 'What is the Heroes Profile Twitch extension?',
                     'a' => 'It shows a streamer\'s viewers everyone in their game: both teams on the side of the map they play, each player\'s hero, win rate and account level, and talents as they are picked, with a build code to copy into the in-game chat. A player\'s name opens their Heroes Profile page. It is in beta and not fully real time, so talent picks can lag behind the game.<p class="mt-2"><b>Watching:</b> open a channel from <a href="/Twitch" class="link">Streamers on Twitch</a>, move your mouse over the video and click the Heroes Profile icon on the right edge of the player. On the Twitch mobile app, swipe from the chat to the extensions panel. "Waiting for the next game" is normal until the streamer is in a lobby; streamers can add a delay of up to 15 minutes, and nothing shows if they aren\'t running the uploader.</p><p class="mt-2"><b>Streaming:</b> every channel gets the first month free, and it is included with any <a href="/Api" class="link">API plan</a>; set it up on your <a href="/Api/Account" class="link">API account page</a>. Being listed on the streamer page means following the <a href="/Twitch/Guidelines" class="link">Streamer Code of Conduct</a>.</p>',
                 ],

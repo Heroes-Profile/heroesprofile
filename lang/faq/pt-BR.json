@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Primeiros passos",
         "Uploading Replays": "Envio de replays",
+        "Uploader Settings": "Configurações do Enviador",
         "MMR & Rankings": "MMR e classificações",
         "Global Stats & Data": "Estatísticas globais e dados",
         "Filters": "Filtros",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "Como deixo meu perfil privado?",
             "a": "Entre com sua conta Battle.net, vá até <a href=\"/Profile/Settings\" class=\"link\">Configurações do perfil</a> e defina a Visibilidade da conta como Privada. Seu BattleTag continuará aparecendo no histórico de partidas de outros jogadores (já que faz parte do arquivo de replay), mas a sua página de perfil não ficará acessível publicamente."
+        },
+        "1e64e45e269cdb50": {
+            "q": "Onde o enviador procura meus replays?",
+            "a": "Na própria pasta de replays do jogo, que ele encontra para você: no Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, no macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Para usar essa pasta, deixe <strong>Pasta de replays</strong> vazia nas Configurações do enviador. Preencha só se a pasta tiver mudado de lugar ou se quiser apontar para uma pasta Accounts em outro local. <strong>Procurar...</strong> escolhe uma pasta e <strong>Usar padrão</strong> volta à pasta padrão. A linha abaixo do campo informa se a pasta foi encontrada.<br><br>No Linux, o jogo roda sob Wine ou Proton. Por isso, defina o prefixo em que o jogo roda (a pasta que contém <code>drive_c</code>), uma pasta <code>compatdata/&lt;appid&gt;</code> da Steam ou a própria pasta Accounts."
+        },
+        "28c85d1013f10f58": {
+            "q": "O que faz a opção Página de pré-partida do enviador?",
+            "a": "Com <strong>Página de pré-partida</strong> marcada, o enviador abre uma página no seu navegador assim que a tela de carregamento de uma partida começa. Ela mostra os 10 jogadores: estatísticas, heróis mais jogados, MMR e mais. Assim você conhece seus aliados e oponentes antes de a partida começar. Partidas contra a IA não abrem essa página. Veja <a href=\"/FAQ#prematch\" class=\"link\">O que é o recurso de Pré-partida?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "O que faz a opção Página de pós-partida do enviador?",
+            "a": "Com <strong>Página de pós-partida</strong> marcada, o enviador abre no seu navegador a página da partida no Heroes Profile depois de cada partida. Depois que o replay é enviado, ele espera até um minuto para o site processá-lo e então abre a página. Isso só acontece com partidas que acabaram de terminar, então os replays antigos enviados quando ele inicia não abrem uma página cada."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "Como ativo a extensão da Twitch no enviador?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>Na sua <a href=\"/Api/Account\" class=\"link\">página da conta da API</a>, conecte seu canal da Twitch e crie uma chave do enviador na seção Extensão da Twitch.</li><li>Nas Configurações do enviador, cole a chave em <strong>Extensão da Twitch (Beta)</strong> e clique em <strong>Verificar chave</strong>. <strong>Abrir configurações da Twitch</strong> leva você àquela página.</li><li>Marque <strong>Extensão da Twitch</strong> na janela principal do enviador. A linha abaixo informa se ela está conectada.</li></ol>A partir daí, o enviador envia à extensão seu lobby, heróis e talentos enquanto você joga. O recurso está em beta. Veja <a href=\"/FAQ#twitch-extension\" class=\"link\">O que é a extensão da Twitch do Heroes Profile?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "O que é a configuração Webhook do enviador?",
+            "a": "Um webhook permite que outro programa reaja às suas partidas. Coloque uma URL em <strong>Webhook</strong> nas Configurações do enviador. Sempre que sua página de pré-partida ou pós-partida abrir, o enviador manda para essa URL um HTTP POST com um pequeno payload JSON: <code>event</code> (<code>prematch</code> ou <code>postmatch</code>), <code>url</code> (a página) e <code>content</code> e <code>text</code> (uma mensagem pronta para publicar).<br><br>URLs de webhook do Discord e do Slack funcionam do jeito que estão, então suas partidas podem ser anunciadas em um canal sem um bot. Como o envio acontece quando essas páginas abrem, é preciso marcar a opção <strong>Página de pré-partida</strong> ou <strong>Página de pós-partida</strong>. Deixe o campo vazio para desativar."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "O que fazem Iniciar com o Windows, Minimizar para a bandeja e Mostrar no menu de aplicativos?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Iniciar com o Windows</strong> (<strong>Iniciar ao entrar</strong> no macOS e Linux) inicia o enviador minimizado quando você entra no sistema, para que todas as partidas sejam enviadas sem você precisar abri-lo.</li><li><strong>Minimizar para a bandeja</strong> (<strong>Minimizar para a barra de menus</strong> no macOS) oculta a janela quando você a minimiza e deixa um ícone na bandeja do sistema. Clique no ícone para abri-la novamente. O menu do ícone também tem Mostrar log e Sair.</li><li><strong>Mostrar no menu de aplicativos</strong> (somente Linux) adiciona o enviador ao menu de aplicativos da sua área de trabalho.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "O que as configurações Tema, Design e Tamanho do enviador alteram?",
+            "a": "Apenas a aparência do enviador. O envio funciona da mesma forma com qualquer uma delas.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Tema</strong>: Claro, Escuro ou Seguir o sistema, para acompanhar a configuração clara ou escura do seu computador.</li><li><strong>Design</strong>: Padrão tem o layout do antigo enviador para Windows. Lite é um layout compacto, com os botões menos usados em um menu, criado por Azax para o enviador de Linux.</li><li><strong>Tamanho</strong>: exibe o enviador de 0,5x a 2x, para telas pequenas ou de alta resolução.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "O que fazem os botões do enviador?",
+            "a": "No design Lite, tudo exceto Configurações fica no menu <strong>⋯</strong> no topo.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Tentar novamente envios com falha</strong> aparece quando alguns envios falharam e tenta enviá-los de novo na hora. Eles também são tentados novamente toda vez que o enviador inicia.</li><li><strong>Configurações</strong>: pasta de replays, aparência, chave da Twitch, webhook e leitura de ranque.</li><li><strong>Mostrar log</strong> abre a pasta com o log do enviador, o que ajuda ao relatar um problema.</li><li><strong>Relatar um problema</strong> abre as <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">issues do GitHub</a> do enviador.</li><li><strong>Abrir pasta de replays</strong> abre a pasta de onde ele envia.</li><li><strong>Verificar atualizações</strong> procura uma nova versão na hora. Ele também verifica por conta própria e mostra um aviso Reiniciar agora quando uma atualização está pronta.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "Quais são as configurações de leitura de ranque do enviador?",
+            "a": "Elas só existem na versão <strong>com leitura de ranque</strong> do enviador, disponível na <a href=\"/Upload\" class=\"link\">página Enviar</a>.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Ler ranques da tela de carregamento</strong> ativa o recurso, que fica desativado até você marcar a opção. O enviador então lê o ranque da Liga da Tempestade de cada jogador na tela de carregamento e o envia junto com o replay da partida, para que os perfis mostrem os ranques reais.</li><li><strong>Mostrar o contorno do Windows ao redor do jogo durante a captura</strong> (somente Windows): o Windows 11 captura sem o contorno amarelo, a menos que esta opção esteja marcada. O Windows 10 sempre o mostra.</li></ul>No macOS, permita o enviador em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela na primeira vez que ele pedir e depois reinicie-o. Veja <a href=\"/FAQ#real-rank\" class=\"link\">O Heroes Profile pode mostrar meu ranque real no jogo?</a> e <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">como funciona a leitura de ranque</a>."
         },
         "c4b452b25e56c717": {
             "q": "Como funciona o MMR no Heroes Profile?",

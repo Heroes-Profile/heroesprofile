@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Pierwsze kroki",
         "Uploading Replays": "Przesyłanie powtórek",
+        "Uploader Settings": "Ustawienia przesyłarki",
         "MMR & Rankings": "MMR i rankingi",
         "Global Stats & Data": "Statystyki globalne i dane",
         "Filters": "Filtry",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "Jak ustawić profil jako prywatny?",
             "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatne. Twój BattleTag nadal będzie widoczny w historii meczów innych graczy (ponieważ jest częścią pliku powtórki), ale Twoja strona profilu nie będzie publicznie dostępna."
+        },
+        "1e64e45e269cdb50": {
+            "q": "Gdzie przesyłarka szuka moich replayów?",
+            "a": "W folderze replayów samej gry, który znajduje automatycznie: w systemie Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, w systemie macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Aby z niego korzystać, pozostaw pole <strong>Folder replayów</strong> w Ustawieniach przesyłarki puste. Wypełnij je tylko wtedy, gdy folder został przeniesiony lub gdy chcesz wskazać folder Accounts w innym miejscu. <strong>Przeglądaj...</strong> pozwala wybrać folder, a <strong>Użyj domyślnego</strong> przywraca ustawienie domyślne. Wiersz pod polem informuje, czy folder został znaleziony.<br><br>W systemie Linux gra działa pod Wine lub Protonem, więc wskaż prefiks, w którym działa gra (folder zawierający <code>drive_c</code>), folder Steam <code>compatdata/&lt;appid&gt;</code> albo bezpośrednio folder Accounts."
+        },
+        "28c85d1013f10f58": {
+            "q": "Do czego służy opcja Strona przed meczem w przesyłarce?",
+            "a": "Gdy opcja <strong>Strona przed meczem</strong> jest zaznaczona, przesyłarka otwiera w przeglądarce stronę, gdy tylko rozpocznie się ekran ładowania meczu. Strona pokazuje wszystkich 10 graczy: ich statystyki, najczęściej granych bohaterów, MMR i nie tylko. Dzięki temu poznasz sojuszników i przeciwników jeszcze przed rozpoczęciem meczu. Mecze z SI nie otwierają tej strony. Zobacz <a href=\"/FAQ#prematch\" class=\"link\">Czym jest funkcja Przed meczem?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "Do czego służy opcja Strona po meczu w przesyłarce?",
+            "a": "Gdy opcja <strong>Strona po meczu</strong> jest zaznaczona, przesyłarka po każdym meczu otwiera w przeglądarce stronę tego meczu w Heroes Profile. Po przesłaniu powtórki czeka do minuty, aż strona ją przetworzy, a następnie ją otwiera. Dzieje się tak tylko w przypadku meczu, który właśnie się zakończył, więc stare replaye przesyłane podczas uruchamiania przesyłarki nie otwierają osobnych stron."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "Jak włączyć rozszerzenie Twitch w przesyłarce?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>Na <a href=\"/Api/Account\" class=\"link\">stronie konta API</a> połącz swój kanał Twitch i utwórz klucz przesyłarki w sekcji Rozszerzenie Twitch.</li><li>W Ustawieniach przesyłarki wklej klucz w polu <strong>Rozszerzenie Twitch (Beta)</strong> i kliknij <strong>Sprawdź klucz</strong>. Przycisk <strong>Otwórz ustawienia Twitch</strong> przeniesie Cię na tę stronę.</li><li>Zaznacz <strong>Rozszerzenie Twitch</strong> w głównym oknie przesyłarki. Wiersz pod tą opcją informuje, czy połączenie zostało nawiązane.</li></ol>Od tej chwili przesyłarka podczas gry wysyła do rozszerzenia informacje o Twojej poczekalni, bohaterach i talentach. Funkcja jest w fazie beta. Zobacz <a href=\"/FAQ#twitch-extension\" class=\"link\">Czym jest rozszerzenie Twitch Heroes Profile?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "Czym jest ustawienie Webhook w przesyłarce?",
+            "a": "Webhook pozwala innemu programowi reagować na Twoje mecze. Wpisz URL w polu <strong>Webhook</strong> w Ustawieniach przesyłarki, a za każdym razem, gdy otworzy się Twoja strona przed meczem lub po meczu, przesyłarka wyśle na ten adres żądanie HTTP POST z niewielkim ładunkiem JSON: <code>event</code> (<code>prematch</code> lub <code>postmatch</code>), <code>url</code> (adres strony) oraz <code>content</code> i <code>text</code> (gotowa do opublikowania wiadomość).<br><br>Adresy URL webhooków Discorda i Slacka działają bez zmian, więc Twoje mecze mogą być ogłaszane na kanale bez użycia bota. Ponieważ żądanie jest wysyłane w momencie otwarcia tych stron, musi być zaznaczona opcja <strong>Strona przed meczem</strong> lub <strong>Strona po meczu</strong>. Pozostaw pole puste, aby wyłączyć tę funkcję."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "Do czego służą opcje Uruchamiaj z systemem Windows, Minimalizuj do zasobnika i Pokaż w menu aplikacji?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Uruchamiaj z systemem Windows</strong> (<strong>Uruchamiaj po zalogowaniu</strong> w systemach macOS i Linux) uruchamia zminimalizowaną przesyłarkę po zalogowaniu, dzięki czemu każdy mecz jest przesyłany bez konieczności otwierania programu.</li><li><strong>Minimalizuj do zasobnika</strong> (<strong>Minimalizuj do paska menu</strong> w systemie macOS) ukrywa okno po zminimalizowaniu i pozostawia ikonę w zasobniku systemowym. Kliknij ikonę, aby ponownie otworzyć okno. Jej menu zawiera też opcje Pokaż dziennik i Zakończ.</li><li><strong>Pokaż w menu aplikacji</strong> (tylko Linux) dodaje przesyłarkę do menu aplikacji Twojego środowiska graficznego.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "Co zmieniają ustawienia Motyw, Projekt graficzny i Rozmiar w przesyłarce?",
+            "a": "Zmieniają tylko wygląd przesyłarki. Przesyłanie działa tak samo przy każdym z nich.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Motyw</strong>: Jasny, Ciemny lub Korzystaj z ustawień systemu, aby dopasować motyw do jasnego lub ciemnego trybu komputera.</li><li><strong>Projekt graficzny</strong>: Domyślny ma układ podobny do starej przesyłarki dla systemu Windows. Lite to kompaktowy układ, w którym rzadziej używane przyciski znajdują się w menu. Zaprojektował go Azax dla przesyłarki na Linuksa.</li><li><strong>Rozmiar</strong>: wyświetla przesyłarkę w skali od 0,5x do 2x, co przydaje się na małych ekranach lub ekranach o wysokiej rozdzielczości.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "Do czego służą przyciski przesyłarki?",
+            "a": "W projekcie Lite wszystko oprócz Ustawień znajduje się w menu <strong>⋯</strong> na górze.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Ponów nieudane przesyłanie</strong> pojawia się, gdy część przesyłań się nie powiodła, i od razu ponawia próbę. Nieudane przesyłania są też ponawiane przy każdym uruchomieniu przesyłarki.</li><li><strong>Ustawienia</strong>: folder replayów, wygląd, klucz Twitch, webhook i odczyt rangi.</li><li><strong>Pokaż dziennik</strong> otwiera folder z dziennikiem przesyłarki, który przydaje się przy zgłaszaniu problemów.</li><li><strong>Zgłoś problem</strong> otwiera stronę <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">zgłoszeń przesyłarki na GitHub</a>.</li><li><strong>Otwórz folder replayów</strong> otwiera folder, z którego przesyłane są replaye.</li><li><strong>Sprawdź aktualizacje</strong> od razu wyszukuje nową wersję. Przesyłarka sprawdza też aktualizacje samodzielnie i wyświetla baner Uruchom ponownie teraz, gdy nowa wersja jest gotowa.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "Jakie są ustawienia odczytu rangi w przesyłarce?",
+            "a": "Są dostępne tylko w wersji przesyłarki <strong>z odczytem rangi</strong>, którą można pobrać ze <a href=\"/Upload\" class=\"link\">strony przesyłania</a>.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Odczytuj rangi z ekranu ładowania</strong> włącza tę funkcję. Pozostaje ona wyłączona, dopóki nie zaznaczysz tej opcji. Przesyłarka odczytuje wtedy z ekranu ładowania rangę Ligi Burzy każdego gracza i wysyła ją razem z powtórką meczu, dzięki czemu profile pokazują rzeczywiste rangi.</li><li><strong>Pokazuj obramowanie Windows wokół gry podczas przechwytywania</strong> (tylko Windows): Windows 11 przechwytuje obraz bez żółtego obramowania, chyba że ta opcja jest zaznaczona. Windows 10 zawsze je wyświetla.</li></ul>W systemie macOS przy pierwszej prośbie zezwól przesyłarce na dostęp w Ustawieniach systemowych → Prywatność i ochrona → Nagrywanie ekranu, a następnie uruchom ją ponownie. Zobacz <a href=\"/FAQ#real-rank\" class=\"link\">Czy Heroes Profile może pokazywać moją rzeczywistą rangę z gry?</a> oraz <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">jak działa odczyt rangi</a>."
         },
         "c4b452b25e56c717": {
             "q": "Jak działa MMR na Heroes Profile?",

@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Per iniziare",
         "Uploading Replays": "Caricamento dei replay",
+        "Uploader Settings": "Impostazioni del caricatore",
         "MMR & Rankings": "MMR e classifiche",
         "Global Stats & Data": "Statistiche globali e dati",
         "Filters": "Filtri",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "Come rendo privato il mio profilo?",
             "a": "Accedi con il tuo account Battle.net, vai nelle <a href=\"/Profile/Settings\" class=\"link\">Impostazioni profilo</a> e imposta la Visibilità dell'account su Privato. Il tuo BattleTag comparirà comunque nella cronologia partite degli altri giocatori (perché fa parte del file replay), ma la pagina del tuo profilo non sarà accessibile pubblicamente."
+        },
+        "1e64e45e269cdb50": {
+            "q": "Dove cerca i miei replay il caricatore?",
+            "a": "Nella cartella dei replay del gioco, che trova da solo: su Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, su macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Per usare quella cartella, lascia vuoto il campo <strong>Cartella dei replay</strong> nelle Impostazioni del caricatore. Compilalo solo se la cartella è stata spostata o se vuoi indicare una cartella Accounts in un'altra posizione. <strong>Sfoglia...</strong> ne seleziona una e <strong>Usa predefinita</strong> ripristina quella originale. La riga sotto il campo indica se la cartella è stata trovata.<br><br>Su Linux il gioco gira tramite Wine o Proton. In questo caso indica il prefisso in cui gira il gioco (la cartella che contiene <code>drive_c</code>), una cartella <code>compatdata/&lt;appid&gt;</code> di Steam oppure direttamente la cartella Accounts."
+        },
+        "28c85d1013f10f58": {
+            "q": "A cosa serve l'opzione Pagina pre-partita del caricatore?",
+            "a": "Se l'opzione <strong>Pagina pre-partita</strong> è selezionata, il caricatore apre una pagina nel browser non appena inizia la schermata di caricamento di una partita. La pagina mostra tutti i 10 giocatori con le loro statistiche, gli eroi più giocati, l'MMR e altro ancora, così conosci compagni di squadra e avversari prima che la partita inizi. Le partite contro l'IA non aprono questa pagina. Vedi <a href=\"/FAQ#prematch\" class=\"link\">Cos'è la funzione Pre-partita?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "A cosa serve l'opzione Pagina post-partita del caricatore?",
+            "a": "Se l'opzione <strong>Pagina post-partita</strong> è selezionata, al termine di ogni partita il caricatore apre nel browser la pagina della partita su Heroes Profile. Dopo aver caricato il replay, attende fino a un minuto che il sito lo elabori e poi apre la pagina. Lo fa solo per le partite appena concluse, quindi i vecchi replay caricati all'avvio non aprono ciascuno una pagina."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "Come attivo l'estensione Twitch nel caricatore?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>Nella tua <a href=\"/Api/Account\" class=\"link\">pagina dell'account API</a>, collega il tuo canale Twitch e crea una chiave per il caricatore nella sezione Estensione Twitch.</li><li>Nelle Impostazioni del caricatore, incolla la chiave sotto <strong>Estensione Twitch (Beta)</strong> e fai clic su <strong>Verifica chiave</strong>. <strong>Apri impostazioni Twitch</strong> ti porta a quella pagina.</li><li>Seleziona <strong>Estensione Twitch</strong> nella finestra principale del caricatore. La riga sottostante indica se è collegata.</li></ol>Da quel momento, mentre giochi, il caricatore invia all'estensione la tua lobby, i tuoi eroi e i tuoi talenti. La funzione è in beta. Vedi <a href=\"/FAQ#twitch-extension\" class=\"link\">Cos'è l'estensione Twitch di Heroes Profile?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "Cos'è l'impostazione Webhook del caricatore?",
+            "a": "Un webhook permette a un altro programma di reagire alle tue partite. Inserisci un URL sotto <strong>Webhook</strong> nelle Impostazioni del caricatore. Ogni volta che si apre la tua pagina pre-partita o post-partita, il caricatore invia a quell'URL una richiesta HTTP POST con un piccolo payload JSON: <code>event</code> (<code>prematch</code> o <code>postmatch</code>), <code>url</code> (la pagina), <code>content</code> e <code>text</code> (un messaggio pronto da pubblicare).<br><br>Gli URL dei webhook di Discord e Slack funzionano così come sono, quindi le tue partite possono essere annunciate in un canale senza bisogno di un bot. Poiché la richiesta viene inviata all'apertura di quelle pagine, deve essere selezionata l'opzione <strong>Pagina pre-partita</strong> o <strong>Pagina post-partita</strong>. Lascia il campo vuoto per disattivare il webhook."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "A cosa servono Avvia con Windows, Riduci nell'area di notifica e Mostra nel menu applicazioni?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Avvia con Windows</strong> (<strong>Avvia all'accesso</strong> su macOS e Linux) avvia il caricatore ridotto a icona quando accedi, così ogni partita viene caricata senza che tu debba aprirlo.</li><li><strong>Riduci nell'area di notifica</strong> (<strong>Riduci nella barra dei menu</strong> su macOS) nasconde la finestra quando la riduci a icona e lascia un'icona nell'area di notifica. Fai clic sull'icona per riaprirla. Il suo menu contiene anche Mostra log ed Esci.</li><li><strong>Mostra nel menu applicazioni</strong> (solo Linux) aggiunge il caricatore al menu delle applicazioni del tuo desktop.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "Cosa cambiano le impostazioni Tema, Design e Dimensione del caricatore?",
+            "a": "Cambiano solo l'aspetto del caricatore: il caricamento funziona allo stesso modo con qualsiasi impostazione.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Tema</strong>: Chiaro, Scuro oppure Segui il sistema, per adattarsi all'impostazione chiara o scura del tuo computer.</li><li><strong>Design</strong>: Predefinito ha lo stesso layout del vecchio caricatore per Windows. Lite è un layout compatto che raccoglie i pulsanti meno usati in un menu, progettato da Azax per il caricatore per Linux.</li><li><strong>Dimensione</strong>: visualizza il caricatore da 0,5x a 2x, per schermi piccoli o ad alta risoluzione.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "A cosa servono i pulsanti del caricatore?",
+            "a": "Nel design Lite tutto tranne Impostazioni si trova nel menu <strong>⋯</strong> in alto.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Riprova caricamenti non riusciti</strong> compare quando alcuni caricamenti non sono riusciti e li ritenta subito. Vengono comunque ritentati a ogni avvio del caricatore.</li><li><strong>Impostazioni</strong>: cartella dei replay, aspetto, chiave Twitch, webhook e lettura del grado.</li><li><strong>Mostra log</strong> apre la cartella con il log del caricatore, utile per segnalare un problema.</li><li><strong>Segnala un problema</strong> apre le <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">issue su GitHub</a> del caricatore.</li><li><strong>Apri cartella dei replay</strong> apre la cartella da cui vengono caricati i replay.</li><li><strong>Cerca aggiornamenti</strong> cerca subito una nuova versione. Il caricatore controlla anche in automatico e mostra un banner Riavvia ora quando un aggiornamento è pronto.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "Quali sono le impostazioni di lettura del grado del caricatore?",
+            "a": "Sono presenti solo nella versione del caricatore <strong>con lettura del grado</strong>, disponibile nella <a href=\"/Upload\" class=\"link\">pagina Carica</a>.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Leggi i gradi dalla schermata di caricamento</strong> attiva la funzione, che resta disattivata finché non selezioni l'opzione. Una volta attiva, il caricatore legge il grado Lega della Tempesta di ogni giocatore dalla schermata di caricamento e lo invia insieme al replay della partita, così i profili mostrano i gradi reali.</li><li><strong>Mostra il bordo di Windows attorno al gioco durante l'acquisizione</strong> (solo Windows): Windows 11 acquisisce senza il bordo giallo, a meno che questa opzione non sia selezionata. Windows 10 lo mostra sempre.</li></ul>Su macOS, la prima volta che viene richiesto, autorizza il caricatore in Impostazioni di Sistema → Privacy e sicurezza → Registrazione schermo, poi riavvialo. Vedi <a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile può mostrare il mio vero grado in gioco?</a> e <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">come funziona la lettura del grado</a>."
         },
         "c4b452b25e56c717": {
             "q": "Come funziona l'MMR su Heroes Profile?",

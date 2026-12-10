@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "入门",
         "Uploading Replays": "上传录像",
+        "Uploader Settings": "上传工具设置",
         "MMR & Rankings": "MMR 与排名",
         "Global Stats & Data": "全球统计与数据",
         "Filters": "筛选",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "如何将我的个人资料设为私密？",
             "a": "使用你的 Battle.net 账号登录，前往<a href=\"/Profile/Settings\" class=\"link\">个人资料设置</a>，将“账号可见性”设为“私密”。你的战网昵称仍会出现在其他玩家的比赛历史中（因为它是录像文件的一部分），但你的个人资料页面将无法被公开访问。"
+        },
+        "1e64e45e269cdb50": {
+            "q": "上传工具会在哪里查找我的录像？",
+            "a": "上传工具会自动找到游戏自带的录像文件夹：Windows 上为 <code>Documents\\Heroes of the Storm\\Accounts</code>，macOS 上为 <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>。如需使用该文件夹，请将上传工具设置中的<strong>录像文件夹</strong>留空。只有在文件夹被移动过，或者你想指定其他位置的 Accounts 文件夹时才需要填写。点击<strong>浏览...</strong>可选择文件夹，点击<strong>使用默认</strong>可恢复默认设置。输入框下方会显示是否找到了该文件夹。<br><br>在 Linux 上，游戏通过 Wine 或 Proton 运行。请将其设置为游戏所在的前缀（即包含 <code>drive_c</code> 的文件夹）、Steam 的 <code>compatdata/&lt;appid&gt;</code> 文件夹，或直接设置为 Accounts 文件夹。"
+        },
+        "28c85d1013f10f58": {
+            "q": "上传工具的“赛前页面”选项有什么作用？",
+            "a": "勾选<strong>赛前页面</strong>后，每当比赛进入载入画面，上传工具就会在浏览器中打开一个页面。页面会显示全部 10 名玩家的数据、最常玩的英雄、MMR 等信息，让你在比赛开始前了解你的队友和对手。人机比赛不会打开此页面。另请参阅<a href=\"/FAQ#prematch\" class=\"link\">什么是赛前功能？</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "上传工具的“赛后页面”选项有什么作用？",
+            "a": "勾选<strong>赛后页面</strong>后，每场比赛结束时，上传工具会在浏览器中打开该场比赛在 Heroes Profile 上的比赛页面。录像上传后，它最多等待一分钟让网站完成处理，然后打开页面。此功能仅对刚结束的比赛生效，因此上传工具启动时上传的旧录像不会逐一打开页面。"
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "如何在上传工具中开启 Twitch 扩展？",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>在你的<a href=\"/Api/Account\" class=\"link\">API 账号页面</a>上连接你的 Twitch 频道，并在 Twitch 扩展部分创建一个上传工具密钥。</li><li>在上传工具的设置中，将密钥粘贴到<strong>Twitch 扩展（测试版）</strong>下方，然后点击<strong>检查密钥</strong>。点击<strong>打开 Twitch 设置</strong>可直接前往上述页面。</li><li>在上传工具主窗口中勾选<strong>Twitch 扩展</strong>。其下方会显示是否已连接。</li></ol>之后，上传工具会在你游戏时将你的房间信息、英雄和天赋发送给扩展。该功能目前处于测试阶段。另请参阅<a href=\"/FAQ#twitch-extension\" class=\"link\">什么是 Heroes Profile Twitch 扩展？</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "上传工具的 Webhook 设置是什么？",
+            "a": "Webhook 可以让其他程序对你的比赛做出响应。在上传工具设置的 <strong>Webhook</strong> 中填入一个 URL，之后每当你的赛前或赛后页面打开时，上传工具都会向该地址发送一个 HTTP POST 请求，附带一个简短的 JSON 数据：<code>event</code>（<code>prematch</code> 或 <code>postmatch</code>）、<code>url</code>（对应页面），以及 <code>content</code> 和 <code>text</code>（可直接发布的消息）。<br><br>Discord 和 Slack 的 Webhook URL 可直接使用，无需机器人即可在频道中播报你的比赛。由于请求是在这些页面打开时发送的，因此需要勾选<strong>赛前页面</strong>或<strong>赛后页面</strong>选项。留空即可关闭此功能。"
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "“随 Windows 启动”“最小化到托盘”和“在应用菜单中显示”有什么作用？",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>随 Windows 启动</strong>（在 macOS 和 Linux 上为<strong>登录时启动</strong>）会在你登录系统时以最小化状态启动上传工具，这样无需手动打开，每场比赛都会自动上传。</li><li><strong>最小化到托盘</strong>（在 macOS 上为<strong>最小化到菜单栏</strong>）会在你最小化窗口时将其隐藏，只在系统托盘中保留一个图标。点击该图标即可重新打开窗口，图标菜单中还提供“显示日志”和“退出”选项。</li><li><strong>在应用菜单中显示</strong>（仅限 Linux）会将上传工具添加到桌面环境的应用程序菜单中。</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "上传工具的“主题”“设计”和“大小”设置会改变什么？",
+            "a": "这些设置只改变上传工具的外观，无论选择哪一项，上传功能都完全相同。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>主题</strong>：浅色、深色，或选择跟随系统，与你电脑的浅色或深色设置保持一致。</li><li><strong>设计</strong>：“默认”的布局与旧版 Windows 上传工具相同。Lite 是一种紧凑布局，不常用的按钮会收进菜单中，由 Azax 为 Linux 上传工具设计。</li><li><strong>大小</strong>：以 0.5 倍到 2 倍的比例显示上传工具，适用于小屏幕或高分辨率屏幕。</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "上传工具的各个按钮有什么作用？",
+            "a": "在 Lite 设计中，除“设置”外的所有按钮都位于顶部的 <strong>⋯</strong> 菜单中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>重试失败的上传</strong>：当有上传失败时会出现此按钮，点击后会立即重试。每次启动上传工具时也会自动重试。</li><li><strong>设置</strong>：包括录像文件夹、外观、Twitch 密钥、Webhook 和段位读取。</li><li><strong>显示日志</strong>：打开存放上传工具日志的文件夹，在报告问题时很有帮助。</li><li><strong>报告问题</strong>：打开上传工具的 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub issues</a> 页面。</li><li><strong>打开录像文件夹</strong>：打开上传工具读取录像的文件夹。</li><li><strong>检查更新</strong>：立即查找新版本。上传工具也会自动检查更新，新版本准备就绪后会显示“立即重启”提示横幅。</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "上传工具的段位读取设置有哪些？",
+            "a": "这些设置仅在<strong>带段位读取功能的</strong>上传工具版本中提供，该版本可在<a href=\"/Upload\" class=\"link\">上传页面</a>下载。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>从载入画面读取段位</strong>：用于开启此功能，在你勾选之前默认关闭。开启后，上传工具会从载入画面读取每名玩家的风暴联赛段位，并随比赛录像一起发送，这样个人资料中就能显示真实段位。</li><li><strong>捕获游戏画面时显示 Windows 边框</strong>（仅限 Windows）：除非勾选此项，否则 Windows 11 在捕获画面时不会显示黄色边框。Windows 10 则始终会显示该边框。</li></ul>在 macOS 上，首次弹出请求时，请在“系统设置 → 隐私与安全性 → 屏幕录制”中允许上传工具，然后重启上传工具。另请参阅<a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile 能显示我真实的游戏内段位吗？</a>以及<a href=\"/Upload/Uploader#rank-reading\" class=\"link\">段位读取的工作原理</a>。"
         },
         "c4b452b25e56c717": {
             "q": "Heroes Profile 的 MMR 是如何计算的？",

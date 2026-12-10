@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "入門",
         "Uploading Replays": "上傳重播",
+        "Uploader Settings": "上傳工具設定",
         "MMR & Rankings": "MMR 與排名",
         "Global Stats & Data": "全球統計與資料",
         "Filters": "篩選",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "如何將我的個人檔案設為不公開？",
             "a": "使用你的 Battle.net 帳號登入，前往<a href=\"/Profile/Settings\" class=\"link\">個人檔案設定</a>，將帳號可見性設為不公開。你的 BattleTag 仍會出現在其他玩家的比賽紀錄中（因為它是重播檔案的一部分），但你的個人檔案頁面將不會公開。"
+        },
+        "1e64e45e269cdb50": {
+            "q": "上傳工具會在哪裡尋找我的重播？",
+            "a": "上傳工具會自動找到遊戲本身的重播資料夾：Windows 上為 <code>Documents\\Heroes of the Storm\\Accounts</code>，macOS 上為 <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>。若要使用該資料夾，請將上傳工具設定中的<strong>重播資料夾</strong>留白。只有在資料夾已搬移，或想指向其他位置的 Accounts 資料夾時才需要填寫；<strong>瀏覽...</strong>可選擇資料夾，<strong>使用預設</strong>則會改回預設值。欄位下方的文字會顯示是否找到該資料夾。<br><br>在 Linux 上，遊戲透過 Wine 或 Proton 執行，因此請設定為遊戲執行時使用的 prefix（包含 <code>drive_c</code> 的資料夾）、Steam 的 <code>compatdata/&lt;appid&gt;</code> 資料夾，或直接設定為 Accounts 資料夾。"
+        },
+        "28c85d1013f10f58": {
+            "q": "上傳工具的賽前頁面選項有什麼作用？",
+            "a": "勾選<strong>賽前頁面</strong>後，比賽的載入畫面一出現，上傳工具就會在瀏覽器中打開一個頁面，列出全部 10 名玩家的統計數據、最常玩的英雄、MMR 等資訊，讓你在比賽開始前就認識你的隊友和對手。AI 對戰不會打開此頁面。請參閱<a href=\"/FAQ#prematch\" class=\"link\">什麼是賽前功能？</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "上傳工具的賽後頁面選項有什麼作用？",
+            "a": "勾選<strong>賽後頁面</strong>後，每場比賽結束時，上傳工具會在瀏覽器中打開該場比賽在 Heroes Profile 上的比賽頁面：重播上傳完成後，上傳工具會等待最多一分鐘讓網站處理，然後再打開頁面。此功能只對剛結束的比賽生效，因此上傳工具啟動時上傳的舊重播不會逐一打開頁面。"
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "如何在上傳工具中開啟 Twitch 擴充功能？",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>在你的<a href=\"/Api/Account\" class=\"link\">API 帳號頁面</a>中連結你的 Twitch 頻道，並在 Twitch 擴充功能區段建立上傳工具金鑰。</li><li>在上傳工具的設定中，將金鑰貼到<strong>Twitch 擴充功能（測試版）</strong>下方，然後點擊<strong>檢查金鑰</strong>。點擊<strong>打開 Twitch 設定</strong>即可前往該頁面。</li><li>在上傳工具的主視窗中勾選<strong>Twitch 擴充功能</strong>。下方的文字會顯示是否已連結。</li></ol>之後，上傳工具會在你遊玩時將你的大廳、英雄和天賦傳送給擴充功能。此功能目前為測試版。請參閱<a href=\"/FAQ#twitch-extension\" class=\"link\">什麼是 Heroes Profile Twitch 擴充功能？</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "上傳工具的 Webhook 設定是什麼？",
+            "a": "Webhook 能讓其他程式對你的比賽做出反應。在上傳工具設定的 <strong>Webhook</strong> 欄位中填入 URL，每當你的賽前或賽後頁面打開時，上傳工具就會向該 URL 傳送一個 HTTP POST，附帶簡短的 JSON 內容：<code>event</code>（<code>prematch</code> 或 <code>postmatch</code>）、<code>url</code>（該頁面），以及 <code>content</code> 和 <code>text</code>（可直接發布的訊息）。<br><br>Discord 和 Slack 的 Webhook URL 可直接使用，因此不需要機器人就能在頻道中公布你的比賽。由於訊息是在這些頁面打開時傳送，因此必須勾選<strong>賽前頁面</strong>或<strong>賽後頁面</strong>選項。將欄位留白即可關閉此功能。"
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "隨 Windows 啟動、最小化至系統匣和顯示於應用程式選單有什麼作用？",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>隨 Windows 啟動</strong>（macOS 和 Linux 上為<strong>登入時啟動</strong>）會在你登入時以最小化狀態啟動上傳工具，讓每場比賽都能上傳，無須你手動打開。</li><li><strong>最小化至系統匣</strong>（macOS 上為<strong>最小化至選單列</strong>）會在你將視窗最小化時隱藏視窗，並在系統匣中保留一個圖示。點擊圖示即可重新打開視窗；圖示的選單中也有「顯示記錄」和「結束」。</li><li><strong>顯示於應用程式選單</strong>（僅限 Linux）會將上傳工具加入桌面環境的應用程式選單。</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "上傳工具的主題、設計和大小設定會改變什麼？",
+            "a": "只會改變上傳工具的外觀；無論選擇哪一種，上傳功能都一樣。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>主題</strong>：淺色、深色，或選擇「跟隨系統」以配合電腦的淺色或深色設定。</li><li><strong>設計</strong>：「預設」的版面與舊版 Windows 上傳工具相同。「精簡」為緊湊版面，較少使用的按鈕會收進選單中，由 Azax 為 Linux 上傳工具設計。</li><li><strong>大小</strong>：以 0.5 倍至 2 倍的比例顯示上傳工具，適用於小螢幕或高解析度螢幕。</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "上傳工具的按鈕有什麼作用？",
+            "a": "在「精簡」設計中，除了「設定」以外，所有按鈕都位於頂端的 <strong>⋯</strong> 選單中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>重試失敗的上傳</strong>會在有上傳失敗時出現，可立即重新嘗試上傳。上傳工具每次啟動時也會自動重試。</li><li><strong>設定</strong>：重播資料夾、外觀、Twitch 金鑰、Webhook 和段位讀取。</li><li><strong>顯示記錄</strong>會打開存放上傳工具記錄的資料夾，回報問題時很有幫助。</li><li><strong>回報問題</strong>會打開上傳工具的 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub issues</a>。</li><li><strong>打開重播資料夾</strong>會打開上傳工具上傳重播的來源資料夾。</li><li><strong>檢查更新</strong>會立即尋找新版本。上傳工具也會自動檢查，並在新版本就緒時顯示「立即重新啟動」橫幅。</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "上傳工具的段位讀取設定有哪些？",
+            "a": "這些設定只存在於<a href=\"/Upload\" class=\"link\">上傳頁面</a>提供的<strong>含段位讀取</strong>版本上傳工具中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>從載入畫面讀取段位</strong>用於開啟此功能；在你勾選之前，此功能為關閉狀態。開啟後，上傳工具會從載入畫面讀取每位玩家的風暴聯賽段位，並與該場比賽的重播一同傳送，讓個人檔案顯示真正的段位。</li><li><strong>擷取時在遊戲周圍顯示 Windows 外框</strong>（僅限 Windows）：除非勾選此選項，否則 Windows 11 擷取畫面時不會顯示黃色外框。Windows 10 則一律會顯示。</li></ul>在 macOS 上，上傳工具第一次要求權限時，請在「系統設定 → 隱私權與安全性 → 螢幕錄製」中允許上傳工具，然後重新啟動上傳工具。請參閱<a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile 能顯示我真正的遊戲內段位嗎？</a>以及<a href=\"/Upload/Uploader#rank-reading\" class=\"link\">段位讀取如何運作</a>。"
         },
         "c4b452b25e56c717": {
             "q": "Heroes Profile 的 MMR 是如何運作的？",

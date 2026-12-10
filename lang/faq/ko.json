@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "시작하기",
         "Uploading Replays": "리플레이 업로드",
+        "Uploader Settings": "업로더 설정",
         "MMR & Rankings": "MMR 및 순위",
         "Global Stats & Data": "전체 통계 및 데이터",
         "Filters": "필터",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "프로필을 비공개로 하려면 어떻게 하나요?",
             "a": "Battle.net 계정으로 로그인한 뒤 <a href=\"/Profile/Settings\" class=\"link\">프로필 설정</a>으로 이동해 계정 공개 설정을 비공개로 바꾸세요. BattleTag는 리플레이 파일에 포함되어 있으므로 다른 플레이어의 경기 기록에는 계속 표시되지만, 개인 프로필 페이지는 공개적으로 볼 수 없게 됩니다."
+        },
+        "1e64e45e269cdb50": {
+            "q": "업로더는 리플레이를 어디에서 찾나요?",
+            "a": "게임 자체의 리플레이 폴더에서 찾으며, 이 폴더는 업로더가 자동으로 찾아 줍니다. Windows에서는 <code>Documents\\Heroes of the Storm\\Accounts</code>, macOS에서는 <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>입니다. 이 폴더를 사용하려면 업로더 설정의 <strong>리플레이 폴더</strong>를 비워 두세요. 폴더가 옮겨졌거나 다른 위치의 Accounts 폴더를 지정하려는 경우에만 입력하세요. <strong>찾아보기...</strong>로 폴더를 선택하고 <strong>기본값 사용</strong>으로 되돌릴 수 있습니다. 입력란 아래 줄에 폴더를 찾았는지 여부가 표시됩니다.<br><br>Linux에서는 게임이 Wine 또는 Proton에서 실행되므로, 게임이 실행되는 prefix(<code>drive_c</code>가 들어 있는 폴더), Steam의 <code>compatdata/&lt;appid&gt;</code> 폴더, 또는 Accounts 폴더 자체로 지정하세요."
+        },
+        "28c85d1013f10f58": {
+            "q": "업로더의 경기 전 페이지 옵션은 어떤 기능인가요?",
+            "a": "<strong>경기 전 페이지</strong>를 선택하면 경기 로딩 화면이 시작되자마자 업로더가 브라우저에서 페이지를 열어 10명의 플레이어 전원의 통계, 최다 플레이 영웅, MMR 등을 보여 줍니다. 덕분에 경기가 시작되기 전에 아군과 상대를 파악할 수 있습니다. AI 경기에서는 열리지 않습니다. <a href=\"/FAQ#prematch\" class=\"link\">경기 전 기능이란 무엇인가요?</a>를 참고하세요."
+        },
+        "2436c3194a2a0532": {
+            "q": "업로더의 경기 후 페이지 옵션은 어떤 기능인가요?",
+            "a": "<strong>경기 후 페이지</strong>를 선택하면 매 경기가 끝난 후 업로더가 브라우저에서 Heroes Profile의 해당 경기 페이지를 엽니다. 리플레이가 업로드되면 사이트에서 처리될 때까지 최대 1분 기다린 뒤 페이지를 엽니다. 방금 끝난 경기에 대해서만 이렇게 동작하므로, 업로더가 시작될 때 업로드하는 이전 리플레이마다 페이지가 열리지는 않습니다."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "업로더에서 Twitch 확장 프로그램을 켜려면 어떻게 하나요?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li><a href=\"/Api/Account\" class=\"link\">API 계정 페이지</a>에서 Twitch 채널을 연결하고 Twitch 확장 프로그램 섹션에서 업로더 키를 생성하세요.</li><li>업로더 설정의 <strong>Twitch 확장 프로그램 (베타)</strong> 아래에 키를 붙여 넣고 <strong>키 확인</strong>을 클릭하세요. <strong>Twitch 설정 열기</strong>를 누르면 해당 페이지로 이동합니다.</li><li>업로더 기본 창에서 <strong>Twitch 확장 프로그램</strong>을 선택하세요. 그 아래 줄에 연결 여부가 표시됩니다.</li></ol>이후 업로더는 플레이하는 동안 로비, 영웅, 특성 정보를 확장 프로그램으로 전송합니다. 이 기능은 베타 버전입니다. <a href=\"/FAQ#twitch-extension\" class=\"link\">Heroes Profile Twitch 확장 프로그램이란 무엇인가요?</a>를 참고하세요."
+        },
+        "dad1e7e20ea80e39": {
+            "q": "업로더의 웹후크 설정은 무엇인가요?",
+            "a": "웹후크를 사용하면 다른 프로그램이 내 경기에 반응하도록 할 수 있습니다. 업로더 설정의 <strong>웹후크</strong>에 URL을 입력하면, 경기 전 또는 경기 후 페이지가 열릴 때마다 업로더가 해당 URL로 작은 JSON 페이로드를 담은 HTTP POST를 보냅니다. 페이로드에는 <code>event</code>(<code>prematch</code> 또는 <code>postmatch</code>), <code>url</code>(해당 페이지), 그리고 <code>content</code> 및 <code>text</code>(바로 게시할 수 있는 메시지)가 포함됩니다.<br><br>Discord와 Slack 웹후크 URL은 그대로 사용할 수 있으므로, 봇 없이도 채널에 내 경기를 알릴 수 있습니다. 해당 페이지가 열릴 때 전송되므로 <strong>경기 전 페이지</strong> 또는 <strong>경기 후 페이지</strong> 옵션이 선택되어 있어야 합니다. 끄려면 비워 두세요."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "Windows 시작 시 실행, 트레이로 최소화, 앱 메뉴에 표시는 어떤 기능인가요?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Windows 시작 시 실행</strong>(macOS와 Linux에서는 <strong>로그인 시 실행</strong>)은 로그인할 때 업로더를 최소화된 상태로 실행하므로, 직접 열지 않아도 모든 경기가 업로드됩니다.</li><li><strong>트레이로 최소화</strong>(macOS에서는 <strong>메뉴 막대로 최소화</strong>)는 창을 최소화할 때 창을 숨기고 시스템 트레이에 아이콘을 남깁니다. 아이콘을 클릭하면 다시 열리며, 아이콘 메뉴에는 로그 보기와 종료도 있습니다.</li><li><strong>앱 메뉴에 표시</strong>(Linux 전용)는 데스크톱의 애플리케이션 메뉴에 업로더를 추가합니다.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "업로더의 테마, 디자인, 크기 설정은 무엇을 바꾸나요?",
+            "a": "업로더의 외관만 바뀌며, 어떤 설정을 사용하든 업로드는 똑같이 작동합니다.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>테마</strong>: 밝게, 어둡게, 또는 컴퓨터의 밝은/어두운 모드 설정에 맞추는 시스템 설정 따르기 중에서 선택합니다.</li><li><strong>디자인</strong>: 기본은 이전 Windows 업로더와 같은 레이아웃입니다. 라이트는 자주 쓰지 않는 버튼을 메뉴에 모아 둔 간단한 레이아웃으로, Azax가 Linux 업로더용으로 디자인했습니다.</li><li><strong>크기</strong>: 작은 화면이나 고해상도 화면에 맞게 업로더를 0.5배에서 2배 크기로 표시합니다.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "업로더의 버튼은 각각 어떤 기능인가요?",
+            "a": "라이트 디자인에서는 설정을 제외한 모든 항목이 상단의 <strong>⋯</strong> 메뉴에 있습니다.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>실패한 업로드 재시도</strong>는 일부 업로드가 실패했을 때 나타나며, 즉시 다시 시도합니다. 실패한 업로드는 업로더가 시작될 때마다 자동으로도 재시도됩니다.</li><li><strong>설정</strong>: 리플레이 폴더, 외관, Twitch 키, 웹후크, 등급 판독을 설정합니다.</li><li><strong>로그 보기</strong>는 업로더의 로그가 있는 폴더를 열며, 문제를 신고할 때 도움이 됩니다.</li><li><strong>문제 신고</strong>는 업로더의 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub 이슈</a>를 엽니다.</li><li><strong>리플레이 폴더 열기</strong>는 업로더가 업로드하는 폴더를 엽니다.</li><li><strong>업데이트 확인</strong>은 지금 바로 새 버전을 찾습니다. 업로더는 자동으로도 업데이트를 확인하며, 업데이트가 준비되면 지금 다시 시작 배너를 표시합니다.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "업로더의 등급 판독 설정은 무엇인가요?",
+            "a": "이 설정은 <a href=\"/Upload\" class=\"link\">업로드 페이지</a>에서 받을 수 있는 <strong>등급 판독 포함</strong> 버전의 업로더에만 있습니다.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>로딩 화면에서 등급 판독</strong>은 이 기능을 켭니다. 직접 선택하기 전까지는 꺼져 있습니다. 켜면 업로더가 로딩 화면에서 각 플레이어의 폭풍 리그 등급을 읽어 경기 리플레이와 함께 전송하므로, 프로필에 실제 등급이 표시됩니다.</li><li><strong>캡처 중 게임 주위에 Windows 테두리 표시</strong>(Windows 전용): 이 옵션을 선택하지 않으면 Windows 11은 노란색 테두리 없이 캡처합니다. Windows 10에서는 항상 테두리가 표시됩니다.</li></ul>macOS에서는 처음 권한을 요청할 때 시스템 설정 → 개인정보 보호 및 보안 → 화면 기록에서 업로더를 허용한 다음, 업로더를 다시 시작하세요. <a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile에서 실제 게임 내 등급을 표시할 수 있나요?</a> 및 <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">등급 판독 작동 방식</a>을 참고하세요."
         },
         "c4b452b25e56c717": {
             "q": "Heroes Profile의 MMR은 어떻게 작동하나요?",
