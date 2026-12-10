@@ -206,6 +206,7 @@ import { siteLocale } from '../utils/translate';
 const TOPIC_SUBTITLES = {
   'Getting Started': 'New to the site? Start here.',
   'Uploading Replays': 'Getting your games onto the site.',
+  'Uploader Settings': 'What each option in the uploader does.',
   'MMR & Rankings': 'How MMR, tiers and recalculations work.',
   'Global Stats & Data': 'Where the numbers come from and how to read them.',
   'Filters': 'What each filter on the site does.',
@@ -378,6 +379,8 @@ export default {
           return;
         }
       }
+      // A topic or reference section (e.g. /FAQ#topic-uploader-settings): drawn after the browser looked for it
+      this.$nextTick(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
     },
     toggle(catName, index) {
       const key = `${catName}-${index}`;

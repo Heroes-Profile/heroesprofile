@@ -28,7 +28,7 @@
     <!-- Which team is ahead on average MMR -->
     <div v-if="mmrSplit" class="rounded-panel bg-surface px-5 md:px-8 py-5 flex flex-col gap-3">
       <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 max-sm:w-full max-sm:justify-center">
           <rank-tier-pill :small="true" :tier="data[0]['average_' + mode + '_rank']"></rank-tier-pill>
           <div class="flex flex-col leading-snug">
             <span class="text-sm font-medium text-subtext">{{ $t('Team 1') }} · {{ $t('Avg. :modeshort MMR', { modeshort: modeShort }) }}</span>
@@ -36,7 +36,7 @@
           </div>
         </div>
         <span :class="['mx-auto order-last md:order-none max-md:w-full max-md:text-center rounded-lg px-3.5 py-1.5 font-semibold', mmrSplit.leader === 0 ? 'bg-teal/20' : mmrSplit.leader === 1 ? 'bg-loss/20' : 'bg-surface-3']">{{ mmrSplit.lead }}</span>
-        <div class="flex items-center gap-2.5 ml-auto md:ml-0">
+        <div class="flex items-center gap-2.5 ml-auto md:ml-0 max-sm:ml-0 max-sm:w-full max-sm:justify-center">
           <div class="flex flex-col items-end leading-snug">
             <span class="text-sm font-medium text-subtext">{{ $t('Team 2') }} · {{ $t('Avg. :modeshort MMR', { modeshort: modeShort }) }}</span>
             <span class="text-2xl font-bold">{{ mmrSplit.teamTwo }}</span>

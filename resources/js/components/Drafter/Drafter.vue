@@ -64,9 +64,10 @@
               <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-subtext whitespace-nowrap" :style="{ gridColumn: `1 / span ${phase.steps.length}` }">
                 <span v-if="phase.ban" class="text-sm font-normal leading-none">⊘</span>{{ $t(phase.ban ? 'Bans' : 'Picks') }}
               </span>
-              <button v-for="(index, column) in phase.steps" :key="pickOrder[index]" type="button" :disabled="index >= currentPick || isLoading"
+              <button v-for="(index, column) in phase.steps" :key="pickOrder[index]" type="button" :disabled="index >= currentPick || (isLoading && !mockDraft)"
                 :style="{ gridColumn: column + 1, gridRow: pickOrder[index].startsWith('team1') ? 2 : 3 }"
-                :title="index < currentPick ? $t('Go back to :step', { step: slotLabel(pickOrder[index]) }) : slotLabel(pickOrder[index])"
+                :title="timelineTitle(index)"
+                :aria-label="timelineTitle(index)"
                 :class="['relative w-full h-full flex items-center justify-center text-xs font-bold disabled:cursor-default', stepClass(index)]"
                 @click="goBackTo(index)">
                 <template v-if="index < currentPick && slotHero(pickOrder[index])">
@@ -78,6 +79,7 @@
                   <!-- A ban's portrait is struck through -->
                   <span v-if="phase.ban" :class="['absolute inset-0 m-auto w-10 h-10 rounded-full', pickOrder[index].startsWith('team1') ? 'ban-strike-teal' : 'ban-strike-red']"></span>
                 </template>
+                <span v-else-if="picks[index]?.heroId === null" class="text-subtext" aria-hidden="true">—</span>
                 <template v-else-if="phase.ban">⊘&nbsp;{{ slotNumber(pickOrder[index]) }}</template>
                 <template v-else>P{{ slotNumber(pickOrder[index]) }}</template>
               </button>
@@ -103,7 +105,7 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-subtext">{{ $t('Bans') }}</span>
             <div class="grid grid-cols-3 gap-2">
               <div v-for="ban in [1, 2, 3]" :key="ban"
-                :class="['h-[4.75rem] rounded-lg flex flex-col items-center justify-center gap-1 px-1 min-w-0 border-2', slotHero(team + '-ban' + ban) ? 'bg-surface-1 border-surface-1'
+                :class="['h-[4.75rem] rounded-lg flex flex-col items-center justify-center gap-1 px-1 min-w-0 border-2', slotTaken(team + '-ban' + ban) ? 'bg-surface-1 border-surface-1'
                   : ['!border-[1.5px] border-dashed', team === 'team1' ? 'border-teal' : 'border-lred', isActive(team + '-ban' + ban) ? (team === 'team1' ? 'bg-teal/15' : 'bg-red/15') : 'bg-surface-1']]">
                 <template v-if="slotHero(team + '-ban' + ban)">
                   <span class="relative w-10 h-10 shrink-0">
@@ -113,6 +115,7 @@
                   </span>
                   <span class="text-xs text-subtext truncate max-w-full">{{ $heroName(slotHero(team + '-ban' + ban)) }}</span>
                 </template>
+                <span v-else-if="slotTaken(team + '-ban' + ban)" class="text-xs text-subtext text-center">{{ $t('No Ban') }}</span>
               </div>
             </div>
           </div>
@@ -130,12 +133,17 @@
           </div>
         </div>
 
-        <!-- The draft data failed to load: the error page's card in place of the board -->
         <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
         <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
+          </template>
+          <template v-if="isBanStep" #first>
+            <button type="button" class="group flex flex-col items-center gap-1.5 min-w-0" @click="skipBan">
+              <span class="w-16 h-16 rounded-full bg-surface-3 group-hover:bg-surface-4 flex items-center justify-center text-2xl text-subtext" aria-hidden="true">⊘</span>
+              <span class="text-xs text-subtext text-center truncate max-w-full">{{ $t('No Ban') }}</span>
+            </button>
           </template>
           <template #above>
             <!-- Stacked layouts: the board is below both teams, far from the draft bar, so whose turn it is shows here too -->
@@ -301,10 +309,13 @@ export default {
     },
     // Hero id -> who took it and how, for the board's Picked / Banned badges
     takenHeroes() {
-      return Object.fromEntries(this.picks.map((pick, index) => {
-        const slotId = this.pickOrder[index] || '';
-        return [pick.heroId, { ours: slotId.startsWith('team1'), ban: slotId.includes('ban') }];
-      }));
+      const heroes = {};
+      for (const [index, pick] of this.picks.entries()) {
+        if (pick.heroId === null) continue;
+        const slotId = this.pickOrder[index];
+        heroes[pick.heroId] = { ours: slotId.startsWith('team1'), ban: slotId.includes('ban') };
+      }
+      return heroes;
     },
     sortTabs() {
       return [{ key: 'value', text: 'Suggested' }, { key: 'alpha', text: 'A–Z' }];
@@ -339,10 +350,10 @@ export default {
       return this.currentPick >= this.pickOrder.length;
     },
     isBanStep() {
-      return this.currentPick <= 3 || this.currentPick === 9 || this.currentPick === 10;
+      return this.pickOrder[this.currentPick]?.includes('-ban') ?? false;
     },
     pickedIds() {
-      return this.picks.map(pick => pick.heroId);
+      return this.picks.map(pick => pick.heroId).filter(heroId => heroId !== null);
     },
     heroesById() {
       return Object.fromEntries(this.heroes.map(hero => [hero.id, hero]));
@@ -373,10 +384,10 @@ export default {
     },
     // Compositions only matter once the draft reaches them
     boardError() {
-      return this.loadError || (this.needsCompositions ? this.compositionsLoadError : null);
+      return this.mockDraft ? null : this.loadError || (this.needsCompositions ? this.compositionsLoadError : null);
     },
     waiting() {
-      return this.isLoading || (this.needsCompositions && this.compositionsLoading);
+      return !this.mockDraft && (this.isLoading || (this.needsCompositions && this.compositionsLoading));
     },
     compositionData() {
       if (this.mockDraft || this.loadError || this.currentPick < 6 || this.draftComplete) return null;
@@ -432,6 +443,12 @@ export default {
     isActive(slotId) {
       return !this.draftComplete && this.pickOrder[this.currentPick] === slotId;
     },
+    timelineTitle(index) {
+      const label = this.slotLabel(this.pickOrder[index]);
+      if (index >= this.currentPick) return label;
+      const step = this.picks[index].heroId === null ? label + ' · ' + this.$t('No Ban') : label;
+      return this.$t('Go back to :step', { step });
+    },
     // The order bar: the current step solid, the rest tinted by team, steps already taken faded
     slotNumber(slotId) {
       return slotId.slice(-1);
@@ -456,9 +473,12 @@ export default {
     },
     setMockDraft(mock) {
       this.mockDraft = mock;
-      if (!mock && !Object.keys(this.heroStats).length) {
+      if (!mock) {
         this.loadBaseData();
       }
+    },
+    slotTaken(slotId) {
+      return this.picks[this.pickOrder.indexOf(slotId)] !== undefined;
     },
     slotHero(slotId) {
       const index = this.pickOrder.indexOf(slotId);
@@ -470,7 +490,7 @@ export default {
       return hero ? { backgroundImage: 'url(/images/heroes/' + hero.short_name + '.png)' } : {};
     },
     pickHero(hero) {
-      if (this.waiting || this.draftComplete) return;
+      if (this.waiting || this.boardError || this.draftComplete) return;
 
       this.picks.push({ heroId: hero.id, auto: false });
 
@@ -480,9 +500,13 @@ export default {
         this.picks.push({ heroId: hero.id === CHO ? GALL : CHO, auto: true });
       }
     },
+    skipBan() {
+      if (!this.isBanStep || this.waiting) return;
+      this.picks.push({ heroId: null, auto: false });
+    },
     // Undo every step from this one on; a Cho'gall half filled in automatically goes back with the half that brought it
     goBackTo(index) {
-      if (this.isLoading || index >= this.currentPick) return;
+      if ((this.isLoading && !this.mockDraft) || index >= this.currentPick) return;
       const keep = this.picks[index]?.auto ? index - 1 : index;
       // Going back further than the last step asks first (the count includes a Cho'gall half that goes with it)
       const undone = this.currentPick - keep;
@@ -554,13 +578,21 @@ export default {
 
       // Slower and not needed until pick 6, so it's sent last and doesn't hold up the first suggestions
       this.$globalAsyncPost('/api/v1/drafter/composition', { ...this.filterParameters(), mirror: 0 })
-        .then(response => { if (loadId === this.loadId) this.compositions = response.data || {}; })
+        .then(response => {
+          if (response.data.status == "failure to validate inputs") {
+            throw new Error("Failure to validate inputs");
+          }
+          if (loadId === this.loadId) this.compositions = response.data || {};
+        })
         .catch(error => { if (loadId === this.loadId) this.compositionsLoadError = this.$loadError(error, () => this.loadBaseData()); })
         .finally(() => { if (loadId === this.loadId) this.compositionsLoading = false; });
 
       try {
         const [statsResponse, orderResponse] = await baseRequests;
         if (loadId !== this.loadId) return;
+        if (statsResponse.data.status == "failure to validate inputs" || orderResponse.data.status == "failure to validate inputs") {
+          throw new Error("Failure to validate inputs");
+        }
 
         const stats = statsResponse.data.data || [];
         this.totalGames = stats.reduce((sum, row) => sum + row.games_played, 0) / 10;

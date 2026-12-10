@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Primeros pasos",
         "Uploading Replays": "Subida de repeticiones",
+        "Uploader Settings": "Ajustes del cargador",
         "MMR & Rankings": "MMR y clasificaciones",
         "Global Stats & Data": "Estadísticas globales y datos",
         "Filters": "Filtros",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "¿Cómo hago privado mi perfil?",
             "a": "Inicia sesión con tu cuenta de Battle.net, ve a <a href=\"/Profile/Settings\" class=\"link\">Ajustes del perfil</a> y cambia la visibilidad de la cuenta a Privada. Tu BattleTag seguirá apareciendo en el historial de partidas de otros jugadores (ya que forma parte del archivo de repetición), pero tu página de perfil no será accesible públicamente."
+        },
+        "1e64e45e269cdb50": {
+            "q": "¿Dónde busca el cargador mis repeticiones?",
+            "a": "En la propia carpeta de repeticiones del juego, que encuentra por ti: en Windows <code>Documents\\Heroes of the Storm\\Accounts</code> y en macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Para usarla, deja vacío el campo <strong>Carpeta de repeticiones</strong> en los Ajustes del cargador. Rellénalo solo si la carpeta se ha movido o si quieres indicar una carpeta Accounts que esté en otro sitio. <strong>Examinar...</strong> permite elegir una y <strong>Usar predeterminada</strong> vuelve a la original. La línea bajo el campo indica si se ha encontrado la carpeta.<br><br>En Linux el juego se ejecuta con Wine o Proton, así que indica el prefijo en el que se ejecuta el juego (la carpeta que contiene <code>drive_c</code>), una carpeta <code>compatdata/&lt;appid&gt;</code> de Steam o la propia carpeta Accounts."
+        },
+        "28c85d1013f10f58": {
+            "q": "¿Qué hace la opción Página antes de la partida del cargador?",
+            "a": "Si marcas <strong>Página antes de la partida</strong>, el cargador abre una página en tu navegador en cuanto empieza la pantalla de carga de una partida. En ella aparecen los 10 jugadores con sus estadísticas, sus héroes más jugados, su MMR y más datos, para que conozcas a tus compañeros de equipo y a tus rivales antes de que empiece la partida. Las partidas contra la IA no abren ninguna página. Consulta <a href=\"/FAQ#prematch\" class=\"link\">¿Qué es la función Antes de la partida?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "¿Qué hace la opción Página después de la partida del cargador?",
+            "a": "Si marcas <strong>Página después de la partida</strong>, el cargador abre en tu navegador la página de la partida en Heroes Profile al terminar cada partida. Cuando se sube la repetición, espera hasta un minuto a que el sitio la procese y después la abre. Solo lo hace con una partida que acaba de terminar, así que las repeticiones antiguas que sube al iniciarse no abren una página cada una."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "¿Cómo activo la extensión de Twitch en el cargador?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>En tu <a href=\"/Api/Account\" class=\"link\">página de la cuenta de la API</a>, conecta tu canal de Twitch y crea una clave del cargador en la sección Extensión de Twitch.</li><li>En los Ajustes del cargador, pega la clave en <strong>Extensión de Twitch (Beta)</strong> y haz clic en <strong>Comprobar clave</strong>. <strong>Abrir ajustes de Twitch</strong> te lleva a esa página.</li><li>Marca <strong>Extensión de Twitch</strong> en la ventana principal del cargador. La línea de debajo indica si está conectada.</li></ol>A partir de entonces, el cargador envía a la extensión tu sala, tus héroes y tus talentos mientras juegas. Está en beta. Consulta <a href=\"/FAQ#twitch-extension\" class=\"link\">¿Qué es la extensión de Twitch de Heroes Profile?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "¿Qué es el ajuste Webhook del cargador?",
+            "a": "Un webhook permite que otro programa reaccione a tus partidas. Pon una URL en <strong>Webhook</strong> en los Ajustes del cargador. Cada vez que se abra tu página antes o después de la partida, el cargador le enviará una petición HTTP POST con un pequeño contenido JSON: <code>event</code> (<code>prematch</code> o <code>postmatch</code>), <code>url</code> (la página), y <code>content</code> y <code>text</code> (un mensaje listo para publicar).<br><br>Las URL de webhook de Discord y Slack funcionan tal cual, así que tus partidas pueden anunciarse en un canal sin necesidad de un bot. Como se envía al abrirse esas páginas, necesita que esté marcada la opción <strong>Página antes de la partida</strong> o <strong>Página después de la partida</strong>. Déjalo vacío para desactivarlo."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "¿Qué hacen Iniciar con Windows, Minimizar a la bandeja y Mostrar en el menú de aplicaciones?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Iniciar con Windows</strong> (<strong>Iniciar al iniciar sesión</strong> en macOS y Linux) inicia el cargador minimizado cuando inicias sesión, de modo que todas las partidas se suben sin que tengas que abrirlo.</li><li><strong>Minimizar a la bandeja</strong> (<strong>Minimizar a la barra de menús</strong> en macOS) oculta la ventana al minimizarla y deja un icono en la bandeja del sistema. Haz clic en el icono para volver a abrirla. Su menú también incluye Mostrar registro y Salir.</li><li><strong>Mostrar en el menú de aplicaciones</strong> (solo en Linux) añade el cargador al menú de aplicaciones de tu escritorio.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "¿Qué cambian los ajustes Tema, Diseño y Tamaño del cargador?",
+            "a": "Solo el aspecto del cargador. La subida funciona igual con cualquiera de ellos.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Tema</strong>: Claro, Oscuro o Seguir el sistema, que se ajusta al modo claro u oscuro de tu ordenador.</li><li><strong>Diseño</strong>: Predeterminado tiene la misma disposición que el antiguo cargador de Windows. Lite es una disposición compacta que agrupa en un menú los botones menos usados. Lo diseñó Azax para el cargador de Linux.</li><li><strong>Tamaño</strong>: muestra el cargador a una escala de 0,5x a 2x, para pantallas pequeñas o de alta resolución.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "¿Qué hacen los botones del cargador?",
+            "a": "En el diseño Lite, todo excepto Ajustes está en el menú <strong>⋯</strong> de la parte superior.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Reintentar subidas fallidas</strong> aparece cuando alguna subida ha fallado y vuelve a intentarlas en ese momento. También se reintentan cada vez que se inicia el cargador.</li><li><strong>Ajustes</strong>: carpeta de repeticiones, aspecto, clave de Twitch, webhook y lectura de rango.</li><li><strong>Mostrar registro</strong> abre la carpeta que contiene el registro del cargador, útil para informar de un problema.</li><li><strong>Informar de un problema</strong> abre las <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">incidencias de GitHub</a> del cargador.</li><li><strong>Abrir carpeta de repeticiones</strong> abre la carpeta desde la que sube las repeticiones.</li><li><strong>Buscar actualizaciones</strong> busca una nueva versión en ese momento. También lo comprueba por sí solo y muestra un aviso de Reiniciar ahora cuando hay una lista.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "¿Cuáles son los ajustes de lectura de rango del cargador?",
+            "a": "Solo están en la versión del cargador <strong>con lectura de rango</strong>, disponible en la <a href=\"/Upload\" class=\"link\">página Subir</a>.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Leer rangos de la pantalla de carga</strong> activa la función. Está desactivada hasta que la marques. A partir de entonces, el cargador lee el rango de Liga de la Tormenta de cada jugador en la pantalla de carga y lo envía junto con la repetición de la partida, para que los perfiles muestren los rangos reales.</li><li><strong>Mostrar el contorno de Windows alrededor del juego mientras se captura</strong> (solo en Windows): Windows 11 captura sin su contorno amarillo a menos que marques esta opción. Windows 10 siempre lo muestra.</li></ul>En macOS, la primera vez que lo solicite, permite el acceso al cargador en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y, después, reinícialo. Consulta <a href=\"/FAQ#real-rank\" class=\"link\">¿Puede Heroes Profile mostrar mi rango real del juego?</a> y <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">cómo funciona la lectura de rango</a>."
         },
         "c4b452b25e56c717": {
             "q": "¿Cómo funciona el MMR en Heroes Profile?",

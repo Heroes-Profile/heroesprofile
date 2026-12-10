@@ -2,6 +2,7 @@
     "categories": {
         "Getting Started": "Erste Schritte",
         "Uploading Replays": "Replays hochladen",
+        "Uploader Settings": "Uploader-Einstellungen",
         "MMR & Rankings": "MMR & Ranglisten",
         "Global Stats & Data": "Globale Statistiken & Daten",
         "Filters": "Filter",
@@ -67,6 +68,42 @@
         "a1eb614636680760": {
             "q": "Wie mache ich mein Profil privat?",
             "a": "Melde dich mit deinem Battle.net-Account an, öffne die <a href=\"/Profile/Settings\" class=\"link\">Profileinstellungen</a> und stelle die Sichtbarkeit des Accounts auf „Privat“. Dein BattleTag erscheint weiterhin im Spielverlauf anderer Spieler, da er Teil der Replay-Datei ist. Deine eigene Profilseite ist dann aber nicht mehr öffentlich zugänglich."
+        },
+        "1e64e45e269cdb50": {
+            "q": "Wo sucht der Uploader nach meinen Replays?",
+            "a": "Im Replay-Ordner des Spiels, den er selbst für dich findet: unter Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, unter macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Lass das Feld <strong>Replay-Ordner</strong> in den Einstellungen des Uploaders leer, um diesen Ordner zu verwenden. Fülle es nur aus, wenn der Ordner verschoben wurde oder du auf einen Accounts-Ordner an einem anderen Ort verweisen willst. Mit <strong>Durchsuchen...</strong> wählst du einen Ordner aus, mit <strong>Standard verwenden</strong> kehrst du zum Standard zurück. Die Zeile unter dem Feld zeigt an, ob der Ordner gefunden wurde.<br><br>Unter Linux läuft das Spiel mit Wine oder Proton. Gib dort deshalb das Präfix an, in dem das Spiel läuft (den Ordner, der <code>drive_c</code> enthält), einen Steam-Ordner <code>compatdata/&lt;appid&gt;</code> oder direkt den Accounts-Ordner."
+        },
+        "28c85d1013f10f58": {
+            "q": "Was macht die Option „Seite vor dem Spiel“ im Uploader?",
+            "a": "Wenn <strong>Seite vor dem Spiel</strong> aktiviert ist, öffnet der Uploader in deinem Browser eine Seite, sobald der Ladebildschirm eines Spiels beginnt. Sie zeigt alle 10 Spieler mit ihren Statistiken, ihren am häufigsten gespielten Helden, ihrer MMR und mehr. So kennst du deine Mitspieler und Gegner schon vor Spielbeginn. Bei KI-Spielen wird keine Seite geöffnet. Siehe <a href=\"/FAQ#prematch\" class=\"link\">Was ist die Funktion „Vor dem Spiel“?</a>"
+        },
+        "2436c3194a2a0532": {
+            "q": "Was macht die Option „Seite nach dem Spiel“ im Uploader?",
+            "a": "Wenn <strong>Seite nach dem Spiel</strong> aktiviert ist, öffnet der Uploader nach jedem Spiel die zugehörige Spielseite auf Heroes Profile in deinem Browser. Sobald das Replay hochgeladen ist, wartet er bis zu einer Minute, bis die Seite es verarbeitet hat, und öffnet sie dann. Das passiert nur bei einem gerade beendeten Spiel. Für alte Replays, die er beim Start hochlädt, wird also nicht jeweils eine Seite geöffnet."
+        },
+        "d4a1fc6c475c07e9": {
+            "q": "Wie aktiviere ich die Twitch-Erweiterung im Uploader?",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>Verbinde auf deiner <a href=\"/Api/Account\" class=\"link\">API-Accountseite</a> deinen Twitch-Kanal und erstelle im Abschnitt „Twitch-Erweiterung“ einen Uploader-Schlüssel.</li><li>Füge den Schlüssel in den Einstellungen des Uploaders unter <strong>Twitch-Erweiterung (Beta)</strong> ein und klicke auf <strong>Schlüssel prüfen</strong>. Über <strong>Twitch-Einstellungen öffnen</strong> gelangst du zu dieser Seite.</li><li>Aktiviere <strong>Twitch-Erweiterung</strong> im Hauptfenster des Uploaders. Die Zeile darunter zeigt an, ob die Verbindung besteht.</li></ol>Der Uploader sendet dann während des Spielens deine Lobby, Helden und Talente an die Erweiterung. Die Funktion befindet sich in der Beta. Siehe <a href=\"/FAQ#twitch-extension\" class=\"link\">Was ist die Heroes Profile Twitch-Erweiterung?</a>"
+        },
+        "dad1e7e20ea80e39": {
+            "q": "Was ist die Webhook-Einstellung des Uploaders?",
+            "a": "Mit einem Webhook kann ein anderes Programm auf deine Spiele reagieren. Trage in den Einstellungen des Uploaders unter <strong>Webhook</strong> eine URL ein. Immer wenn sich deine Seite vor oder nach dem Spiel öffnet, sendet der Uploader eine HTTP-POST-Anfrage mit einer kleinen JSON-Nutzlast an diese URL: <code>event</code> (<code>prematch</code> oder <code>postmatch</code>), <code>url</code> (die Seite) sowie <code>content</code> und <code>text</code> (eine fertige Nachricht zum Posten).<br><br>Webhook-URLs von Discord und Slack funktionieren direkt, sodass deine Spiele ohne Bot in einem Kanal angekündigt werden können. Da die Anfrage beim Öffnen dieser Seiten gesendet wird, muss die Option <strong>Seite vor dem Spiel</strong> oder <strong>Seite nach dem Spiel</strong> aktiviert sein. Lass das Feld leer, um die Funktion auszuschalten."
+        },
+        "9798ede9e4bfe9a1": {
+            "q": "Was bewirken „Mit Windows starten“, „In den Infobereich minimieren“ und „Im Anwendungsmenü anzeigen“?",
+            "a": "<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Mit Windows starten</strong> (<strong>Bei Anmeldung starten</strong> unter macOS und Linux) startet den Uploader minimiert, sobald du dich anmeldest. So wird jedes Spiel hochgeladen, ohne dass du ihn öffnen musst.</li><li><strong>In den Infobereich minimieren</strong> (<strong>In die Menüleiste minimieren</strong> unter macOS) blendet das Fenster beim Minimieren aus und hinterlässt ein Symbol im Infobereich. Klicke auf das Symbol, um es wieder zu öffnen. Sein Menü enthält außerdem „Protokoll anzeigen“ und „Beenden“.</li><li><strong>Im Anwendungsmenü anzeigen</strong> (nur Linux) fügt den Uploader zum Anwendungsmenü deiner Desktopumgebung hinzu.</li></ul>"
+        },
+        "d08edddbddbc21d5": {
+            "q": "Was ändern die Einstellungen „Farbschema“, „Design“ und „Größe“ im Uploader?",
+            "a": "Nur das Aussehen des Uploaders. Das Hochladen funktioniert bei jeder Einstellung gleich.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Farbschema</strong>: Hell, Dunkel oder „Systemeinstellung folgen“, um sich an die helle oder dunkle Einstellung deines Computers anzupassen.</li><li><strong>Design</strong>: „Standard“ ist wie der alte Windows-Uploader aufgebaut. „Lite“ ist ein kompaktes Layout, bei dem die seltener genutzten Schaltflächen in einem Menü liegen. Es wurde von Azax für den Linux-Uploader entworfen.</li><li><strong>Größe</strong>: stellt den Uploader in 0,5- bis 2-facher Größe dar, für kleine oder hochauflösende Bildschirme.</li></ul>"
+        },
+        "e143527271315de1": {
+            "q": "Was machen die Schaltflächen des Uploaders?",
+            "a": "Im Lite-Design befindet sich alles außer den Einstellungen im Menü <strong>⋯</strong> oben.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Fehlgeschlagene Uploads wiederholen</strong> erscheint, wenn Uploads fehlgeschlagen sind, und versucht sie sofort erneut. Sie werden außerdem bei jedem Start des Uploaders erneut versucht.</li><li><strong>Einstellungen</strong>: Replay-Ordner, Aussehen, Twitch-Schlüssel, Webhook und Rangauslesung.</li><li><strong>Protokoll anzeigen</strong> öffnet den Ordner mit dem Protokoll des Uploaders. Das hilft beim Melden eines Problems.</li><li><strong>Problem melden</strong> öffnet die <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub-Issues</a> des Uploaders.</li><li><strong>Replay-Ordner öffnen</strong> öffnet den Ordner, aus dem hochgeladen wird.</li><li><strong>Nach Updates suchen</strong> sucht sofort nach einer neuen Version. Der Uploader prüft das auch selbstständig und zeigt ein Banner mit „Jetzt neu starten“ an, sobald ein Update bereit ist.</li></ul>"
+        },
+        "b41031495560ed28": {
+            "q": "Was sind die Einstellungen zur Rangauslesung im Uploader?",
+            "a": "Es gibt sie nur in der Version <strong>mit Rangauslesung</strong> des Uploaders, die du auf der <a href=\"/Upload\" class=\"link\">Upload-Seite</a> findest.<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Ränge vom Ladebildschirm auslesen</strong> schaltet die Funktion ein. Sie ist aus, bis du sie aktivierst. Der Uploader liest dann den Sturmliga-Rang jedes Spielers vom Ladebildschirm aus und sendet ihn zusammen mit dem Replay des Spiels, sodass Profile echte Ränge anzeigen.</li><li><strong>Windows-Rahmen um das Spiel während der Aufnahme anzeigen</strong> (nur Windows): Windows 11 nimmt ohne den gelben Rahmen auf, solange diese Option nicht aktiviert ist. Windows 10 zeigt ihn immer an.</li></ul>Erlaube dem Uploader unter macOS beim ersten Nachfragen den Zugriff unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Bildschirmaufnahme und starte ihn anschließend neu. Siehe <a href=\"/FAQ#real-rank\" class=\"link\">Kann Heroes Profile meinen echten Rang im Spiel anzeigen?</a> und <a href=\"/Upload/Uploader#rank-reading\" class=\"link\">So funktioniert die Rangauslesung</a>."
         },
         "c4b452b25e56c717": {
             "q": "Wie funktioniert MMR auf Heroes Profile?",

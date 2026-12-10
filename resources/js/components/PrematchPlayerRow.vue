@@ -27,8 +27,8 @@
         <span class="flex gap-1 w-[12.5rem] shrink-0 max-md:hidden"><span v-for="(square, i) in squares" :key="i" :class="['w-3.5 h-3.5 rounded-[3px]', square, { 'animate-pulse': recentloading }]"></span></span>
 
         <span class="flex items-center gap-3 md:w-[13.75rem] shrink-0">
-          <span class="text-xl font-bold">{{ mmr === null ? '—' : mmr }}</span>
-          <rank-tier-pill v-if="mmr !== null" :small="true" :tier="rank" class="max-sm:hidden"></rank-tier-pill>
+          <span class="text-xl font-bold min-w-[4ch] text-right tabular-nums">{{ mmr === null ? '—' : mmr }}</span>
+          <rank-tier-pill v-if="mmr !== null" :small="true" :tier="rank" class="min-w-[7.5rem] text-center max-sm:hidden"></rank-tier-pill>
         </span>
         <basil-icon name="arrow-small" :class="['shrink-0 text-subtext', expanded ? '-rotate-90' : 'rotate-90']"></basil-icon>
       </div>
