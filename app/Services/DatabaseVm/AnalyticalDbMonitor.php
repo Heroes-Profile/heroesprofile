@@ -55,21 +55,27 @@ class AnalyticalDbMonitor
 
     public function vm(): array
     {
+        // Per-device metrics (network, block devices, CPUs) come as one row with the devices in key_values
         $metrics = [];
-        foreach ($this->rows('SELECT metric, value FROM system.asynchronous_metrics') as $row) {
+        $keyed = [];
+        foreach ($this->rows('SELECT metric, value, key_values FROM system.asynchronous_metrics') as $row) {
             $metrics[$row['metric']] = (float) $row['value'];
+            if (! empty($row['key_values'])) {
+                $keyed[$row['metric']] = $row['key_values'];
+            }
         }
 
-        $sum = function (string $pattern) use ($metrics) {
+        $sum = function (string $metric, string $keyPattern) use ($keyed) {
             $total = 0.0;
-            foreach ($metrics as $name => $value) {
-                if (preg_match($pattern, $name)) {
-                    $total += $value;
+            foreach ($keyed[$metric] ?? [] as $key => $value) {
+                if (preg_match($keyPattern, (string) $key)) {
+                    $total += (float) $value;
                 }
             }
 
             return $total;
         };
+        $devices = '/^(sd[a-z]+|vd[a-z]+|nvme\d+n\d+)$/';
 
         $memoryTotal = $metrics['OSMemoryTotal'] ?? 0;
         $memoryAvailable = $metrics['OSMemoryAvailable'] ?? 0;
@@ -77,7 +83,7 @@ class AnalyticalDbMonitor
         $iowait = $metrics['OSIOWaitTimeNormalized'] ?? 0;
 
         return [
-            'cpu_cores' => count(preg_grep('/^OSIdleTimeCPU\d+$/', array_keys($metrics))),
+            'cpu_cores' => count($keyed['OSIdleTimeCPU'] ?? []),
             'cpu_busy' => $idle === null ? null : max(0, 1 - $idle - $iowait) * 100,
             'cpu_iowait' => $iowait * 100,
             'load' => [$metrics['LoadAverage1'] ?? null, $metrics['LoadAverage5'] ?? null, $metrics['LoadAverage15'] ?? null],
@@ -88,10 +94,10 @@ class AnalyticalDbMonitor
             'disk_total' => $metrics['FilesystemMainPathTotalBytes'] ?? 0,
             'disk_used' => $metrics['FilesystemMainPathUsedBytes'] ?? 0,
             'disk_available' => $metrics['FilesystemMainPathAvailableBytes'] ?? 0,
-            'net_rx' => $sum('/^NetworkReceiveBytes_(?!lo$)/'),
-            'net_tx' => $sum('/^NetworkSendBytes_(?!lo$)/'),
-            'disk_read' => $sum('/^BlockReadBytes_(sd[a-z]+|vd[a-z]+|nvme\d+n\d+)$/'),
-            'disk_write' => $sum('/^BlockWriteBytes_(sd[a-z]+|vd[a-z]+|nvme\d+n\d+)$/'),
+            'net_rx' => $sum('NetworkReceiveBytes', '/^(?!lo$)/'),
+            'net_tx' => $sum('NetworkSendBytes', '/^(?!lo$)/'),
+            'disk_read' => $sum('BlockReadBytes', $devices),
+            'disk_write' => $sum('BlockWriteBytes', $devices),
             'os_uptime' => $metrics['OSUptime'] ?? null,
         ];
     }
@@ -134,12 +140,12 @@ class AnalyticalDbMonitor
                 ORDER BY create_time
             '),
             'tables' => $this->rows('
-                SELECT database, table, sum(rows) AS rows, sum(bytes_on_disk) AS bytes_on_disk,
-                       sum(compressed) AS compressed, sum(uncompressed) AS uncompressed,
-                       sum(parts) AS parts, max(parts) AS max_partition_parts
+                SELECT database, table, sum(p_rows) AS rows, sum(p_bytes) AS bytes_on_disk,
+                       sum(p_compressed) AS compressed, sum(p_uncompressed) AS uncompressed,
+                       sum(p_parts) AS parts, max(p_parts) AS max_partition_parts
                 FROM (
-                    SELECT database, table, partition_id, sum(rows) AS rows, sum(bytes_on_disk) AS bytes_on_disk,
-                           sum(data_compressed_bytes) AS compressed, sum(data_uncompressed_bytes) AS uncompressed, count() AS parts
+                    SELECT database, table, partition_id, sum(rows) AS p_rows, sum(bytes_on_disk) AS p_bytes,
+                           sum(data_compressed_bytes) AS p_compressed, sum(data_uncompressed_bytes) AS p_uncompressed, count() AS p_parts
                     FROM system.parts
                     WHERE active
                     GROUP BY database, table, partition_id
@@ -220,26 +226,26 @@ class AnalyticalDbMonitor
         $since = "event_date >= toDate(now() - {$seconds}) AND event_time >= now() - {$seconds}";
 
         $vm = $this->rows("
-            SELECT t, key, sum(v) AS v
+            SELECT t, series, sum(v) AS v
             FROM (
-                SELECT {$time} AS t, metric,
-                       multiIf(startsWith(metric, 'NetworkReceiveBytes_'), 'net_rx', startsWith(metric, 'NetworkSendBytes_'), 'net_tx',
-                               startsWith(metric, 'BlockReadBytes_'), 'disk_read', startsWith(metric, 'BlockWriteBytes_'), 'disk_write', metric) AS key,
+                SELECT {$time} AS t, metric, key,
+                       multiIf(metric = 'NetworkReceiveBytes', 'net_rx', metric = 'NetworkSendBytes', 'net_tx',
+                               metric = 'BlockReadBytes', 'disk_read', metric = 'BlockWriteBytes', 'disk_write', metric) AS series,
                        avg(value) AS v
                 FROM system.asynchronous_metric_log
                 WHERE {$since}
                   AND (metric IN ('OSIdleTimeNormalized', 'OSIOWaitTimeNormalized', 'OSMemoryTotal', 'OSMemoryAvailable', 'LoadAverage1',
                                   'FilesystemMainPathTotalBytes', 'FilesystemMainPathUsedBytes')
-                       OR (match(metric, '^Network(Receive|Send)Bytes_') AND NOT endsWith(metric, '_lo'))
-                       OR match(metric, '^Block(Read|Write)Bytes_(sd[a-z]+|vd[a-z]+|nvme[0-9]+n[0-9]+)$'))
-                GROUP BY t, metric
+                       OR (metric IN ('NetworkReceiveBytes', 'NetworkSendBytes') AND key != 'lo')
+                       OR (metric IN ('BlockReadBytes', 'BlockWriteBytes') AND match(key, '^(sd[a-z]+|vd[a-z]+|nvme[0-9]+n[0-9]+)$')))
+                GROUP BY t, metric, key
             )
-            GROUP BY t, key
+            GROUP BY t, series
         ");
 
         $byKey = [];
         foreach ($vm as $row) {
-            $byKey[$row['key']][(int) $row['t']] = (float) $row['v'];
+            $byKey[$row['series']][(int) $row['t']] = (float) $row['v'];
         }
         $at = fn (string $key, int $t) => $byKey[$key][$t] ?? null;
 
