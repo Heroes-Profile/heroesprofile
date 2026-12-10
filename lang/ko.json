@@ -5297,6 +5297,7 @@
     "What changed in the 2026 redesign of the site.": "사이트 2026 리디자인의 변경 사항.",
     "What changed, how to move over from the old uploader, and the opt-in rank reader.": "변경 사항, 이전 업로더에서 옮기는 방법, 선택형 등급 판독 기능.",
     "What data you are pulling and how frequently": "가져오는 데이터와 빈도",
+    "What each option does": "각 옵션의 기능",
     "What each subscription tier allows, endpoint by endpoint.": "구독 등급별로 엔드포인트마다 허용되는 사용량입니다.",
     "What every parameter accepts, read from the same tables the validators check against. Values are case-sensitive and must match exactly; anything else is rejected with a 422 naming the parameter.": "각 매개변수에 허용되는 값으로, 유효성 검사에 쓰이는 것과 같은 테이블에서 읽어 옵니다. 값은 대소문자를 구분하며 정확히 일치해야 합니다. 그 외의 값은 해당 매개변수를 명시한 422 오류로 거부됩니다.",
     "What happened": "발생한 일",

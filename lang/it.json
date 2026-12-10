@@ -5298,6 +5298,7 @@
     "What changed in the 2026 redesign of the site.": "Cosa è cambiato con il restyling 2026 del sito.",
     "What changed, how to move over from the old uploader, and the opt-in rank reader.": "Cosa è cambiato, come passare dal vecchio caricatore e il lettore del grado facoltativo.",
     "What data you are pulling and how frequently": "Quali dati recuperi e con quale frequenza",
+    "What each option does": "Cosa fa ciascuna opzione",
     "What each subscription tier allows, endpoint by endpoint.": "Cosa consente ogni livello di abbonamento, endpoint per endpoint.",
     "What every parameter accepts, read from the same tables the validators check against. Values are case-sensitive and must match exactly; anything else is rejected with a 422 naming the parameter.": "I valori accettati da ogni parametro, letti dalle stesse tabelle usate dai validatori. I valori distinguono tra maiuscole e minuscole e devono corrispondere esattamente; qualsiasi altro valore viene rifiutato con un errore 422 che indica il parametro.",
     "What happened": "Cos'è successo",
