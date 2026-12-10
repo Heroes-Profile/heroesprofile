@@ -81,7 +81,10 @@ class GlobalDataService
     /** The furthest back any page reaches. Each page sets its own `MINIMUM_PATCH`. */
     public const MINIMUM_GLOBALS_PATCH_OLDEST = '2.47.0.75589';
 
-    /** test site on ClickHouse: every patch, valid_globals or not, with no two-major-patch limit. */
+    /**
+     * test site on ClickHouse: every patch, valid_globals or not, with no two-major-patch limit.
+     * Listed newest build first: some 2015 versions read 13.x / 14.0 and two read 1.2.x, so major.minor misorders them.
+     */
     public const ALL_PATCHES = '0.0.0.0';
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
@@ -1839,10 +1842,11 @@ class GlobalDataService
             ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
+            ->when($allPatches, fn ($query) => $query->orderBy('build', 'DESC'), fn ($query) => $query
+                ->orderBy('major', 'DESC')
+                ->orderBy('minor', 'DESC')
+                ->orderBy('patch', 'DESC')
+                ->orderBy('build', 'DESC'))
             ->get()
             ->map(function ($item) {
                 return [
@@ -1858,34 +1862,36 @@ class GlobalDataService
             ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes_grouped = $this->applyVersionFilter($timeframesGroupedQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
+            ->when($allPatches, fn ($query) => $query->orderBy('build', 'DESC'), fn ($query) => $query
+                ->orderBy('major', 'DESC')
+                ->orderBy('minor', 'DESC')
+                ->orderBy('patch', 'DESC')
+                ->orderBy('build', 'DESC'))
             ->get()
-            ->groupBy(function ($date) {
-                return substr($date->game_version, 0, 4);  // group by years (first 4 characters)
-            })
+            ->groupBy(fn ($date) => implode('.', array_slice(explode('.', $date->game_version), 0, 2)))
             ->map(function ($grouped) {
                 return $grouped->first();  // pick the first item from each group
             })
-            ->sortByDesc(function ($item) {
+            ->sortByDesc(function ($item) use ($allPatches) {
                 // Sort by numeric version components to ensure correct ordering
-                return [$item->major, $item->minor, $item->patch, $item->build];
+                return $allPatches ? $item->build : [$item->major, $item->minor, $item->patch, $item->build];
             })
             ->values()  // reset the array keys
             ->map(function ($item) {
-                return ['code' => substr($item->game_version, 0, 4), 'name' => substr($item->game_version, 0, 4)];  // use the first 4 characters
+                $major = implode('.', array_slice(explode('.', $item->game_version), 0, 2));
+
+                return ['code' => $major, 'name' => $major];
             });
 
         $timeframesSubGroupedQuery = SeasonGameVersion::select('game_version')
             ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes_sub_grouped = $this->applyVersionFilter($timeframesSubGroupedQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
+            ->when($allPatches, fn ($query) => $query->orderBy('build', 'DESC'), fn ($query) => $query
+                ->orderBy('major', 'DESC')
+                ->orderBy('minor', 'DESC')
+                ->orderBy('patch', 'DESC')
+                ->orderBy('build', 'DESC'))
             ->get()
             ->groupBy(function ($date) {
                 // Group by major.minor.patch (first three segments)
@@ -1896,9 +1902,9 @@ class GlobalDataService
             ->map(function ($grouped) {
                 return $grouped->first(); // Pick the first item from each group
             })
-            ->sortByDesc(function ($item) {
+            ->sortByDesc(function ($item) use ($allPatches) {
                 // Sort by numeric version components to ensure correct ordering
-                return [$item->major, $item->minor, $item->patch, $item->build];
+                return $allPatches ? $item->build : [$item->major, $item->minor, $item->patch, $item->build];
             })
             ->values()  // Reset the array keys
             ->map(function ($item) {
