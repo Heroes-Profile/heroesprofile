@@ -20,8 +20,12 @@ trait HandlesAsyncGlobalQueries
     ): JsonResponse|array {
         // test site: straight from ClickHouse, no cache or queue
         if (ClickHouse::pagesEnabled()) {
+            $source = 'analyticaldb '.config('database.connections.clickhouse.username').'@'
+                .config('database.connections.clickhouse.host').'/'.config('database.connections.clickhouse.database');
+
             return response()->json(app(static::class)->{$executeMethod}($request))
-                ->header('X-Global-Async-Mode', 'clickhouse');
+                ->header('X-Global-Async-Mode', 'clickhouse')
+                ->header('X-Global-Data-Source', $source);
         }
 
         $bypassCache = $this->globalDataService->shouldBypassGlobalCache();
