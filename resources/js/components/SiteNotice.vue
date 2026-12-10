@@ -2,10 +2,10 @@
   <!-- The site notice (site_notice): under the nav, floating over the page rather than pushing it down (a zero-height
        layer); gone once closed. header_alert is the bar across the top of the page (layouts/app) -->
   <!-- centred (desktop, in the strip under the nav): over the strip, centred both ways; the strip's own buttons stay
-       clickable around it. Otherwise (phones) a zero-height layer under the header -->
+       clickable around it. Otherwise (phones) a zero-height layer under the header, below the sticky mobile header (z-40) when scrolled -->
   <!-- Dropped to a row of its own at the bottom of the strip when, centred, it would cover the strip's buttons
        (utils/stripOverlap) -->
-  <div v-if="open" :class="centred ? (dropped ? 'w-full order-last' : 'absolute inset-0 z-[1] pointer-events-none') : 'relative z-40 h-0'">
+  <div v-if="open" :class="centred ? (dropped ? 'w-full order-last' : 'absolute inset-0 z-[1] pointer-events-none') : 'relative z-30 h-0'">
     <div :class="['flex justify-center text-sm', centred ? (dropped ? '' : 'px-4 md:px-8 h-full items-center') : 'px-4 md:px-8 absolute inset-x-0 top-0 max-md:pt-2']">
       <div ref="box" class="pointer-events-auto bg-red rounded px-4 py-3 flex items-center gap-4 w-fit max-w-[100rem] shadow-lg max-md:hidden">
         <basil-icon name="notification"></basil-icon>
