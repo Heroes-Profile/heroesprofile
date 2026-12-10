@@ -563,40 +563,41 @@ export default {
       this.compositionsLoading = true;
       this.compositionsLoadError = null;
 
-      const load = async (url, parameters = {}) => {
-        const { data } = await this.$globalAsyncPost(url, { ...this.filterParameters(), ...parameters });
-        if (data?.status === 'failure to validate inputs') {
-          throw { response: { status: 422 } };
-        }
-        return data;
-      };
-
       // Same parameters the Global Hero Stats page sends, so both share its cache entry
       const baseRequests = Promise.all([
-        load('/api/v1/global/hero', {
+        this.$globalAsyncPost('/api/v1/global/hero', {
+          ...this.filterParameters(),
           statfilter: 'win_rate',
           role: null,
           hero: null,
           mirror: 0,
           groupsize: [],
         }),
-        load('/api/v1/drafter/draft-order'),
+        this.$globalAsyncPost('/api/v1/drafter/draft-order', this.filterParameters()),
       ]);
 
       // Slower and not needed until pick 6, so it's sent last and doesn't hold up the first suggestions
-      load('/api/v1/drafter/composition', { mirror: 0 })
-        .then(data => { if (loadId === this.loadId) this.compositions = data || {}; })
+      this.$globalAsyncPost('/api/v1/drafter/composition', { ...this.filterParameters(), mirror: 0 })
+        .then(response => {
+          if (response.data.status == "failure to validate inputs") {
+            throw new Error("Failure to validate inputs");
+          }
+          if (loadId === this.loadId) this.compositions = response.data || {};
+        })
         .catch(error => { if (loadId === this.loadId) this.compositionsLoadError = this.$loadError(error, () => this.loadBaseData()); })
         .finally(() => { if (loadId === this.loadId) this.compositionsLoading = false; });
 
       try {
-        const [heroData, draftOrder] = await baseRequests;
+        const [statsResponse, orderResponse] = await baseRequests;
         if (loadId !== this.loadId) return;
+        if (statsResponse.data.status == "failure to validate inputs" || orderResponse.data.status == "failure to validate inputs") {
+          throw new Error("Failure to validate inputs");
+        }
 
-        const stats = heroData.data || [];
+        const stats = statsResponse.data.data || [];
         this.totalGames = stats.reduce((sum, row) => sum + row.games_played, 0) / 10;
         this.heroStats = Object.fromEntries(stats.map(row => [row.hero_id, row]));
-        this.draftOrder = draftOrder || {};
+        this.draftOrder = orderResponse.data || {};
       } catch (error) {
         if (loadId === this.loadId) this.loadError = this.$loadError(error, () => this.loadBaseData());
       } finally {
