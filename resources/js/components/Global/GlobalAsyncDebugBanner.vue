@@ -3,8 +3,9 @@
     v-if="showDebugBanner"
     class="max-w-[93.75rem] mx-auto mb-4 p-3 rounded border border-yellow bg-yellow/20 text-lyellow text-xs whitespace-pre-wrap"
   >
-    <div class="font-bold text-lyellow mb-1">{{ pageLabel }} async debug (develop only)</div>
+    <div class="font-bold text-lyellow mb-1">{{ pageLabel }} async debug (develop and test only)</div>
     <div v-if="serverDebugConfig">Server: {{ serverDebugSummary }}</div>
+    <div v-if="databaseSummary">Database: {{ databaseSummary }}</div>
     <div>Load: {{ loadDebugStatus || 'waiting...' }}</div>
     <div v-if="headerDebugSummary">Headers: {{ headerDebugSummary }}</div>
     <div v-if="loadMeta && loadMeta.error" class="text-lred mt-1">{{ loadMeta.error }}</div>
@@ -39,7 +40,7 @@ export default {
         return false;
       }
       const host = window.location.hostname;
-      return host.includes('develop') || host === 'localhost' || host === '127.0.0.1';
+      return host.includes('develop') || host.startsWith('test.') || host === 'localhost' || host === '127.0.0.1';
     },
     serverDebugSummary() {
       if (!this.serverDebugConfig) {
@@ -61,6 +62,15 @@ export default {
         `bypass_cache=${cfg.global_bypass_cache_runtime}`,
         `marker=${cfg.deploy_marker}`,
       ].join(' | ');
+    },
+    // The response says which database answered when it isn't MySQL (X-Global-Data-Source); otherwise the MySQL globals connection
+    databaseSummary() {
+      const source = this.loadMeta?.postHeaders?.dataSource || this.loadMeta?.pollHeaders?.dataSource;
+      if (source) {
+        return source;
+      }
+      const db = this.serverDebugConfig?.database;
+      return db ? `MySQL ${db.mysql.connection} (${db.mysql.host}/${db.mysql.database})` : null;
     },
     headerDebugSummary() {
       if (!this.loadMeta) {

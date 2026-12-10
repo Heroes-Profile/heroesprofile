@@ -13,6 +13,7 @@ class GlobalDebugController extends Controller
         // caller can influence. The develop deploy runs as production, so its APP_URL
         // is what identifies it.
         $debugAllowed = str_contains((string) config('app.url'), 'develop')
+            || str_contains((string) config('app.url'), 'test.heroesprofile')
             || app()->environment(['local', 'development', 'staging']);
 
         if (! $debugAllowed) {
@@ -44,6 +45,14 @@ class GlobalDebugController extends Controller
                 'queue' => $cloudTasks['queue'],
                 'handler_url_set' => ! empty($cloudTasks['handler_url']),
                 'service_account_set' => ! empty($cloudTasks['service_account']),
+            ],
+            // Which database the global pages read
+            'database' => [
+                'mysql' => [
+                    'host' => config('database.connections.heroesprofile_globals.host'),
+                    'database' => config('database.connections.heroesprofile_globals.database'),
+                    'connection' => 'heroesprofile_globals',
+                ],
             ],
             'deploy_marker' => 'global-cloud-tasks-v1',
         ]);
