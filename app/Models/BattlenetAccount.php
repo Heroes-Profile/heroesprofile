@@ -46,6 +46,12 @@ class BattlenetAccount extends Authenticatable
         'flair_adfree_override',
     ];
 
+    // Battle.net accounts have no password; Laravel only accepts the remember cookie when this is a string (#1607)
+    public function getAuthPassword()
+    {
+        return '';
+    }
+
     public function patreonAccount()
     {
         return $this->hasOne(PatreonAccount::class, 'battlenet_accounts_id', 'battlenet_accounts_id');
