@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use ClickHouseDB\Client;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Fluent;
 
 class ClickHouse
 {
@@ -25,5 +27,27 @@ class ClickHouse
         }
 
         return self::$client;
+    }
+
+    // test site: pages read hp.games instead of MySQL and skip the caches and global queue
+    public static function pagesEnabled(): bool
+    {
+        return (bool) config('database.connections.clickhouse.pages');
+    }
+
+    /**
+     * Rows as Fluent, so code written for Eloquent rows reads them with ->col and ['col'] alike.
+     *
+     * @return Collection<int, Fluent>
+     */
+    public static function rows(string $sql): Collection
+    {
+        return collect(self::client()->select($sql)->rows())->map(fn ($row) => new Fluent($row));
+    }
+
+    /** A SQL list of integers, from an id or array of ids. */
+    public static function ints(mixed $values): string
+    {
+        return implode(', ', array_map('intval', (array) $values));
     }
 }

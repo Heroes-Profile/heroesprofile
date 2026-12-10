@@ -339,6 +339,8 @@ return [
             'database' => env('CLICKHOUSE_DATABASE', 'hp'),
             'username' => env('CLICKHOUSE_USERNAME'),
             'password' => env('CLICKHOUSE_PASSWORD'),
+            // test site: the ClickHouse prototype pages read hp.games, uncached
+            'pages' => env('CLICKHOUSE_PAGES', false),
         ],
 
         // Admin database dashboard: same server, its own user (system.* reads, KILL QUERY)

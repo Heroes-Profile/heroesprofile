@@ -13,6 +13,8 @@ use App\Models\GlobalHeroStatsBans;
 use App\Models\GlobalHeroStatsBansRealRank;
 use App\Models\GlobalHeroStatsRealRank;
 use App\Models\SeasonGameVersion;
+use App\Support\ClickHouse;
+use App\Support\ClickHouseGlobalFilters;
 use App\Support\GameLength;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -134,6 +136,15 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
         $groupSize = $this->getGroupSizeFilterValues($request['groupsize']);
 
+        if (ClickHouse::pagesEnabled()) {
+            $filters = new ClickHouseGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+            $statFilter = $groupSize ? 'win_rate' : $statFilter;
+            [$data, $banData, $phaseData] = $this->clickHouseHeroData($filters, $statFilter, $groupSize, $request->boolean('ban_phases'));
+            $changeData = $this->heroChangeData($groupSize, $gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel);
+
+            return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
+        }
+
         if ($groupSize) {
             $statFilter = 'win_rate';
 
@@ -218,18 +229,81 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 ->filterByRegion($region), 'global_hero_draft_order');
         }
 
-        $changeData = null;
-
-        if (! $groupSize && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalHeroChange::query()
-                ->join('heroesprofile.heroes', 'heroesprofile.heroes.id', '=', 'global_hero_change.hero')
-                ->select('heroes.name', 'heroes.id as hero_id', 'win_rate as change_win_rate')
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->get();
-        }
+        $changeData = $this->heroChangeData($groupSize, $gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel);
 
         return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
+    }
+
+    private function heroChangeData($groupSize, $gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)
+    {
+        if ($groupSize || ! $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
+            return null;
+        }
+
+        return GlobalHeroChange::query()
+            ->join('heroesprofile.heroes', 'heroesprofile.heroes.id', '=', 'global_hero_change.hero')
+            ->select('heroes.name', 'heroes.id as hero_id', 'win_rate as change_win_rate')
+            ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
+            ->filterByGameType($gameType)
+            ->get();
+    }
+
+    /**
+     * test site: the same three result sets from hp.games. Rows carry the columns the
+     * MySQL queries return, so combineData() is shared.
+     */
+    private function clickHouseHeroData(ClickHouseGlobalFilters $filters, string $statFilter, ?array $groupSize, bool $banPhases): array
+    {
+        $where = $filters->where();
+        if ($groupSize) {
+            $where .= ' AND stack_size IN ('.ClickHouse::ints($groupSize).')';
+        }
+
+        $stat = '';
+        if ($statFilter !== 'win_rate' && preg_match('/^[a-z_]+$/', $statFilter)) {
+            $stat = $statFilter === 'game_time'
+                ? ', sum(game_length) - sum('.GameLength::offsetSql('game_type').') AS total_filter_type'
+                : ", sum($statFilter) AS total_filter_type";
+        }
+
+        $data = $this->withHeroNames(ClickHouse::rows(
+            "SELECT hero AS hero_id, winner AS win_loss, count() AS games_played$stat FROM hp.games WHERE $where GROUP BY hero, winner"
+        ))->sortBy([['name', 'asc'], ['win_loss', 'asc']])->values();
+
+        if ($groupSize) {
+            return [$data, collect(), null];
+        }
+
+        $banData = $this->withHeroNames(ClickHouse::rows(
+            'SELECT ban AS hero_id, count() * 0.1 AS bans FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' GROUP BY hero_id'
+        ))->sortBy('name')->values();
+
+        $phaseData = null;
+        if ($banPhases) {
+            $first = implode(', ', self::FIRST_BAN_SLOTS);
+            $second = implode(', ', self::SECOND_BAN_SLOTS);
+            $phaseData = ClickHouse::rows(
+                "SELECT d.3 AS ban_hero, countIf(d.1 IN ($first)) * 0.1 AS early_bans, countIf(d.1 IN ($second)) * 0.1 AS mid_bans
+                 FROM hp.games ARRAY JOIN draft_order AS d WHERE ".$filters->where(mirror: false)." AND d.1 IN ($first, $second) GROUP BY ban_hero"
+            )->keyBy('ban_hero');
+        }
+
+        return [$data, $banData, $phaseData];
+    }
+
+    /** Adds name, short_name and role (heroes.new_role) by hero_id; rows for unknown heroes are dropped. */
+    private function withHeroNames($rows)
+    {
+        $heroes = $this->globalDataService->getHeroes()->keyBy('id');
+
+        return $rows->filter(fn ($row) => $heroes->has($row->hero_id))->map(function ($row) use ($heroes) {
+            $hero = $heroes[$row->hero_id];
+            $row->name = $hero->name;
+            $row->short_name = $hero->short_name;
+            $row->role = $hero->new_role;
+
+            return $row;
+        });
     }
 
     /**
