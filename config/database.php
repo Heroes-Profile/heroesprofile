@@ -330,6 +330,47 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) + $sslVerify : [],
         ],
+
+        // analyticaldb: game data (ClickHouse on the database VM). Read with App\Support\AnalyticalDb, not DB::connection()
+        'analyticaldb' => [
+            'driver' => 'clickhouse',
+            'host' => env('ANALYTICALDB_HOST'),
+            'port' => env('ANALYTICALDB_PORT', '8123'),
+            'database' => env('ANALYTICALDB_DATABASE', 'hp'),
+            'username' => env('ANALYTICALDB_USERNAME'),
+            'password' => env('ANALYTICALDB_PASSWORD'),
+            // pages marked ANALYTICALDB_PAGE read it, uncached, when this is on
+            'pages' => env('ANALYTICALDB_PAGES', false),
+        ],
+
+        // Admin database dashboard: same server, its own user (system.* and hp_monitor.* reads, KILL QUERY)
+        'analyticaldb_monitor' => [
+            'driver' => 'clickhouse',
+            'host' => env('ANALYTICALDB_HOST'),
+            'port' => env('ANALYTICALDB_PORT', '8123'),
+            'database' => 'system',
+            'username' => env('ANALYTICALDB_MONITOR_USERNAME'),
+            'password' => env('ANALYTICALDB_MONITOR_PASSWORD'),
+        ],
+
+        // Admin database dashboard: MySQL on the database VM, monitoring user only. TLS with the VM's own CA;
+        // its auto-generated certificate doesn't name the IP, so the name isn't checked
+        'mysql_vm' => [
+            'driver' => 'mysql',
+            'host' => env('MYSQL_VM_HOST'),
+            'port' => env('MYSQL_VM_PORT', '3306'),
+            'database' => 'performance_schema',
+            'username' => env('MYSQL_VM_USERNAME'),
+            'password' => env('MYSQL_VM_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
+            'options' => extension_loaded('pdo_mysql') ? [
+                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_VM_SSL_CA', base_path('analyticaldb-mysql-ca.pem')),
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+            ] : [],
+        ],
     ],
 
     /*

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Global\Concerns;
 
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,14 @@ trait HandlesAsyncGlobalQueries
         array $gameVersion,
         string $executeMethod
     ): JsonResponse|array {
+        // Straight from analyticaldb, no cache or queue: only controllers already reading it (ANALYTICALDB_PAGE),
+        // and only where ANALYTICALDB_PAGES is on; every other page keeps its MySQL cache and queue
+        if (AnalyticalDb::pagesEnabled() && defined(static::class.'::ANALYTICALDB_PAGE')) {
+            return response()->json(app(static::class)->{$executeMethod}($request))
+                ->header('X-Global-Async-Mode', 'analyticaldb')
+                ->header('X-Global-Data-Source', AnalyticalDb::sourceLabel());
+        }
+
         $bypassCache = $this->globalDataService->shouldBypassGlobalCache();
         $cache = Cache::store('database');
 

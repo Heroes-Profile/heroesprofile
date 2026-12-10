@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Account\ApiKeyController;
 use App\Http\Controllers\Api\Account\BillingController;
 use App\Http\Controllers\Api\Account\TwitchController;
 use App\Http\Controllers\Api\Admin\AdminConsoleController;
+use App\Http\Controllers\Api\Admin\DatabaseVmController;
 use App\Http\Controllers\Api\Admin\PollAdminController;
 use App\Http\Controllers\Api\Admin\TwitchAdminController;
 use App\Http\Controllers\BattletagSearchController;
@@ -151,6 +152,16 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
         Route::get('polls/{id}', [PollAdminController::class, 'show'])->whereNumber('id');
         Route::post('polls/{id}', [PollAdminController::class, 'update'])->whereNumber('id');
         Route::post('polls/{id}/close', [PollAdminController::class, 'close'])->whereNumber('id');
+
+        // Database VM dashboard (analyticaldb + MySQL)
+        Route::get('database/vm', [DatabaseVmController::class, 'vm']);
+        Route::get('database/analyticaldb', [DatabaseVmController::class, 'analyticaldb']);
+        Route::get('database/analyticaldb/queries', [DatabaseVmController::class, 'analyticaldbQueries']);
+        Route::post('database/analyticaldb/kill', [DatabaseVmController::class, 'killAnalyticalDb']);
+        Route::get('database/mysql', [DatabaseVmController::class, 'mysql']);
+        Route::post('database/mysql/kill', [DatabaseVmController::class, 'killMySql']);
+        Route::get('database/history', [DatabaseVmController::class, 'history']);
+        Route::get('database/mysql/history', [DatabaseVmController::class, 'mysqlHistory']);
     });
 });
 

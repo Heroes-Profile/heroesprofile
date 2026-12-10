@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Controller;
+use App\Support\AnalyticalDb;
 use Illuminate\Http\JsonResponse;
 
 class GlobalDebugController extends Controller
@@ -46,12 +47,18 @@ class GlobalDebugController extends Controller
                 'handler_url_set' => ! empty($cloudTasks['handler_url']),
                 'service_account_set' => ! empty($cloudTasks['service_account']),
             ],
-            // Which database the global pages read
+            // Which database the global pages read: MySQL globals, or analyticaldb for pages marked ANALYTICALDB_PAGE
             'database' => [
                 'mysql' => [
                     'host' => config('database.connections.heroesprofile_globals.host'),
                     'database' => config('database.connections.heroesprofile_globals.database'),
                     'connection' => 'heroesprofile_globals',
+                ],
+                'analyticaldb' => [
+                    'pages' => AnalyticalDb::pagesEnabled(),
+                    'host' => config('database.connections.analyticaldb.host'),
+                    'database' => config('database.connections.analyticaldb.database'),
+                    'username' => config('database.connections.analyticaldb.username'),
                 ],
             ],
             'deploy_marker' => 'global-cloud-tasks-v1',
