@@ -23,7 +23,8 @@ class ClickHouse
             ]);
             self::$client->database($config['database']);
             self::$client->setConnectTimeOut(5);
-            self::$client->setTimeout(60);
+            // sent as max_execution_time; the site user's profile refuses anything over 30 s
+            self::$client->setTimeout(30);
         }
 
         return self::$client;
