@@ -18,7 +18,7 @@
          grid, in the same cell), so the cards beside it don't change size -->
     <div class="grid [&>*]:[grid-area:1/1]">
     <div class="invisible grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-y-3" aria-hidden="true">
-      <div v-for="hero in heroes.length" :key="hero" class="flex flex-col items-center gap-1.5">
+      <div v-for="hero in heroes.length + ($slots.first ? 1 : 0)" :key="hero" class="flex flex-col items-center gap-1.5">
         <span class="w-16 h-16"></span>
         <span class="text-xs">&nbsp;</span>
       </div>
@@ -30,6 +30,8 @@
       </div>
     </div>
     <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] content-start gap-y-3">
+      <!-- A tile before the heroes, e.g. the Drafter's No Ban -->
+      <slot name="first"></slot>
       <div v-for="hero in visibleHeroes" :key="hero.id" :class="['relative flex flex-col items-center gap-1.5 min-w-0', hero.unavailable ? 'opacity-30 grayscale' : 'cursor-pointer']" @click="!hero.unavailable && !tapToConfirm() && $emit('pick', hero)" :tabindex="hero.unavailable ? -1 : 0" role="button" :aria-disabled="hero.unavailable || null" @keydown.enter.prevent="!hero.unavailable && $emit('pick', hero)" @keydown.space.prevent="!hero.unavailable && $emit('pick', hero)">
         <hero-image-wrapper :hero="hero" size="medium" :popup-hoverable="false" :action-text="hero.unavailable ? null : pickText" @action="$emit('pick', hero)" :class="['rounded-full', { 'ring-[3px] ring-[#f5c542] shadow-[0_0_1.25rem_0.25rem_rgba(245,197,66,0.8)]': glowIds.has(hero.id) }]">
           <slot name="popup" :hero="hero"><h2>{{ $heroName(hero) }}</h2></slot>
