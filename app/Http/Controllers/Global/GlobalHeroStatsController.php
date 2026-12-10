@@ -13,6 +13,7 @@ use App\Models\GlobalHeroStatsBans;
 use App\Models\GlobalHeroStatsBansRealRank;
 use App\Models\GlobalHeroStatsRealRank;
 use App\Models\SeasonGameVersion;
+use App\Services\GlobalDataService;
 use App\Support\ClickHouse;
 use App\Support\ClickHouseGlobalFilters;
 use App\Support\GameLength;
@@ -45,6 +46,12 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
     private const SECOND_BAN_SLOTS = [9, 10];
 
+    // test site on ClickHouse: every patch can be picked (In-Game rank keeps its own floor)
+    protected function minimumPatch(): string
+    {
+        return ClickHouse::pagesEnabled() && request('rank_source') !== 'sl' ? GlobalDataService::ALL_PATCHES : parent::minimumPatch();
+    }
+
     public function show(Request $request)
     {
 
@@ -73,7 +80,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         return view('Global.Hero.globalHeroStats')
             ->with([
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
-                'filters' => $this->globalDataService->getFilterData(true, self::MINIMUM_PATCH),
+                'filters' => $this->globalDataService->getFilterData(true, ClickHouse::pagesEnabled() ? GlobalDataService::ALL_PATCHES : self::MINIMUM_PATCH),
                 'gametypedefault' => $this->globalDataService->getGameTypeDefault('multi'),
                 'advancedfiltering' => $this->globalDataService->getAdvancedFilterShowDefault(),
                 'defaulttimeframetype' => $this->globalDataService->getDefaultTimeframeType(),

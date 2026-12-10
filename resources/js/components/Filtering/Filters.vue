@@ -41,7 +41,7 @@
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includetimeframe" class="md:!min-w-[17rem]"
             :key="rankSourceSL ? 'timeframes-sl' : 'timeframes-hp'"
             :groupby="timeframeGroupOf"
-            :maxgroups="2"
+            :maxgroups="filters.max_major_patches === 0 ? Infinity : 2"
             :grouplimittext="$t('Only 2 major patches of data can be picked at a time. Picking this one deselects the first major patch you picked.')"
             :groupswaptext="patch => $t('Only 2 major patches of data can be picked at a time. Picking this one deselects :patch, the first major patch you picked.', { patch })"
             :groupwarningtext="$t('Two major patches is a lot of data. Some of it may be years old, and it may take a while to process.')"

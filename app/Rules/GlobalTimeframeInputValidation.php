@@ -46,7 +46,7 @@ class GlobalTimeframeInputValidation implements Rule
             return false;
         }
 
-        $this->tooWide = ! self::withinTwoMajorPatches($value);
+        $this->tooWide = $this->minimumPatch !== GlobalDataService::ALL_PATCHES && ! self::withinTwoMajorPatches($value);
 
         return ! $this->tooWide;
     }

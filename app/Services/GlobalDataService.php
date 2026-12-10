@@ -81,6 +81,9 @@ class GlobalDataService
     /** The furthest back any page reaches. Each page sets its own `MINIMUM_PATCH`. */
     public const MINIMUM_GLOBALS_PATCH_OLDEST = '2.47.0.75589';
 
+    /** test site on ClickHouse: every patch, valid_globals or not, with no two-major-patch limit. */
+    public const ALL_PATCHES = '0.0.0.0';
+
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const HERO_WIN_RATES_ALL_CACHE_VERSION = 1;
 
@@ -1822,6 +1825,9 @@ class GlobalDataService
     private function buildFilterData(string $filtersMinimumPatch): \stdClass
     {
         $filterData = new \stdClass;
+        $allPatches = $filtersMinimumPatch === self::ALL_PATCHES;
+        // How many major patches the timeframe filter lets a user pick; 0 is no limit
+        $filterData->max_major_patches = $allPatches ? 0 : 2;
 
         $filterData->timeframe_type = [
             ['code' => 'major', 'name' => 'Major Patch'],
@@ -1830,7 +1836,7 @@ class GlobalDataService
         ];
 
         $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')
-            ->where('valid_globals', 1);
+            ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')
@@ -1849,7 +1855,7 @@ class GlobalDataService
             });
 
         $timeframesGroupedQuery = SeasonGameVersion::select('game_version')
-            ->where('valid_globals', 1);
+            ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes_grouped = $this->applyVersionFilter($timeframesGroupedQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')
@@ -1873,7 +1879,7 @@ class GlobalDataService
             });
 
         $timeframesSubGroupedQuery = SeasonGameVersion::select('game_version')
-            ->where('valid_globals', 1);
+            ->when(! $allPatches, fn ($query) => $query->where('valid_globals', 1));
 
         $filterData->timeframes_sub_grouped = $this->applyVersionFilter($timeframesSubGroupedQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')
