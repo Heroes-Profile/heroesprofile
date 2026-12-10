@@ -281,9 +281,14 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             return [$data, collect(), null];
         }
 
+        // ban_total, not bans: an alias named bans would replace the column in ARRAY JOIN
         $banData = $this->withHeroNames(ClickHouse::rows(
-            'SELECT ban AS hero_id, count() * 0.1 AS bans FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' GROUP BY hero_id'
-        ))->sortBy('name')->values();
+            'SELECT ban AS hero_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' GROUP BY hero_id'
+        ))->map(function ($row) {
+            $row->bans = $row->ban_total;
+
+            return $row;
+        })->sortBy('name')->values();
 
         $phaseData = null;
         if ($banPhases) {
