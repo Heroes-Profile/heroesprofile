@@ -54,8 +54,8 @@
           ></tab-button>
         </div>
         <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
-        <!-- Heading checkboxes stand in for Select All -->
-        <label v-if="!headings && !groupbyyear" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
+        <!-- Heading checkboxes stand in for Select All, unless selectall asks for it too -->
+        <label v-if="(!headings && !groupbyyear) || selectall" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
           <input 
           type="checkbox" 
           :id="idPrefix + 'select-all'"
@@ -173,6 +173,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       groupswaptext: Function,
       // When set, picking into a second group asks for confirmation with this text
       groupwarningtext: String,
+      // Shows Select All on a list with headings too
+      selectall: { type: Boolean, default: false },
       // Returns an option's headings, outermost first: [{ key, name }]. Options are listed indented under them.
       headings: Function,
       // Lists "2026 Season 3"-style options under a heading per year
@@ -532,8 +534,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
 
         let selectable = this.selectableValues;
 
-        // Nothing picked yet, so Select All takes the first option's group
-        if(this.groupby && this.selectedOptions.length === 0 && this.values.length > 0){
+        // Nothing picked yet, so Select All takes the first option's group (with no group limit, it takes everything)
+        if(this.groupby && Number.isFinite(this.maxgroups) && this.selectedOptions.length === 0 && this.values.length > 0){
           selectable = this.valuesInGroup(this.groupby(this.values[0].code));
         }
 
