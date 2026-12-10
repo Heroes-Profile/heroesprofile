@@ -27,6 +27,7 @@ use App\Models\SeasonDate;
 use App\Models\SeasonGameVersion;
 use App\Models\SiteNotice;
 use App\Rules\SlRankInputValidation;
+use App\Support\ClickHouse;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
 use App\Support\GlobalCacheWindow;
@@ -2403,8 +2404,10 @@ class GlobalDataService
     {
         if ($timeframeType == 'major' || $timeframeType == 'major_grouped') {
             // Lowest floor: the validator has already held each user to theirs, and a
-            // queued job runs with no user to ask.
-            $queryable = $this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST);
+            // queued job runs with no user to ask. On the ClickHouse test site, every patch.
+            $queryable = ClickHouse::pagesEnabled()
+                ? SeasonGameVersion::pluck('game_version')->all()
+                : $this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST);
 
             return array_values(array_filter($queryable, function ($version) use ($timeframes) {
                 foreach ($timeframes as $timeframe) {
