@@ -64,7 +64,7 @@
               <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-subtext whitespace-nowrap" :style="{ gridColumn: `1 / span ${phase.steps.length}` }">
                 <span v-if="phase.ban" class="text-sm font-normal leading-none">⊘</span>{{ $t(phase.ban ? 'Bans' : 'Picks') }}
               </span>
-              <button v-for="(index, column) in phase.steps" :key="pickOrder[index]" type="button" :disabled="index >= currentPick || isLoading"
+              <button v-for="(index, column) in phase.steps" :key="pickOrder[index]" type="button" :disabled="index >= currentPick || (isLoading && !mockDraft)"
                 :style="{ gridColumn: column + 1, gridRow: pickOrder[index].startsWith('team1') ? 2 : 3 }"
                 :title="timelineTitle(index)"
                 :aria-label="timelineTitle(index)"
@@ -139,8 +139,8 @@
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
           </template>
-          <template #first>
-            <button v-if="isBanStep" type="button" class="group flex flex-col items-center gap-1.5 min-w-0" @click="skipBan">
+          <template v-if="isBanStep" #first>
+            <button type="button" class="group flex flex-col items-center gap-1.5 min-w-0" @click="skipBan">
               <span class="w-16 h-16 rounded-full bg-surface-3 group-hover:bg-surface-4 flex items-center justify-center text-2xl text-subtext" aria-hidden="true">⊘</span>
               <span class="text-xs text-subtext text-center truncate max-w-full">{{ $t('No Ban') }}</span>
             </button>
@@ -506,7 +506,7 @@ export default {
     },
     // Undo every step from this one on; a Cho'gall half filled in automatically goes back with the half that brought it
     goBackTo(index) {
-      if (this.isLoading || index >= this.currentPick) return;
+      if ((this.isLoading && !this.mockDraft) || index >= this.currentPick) return;
       const keep = this.picks[index]?.auto ? index - 1 : index;
       // Going back further than the last step asks first (the count includes a Cho'gall half that goes with it)
       const undone = this.currentPick - keep;
@@ -566,7 +566,7 @@ export default {
       const load = async (url, parameters = {}) => {
         const { data } = await this.$globalAsyncPost(url, { ...this.filterParameters(), ...parameters });
         if (data?.status === 'failure to validate inputs') {
-          throw new Error(data.status);
+          throw { response: { status: 422 } };
         }
         return data;
       };
