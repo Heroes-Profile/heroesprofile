@@ -18,8 +18,9 @@ trait HandlesAsyncGlobalQueries
         array $gameVersion,
         string $executeMethod
     ): JsonResponse|array {
-        // test site: straight from ClickHouse, no cache or queue
-        if (ClickHouse::pagesEnabled()) {
+        // test site: straight from ClickHouse, no cache or queue; only controllers already reading it
+        // (ANALYTICALDB_PAGE); every other page keeps its MySQL cache and queue
+        if (ClickHouse::pagesEnabled() && defined(static::class.'::ANALYTICALDB_PAGE')) {
             $source = 'analyticaldb '.config('database.connections.clickhouse.username').'@'
                 .config('database.connections.clickhouse.host').'/'.config('database.connections.clickhouse.database');
 

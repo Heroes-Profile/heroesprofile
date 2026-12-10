@@ -32,6 +32,10 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
     ];
 
     use HandlesAsyncGlobalQueries;
+
+    // reads ClickHouse when CLICKHOUSE_PAGES is on (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
+
     use ResolvesStatChange;
 
     public const MINIMUM_PATCH = '2.47.0.75589';
