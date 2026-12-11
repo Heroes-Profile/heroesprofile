@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Characterization\AssertsSnapshots;
 use Tests\Feature\FeatureTestCase;
+use Tests\Support\CopiesGamesToAnalyticalDb;
 use Tests\Support\FakeBigQuery;
 use Tests\Support\SimulatesCloudTasks;
 
@@ -21,6 +22,7 @@ use Tests\Support\SimulatesCloudTasks;
 class AnalyticsReplayViewerTest extends FeatureTestCase
 {
     use AssertsSnapshots;
+    use CopiesGamesToAnalyticalDb;
     use SimulatesCloudTasks;
 
     private const REPLAY_ID = 66135342;
@@ -69,6 +71,8 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
                 'winner' => $player['team'] === 0 ? 1 : 0,
             ]);
         }
+
+        $this->copyGamesToAnalyticalDb([self::REPLAY_ID]);
 
         $db->table('replay_deep')->insert(['replayID' => self::REPLAY_ID, 'extract_v' => $this->doc['extract_v'], 'loaded_at' => '2026-11-06 00:00:00']);
     }

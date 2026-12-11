@@ -10,6 +10,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             }

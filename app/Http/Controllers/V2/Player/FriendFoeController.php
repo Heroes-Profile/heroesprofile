@@ -12,7 +12,8 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
 use App\Rules\StackSizeInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -103,36 +104,45 @@ class FriendFoeController extends Controller
             ];
         }
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return response()->json($this->executeFriendFoeData($request));
+        return response()->json($this->buildResponse(
+            $this->mergeRows(null, $this->analyticalDbRows($request), $request['blizz_id']), $request['region']));
+    }
+
+    /**
+     * fetchRows from hp.games: everyone on the counted team in the player's games, read by replay_id. fetchRows
+     * inner-joins battletags, so players without a battletags row are left out here too.
+     */
+    private function analyticalDbRows(Request $request)
+    {
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'],
+            GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->all(),
+            $request['season'], $request['start_date'], $request['end_date']);
+        if ($request['game_map']) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($this->globalDataService->getGameMapFilterValues((array) $request['game_map'])).')';
+        }
+        if ($request['hero']) {
+            $where .= ' AND hero = '.(int) $request['hero'];
+        }
+        $groupSize = $this->groupSizeValues($request['groupsize']);
+        if (! is_null($groupSize)) {
+            $where .= ' AND stack_size IN ('.AnalyticalDb::ints($groupSize).')';
         }
 
-        $paramsHash = $this->stateHash($request);
+        $friend = $request['type'] == 'friend';
+        // As fetchRows: team-mates whose party is any of the player's parties on that team, not only that game's
+        $byParty = $friend && ! is_null($groupSize)
+            ? " AND (team, party) IN (SELECT team, party FROM hp.games WHERE {$where})"
+            : '';
 
-        $state = $this->currentState(
-            $paramsHash,
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            fn ($query) => $this->applyFilters($query, $request),
-            fn ($since, $until) => $this->fetchRows($request, $since, $until),
-            fn ($state, $rows) => $this->mergeRows($state, $rows, $request['blizz_id']),
-        );
+        $rows = AnalyticalDb::rows('SELECT team, hero, winner, blizz_id, battletag, count() AS total FROM hp.games
+            WHERE (replay_id, team) IN (SELECT replay_id, '.($friend ? 'team' : 'toUInt8(1 - team)')." FROM hp.games WHERE {$where}){$byParty}
+            GROUP BY team, hero, winner, blizz_id, battletag ORDER BY team, min((replay_id, player_order))");
 
-        if ($state !== null) {
-            return response()->json($this->buildResponse($state, $request['region']));
-        }
+        $known = $rows->pluck('battletag')->unique()->chunk(10000)
+            ->flatMap(fn ($ids) => DB::table('battletags')->whereIn('player_id', $ids->values()->all())->pluck('player_id'))
+            ->flip();
 
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return response()->json($this->executeFriendFoeData($request));
-        }
-
-        return app(GlobalQueryService::class)->dispatchAsync(
-            'FriendFoeData|'.$paramsHash,
-            static::class,
-            'executeFriendFoeData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        return $rows->filter(fn ($row) => isset($known[$row->battletag]))->values();
     }
 
     public function executeFriendFoeData(Request $request)

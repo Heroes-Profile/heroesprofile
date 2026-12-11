@@ -13,9 +13,12 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -101,14 +104,59 @@ class PlayerAwardsController extends Controller
         }
 
         $lookups = $this->rowLookups();
+        $perPage = (int) ($request['per_page'] ?? 100);
+        $page = (int) $request['pagination_page'];
+        $where = $this->analyticalDbWhere($request).' AND '
+            .$this->analyticalDbAwardIn($request['award_id'] ? [$request['award_id']] : $lookups['awards']->keys()->all());
 
-        return $this->baseQuery($request)
-            ->when($request['award_id'], fn ($query) => $query->where('scores.match_award', $request['award_id']),
-                fn ($query) => $query->whereIn('scores.match_award', $lookups['awards']->keys()->all()))
-            ->select('replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner', 'scores.match_award')
-            ->orderByDesc('replay.replayID')
-            ->paginate((int) ($request['per_page'] ?? 100), ['*'], 'page', $request['pagination_page'])
+        $total = (int) AnalyticalDb::rows('SELECT count() AS total FROM hp.games WHERE '.$where)->first()->total;
+        $rows = $total === 0 ? collect() : $this->analyticalDbAwardRows($where, $perPage, ($page - 1) * $perPage);
+
+        // As the query builder's paginate() builds it
+        return (new LengthAwarePaginator($rows, $total, $perPage, $page, ['path' => Paginator::resolveCurrentPath(), 'pageName' => 'page']))
             ->through(fn ($row) => $this->formatAwardRow($row, $lookups));
+    }
+
+    /** baseQuery on hp.games: its scores join is has_scores, heroes.new_role is the role column */
+    private function analyticalDbWhere(Request $request): string
+    {
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'],
+            GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->all(),
+            $request['season'], $request['start_date'], $request['end_date'])
+            .' AND has_scores = 1 AND replay_id > '.self::AWARD_TRACKING_REPLAY_ID;
+        if ($request['hero']) {
+            $where .= ' AND hero = '.(int) $request['hero'];
+        }
+        if ($request['role']) {
+            $where .= " AND role = '".addslashes($request['role'])."'";
+        }
+        if ($request['game_map']) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints(Map::whereIn('name', (array) $request['game_map'])->pluck('map_id')->all()).')';
+        }
+
+        return $where;
+    }
+
+    // match_award is a string, as scores.match_award is
+    private function analyticalDbAwardIn(array $awardIds): string
+    {
+        return 'match_award IN ('.collect($awardIds)->map(fn ($id) => "'".(int) $id."'")->implode(', ').')';
+    }
+
+    // An alias named game_date would replace the column in the WHERE's date filters
+    private function analyticalDbAwardRows(string $where, int $limit, int $offset = 0)
+    {
+        return AnalyticalDb::rows('SELECT replay_id AS replayID, toString(game_date) AS game_date_string, game_type, game_map, hero, winner, match_award
+            FROM hp.games WHERE '.$where.' ORDER BY replay_id DESC LIMIT '.$limit.' OFFSET '.$offset)
+            ->map(fn ($row) => (object) [
+                'replayID' => $row->replayID,
+                'game_date' => $row->game_date_string,
+                'game_type' => $row->game_type,
+                'game_map' => $row->game_map,
+                'hero' => $row->hero,
+                'winner' => $row->winner,
+                'match_award' => $row->match_award,
+            ]);
     }
 
     public function getData(Request $request)
@@ -123,36 +171,22 @@ class PlayerAwardsController extends Controller
             ];
         }
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return response()->json($this->executeGetData($request));
-        }
+        return response()->json($this->awardsResponse($this->analyticalDbAwards($request)));
+    }
 
-        $paramsHash = $this->paramsHash($request);
+    /** mergeAwards' state from hp.games, every game at once */
+    private function analyticalDbAwards(Request $request): array
+    {
+        $where = $this->analyticalDbWhere($request);
+        $awardWhere = $where.' AND '.$this->analyticalDbAwardIn(Award::pluck('award_id')->all());
 
-        $state = $this->currentState(
-            $paramsHash,
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            fn ($query) => $this->applyFilters($query, $request),
-            $this->fetchAwards($request),
-            $this->mergeAwards(...)
-        );
-
-        if ($state !== null) {
-            return response()->json($this->awardsResponse($state));
-        }
-
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return response()->json($this->executeGetData($request));
-        }
-
-        return app(GlobalQueryService::class)->dispatchAsync(
-            'PlayerAwardsData|'.$paramsHash,
-            static::class,
-            'executeGetData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        return [
+            'total_games' => (int) AnalyticalDb::rows('SELECT count() AS total FROM hp.games WHERE '.$where)->first()->total,
+            'counts' => AnalyticalDb::rows('SELECT match_award, count() AS total FROM hp.games WHERE '.$awardWhere.' GROUP BY match_award')
+                ->mapWithKeys(fn ($row) => [(int) $row->match_award => (int) $row->total])
+                ->all(),
+            'recent' => $this->analyticalDbAwardRows($awardWhere, 5)->map(fn ($row) => (array) $row)->all(),
+        ];
     }
 
     public function executeGetData(Request $request)

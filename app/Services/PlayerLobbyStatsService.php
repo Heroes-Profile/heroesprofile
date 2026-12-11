@@ -7,10 +7,10 @@ use App\Models\Battletag;
 use App\Models\MasterMMRDataAR;
 use App\Models\MasterMMRDataQM;
 use App\Models\MasterMMRDataSL;
+use App\Support\AnalyticalDb;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Per-player stats for a lobby: MMR, games and win rate per ranked mode, account
@@ -146,36 +146,18 @@ class PlayerLobbyStatsService
             return $recentGames;
         }
 
-        $blizzIds = $missedPlayers->pluck('blizz_id')->unique()->values()->all();
-        $regions = $missedPlayers->pluck('region')->unique()->values()->all();
+        $pairs = $missedPlayers->map(fn ($player) => '('.(int) $player->blizz_id.', '.(int) $player->region.')')->unique()->implode(', ');
         $startReplayID = $this->recentWindowStartReplayID();
 
-        $ranked = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->select([
-                'player.blizz_id AS blizz_id',
-                'replay.region AS region',
-                'replay.game_type AS game_type',
-                'replay.replayID AS replayID',
-                'replay.game_date AS game_date',
-                'replay.game_map AS game_map',
-                'player.hero AS hero',
-                'player.winner AS winner',
-                'player.party AS party',
-                DB::raw('ROW_NUMBER() OVER (PARTITION BY player.blizz_id, replay.region, replay.game_type ORDER BY replay.replayID DESC) AS row_num'),
-            ])
-            ->whereIn('player.blizz_id', $blizzIds)
-            ->whereIn('replay.region', $regions)
-            ->whereIn('replay.game_type', [1, 5, 6])
-            ->where('replay.replayID', '>=', $startReplayID)
-            ->where('player.replayID', '>=', $startReplayID)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query));
-
-        $rows = DB::query()
-            ->fromSub($ranked, 'ranked')
-            ->where('row_num', '<=', self::RECENT_GAMES_PER_MODE)
-            ->orderByDesc('replayID')
-            ->get()
+        // Each player's newest games per mode, from the by_player projection
+        $rows = AnalyticalDb::rows('SELECT blizz_id, region, game_type, replay_id AS replayID, toString(game_date) AS game_date, game_map,
+                hero, winner, party
+            FROM hp.games
+            WHERE (blizz_id, region) IN ('.$pairs.') AND game_type IN (1, 5, 6) AND replay_id >= '.$startReplayID.' AND is_duplicate = 0
+            ORDER BY replay_id DESC
+            LIMIT '.self::RECENT_GAMES_PER_MODE.' BY blizz_id, region, game_type')
+            ->sortByDesc('replayID')
+            ->values()
             ->groupBy(function ($row) {
                 return $row->blizz_id.'|'.$row->region;
             });
@@ -229,10 +211,8 @@ class PlayerLobbyStatsService
         $windowStart = now()->subDays(self::RECENT_GAMES_DAYS)->toDateString();
 
         return (int) Cache::remember('prematch_recent_window_start_replay|'.$windowStart, 86400, function () use ($windowStart) {
-            return DB::table('replay')
-                ->where('game_date', '>=', $windowStart)
-                ->where('game_date', '<', Carbon::parse($windowStart)->addDays(7)->toDateString())
-                ->min('replayID') ?? 0;
+            return (int) AnalyticalDb::rows("SELECT min(replay_id) AS first FROM hp.games WHERE game_date >= '".$windowStart
+                ."' AND game_date < '".Carbon::parse($windowStart)->addDays(7)->toDateString()."'")->first()?->first;
         });
     }
 

@@ -109,6 +109,7 @@
                             "build_copy_name": null,
                             "last_updated": null
                         },
+                        "role": null,
                         "wins": null,
                         "losses": null,
                         "games_played": null,
@@ -128,8 +129,7 @@
                             "influence": null,
                             "confidence_interval": null,
                             "total_filter_type": null
-                        },
-                        "role": null
+                        }
                     }
                 }
             }

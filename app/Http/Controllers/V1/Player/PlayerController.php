@@ -12,14 +12,13 @@ use App\Models\MasterMMRDataQM;
 use App\Models\MasterMMRDataSL;
 use App\Models\MasterMMRDataTL;
 use App\Models\MasterMMRDataUD;
-use App\Models\Player;
 use App\Models\PlayerStatsCache;
 use App\Models\ProfilePage;
-use App\Models\Replay;
 use App\Rules\DateInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\SeasonInputValidation;
-use App\Support\GameLength;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -35,11 +34,6 @@ class PlayerController extends Controller
     // version are deleted and rebuilt, and multi-season/date-range entries get a new hash.
     // Starts at 3 because those hashes already used 1 and 2.
     private const PROFILE_CACHE_VERSION = 4;
-
-    // A cached profile checks for newer games only among replays uploaded since its own latest_replayID.
-    // That search costs about the number of replays uploaded site-wide since then, not the player's game
-    // count, so past this many (a long-idle player) the full search of the player's games is cheaper.
-    private const NEWER_REPLAY_WINDOW = 250000;
 
     // Building a row is held to one request; a second waits this long for it before building alongside
     private const PROFILE_LOCK_SECONDS = 300;
@@ -273,46 +267,19 @@ class PlayerController extends Controller
      */
     /**
      * The player's newest replay for these filters. With $knownLatest (a cache's latest_replayID) it only
-     * looks at the player's replays above it, through player's replayID-first index, and returns
-     * $knownLatest when there are none, so the cache is current. Without one, or when it is so old that
-     * too many replays have been uploaded since, it searches all of the player's games.
+     * looks at the player's replays above it and returns $knownLatest when there are none, so the cache
+     * is current. Without one it searches all of the player's games.
      */
     private function newestReplayId($blizz_id, $region, $game_type, $seasons, $startDate, $endDate, ?int $knownLatest): ?int
     {
-        $filters = function ($query) use ($region, $game_type, $seasons, $startDate, $endDate) {
-            $query->where('replay.region', $region)
-                // Same exclusion the profile query applies when no game type is chosen, or a
-                // newest custom game would look like new data on every load.
-                ->when(! is_null($game_type), function ($query) use ($game_type) {
-                    return $query->whereIn('replay.game_type', (array) $game_type);
-                }, function ($query) {
-                    return $query->where('replay.game_type', '<>', 0);
-                });
-            $this->globalDataService->applySeasonsOrDateRange($query, $seasons, $startDate, $endDate);
-            $this->globalDataService->excludeDuplicateReplays($query);
-        };
+        // Custom games are left out when no game type is chosen, as in the profile query, or a
+        // newest custom game would look like new data on every load.
+        $where = AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $game_type, $seasons, $startDate, $endDate)
+            .($knownLatest ? ' AND replay_id > '.$knownLatest : '');
 
-        if ($knownLatest && Replay::max('replayID') - $knownLatest <= self::NEWER_REPLAY_WINDOW) {
-            $newer = DB::table('player')
-                ->forceIndex('replayID_blizzID_Hero')
-                ->join('replay', 'replay.replayID', '=', 'player.replayID')
-                ->where('player.replayID', '>', $knownLatest)
-                ->where('player.blizz_id', $blizz_id)
-                ->tap($filters)
-                ->orderByDesc('player.replayID')
-                ->limit(1)
-                ->value('player.replayID');
+        $newest = AnalyticalDb::rows('SELECT max(replay_id) AS latest FROM hp.games WHERE '.$where.' HAVING count() > 0')->first()?->latest;
 
-            return $newer ?? $knownLatest;
-        }
-
-        return Replay::select('replay.replayID')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.blizz_id', $blizz_id)
-            ->tap($filters)
-            ->orderBy('replay.replayID', 'DESC')
-            ->limit(1)
-            ->value('replay.replayID');
+        return $newest === null ? ($knownLatest ?: null) : (int) $newest;
     }
 
     private function getCustomProfile($blizz_id, $region, $game_type, $seasons, $startDate, $endDate, callable $newestReplayId)
@@ -368,49 +335,18 @@ class PlayerController extends Controller
 
     private function calculateProfile($blizz_id, $region, $game_type, $season, $cachedData = null, $startDate = null, $endDate = null, $persist = true)
     {
-        $games = function () use ($blizz_id, $region, $game_type, $season, $startDate, $endDate, $cachedData) {
-            return DB::table('replay')
-                ->join('player', 'player.replayID', '=', 'replay.replayID')
-                ->join('scores', function ($join) {
-                    $join->on('scores.replayID', '=', 'replay.replayID')
-                        ->on('scores.battletag', '=', 'player.battletag');
-                })
-                ->join('heroes', 'heroes.id', '=', 'player.hero')
-                ->where('blizz_id', $blizz_id)
-                ->where('region', $region)
-                ->where(function ($query) use ($game_type) {
-                    if (is_null($game_type)) {
-                        $query->whereNot('game_type', 0);
-                    } else {
-                        $query->whereIn('game_type', (array) $game_type);
-                    }
-                })
-                ->tap(function ($query) use ($season, $startDate, $endDate) {
-                    $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-                })
-                ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-                ->when($cachedData, function ($query, $cachedData) {
-                    return $query->where('replay.replayID', '>', $cachedData->latest_replayID);
-                });
-        };
-
-        // Talents are only shown for the latest matches, but a game without a talents
-        // row has never been counted, so the totals keep that rule.
-        $counted = fn () => $games()->whereExists(function ($query) {
-            $query->select(DB::raw(1))
-                ->from('talents')
-                ->whereColumn('talents.replayID', 'replay.replayID')
-                ->whereColumn('talents.battletag', 'player.battletag');
-        });
+        // Games with a scores row. Talents are only shown for the latest matches, but a game without
+        // a talents row has never been counted, so the totals keep that rule.
+        $counted = AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $game_type, $season, $startDate, $endDate)
+            .' AND has_scores = 1 AND has_talents = 1'
+            .($cachedData ? ' AND replay_id > '.(int) $cachedData->latest_replayID : '');
 
         $counters = $this->profileCounters();
 
-        $totals = $counted()
-            ->selectRaw(collect($counters)
-                ->map(fn ($expression, $column) => "COALESCE(SUM({$expression}), 0) AS {$column}")
-                ->push('COUNT(*) AS games', 'MAX(replay.replayID) AS latest_replayID')
-                ->implode(', '))
-            ->first();
+        $totals = AnalyticalDb::rows('SELECT '.collect($counters)
+            ->map(fn ($expression, $column) => "{$expression} AS {$column}")
+            ->push('count() AS games', 'max(replay_id) AS latest_replayID')
+            ->implode(', ').' FROM hp.games WHERE '.$counted)->first();
 
         if ((int) $totals->games === 0) {
             return $cachedData;
@@ -422,64 +358,25 @@ class PlayerController extends Controller
 
         $latest_replayID = (int) $totals->latest_replayID;
 
-        $matches = $games()
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->select([
-                'replay.replayID AS replayID',
-                'replay.game_type AS game_type',
-                'replay.game_date as game_date',
-                'replay.game_map AS game_map',
-                'player.winner AS winner',
-                'player.hero AS hero',
-                'player.player_conservative_rating AS player_conservative_rating',
-                'player.player_change AS player_change',
-                'player.hero_conservative_rating AS hero_conservative_rating',
-                'player.hero_change AS hero_change',
-                'player.role_conservative_rating AS role_conservative_rating',
-                'player.role_change AS role_change',
-                'player.map_conservative_rating AS map_conservative_rating',
-                'player.map_change AS map_change',
-                'player.team AS team',
-                'replay.date_added AS date_added',
-                DB::raw(GameLength::playedSql('replay.game_length', 'replay.game_type').' AS game_length'),
-                'scores.kills AS kills',
-                'scores.deaths AS deaths',
-                'scores.assists AS assists',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-            ])
-            ->orderByDesc('replay.game_date')
-            ->limit(7)
-            ->get();
+        $matches = AnalyticalDb::rows('SELECT replay_id AS replayID, game_type, toString(game_date) AS game_date, game_map, winner, hero,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change, team,
+                toString(date_added) AS date_added, '.AnalyticalDbPlayerFilters::playedLength().' AS game_length, kills, deaths, assists,
+                level_one, level_four, level_seven, level_ten, level_thirteen, level_sixteen, level_twenty
+            FROM hp.games WHERE '.$counted.' ORDER BY game_date DESC LIMIT 7')
+            ->map(fn ($match) => (object) $match->toArray());
 
-        $matchPlayers = DB::table('player')
-            ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->whereIn('player.replayID', $matches->pluck('replayID'))
-            ->get([
-                'player.replayID',
-                'player.blizz_id',
-                'player.hero',
-                'player.team',
-                'player.party',
-                'player.hero_level',
-                'player.mastery_taunt',
-                'player.player_conservative_rating',
-                'battletags.battletag',
-                'battletags.account_level',
-            ])
-            ->groupBy('replayID');
+        // Players without a battletags row are left out, as the join to battletags did
+        $matchRows = $matches->isEmpty() ? collect() : AnalyticalDb::rows('SELECT replay_id, blizz_id, hero, team, party, hero_level, mastery_taunt,
+                player_conservative_rating, battletag FROM hp.games WHERE replay_id IN ('.AnalyticalDb::ints($matches->pluck('replayID')->all()).')
+            ORDER BY replay_id, battletag, hero');
+        $battletags = DB::table('battletags')->whereIn('player_id', $matchRows->pluck('battletag')->unique()->all())
+            ->get(['player_id', 'battletag', 'account_level'])->keyBy('player_id');
+        $matchPlayers = $matchRows->filter(fn ($player) => isset($battletags[$player->battletag]))->groupBy('replay_id');
 
-        $matches = $matches->map(function ($match) use ($matchPlayers) {
+        $matches = $matches->map(function ($match) use ($matchPlayers, $battletags) {
             $match->players = ($matchPlayers[$match->replayID] ?? collect())->map(fn ($player) => [
-                'battletag' => $player->battletag,
+                'battletag' => $battletags[$player->battletag]->battletag,
                 'blizz_id' => $player->blizz_id,
                 'hero' => $player->hero,
                 'team' => $player->team,
@@ -487,7 +384,7 @@ class PlayerController extends Controller
                 'hero_level' => $player->hero_level,
                 'mastery_taunt' => $player->mastery_taunt,
                 'player_conservative_rating' => $player->player_conservative_rating,
-                'account_level' => $player->account_level,
+                'account_level' => $battletags[$player->battletag]->account_level,
             ])->values();
 
             return $match;
@@ -501,7 +398,7 @@ class PlayerController extends Controller
 
         $matches = $matches->values();
 
-        $heroData = $this->winLossBy($counted(), 'player.hero');
+        $heroData = $this->winLossBy($counted, 'hero');
 
         if ($cachedData) {
             $existingHeroData = json_decode($cachedData->hero_data, true);
@@ -518,7 +415,7 @@ class PlayerController extends Controller
             $heroData = $existingHeroData;
         }
 
-        $mapData = $this->winLossBy($counted(), 'replay.game_map');
+        $mapData = $this->winLossBy($counted, 'game_map');
 
         if ($cachedData) {
             $existingMapData = json_decode($cachedData->map_data, true);
@@ -537,11 +434,8 @@ class PlayerController extends Controller
 
         // Bucket by UTC hour-of-week (0–167): (dayOfWeek-1)*24 + hourOfDay
         // The frontend shifts these buckets by the user's local timezone offset to get local days.
-        $weekdayData = $counted()
-            ->selectRaw('WEEKDAY(replay.game_date) * 24 + HOUR(replay.game_date) AS bucket')
-            ->selectRaw('SUM(player.winner = 1) AS wins, SUM(player.winner = 0) AS losses')
-            ->groupBy('bucket')
-            ->get()
+        $weekdayData = AnalyticalDb::rows('SELECT (toDayOfWeek(game_date) - 1) * 24 + toHour(game_date) AS bucket,
+                countIf(winner = 1) AS wins, countIf(winner = 0) AS losses FROM hp.games WHERE '.$counted.' GROUP BY bucket')
             ->mapWithKeys(fn ($row) => [(int) $row->bucket => [
                 'wins' => (int) $row->wins,
                 'losses' => (int) $row->losses,
@@ -596,28 +490,28 @@ class PlayerController extends Controller
     }
 
     /**
-     * Column => the per-game condition or value it sums.
+     * Column => its sum over the games on hp.games. Sums of only NULLs are 0, as COALESCE made them.
      *
      * @return array<string, string>
      */
     private function profileCounters(): array
     {
         $counters = [
-            'wins' => 'player.winner = 1',
-            'losses' => 'player.winner = 0',
-            'kills' => 'scores.kills',
-            'deaths' => 'scores.deaths',
-            'takedowns' => 'scores.takedowns',
-            'first_to_ten_wins' => 'player.winner = 1 AND scores.first_to_ten = 1',
-            'first_to_ten_losses' => 'player.winner = 0 AND scores.first_to_ten = 1',
-            'second_to_ten_wins' => 'player.winner = 1 AND scores.first_to_ten = 0',
-            'second_to_ten_losses' => 'player.winner = 0 AND scores.first_to_ten = 0',
+            'wins' => 'countIf(winner = 1)',
+            'losses' => 'countIf(winner = 0)',
+            'kills' => 'ifNull(sum(kills), 0)',
+            'deaths' => 'ifNull(sum(deaths), 0)',
+            'takedowns' => 'ifNull(sum(takedowns), 0)',
+            'first_to_ten_wins' => 'countIf(winner = 1 AND first_to_ten = 1)',
+            'first_to_ten_losses' => 'countIf(winner = 0 AND first_to_ten = 1)',
+            'second_to_ten_wins' => 'countIf(winner = 1 AND first_to_ten = 0)',
+            'second_to_ten_losses' => 'countIf(winner = 0 AND first_to_ten = 0)',
             // 10355545 is the replayID where we started tracking mvp
-            'mvp_games' => 'replay.replayID > 10355545',
-            'games_mvp' => 'scores.match_award = 1',
-            'time_on_fire_games' => 'scores.time_on_fire IS NOT NULL',
-            'time_on_fire_total' => 'scores.time_on_fire',
-            'total_time_played' => GameLength::playedSql('replay.game_length', 'replay.game_type'),
+            'mvp_games' => 'countIf(replay_id > 10355545)',
+            'games_mvp' => "countIf(match_award = '1')",
+            'time_on_fire_games' => 'countIf(time_on_fire IS NOT NULL)',
+            'time_on_fire_total' => 'ifNull(sum(time_on_fire), 0)',
+            'total_time_played' => 'sum('.AnalyticalDbPlayerFilters::playedLength().')',
         ];
 
         $roles = [
@@ -630,13 +524,13 @@ class PlayerController extends Controller
         ];
 
         foreach ($roles as $key => $role) {
-            $counters["{$key}_wins"] = "player.winner = 1 AND heroes.new_role = '{$role}'";
-            $counters["{$key}_losses"] = "player.winner = 0 AND heroes.new_role = '{$role}'";
+            $counters["{$key}_wins"] = "countIf(winner = 1 AND role = '{$role}')";
+            $counters["{$key}_losses"] = "countIf(winner = 0 AND role = '{$role}')";
         }
 
         // Solo queue is stored as 0 or 1.
         $stacks = [
-            'one' => "IN ('0', '1')",
+            'one' => 'IN (0, 1)',
             'two' => '= 2',
             'three' => '= 3',
             'four' => '= 4',
@@ -644,20 +538,21 @@ class PlayerController extends Controller
         ];
 
         foreach ($stacks as $key => $condition) {
-            $counters["stack_{$key}_wins"] = "player.winner = 1 AND player.stack_size {$condition}";
-            $counters["stack_{$key}_losses"] = "player.winner = 0 AND player.stack_size {$condition}";
+            $counters["stack_{$key}_wins"] = "countIf(winner = 1 AND stack_size {$condition})";
+            $counters["stack_{$key}_losses"] = "countIf(winner = 0 AND stack_size {$condition})";
         }
 
         return $counters;
     }
 
-    private function winLossBy($query, string $column)
+    private function winLossBy(string $where, string $column)
     {
-        return $query
-            ->selectRaw("{$column} AS grouping_key")
-            ->selectRaw('SUM(player.winner = 1) AS wins, SUM(player.winner = 0) AS losses, MAX(replay.game_date) AS game_date')
-            ->groupBy($column)
-            ->get()
+        // Groups in the order MySQL first met them, reading the player's games hero by hero (by name), then by replayID.
+        // Ties in the top-three lists keep this order.
+        $heroOrder = 'indexOf(['.AnalyticalDb::ints($this->globalDataService->getHeroes()->pluck('id')->all()).'], hero)';
+
+        return AnalyticalDb::rows("SELECT {$column} AS grouping_key, countIf(winner = 1) AS wins, countIf(winner = 0) AS losses,
+                toString(max(game_date)) AS game_date FROM hp.games WHERE {$where} GROUP BY {$column} ORDER BY min(({$heroOrder}, replay_id))")
             ->mapWithKeys(fn ($row) => [$row->grouping_key => [
                 'wins' => (int) $row->wins,
                 'losses' => (int) $row->losses,
@@ -1066,9 +961,8 @@ class PlayerController extends Controller
 
     private function getUpdatedMMRValues($replayID, $blizz_id)
     {
-        return Player::select('player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change', 'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change')
-            ->where('replayID', $replayID)
-            ->where('blizz_id', $blizz_id)
-            ->first();
+        return AnalyticalDb::rows('SELECT player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change
+            FROM hp.games WHERE replay_id = '.(int) $replayID.' AND blizz_id = '.(int) $blizz_id.' LIMIT 1')->first();
     }
 }

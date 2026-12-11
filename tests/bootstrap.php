@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\AnalyticalDb;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +55,7 @@ $run = function (string $command, array $options = []) {
     $started = microtime(true);
 
     try {
-        $exit = Artisan::call($command, $options + ['--force' => true]);
+        $exit = Artisan::call($command, $options);
     } catch (Throwable $e) {
         fwrite(STDERR, PHP_EOL.$command.' failed: '.$e->getMessage().PHP_EOL.'Reset the container (down -v, up -d) once fixed.'.PHP_EOL);
         exit(1);
@@ -69,12 +70,23 @@ $run = function (string $command, array $options = []) {
 };
 
 // Pending migrations only, so a new one lands without a rebuild
-$run('migrate');
+$run('migrate', ['--force' => true]);
+
+$run('analyticaldb:schema');
 
 if (! Schema::hasTable('test_database_seeded')) {
-    $run('db:seed');
+    $run('db:seed', ['--force' => true]);
     DB::statement('CREATE TABLE test_database_seeded (seeded_at DATETIME NOT NULL)');
     DB::table('test_database_seeded')->insert(['seeded_at' => now()]);
+}
+
+// A container seeded before hp.games existed gets its games built from the seeded MySQL
+if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.games')->fetchOne('rows') === 0) {
+    $run('db:seed', ['--class' => 'AnalyticalDbGamesSeeder', '--force' => true]);
+}
+
+if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.experience')->fetchOne('rows') === 0) {
+    $run('db:seed', ['--class' => 'AnalyticalDbExperienceSeeder', '--force' => true]);
 }
 
 $release();

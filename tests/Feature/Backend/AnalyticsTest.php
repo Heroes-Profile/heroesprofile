@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Characterization\AssertsSnapshots;
 use Tests\Feature\FeatureTestCase;
+use Tests\Support\CopiesGamesToAnalyticalDb;
 use Tests\Support\FakeBigQuery;
 use Tests\Support\SimulatesCloudTasks;
 
@@ -22,6 +23,7 @@ use Tests\Support\SimulatesCloudTasks;
 class AnalyticsTest extends FeatureTestCase
 {
     use AssertsSnapshots;
+    use CopiesGamesToAnalyticalDb;
     use SimulatesCloudTasks;
 
     private const BLIZZ_ID = 900010;
@@ -70,6 +72,8 @@ class AnalyticsTest extends FeatureTestCase
                 'hero_level' => 20, 'team' => 0, 'winner' => $i % 2,
             ]);
         }
+
+        $this->copyGamesToAnalyticalDb([self::CURRENT, self::OUTDATED, self::ARCHIVED, self::UPLOADED]);
 
         $db->table('replay_deep')->insert([
             ['replayID' => self::CURRENT, 'extract_v' => config('analytics.latest_extract_v'), 'loaded_at' => '2026-10-12 00:00:00'],

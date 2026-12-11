@@ -85,8 +85,7 @@
         <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
 
         <panel-box v-if="isLoading" :title="talentsTitle" :subtitle="talentsSubtitle" class="relative md:!rounded-tl-none">
-          <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
-          <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
+          <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
           <compact-talent-grid :skeleton="true"></compact-talent-grid>
         </panel-box>
         <div v-else-if="loadError" class="max-w-[120rem] mx-auto px-4 md:px-8">
@@ -247,12 +246,6 @@ import { toRaw } from 'vue';
     watch: {
     },
     methods: {
-      determineIfVeryLargeData(){
-        if((this.timeframetype == "major" || this.timeframetype == "major_grouped") && this.timeframe && this.timeframe.length > 1){
-          return true;
-        }
-        return false;
-      },
       async getData(){
         this.loadError = null;
         this.isLoading = true;

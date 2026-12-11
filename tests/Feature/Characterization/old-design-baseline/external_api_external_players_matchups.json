@@ -30,8 +30,8 @@
                     "battletag": null,
                     "blizz_id": null,
                     "region": null,
-                    "enemy_win_rate": null,
-                    "ally_win_rate": null
+                    "ally_win_rate": null,
+                    "enemy_win_rate": null
                 }
             },
             "top_five_heroes": {
@@ -94,8 +94,8 @@
                     "battletag": null,
                     "blizz_id": null,
                     "region": null,
-                    "enemy_win_rate": null,
                     "ally_win_rate": null,
+                    "enemy_win_rate": null,
                     "win_rate": null,
                     "games_played": null
                 }

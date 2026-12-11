@@ -10,6 +10,7 @@
             "bladeGlobals": null,
             "filters": null,
             "gametypedefault": null,
+            "heroes": null,
             "main_search_account": null,
             "maps": null,
             "playermatchtablestyle": null,
@@ -27,6 +28,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

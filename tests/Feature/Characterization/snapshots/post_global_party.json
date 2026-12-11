@@ -6,9 +6,9 @@
             "00005|00005": {
                 "ally_combo": "00005",
                 "enemy_combo": "00005",
-                "wins": 140,
-                "losses": 145,
-                "win_rate": 49.12,
+                "wins": 16,
+                "losses": 16,
+                "win_rate": 50,
                 "win_rate_change": null,
                 "stack_size_name": "5 Solo"
             }

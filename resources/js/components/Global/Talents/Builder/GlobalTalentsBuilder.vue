@@ -74,9 +74,7 @@
         <!-- First load: the two cards in grey -->
         <div v-else-if="!data" class="grid xl:grid-cols-[minmax(0,1fr)_35rem] gap-6 xl:gap-8 items-start">
           <panel-box title="Pick talents" subtitle="Stats update for builds that match your picks. Greyed talents have no games with this build." :skeleton="true" :divider="false" class="relative md:!rounded-tl-none">
-            <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
-            <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
-            <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
+            <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
             <!-- In the chosen layout, each card grey at the size of a talent-builder-click-box with its stats line -->
             <div v-if="effectiveStyle === 'horizontal'" class="overflow-x-auto">
               <div class="grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start">
@@ -139,9 +137,7 @@
               </label>
             </template>
             <template v-if="isLoading">
-              <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
-              <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
-              <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
+              <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
             </template>
             <div :class="['transition-opacity', effectiveStyle === 'horizontal' ? 'overflow-x-auto' : '', { 'opacity-60 pointer-events-none': isLoading }]">
               <div :class="effectiveStyle === 'horizontal' ? 'grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2.5'">
@@ -676,18 +672,6 @@ import { toRaw } from 'vue';
         this.replays = null;
         this.builddata = null;
         this.getData();
-      },
-      determineIfLargeData(){
-        if(this.timeframetype == "major" || this.timeframetype == "major_grouped"  || this.timeframe.length >= 3){
-          return  true;
-        }
-        return false;
-      },
-      determineIfVeryLargeData(){
-        if((this.timeframetype == "major" || this.timeframetype == "major_grouped") && this.timeframe && this.timeframe.length > 1){
-          return true;
-        }
-        return false;
       },
       removeLevelSelections(level){
         this.clickedData[level] = null;

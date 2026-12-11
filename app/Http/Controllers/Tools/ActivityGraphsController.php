@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Tools;
 use App\Http\Controllers\Global\GlobalsInputValidationController;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\RegionInputValidation;
+use App\Support\AnalyticalDb;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class ActivityGraphsController extends GlobalsInputValidationController
@@ -168,13 +168,14 @@ class ActivityGraphsController extends GlobalsInputValidationController
 
     private function queryUniquePlayers(Carbon $start, Carbon $end, ?array $gameType, ?array $region): int
     {
-        return DB::connection('heroesprofile')
-            ->table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->whereBetween('replay.game_date', [$start->toDateTimeString(), $end->toDateTimeString()])
-            ->when(! is_null($gameType), fn ($q) => $q->whereIn('replay.game_type', $gameType))
-            ->when(! is_null($region), fn ($q) => $q->whereIn('replay.region', $region))
-            ->distinct()
-            ->count('player.battletag');
+        $where = "game_date BETWEEN '".$start->toDateTimeString()."' AND '".$end->toDateTimeString()."'";
+        if (! is_null($gameType)) {
+            $where .= $gameType ? ' AND game_type IN ('.AnalyticalDb::ints($gameType).')' : ' AND 0';
+        }
+        if (! is_null($region)) {
+            $where .= $region ? ' AND region IN ('.AnalyticalDb::ints($region).')' : ' AND 0';
+        }
+
+        return (int) AnalyticalDb::rows('SELECT uniqExact(battletag) AS players FROM hp.games WHERE '.$where)->first()->players;
     }
 }

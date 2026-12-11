@@ -4,36 +4,13 @@
     "shape": {
         "json": {
             "solo": {
-                "00005|00003": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
-                "00005|00004": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
                 "00005|00005": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
-                    "stack_size_name": null
-                },
-                "00005|00022": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00005|00023": {
@@ -42,6 +19,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00005|00041": {
@@ -50,6 +28,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00005|00302": {
@@ -58,6 +37,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00005|00320": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00005|04001": {
@@ -66,32 +55,18 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
-                    "stack_size_name": null
-                },
-                "00005|50000": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             },
             "double": {
-                "00023|00004": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
                 "00023|00005": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00023|00023": {
@@ -100,6 +75,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00023|00041": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00023|00302": {
@@ -108,6 +93,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00023|00320": {
@@ -116,6 +102,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00023|04001": {
@@ -124,6 +111,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00023|50000": {
@@ -132,6 +120,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             },
@@ -142,6 +131,52 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00041|00023": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00041|00041": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00041|00302": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00041|00320": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00041|04001": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00041|50000": {
@@ -150,24 +185,18 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             },
             "triple": {
-                "00302|00004": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
                 "00302|00005": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00302|00023": {
@@ -176,6 +205,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00302|00041": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00302|00302": {
@@ -184,6 +223,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00302|00320": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00302|04001": {
@@ -192,6 +241,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00302|50000": {
@@ -200,16 +250,45 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             },
             "triple_double": {
+                "00320|00005": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
                 "00320|00023": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00320|00041": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "00320|00302": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "00320|04001": {
@@ -218,24 +297,27 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
-                }
-            },
-            "quadruple": {
-                "04001|00004": {
+                },
+                "00320|50000": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
-                },
+                }
+            },
+            "quadruple": {
                 "04001|00005": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "04001|00023": {
@@ -244,6 +326,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "04001|00041": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "04001|00302": {
@@ -252,6 +344,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "04001|00320": {
@@ -260,6 +353,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "04001|04001": {
@@ -268,6 +362,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "04001|50000": {
@@ -276,32 +371,18 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             },
             "quintuple": {
-                "50000|00004": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
-                "50000|00005": {
-                    "ally_combo": null,
-                    "enemy_combo": null,
-                    "wins": null,
-                    "losses": null,
-                    "win_rate": null,
-                    "stack_size_name": null
-                },
                 "50000|00023": {
                     "ally_combo": null,
                     "enemy_combo": null,
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "50000|00041": {
@@ -310,6 +391,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "50000|00302": {
@@ -318,6 +400,16 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
+                    "stack_size_name": null
+                },
+                "50000|00320": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "50000|04001": {
@@ -326,6 +418,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 },
                 "50000|50000": {
@@ -334,6 +427,7 @@
                     "wins": null,
                     "losses": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "stack_size_name": null
                 }
             }

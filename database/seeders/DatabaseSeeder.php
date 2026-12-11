@@ -95,6 +95,14 @@ class DatabaseSeeder extends Seeder
             GlobalHeroTalentsWithHeroesPatch94786Seeder::class,
             GlobalHeroTalentsVersusHeroesPatch94786Seeder::class,
 
+            // Patch 2.55.4.91418: full Storm League games for hp.games (global pages on the analyticaldb)
+            ReplayPatch91418Seeder::class,
+            PlayerPatch91418Seeder::class,
+            ScoresPatch91418Seeder::class,
+            TalentsPatch91418Seeder::class,
+            ReplayBansPatch91418Seeder::class,
+            ReplayDraftOrderPatch91418Seeder::class,
+
             // Esports: each league's latest 40 replays
             BattletagsNGSSeeder::class,
             TeamsNGSSeeder::class,
@@ -154,6 +162,10 @@ class DatabaseSeeder extends Seeder
             ScoresNutCupSeeder::class,
             TalentsNutCupSeeder::class,
             ReplayBansNutCupSeeder::class,
+
+            // Last: hp.games on the analyticaldb, built from the sample games above
+            AnalyticalDbGamesSeeder::class,
+            AnalyticalDbExperienceSeeder::class,
         ]);
     }
 }

@@ -177,9 +177,12 @@
                 "buildData": {
                     "wins": null,
                     "losses": null,
-                    "total_filter_type": null
+                    "total_filter_type": null,
+                    "weight_squared": null,
+                    "full_games": null
                 },
                 "win_rate": null,
+                "confidence_interval": null,
                 "total_filter_type": null
             }
         }

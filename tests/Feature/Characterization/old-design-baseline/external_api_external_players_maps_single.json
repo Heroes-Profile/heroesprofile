@@ -652,6 +652,7 @@
                             "raw_description": null,
                             "is_quest": null
                         },
+                        "mmr_status": null,
                         "player_mmr": null,
                         "hero_mmr": null,
                         "role_mmr": null,

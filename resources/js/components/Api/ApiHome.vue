@@ -135,7 +135,7 @@ export default {
   data(){
     return {
       directIntegrationInfo: "Calling the API live each time one of your users loads a page or clicks a button. Without it, your project must store what it retrieves and serve its users from that copy, so their activity never reaches our API.",
-      activeJobsInfo: "A call that isn't cached starts a job and answers 202. That job is active until it finishes, and this is how many your account can have active at once. Cached answers come straight back and don't count.",
+      activeJobsInfo: "A call still running after 10 seconds moves to a job and answers 202. That job is active until it finishes, and this is how many your account can have active at once. Calls that answer directly don't count.",
       taglines: {
         basic: this.$t('For one player'),
         intermediate: this.$t('For small apps'),

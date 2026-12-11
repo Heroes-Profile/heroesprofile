@@ -296,7 +296,7 @@
 
       <!-- The table is what's loading, so the message sits on its tab -->
       <panel-box title="Hero Win Rates" :skeleton="true" class="relative md:!rounded-tl-none">
-        <loading-component :compact="true" :tab="true" :textoverride="true">{{ loadingMessage }}</loading-component>
+        <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading hero stats...') }}</loading-component>
         <template #right>
           <div class="ml-auto flex flex-wrap items-center gap-4">
             <column-info :skeleton="true"></column-info>
@@ -472,15 +472,6 @@ export default {
         !this.isSLRank
       );
 
-    },
-    loadingMessage() {
-      if (this.determineIfVeryLargeData()) {
-        return this.$t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.');
-      }
-      if (this.determineIfLargeData()) {
-        return this.$t('Large amount of data. Please be patient.');
-      }
-      return this.$t('Loading hero stats...');
     },
     tierStatTabs() {
       const tabs = [
@@ -872,18 +863,6 @@ export default {
         this.getTalentBuildData(hero);
       }
       this.toggletalentbuilds[hero] = !this.toggletalentbuilds[hero];
-    },
-    determineIfLargeData(){
-      if(this.timeframetype == "major" || this.timeframetype == "major_grouped" || this.timeframe.length >= 3 || this.statfilter != "win_rate"){
-        return  true;
-      }
-      return false;
-    },
-    determineIfVeryLargeData(){
-      if((this.timeframetype == "major" || this.timeframetype == "major_grouped") && this.timeframe && this.timeframe.length > 1){
-        return true;
-      }
-      return false;
     },
     getGlobalTalentsURL(hero){
       var url = "";

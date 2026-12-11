@@ -11,10 +11,10 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
 use App\Support\GlobalCacheKey;
 use App\Support\PartyCombinations;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerPartyController extends Controller
@@ -118,58 +118,29 @@ class PlayerPartyController extends Controller
         $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
         $hero = $request['hero'];
 
-        // One row per player in each of the player's games.
-        $rows = DB::table('replay')
-            ->select('replay.replayID', 'self.team AS self_team', 'self.winner', 'everyone.team', 'everyone.stack_size')
-            ->join('player AS self', 'self.replayID', '=', 'replay.replayID')
-            ->join('player AS everyone', 'everyone.replayID', '=', 'replay.replayID')
-            ->where('self.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->whereIn('game_type', $gameType)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('self.hero', $hero);
-            })
-            ->get();
+        $where = implode(' AND ', array_filter([
+            'blizz_id = '.(int) $blizz_id,
+            'region = '.(int) $region,
+            $gameType ? 'game_type IN ('.AnalyticalDb::ints($gameType).')' : '1 = 0',
+            $this->globalDataService->seasonsOrDateRangeSql($season, $startDate, $endDate),
+            'is_duplicate = 0',
+            is_null($gameMap) ? null : ($gameMap ? 'game_map IN ('.AnalyticalDb::ints($gameMap).')' : '1 = 0'),
+            is_null($hero) ? null : 'hero = '.(int) $hero,
+        ]));
 
-        // Players per group size on each team, as 5-stack, 4, 3, 2, solo.
-        $games = [];
-        foreach ($rows as $row) {
-            $game = &$games[$row->replayID];
-            $game ??= [
-                'self_team' => $row->self_team,
-                'winner' => $row->winner,
-                'teams' => [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
-            ];
-
-            // Old replays have no party data. Leaving those players out means
-            // the team won't add up to five, so the game is skipped below.
-            if ($row->stack_size === null || $row->stack_size === '') {
-                unset($game);
-
-                continue;
-            }
-
-            // A solo player is stored as stack_size 0 or 1.
-            $size = max((int) $row->stack_size, 1);
-            if ($size <= 5 && isset($game['teams'][$row->team])) {
-                $game['teams'][$row->team][5 - $size]++;
-            }
-            unset($game);
-        }
-        unset($rows);
+        // Players per group size on each team, as 5-stack, 4, 3, 2, solo. Old replays have no
+        // party data, so a game with a player missing it is left out.
+        $combos = AnalyticalDb::rows("SELECT team_stack_value AS ally, enemy_stack_value AS enemy,
+                countIf(winner = 1) AS wins, countIf(winner != 1) AS losses
+            FROM hp.games WHERE {$where} AND replay_id NOT IN (
+                SELECT replay_id FROM hp.games WHERE stack_size IS NULL AND replay_id IN (SELECT replay_id FROM hp.games WHERE {$where}))
+            GROUP BY ally, enemy");
 
         $returnData = [];
 
-        foreach ($games as $game) {
-            $allyCombo = implode('', $game['teams'][$game['self_team']]);
-            $enemyCombo = implode('', $game['teams'][1 - $game['self_team']]);
+        foreach ($combos as $row) {
+            $allyCombo = $row->ally;
+            $enemyCombo = $row->enemy;
 
             // Games whose party sizes don't add up to a known setup are left out.
             $comboType = PartyCombinations::SECTIONS[$allyCombo] ?? null;
@@ -188,7 +159,8 @@ class PlayerPartyController extends Controller
                 'stack_size_name' => PartyCombinations::name($enemyCombo),
             ];
 
-            $returnData[$comboType][$combo][$game['winner'] == 1 ? 'wins' : 'losses']++;
+            $returnData[$comboType][$combo]['wins'] += (int) $row->wins;
+            $returnData[$comboType][$combo]['losses'] += (int) $row->losses;
         }
 
         // Same section order as the global endpoint, solo first.

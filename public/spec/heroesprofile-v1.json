@@ -465,7 +465,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -537,7 +537,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1167,7 +1167,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -1239,7 +1239,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1624,7 +1624,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -1696,7 +1696,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2195,7 +2195,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -2267,7 +2267,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2908,7 +2908,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -2980,7 +2980,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4032,7 +4032,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -4104,7 +4104,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4536,7 +4536,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -4608,7 +4608,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5711,7 +5711,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -5783,7 +5783,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6388,7 +6388,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -6460,7 +6460,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7374,7 +7374,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -7446,7 +7446,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -60041,7 +60041,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -60113,7 +60113,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -61276,7 +61276,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -61348,7 +61348,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -61447,7 +61447,7 @@
                         }
                     },
                     "422": {
-                        "description": "The query ran past 45 minutes and was stopped. Narrow the original call and make it again. Codes: `query_too_large`.",
+                        "description": "The query ran past its time limit and was stopped. Narrow the original call and make it again. Codes: `query_too_large`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -81047,7 +81047,7 @@
                         }
                     },
                     "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
+                        "description": "The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.",
                         "headers": {
                             "Location": {
                                 "description": "Where to collect the result.",
@@ -81119,7 +81119,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (long-running calls still in a job). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -83554,38 +83554,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -83617,7 +83585,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -83627,7 +83595,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -84477,38 +84445,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -84540,7 +84476,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -84550,7 +84486,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -85719,38 +85655,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -85782,7 +85686,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -85792,7 +85696,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -88321,38 +88225,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -88384,7 +88256,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -88394,7 +88266,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -89546,38 +89418,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -89609,7 +89449,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -89619,7 +89459,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -92312,38 +92152,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -92375,7 +92183,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -92385,7 +92193,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -93354,38 +93162,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -93417,7 +93193,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -93427,7 +93203,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -98779,38 +98555,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -98842,7 +98586,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -98852,7 +98596,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -100020,38 +99764,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -100083,7 +99795,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -100093,7 +99805,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -102924,38 +102636,6 @@
                             }
                         }
                     },
-                    "202": {
-                        "description": "The result was not cached. Poll the job for it — polling costs no quota.",
-                        "headers": {
-                            "Location": {
-                                "description": "Where to collect the result.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            },
-                            "Retry-After": {
-                                "description": "Suggested seconds between polls.",
-                                "schema": {
-                                    "type": "integer"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "job_id": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "job_id"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No key, or a key that is not recognised. Codes: `unauthenticated`.",
                         "content": {
@@ -102987,7 +102667,7 @@
                         }
                     },
                     "422": {
-                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`, `query_too_large`.",
+                        "description": "A parameter is missing or not accepted. Codes: `invalid_parameters`, `missing_*`, `unknown_*`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -102997,7 +102677,7 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests: the per-minute limit, the weekly allowance, or the account's active job limit (uncached calls still running). See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`, `too_many_active_jobs`.",
+                        "description": "Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`. Codes: `rate_limited`, `quota_exceeded`.",
                         "content": {
                             "application/json": {
                                 "schema": {

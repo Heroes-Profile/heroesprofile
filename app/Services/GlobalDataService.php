@@ -27,6 +27,8 @@ use App\Models\SeasonDate;
 use App\Models\SeasonGameVersion;
 use App\Models\SiteNotice;
 use App\Rules\SlRankInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
 use App\Support\GlobalCacheWindow;
@@ -59,6 +61,9 @@ class GlobalDataService
     /** How far behind the newest date_added incremental player caches count, so every replay they count is fully written */
     public const COUNT_LAG_SECONDS = 300;
 
+    // About a week of uploads
+    private const RECENT_REPLAYS = 50000;
+
     // Past this many replays added site-wide since a cache's cutoff, the check for newer games walks the player's own games
     private const NEWER_REPLAY_WINDOW = 250000;
 
@@ -82,7 +87,7 @@ class GlobalDataService
     public const MINIMUM_GLOBALS_PATCH_OLDEST = '2.47.0.75589';
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
-    private const HERO_WIN_RATES_ALL_CACHE_VERSION = 1;
+    private const HERO_WIN_RATES_ALL_CACHE_VERSION = 2;
 
     // Also bump when a filter list gains an option: the live sites share this cache with their own lists
     private const FILTER_DATA_CACHE_VERSION = 5;
@@ -603,7 +608,7 @@ class GlobalDataService
         return (int) Cache::memo()->remember('max_replay_id', 300, function () {
             Cache::put('max_replay_id_at', now()->timestamp, 300);
 
-            return Replay::max('replayID') ?? 0;
+            return (int) AnalyticalDb::rows('SELECT replay_id FROM hp.games ORDER BY replay_id DESC LIMIT 1')->first()?->replay_id;
         });
     }
 
@@ -699,9 +704,7 @@ class GlobalDataService
     public function getLatestGameDate()
     {
         return Cache::memo()->remember('global_latest_game_date', 300, function () {
-            return Replay::where('game_date', '<=', now())
-                ->orderByDesc('game_date')
-                ->value('game_date');
+            return $this->newestInRecentReplays('game_date', "game_date <= '".now()->toDateTimeString()."'");
         });
     }
 
@@ -769,7 +772,7 @@ class GlobalDataService
 
     public function canViewMatchReplay(int $replayID): bool
     {
-        $gameType = Replay::where('replayID', $replayID)->value('game_type');
+        $gameType = AnalyticalDb::rows('SELECT game_type FROM hp.games WHERE replay_id = '.$replayID.' LIMIT 1')->first()?->game_type;
 
         if ($gameType === null) {
             return false;
@@ -796,12 +799,8 @@ class GlobalDataService
             return false;
         }
 
-        return Player::query()
-            ->join('replay', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.replayID', $replayID)
-            ->where('player.blizz_id', $user->blizz_id)
-            ->where('replay.region', $user->region)
-            ->exists();
+        return AnalyticalDb::rows('SELECT 1 AS played FROM hp.games WHERE replay_id = '.$replayID
+            .' AND blizz_id = '.(int) $user->blizz_id.' AND region = '.(int) $user->region.' LIMIT 1')->isNotEmpty();
     }
 
     public function getPlayerLoadSettings()
@@ -1254,11 +1253,12 @@ class GlobalDataService
     {
         $heroData = $this->getHeroesByID();
 
-        return DB::table($schema.'.replay_bans')
-            ->select('team', 'hero')
-            ->where('replayID', $replayID)
-            ->orderBy('ban_id')
-            ->get()
+        $bans = $schema === 'heroesprofile'
+            ? collect(AnalyticalDb::rows('SELECT bans FROM hp.games WHERE replay_id = '.(int) $replayID.' LIMIT 1')->first()?->bans ?? [])
+                ->map(fn ($ban) => (object) ['team' => (int) $ban['team'], 'hero' => (int) $ban['hero']])
+            : DB::table($schema.'.replay_bans')->select('team', 'hero')->where('replayID', $replayID)->orderBy('ban_id')->get();
+
+        return $bans
             ->groupBy('team')
             ->map(function ($teamGroup) use ($heroData) {
                 return $teamGroup->map(function ($replayBan) use ($heroData) {
@@ -1284,11 +1284,14 @@ class GlobalDataService
     {
         $heroData = $this->getHeroesByID();
 
-        return DB::table($schema.'.replay_draft_order')
-            ->select('pick_number', 'type', 'player_slot', 'hero')
-            ->where('replayID', $replayID)
-            ->orderBy('pick_number')
-            ->get()
+        $draft = $schema === 'heroesprofile'
+            ? collect(AnalyticalDb::rows('SELECT draft_order FROM hp.games WHERE replay_id = '.(int) $replayID.' LIMIT 1')->first()?->draft_order ?? [])
+                ->map(fn ($pick) => (object) ['pick_number' => (int) $pick['pick_number'], 'type' => (string) $pick['type'],
+                    'player_slot' => $pick['player_slot'] === null ? null : (int) $pick['player_slot'], 'hero' => (int) $pick['hero']])
+            : DB::table($schema.'.replay_draft_order')->select('pick_number', 'type', 'player_slot', 'hero')
+                ->where('replayID', $replayID)->orderBy('pick_number')->get();
+
+        return $draft
             ->map(function ($row) use ($heroData) {
                 $row->type = (int) $row->type === 0 ? 'Ban' : 'Pick';
                 // Hero 0 is a slot that timed out without a selection.
@@ -1361,6 +1364,32 @@ class GlobalDataService
         });
     }
 
+    /** applySeasonsOrDateRange() as an hp.games condition ('1' when there's no filter) */
+    public function seasonsOrDateRangeSql($seasons, $startDate = null, $endDate = null, string $column = 'game_date'): string
+    {
+        if ($startDate || $endDate) {
+            $parts = [];
+            if ($startDate) {
+                $parts[] = "$column >= '".Carbon::parse($startDate)->toDateTimeString()."'";
+            }
+            if ($endDate) {
+                $parts[] = "$column < '".Carbon::parse($endDate)->addDay()->toDateString()."'";
+            }
+
+            return implode(' AND ', $parts);
+        }
+
+        $seasonIds = collect((array) $seasons)->reject(fn ($season) => is_null($season) || $season === 'All');
+        $seasonDates = $seasonIds->isEmpty() ? collect() : $this->getSeasonsData()->whereIn('id', $seasonIds->all());
+
+        if ($seasonDates->isEmpty()) {
+            return '1';
+        }
+
+        return '('.$seasonDates->map(fn ($season) => "($column >= '".Carbon::parse($season->start_date)->toDateTimeString()
+            ."' AND $column < '".Carbon::parse($season->end_date)->toDateTimeString()."')")->implode(' OR ').')';
+    }
+
     /**
      * Leaves out replays recorded in replay_duplicates (a second copy of a game
      * already stored). `$column` is the query's replayID column.
@@ -1405,17 +1434,24 @@ class GlobalDataService
                 ? GameType::whereIn('short_name', (array) $game_type)->pluck('type_id')->toArray()
                 : null;
 
-            return DB::table('replay')
-                ->join('player', 'player.replayID', '=', 'replay.replayID')
-                ->where('player.blizz_id', $blizz_id)
-                ->where('replay.region', $region)
-                ->when($gameTypeIds, fn ($q) => $q->whereIn('game_type', $gameTypeIds))
-                ->tap(function ($q) use ($season, $startDate, $endDate) {
-                    $this->applySeasonsOrDateRange($q, $season, $startDate, $endDate);
-                })
-                ->tap(fn ($q) => $this->excludeDuplicateReplays($q))
-                ->max('replay.replayID');
+            $id = AnalyticalDb::rows('SELECT max(replay_id) AS latest FROM hp.games WHERE blizz_id = '.(int) $blizz_id.' AND region = '.(int) $region
+                .($gameTypeIds ? ' AND game_type IN ('.AnalyticalDb::ints($gameTypeIds).')' : '')
+                .' AND '.$this->seasonsOrDateRangeSql($season, $startDate, $endDate).' AND is_duplicate = 0 HAVING count() > 0')->first()?->latest;
+
+            return $id === null ? null : (int) $id;
         });
+    }
+
+    /**
+     * Newest value of a date column among the most recent replays. A max() over hp.games reads all of it (7 s for
+     * date_added); a replay_id range reads the by_replay projection in milliseconds.
+     */
+    private function newestInRecentReplays(string $column, string $where = '1'): ?string
+    {
+        return AnalyticalDb::rows(
+            "SELECT toString(maxOrNull($column)) AS newest FROM hp.games
+             WHERE replay_id > (SELECT replay_id FROM hp.games ORDER BY replay_id DESC LIMIT 1) - ".self::RECENT_REPLAYS." AND $where"
+        )->first()?->newest;
     }
 
     /**
@@ -1425,7 +1461,7 @@ class GlobalDataService
      */
     public function countCutoff(): ?string
     {
-        $newest = DB::table('replay')->max('date_added');
+        $newest = $this->newestInRecentReplays('date_added');
 
         return $newest ? Carbon::parse($newest)->subSeconds(self::COUNT_LAG_SECONDS)->toDateTimeString() : null;
     }
@@ -2503,21 +2539,28 @@ class GlobalDataService
 
     public function executeAllHeroesGlobalWinRates(Request $request)
     {
-        $data = GlobalHeroStats::query()
-            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', 'global_hero_stats.hero')
-            ->select('heroes.name', 'heroes.short_name', 'heroes.id as hero_id', 'global_hero_stats.win_loss', 'heroes.new_role as role')
-            ->selectRaw('SUM(global_hero_stats.games_played) as games_played')
-            ->filterByGameVersion(SeasonGameVersion::whereIn('game_version', $this->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']))->pluck('id')->toArray())
-            ->filterByGameType($this->getGameTypeFilterValues($request['game_type']))
-            ->filterByLeagueTier($request['league_tier'])
-            ->filterByHeroLeagueTier($request['hero_league_tier'])
-            ->filterByRoleLeagueTier($request['role_league_tier'])
-            ->filterByGameMap($this->getGameMapFilterValues($request['game_map']))
-            ->filterByHeroLevel($request['hero_level'])
-            ->excludeMirror($request['mirror'])
-            ->filterByRegion($this->getRegionFilterValues($request['region']))
-            ->groupBy('global_hero_stats.hero', 'global_hero_stats.win_loss')
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters(
+            SeasonGameVersion::whereIn('game_version', $this->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']))->pluck('id')->toArray(),
+            $this->getGameTypeFilterValues($request['game_type']),
+            $request['league_tier'],
+            $request['hero_league_tier'],
+            $request['role_league_tier'],
+            $this->getGameMapFilterValues($request['game_map']),
+            $request['hero_level'],
+            $request['mirror'],
+            $this->getRegionFilterValues($request['region']),
+        );
+
+        $heroes = $this->getHeroes()->keyBy('id');
+        $data = AnalyticalDb::rows('SELECT hero AS hero_id, winner AS win_loss, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY hero, winner')
+            ->filter(fn ($row) => $heroes->has($row->hero_id))
+            ->map(function ($row) use ($heroes) {
+                $row->name = $heroes[$row->hero_id]->name;
+                $row->short_name = $heroes[$row->hero_id]->short_name;
+                $row->role = $heroes[$row->hero_id]->new_role;
+
+                return $row;
+            });
 
         $sorted = $data->sortBy(function ($item) {
             return [$item->name, $item->win_loss];
@@ -2526,7 +2569,7 @@ class GlobalDataService
         return $this->combineData($sorted);
     }
 
-    private function combineData($data)
+    protected function combineData($data)
     {
         $totalGamesPlayed = collect($data)->sum('games_played') / 10;
 

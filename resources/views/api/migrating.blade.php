@@ -44,7 +44,7 @@
       <li>{{ __('Send your key as') }} <code class="text-lteal">Authorization: Bearer &lt;key&gt;</code> {{ __('instead of') }} <code>?api_token=</code></li>
       <li>{{ __('Create a new key here — old keys do not carry over, and this one is shown once') }}</li>
       <li>{{ __('Most paths changed shape. The') }} <a href="/Api/Docs" class="link-text text-lteal hover:text-white">{{ __('docs') }}</a> {{ __('list every one') }}</li>
-      <li>{{ __('Global statistics can answer') }} <code class="text-lteal">202</code> {{ __('with a job to poll instead of data') }}</li>
+      <li>{{ __('Global statistics answer directly, but one that runs unusually long answers') }} <code class="text-lteal">202</code> {{ __('with a job to poll instead of data') }}</li>
     </ul>
 
     </section>
@@ -242,11 +242,11 @@
       {{ __('This is the one change with no equivalent in the old API, and the one most likely to look like a failure if you are not expecting it.') }}
     </p>
     <p>
-      {{ __('Global statistics aggregate across every match in a patch. When the answer is not already cached that query can run for') }} <strong>{{ __('several minutes') }}</strong>{{ __('. The old API simply held the connection open, which meant it often exceeded the client\'s own timeout and returned nothing after tying up a worker for the whole wait. Neither side got anything useful.') }}
+      {{ __('Global statistics aggregate across every match in a patch. Almost every call now answers in a few seconds, but an unusually large one can still run long. The old API simply held the connection open, which meant a long query often exceeded the client\'s own timeout and returned nothing after tying up a worker for the whole wait. Neither side got anything useful.') }}
     </p>
     <p>
-      {{ __('So v1 does not wait. A cached answer comes straight back as') }}
-      <code class="text-lteal">200</code>{{ __(', exactly as before — which is what most calls get. A cache miss starts the work in the background and hands you a job to collect it from.') }}
+      {{ __('So v1 waits up to 10 seconds. An answer ready by then comes straight back as') }}
+      <code class="text-lteal">200</code>{{ __(', which is what almost every call gets. A query still running after that moves to the background and hands you a job to collect it from.') }}
     </p>
 
     <h4 class="text-[max(1.0625rem,16px)] font-semibold leading-[1.17] text-lteal">{{ __('1. Your call returns 202') }}</h4>
@@ -297,7 +297,7 @@ Retry-After: 10
         <tr>
           <td>422</td>
           <td><code>query_too_large</code></td>
-          <td>{{ __('The query ran for more than 45 minutes and was stopped. Narrow the call — a shorter timeframe, or fewer game types, leagues, maps or heroes. The same call is refused straight away for 24 hours.') }}</td>
+          <td>{{ __('The query ran past its time limit and was stopped. Narrow the call — a shorter timeframe, or fewer game types, leagues, maps or heroes. The same call is refused straight away for 24 hours.') }}</td>
         </tr>
       </tbody>
     </table>
@@ -307,9 +307,9 @@ Retry-After: 10
       <li>{{ __('Treat') }} <code>202</code> {{ __('as success-in-progress, not an error. Anything checking') }} <code>status === 200</code> {{ __('will drop these on the floor.') }}</li>
       <li>{{ __('Follow') }} <code>Location</code> {{ __('rather than building the job URL yourself.') }}</li>
       <li>{{ __('Respect') }} <code>Retry-After</code>{{ __('. Polling every 10 seconds is free; polling every 100ms is a rate limit waiting to happen — the per-key limiter still applies to job polls.') }}</li>
-      <li>{{ __('Give up after a sensible ceiling. A cold query is minutes, not hours.') }}</li>
+      <li>{{ __('Give up after a sensible ceiling. A job finishes within a minute or fails.') }}</li>
       <li>{{ __('Don\'t start every query at once. Each account can have 3 active jobs on Basic, 5 on Intermediate and 10 on Developer; past that a new cold call answers') }} <code>429 too_many_active_jobs</code>{{ __('. Start more as earlier ones finish.') }}</li>
-      <li>{{ __('Once one caller has warmed a patch, everyone gets') }} <code>200</code> {{ __('for it. In steady use the 202 path is uncommon.') }}</li>
+      <li>{{ __('In steady use the 202 path is rare: almost every call answers') }} <code>200</code> {{ __('straight away.') }}</li>
     </ul>
 
     <h3 class="text-xl font-bold leading-[1.17] text-white">{{ __('Match length is a number') }}</h3>

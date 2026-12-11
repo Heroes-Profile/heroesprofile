@@ -55,7 +55,6 @@ class GlobalDebugController extends Controller
                     'connection' => 'heroesprofile_globals',
                 ],
                 'analyticaldb' => [
-                    'pages' => AnalyticalDb::pagesEnabled(),
                     'host' => config('database.connections.analyticaldb.host'),
                     'database' => config('database.connections.analyticaldb.database'),
                     'username' => config('database.connections.analyticaldb.username'),

@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Tools;
 use App\Http\Controllers\Global\GlobalsInputValidationController;
 use App\Models\HeroesDataTalent;
 use App\Models\Map;
-use App\Models\Replay;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -64,7 +64,8 @@ class RandomizeMeController extends GlobalsInputValidationController
         $regionMap = $this->globalDataService->getRegionIDtoString();
         $mapData = Map::all()->keyBy('map_id');
 
-        $row = $rows->random();
+        // mt_rand, unlike Collection::random(), can be seeded by tests
+        $row = $rows->values()[mt_rand(0, $rows->count() - 1)];
 
         $build = [
             'level_one' => $row->level_one ? $talentData[$row->level_one] ?? null : null,
@@ -86,26 +87,15 @@ class RandomizeMeController extends GlobalsInputValidationController
 
     private function recentBuilds($heroId, $gameType)
     {
-        return Replay::query()
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag')
-                    ->where('talents.level_twenty', '!=', 0);
-            })
-            ->select(
-                'talents.level_one', 'talents.level_four', 'talents.level_seven', 'talents.level_ten',
-                'talents.level_thirteen', 'talents.level_sixteen', 'talents.level_twenty',
-                'replay.game_type', 'replay.region', 'replay.game_map', 'replay.replayID'
-            )
-            ->where('player.hero', $heroId)
-            ->when($gameType, fn ($query) => $query->where('replay.game_type', $gameType), fn ($query) => $query->where('replay.game_type', '!=', 0))
-            // player.hero has no index, so without a floor a rarely played hero walks
-            // replay by date through the entire history.
-            ->where('replay.game_date', '>=', now()->subDays(30))
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->orderByDesc('replay.game_date')
-            ->limit(1000)
-            ->get();
+        $gameTypes = $gameType ? 'game_type IN ('.AnalyticalDb::ints($gameType).')' : 'game_type != 0';
+
+        // Fully ordered, so the same games give the same candidates
+        return AnalyticalDb::rows('SELECT level_one, level_four, level_seven, level_ten, level_thirteen, level_sixteen, level_twenty,
+                game_type, region, game_map, replay_id AS replayID
+            FROM hp.games
+            WHERE hero = '.(int) $heroId.' AND '.$gameTypes." AND game_date >= '".now()->subDays(30)->toDateTimeString()."'
+                AND is_duplicate = 0 AND level_twenty != 0
+            ORDER BY game_date DESC, replay_id DESC, blizz_id
+            LIMIT 1000");
     }
 }

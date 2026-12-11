@@ -7,12 +7,12 @@ use App\Models\BattlenetAccount;
 use App\Models\BattlenetAccountFlair;
 use App\Models\Battletag;
 use App\Services\LocalizedGameStrings;
+use App\Support\AnalyticalDb;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class XalatathRecapController extends Controller
@@ -252,21 +252,12 @@ class XalatathRecapController extends Controller
     // This player's own Xal'atath games, optionally in one game mode.
     private function contributionView($user, Carbon $startsAt, Carbon $endsAt, ?int $gameType): array
     {
-        // player(blizz_id, hero) keeps this cheap.
-        $games = fn () => DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->where('player.blizz_id', $user->blizz_id)
-            ->where('player.hero', self::HERO_ID)
-            ->where('replay.region', $user->region)
-            ->where('replay.game_type', '<>', 0)
-            ->when($gameType !== null, fn ($query) => $query->where('replay.game_type', $gameType))
-            ->where('replay.game_date', '>=', $startsAt)
-            ->where('replay.game_date', '<', $endsAt)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query));
+        // Their own games on her, from the by_player projection
+        $mine = 'blizz_id = '.(int) $user->blizz_id.' AND region = '.(int) $user->region.' AND hero = '.self::HERO_ID
+            .' AND game_type != 0'.($gameType !== null ? ' AND game_type = '.(int) $gameType : '')
+            ." AND game_date >= '".$startsAt->toDateTimeString()."' AND game_date < '".$endsAt->toDateTimeString()."' AND is_duplicate = 0";
 
-        $row = $games()
-            ->selectRaw('COUNT(*) AS games, COALESCE(SUM(player.winner), 0) AS wins')
-            ->first();
+        $row = AnalyticalDb::rows('SELECT count() AS games, sum(winner) AS wins FROM hp.games WHERE '.$mine)->first();
 
         $view = [
             'games' => (int) $row->games,
@@ -284,11 +275,8 @@ class XalatathRecapController extends Controller
         // Per-mode chips only on the All card.
         if ($gameType === null) {
             $gameTypes = $this->globalDataService->getGameTypes()->pluck('name', 'type_id');
-            $view['modes'] = $games()
-                ->groupBy('replay.game_type')
-                ->selectRaw('replay.game_type, COUNT(*) AS games, SUM(player.winner) AS wins')
-                ->orderByDesc('games')
-                ->get()
+            $view['modes'] = AnalyticalDb::rows('SELECT game_type, count() AS games, sum(winner) AS wins FROM hp.games WHERE '.$mine
+                .' GROUP BY game_type ORDER BY games DESC, game_type')
                 ->map(fn ($mode) => [
                     'name' => $gameTypes[$mode->game_type] ?? (string) $mode->game_type,
                     'games' => (int) $mode->games,
@@ -298,18 +286,9 @@ class XalatathRecapController extends Controller
         }
 
         $levels = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
-        $buildQuery = $games()->join('talents', function ($join) {
-            $join->on('talents.replayID', '=', 'player.replayID')
-                ->on('talents.battletag', '=', 'player.battletag');
-        });
-        foreach ($levels as $level) {
-            $buildQuery->where("talents.{$level}", '>', 0);
-        }
-        $build = $buildQuery
-            ->groupBy(array_map(fn ($level) => "talents.{$level}", $levels))
-            ->selectRaw(implode(', ', array_map(fn ($level) => "talents.{$level}", $levels)).', COUNT(*) AS games, SUM(player.winner) AS wins')
-            ->orderByDesc('games')
-            ->first();
+        $build = AnalyticalDb::rows('SELECT '.implode(', ', $levels).', count() AS games, sum(winner) AS wins FROM hp.games WHERE '.$mine
+            .' AND has_talents = 1 AND '.implode(' AND ', array_map(fn ($level) => "{$level} > 0", $levels))
+            .' GROUP BY '.implode(', ', $levels).' ORDER BY games DESC, '.implode(', ', $levels).' LIMIT 1')->first();
 
         if ($build) {
             $talents = $this->globalDataService->getAllTalentsKeyed();
@@ -322,19 +301,18 @@ class XalatathRecapController extends Controller
 
         // Most common heroes beside and against them, with their win rate in those games.
         $heroes = $this->globalDataService->getHeroesByID();
-        $mates = $games()
-            ->join('player as other', function ($join) {
-                $join->on('other.replayID', '=', 'player.replayID')
-                    ->on('other.battletag', '<>', 'player.battletag');
-            })
-            ->where('other.hero', '<>', self::HERO_ID)
-            ->groupByRaw('relation, other.hero')
-            ->selectRaw("IF(other.team = player.team, 'ally', 'enemy') AS relation, other.hero, COUNT(*) AS games, SUM(player.winner) AS wins")
-            ->get();
+        $mates = AnalyticalDb::rows("SELECT if(other.team = me.team, 'ally', 'enemy') AS relation, other.hero AS hero, count() AS games,
+                sum(me.winner) AS wins
+            FROM (SELECT replay_id, battletag, team, winner FROM hp.games WHERE ".$mine.') AS me
+            INNER JOIN (SELECT replay_id, battletag, team, hero FROM hp.games
+                WHERE replay_id IN (SELECT replay_id FROM hp.games WHERE '.$mine.') AND hero != '.self::HERO_ID.') AS other
+                ON other.replay_id = me.replay_id
+            WHERE other.battletag != me.battletag
+            GROUP BY relation, hero');
 
         foreach (['ally' => 'allies', 'enemy' => 'enemies'] as $relation => $key) {
             $view[$key] = $mates->where('relation', $relation)
-                ->sortByDesc('games')
+                ->sortBy([['games', 'desc'], ['hero', 'asc']])
                 ->take(3)
                 ->map(fn ($mate) => [
                     'hero' => $heroes->get($mate->hero),
@@ -356,48 +334,23 @@ class XalatathRecapController extends Controller
      */
     private function facedXalatath($user, Carbon $startsAt, Carbon $endsAt): array
     {
-        $rows = DB::connection('heroesprofile')->select('
-            SELECT r.game_type,
-                   COUNT(*) AS games,
-                   SUM(LEAST(su.deaths, su.deaths * x.takedowns / NULLIF(td.team_deaths, 0))) AS involved,
-                   SUM(LEAST(su.deaths, su.deaths * x.kills / NULLIF(td.team_deaths, 0))) AS killing_blows
-            FROM player me
-            JOIN replay r ON r.replayID = me.replayID
-            JOIN scores su ON su.replayID = me.replayID AND su.battletag = me.battletag
-            JOIN (
-                SELECT xp.replayID, xp.team, SUM(sx.takedowns) AS takedowns, SUM(sx.kills) AS kills
-                FROM player xp
-                JOIN scores sx ON sx.replayID = xp.replayID AND sx.battletag = xp.battletag
-                WHERE xp.hero = ? AND xp.replayID IN (
-                    SELECT mine.replayID FROM player mine
-                    JOIN replay mr ON mr.replayID = mine.replayID
-                    WHERE mine.blizz_id = ? AND mr.game_date >= ? AND mr.game_date < ?
-                )
-                GROUP BY xp.replayID, xp.team
-            ) x ON x.replayID = me.replayID AND x.team <> me.team
-            JOIN (
-                SELECT tp.replayID, tp.team, SUM(ts.deaths) AS team_deaths
-                FROM player tp
-                JOIN scores ts ON ts.replayID = tp.replayID AND ts.battletag = tp.battletag
-                WHERE tp.replayID IN (
-                    SELECT mine.replayID FROM player mine
-                    JOIN replay mr ON mr.replayID = mine.replayID
-                    WHERE mine.blizz_id = ? AND mr.game_date >= ? AND mr.game_date < ?
-                )
-                GROUP BY tp.replayID, tp.team
-            ) td ON td.replayID = me.replayID AND td.team = me.team
-            WHERE me.blizz_id = ?
-              AND r.region = ?
-              AND r.game_type <> 0
-              AND r.game_date >= ?
-              AND r.game_date < ?
-              AND NOT EXISTS (SELECT 1 FROM replay_duplicates d WHERE d.replayID = r.replayID)
-            GROUP BY r.game_type
-        ', [
-            self::HERO_ID, $user->blizz_id, $startsAt, $endsAt,
-            $user->blizz_id, $startsAt, $endsAt,
-            $user->blizz_id, $user->region, $startsAt, $endsAt,
-        ]);
+        // Their games on any hero; Xal'atath's takedowns and kills on the other team; their own team's deaths. A
+        // team with no deaths gives no share (MySQL's NULLIF; ClickHouse's least() would skip the NULL).
+        $mine = 'blizz_id = '.(int) $user->blizz_id." AND game_date >= '".$startsAt->toDateTimeString()
+            ."' AND game_date < '".$endsAt->toDateTimeString()."'";
+        $rows = AnalyticalDb::rows('SELECT me.game_type AS game_type, count() AS games,
+                sum(if(td.team_deaths = 0, NULL, least(me.deaths, me.deaths * x.takedowns / td.team_deaths))) AS involved,
+                sum(if(td.team_deaths = 0, NULL, least(me.deaths, me.deaths * x.kills / td.team_deaths))) AS killing_blows
+            FROM (SELECT replay_id, team, game_type, deaths FROM hp.games
+                WHERE '.$mine.' AND region = '.(int) $user->region.' AND game_type != 0 AND is_duplicate = 0 AND has_scores = 1) AS me
+            INNER JOIN (SELECT replay_id, team, sum(takedowns) AS takedowns, sum(kills) AS kills FROM hp.games
+                WHERE hero = '.self::HERO_ID.' AND has_scores = 1 AND replay_id IN (SELECT replay_id FROM hp.games WHERE '.$mine.')
+                GROUP BY replay_id, team) AS x ON x.replay_id = me.replay_id
+            INNER JOIN (SELECT replay_id, team, sum(deaths) AS team_deaths FROM hp.games
+                WHERE has_scores = 1 AND replay_id IN (SELECT replay_id FROM hp.games WHERE '.$mine.')
+                GROUP BY replay_id, team) AS td ON td.replay_id = me.replay_id AND td.team = me.team
+            WHERE x.team != me.team
+            GROUP BY game_type')->all();
 
         $byType = collect($rows)->keyBy('game_type');
         $summary = fn ($rows) => [

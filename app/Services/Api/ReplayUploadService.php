@@ -11,6 +11,7 @@ use App\Models\UploadAttemptLog;
 use App\Models\UploadedReplayData;
 use App\Models\UploadedReplayPlayer;
 use App\Models\UploaderSourceChange;
+use App\Support\AnalyticalDb;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
@@ -278,21 +279,15 @@ class ReplayUploadService
 
             $date = strtotime($gameDate);
 
-            $replayID = DB::connection('heroesprofile')->table('replay as r')
-                ->where('r.region', $region)
-                ->where('r.game_type', $gameType)
-                ->where('r.game_map', $mapId)
-                ->where('r.game_length', $length)
-                ->whereBetween('r.game_date', [
-                    date('Y-m-d H:i:s', $date - self::SAME_GAME_DATE_WINDOW),
-                    date('Y-m-d H:i:s', $date + self::SAME_GAME_DATE_WINDOW),
-                ])
-                ->whereRaw(
-                    '(SELECT COUNT(DISTINCT p.blizz_id) FROM player p WHERE p.replayID = r.replayID AND p.blizz_id IN ('.implode(',', array_fill(0, 10, '?')).')) = 10',
-                    $blizzIds,
-                )
-                ->orderBy('r.replayID')
-                ->value('r.replayID');
+            // One player's games in the window (by_player), then the rest of the match on those
+            $replayID = AnalyticalDb::rows('SELECT replay_id FROM hp.games
+                WHERE replay_id IN (SELECT replay_id FROM hp.games WHERE blizz_id = '.(int) $blizzIds[0].' AND region = '.(int) $region
+                    ." AND game_date BETWEEN '".date('Y-m-d H:i:s', $date - self::SAME_GAME_DATE_WINDOW)
+                    ."' AND '".date('Y-m-d H:i:s', $date + self::SAME_GAME_DATE_WINDOW)."')
+                    AND region = ".(int) $region.' AND game_type = '.(int) $gameType.' AND game_map = '.(int) $mapId.' AND game_length = '.(int) $length.'
+                GROUP BY replay_id
+                HAVING uniqExactIf(blizz_id, blizz_id IN ('.AnalyticalDb::ints($blizzIds).')) = 10
+                ORDER BY replay_id LIMIT 1')->first()?->replay_id;
         } catch (Throwable $e) {
             report($e);
 
@@ -374,14 +369,15 @@ class ReplayUploadService
     }
 
     /**
-     * Whether a replay has been parsed and stored.
+     * Whether a replay has been parsed and stored: the backend marks its fingerprint parsed after saving the batch,
+     * valid when the game was kept.
      *
      * The uploader polls this after an upload and opens the post-match page the
      * moment it turns true.
      */
     public function isParsed(int $replayID): bool
     {
-        return $replayID > 0 && Replay::where('replayID', $replayID)->exists();
+        return $replayID > 0 && ReplayFingerprint::where('replayID', $replayID)->where('parsed', 1)->where('valid', 1)->exists();
     }
 
     /**

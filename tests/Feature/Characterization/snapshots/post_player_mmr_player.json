@@ -1382,32 +1382,6 @@
                 "x_label": "2019-08-08 17:48:41"
             },
             {
-                "replayID": 24996324,
-                "game_date": "2019-08-06 20:36:03",
-                "game_map": 5,
-                "winner": "True",
-                "hero": {
-                    "id": 88,
-                    "name": "Qhira",
-                    "short_name": "qhira",
-                    "alt_name": "NexusHunter",
-                    "role": "",
-                    "new_role": "Melee Assassin",
-                    "type": "Melee",
-                    "release_date": "2019-08-06 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.54.3.86223",
-                    "attribute_id": "NXHU",
-                    "build_copy_name": "Qhira",
-                    "last_updated": null
-                },
-                "mmr_date_parsed": "2022-02-24 16:55:14",
-                "hero_id": 88,
-                "mmr": 2877,
-                "mmr_change": 3.9,
-                "x_label": "2019-08-06 20:36:03"
-            },
-            {
                 "replayID": 17371745,
                 "game_date": "2019-08-06 20:36:04",
                 "game_map": 5,
@@ -1432,6 +1406,32 @@
                 "mmr": 2881,
                 "mmr_change": 3.67,
                 "x_label": "2019-08-06 20:36:04"
+            },
+            {
+                "replayID": 24996324,
+                "game_date": "2019-08-06 20:36:03",
+                "game_map": 5,
+                "winner": "True",
+                "hero": {
+                    "id": 88,
+                    "name": "Qhira",
+                    "short_name": "qhira",
+                    "alt_name": "NexusHunter",
+                    "role": "",
+                    "new_role": "Melee Assassin",
+                    "type": "Melee",
+                    "release_date": "2019-08-06 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.3.86223",
+                    "attribute_id": "NXHU",
+                    "build_copy_name": "Qhira",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2022-02-24 16:55:14",
+                "hero_id": 88,
+                "mmr": 2877,
+                "mmr_change": 3.9,
+                "x_label": "2019-08-06 20:36:03"
             },
             {
                 "replayID": 17371507,

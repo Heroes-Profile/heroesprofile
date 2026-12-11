@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Characterization\SeedFixtures;
 use Tests\Feature\FeatureTestCase;
 use Tests\Support\SimulatesCloudTasks;
+use Tests\Support\TimingOutGlobalHeroStatsController;
 
 /**
- * The global stats pipeline as production runs it: cache on, async on, the query handed to
- * Cloud Tasks, the worker route running it, the page polling for the result.
+ * The global stats pipeline as production runs it: cache on, async on. Global pages answer straight from
+ * analyticaldb; a query still running after the direct time limit is handed to Cloud Tasks, the worker route
+ * runs it, the page polls for the result. Global Hero here always runs out of time on the direct try.
  */
 class GlobalAsyncQueryTest extends FeatureTestCase
 {
@@ -34,6 +36,9 @@ class GlobalAsyncQueryTest extends FeatureTestCase
         Carbon::setTestNow(Carbon::createFromTimestamp(time()));
 
         $this->setUpCloudTasks();
+
+        TimingOutGlobalHeroStatsController::$timeOut = true;
+        $this->app->bind(GlobalHeroStatsController::class, TimingOutGlobalHeroStatsController::class);
     }
 
     protected function tearDown(): void
@@ -205,7 +210,8 @@ class GlobalAsyncQueryTest extends FeatureTestCase
         $this->assertCount($total, $maps);
         $this->assertContains(self::MAP, $maps, 'results are keyed by map name');
 
-        // A map already computed is served from the child's cache key, as a single-map request would be
+        // Once a query answers in time again, a single map comes straight back with no job
+        TimingOutGlobalHeroStatsController::$timeOut = false;
         $single = $this->getJson(route('api.external.heroes.stats', [], false).'?'.http_build_query([
             'timeframe_type' => 'minor', 'timeframe' => self::MATCHUP_TALENTS_GAME_VERSION, 'game_type' => 'Storm League',
             'game_map' => self::MAP, 'api_token' => $key,

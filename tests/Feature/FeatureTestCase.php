@@ -54,6 +54,9 @@ abstract class FeatureTestCase extends TestCase
 
     protected function setUp(): void
     {
+        // The same random picks (the randomizer's build, mt_rand) every run
+        mt_srand(1);
+
         $this->afterApplicationCreated(function () {
             $this->transacting = [];
 

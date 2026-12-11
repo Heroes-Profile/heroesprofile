@@ -17,9 +17,10 @@ trait SeedFixtures
     // Global stats fixtures
     public const HERO = 'Abathur';
 
-    public const HERO_LEVEL_ONE_TALENT = 2421;
+    // Taken in the seeded Storm League games on GAME_VERSION, so the global Talents page lists it
+    public const HERO_LEVEL_ONE_TALENT = 2423;
 
-    // The seeded replays on GAME_VERSION are all ARAM; Gazlowe took this level 1 talent in 16 of them
+    // Gazlowe took this level 1 talent in 16 of the seeded ARAM replays on GAME_VERSION
     public const BUILDER_REPLAYS_HERO = 'Gazlowe';
 
     public const BUILDER_REPLAYS_TALENT = 5102;

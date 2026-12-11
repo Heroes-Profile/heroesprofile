@@ -157,9 +157,7 @@
           <template #right>
             <div v-if="timeframe && timeframe.length === 1" class="ml-auto"><column-info :skeleton="true"></column-info></div>
           </template>
-          <loading-component v-if="determineIfVeryLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.') }}</loading-component>
-          <loading-component v-else-if="determineIfLargeData()" :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
-          <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
+          <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
           <!-- The real table's columns with grey cells, scaled to the card on phones as the real one is -->
           <div ref="skeletoncontainer" class="overflow-clip max-sm:text-xs">
           <table ref="skeletontable" class="w-full rounded-table relative">
@@ -528,18 +526,6 @@ const DEFAULT_MAP_COUNT = () => {
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
         history.pushState(null, null, `${currentPath}${queryString}`);
-      },
-      determineIfLargeData(){
-        if(this.timeframetype == "major" || this.timeframetype == "major_major" || this.timeframe.length >= 3){
-          return  true;
-        }
-        return false;
-      },
-      determineIfVeryLargeData(){
-        if((this.timeframetype == "major" || this.timeframetype == "major_grouped") && this.timeframe && this.timeframe.length > 1){
-          return true;
-        }
-        return false;
       },
       redirectChangeHero(){
         window.location.href = "/Global/Hero/Maps";

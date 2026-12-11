@@ -12,6 +12,8 @@ use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
 use App\Rules\SeasonInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use App\Support\TalentBuildAllowance;
 use Illuminate\Http\Request;
@@ -135,9 +137,11 @@ class PlayerTalentsController extends Controller
             'end_date' => $endDate,
         ])));
 
-        $state = $this->globalDataService->usesProductionCaching()
-            ? $this->currentState($paramsHash, $blizz_id, $region, $filters, $fetch, $merge) ?? $this->buildState($paramsHash, $blizz_id, $region, $fetch, $merge)
-            : $this->buildState($paramsHash, $blizz_id, $region, $fetch, $merge, false);
+        $state = $this->addTalentCounts(null, $this->analyticalDbTalentRows(
+            AnalyticalDbPlayerFilters::where($blizz_id, $region, $gameType, $season, $startDate, $endDate)
+            .' AND hero = '.(int) $hero
+            .(is_null($game_map) ? '' : ' AND game_map IN ('.AnalyticalDb::ints($game_map).')')
+        ));
 
         $talentData = $this->globalDataService->getAllTalentsKeyed();
 
@@ -148,6 +152,18 @@ class PlayerTalentsController extends Controller
             'talentData' => $this->getHeroTalentData($state['talents'], $talentData),
             'buildData' => $this->playerTalentBuilds($state['builds'], $heroData[$hero], $talentData),
         ];
+    }
+
+    /**
+     * talentRows from analyticaldb's hp.games, as one row per game type and set of talents with its games and wins.
+     * Oldest replay first, so the counts fill in the order the per-game rows did.
+     */
+    private function analyticalDbTalentRows(string $where)
+    {
+        return AnalyticalDb::rows('SELECT game_type, '.implode(', ', array_keys(self::LEVELS)).', count() AS games, countIf(winner = 1) AS wins
+            FROM hp.games WHERE '.$where.' AND has_talents = 1
+            GROUP BY game_type, '.implode(', ', array_keys(self::LEVELS)).'
+            ORDER BY min(replay_id)');
     }
 
     /** One row per game: game type, result and the seven talents, for replays added in (since, until]. */
@@ -188,7 +204,9 @@ class PlayerTalentsController extends Controller
         $state ??= ['talents' => [], 'builds' => []];
 
         foreach ($rows as $row) {
-            $won = $row->winner == 1 ? 1 : 0;
+            // A grouped row (analyticalDbTalentRows) counts its games; a per-game row counts one
+            $games = (int) ($row->games ?? 1);
+            $won = isset($row->wins) ? (int) $row->wins : ($row->winner == 1 ? 1 : 0);
             $talents = [];
 
             foreach (self::LEVELS as $levelKey => $level) {
@@ -201,7 +219,7 @@ class PlayerTalentsController extends Controller
                 $talents[] = $talentId;
                 $count = &$state['talents'][$level.'|'.$talentId];
                 $count ??= [0, 0];
-                $count[0]++;
+                $count[0] += $games;
                 $count[1] += $won;
                 unset($count);
             }
@@ -209,7 +227,7 @@ class PlayerTalentsController extends Controller
             if (count($talents) === count(self::LEVELS)) {
                 $count = &$state['builds'][implode('|', $talents)];
                 $count ??= [0, 0];
-                $count[0]++;
+                $count[0] += $games;
                 $count[1] += $won;
                 unset($count);
             }
@@ -345,20 +363,14 @@ class PlayerTalentsController extends Controller
 
         $season = $request['season'];
 
-        $heroIds = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('blizz_id', $request['blizz_id'])
-            ->where('region', $request['region'])
-            ->whereIn('game_type', $this->buildsGameTypes()->keys())
-            ->tap(function ($query) use ($season) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->distinct()
-            ->pluck('player.hero')
+        $heroIds = AnalyticalDb::rows('SELECT DISTINCT hero FROM hp.games WHERE '
+            .AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $this->buildsGameTypes()->keys()->all(), $season)
+            .' ORDER BY hero')
+            ->pluck('hero')
             ->values();
 
-        $builds = $this->upToDateHeroBuilds($request, $heroIds);
+        // No stored builds to hand back: the page asks for each hero
+        $builds = [];
 
         // The page asks for each of the rest by name; those calls don't count against the rate limit
         $heroes = $this->globalDataService->getHeroes()->keyBy('id');
@@ -439,6 +451,12 @@ class PlayerTalentsController extends Controller
         }
 
         $hero = $this->globalDataService->getHeroes()->keyBy('name')[$request['hero']];
+
+        return response()->json($this->topBuilds($this->addBuildCounts([], $this->analyticalDbTalentRows(
+            AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $this->buildsGameTypes()->keys()->all(), $request['season'])
+            .' AND hero = '.(int) $hero->id
+        )), $hero));
+
         $blizz_id = (int) $request['blizz_id'];
         $region = (int) $request['region'];
         $paramsHash = $this->heroBuildsParamsHash($request, $hero->id);
@@ -510,8 +528,8 @@ class PlayerTalentsController extends Controller
 
             $build = &$counts[$gameTypes[$row->game_type]][implode('|', $talents)];
             $build ??= [0, 0];
-            $build[0]++;
-            $build[1] += $row->winner == 1 ? 1 : 0;
+            $build[0] += (int) ($row->games ?? 1);
+            $build[1] += isset($row->wins) ? (int) $row->wins : ($row->winner == 1 ? 1 : 0);
             unset($build);
         }
 

@@ -4,7 +4,9 @@ namespace App\Services\Api;
 
 use App\Models\GameType;
 use App\Models\Map;
+use App\Models\SeasonGameVersion;
 use App\Services\GlobalDataService;
+use App\Support\AnalyticalDb;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,39 +42,64 @@ class ReplayIndexService
             : null;
         $gameMaps = $filters['game_map'] ?? null;
 
-        $rows = DB::table('replay')
-            ->join('replay_fingerprints', 'replay_fingerprints.replayID', '=', 'replay.replayID')
-            ->select([
-                'replay.replayID',
-                'replay.region',
-                'replay.game_type',
-                'replay.game_version',
-                'replay.game_map',
-                'replay.game_date',
-                'replay.date_added',
-                'replay_fingerprints.fingerprint',
-                'replay_fingerprints.parsed',
-                'replay_fingerprints.valid',
-                'replay_fingerprints.deleted',
-            ])
-            // Exclusive, unlike the old `min_id`: a caller passes back the last id
-            // it saw, and gets what follows rather than that row again.
-            ->where('replay.replayID', '>', $after)
-            ->where('replay_fingerprints.valid', 1)
-            // Custom games are never listed, and the download refuses them.
-            ->where('replay.game_type', '<>', 0)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when($gameTypes !== null, fn ($query) => $query->whereIn('replay.game_type', $gameTypes))
-            ->when($gameMaps !== null, fn ($query) => $query->whereIn('replay.game_map', $gameMaps))
-            ->when(
-                ($filters['timeframe'] ?? null) !== null,
-                fn ($query) => ($filters['timeframe_type'] ?? 'minor') === 'minor'
-                    ? $query->where('replay.game_version', $filters['timeframe'])
-                    : $query->where('replay.game_version', 'LIKE', $filters['timeframe'].'%')
-            )
-            ->orderBy('replay.replayID')
-            ->limit(self::PAGE_SIZE)
-            ->get();
+        $versionIds = null;
+        if (($filters['timeframe'] ?? null) !== null) {
+            $versionIds = SeasonGameVersion::query()
+                ->when(
+                    ($filters['timeframe_type'] ?? 'minor') === 'minor',
+                    fn ($query) => $query->where('game_version', $filters['timeframe']),
+                    fn ($query) => $query->where('game_version', 'LIKE', $filters['timeframe'].'%')
+                )
+                ->pluck('id')->all();
+        }
+        $versions = SeasonGameVersion::pluck('game_version', 'id');
+
+        // Games from hp.games, then their fingerprints from MySQL. Only games with a valid fingerprint are listed, so
+        // candidates are read in batches until a page is full or they run out.
+        $where = 'game_type != 0 AND is_duplicate = 0'
+            .($gameTypes !== null ? ' AND game_type IN ('.AnalyticalDb::ints($gameTypes).')' : '')
+            .($gameMaps !== null ? ' AND game_map IN ('.AnalyticalDb::ints($gameMaps).')' : '')
+            .($versionIds !== null ? ' AND game_version_id IN ('.AnalyticalDb::ints($versionIds).')' : '');
+
+        $rows = collect();
+        $from = $after;
+        // A filter that matches no type, map or version lists nothing, as MySQL's empty whereIn did
+        $nothing = $gameTypes === [] || $gameMaps === [] || $versionIds === [];
+        while (! $nothing && $rows->count() < self::PAGE_SIZE) {
+            $games = AnalyticalDb::rows('SELECT replay_id, any(region) AS region, any(game_type) AS game_type,
+                    any(game_version_id) AS game_version_id, any(game_map) AS game_map, toString(any(game_date)) AS game_date,
+                    toString(any(date_added)) AS date_added
+                FROM hp.games WHERE replay_id > '.$from.' AND '.$where.'
+                GROUP BY replay_id ORDER BY replay_id LIMIT '.self::PAGE_SIZE);
+            if ($games->isEmpty()) {
+                break;
+            }
+
+            $fingerprints = DB::table('replay_fingerprints')
+                ->whereIn('replayID', $games->pluck('replay_id')->all())
+                ->where('valid', 1)
+                ->get(['replayID', 'fingerprint', 'parsed', 'deleted'])
+                ->keyBy('replayID');
+
+            foreach ($games as $game) {
+                $fingerprint = $fingerprints[$game->replay_id] ?? null;
+                if ($fingerprint !== null && $rows->count() < self::PAGE_SIZE) {
+                    $rows->push((object) [
+                        'replayID' => $game->replay_id,
+                        'region' => $game->region,
+                        'game_type' => $game->game_type,
+                        'game_version' => $versions[$game->game_version_id] ?? null,
+                        'game_map' => $game->game_map,
+                        'game_date' => $game->game_date,
+                        'date_added' => $game->date_added,
+                        'fingerprint' => $fingerprint->fingerprint,
+                        'parsed' => $fingerprint->parsed,
+                        'deleted' => $fingerprint->deleted,
+                    ]);
+                }
+            }
+            $from = (int) $games->last()->replay_id;
+        }
 
         $gameTypeNames = $this->globalDataService->getGameTypeIDtoString();
         $maps = Map::select('map_id', 'name')->get()->keyBy('map_id');
@@ -101,7 +128,7 @@ class ReplayIndexService
             // Where to resume. Null once a page comes back short, which is the
             // caller's signal that it has caught up.
             'next_after' => $replays->count() === self::PAGE_SIZE ? $last['replayID'] : null,
-            'max_replay_id' => (int) DB::table('replay')->max('replayID'),
+            'max_replay_id' => (int) AnalyticalDb::rows('SELECT replay_id FROM hp.games ORDER BY replay_id DESC LIMIT 1')->first()?->replay_id,
         ];
     }
 }

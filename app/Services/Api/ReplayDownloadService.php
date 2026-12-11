@@ -5,6 +5,7 @@ namespace App\Services\Api;
 use App\Models\Replay;
 use App\Models\ReplayFingerprint;
 use App\Services\GlobalDataService;
+use App\Support\AnalyticalDb;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -33,7 +34,7 @@ class ReplayDownloadService
         // Files are purged on a rolling window, so age decides availability. The
         // old API hardcoded a replay id as the cutoff, which went stale the day
         // after it was written.
-        $dateAdded = Replay::where('replayID', $replayID)->value('date_added');
+        $dateAdded = AnalyticalDb::gameValue($replayID, 'toString(date_added)');
 
         if ($dateAdded === null) {
             return 'replay_not_found';

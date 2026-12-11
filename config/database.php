@@ -339,8 +339,6 @@ return [
             'database' => env('ANALYTICALDB_DATABASE', 'hp'),
             'username' => env('ANALYTICALDB_USERNAME'),
             'password' => env('ANALYTICALDB_PASSWORD'),
-            // pages marked ANALYTICALDB_PAGE read it, uncached, when this is on
-            'pages' => env('ANALYTICALDB_PAGES', false),
         ],
 
         // Admin database dashboard: same server, its own user (system.* and hp_monitor.* reads, KILL QUERY)

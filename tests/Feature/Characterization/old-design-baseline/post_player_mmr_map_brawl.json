@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "data": {
+                "type": null,
+                "map": null,
+                "game_type": {
+                    "*": null
+                },
+                "battletag": null,
+                "blizz_id": null,
+                "region": null,
+                "season": null
+            },
+            "errors": {
+                "*": null
+            },
+            "status": null
+        }
+    }
+}

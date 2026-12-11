@@ -4,19 +4,28 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
+use App\Models\Composition;
 use App\Models\GameType;
 use App\Models\GlobalCompositionChange;
-use App\Models\GlobalCompositions;
 use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalCompositionsController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
+
     use ResolvesStatChange;
+
+    // The player's team's five roles sorted by name (the calculator sorted them by mmr_type_id and looked the set up in compositions)
+    public const COMPOSITION_ROLES = 'arraySort(arrayPushBack(ally_roles, role))';
 
     public const MINIMUM_PATCH = '2.47.0.75589';
 
@@ -102,23 +111,20 @@ class GlobalCompositionsController extends GlobalsInputValidationController
         $mirror = $request['mirror'];
         $minimumGames = $request['minimum_games'];
 
-        $data = GlobalCompositions::query()
-            ->select('composition_id', 'win_loss')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->filterByHero($hero)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('composition_id', 'win_loss')
-            ->with(['composition'])
-                // ->toSql();
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $where = $filters->where().(is_null($hero) ? '' : ' AND hero = '.(int) $hero);
+
+        // One row per player, as global_compositions counted them
+        $compositionIDs = self::compositionIDs();
+        $compositions = Composition::all()->keyBy('composition_id');
+        $data = AnalyticalDb::rows(
+            'SELECT '.self::COMPOSITION_ROLES." AS roles, winner AS win_loss, count() AS games_played FROM hp.games WHERE $where GROUP BY roles, win_loss"
+        )->map(function ($row) use ($compositionIDs, $compositions) {
+            $row->composition_id = $compositionIDs[implode(',', $row->roles)] ?? 0;
+            $row->composition = $compositions->get($row->composition_id);
+
+            return $row;
+        });
 
         $roleData = MMRTypeID::all();
         $roleData = $roleData->keyBy('mmr_type_id');
@@ -136,7 +142,9 @@ class GlobalCompositionsController extends GlobalsInputValidationController
 
         $totalGamesPlayed = $hero ? (collect($data)->sum('games_played')) : (collect($data)->sum('games_played') / 5);
 
+        // Role sets without a compositions row count towards the total only; the calculator added them to compositions
         $filteredData = collect($data)
+            ->filter(fn ($row) => $row->composition)
             ->groupBy('composition_id')
             ->map(function ($group) use ($totalGamesPlayed, $roleData, $minimumGames, $hero, $changeData) {
                 $wins = $hero ? $group->where('win_loss', 1)->sum('games_played') : $group->where('win_loss', 1)->sum('games_played') / 5;
@@ -227,23 +235,20 @@ class GlobalCompositionsController extends GlobalsInputValidationController
         $mirror = $request['mirror'];
         $compositionID = $request['composition_id'];
 
-        $data = GlobalCompositions::query()
-            ->select('hero')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-                // ->filterByHero($hero)
-            ->filterByCompositionID($compositionID)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('hero')
-                // ->toSql();
-            ->get();
+        $roles = self::compositionRoles($compositionID);
+        if ($roles === null) {
+            return [];
+        }
+
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $data = AnalyticalDb::rows(
+            'SELECT hero, count() AS games_played FROM hp.games WHERE '.$filters->where().' AND '.self::COMPOSITION_ROLES.' = '.$roles.' GROUP BY hero'
+        )->map(function ($row) {
+            // MySQL's SUM came back as a string
+            $row->games_played = (string) $row->games_played;
+
+            return $row;
+        });
 
         $heroData = $this->globalDataService->getHeroes();
         $heroData = $heroData->keyBy('id');
@@ -267,5 +272,38 @@ class GlobalCompositionsController extends GlobalsInputValidationController
         })->toArray();
 
         return $result;
+    }
+
+    /**
+     * composition_id by its role names as COMPOSITION_ROLES sorts them, comma-joined.
+     *
+     * @return array<string, int>
+     */
+    public static function compositionIDs(): array
+    {
+        $roleNames = MMRTypeID::all()->pluck('name', 'mmr_type_id');
+
+        $ids = [];
+        foreach (Composition::all() as $composition) {
+            $names = [];
+            foreach (['role_one', 'role_two', 'role_three', 'role_four', 'role_five'] as $column) {
+                $names[] = (string) ($roleNames[$composition->{$column}] ?? '');
+            }
+            sort($names, SORT_STRING);
+            $ids[implode(',', $names)] = (int) $composition->composition_id;
+        }
+
+        return $ids;
+    }
+
+    /** A composition's sorted role names as a ClickHouse array literal, for comparing with COMPOSITION_ROLES. */
+    private static function compositionRoles($compositionID): ?string
+    {
+        $key = array_search((int) $compositionID, self::compositionIDs(), true);
+        if ($key === false) {
+            return null;
+        }
+
+        return '['.implode(', ', array_map(fn ($name) => "'".addcslashes($name, "'\\")."'", explode(',', $key))).']';
     }
 }

@@ -14,12 +14,12 @@
           {{ $t('Every tier also allows 60 calls a minute, or 120 on Developer, and a number of active jobs (below). A few endpoints differ from that, noted against them below — the ones answering a single replay allow far more, and the ones that fan a single call out into many queries allow far fewer.') }}
         </p>
         <p>
-          <strong>{{ $t('Active jobs.') }}</strong> {{ $t('A call that isn\'t cached answers') }}
-          <code class="text-lteal">202</code> {{ $t('and starts a job, which can take several minutes. The job is active until it finishes. Each account can have 3 active jobs on Basic, 5 on Intermediate and 10 on Developer. Starting another while you\'re at the limit returns') }} <code class="text-lteal">429</code> {{ $t('with the code') }}
-          <code class="text-lteal">too_many_active_jobs</code> {{ $t('and isn\'t charged. Collect a running job from') }} <code class="text-lteal">/v1/jobs</code> {{ $t('and try again. Cached answers and job polling don\'t count towards this limit.') }}
+          <strong>{{ $t('Active jobs.') }}</strong> {{ $t('A call still running after 10 seconds answers') }}
+          <code class="text-lteal">202</code> {{ $t('and moves to a job. The job is active until it finishes. Each account can have 3 active jobs on Basic, 5 on Intermediate and 10 on Developer. Starting another while you\'re at the limit returns') }} <code class="text-lteal">429</code> {{ $t('with the code') }}
+          <code class="text-lteal">too_many_active_jobs</code> {{ $t('and isn\'t charged. Collect a running job from') }} <code class="text-lteal">/v1/jobs</code> {{ $t('and try again. Direct answers and job polling don\'t count towards this limit.') }}
         </p>
         <p>
-          {{ $t('A job\'s query can run for at most 45 minutes. One that runs longer is stopped and answers') }} <code class="text-lteal">422</code> {{ $t('with the code') }}
+          {{ $t('A job\'s query can run for at most 30 seconds. One that runs longer is stopped and answers') }} <code class="text-lteal">422</code> {{ $t('with the code') }}
           <code class="text-lteal">query_too_large</code>{{ $t('; narrow the call and try again. The same call is refused straight away for the next 24 hours.') }}
         </p>
         <p>

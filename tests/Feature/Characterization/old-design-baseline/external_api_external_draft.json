@@ -9,7 +9,8 @@
                 "losses": null,
                 "games_played": null,
                 "popularity": null,
-                "win_rate": null
+                "win_rate": null,
+                "win_rate_change": null
             }
         }
     }

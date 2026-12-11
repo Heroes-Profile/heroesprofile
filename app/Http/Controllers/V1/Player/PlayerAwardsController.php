@@ -14,9 +14,12 @@ use App\Rules\HeroInputByIDValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerAwardsController extends Controller
@@ -98,12 +101,16 @@ class PlayerAwardsController extends Controller
 
         $lookups = $this->rowLookups();
 
-        return $this->baseQuery($request)
-            ->when($request['award_id'], fn ($query) => $query->where('scores.match_award', $request['award_id']),
-                fn ($query) => $query->whereIn('scores.match_award', $lookups['awards']->keys()->all()))
-            ->select('replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner', 'scores.match_award')
-            ->orderByDesc('replay.replayID')
-            ->paginate((int) ($request['per_page'] ?? 100), ['*'], 'page', $request['pagination_page'])
+        $perPage = (int) ($request['per_page'] ?? 100);
+        $page = $request['pagination_page'] ?: Paginator::resolveCurrentPage('page');
+        $where = $this->baseWhere($request).' AND '
+            .$this->awardIn($request['award_id'] ? [$request['award_id']] : $lookups['awards']->keys()->all());
+
+        $total = $this->countGames($where);
+        $rows = $total ? $this->awardRows($where, $perPage, max(0, ((int) $page - 1) * $perPage)) : collect();
+
+        // As the query builder's paginate() builds it
+        return (new LengthAwarePaginator($rows, $total, $perPage, $page, ['path' => Paginator::resolveCurrentPath(), 'pageName' => 'page']))
             ->through(fn ($row) => $this->formatAwardRow($row, $lookups));
     }
 
@@ -153,12 +160,12 @@ class PlayerAwardsController extends Controller
         $lookups = $this->rowLookups();
         $awards = $lookups['awards'];
 
-        $totalGames = $this->baseQuery($request)->count();
+        $where = $this->baseWhere($request);
+        $awardWhere = $where.' AND '.$this->awardIn($awards->keys()->all());
 
-        $awardCounts = $this->baseQuery($request)
-            ->whereIn('scores.match_award', $awards->keys()->all())
-            ->groupBy('scores.match_award')
-            ->select('scores.match_award', DB::raw('COUNT(*) AS total'))
+        $totalGames = $this->countGames($where);
+
+        $awardCounts = AnalyticalDb::rows('SELECT match_award, count() AS total FROM hp.games WHERE '.$awardWhere.' GROUP BY match_award')
             ->pluck('total', 'match_award');
 
         $awardTotals = $awards->map(function ($award) use ($awardCounts, $totalGames) {
@@ -174,12 +181,7 @@ class PlayerAwardsController extends Controller
             ];
         })->sortByDesc('count')->values();
 
-        $recentAwards = $this->baseQuery($request)
-            ->whereIn('scores.match_award', $awards->keys()->all())
-            ->select('replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner', 'scores.match_award')
-            ->orderByDesc('replay.replayID')
-            ->limit(5)
-            ->get()
+        $recentAwards = $this->awardRows($awardWhere, 5)
             ->map(fn ($row) => $this->formatAwardRow($row, $lookups));
 
         $returnData = [
@@ -224,37 +226,58 @@ class PlayerAwardsController extends Controller
         ];
     }
 
-    private function baseQuery(Request $request)
+    /** The player's games with a scores row under the page's filters, as a WHERE on hp.games */
+    private function baseWhere(Request $request): string
     {
         $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
+        if (! $gameType) {
+            return '0';
+        }
         $gameMap = $request['game_map'] ? Map::whereIn('name', (array) $request['game_map'])->pluck('map_id')->toArray() : null;
         $hero = $request['hero'];
         $role = $request['role'];
 
-        return DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->where('player.blizz_id', $request['blizz_id'])
-            ->where('replay.region', $request['region'])
-            ->where('replay.replayID', '>', self::AWARD_TRACKING_REPLAY_ID)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->whereIn('replay.game_type', $gameType)
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('player.hero', $hero);
-            })
-            ->when(! is_null($role), function ($query) use ($role) {
-                return $query->where('heroes.new_role', $role);
-            })
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('replay.game_map', $gameMap);
-            })
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            });
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $gameType,
+            $request['season'], $request['start_date'], $request['end_date'])
+            .' AND has_scores = 1 AND replay_id > '.self::AWARD_TRACKING_REPLAY_ID;
+        if (! is_null($hero)) {
+            $where .= ' AND hero = '.(int) $hero;
+        }
+        if (! is_null($role)) {
+            $where .= " AND role = '".addslashes($role)."'";
+        }
+        if (! is_null($gameMap)) {
+            $where .= $gameMap ? ' AND game_map IN ('.AnalyticalDb::ints($gameMap).')' : ' AND 0';
+        }
+
+        return $where;
+    }
+
+    // match_award is a string, as scores.match_award is
+    private function awardIn(array $awardIds): string
+    {
+        return $awardIds ? 'match_award IN ('.collect($awardIds)->map(fn ($id) => "'".(int) $id."'")->implode(', ').')' : '0';
+    }
+
+    private function countGames(string $where): int
+    {
+        return (int) AnalyticalDb::rows('SELECT count() AS games FROM hp.games WHERE '.$where)->first()->games;
+    }
+
+    // An alias named game_date would replace the column in the WHERE's date filters
+    private function awardRows(string $where, int $limit, int $offset = 0)
+    {
+        return AnalyticalDb::rows('SELECT replay_id AS replayID, toString(game_date) AS game_date_string, game_type, game_map, hero, winner, match_award
+            FROM hp.games WHERE '.$where.' ORDER BY replay_id DESC LIMIT '.$limit.' OFFSET '.$offset)
+            ->map(fn ($row) => (object) [
+                'replayID' => $row->replayID,
+                'game_date' => $row->game_date_string,
+                'game_type' => $row->game_type,
+                'game_map' => $row->game_map,
+                'hero' => $row->hero,
+                'winner' => $row->winner,
+                'match_award' => $row->match_award,
+            ]);
     }
 
     private function paramsHash(Request $request): string

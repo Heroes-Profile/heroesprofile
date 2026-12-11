@@ -12,9 +12,9 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerMatchupsController extends Controller
@@ -137,63 +137,47 @@ class PlayerMatchupsController extends Controller
         }
         $heroData = $heroData->keyBy('id');
 
-        for ($i = 0; $i <= 1; $i++) {
-            $subquery = DB::table('player')
-                ->join('replay', 'replay.replayID', '=', 'player.replayID')
-                ->where('blizz_id', $blizz_id)
-                ->where('region', $region)
-                ->where('team', $i)
-                ->where(function ($query) use ($game_type) {
-                    if (is_null($game_type)) {
-                        $query->whereNot('game_type', 0);
-                    } else {
-                        $query->whereIn('game_type', $game_type);
-                    }
-                })
-                ->when(! is_null($inputhero), function ($query) use ($inputhero) {
-                    return $query->where('hero', $inputhero);
-                })
-                ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                    return $query->whereIn('game_map', $gameMap);
-                })
-                ->tap(function ($query) use ($season, $startDate, $endDate) {
-                    $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-                })
-                ->select('player.replayID');
+        $where = implode(' AND ', array_filter([
+            'blizz_id = '.(int) $blizz_id,
+            'region = '.(int) $region,
+            is_null($game_type) ? 'game_type != 0' : ($game_type ? 'game_type IN ('.AnalyticalDb::ints($game_type).')' : '1 = 0'),
+            is_null($inputhero) ? null : 'hero = '.(int) $inputhero,
+            is_null($gameMap) ? null : ($gameMap ? 'game_map IN ('.AnalyticalDb::ints($gameMap).')' : '1 = 0'),
+            $this->globalDataService->seasonsOrDateRangeSql($season, $startDate, $endDate),
+        ]));
 
-            // Duplicate check on the outer query; inside the IN subquery it ran for hours
-            $result = DB::table('player')
-                ->whereIn('replayID', $subquery)
-                ->whereNotIn('replayID', DB::table('replay_duplicates')->select('replayID'))
-                ->where('blizz_id', '<>', $blizz_id)
-                ->groupBy('hero', 'team', 'winner')
-                ->select('hero', 'team', 'winner', DB::raw('COUNT(*) AS total'))
-                ->get();
+        // Everyone else in the player's games, by hero, side and result
+        $result = AnalyticalDb::rows("SELECT other.hero AS other_hero, other.team = mine.team AS ally, other.winner AS other_winner, count() AS total
+            FROM hp.games AS other
+            INNER JOIN (SELECT replay_id, team FROM hp.games WHERE {$where}) AS mine ON other.replay_id = mine.replay_id
+            WHERE other.replay_id IN (SELECT replay_id FROM hp.games WHERE {$where})
+                AND other.is_duplicate = 0 AND other.blizz_id != ".(int) $blizz_id.'
+            GROUP BY other_hero, ally, other_winner')
+            ->map(fn ($row) => (object) ['hero' => (int) $row->other_hero, 'ally' => (bool) $row->ally, 'winner' => (int) $row->other_winner, 'total' => (int) $row->total]);
 
-            foreach ($result as $hero => $value) {
-                $returnData[$value->hero]['hero'] = $heroData[$value->hero];
-                $returnData[$value->hero]['name'] = $heroData[$value->hero]['name'];
-                $returnData[$value->hero]['battletag'] = $battletag;
-                $returnData[$value->hero]['blizz_id'] = $blizz_id;
-                $returnData[$value->hero]['region'] = $region;
+        foreach ($result as $hero => $value) {
+            $returnData[$value->hero]['hero'] = $heroData[$value->hero];
+            $returnData[$value->hero]['name'] = $heroData[$value->hero]['name'];
+            $returnData[$value->hero]['battletag'] = $battletag;
+            $returnData[$value->hero]['blizz_id'] = $blizz_id;
+            $returnData[$value->hero]['region'] = $region;
 
-                if ($value->team == $i) {
-                    if ($value->winner == 0) {
-                        $returnData[$value->hero]['ally_losses'] += $value->total;
-                    } else {
-                        $returnData[$value->hero]['ally_wins'] += $value->total;
-                    }
-                    $returnData[$value->hero]['ally_games_played'] = $returnData[$value->hero]['ally_wins'] + $returnData[$value->hero]['ally_losses'];
-                    $returnData[$value->hero]['ally_win_rate'] = $returnData[$value->hero]['ally_games_played'] ? round(($returnData[$value->hero]['ally_wins'] / $returnData[$value->hero]['ally_games_played']) * 100, 2) : 0;
+            if ($value->ally) {
+                if ($value->winner == 0) {
+                    $returnData[$value->hero]['ally_losses'] += $value->total;
                 } else {
-                    if ($value->winner == 0) {
-                        $returnData[$value->hero]['enemy_losses'] += $value->total;
-                    } else {
-                        $returnData[$value->hero]['enemy_wins'] += $value->total;
-                    }
-                    $returnData[$value->hero]['enemy_games_played'] = $returnData[$value->hero]['enemy_wins'] + $returnData[$value->hero]['enemy_losses'];
-                    $returnData[$value->hero]['enemy_win_rate'] = $returnData[$value->hero]['enemy_games_played'] ? round(100 - ($returnData[$value->hero]['enemy_wins'] / $returnData[$value->hero]['enemy_games_played']) * 100, 2) : 0;
+                    $returnData[$value->hero]['ally_wins'] += $value->total;
                 }
+                $returnData[$value->hero]['ally_games_played'] = $returnData[$value->hero]['ally_wins'] + $returnData[$value->hero]['ally_losses'];
+                $returnData[$value->hero]['ally_win_rate'] = $returnData[$value->hero]['ally_games_played'] ? round(($returnData[$value->hero]['ally_wins'] / $returnData[$value->hero]['ally_games_played']) * 100, 2) : 0;
+            } else {
+                if ($value->winner == 0) {
+                    $returnData[$value->hero]['enemy_losses'] += $value->total;
+                } else {
+                    $returnData[$value->hero]['enemy_wins'] += $value->total;
+                }
+                $returnData[$value->hero]['enemy_games_played'] = $returnData[$value->hero]['enemy_wins'] + $returnData[$value->hero]['enemy_losses'];
+                $returnData[$value->hero]['enemy_win_rate'] = $returnData[$value->hero]['enemy_games_played'] ? round(100 - ($returnData[$value->hero]['enemy_wins'] / $returnData[$value->hero]['enemy_games_played']) * 100, 2) : 0;
             }
         }
         // Ally then enemy win rate, whichever rows the query returned first

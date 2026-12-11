@@ -6,10 +6,12 @@
             "alt_search_account1": null,
             "alt_search_account2": null,
             "alt_search_account3": null,
+            "availableBorders": null,
             "availableFlair": null,
             "bladeGlobals": null,
             "filters": null,
             "main_search_account": null,
+            "patreonEmail": null,
             "user": null
         },
         "blade_globals_keys": {
@@ -22,6 +24,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

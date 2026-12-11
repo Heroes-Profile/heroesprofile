@@ -18,7 +18,9 @@ This guide helps you set up Heroes Profile for local development using Docker Co
    ```
 
 3. **Run database seeders (optional)**
-   Wait for the app to create database tables before running seeders.
+   Wait for the app to create database tables before running seeders. The last seeder,
+   `AnalyticalDbGamesSeeder`, fills the analyticaldb's `hp.games` from the sample games; game pages
+   read from there, so without it they show no data.
    
    ```bash
    docker compose exec app php artisan db:seed
@@ -82,8 +84,9 @@ Two things do not work locally, by design:
 
 ## Services
 
-- **app**: Laravel application (port 8000)
+- **app**: Laravel application (port 8000). On start it runs the migrations and `php artisan analyticaldb:schema`.
 - **mysql**: MySQL 8.4 database (port 3306)
+- **analyticaldb**: ClickHouse 26.8 with the game data, `hp.games` (port 8123)
 
 ## Useful Commands
 
@@ -105,6 +108,12 @@ docker compose up --build
 
 # Access MySQL CLI
 docker compose exec mysql mysql -h mysql -u root -proot_password heroesprofile
+
+# Access the analyticaldb (ClickHouse) CLI
+docker compose exec analyticaldb clickhouse-client --user heroesprofile --password heroesprofile_password --database hp
+
+# Rebuild hp.games from the seeded sample games
+docker compose exec app php artisan db:seed --class=AnalyticalDbGamesSeeder
 ```
 
 ## Database Access
@@ -130,6 +139,12 @@ Database credentials:
 - Password: heroesprofile_password
 - Root password: root_password
 
+The analyticaldb container holds the `hp` database with the `hp.games` table (one row per player per game):
+
+- Host: localhost:8123 (HTTP)
+- Username: heroesprofile
+- Password: heroesprofile_password
+
 ### GUI client (DBeaver)
 
 We use [DBeaver](https://dbeaver.io/) to connect to the database. MySQL Workbench does not work well with MySQL 8.4.
@@ -137,3 +152,4 @@ We use [DBeaver](https://dbeaver.io/) to connect to the database. MySQL Workbenc
 1. Create a new **MySQL** connection in DBeaver
 2. Use the credentials above (`localhost`, port `3306`, user `heroesprofile`)
 3. After connecting, expand the connection to browse the databases listed above
+4. For the analyticaldb, create a **ClickHouse** connection: `localhost`, port `8123`, database `hp`, user `heroesprofile`

@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Award;
 use App\Models\BattlenetAccount;
+use App\Models\Battletag;
 use App\Models\BattletagNotAllowedDownloadReplay;
-use App\Models\ReplayExperienceBreakdownBlob;
 use App\Rules\ReplayIDValidation;
 use App\Services\GlobalDataService;
+use App\Support\AnalyticalDb;
 use App\Support\GameLength;
 use App\Support\MmrStatus;
 use Carbon\Carbon;
@@ -19,6 +20,10 @@ use Illuminate\Validation\Rule;
 
 class SingleMatchController extends Controller
 {
+    private const SCORE_COLUMNS = ['level', 'kills', 'assists', 'takedowns', 'deaths', 'highest_kill_streak', 'hero_damage', 'siege_damage', 'structure_damage', 'minion_damage', 'creep_damage', 'summon_damage', 'time_cc_enemy_heroes', 'healing', 'self_healing', 'damage_taken', 'experience_contribution', 'town_kills', 'time_spent_dead', 'merc_camp_captures', 'watch_tower_captures', 'meta_experience', 'protection_allies', 'silencing_enemies', 'rooting_enemies', 'stunning_enemies', 'clutch_heals', 'escapes', 'vengeance', 'outnumbered_deaths', 'teamfight_escapes', 'teamfight_healing', 'teamfight_damage_taken', 'teamfight_hero_damage', 'multikill', 'physical_damage', 'spell_damage', 'regen_globes', 'first_to_ten'];
+
+    private const TALENT_COLUMNS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
+
     private $esport;
 
     private $schema;
@@ -77,7 +82,7 @@ class SingleMatchController extends Controller
             return $this->denyUnauthorizedCustomMatch();
         }
 
-        $mmrRan = DB::table('replay')->where('replayID', $replayID)->value('mmr_ran');
+        $mmrRan = AnalyticalDb::rows('SELECT mmr_status FROM hp.games WHERE replay_id = '.$replayID.' LIMIT 1')->first()?->mmr_status;
 
         return ['mmr_status' => MmrStatus::of($mmrRan)];
     }
@@ -224,9 +229,9 @@ class SingleMatchController extends Controller
             $this->schema .= '_'.strtolower($this->esport);
         }
 
-        $playerCount = DB::table($this->schema.'.player')
-            ->where('replayID', $replayID)
-            ->count();
+        $playerCount = $this->esport
+            ? DB::table($this->schema.'.player')->where('replayID', $replayID)->count()
+            : (int) AnalyticalDb::rows('SELECT count() AS players FROM hp.games WHERE replay_id = '.(int) $replayID)->first()->players;
 
         if ($playerCount < 10) {
             return response()->json([
@@ -234,7 +239,7 @@ class SingleMatchController extends Controller
             ], 404);
         }
 
-        $result = DB::table($this->schema.'.replay')
+        $result = $this->esport ? DB::table($this->schema.'.replay')
             ->join($this->schema.'.player', $this->schema.'.player.replayID', '=', $this->schema.'.replay.replayID')
             ->join($this->schema.'.battletags', $this->schema.'.battletags.player_id', '=', $this->schema.'.player.battletag')
             ->join($this->schema.'.scores', function ($join) {
@@ -342,7 +347,8 @@ class SingleMatchController extends Controller
             ->where($this->schema.'.replay.replayID', $replayID)
             ->orderBy('team', 'ASC')
             // ->toSql();
-            ->get();
+            ->get()
+            : $this->analyticalDbPlayers((int) $replayID);
 
         $talentData = $this->globalDataService->getAllTalentsKeyed();
 
@@ -796,11 +802,52 @@ class SingleMatchController extends Controller
         return $playerArray;
     }
 
+    /**
+     * The main query on hp.games for site games: players with a scores and a talents row and a battletags row, as the
+     * MySQL joins required. Rows come in team order, then battletag and hero: MySQL reads them through player's (replayID, battletag, hero) index.
+     */
+    private function analyticalDbPlayers(int $replayID)
+    {
+        $rows = AnalyticalDb::rows('SELECT toString(game_date) AS game_date, game_map, game_length, region, winner, blizz_id, hero, team,
+                hero_level, battletag AS player_id, '.implode(', ', self::SCORE_COLUMNS).', '.implode(', ', self::TALENT_COLUMNS).',
+                game_type, toString(date_added) AS date_added, mmr_status AS mmr_ran, player_conservative_rating, player_change,
+                hero_conservative_rating, hero_change, role_conservative_rating, role_change, map_conservative_rating, map_change,
+                mastery_taunt, match_award, time_on_fire, party
+            FROM hp.games WHERE replay_id = '.$replayID.' AND has_scores = 1 AND has_talents = 1 ORDER BY team, battletag, hero');
+
+        $battletags = Battletag::whereIn('player_id', $rows->pluck('player_id')->unique()->all())
+            ->get(['player_id', 'battletag', 'account_level'])->keyBy('player_id');
+
+        return $rows->filter(fn ($row) => $battletags->has($row->player_id))->map(function ($row) use ($battletags) {
+            $row->battletag = $battletags[$row->player_id]->battletag;
+            $row->account_level = $battletags[$row->player_id]->account_level;
+            unset($row['player_id']);
+
+            return $row;
+        })->values();
+    }
+
+    /** Draft rows as replay_draft_order has them, from hp.games */
+    private function analyticalDbDraftOrder(int $replayID)
+    {
+        $draft = AnalyticalDb::rows('SELECT draft_order FROM hp.games WHERE replay_id = '.$replayID.' LIMIT 1')->first()?->draft_order ?? [];
+
+        return collect($draft)->map(fn ($pick) => (object) [
+            'replayID' => $replayID,
+            'pick_number' => (int) $pick['pick_number'],
+            'type' => (string) $pick['type'],
+            'player_slot' => $pick['player_slot'] === null ? null : (int) $pick['player_slot'],
+            'hero' => (int) $pick['hero'],
+        ]);
+    }
+
     private function getDraftOrder($replayID, $heroData)
     {
         $allZeros = true;
 
-        $replayBans = DB::table($this->schema.'.replay_draft_order')->where('replayID', $replayID)->orderBy('pick_number')->get();
+        $replayBans = $this->esport
+            ? DB::table($this->schema.'.replay_draft_order')->where('replayID', $replayID)->orderBy('pick_number')->get()
+            : $this->analyticalDbDraftOrder((int) $replayID);
         $modifiedData = $replayBans->map(function ($item) use ($heroData) {
 
             if ($item->hero != 0) {
@@ -818,7 +865,13 @@ class SingleMatchController extends Controller
 
     private function getExperienceBreakdown($replayID)
     {
-        $data = ReplayExperienceBreakdownBlob::where('replayID', $replayID)->get();
+        // Each team's points as the blob listed them (TimeSpan's time of day is the game time)
+        $data = AnalyticalDb::rows('SELECT team, t, team_level, hero_xp FROM hp.experience WHERE replay_id = '.(int) $replayID.' ORDER BY team')
+            ->map(fn ($team) => (object) ['data' => array_map(fn ($t, $level, $heroXp) => [
+                'TimeSpan' => sprintf('%02d:%02d:%02d', intdiv($t, 3600), intdiv($t, 60) % 60, $t % 60),
+                'TeamLevel' => $level,
+                'HeroXP' => $heroXp,
+            ], $team->t, $team->team_level, $team->hero_xp)]);
 
         if ($data->isEmpty()) {
             return null;

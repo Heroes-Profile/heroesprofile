@@ -22,9 +22,11 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GameLength;
 use App\Support\GlobalCacheKey;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -110,42 +112,177 @@ class PlayerHeroesMapsRolesController extends Controller
             ], 422);
         }
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return response()->json($this->executeGetData($request));
-        }
-
         $filters = $this->filters($request);
-        $paramsHash = $this->paramsHash($request);
 
-        $state = $this->currentState(
-            $paramsHash,
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            $this->newGamesFilter($filters, true),
-            fn ($since, $until) => $this->fetchGames($filters, $since, $until),
-            fn ($state, $rows) => $this->mergeGames($state, $rows, $filters)
-        );
+        return response()->json($this->respond($request, $filters, $this->analyticalDbState($filters), $this->analyticalDbSeasonHistory($filters)));
+    }
 
-        if ($state !== null) {
-            $state = $this->refreshPendingRatings($paramsHash, $state, $request['blizz_id']);
+    /** The page's filters on hp.games; season history leaves out the season and date range */
+    private function analyticalDbWhere(array $filters, bool $withDates = true): string
+    {
+        $where = AnalyticalDbPlayerFilters::where((int) $filters['blizz_id'], (int) $filters['region'], $filters['game_type'],
+            $withDates ? $filters['season'] : [], $withDates ? $filters['start_date'] : null, $withDates ? $filters['end_date'] : null);
 
-            return response()->json($this->respond($request, $filters, $state, $this->seasonHistoryState($request, $filters)));
+        if (($filters['type'] == 'single' && $filters['page'] == 'hero') || ($filters['type'] == 'all' && $filters['hero'])) {
+            $where .= ' AND hero = '.(int) $filters['hero'];
+        }
+        if ($this->roleFiltered($filters)) {
+            $where .= " AND role = '".addslashes((string) $filters['role'])."'";
+        }
+        if ($filters['game_map']) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($filters['game_map']).')';
         }
 
-        // minimumgames is applied when serving, so each value waits on its own job
-        $cacheKey = 'PlayerStatsData|'.$paramsHash.'|'.$request['minimumgames'];
+        return $where;
+    }
 
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return response()->json($this->executeGetData($request));
+    /**
+     * The season id a game falls in (start inclusive, end exclusive); NULL outside every season. Season dates overlap:
+     * mergeGames gave an overlapping game to the newest season, seasonHistoryState to the oldest ($oldestFirst).
+     */
+    private function analyticalDbSeasonSql(bool $oldestFirst = false): string
+    {
+        $cases = collect($this->globalDataService->getSeasonsData())
+            ->when($oldestFirst, fn ($seasons) => $seasons->sortBy('id'))
+            ->filter(fn ($season) => $season->start_date && $season->end_date)
+            ->map(fn ($season) => "game_date >= '".Carbon::parse($season->start_date)->toDateTimeString()."' AND game_date < '"
+                .Carbon::parse($season->end_date)->toDateTimeString()."', ".(int) $season->id);
+
+        return $cases->isEmpty() ? 'CAST(NULL AS Nullable(UInt16))' : 'multiIf('.$cases->implode(', ').', NULL)';
+    }
+
+    /** mergeGames' state from analyticaldb's hp.games, counted there instead of row by row. Groups and side tables keep the order MySQL read rows in (player.blizzid_hero: hero, then replay). */
+    private function analyticalDbState(array $filters): array
+    {
+        $single = $filters['type'] == 'single';
+        // fetchGames joins scores and talents
+        $where = $this->analyticalDbWhere($filters).' AND has_scores = 1 AND has_talents = 1';
+        $groupBy = ['hero' => 'hero', 'map' => 'game_map', 'role' => 'role'][$filters['page']];
+        $state = ['groups' => [], 'maps' => [], 'heroes' => [], 'seasons' => [], 'latest' => [], 'builds' => [], 'season_builds' => []];
+
+        $columns = [];
+        foreach (self::STACK_SIZES as $size => $stackSizes) {
+            // in_array() matched a NULL stack_size to 0, so it counts as solo
+            $columns[] = 'countIf(winner = 1 AND ifNull(stack_size, 0) IN ('.AnalyticalDb::ints($stackSizes).")) AS stack_{$size}_wins";
+            $columns[] = 'countIf(winner = 0 AND ifNull(stack_size, 0) IN ('.AnalyticalDb::ints($stackSizes).")) AS stack_{$size}_losses";
+        }
+        foreach (self::STATS as $stat) {
+            $column = $stat === 'game_length' ? AnalyticalDbPlayerFilters::playedLength() : $stat;
+            $columns[] = "ifNull(sum({$column}), 0) AS sum_{$stat}, count({$column}) AS count_{$stat}, max({$column}) AS max_{$stat}";
         }
 
-        return app(GlobalQueryService::class)->dispatchAsync(
-            $cacheKey,
-            static::class,
-            'executeGetData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        $groups = AnalyticalDb::rows("SELECT {$groupBy} AS group_key, argMin(hero, (hero, replay_id)) AS first_hero,
+                argMin(game_map, (hero, replay_id)) AS first_map, argMin(role, (hero, replay_id)) AS first_role,
+                countIf(winner = 1) AS wins, countIf(winner = 0) AS losses, ".implode(', ', $columns)."
+            FROM hp.games WHERE {$where} GROUP BY group_key ORDER BY min((hero, replay_id))");
+
+        foreach ($groups as $row) {
+            $group = [
+                'hero' => (int) $row->first_hero,
+                'game_map' => (int) $row->first_map,
+                'new_role' => $row->first_role,
+                'wins' => (int) $row->wins,
+                'losses' => (int) $row->losses,
+                'stacks' => [],
+                'stats' => [],
+            ];
+            foreach (array_keys(self::STACK_SIZES) as $size) {
+                $group['stacks'][$size] = [(int) $row->{"stack_{$size}_wins"}, (int) $row->{"stack_{$size}_losses"}];
+            }
+            foreach (self::STATS as $stat) {
+                $max = $row->{"max_{$stat}"};
+                $group['stats'][$stat] = [(int) $row->{"sum_{$stat}"}, (int) $row->{"count_{$stat}"}, is_null($max) ? null : (int) $max];
+            }
+            $state['groups'][$row->group_key] = $group;
+        }
+
+        if (! $single && $filters['page'] != 'map') {
+            return $state;
+        }
+
+        $mapHeroes = AnalyticalDb::rows("SELECT game_map, hero, count() AS games, countIf(winner = 1) AS wins, countIf(winner = 0) AS losses,
+                toString(max(game_date)) AS latest_game
+            FROM hp.games WHERE {$where} GROUP BY game_map, hero ORDER BY min((hero, replay_id))");
+
+        if (! $single) {
+            // hero id => [wins, losses] per map
+            foreach ($mapHeroes as $row) {
+                $state['groups'][$row->game_map]['heroes'][$row->hero] = [(int) $row->wins, (int) $row->losses];
+            }
+
+            return $state;
+        }
+
+        // [games, wins, losses, latest game_date]
+        $addToSideTable = function (?array &$counts, $row) {
+            $counts ??= [0, 0, 0, null];
+            $counts[0] += (int) $row->games;
+            $counts[1] += (int) $row->wins;
+            $counts[2] += (int) $row->losses;
+            $counts[3] = is_null($counts[3]) || $row->latest_game > $counts[3] ? $row->latest_game : $counts[3];
+        };
+        foreach ($mapHeroes as $row) {
+            $addToSideTable($state['maps'][$row->game_map], $row);
+            $addToSideTable($state['heroes'][$row->hero], $row);
+        }
+
+        foreach (AnalyticalDb::rows('SELECT '.$this->analyticalDbSeasonSql()." AS season_id, count() AS games,
+                countIf(winner = 1) AS wins, countIf(winner = 0) AS losses
+            FROM hp.games WHERE {$where} GROUP BY season_id ORDER BY min((hero, replay_id))") as $row) {
+            $state['seasons'][is_null($row->season_id) ? '' : (int) $row->season_id] = [(int) $row->games, (int) $row->wins, (int) $row->losses];
+        }
+
+        // Ratings are set at insert, so a game without one is pending unless the calculator gave up on it
+        $state['latest'] = AnalyticalDb::rows('SELECT replay_id AS replayID, hero, toString(game_date) AS game_date, game_map, game_type,
+                '.AnalyticalDbPlayerFilters::playedLength().' AS game_length, role AS new_role,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change,
+                winner, kills, assists, deaths, '.implode(', ', self::TALENT_LEVELS).", mmr_status
+            FROM hp.games WHERE {$where} ORDER BY game_date DESC, replay_id LIMIT ".self::LATEST_GAMES)
+            ->map(function ($row) {
+                $game = $row->toArray();
+                if ((int) $game['mmr_status'] === -1) {
+                    $game['mmr_failed'] = true;
+                }
+                unset($game['mmr_status']);
+
+                return $game;
+            })->all();
+
+        if ($filters['page'] == 'hero') {
+            // Full builds only, as mergeGames skips a game with an empty level; the top build's tie goes to the first played
+            $currentSeason = collect($this->globalDataService->getSeasonsData())->first();
+            $inSeason = "game_date >= '".Carbon::parse($currentSeason->start_date)->toDateTimeString()."' AND game_date <= '"
+                .Carbon::parse($currentSeason->end_date)->toDateTimeString()."'";
+            $builds = AnalyticalDb::rows('SELECT '.implode(', ', self::TALENT_LEVELS).", count() AS games, countIf(winner = 1) AS wins,
+                    min(replay_id) AS first_replay, countIf({$inSeason}) AS season_games, countIf({$inSeason} AND winner = 1) AS season_wins,
+                    minIf(replay_id, {$inSeason}) AS season_first_replay
+                FROM hp.games WHERE {$where} AND ".collect(self::TALENT_LEVELS)->map(fn ($level) => "{$level} != 0")->implode(' AND ').'
+                GROUP BY '.implode(', ', self::TALENT_LEVELS));
+
+            $buildKey = fn ($row) => implode('|', array_map(fn ($level) => $row->$level, self::TALENT_LEVELS));
+            foreach ($builds->sortBy('first_replay') as $row) {
+                $state['builds'][$buildKey($row)] = [(int) $row->games, (int) $row->wins];
+            }
+            foreach ($builds->where('season_games', '>', 0)->sortBy('season_first_replay') as $row) {
+                $state['season_builds'][$buildKey($row)] = [(int) $row->season_games, (int) $row->season_wins];
+            }
+        }
+
+        return $state;
+    }
+
+    /** seasonHistoryState's totals from hp.games; that query joined neither scores nor talents */
+    private function analyticalDbSeasonHistory(array $filters): ?array
+    {
+        if ($filters['type'] != 'single') {
+            return null;
+        }
+
+        return AnalyticalDb::rows('SELECT '.$this->analyticalDbSeasonSql(oldestFirst: true).' AS season_id, count() AS games, countIf(winner = 1) AS wins
+            FROM hp.games WHERE '.$this->analyticalDbWhere($filters, false).' GROUP BY season_id HAVING season_id IS NOT NULL')
+            ->mapWithKeys(fn ($row) => [(int) $row->season_id => ['games' => (int) $row->games, 'wins' => (int) $row->wins]])
+            ->all();
     }
 
     /** Counts every game in full, stores the state and answers from it. */
@@ -1164,57 +1301,19 @@ class PlayerHeroesMapsRolesController extends Controller
         $stat = str_replace('max_', '', $request['stat']);
         $value = (int) $request['value'];
 
-        $result = Replay::join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->where('region', $region)
-            ->where(function ($query) use ($game_type, $type) {
-                if (is_null($game_type)) {
-                    $query->whereNot('game_type', 0);
-                } else {
-                    if ($type == 'all') {
-                        $query->whereIn('game_type', $game_type);
-                    } else {
-                        $query->where('game_type', $game_type);
-                    }
-                }
-            })
-            ->where('blizz_id', $blizz_id)
-            ->when($type == 'single' && $page == 'hero', function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when($role, function ($query) use ($role) {
-                return $query->join('heroes', 'heroes.id', '=', 'player.hero')
-                    ->where('heroes.new_role', $role);
-            })
-            ->when($game_map, function ($query) use ($game_map) {
-                return is_array($game_map)
-                    ? $query->whereIn('game_map', $game_map)
-                    : $query->where('game_map', $game_map);
-            })
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when($stat === 'game_length', function ($query) use ($value) {
-                // Pages show the in-game length (see the select above)
-                return $query->whereRaw(GameLength::playedSql('game_length', 'game_type').' = ?', [$value]);
-            }, function ($query) use ($stat, $value) {
-                return $query->where($stat, $value);
-            })
-            ->select('replay.replayID')
-            // ->toSql();
-            ->first();
-
-        if ($result) {
-            return $result->replayID;
-        } else {
-            return null;
+        // Joins scores; the role filter applies on every page
+        $where = AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $game_type, $season, $startDate, $endDate).' AND has_scores = 1';
+        if (($type == 'single' && $page == 'hero') || ! is_null($hero)) {
+            $where .= ' AND hero = '.(int) $hero;
         }
+        if ($role) {
+            $where .= " AND role = '".addslashes((string) $role)."'";
+        }
+        if ($game_map) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($game_map).')';
+        }
+        $where .= ' AND '.($stat === 'game_length' ? AnalyticalDbPlayerFilters::playedLength() : $stat).' = '.$value;
+
+        return AnalyticalDb::rows('SELECT replay_id FROM hp.games WHERE '.$where.' ORDER BY replay_id LIMIT 1')->first()?->replay_id;
     }
 }

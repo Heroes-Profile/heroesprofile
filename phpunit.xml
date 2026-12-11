@@ -31,6 +31,10 @@
         <env name="HEROESPROFILE_DB_PORT" value="33061" force="true"/>
         <env name="DB_HOST" value="127.0.0.1" force="true"/>
         <env name="DB_PORT" value="33061" force="true"/>
+        <env name="ANALYTICALDB_HOST" value="127.0.0.1" force="true"/>
+        <env name="ANALYTICALDB_PORT" value="18123" force="true"/>
+        <env name="MYSQL_VM_HOST" value="127.0.0.1" force="true"/>
+        <env name="MYSQL_VM_PORT" value="33061" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>
         <env name="MAIL_MAILER" value="array"/>

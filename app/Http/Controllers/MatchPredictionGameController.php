@@ -6,13 +6,9 @@ use App\Models\GameType;
 use App\Models\HeroesDataTalent;
 use App\Models\Map;
 use App\Models\MatchPredictionPlayerStat;
-use App\Models\Player;
-use App\Models\Replay;
-use App\Models\ReplayBan;
-use App\Models\ReplayDraftOrder;
 use App\Models\ReplayFingerprint;
 use App\Models\SeasonGameVersion;
-use App\Models\Talent;
+use App\Support\AnalyticalDb;
 use App\Support\GameLength;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -20,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Fluent;
 
 class MatchPredictionGameController extends Controller
 {
@@ -86,28 +83,21 @@ class MatchPredictionGameController extends Controller
 
         $gameVersions = $this->replayPoolVersions($gameType);
 
-        $max = Replay::select('replayID')
-            ->where('game_type', $gameType)
-            ->whereIn('game_version', $gameVersions)
-            ->max('replayID');
-
-        $min = Replay::select('replayID')
-            ->where('game_type', $gameType)
-            ->whereIn('game_version', $gameVersions)
-            ->min('replayID');
+        $versionIds = SeasonGameVersion::whereIn('game_version', $gameVersions)->pluck('id')->all();
+        $pool = 'game_type = '.(int) $gameType.' AND game_version_id IN ('.($versionIds ? AnalyticalDb::ints($versionIds) : 'NULL').')';
+        $range = AnalyticalDb::rows('SELECT min(replay_id) AS min, max(replay_id) AS max FROM hp.games WHERE '.$pool)->first();
+        $min = (int) $range->min;
+        $max = (int) $range->max;
 
         $randomNumbers = [];
         for ($i = 0; $i < 1000; $i++) {
             $randomNumbers[] = rand($min, $max);
         }
 
-        $replayData = Replay::select('replayID', 'game_length', 'game_map', 'region')
-            ->whereIn('replayID', $randomNumbers)
-            ->where('game_type', $gameType)
-            ->whereIn('game_version', $gameVersions)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->inRandomOrder()
-            ->first();
+        $replayData = AnalyticalDb::rows('SELECT replay_id AS replayID, any(game_length) AS game_length, any(game_map) AS game_map,
+                any(region) AS region
+            FROM hp.games WHERE replay_id IN ('.AnalyticalDb::ints($randomNumbers).') AND '.$pool.' AND is_duplicate = 0
+            GROUP BY replay_id ORDER BY rand() LIMIT 1')->first();
 
         // $replayID = 51977960;
         // $replayID = 51974603;
@@ -115,13 +105,16 @@ class MatchPredictionGameController extends Controller
 
         $replayID = $replayData->replayID;
 
-        $playerData = Player::select('battletag', 'hero', 'team', 'player_conservative_rating')
-            ->where('replayID', $replayID)
-            ->get();
+        // The game's rows in the order of player's (replayID, battletag, hero) index, as MySQL read them
+        $rows = AnalyticalDb::rows('SELECT battletag, hero, team, player_conservative_rating, has_talents, level_one, level_four,
+                level_seven, level_ten, bans, draft_order
+            FROM hp.games WHERE replay_id = '.(int) $replayID.' ORDER BY battletag, hero');
 
-        $talents = Talent::select('battletag', 'level_one', 'level_four', 'level_seven', 'level_ten')
-            ->where('replayID', $replayID)
-            ->get();
+        $playerData = $rows->map(fn ($row) => new Fluent(['battletag' => $row->battletag, 'hero' => $row->hero, 'team' => $row->team,
+            'player_conservative_rating' => $row->player_conservative_rating]));
+
+        $talents = $rows->filter(fn ($row) => $row->has_talents)->map(fn ($row) => (object) ['battletag' => $row->battletag,
+            'level_one' => $row->level_one, 'level_four' => $row->level_four, 'level_seven' => $row->level_seven, 'level_ten' => $row->level_ten]);
 
         $talentData = HeroesDataTalent::all();
         $talentData = $talentData->keyBy('talent_id');
@@ -135,14 +128,10 @@ class MatchPredictionGameController extends Controller
             ]];
         });
 
-        $replayBans = ReplayBan::select('team', 'hero')
-            ->where('replayID', $replayID)
-            ->get();
+        $replayBans = collect($rows->first()?->bans ?? [])->map(fn ($ban) => (object) ['team' => (int) $ban['team'], 'hero' => (int) $ban['hero']]);
 
-        $draftData = ReplayDraftOrder::select('pick_number', 'type', 'hero')
-            ->where('replayID', $replayID)
-            ->orderBy('pick_number', 'ASC')
-            ->get();
+        $draftData = collect($rows->first()?->draft_order ?? [])->map(fn ($pick) => (object) ['pick_number' => (int) $pick['pick_number'],
+            'type' => (string) $pick['type'], 'hero' => (int) $pick['hero']]);
 
         if ($replayBans && ! $replayBans->isEmpty()) {
             $banHeroToTeam = $replayBans->reduce(function ($carry, $item) {
@@ -266,10 +255,7 @@ class MatchPredictionGameController extends Controller
             return response()->json(['status' => 'expired'], 409);
         }
 
-        $data = Player::select('winner')
-            ->where('replayID', $replayID)
-            ->where('team', $request['team'])
-            ->first();
+        $data = AnalyticalDb::rows('SELECT winner FROM hp.games WHERE replay_id = '.(int) $replayID.' AND team = '.(int) $request['team'].' LIMIT 1')->first();
 
         if ($data === null) {
             return response()->json(['status' => 'expired'], 409);
@@ -364,14 +350,15 @@ class MatchPredictionGameController extends Controller
         $pool = [];
         $found = 0;
 
+        $ids = SeasonGameVersion::whereIn('game_version', $versions)->pluck('id', 'game_version');
+        $games = AnalyticalDb::rows('SELECT game_version_id, uniqExact(replay_id) AS games FROM hp.games WHERE game_type = '.$gameType
+            .' AND game_version_id IN ('.($ids->isNotEmpty() ? AnalyticalDb::ints($ids->values()->all()) : 'NULL').') GROUP BY game_version_id')
+            ->pluck('games', 'game_version_id');
+
         foreach ($versions as $version) {
             $pool[] = $version;
 
-            $found += Replay::where('game_type', $gameType)
-                ->where('game_version', $version)
-                ->limit(self::REPLAY_POOL_SIZE - $found)
-                ->pluck('replayID')
-                ->count();
+            $found += min((int) ($games[$ids[$version] ?? 0] ?? 0), self::REPLAY_POOL_SIZE - $found);
 
             if ($found >= self::REPLAY_POOL_SIZE) {
                 break;

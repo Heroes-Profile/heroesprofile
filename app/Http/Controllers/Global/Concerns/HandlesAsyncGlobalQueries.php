@@ -12,18 +12,18 @@ use Illuminate\Support\Facades\Cache;
 
 trait HandlesAsyncGlobalQueries
 {
+    // How long an analyticaldb page's answer may take before the queue takes it over
+    private const DIRECT_SECONDS = 10;
+
     protected function asyncGlobalResponse(
         Request $request,
         string $cacheKey,
         array $gameVersion,
         string $executeMethod
     ): JsonResponse|array {
-        // Straight from analyticaldb, no cache or queue: only controllers already reading it (ANALYTICALDB_PAGE),
-        // and only where ANALYTICALDB_PAGES is on; every other page keeps its MySQL cache and queue
-        if (AnalyticalDb::pagesEnabled() && defined(static::class.'::ANALYTICALDB_PAGE')) {
-            return response()->json(app(static::class)->{$executeMethod}($request))
-                ->header('X-Global-Async-Mode', 'analyticaldb')
-                ->header('X-Global-Data-Source', AnalyticalDb::sourceLabel());
+        // Controllers reading analyticaldb (ANALYTICALDB_PAGE) answer directly; every other page keeps its MySQL cache and queue
+        if (defined(static::class.'::ANALYTICALDB_PAGE')) {
+            return $this->analyticalDbResponse($request, $cacheKey, $gameVersion, $executeMethod);
         }
 
         $bypassCache = $this->globalDataService->shouldBypassGlobalCache();
@@ -84,6 +84,64 @@ trait HandlesAsyncGlobalQueries
             $request->all(),
             $cacheTtlSeconds
         );
+    }
+
+    /**
+     * An analyticaldb page's answer, straight from analyticaldb and uncached. A query still running after
+     * DIRECT_SECONDS goes to the queue instead, where it gets the client's full 30 s and its result is cached:
+     * the caller gets the usual 202 and job, and later requests get that result until its window ends.
+     * Cached under its own key prefix, so no answer cached from the old MySQL tables is ever served.
+     */
+    private function analyticalDbResponse(Request $request, string $cacheKey, array $gameVersion, string $executeMethod): JsonResponse
+    {
+        $grouped = $request->boolean('group_by_map') && $request->attributes->get(GlobalQueryService::GROUP_BY_MAP_ALLOWED);
+        $queued = $this->globalDataService->isGlobalAsyncEnabled();
+        $fallbackKey = 'analyticaldb|'.$cacheKey;
+
+        if ($queued && ($cached = Cache::store('database')->get($fallbackKey)) !== null) {
+            // Past its freshness window: still served, and the queue computes it again
+            $window = $this->globalDataService->calculateCacheWindow($gameVersion);
+            if (! $grouped && GlobalCacheFreshness::isStale($fallbackKey, $window)) {
+                app(GlobalQueryService::class)->dispatchIfNotPending($fallbackKey, static::class, $executeMethod, $request->all(), $window->ttl);
+
+                return $this->jsonCacheHitResponse($cached, 'stale');
+            }
+
+            return $this->jsonCacheHitResponse($cached);
+        }
+
+        try {
+            $data = AnalyticalDb::withTimeLimit($queued ? self::DIRECT_SECONDS : 30, fn () => $grouped
+                ? $this->analyticalDbByMap($request, $executeMethod)
+                : app(static::class)->{$executeMethod}($request));
+        } catch (\Throwable $e) {
+            if (! $queued || ! AnalyticalDb::isTimeout($e)) {
+                throw $e;
+            }
+
+            return $grouped
+                ? $this->groupedByMapResponse($request, $fallbackKey, $gameVersion, $executeMethod)
+                : app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
+                    $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
+        }
+
+        return response()->json($data)
+            ->header('X-Global-Async-Mode', 'analyticaldb')
+            ->header('X-Global-Data-Source', AnalyticalDb::sourceLabel());
+    }
+
+    /** The API's group_by_map from analyticaldb: one answer per playable map, keyed by map name, as the queued batch gives */
+    private function analyticalDbByMap(Request $request, string $executeMethod): array
+    {
+        $parameters = $request->all();
+        unset($parameters['group_by_map']);
+        $handler = app(static::class);
+        $results = [];
+        foreach ($this->globalDataService->getMaps() as $map) {
+            $results[$map->name] = $handler->{$executeMethod}(new Request(array_merge($parameters, ['game_map' => [$map->name]])));
+        }
+
+        return $results;
     }
 
     /**

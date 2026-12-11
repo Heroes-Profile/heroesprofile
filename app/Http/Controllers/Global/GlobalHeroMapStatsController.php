@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Global;
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\GlobalHeroMapChange;
-use App\Models\GlobalHeroStats;
-use App\Models\GlobalHeroStatsBans;
 use App\Models\Map;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -17,6 +17,9 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
     use ResolvesStatChange;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
 
     public const MINIMUM_PATCH = '2.47.0.75589';
 
@@ -114,58 +117,26 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
         $mirror = $request['mirror'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $data = GlobalHeroStats::query()
-            ->join('heroesprofile.heroes', 'heroesprofile.heroes.id', '=', 'global_hero_stats.hero')
-            ->join('heroesprofile.maps', 'heroesprofile.maps.map_id', '=', 'global_hero_stats.game_map')
-            ->select('heroesprofile.heroes.name', 'heroesprofile.heroes.id as hero_id', 'global_hero_stats.win_loss', 'heroesprofile.maps.map_id')
-            ->selectRaw('SUM(global_hero_stats.games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->filterByHero($hero)
-            ->groupBy('win_loss')
-            ->groupBy('hero')
-            ->groupBy('map_id')
-                // ->toSql();
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, null, $heroLevel, $mirror, $region);
+        $heroWhere = $hero ? ' AND hero = '.(int) $hero : '';
 
-        $gamesPlayedPerMap = GlobalHeroStats::query()
-            ->select('game_map')
-            ->selectRaw('SUM(global_hero_stats.games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('game_map')
-            // ->toSql();
-            ->get();
+        $data = $this->withNames(AnalyticalDb::rows(
+            'SELECT hero AS hero_id, winner AS win_loss, game_map AS map_id, count() AS games_played FROM hp.games WHERE '.$filters->where().$heroWhere.' GROUP BY hero, game_map, winner'
+        ));
 
-        $banData = GlobalHeroStatsBans::query()
-            ->join('heroesprofile.heroes', 'heroesprofile.heroes.id', '=', 'global_hero_stats_bans.hero')
-            ->join('heroesprofile.maps', 'heroesprofile.maps.map_id', '=', 'global_hero_stats_bans.game_map')
-            ->select('heroesprofile.heroes.name', 'heroesprofile.heroes.id as hero_id', 'heroesprofile.maps.map_id')
-            ->selectRaw('SUM(global_hero_stats_bans.bans) as bans')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByHeroLevel($heroLevel)
-            ->filterByHero($hero)
-            ->filterByRegion($region)
-            ->groupBy('hero')
-            ->groupBy('map_id')
-            // ->toSql();
-            ->get();
+        $gamesPlayedPerMap = AnalyticalDb::rows(
+            'SELECT game_map, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY game_map'
+        );
+
+        // the calculator gave every player of the game 0.1 of each ban; ban_total, not bans: that alias would replace the column in ARRAY JOIN
+        $banHeroWhere = $hero ? ' AND ban.hero = '.(int) $hero : '';
+        $banData = $this->withNames(AnalyticalDb::rows(
+            'SELECT ban.hero AS hero_id, game_map AS map_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' AND ban.hero != 0'.$banHeroWhere.' GROUP BY hero_id, map_id'
+        ))->map(function ($row) {
+            $row->bans = $row->ban_total;
+
+            return $row;
+        });
 
         $changeData = null;
 
@@ -208,19 +179,21 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
         $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
 
-        $data = GlobalHeroStats::query()
-            ->select('hero', 'game_map', 'win_loss')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByLeagueTier($request['league_tier'])
-            ->filterByHeroLeagueTier($request['hero_league_tier'])
-            ->filterByRoleLeagueTier($request['role_league_tier'])
-            ->filterByHeroLevel($request['hero_level'])
-            ->excludeMirror($request['mirror'])
-            ->filterByRegion($this->globalDataService->getRegionFilterValues($request['region']))
-            ->groupBy('hero', 'game_map', 'win_loss')
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters(
+            $gameVersionIDs,
+            $gameType,
+            $request['league_tier'],
+            $request['hero_league_tier'],
+            $request['role_league_tier'],
+            null,
+            $request['hero_level'],
+            $request['mirror'],
+            $this->globalDataService->getRegionFilterValues($request['region']),
+        );
+
+        $data = AnalyticalDb::rows(
+            'SELECT hero, game_map, winner AS win_loss, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY hero, game_map, winner'
+        );
 
         $maps = Map::all()->keyBy('map_id');
         $aramOnly = count($gameType) == 1 && $gameType[0] == '6';
@@ -250,6 +223,20 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
                 ->values(),
             'heroes' => $heroes,
         ];
+    }
+
+    /** Adds the hero's name, and drops rows for unknown heroes or maps, as the joins did. */
+    private function withNames($rows)
+    {
+        $heroes = $this->globalDataService->getHeroes()->keyBy('id');
+        $maps = Map::all()->keyBy('map_id');
+
+        return $rows->filter(fn ($row) => $heroes->has($row->hero_id) && $maps->has($row->map_id))
+            ->map(function ($row) use ($heroes) {
+                $row->name = $heroes[$row->hero_id]->name;
+
+                return $row;
+            })->values();
     }
 
     private function combineData($gameType, $hero, $data, $gamesPlayedPerMap, $banData, $changeData)

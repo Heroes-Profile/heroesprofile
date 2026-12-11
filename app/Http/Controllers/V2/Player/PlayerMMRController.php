@@ -16,6 +16,8 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -137,7 +139,7 @@ class PlayerMMRController extends Controller
             ];
         }
 
-        $rows = $this->ratedRows($request, $game_type, $hero, $role, $map, $type);
+        $rows = $this->analyticalDbRatedRows($request, $game_type, $hero, $role, $map, $type);
 
         // No games, or every match still waiting on its rating: nothing to place.
         if ($rows->isEmpty()) {
@@ -245,6 +247,34 @@ class PlayerMMRController extends Controller
         $extendedLeagueBreakdown = collect($leagueBreakdownArray);
 
         return ['tableData' => $modifiedResult, 'leagueData' => $extendedLeagueBreakdown];
+    }
+
+    /** ratedRows from analyticaldb's hp.games: games waiting on a rating (mmr_status -1) left out, newest rating first */
+    private function analyticalDbRatedRows(Request $request, $game_type, $hero, $role, ?Map $map, string $type): Collection
+    {
+        if (is_null($game_type)) {
+            return collect();
+        }
+
+        $column = ['Player' => 'player', 'Hero' => 'hero', 'Role' => 'role', 'Map' => 'map'][$type];
+
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $game_type,
+            $request['season'], $request['start_date'], $request['end_date']);
+        if (! is_null($hero)) {
+            $where .= ' AND hero = '.(int) $hero->id;
+        }
+        if (! is_null($role)) {
+            $where .= " AND role = '".addslashes($role)."'";
+        }
+        if (! is_null($map)) {
+            $where .= ' AND game_map = '.(int) $map->map_id;
+        }
+
+        return AnalyticalDb::rows("SELECT replay_id AS replayID, toString(game_date) AS game_date, game_map, winner, hero,
+                toString(mmr_date_parsed) AS mmr_date_parsed, {$column}_conservative_rating AS rating, {$column}_change AS change
+            FROM hp.games WHERE {$where} AND (mmr_status IS NULL OR mmr_status != -1)
+            ORDER BY mmr_date_parsed DESC, game_date DESC, replay_id DESC")
+            ->map(fn ($row) => (object) $row->toArray());
     }
 
     // Rated games, newest first. A game's rating never changes once set, so the cache only adds games added since its cutoff.

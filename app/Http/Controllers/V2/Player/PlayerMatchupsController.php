@@ -11,7 +11,8 @@ use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,36 +85,32 @@ class PlayerMatchupsController extends Controller
             ];
         }
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return response()->json($this->executeMatchupData($request));
+        return response()->json($this->matchupResponse($request, $this->analyticalDbCounts($request)));
+    }
+
+    /** mergeCounts' state from hp.games, using the allies and enemies on the player's own rows */
+    private function analyticalDbCounts(Request $request): array
+    {
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'],
+            $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->all() : null,
+            $request['season'], $request['start_date'], $request['end_date']);
+        if ($request['game_map']) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints(Map::whereIn('name', (array) $request['game_map'])->pluck('map_id')->all()).')';
+        }
+        if ($request['hero']) {
+            $where .= ' AND hero = '.(int) $request['hero'];
         }
 
-        $paramsHash = $this->paramsHash($request);
-
-        $state = $this->currentState(
-            $paramsHash,
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            fn ($query) => $this->applyFilters($query, $request),
-            $this->fetchCounts($request),
-            $this->mergeCounts(...)
-        );
-
-        if ($state !== null) {
-            return response()->json($this->matchupResponse($request, $state));
+        // An enemy's result is the opposite of the player's. Aliases replace columns in WHERE, so not `hero`
+        $state = [];
+        foreach (AnalyticalDb::rows("SELECT other.1 AS other_hero, other.2 AS side,
+                countIf(winner = if(side = 'ally', 1, 0)) AS wins, countIf(winner = if(side = 'ally', 0, 1)) AS losses
+            FROM hp.games ARRAY JOIN arrayConcat(arrayMap(h -> (h, 'ally'), allies), arrayMap(h -> (h, 'enemy'), enemies)) AS other
+            WHERE {$where} GROUP BY other_hero, side") as $row) {
+            $state[$row->other_hero][$row->side] = array_filter(['wins' => (int) $row->wins, 'losses' => (int) $row->losses]);
         }
 
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return response()->json($this->executeMatchupData($request));
-        }
-
-        return app(GlobalQueryService::class)->dispatchAsync(
-            'PlayerMatchupData|'.$paramsHash,
-            static::class,
-            'executeMatchupData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        return $state;
     }
 
     public function executeMatchupData(Request $request)

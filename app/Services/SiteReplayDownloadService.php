@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Models\Replay;
 use App\Models\ReplayFingerprint;
+use App\Support\AnalyticalDb;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -76,7 +77,7 @@ class SiteReplayDownloadService
     {
         // Availability is a rolling retention window, not a fixed replay id. The
         // old endpoint hardcoded 40981887, which went stale the day it was written.
-        $dateAdded = Replay::where('replayID', $replayID)->value('date_added');
+        $dateAdded = AnalyticalDb::gameValue($replayID, 'toString(date_added)');
 
         if ($dateAdded === null) {
             return 'replay_not_found';

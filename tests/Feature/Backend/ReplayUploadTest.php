@@ -197,8 +197,12 @@ class ReplayUploadTest extends FeatureTestCase
 
         $this->get($prefix.'/uploader/replays/fingerprints/'.self::NIL)->assertOk()->assertExactJson(['exists' => false, 'replayID' => null]);
 
+        // Parsed means the backend marked the fingerprint parsed, and valid (the game was kept)
         $this->get($prefix.'/uploader/replays/parsed?replayID='.$uploaded['replayID'])->assertOk()->assertContent('false');
-        $this->get($prefix.'/uploader/replays/parsed?replayID='.self::REPLAY_ID)->assertOk()->assertContent('true');
+        DB::table('replay_fingerprints')->where('replayID', $uploaded['replayID'])->update(['parsed' => 1, 'valid' => 0]);
+        $this->get($prefix.'/uploader/replays/parsed?replayID='.$uploaded['replayID'])->assertOk()->assertContent('false');
+        DB::table('replay_fingerprints')->where('replayID', $uploaded['replayID'])->update(['valid' => 1]);
+        $this->get($prefix.'/uploader/replays/parsed?replayID='.$uploaded['replayID'])->assertOk()->assertContent('true');
         $this->get($prefix.'/uploader/replays/parsed?replayID=abc')->assertOk()->assertContent('false');
     }
 }

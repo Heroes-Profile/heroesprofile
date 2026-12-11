@@ -13,9 +13,12 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      analyticaldb:
+        condition: service_healthy
     command:
       bash -c "
         php artisan migrate --force &&
+        php artisan analyticaldb:schema &&
         npm run dev -- --host 0.0.0.0 &
         apache2-foreground
       "
@@ -38,5 +41,28 @@ services:
         retries: 10
 
 
+  # analyticaldb: the game data (hp.games), ClickHouse as on the production database VM
+  analyticaldb:
+    image: clickhouse/clickhouse-server:26.8
+    ports:
+      - 8123:8123
+    environment:
+      CLICKHOUSE_DB: hp
+      CLICKHOUSE_USER: heroesprofile
+      CLICKHOUSE_PASSWORD: heroesprofile_password
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - analyticaldb_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      timeout: 10s
+      interval: 2s
+      retries: 30
+
 volumes:
   mysql_data:
+  analyticaldb_data:

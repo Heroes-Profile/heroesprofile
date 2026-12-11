@@ -19,6 +19,7 @@
             "hero": null,
             "heroObject": null,
             "heroes": null,
+            "leagueName": null,
             "main_search_account": null,
             "patreon": null,
             "playerloadsetting": null,
@@ -37,6 +38,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

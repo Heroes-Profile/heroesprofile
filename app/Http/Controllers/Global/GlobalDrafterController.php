@@ -4,17 +4,19 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Models\Composition;
-use App\Models\GlobalCompositions;
-use App\Models\GlobalHeroDraftOrder;
-use App\Models\GlobalHeroDraftOrderSummary;
 use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalDrafterController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
 
     public const MINIMUM_PATCH = '2.52.0.81700';
 
@@ -61,34 +63,31 @@ class GlobalDrafterController extends GlobalsInputValidationController
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
 
-        // The summary table has no hero level, hero rank or role rank, so those filters need the full table
-        $advanced = ! empty($request['hero_level']) || ! empty($request['hero_league_tier']) || ! empty($request['role_league_tier']);
-
-        $query = $advanced
-            ? GlobalHeroDraftOrder::query()
-                ->filterByHeroLeagueTier($request['hero_league_tier'])
-                ->filterByRoleLeagueTier($request['role_league_tier'])
-                ->filterByHeroLevel($request['hero_level'])
-            : GlobalHeroDraftOrderSummary::query();
-
-        $rows = $query
-            ->select('hero', 'pick_number')
-            ->selectRaw('SUM(count) as total')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($this->globalDataService->getGameTypeFilterValues($request['game_type']))
-            ->filterByLeagueTier($request['league_tier'])
-            ->filterByGameMap($this->globalDataService->getGameMapFilterValues($request['game_map']))
-            ->filterByRegion($this->globalDataService->getRegionFilterValues($request['region']))
-            ->where('hero', '<>', 0)
-            ->groupBy('hero', 'pick_number')
-            ->get();
+        // global_hero_draft_order_summary was global_hero_draft_order without win/loss, hero rank, role rank and hero level
+        $filters = new AnalyticalDbGlobalFilters(
+            $gameVersionIDs,
+            GlobalDraftController::draftGameTypes($this->globalDataService->getGameTypeFilterValues($request['game_type'])),
+            $request['league_tier'],
+            $request['hero_league_tier'],
+            $request['role_league_tier'],
+            $this->globalDataService->getGameMapFilterValues($request['game_map']),
+            $request['hero_level'],
+            null,
+            $this->globalDataService->getRegionFilterValues($request['region']),
+        );
+        // grouped on d.*, not the aliases: hero is also a column (prefer_column_name_to_alias)
+        $rows = AnalyticalDb::rows(
+            'SELECT d.hero AS hero, d.pick_number AS pick_number, count() * 0.2 AS total FROM hp.games ARRAY JOIN draft_order AS d
+             WHERE '.GlobalDraftController::draftWhere($filters).' AND d.hero != 0 GROUP BY d.hero, d.pick_number'
+        );
 
         $data = [];
         foreach ($rows as $row) {
             $data[$row->pick_number][$row->hero] = (float) $row->total;
         }
 
-        return $data;
+        // An object keyed by pick number, as before, even when every pick from 0 is present
+        return (object) $data;
     }
 
     public function getCompositionData(Request $request)
@@ -118,20 +117,25 @@ class GlobalDrafterController extends GlobalsInputValidationController
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
 
-        $rows = GlobalCompositions::query()
-            ->select('composition_id', 'hero')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($this->globalDataService->getGameTypeFilterValues($request['game_type']))
-            ->filterByLeagueTier($request['league_tier'])
-            ->filterByHeroLeagueTier($request['hero_league_tier'])
-            ->filterByRoleLeagueTier($request['role_league_tier'])
-            ->filterByGameMap($this->globalDataService->getGameMapFilterValues($request['game_map']))
-            ->filterByHeroLevel($request['hero_level'])
-            ->excludeMirror($request['mirror'])
-            ->filterByRegion($this->globalDataService->getRegionFilterValues($request['region']))
-            ->groupBy('composition_id', 'hero')
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters(
+            $gameVersionIDs,
+            $this->globalDataService->getGameTypeFilterValues($request['game_type']),
+            $request['league_tier'],
+            $request['hero_league_tier'],
+            $request['role_league_tier'],
+            $this->globalDataService->getGameMapFilterValues($request['game_map']),
+            $request['hero_level'],
+            $request['mirror'],
+            $this->globalDataService->getRegionFilterValues($request['region']),
+        );
+        $compositionIDs = GlobalCompositionsController::compositionIDs();
+        $rows = AnalyticalDb::rows(
+            'SELECT '.GlobalCompositionsController::COMPOSITION_ROLES.' AS roles, hero, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY roles, hero'
+        )->map(function ($row) use ($compositionIDs) {
+            $row->composition_id = $compositionIDs[implode(',', $row->roles)] ?? 0;
+
+            return $row;
+        });
 
         if ($rows->isEmpty()) {
             return [];

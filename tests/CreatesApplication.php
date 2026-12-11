@@ -9,6 +9,8 @@ trait CreatesApplication
 {
     public const TEST_DB_PORT = 33061;
 
+    public const TEST_ANALYTICALDB_PORT = 18123;
+
     /**
      * Creates the application.
      */
@@ -40,15 +42,20 @@ trait CreatesApplication
         }
 
         foreach (config('database.connections') as $name => $connection) {
-            if (($connection['driver'] ?? null) !== 'mysql') {
+            $testPort = match ($connection['driver'] ?? null) {
+                'mysql' => self::TEST_DB_PORT,
+                'clickhouse' => self::TEST_ANALYTICALDB_PORT,
+                default => null,
+            };
+            if ($testPort === null) {
                 continue;
             }
 
             $host = $connection['host'] ?? null;
             $port = (int) ($connection['port'] ?? 0);
 
-            if (! in_array($host, ['127.0.0.1', 'localhost'], true) || $port !== self::TEST_DB_PORT) {
-                static::abortTests("Connection {$name} points at {$host}:{$port}, not the local test container (127.0.0.1:".self::TEST_DB_PORT.').');
+            if (! in_array($host, ['127.0.0.1', 'localhost'], true) || $port !== $testPort) {
+                static::abortTests("Connection {$name} points at {$host}:{$port}, not the local test container (127.0.0.1:{$testPort}).");
             }
         }
     }
