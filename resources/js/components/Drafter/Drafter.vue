@@ -211,9 +211,8 @@ const BAN_POSITIONS = [0, 1, 2, 3];
 const INITIAL_POSITIONS = [4, 5, 6, 7, 8, 11, 12, 13, 14, 15];
 const COMPOSITION_POSITIONS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
-// Cho'gall picks where the other half would land on the opposing team
-const CHO_GALL_BLOCKED_PICKS = [4, 6, 8, 12, 14, 15];
 const CHO = 11;
+const GALL = 18;
 
 // What the suggestions can rank by: the field on each suggestion, the strip's caption, and how each hero's figure reads
 const SUGGEST_METRICS = {
@@ -222,8 +221,6 @@ const SUGGEST_METRICS = {
   influence: { label: 'Influence', field: 'influence', caption: 'Highest influence in these filters', format: 'Influence :value', round: value => Math.round(value) },
   pick_order: { label: 'Draft Pick Order', field: 'pick_order_percent', caption: 'Most often taken at this step', format: ':value% at this step', round: value => value.toFixed(1) },
 };
-const GALL = 18;
-
 export default {
   name: 'Drafter',
   props: {
@@ -352,6 +349,10 @@ export default {
     isBanStep() {
       return this.pickOrder[this.currentPick]?.includes('-ban') ?? false;
     },
+    hasDoublePick() {
+      const nextSlot = this.pickOrder[this.currentPick + 1];
+      return !this.isBanStep && (nextSlot?.startsWith(`${this.currentTeam}-pick`) ?? false);
+    },
     pickedIds() {
       return this.picks.map(pick => pick.heroId).filter(heroId => heroId !== null);
     },
@@ -362,7 +363,7 @@ export default {
       if (this.draftComplete) return [];
       if (this.mockDraft) {
         return this.heroes
-          .filter(hero => !this.pickedIds.includes(hero.id))
+          .filter(hero => !this.isExcluded(hero.id))
           .map(hero => this.buildSuggestion(hero, 0, 0, null));
       }
 
@@ -490,13 +491,13 @@ export default {
       return hero ? { backgroundImage: 'url(/images/heroes/' + hero.short_name + '.png)' } : {};
     },
     pickHero(hero) {
-      if (this.waiting || this.boardError || this.draftComplete) return;
+      if (this.waiting || this.boardError || this.draftComplete || this.isExcluded(hero.id)) return;
 
+      const pairPick = !this.isBanStep && (hero.id === CHO || hero.id === GALL);
       this.picks.push({ heroId: hero.id, auto: false });
 
       // Picking either half of Cho'gall fills the team's next slot with the other half
-      const next = this.currentPick;
-      if ((hero.id === CHO || hero.id === GALL) && next > 4 && next !== 10 && next !== 11 && next < this.pickOrder.length) {
+      if (pairPick) {
         this.picks.push({ heroId: hero.id === CHO ? GALL : CHO, auto: true });
       }
     },
@@ -617,11 +618,11 @@ export default {
       const total = positions.reduce((sum, position) => sum + (this.draftOrder[position]?.[heroId] || 0), 0);
       return total > 0 ? count / total : null;
     },
-    isExcluded(heroId, blockChoGallAtPicks) {
+    isExcluded(heroId) {
       if (this.pickedIds.includes(heroId)) return true;
       if (heroId !== CHO && heroId !== GALL) return false;
       if (this.pickedIds.includes(CHO) || this.pickedIds.includes(GALL)) return true;
-      return blockChoGallAtPicks.includes(this.currentPick);
+      return !this.isBanStep && !this.hasDoublePick;
     },
     buildSuggestion(hero, value, games, share) {
       const stats = this.heroStats[hero.id] || {};
@@ -645,7 +646,7 @@ export default {
     },
     banSuggestions() {
       const entries = this.heroes
-        .filter(hero => !this.pickedIds.includes(hero.id))
+        .filter(hero => !this.isExcluded(hero.id))
         .map(hero => {
           const bans = this.estimatedBans(hero.id);
           const share = this.pickOrderShare(BAN_POSITIONS, hero.id);
@@ -655,7 +656,7 @@ export default {
     },
     initialSuggestions() {
       const entries = this.heroes
-        .filter(hero => this.heroStats[hero.id] && !this.isExcluded(hero.id, [4]))
+        .filter(hero => this.heroStats[hero.id] && !this.isExcluded(hero.id))
         .map(hero => {
           const stats = this.heroStats[hero.id];
           const share = this.pickOrderShare(INITIAL_POSITIONS, hero.id);
@@ -673,7 +674,7 @@ export default {
       const max = Math.max(0, ...Object.keys(compositionGames).map(heroId => score(Number(heroId))));
 
       const entries = this.heroes
-        .filter(hero => !this.isExcluded(hero.id, CHO_GALL_BLOCKED_PICKS))
+        .filter(hero => !this.isExcluded(hero.id))
         .map(hero => ({
           hero,
           score: score(hero.id),

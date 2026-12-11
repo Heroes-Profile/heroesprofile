@@ -160,6 +160,63 @@ test('Drafter: bans can be skipped in either phase and undone or reset', async (
     expect(watch.problems).toEqual([]);
 });
 
+for (const { mode, secondTeam, firstHero, secondHero } of [
+    { mode: 'No data', secondTeam: 'Enemy team', firstHero: 'Cho', secondHero: 'Gall' },
+    { mode: 'recommendations', secondTeam: 'Your team', firstHero: 'Gall', secondHero: 'Cho' },
+]) {
+    test(`Drafter: Cho and Gall share a double pick in ${mode} mode`, async ({ page }) => {
+        await mockDraftStats(page);
+        const watch = await open(page, '/Drafter');
+        if (mode === 'No data') {
+            await page.getByRole('checkbox', { name: 'No data', exact: true }).check();
+        } else {
+            await page.getByRole('button', { name: 'Swap sides', exact: true }).click();
+        }
+
+        const noBan = page.getByRole('button', { name: 'No Ban', exact: true });
+        const heroTile = name => page.locator('[role="button"]').filter({ has: page.locator(`span[title="${name}"]`) });
+        const first = heroTile(firstHero);
+        const second = heroTile(secondHero);
+
+        for (let ban = 0; ban < 4; ban++) {
+            await noBan.click();
+        }
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeEnabled();
+        await expect(second).toBeEnabled();
+        await first.click();
+
+        const firstSlot = page.getByRole('button', { name: `Go back to ${secondTeam} · Pick 1`, exact: true });
+        const secondSlot = page.getByRole('button', { name: `Go back to ${secondTeam} · Pick 2`, exact: true });
+        await expect(firstSlot.locator(`[style*="/images/heroes/${firstHero.toLowerCase()}.png"]`)).toBeVisible();
+        await expect(secondSlot.locator(`[style*="/images/heroes/${secondHero.toLowerCase()}.png"]`)).toBeVisible();
+
+        await secondSlot.click();
+        await expect(firstSlot).toHaveCount(0);
+        await expect(secondSlot).toHaveCount(0);
+        await expect(first).toBeEnabled();
+        await expect(second).toBeEnabled();
+
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+
+        await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
+        await first.click();
+        await expect(second).toBeDisabled();
+        for (let ban = 0; ban < 3; ban++) {
+            await noBan.click();
+        }
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+        expect(watch.problems).toEqual([]);
+    });
+}
+
 test('Leaderboard: Type decides which dropdowns show', async ({ page }) => {
     const watch = await open(page, '/Global/Leaderboard?type=Hero');
     let filters = (await readFilters(page)).map(f => f.text);
