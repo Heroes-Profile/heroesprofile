@@ -31,9 +31,11 @@ class AnalyticalDbGlobalFilters
             $gameTypes = array_values(array_diff($gameTypes, [1, 6])) ?: [-1];
         }
 
+        // The calculator skipped games with a banned account; hp.games keeps them for player pages
         $parts = [
             'game_version_id IN ('.AnalyticalDb::ints($this->gameVersionIDs ?: [-1]).')',
             'game_type IN ('.AnalyticalDb::ints($gameTypes).')',
+            'has_banned = 0',
         ];
 
         foreach ([
