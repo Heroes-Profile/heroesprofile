@@ -48,6 +48,7 @@ const eagerComponents = import.meta.glob([
     './components/PanelBox.vue',
     './components/LoadingComponent.vue',
     './components/ErrorCard.vue',
+    './components/DataSourceDebugBanner.vue',
 ], { eager: true });
 // The rest, which the page views mount, load as their own chunks
 const lazyComponents = import.meta.glob('./components/**/*.vue');
