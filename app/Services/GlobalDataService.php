@@ -87,7 +87,8 @@ class GlobalDataService
     public const MINIMUM_GLOBALS_PATCH_OLDEST = '2.47.0.75589';
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
-    private const HERO_WIN_RATES_ALL_CACHE_VERSION = 2;
+    // 3: analyticaldb's answers, never MySQL-era rows cached as 2
+    private const HERO_WIN_RATES_ALL_CACHE_VERSION = 3;
 
     // Also bump when a filter list gains an option: the live sites share this cache with their own lists
     private const FILTER_DATA_CACHE_VERSION = 5;

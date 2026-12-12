@@ -38,6 +38,8 @@ class AnalyticalDbGlobalFilters
             'game_type IN ('.AnalyticalDb::ints($gameTypes).')',
             'is_complete = 1',
             'has_banned = 0',
+            // A replay uploaded twice counts once
+            'is_duplicate = 0',
         ];
 
         foreach ([
@@ -49,6 +51,8 @@ class AnalyticalDbGlobalFilters
             'region' => $this->region,
         ] as $column => $values) {
             if (! is_null($values) && $values !== []) {
+                // "1,2" from a hand-made request is two values, not intval's 1
+                $values = is_string($values) ? explode(',', $values) : $values;
                 $parts[] = $column.' IN ('.AnalyticalDb::ints($values).')';
             }
         }

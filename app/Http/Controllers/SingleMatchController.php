@@ -865,13 +865,23 @@ class SingleMatchController extends Controller
 
     private function getExperienceBreakdown($replayID)
     {
-        // Each team's points as the blob listed them (TimeSpan's time of day is the game time)
-        $data = AnalyticalDb::rows('SELECT team, t, team_level, hero_xp FROM hp.experience WHERE replay_id = '.(int) $replayID.' ORDER BY team')
-            ->map(fn ($team) => (object) ['data' => array_map(fn ($t, $level, $heroXp) => [
-                'TimeSpan' => sprintf('%02d:%02d:%02d', intdiv($t, 3600), intdiv($t, 60) % 60, $t % 60),
-                'TeamLevel' => $level,
-                'HeroXP' => $heroXp,
-            ], $team->t, $team->team_level, $team->hero_xp)]);
+        // Each team's points as the blob listed them. TimeSpan is the game time; the blob's date part isn't kept
+        $data = AnalyticalDb::rows('SELECT team, t, team_level, minion_xp, creep_xp, structure_xp, hero_xp, trickle_xp
+                FROM hp.experience WHERE replay_id = '.(int) $replayID.' ORDER BY team')
+            ->map(fn ($team) => (object) [
+                'replayID' => (int) $replayID,
+                'team' => (int) $team->team,
+                'data' => array_map(fn ($t, $level, $minion, $creep, $structure, $hero, $trickle) => [
+                    'TeamLevel' => $level,
+                    'TimeSpan' => sprintf('%02d:%02d:%02d', intdiv($t, 3600), intdiv($t, 60) % 60, $t % 60),
+                    'MinionXP' => $minion,
+                    'CreepXP' => $creep,
+                    'StructureXP' => $structure,
+                    'HeroXP' => $hero,
+                    'TrickleXP' => $trickle,
+                    'TotalXP' => $minion + $creep + $structure + $hero + $trickle,
+                ], $team->t, $team->team_level, $team->minion_xp, $team->creep_xp, $team->structure_xp, $team->hero_xp, $team->trickle_xp),
+            ]);
 
         if ($data->isEmpty()) {
             return null;
