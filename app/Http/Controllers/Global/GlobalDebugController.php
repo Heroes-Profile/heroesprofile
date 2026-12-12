@@ -4,20 +4,14 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Controller;
 use App\Support\AnalyticalDb;
+use App\Support\DataSourceDebug;
 use Illuminate\Http\JsonResponse;
 
 class GlobalDebugController extends Controller
 {
     public function config(): JsonResponse
     {
-        // Decided by this deploy's own configuration, not the request's host, which a
-        // caller can influence. The develop deploy runs as production, so its APP_URL
-        // is what identifies it.
-        $debugAllowed = str_contains((string) config('app.url'), 'develop')
-            || str_contains((string) config('app.url'), 'test.heroesprofile')
-            || app()->environment(['local', 'development', 'staging']);
-
-        if (! $debugAllowed) {
+        if (! DataSourceDebug::allowed()) {
             abort(404);
         }
 

@@ -9,6 +9,7 @@ use App\Models\Api\CashierSubscription;
 use App\Models\Api\CashierSubscriptionItem;
 use App\Services\Api\ApiKeyResolver;
 use App\Support\ClassicDesign;
+use App\Support\DataSourceDebug;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -51,6 +52,11 @@ class AppServiceProvider extends ServiceProvider
             if ($oldDesign) {
                 \URL::useAssetOrigin($this->oldDesignUrl());
             }
+        }
+
+        // The databases each request queried, for the debug box
+        if (DataSourceDebug::allowed()) {
+            DataSourceDebug::listen();
         }
 
         Auth::viaRequest('api_key', fn ($request) => app(ApiKeyGuard::class)($request));

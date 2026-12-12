@@ -1,6 +1,7 @@
 import { createApp, defineAsyncComponent } from 'vue';
 import axios from 'axios';
 import { globalAsyncPost, formatLoadMeta, formatResponseHeaders, createLoadMeta } from './utils/globalAsyncPost';
+import { recordDataSource } from './utils/dataSourceDebug';
 import Cookies from 'js-cookie';
 import { flare } from "@flareapp/flare-client";
 import { flareVue } from "@flareapp/flare-vue";
@@ -435,4 +436,9 @@ axios.interceptors.response.use(null, async (error) => {
   }
 
   return axios(config);
+});
+
+axios.interceptors.response.use((response) => {
+  recordDataSource(response);
+  return response;
 });

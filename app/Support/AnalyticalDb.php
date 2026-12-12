@@ -57,6 +57,8 @@ class AnalyticalDb
      */
     public static function rows(string $sql): Collection
     {
+        DataSourceDebug::analyticalDbQueried();
+
         return collect(self::client()->select($sql)->rows())->map(fn ($row) => new Fluent($row));
     }
 
