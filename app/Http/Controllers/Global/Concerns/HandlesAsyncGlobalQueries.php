@@ -113,7 +113,7 @@ trait HandlesAsyncGlobalQueries
         try {
             $data = AnalyticalDb::withTimeLimit($queued ? self::DIRECT_SECONDS : 30, fn () => $grouped
                 ? $this->analyticalDbByMap($request, $executeMethod)
-                : app(static::class)->{$executeMethod}($request));
+                : app(static::class)->{$executeMethod}($request), timeoutExpected: $queued);
         } catch (\Throwable $e) {
             if (! $queued || ! AnalyticalDb::isTimeout($e)) {
                 throw $e;
