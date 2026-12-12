@@ -40,9 +40,7 @@ class DataSourceDebug
     {
         $sources = self::$analyticalDb ? [AnalyticalDb::sourceLabel()] : [];
         foreach (array_keys(self::$mysql) as $connection) {
-            $config = config('database.connections.'.$connection, []);
-            $host = implode(',', (array) ($config['host'] ?? '?'));
-            $sources[] = "MySQL $connection ($host/".($config['database'] ?? '?').')';
+            $sources[] = "MySQL $connection";
         }
 
         return $sources;

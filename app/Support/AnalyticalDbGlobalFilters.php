@@ -26,7 +26,8 @@ class AnalyticalDbGlobalFilters
      */
     public function where(bool $mirror = true, bool $bans = false): string
     {
-        $gameTypes = array_map('intval', (array) $this->gameType);
+        // Custom games (0) never count, as the calculator never counted them
+        $gameTypes = array_values(array_diff(array_map('intval', (array) $this->gameType), [0])) ?: [-1];
         if ($bans) {
             $gameTypes = array_values(array_diff($gameTypes, [1, 6])) ?: [-1];
         }

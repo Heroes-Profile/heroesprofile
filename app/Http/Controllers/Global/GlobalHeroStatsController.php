@@ -170,10 +170,12 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         }
 
         $stat = '';
-        if ($statFilter !== 'win_rate' && preg_match('/^[a-z_]+$/', $statFilter)) {
-            $stat = $statFilter === 'game_time'
+        // ClickHouse names are case sensitive (protection_Allies)
+        $column = strtolower($statFilter);
+        if ($column !== 'win_rate' && preg_match('/^[a-z_]+$/', $column)) {
+            $stat = $column === 'game_time'
                 ? ', sum(game_length) - sum('.GameLength::offsetSql('game_type').') AS total_filter_type'
-                : ", sum($statFilter) AS total_filter_type";
+                : ", sum($column) AS total_filter_type";
         }
 
         $data = $this->withHeroNames(AnalyticalDb::rows(

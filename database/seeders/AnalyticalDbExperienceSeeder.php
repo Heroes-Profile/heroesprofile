@@ -15,6 +15,10 @@ class AnalyticalDbExperienceSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! AnalyticalDb::isLocal()) {
+            throw new \RuntimeException('AnalyticalDbExperienceSeeder empties hp.experience, so it only runs against a local ClickHouse.');
+        }
+
         $client = AnalyticalDb::client();
         $client->write(AnalyticalDbSchema::EXPERIENCE);
         $client->write('TRUNCATE TABLE hp.experience');

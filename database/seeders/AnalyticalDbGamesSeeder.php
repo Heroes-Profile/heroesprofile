@@ -36,6 +36,10 @@ class AnalyticalDbGamesSeeder extends Seeder
 
     public function run(): void
     {
+        if (! AnalyticalDb::isLocal()) {
+            throw new \RuntimeException('AnalyticalDbGamesSeeder empties hp.games, so it only runs against a local ClickHouse.');
+        }
+
         $client = AnalyticalDb::client();
         $client->setTimeout(300);
         $client->write(AnalyticalDbSchema::GAMES);

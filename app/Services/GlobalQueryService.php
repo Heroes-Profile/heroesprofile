@@ -684,7 +684,8 @@ class GlobalQueryService
                 'cache_key' => $job['cache_key'],
             ]);
         } catch (\Throwable $exception) {
-            $tooLarge = $limited && $this->isQueryTimeout($exception);
+            // An analyticaldb query past the client's 30 s won't fit on a retry either, site job or API
+            $tooLarge = ($limited && $this->isQueryTimeout($exception)) || AnalyticalDb::isTimeout($exception);
             $killed = $this->isQueryKilled($exception);
             $ranTooLong = microtime(true) - $start > self::NO_RETRY_AFTER_SECONDS;
 
@@ -866,10 +867,16 @@ class GlobalQueryService
         Cache::store('database')->put($this->tooLargeKey($job['cache_key']), true, self::TOO_LARGE_REMEMBER_SECONDS);
     }
 
-    /** An API request for inputs already stopped as too large, answered without running. */
+    /** Inputs stopped as too large in the last 24 hours */
+    public function isTooLarge(string $cacheKey): bool
+    {
+        return Cache::store('database')->has($this->tooLargeKey($cacheKey));
+    }
+
+    /** A request for inputs already stopped as too large, answered without running. */
     private function tooLargeRefusal(string $cacheKey): ?JsonResponse
     {
-        if ($this->origin() !== 'api' || ! Cache::store('database')->has($this->tooLargeKey($cacheKey))) {
+        if (! $this->isTooLarge($cacheKey)) {
             return null;
         }
 

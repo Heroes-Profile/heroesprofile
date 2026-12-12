@@ -135,7 +135,7 @@ class AnalyticalDbSchema
             PROJECTION by_replay
             (
                 SELECT replay_id, team, player_order, blizz_id, region, battletag, hero, winner, party, hero_level, mastery_taunt,
-                    player_conservative_rating, game_type, game_version_id, game_map, game_date, date_added, is_duplicate
+                    player_conservative_rating, game_type, game_version_id, game_map, game_date, date_added, is_duplicate, stack_size
                 ORDER BY replay_id
             )
         )

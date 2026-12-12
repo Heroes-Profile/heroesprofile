@@ -27,6 +27,9 @@ class AnalyticalDb
     /** The client's time limit right now, for the alert */
     private static int $timeLimit = 30;
 
+    /** When withTimeLimit's time runs out (microtime), shared by every query it runs */
+    private static ?float $deadline = null;
+
     /** $connection: analyticaldb (the site, read-only) or analyticaldb_monitor (the admin dashboard) */
     public static function client(string $connection = 'analyticaldb'): Client
     {
@@ -53,12 +56,19 @@ class AnalyticalDb
         return self::$clients[$connection];
     }
 
-    /** What the global debug box shows as the data source. */
+    /** Hosts a local or test ClickHouse runs on (analyticaldb: the docker-compose service) */
+    private const LOCAL_HOSTS = ['127.0.0.1', 'localhost', '::1', 'analyticaldb'];
+
+    /** Whether analyticaldb is a local or test ClickHouse, the only place anything may drop or empty its tables */
+    public static function isLocal(): bool
+    {
+        return in_array(config('database.connections.analyticaldb.host'), self::LOCAL_HOSTS, true);
+    }
+
+    /** What the debug boxes show as the data source: which database, never its host or user */
     public static function sourceLabel(): string
     {
-        $config = config('database.connections.analyticaldb');
-
-        return 'analyticaldb '.$config['username'].'@'.$config['host'].'/'.$config['database'];
+        return 'analyticaldb';
     }
 
     /**
@@ -72,6 +82,7 @@ class AnalyticalDb
 
         $start = microtime(true);
         try {
+            self::applyDeadline();
             $statement = self::client()->select($sql);
             $rows = $statement->rows();
         } catch (\Throwable $e) {
@@ -151,33 +162,54 @@ class AnalyticalDb
         return self::rows("SELECT $expression AS value FROM hp.games WHERE replay_id = $replayId LIMIT 1")->first()?->value;
     }
 
-    /** Runs $query under a shorter time limit than the client's 30 s, then puts 30 s back. $timeoutExpected: the caller falls back on a timeout, so it's reported as a warning, not an error */
+    /**
+     * Runs $query, every analyticaldb query in it included, within $seconds in all: each query gets the time left.
+     * $timeoutExpected: the caller falls back on a timeout, so it's reported as a warning, not an error
+     */
     public static function withTimeLimit(int $seconds, callable $query, bool $timeoutExpected = false): mixed
     {
-        $client = self::client();
-        $client->setTimeout($seconds);
-        $wasExpected = self::$timeoutExpected;
-        self::$timeoutExpected = $timeoutExpected;
+        $was = [self::$deadline, self::$timeLimit, self::$timeoutExpected];
+        $deadline = microtime(true) + $seconds;
+        self::$deadline = self::$deadline === null ? $deadline : min(self::$deadline, $deadline);
         self::$timeLimit = $seconds;
+        self::$timeoutExpected = $timeoutExpected;
         try {
             return $query();
         } finally {
-            $client->setTimeout(30);
-            self::$timeoutExpected = $wasExpected;
-            self::$timeLimit = 30;
+            [self::$deadline, self::$timeLimit, self::$timeoutExpected] = $was;
+            self::client()->setTimeout(self::$deadline === null ? 30 : max(1, (int) ceil(self::$deadline - microtime(true))));
         }
     }
 
-    /** Stopped by its time limit: by ClickHouse (TIMEOUT_EXCEEDED) or by the HTTP client hanging up at the same moment */
+    /** The next query's limit: the time withTimeLimit has left, or a timeout straight away once it's spent */
+    private static function applyDeadline(): void
+    {
+        if (self::$deadline === null) {
+            return;
+        }
+
+        $left = self::$deadline - microtime(true);
+        if ($left < 0.5) {
+            throw DatabaseException::fromClickHouse('The '.self::$timeLimit.'s time limit ran out before this query started', 159);
+        }
+        self::client()->setTimeout(max(1, (int) floor($left)));
+    }
+
+    /**
+     * Stopped by its time limit: by ClickHouse (TIMEOUT_EXCEEDED, or TOO_SLOW when it estimates it won't finish in time)
+     * or by the HTTP client hanging up at the same moment
+     */
     public static function isTimeout(\Throwable $e): bool
     {
-        return ($e instanceof DatabaseException && $e->getCode() === 159)
+        return ($e instanceof DatabaseException && in_array($e->getCode(), [159, 160], true))
             || ($e instanceof QueryException && $e->getCode() === CURLE_OPERATION_TIMEDOUT);
     }
 
-    /** A SQL list of integers, from an id or array of ids. */
+    /** A SQL list of integers, from an id or array of ids. An empty list is -1, so IN (...) matches nothing, as MySQL's empty whereIn did */
     public static function ints(mixed $values): string
     {
-        return implode(', ', array_map('intval', (array) $values));
+        $values = (array) $values;
+
+        return $values === [] ? '-1' : implode(', ', array_map('intval', $values));
     }
 }

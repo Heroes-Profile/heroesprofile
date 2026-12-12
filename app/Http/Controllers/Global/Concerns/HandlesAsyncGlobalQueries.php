@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Global\Concerns;
 
 use App\Services\GlobalQueryService;
 use App\Support\AnalyticalDb;
+use App\Support\DataSourceDebug;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\JsonResponse;
@@ -110,6 +111,12 @@ trait HandlesAsyncGlobalQueries
             return $this->jsonCacheHitResponse($cached);
         }
 
+        // Stopped as too large in the queue in the last 24 hours: refused without running it again
+        if ($queued && ! $grouped && app(GlobalQueryService::class)->isTooLarge($fallbackKey)) {
+            return app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
+                $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
+        }
+
         try {
             $data = AnalyticalDb::withTimeLimit($queued ? self::DIRECT_SECONDS : 30, fn () => $grouped
                 ? $this->analyticalDbByMap($request, $executeMethod)
@@ -127,7 +134,7 @@ trait HandlesAsyncGlobalQueries
 
         return response()->json($data)
             ->header('X-Global-Async-Mode', 'analyticaldb')
-            ->header('X-Global-Data-Source', AnalyticalDb::sourceLabel());
+            ->withHeaders(DataSourceDebug::allowed() ? ['X-Global-Data-Source' => AnalyticalDb::sourceLabel()] : []);
     }
 
     /** The API's group_by_map from analyticaldb: one answer per playable map, keyed by map name, as the queued batch gives */

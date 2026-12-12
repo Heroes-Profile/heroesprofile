@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbSchema;
 use ClickHouseDB\Client;
 use Illuminate\Console\Command;
@@ -15,8 +16,8 @@ class AnalyticalDbCreateSchema extends Command
 
     public function handle(): int
     {
-        if ($this->option('fresh') && ! app()->environment(['local', 'testing'])) {
-            $this->error('--fresh drops hp.games and hp.experience, so it only runs in local and testing.');
+        if ($this->option('fresh') && (! app()->environment(['local', 'testing']) || ! AnalyticalDb::isLocal())) {
+            $this->error('--fresh drops hp.games and hp.experience, so it only runs in local and testing, against a local ClickHouse.');
 
             return self::FAILURE;
         }

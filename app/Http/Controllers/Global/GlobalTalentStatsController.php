@@ -18,6 +18,7 @@ use App\Services\LocalizedGameStrings;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\BuildWinChance;
+use App\Support\DataSourceDebug;
 use App\Support\GameLength;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -450,7 +451,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         return response()->json($result)
             ->header('X-Global-Async-Mode', 'analyticaldb')
-            ->header('X-Global-Data-Source', AnalyticalDb::sourceLabel());
+            ->withHeaders(DataSourceDebug::allowed() ? ['X-Global-Data-Source' => AnalyticalDb::sourceLabel()] : []);
     }
 
     /**

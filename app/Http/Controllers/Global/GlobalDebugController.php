@@ -43,16 +43,7 @@ class GlobalDebugController extends Controller
             ],
             // Which database the global pages read: MySQL globals, or analyticaldb for pages marked ANALYTICALDB_PAGE
             'database' => [
-                'mysql' => [
-                    'host' => config('database.connections.heroesprofile_globals.host'),
-                    'database' => config('database.connections.heroesprofile_globals.database'),
-                    'connection' => 'heroesprofile_globals',
-                ],
-                'analyticaldb' => [
-                    'host' => config('database.connections.analyticaldb.host'),
-                    'database' => config('database.connections.analyticaldb.database'),
-                    'username' => config('database.connections.analyticaldb.username'),
-                ],
+                'mysql' => ['connection' => 'heroesprofile_globals'],
             ],
             'deploy_marker' => 'global-cloud-tasks-v1',
         ]);
