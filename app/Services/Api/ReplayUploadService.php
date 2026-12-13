@@ -533,13 +533,18 @@ class ReplayUploadService
     }
 
     /**
-     * Why a replay can't be a real game, or null when it passes. Forged replays have come dated in the
-     * future and with near-empty event files.
+     * Why a replay isn't taken, or null when it passes: a Brawl, or not a real game. Forged replays have
+     * come dated in the future and with near-empty event files.
      *
      * @param  array<string, mixed>  $parsed
      */
     private function rejectionReason(array $parsed): ?string
     {
+        // The backend never stores Brawls
+        if (($parsed['game_mode'] ?? null) === 'Brawl') {
+            return 'Brawl';
+        }
+
         $gameDate = $this->gameDate($parsed);
 
         if ($gameDate !== null && strtotime($gameDate) > time() + self::MAX_FUTURE_SECONDS) {
