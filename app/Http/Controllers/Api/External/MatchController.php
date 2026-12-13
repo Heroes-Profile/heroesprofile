@@ -6,9 +6,9 @@ use App\Http\Controllers\Api\External\Concerns\TranslatesInternalFailures;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\SingleMatchController;
 use App\Http\Middleware\ServeApiFixtures;
-use App\Models\Replay;
 use App\Services\Api\ReplayDownloadService;
 use App\Services\Api\ReplayIndexService;
+use App\Support\AnalyticalDb;
 use App\Support\ApiParameters;
 use App\Support\GameLength;
 use Illuminate\Http\Request;
@@ -201,7 +201,7 @@ class MatchController extends Controller
                 : preg_replace('#/replay/'.$replayID.'(?=/|\?|$)#', '/replay/'.$keptReplayID, $request->fullUrl()), 301);
         }
 
-        $gameType = Replay::where('replayID', $replayID)->value('game_type');
+        $gameType = AnalyticalDb::gameValue($replayID, 'game_type');
 
         if ($gameType === null) {
             return $this->error('replay_not_found', __(self::DOWNLOAD_ERRORS['replay_not_found']), 404);
