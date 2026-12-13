@@ -304,9 +304,12 @@ class AnalyticalDbSchema
         return $statements;
     }
 
-    /** CREATE MATERIALIZED VIEW for one of heroPatch()'s views, feeding its table */
+    /**
+     * CREATE MATERIALIZED VIEW for one of heroPatch()'s views, feeding its table. It runs as its creator: the backend's
+     * ingest user may only insert into hp.games, and a view failing on its insert fails the insert.
+     */
     public static function heroPatchView(string $view, string $table, string $select): string
     {
-        return "CREATE MATERIALIZED VIEW IF NOT EXISTS hp.$view TO hp.$table AS ".self::heroPatchSelect($select);
+        return "CREATE MATERIALIZED VIEW IF NOT EXISTS hp.$view TO hp.$table DEFINER = CURRENT_USER SQL SECURITY DEFINER AS ".self::heroPatchSelect($select);
     }
 }
