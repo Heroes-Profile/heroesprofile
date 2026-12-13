@@ -1,13 +1,11 @@
 {
-    "status": 200,
+    "status": 422,
     "view": null,
     "shape": {
         "json": {
-            "first_win_rate": null,
-            "second_win_rate": null,
-            "games_played": null,
-            "data": {
-                "*": null
+            "error": {
+                "code": null,
+                "message": null
             }
         }
     }
