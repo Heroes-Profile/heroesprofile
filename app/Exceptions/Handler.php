@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use App\Services\RateLimitLoggingService;
 use App\Services\SuspiciousActivityLoggingService;
+use App\Support\DataSourceDebug;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -111,8 +112,9 @@ class Handler extends ExceptionHandler
 
     public function shouldReport(Throwable $e)
     {
-        // The exclusions below keep Flare quiet in production; everywhere else, report everything.
-        if (! app()->isProduction()) {
+        // The exclusions below keep Flare quiet on production; develop and test (which run as production) and
+        // everywhere else report everything
+        if (! app()->isProduction() || DataSourceDebug::allowed()) {
             return parent::shouldReport($e);
         }
 

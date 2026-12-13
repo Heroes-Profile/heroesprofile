@@ -70,7 +70,7 @@ export default {
         return source;
       }
       const db = this.serverDebugConfig?.database;
-      return db ? `MySQL ${db.mysql.connection} (${db.mysql.host}/${db.mysql.database})` : null;
+      return db ? `MySQL ${db.mysql.connection}` : null;
     },
     headerDebugSummary() {
       if (!this.loadMeta) {

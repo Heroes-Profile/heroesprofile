@@ -145,7 +145,7 @@
     <div v-else-if="isLoading || asyncLoading" class="max-w-[120rem] mx-auto px-4 md:px-8">
       <panel-box title="All Maps" subtitle="00 maps · averages are per game" :skeleton="true" class="relative md:!rounded-tl-none">
         <loading-component v-if="asyncLoading" :compact="true" :tab="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ $t('This is taking longer than expected. A background task is computing your results. Please be patient.') }}</loading-component>
-        <loading-component v-else :compact="true" :tab="true" :textoverride="true" :timer="!esport" :starttime="timertime" :overrideimage="league?.loaderImage">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
+        <loading-component v-else :compact="true" :tab="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ esport ? $t('Large amount of data. Please be patient.') : $t('Loading map stats...') }}</loading-component>
         <template #right>
           <div class="relative">
             <custom-button class="invisible min-w-[11.75rem] min-h-[2.375rem]" size="small" text="Choose columns" alt="" :ignoreclick="true" aria-hidden="true"></custom-button>
@@ -396,9 +396,6 @@ if(this.playerloadsetting == null || this.playerloadsetting == true || this.play
     },
     ngsPlayerUrl() {
       return `${this.league.root}/Player/${this.battletag}/${this.blizzid}`;
-    },
-    timertime(){
-      return parseInt(this.accountlevel * 3 * .003);
     },
     filteredStats() {
       return this.stats.filter(stat => stat.name.toLowerCase().includes(this.searchQuery.toLowerCase()));

@@ -15,10 +15,11 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerMMRController extends Controller
@@ -284,42 +285,33 @@ class PlayerMMRController extends Controller
 
     private function rowsAfter(Request $request, $game_type, $hero, $role, ?Map $map, ?int $afterReplayId): Collection
     {
-        return DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->select([
-                'replay.replayID AS replayID',
-                'replay.game_date as game_date',
-                'replay.game_map AS game_map',
-                'replay.mmr_ran AS mmr_ran',
-                'player.winner AS winner',
-                'player.hero AS hero',
-                'player.player_conservative_rating AS player_conservative_rating',
-                'player.player_change AS player_change',
-                'player.hero_conservative_rating AS hero_conservative_rating',
-                'player.hero_change AS hero_change',
-                'player.role_conservative_rating AS role_conservative_rating',
-                'player.role_change AS role_change',
-                'player.map_conservative_rating AS map_conservative_rating',
-                'player.map_change AS map_change',
-                'player.mmr_date_parsed as mmr_date_parsed',
-            ])
-            ->where('blizz_id', $request['blizz_id'])
-            ->where('game_type', $game_type)
-            ->where('region', $request['region'])
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero->id);
-            })
-            ->when(! is_null($role), function ($query) use ($role) {
-                return $query->whereIn('hero', Hero::select('id')->where('new_role', $role)->get()->toArray());
-            })
-            ->when(! is_null($map), fn ($query) => $query->where('replay.game_map', $map->map_id))
-            ->when($afterReplayId, fn ($query) => $query->where('replay.replayID', '>', $afterReplayId))
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            })
-            ->orderByDesc('mmr_date_parsed')
-            ->get();
+        if (is_null($game_type)) {
+            return collect();
+        }
+
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $game_type,
+            $request['season'], $request['start_date'], $request['end_date']);
+        if (! is_null($hero)) {
+            $where .= ' AND hero = '.(int) $hero->id;
+        }
+        if (! is_null($role)) {
+            $roleHeroes = Hero::where('new_role', $role)->pluck('id')->all();
+            $where .= $roleHeroes ? ' AND hero IN ('.AnalyticalDb::ints($roleHeroes).')' : ' AND 0';
+        }
+        if (! is_null($map)) {
+            $where .= ' AND game_map = '.(int) $map->map_id;
+        }
+        if ($afterReplayId) {
+            $where .= ' AND replay_id > '.(int) $afterReplayId;
+        }
+
+        return AnalyticalDb::rows("SELECT replay_id AS replayID, toString(game_date) AS game_date, game_map, mmr_status AS mmr_ran, winner, hero,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change,
+                toString(mmr_date_parsed) AS mmr_date_parsed
+            FROM hp.games WHERE {$where}
+            ORDER BY mmr_date_parsed DESC, game_date DESC, replay_id DESC")
+            ->map(fn ($row) => (object) $row->toArray());
     }
 
     // Only the rating for this page's type is kept

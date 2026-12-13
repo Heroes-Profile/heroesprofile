@@ -13,7 +13,6 @@ use App\Models\MasterMMRDataTL;
 use App\Models\MasterMMRDataUD;
 use App\Models\MMRTypeID;
 use App\Models\PlayerStatsCache;
-use App\Models\Replay;
 use App\Rules\DateInputValidation;
 use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
@@ -21,10 +20,10 @@ use App\Rules\HeroInputValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
-use App\Support\GameLength;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -140,110 +139,42 @@ class PlayerHeroesMapsRolesController extends Controller
         $endDate = $request['end_date'];
 
         // Everything but the season and date range, which the season history ignores
-        $applyFilters = function ($query) use ($region, $game_type, $blizz_id, $type, $page, $hero, $role, $game_map) {
-            $query->where('region', $region)
-                ->where(function ($query) use ($game_type) {
-                    if (is_null($game_type)) {
-                        $query->whereNot('game_type', 0);
-                    } else {
-                        $query->whereIn('game_type', $game_type);
+        $where = '';
+        if (($type == 'single' && $page == 'hero') || ($type == 'all' && $hero)) {
+            $where .= is_null($hero) ? ' AND 0' : ' AND hero = '.(int) $hero;
+        }
+        if (($type == 'single' && $page == 'role') || ($type == 'all' && $role)) {
+            $where .= is_null($role) ? ' AND 0' : " AND role = '".addslashes((string) $role)."'";
+        }
+        if ($game_map) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($game_map).')';
+        }
+        $applyFilters = fn ($season = [], $startDate = null, $endDate = null) => AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region,
+            $game_type, $season, $startDate, $endDate).$where;
+
+        // Joins scores and talents; rows in the order MySQL read them (player.blizzid_hero: hero, then replay)
+        $result = AnalyticalDb::rows('SELECT replay_id AS replayID, hero, hero_level, toString(game_date) AS game_date, game_map, game_type,
+                '.AnalyticalDbPlayerFilters::playedLength().' AS game_length, stack_size, mastery_taunt,
+                role AS new_role, player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change, winner, kills, assists,
+                takedowns, deaths, highest_kill_streak, hero_damage, siege_damage, structure_damage, minion_damage,
+                creep_damage, summon_damage, time_cc_enemy_heroes, healing, self_healing, damage_taken,
+                experience_contribution, town_kills, time_spent_dead, merc_camp_captures, watch_tower_captures,
+                meta_experience, match_award, protection_allies, silencing_enemies, rooting_enemies,
+                stunning_enemies, clutch_heals, escapes, vengeance, outnumbered_deaths, teamfight_escapes,
+                teamfight_healing, teamfight_damage_taken, teamfight_hero_damage, multikill, physical_damage,
+                spell_damage, regen_globes, first_to_ten, time_on_fire, level_one, level_four, level_seven,
+                level_ten, level_thirteen, level_sixteen, level_twenty
+            FROM hp.games WHERE '.$applyFilters($season, $startDate, $endDate).' AND has_scores = 1 AND has_talents = 1 ORDER BY hero, replay_id')
+            ->each(function ($row) {
+                // doubles in MySQL; ClickHouse's JSON writes a whole number without the .0
+                foreach (['player_conservative_rating', 'player_change', 'hero_conservative_rating', 'hero_change',
+                    'role_conservative_rating', 'role_change', 'map_conservative_rating', 'map_change'] as $column) {
+                    if (! is_null($row->$column)) {
+                        $row->$column = (float) $row->$column;
                     }
-                })
-                ->where('blizz_id', $blizz_id)
-                ->when(($type == 'single' && $page == 'hero') || ($type == 'all' && $hero), function ($query) use ($hero) {
-                    return $query->where('hero', $hero);
-                })
-                ->when(($type == 'single' && $page == 'role') || ($type == 'all' && $role), function ($query) use ($role) {
-                    return $query->where('new_role', $role);
-                })
-                ->when($game_map, function ($query) use ($game_map) {
-                    return is_array($game_map)
-                        ? $query->whereIn('game_map', $game_map)
-                        : $query->where('game_map', $game_map);
-                });
-            $this->globalDataService->excludeDuplicateReplays($query);
-        };
-
-        $result = Replay::join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->tap($applyFilters)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-            })
-            ->select([
-                'replay.replayID',
-                'hero',
-                'hero_level',
-                'game_date',
-                'game_map',
-                'game_type',
-                DB::raw(GameLength::playedSql('game_length', 'game_type').' as game_length'),
-                'stack_size',
-                'mastery_taunt',
-                'new_role',
-                'player_conservative_rating',
-                'player_change',
-                'hero_conservative_rating',
-                'hero_change',
-                'role_conservative_rating',
-                'role_change',
-                'map_conservative_rating',
-                'map_change',
-                'winner',
-                'kills',
-                'assists',
-                'takedowns',
-                'deaths',
-                'highest_kill_streak',
-                'hero_damage',
-                'siege_damage',
-                'structure_damage',
-                'minion_damage',
-                'creep_damage',
-                'summon_damage',
-                'time_cc_enemy_heroes',
-                'healing',
-                'self_healing',
-                'damage_taken',
-                'experience_contribution',
-                'town_kills',
-                'time_spent_dead',
-                'merc_camp_captures',
-                'watch_tower_captures',
-                'meta_experience',
-                'match_award',
-                'protection_allies',
-                'silencing_enemies',
-                'rooting_enemies',
-                'stunning_enemies',
-                'clutch_heals',
-                'escapes',
-                'vengeance',
-                'outnumbered_deaths',
-                'teamfight_escapes',
-                'teamfight_healing',
-                'teamfight_damage_taken',
-                'teamfight_hero_damage',
-                'multikill',
-                'physical_damage',
-                'spell_damage',
-                'regen_globes',
-                'first_to_ten',
-                'time_on_fire',
-                'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty',
-            ])
-                // ->toSql();
-                // return $result;
-
-            ->get();
+                }
+            });
 
         $heroData = $this->globalDataService->getHeroes();
         $heroData = $heroData->keyBy('id');
@@ -444,7 +375,7 @@ class PlayerHeroesMapsRolesController extends Controller
                 ];
             })->sortBy('id');
 
-            $seasonHistory = $this->seasonHistory($applyFilters, $seasonData);
+            $seasonHistory = $this->seasonHistory($applyFilters(), $seasonData);
 
             $mapData = $mapData->map(function ($games, $map) use ($battletag, $blizz_id, $region, $maps) {
                 $gamesPlayed = $games->count();
@@ -971,14 +902,9 @@ class PlayerHeroesMapsRolesController extends Controller
      * filters. Runs from their first season to their latest; seasons in between with no
      * games have a null win rate.
      */
-    private function seasonHistory(callable $applyFilters, $seasons): array
+    private function seasonHistory(string $where, $seasons): array
     {
-        $games = Replay::join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->tap($applyFilters)
-            ->select('game_date', 'winner')
-            ->toBase()
-            ->get();
+        $games = AnalyticalDb::rows('SELECT toString(game_date) AS game_date, winner FROM hp.games WHERE '.$where);
 
         $seasons = collect($seasons)->sortBy('id')->values();
         $totals = [];
@@ -1071,57 +997,19 @@ class PlayerHeroesMapsRolesController extends Controller
         $stat = str_replace('max_', '', $request['stat']);
         $value = (int) $request['value'];
 
-        $result = Replay::join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->where('region', $region)
-            ->where(function ($query) use ($game_type, $type) {
-                if (is_null($game_type)) {
-                    $query->whereNot('game_type', 0);
-                } else {
-                    if ($type == 'all') {
-                        $query->whereIn('game_type', $game_type);
-                    } else {
-                        $query->where('game_type', $game_type);
-                    }
-                }
-            })
-            ->where('blizz_id', $blizz_id)
-            ->when($type == 'single' && $page == 'hero', function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when($role, function ($query) use ($role) {
-                return $query->join('heroes', 'heroes.id', '=', 'player.hero')
-                    ->where('heroes.new_role', $role);
-            })
-            ->when($game_map, function ($query) use ($game_map) {
-                return is_array($game_map)
-                    ? $query->whereIn('game_map', $game_map)
-                    : $query->where('game_map', $game_map);
-            })
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when($stat === 'game_length', function ($query) use ($value) {
-                // Pages show the in-game length (see the select above)
-                return $query->whereRaw(GameLength::playedSql('game_length', 'game_type').' = ?', [$value]);
-            }, function ($query) use ($stat, $value) {
-                return $query->where($stat, $value);
-            })
-            ->select('replay.replayID')
-            // ->toSql();
-            ->first();
-
-        if ($result) {
-            return $result->replayID;
-        } else {
-            return null;
+        // Joins scores; the role filter applies on every page
+        $where = AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $game_type, $season, $startDate, $endDate).' AND has_scores = 1';
+        if ($type == 'single' && $page == 'hero' || ! is_null($hero)) {
+            $where .= is_null($hero) ? ' AND 0' : ' AND hero = '.(int) $hero;
         }
+        if ($role) {
+            $where .= " AND role = '".addslashes((string) $role)."'";
+        }
+        if ($game_map) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($game_map).')';
+        }
+        $where .= ' AND '.($stat === 'game_length' ? AnalyticalDbPlayerFilters::playedLength() : $stat).' = '.$value;
+
+        return AnalyticalDb::rows('SELECT replay_id FROM hp.games WHERE '.$where.' ORDER BY replay_id LIMIT 1')->first()?->replay_id;
     }
 }

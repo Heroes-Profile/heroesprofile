@@ -8,17 +8,17 @@ use App\Models\SeasonGameVersion;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
 use App\Rules\RegionInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbSchema;
 use App\Support\BuildWinChance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * /Global/Hero/{hero}: one hero over every patch since launch, from the hero_patch tables the HeroPatchStats VM job
- * fills from the raw replay tables. Old replays have no party size, bans or draft order stored, so those rates
- * divide by the games that have them.
+ * /Global/Hero/{hero}: one hero over every patch since launch, from analyticaldb's hero_patch tables (summed by
+ * materialized views on hp.games, AnalyticalDbSchema::heroPatch()), read live. Old replays have no party size, bans or
+ * draft order stored, so those rates divide by the games that have them.
  */
 class GlobalHeroOverviewController extends GlobalsInputValidationController
 {
@@ -26,29 +26,12 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     private ?array $versionIds = null;
 
     // The score stats summed per patch, averaged per game on the page
-    private const STATS = [
-        'assists', 'clutch_heals', 'creep_damage', 'damage_taken', 'deaths', 'escapes', 'experience_contribution',
-        'first_to_ten', 'healing', 'hero_damage', 'highest_kill_streak', 'kills', 'merc_camp_captures', 'minion_damage',
-        'multikill', 'outnumbered_deaths', 'physical_damage', 'protection_allies', 'regen_globes', 'rooting_enemies',
-        'self_healing', 'siege_damage', 'silencing_enemies', 'spell_damage', 'structure_damage', 'stunning_enemies',
-        'summon_damage', 'takedowns', 'teamfight_damage_taken', 'teamfight_escapes', 'teamfight_healing',
-        'teamfight_hero_damage', 'time_cc_enemy_heroes', 'time_on_fire', 'time_spent_dead', 'town_kills', 'vengeance',
-        'watch_tower_captures',
-    ];
+    private const STATS = AnalyticalDbSchema::HERO_PATCH_STATS;
 
     private const LEVELS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
 
     // Builds sent; extra, so the page still has five after hiding ones with removed talents
     private const BUILDS = 15;
-
-    // The job adds new games hourly
-    private const CACHE_SECONDS = 3600;
-
-    // Raised when the response changes, so cached copies of the old one aren't served
-    private const CACHE_VERSION = 5;
-
-    // The job runs hourly, so it always trails the newest replays a little
-    private const BACKFILL_DONE_PERCENT = 99;
 
     public function show(Request $request, $hero)
     {
@@ -122,34 +105,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
         $this->versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe']);
 
-        $cacheKey = 'GlobalHeroOverview|'.self::CACHE_VERSION.'|'.$hero->id.'|'.implode(',', $gameTypes).'|'.($regions ? implode(',', $regions) : 'all')
-            .'|'.($this->versionIds === null ? 'all' : md5(implode(',', $this->versionIds)));
-
-        $data = Cache::remember($cacheKey, self::CACHE_SECONDS, fn () => $this->overview($hero, $gameTypes, $regions));
-
-        return $data + ['backfill' => $this->backfill()];
-    }
-
-    /**
-     * How far HeroPatchStats has counted through the replays, while it's still catching up; null once it has.
-     * Checked every 10 minutes, apart from each filter set's cache.
-     */
-    private function backfill(): ?array
-    {
-        return Cache::remember('GlobalHeroOverview|backfill', 600, function () {
-            $progress = DB::connection('heroesprofile_globals')->table('hero_patch_progress')->where('id', 1)->first();
-            $max = (int) DB::connection('heroesprofile')->table('replay')->max('replayID');
-            if (! $progress || $max === 0) {
-                return null;
-            }
-
-            $percent = round($progress->last_replay_id / $max * 100, 2);
-
-            return $percent < self::BACKFILL_DONE_PERCENT ? [
-                'percent' => $percent,
-                'updated_at' => $progress->updated_at,
-            ] : null;
-        });
+        return $this->overview($hero, $gameTypes, $regions);
     }
 
     private function overview($hero, array $gameTypes, ?array $regions): array
@@ -175,30 +131,28 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // Every patch the hero was played on, oldest first, with its rates and per-game averages
     private function patches(int $hero, array $gameTypes, ?array $regions): Collection
     {
-        $sums = implode(', ', array_map(fn ($column) => "SUM(s.`{$column}`) AS `{$column}`", self::STATS));
+        $sums = implode(', ', array_map(fn ($column) => "sum($column) AS $column", self::STATS));
 
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_stats as s'), $gameTypes, $regions, 's')
-            ->join('heroesprofile.season_game_versions as v', 'v.id', '=', 's.game_version')
-            ->where('s.hero', $hero)
-            ->groupBy('s.game_version', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build', 'v.patch_release_date')
-            ->select('s.game_version as game_version_id', 'v.game_version', 'v.major', 'v.minor', 'v.patch', 'v.build', 'v.patch_release_date')
-            ->selectRaw('SUM(s.games) AS games, SUM(s.wins) AS wins, SUM(s.bans) AS bans, SUM(s.game_time) AS game_time, '.$sums)
-            ->get()
-            ->map(function ($row) {
-                $row->parts = $this->versionParts((int) $row->major, (int) $row->minor, (int) $row->patch, (int) $row->build);
+        $stats = $this->sum('hero_patch_stats', "game_version_id, sum(games) AS games, sum(wins) AS wins, sum(bans) AS bans,
+            sum(game_time) AS game_time, sum(first_to_ten_games) AS first_to_ten_games, $sums", $gameTypes, $regions, "hero = $hero", 'game_version_id');
+        $versions = SeasonGameVersion::whereIn('id', $stats->pluck('game_version_id'))->get()->keyBy('id');
+
+        $rows = $stats->filter(fn ($row) => isset($versions[$row->game_version_id]))
+            ->map(function ($row) use ($versions) {
+                $version = $versions[$row->game_version_id];
+                $row->game_version = $version->game_version;
+                $row->patch_release_date = $version->patch_release_date;
+                $row->parts = $this->versionParts((int) $version->major, (int) $version->minor, (int) $version->patch, (int) $version->build);
 
                 return $row;
             })
             ->sortBy(fn ($row) => $row->parts, SORT_REGULAR)
             ->values();
 
-        $totals = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_totals as t'), $gameTypes, $regions, 't')
-            ->whereIn('t.game_version', $rows->pluck('game_version_id'))
-            ->groupBy('t.game_version')
-            ->select('t.game_version')
-            ->selectRaw('SUM(t.replays) AS replays, SUM(t.replays_with_bans) AS replays_with_bans, SUM(t.replays_with_draft) AS replays_with_draft')
-            ->get()
-            ->keyBy('game_version');
+        $totals = $rows->isEmpty() ? collect() : $this->sum('hero_patch_totals', 'game_version_id, sum(replays) AS replays,
+            sum(replays_with_bans) AS replays_with_bans, sum(replays_with_draft) AS replays_with_draft', $gameTypes, $regions,
+            'game_version_id IN ('.AnalyticalDb::ints($rows->pluck('game_version_id')->all()).')', 'game_version_id')
+            ->keyBy('game_version_id');
 
         $patches = collect();
         foreach ($rows as $row) {
@@ -220,6 +174,8 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'replays_with_bans' => $total ? (int) $total->replays_with_bans : 0,
                 'replays_with_draft' => $total ? (int) $total->replays_with_draft : 0,
                 'game_time' => (int) $row->game_time,
+                // first_to_ten's divisor: games before it was tracked have none
+                'first_to_ten_games' => (int) $row->first_to_ten_games,
                 'date' => $row->patch_release_date ? substr((string) $row->patch_release_date, 0, 10) : null,
                 'sums' => [],
             ];
@@ -302,6 +258,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'replays_with_bans' => $replays,
                 'replays_with_draft' => (int) ($replays * 0.6),
                 'game_time' => (int) ($games * (1100 + $random() * 300)),
+                'first_to_ten_games' => $games,
                 'date' => $version->patch_release_date?->format('Y-m-d'),
                 'sums' => [],
             ];
@@ -407,18 +364,14 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // Each draft slot on the latest patch and over every patch, against the drafts stored in full
     private function draft(int $hero, array $gameTypes, ?array $regions, Collection $patches, array $latest): array
     {
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_draft_order as d'), $gameTypes, $regions, 'd')
-            ->where('d.hero', $hero)
-            ->groupBy('d.game_version', 'd.pick_number')
-            ->select('d.game_version', 'd.pick_number')
-            ->selectRaw('SUM(d.games) AS games, SUM(d.wins) AS wins')
-            ->get();
+        $rows = $this->sum('hero_patch_draft_order', 'game_version_id, pick_number, sum(games) AS games, sum(wins) AS wins',
+            $gameTypes, $regions, "hero = $hero", 'game_version_id, pick_number');
 
         $latestDrafts = $latest['replays_with_draft'];
         $allDrafts = $patches->sum('replays_with_draft');
 
         return $rows->groupBy('pick_number')->map(function ($slot, $pickNumber) use ($latest, $latestDrafts, $allDrafts) {
-            $now = $slot->firstWhere('game_version', $latest['game_version_id']);
+            $now = $slot->firstWhere('game_version_id', $latest['game_version_id']);
             $nowGames = $now ? (int) $now->games : 0;
             $allGames = (int) $slot->sum('games');
 
@@ -435,15 +388,10 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // Win rate by party size; old replays stored no party size, so they aren't in these counts
     private function party(int $hero, array $gameTypes, ?array $regions, array $latest): array
     {
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_party as p'), $gameTypes, $regions, 'p')
-            ->where('p.hero', $hero)
-            ->groupBy('p.party_size')
-            ->select('p.party_size')
-            ->selectRaw('SUM(CASE WHEN p.game_version = ? THEN p.games ELSE 0 END) AS games', [$latest['game_version_id']])
-            ->selectRaw('SUM(CASE WHEN p.game_version = ? THEN p.wins ELSE 0 END) AS wins', [$latest['game_version_id']])
-            ->selectRaw('SUM(p.games) AS all_games, SUM(p.wins) AS all_wins')
-            ->orderBy('p.party_size')
-            ->get();
+        $latestId = (int) $latest['game_version_id'];
+        $rows = $this->sum('hero_patch_party', "party_size, sumIf(games, game_version_id = $latestId) AS games,
+            sumIf(wins, game_version_id = $latestId) AS wins, sum(games) AS all_games, sum(wins) AS all_wins",
+            $gameTypes, $regions, "hero = $hero", 'party_size')->sortBy('party_size')->values();
 
         return $rows->map(fn ($row) => [
             'party_size' => (int) $row->party_size,
@@ -457,12 +405,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // The hero's games and win rate on each map over every patch
     private function maps(int $hero, array $gameTypes, ?array $regions): array
     {
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_maps as m'), $gameTypes, $regions, 'm')
-            ->where('m.hero', $hero)
-            ->groupBy('m.game_map')
-            ->select('m.game_map')
-            ->selectRaw('SUM(m.games) AS games, SUM(m.wins) AS wins')
-            ->get();
+        $rows = $this->sum('hero_patch_maps', 'game_map, sum(games) AS games, sum(wins) AS wins', $gameTypes, $regions, "hero = $hero", 'game_map');
 
         $maps = Map::whereIn('map_id', $rows->pluck('game_map'))->get()->keyBy('map_id');
 
@@ -477,14 +420,9 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
     // The hero's games and win rate with each hero on its team and against each hero on the other, over every patch
     private function matchups(int $hero, array $gameTypes, ?array $regions): array
     {
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_matchups as h'), $gameTypes, $regions, 'h')
-            ->where('h.hero', $hero)
-            ->groupBy('h.other_hero', 'h.ally')
-            ->select('h.other_hero', 'h.ally')
-            ->selectRaw('SUM(h.games) AS games, SUM(h.wins) AS wins')
-            ->get();
+        $rows = $this->sum('hero_patch_matchups', 'other_hero, ally, sum(games) AS games, sum(wins) AS wins', $gameTypes, $regions, "hero = $hero", 'other_hero, ally');
 
-        $side = fn ($ally) => $rows->where('ally', $ally)->filter(fn ($row) => $row->games > 0)
+        $side = fn ($ally) => $rows->filter(fn ($row) => (int) $row->ally === $ally)->filter(fn ($row) => $row->games > 0)
             ->map(fn ($row) => [
                 'hero_id' => (int) $row->other_hero,
                 'games_played' => (int) $row->games,
@@ -525,18 +463,11 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
     private function topBuilds(int $hero, array $gameTypes, ?array $regions, array $versionIds, int $count): Collection
     {
-        $levels = array_map(fn ($level) => 'b.'.$level, self::LEVELS);
+        $levels = implode(', ', self::LEVELS);
 
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_builds as b'), $gameTypes, $regions, 'b')
-            ->where('b.hero', $hero)
-            ->whereIn('b.game_version', $versionIds)
-            ->where('b.level_twenty', '!=', 0)
-            ->groupBy($levels)
-            ->select($levels)
-            ->selectRaw('SUM(b.games) AS games_played')
-            ->orderByDesc('games_played')
-            ->limit(500)
-            ->get();
+        $rows = $this->sum('hero_patch_builds', "$levels, sum(games) AS games_played", $gameTypes, $regions,
+            "hero = $hero AND game_version_id IN (".AnalyticalDb::ints($versionIds).') AND level_twenty != 0', $levels,
+            'ORDER BY games_played DESC LIMIT 500');
 
         return $rows->unique(fn ($row) => $row->level_one.'-'.$row->level_four.'-'.$row->level_seven)->take($count)->values();
     }
@@ -548,23 +479,14 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             return [];
         }
 
-        $levels = array_map(fn ($level) => 'b.'.$level, self::LEVELS);
+        $levels = implode(', ', self::LEVELS);
+        $paths = $builds->unique(fn ($build) => $build->level_one.'-'.$build->level_four.'-'.$build->level_seven.'-'.$build->level_ten)
+            ->map(fn ($build) => '('.implode(' AND ', array_map(fn ($level) => $level.' = '.(int) $build->{$level},
+                ['level_one', 'level_four', 'level_seven', 'level_ten'])).')')
+            ->implode(' OR ');
 
-        $rows = $this->filtered(DB::connection('heroesprofile_globals')->table('hero_patch_builds as b'), $gameTypes, $regions, 'b')
-            ->where('b.hero', $hero)
-            ->whereIn('b.game_version', $versionIds)
-            ->where(function ($query) use ($builds) {
-                foreach ($builds->unique(fn ($build) => $build->level_one.'-'.$build->level_four.'-'.$build->level_seven.'-'.$build->level_ten) as $build) {
-                    $query->orWhere(fn ($path) => $path->where('b.level_one', $build->level_one)
-                        ->where('b.level_four', $build->level_four)
-                        ->where('b.level_seven', $build->level_seven)
-                        ->where('b.level_ten', $build->level_ten));
-                }
-            })
-            ->groupBy($levels)
-            ->select($levels)
-            ->selectRaw('SUM(b.games) AS games, SUM(b.wins) AS wins')
-            ->get()
+        $rows = $this->sum('hero_patch_builds', "$levels, sum(games) AS games, sum(wins) AS wins", $gameTypes, $regions,
+            "hero = $hero AND game_version_id IN (".AnalyticalDb::ints($versionIds).") AND ($paths)", $levels)
             ->flatMap(function ($row) {
                 $levels = [];
                 foreach (self::LEVELS as $level) {
@@ -595,12 +517,22 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
         return implode('-', array_map(fn ($level) => $build->{$level}, self::LEVELS));
     }
 
-    private function filtered($query, array $gameTypes, ?array $regions, string $alias)
+    /**
+     * One of the hero_patch tables summed over the filters. Its rows aren't always merged yet, so always sum() and GROUP
+     * BY. Sums named after their column read the column.
+     */
+    private function sum(string $table, string $select, array $gameTypes, ?array $regions, string $where, string $groupBy, string $tail = ''): Collection
     {
-        return $query
-            ->whereIn($alias.'.game_type', $gameTypes)
-            ->when($regions, fn ($query) => $query->whereIn($alias.'.region', $regions))
-            ->when($this->versionIds !== null, fn ($query) => $query->whereIn($alias.'.game_version', $this->versionIds));
+        $filters = ['game_type IN ('.AnalyticalDb::ints($gameTypes).')', $where];
+        if ($regions) {
+            $filters[] = 'region IN ('.AnalyticalDb::ints($regions).')';
+        }
+        if ($this->versionIds !== null) {
+            $filters[] = 'game_version_id IN ('.AnalyticalDb::ints($this->versionIds).')';
+        }
+
+        return AnalyticalDb::rows("SELECT $select FROM hp.$table WHERE ".implode(' AND ', $filters)." GROUP BY $groupBy $tail
+            SETTINGS prefer_column_name_to_alias = 1");
     }
 
     /**

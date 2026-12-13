@@ -12,6 +12,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -48,6 +49,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -84,6 +86,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -120,6 +123,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -156,6 +160,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -192,6 +197,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {
@@ -228,6 +234,7 @@
                     "games_played": null,
                     "popularity": null,
                     "win_rate": null,
+                    "win_rate_change": null,
                     "level": null,
                     "sort": null,
                     "talentInfo": {

@@ -150,6 +150,11 @@ export async function globalAsyncPost(axios, url, data, options = {}) {
       return polled;
     }
 
+    // Validation failures come back as a 200 with a status, not an HTTP error
+    if (typeof response.data?.status === 'string' && response.data.status.startsWith('failure')) {
+      throw new Error(`${url}: ${response.data.status}`);
+    }
+
     meta.phase = 'complete';
     meta.mode = meta.postHeaders?.cacheStatus === 'fresh' ? 'cache-fresh' : 'direct-sync';
     meta.finishedAt = new Date().toISOString();

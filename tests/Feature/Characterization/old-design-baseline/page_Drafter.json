@@ -11,7 +11,8 @@
             "filters": null,
             "gametypedefault": null,
             "heroes": null,
-            "main_search_account": null
+            "main_search_account": null,
+            "urlparameters": null
         },
         "blade_globals_keys": {
             "darkmode": null,
@@ -23,6 +24,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

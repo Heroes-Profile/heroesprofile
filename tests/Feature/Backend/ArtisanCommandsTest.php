@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\FeatureTestCase;
+use Tests\Support\CopiesGamesToAnalyticalDb;
 use Tests\Support\FakeBigQuery;
 
 /**
@@ -22,6 +23,8 @@ use Tests\Support\FakeBigQuery;
  */
 class ArtisanCommandsTest extends FeatureTestCase
 {
+    use CopiesGamesToAnalyticalDb;
+
     private string $temp;
 
     protected function setUp(): void
@@ -154,6 +157,7 @@ class ArtisanCommandsTest extends FeatureTestCase
                 'hero_level' => 20, 'team' => $player['team'], 'winner' => $player['team'] === 0 ? 1 : 0]);
         }
         $db->table('replay_deep')->insert(['replayID' => 66135342, 'extract_v' => $parsed['extract_v'], 'loaded_at' => '2026-11-06 00:00:00']);
+        $this->copyGamesToAnalyticalDb([66135342]);
 
         // Writes to a temp directory instead of resources/analytics-sample, and only clears that
         $directory = $this->temp;

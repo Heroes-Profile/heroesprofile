@@ -190,6 +190,40 @@
             "sum_first_to_ten": 6,
             "sum_time_on_fire": 48,
             "sum_game_length": 10046,
+            "hero_results": {
+                "8": [
+                    0,
+                    1
+                ],
+                "34": [
+                    1,
+                    0
+                ],
+                "44": [
+                    1,
+                    0
+                ],
+                "57": [
+                    2,
+                    0
+                ],
+                "59": [
+                    0,
+                    1
+                ],
+                "73": [
+                    1,
+                    0
+                ],
+                "79": [
+                    0,
+                    1
+                ],
+                "87": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -392,6 +426,28 @@
             "sum_first_to_ten": 4,
             "sum_time_on_fire": 295,
             "sum_game_length": 8431,
+            "hero_results": {
+                "34": [
+                    1,
+                    0
+                ],
+                "46": [
+                    3,
+                    0
+                ],
+                "85": [
+                    1,
+                    0
+                ],
+                "87": [
+                    1,
+                    0
+                ],
+                "88": [
+                    1,
+                    0
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -594,6 +650,32 @@
             "sum_first_to_ten": 2,
             "sum_time_on_fire": 20,
             "sum_game_length": 7112,
+            "hero_results": {
+                "33": [
+                    0,
+                    1
+                ],
+                "34": [
+                    0,
+                    1
+                ],
+                "37": [
+                    0,
+                    2
+                ],
+                "45": [
+                    1,
+                    0
+                ],
+                "52": [
+                    1,
+                    1
+                ],
+                "80": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -796,6 +878,296 @@
             "sum_first_to_ten": 179,
             "sum_time_on_fire": 39446,
             "sum_game_length": 327274,
+            "hero_results": {
+                "2": [
+                    1,
+                    3
+                ],
+                "3": [
+                    0,
+                    3
+                ],
+                "5": [
+                    0,
+                    1
+                ],
+                "6": [
+                    2,
+                    2
+                ],
+                "7": [
+                    5,
+                    6
+                ],
+                "8": [
+                    6,
+                    2
+                ],
+                "9": [
+                    2,
+                    0
+                ],
+                "12": [
+                    6,
+                    1
+                ],
+                "13": [
+                    0,
+                    3
+                ],
+                "14": [
+                    0,
+                    1
+                ],
+                "15": [
+                    3,
+                    6
+                ],
+                "16": [
+                    2,
+                    4
+                ],
+                "17": [
+                    5,
+                    2
+                ],
+                "19": [
+                    3,
+                    1
+                ],
+                "20": [
+                    3,
+                    1
+                ],
+                "21": [
+                    1,
+                    2
+                ],
+                "23": [
+                    4,
+                    1
+                ],
+                "25": [
+                    4,
+                    3
+                ],
+                "26": [
+                    2,
+                    1
+                ],
+                "27": [
+                    4,
+                    6
+                ],
+                "28": [
+                    1,
+                    1
+                ],
+                "29": [
+                    1,
+                    3
+                ],
+                "31": [
+                    0,
+                    3
+                ],
+                "32": [
+                    3,
+                    4
+                ],
+                "33": [
+                    3,
+                    3
+                ],
+                "34": [
+                    5,
+                    7
+                ],
+                "35": [
+                    0,
+                    2
+                ],
+                "36": [
+                    3,
+                    1
+                ],
+                "37": [
+                    0,
+                    1
+                ],
+                "38": [
+                    0,
+                    1
+                ],
+                "39": [
+                    2,
+                    2
+                ],
+                "40": [
+                    2,
+                    0
+                ],
+                "41": [
+                    2,
+                    3
+                ],
+                "43": [
+                    3,
+                    2
+                ],
+                "44": [
+                    1,
+                    1
+                ],
+                "45": [
+                    0,
+                    3
+                ],
+                "46": [
+                    7,
+                    0
+                ],
+                "47": [
+                    1,
+                    1
+                ],
+                "51": [
+                    4,
+                    0
+                ],
+                "52": [
+                    9,
+                    4
+                ],
+                "53": [
+                    1,
+                    3
+                ],
+                "54": [
+                    4,
+                    4
+                ],
+                "57": [
+                    5,
+                    2
+                ],
+                "58": [
+                    2,
+                    1
+                ],
+                "59": [
+                    1,
+                    1
+                ],
+                "61": [
+                    2,
+                    1
+                ],
+                "62": [
+                    0,
+                    3
+                ],
+                "64": [
+                    7,
+                    0
+                ],
+                "65": [
+                    2,
+                    0
+                ],
+                "66": [
+                    1,
+                    1
+                ],
+                "67": [
+                    4,
+                    1
+                ],
+                "68": [
+                    2,
+                    6
+                ],
+                "70": [
+                    6,
+                    5
+                ],
+                "71": [
+                    5,
+                    6
+                ],
+                "72": [
+                    7,
+                    7
+                ],
+                "73": [
+                    4,
+                    1
+                ],
+                "74": [
+                    7,
+                    4
+                ],
+                "75": [
+                    5,
+                    4
+                ],
+                "77": [
+                    0,
+                    1
+                ],
+                "78": [
+                    0,
+                    2
+                ],
+                "79": [
+                    1,
+                    0
+                ],
+                "80": [
+                    7,
+                    4
+                ],
+                "81": [
+                    1,
+                    1
+                ],
+                "82": [
+                    2,
+                    0
+                ],
+                "83": [
+                    4,
+                    3
+                ],
+                "85": [
+                    2,
+                    1
+                ],
+                "86": [
+                    2,
+                    2
+                ],
+                "87": [
+                    6,
+                    3
+                ],
+                "88": [
+                    4,
+                    6
+                ],
+                "89": [
+                    1,
+                    1
+                ],
+                "90": [
+                    0,
+                    2
+                ],
+                "91": [
+                    2,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -998,6 +1370,32 @@
             "sum_first_to_ten": 2,
             "sum_time_on_fire": 0,
             "sum_game_length": 5966,
+            "hero_results": {
+                "25": [
+                    1,
+                    0
+                ],
+                "34": [
+                    0,
+                    1
+                ],
+                "46": [
+                    1,
+                    0
+                ],
+                "52": [
+                    0,
+                    1
+                ],
+                "83": [
+                    0,
+                    1
+                ],
+                "87": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -1200,6 +1598,32 @@
             "sum_first_to_ten": 1,
             "sum_time_on_fire": 39,
             "sum_game_length": 7319,
+            "hero_results": {
+                "9": [
+                    0,
+                    1
+                ],
+                "34": [
+                    2,
+                    0
+                ],
+                "57": [
+                    0,
+                    1
+                ],
+                "71": [
+                    1,
+                    0
+                ],
+                "79": [
+                    0,
+                    1
+                ],
+                "88": [
+                    2,
+                    0
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -1402,6 +1826,12 @@
             "sum_first_to_ten": 0,
             "sum_time_on_fire": 24,
             "sum_game_length": 1017,
+            "hero_results": {
+                "85": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -1604,6 +2034,44 @@
             "sum_first_to_ten": 5,
             "sum_time_on_fire": 59,
             "sum_game_length": 12119,
+            "hero_results": {
+                "31": [
+                    1,
+                    0
+                ],
+                "46": [
+                    1,
+                    1
+                ],
+                "57": [
+                    1,
+                    0
+                ],
+                "71": [
+                    1,
+                    2
+                ],
+                "72": [
+                    1,
+                    0
+                ],
+                "73": [
+                    0,
+                    1
+                ],
+                "75": [
+                    0,
+                    1
+                ],
+                "80": [
+                    1,
+                    0
+                ],
+                "85": [
+                    1,
+                    0
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -1647,12 +2115,12 @@
                 "playable": 1,
                 "sanitized_map_name": "industrial_district"
             },
-            "wins": 28,
+            "wins": 29,
             "losses": 19,
-            "games_played": 47,
-            "kda": 5.76,
-            "kdr": 1.3,
-            "win_rate": 59.57,
+            "games_played": 48,
+            "kda": 5.68,
+            "kdr": 1.28,
+            "win_rate": 60.42,
             "qm_mmr_data": null,
             "ud_mmr_data": null,
             "hl_mmr_data": null,
@@ -1665,10 +2133,10 @@
             "tl_rank_tier": null,
             "sl_rank_tier": null,
             "ar_rank_tier": null,
-            "stack_size_one_wins": 10,
+            "stack_size_one_wins": 11,
             "stack_size_one_losses": 6,
-            "stack_size_one_total": 16,
-            "stack_size_one_win_rate": 62.5,
+            "stack_size_one_total": 17,
+            "stack_size_one_win_rate": 64.71,
             "stack_size_two_wins": 4,
             "stack_size_two_losses": 2,
             "stack_size_two_total": 6,
@@ -1699,7 +2167,7 @@
             "max_time_cc_enemy_heroes": 0,
             "max_healing": 218901,
             "max_self_healing": 47689,
-            "max_damage_taken": 145595,
+            "max_damage_taken": 149078,
             "max_experience_contribution": 33510,
             "max_town_kills": 2,
             "max_time_spent_dead": 273,
@@ -1709,14 +2177,14 @@
             "max_protection_allies": 29965,
             "max_silencing_enemies": 163,
             "max_rooting_enemies": 98,
-            "max_stunning_enemies": 50,
+            "max_stunning_enemies": 62,
             "max_clutch_heals": 9,
             "max_escapes": 6,
             "max_vengeance": 3,
             "max_outnumbered_deaths": 6,
             "max_teamfight_escapes": 2,
             "max_teamfight_healing": 85630,
-            "max_teamfight_damage_taken": 108804,
+            "max_teamfight_damage_taken": 121049,
             "max_teamfight_hero_damage": 127658,
             "max_multikill": 11,
             "max_physical_damage": 102592,
@@ -1725,87 +2193,209 @@
             "max_first_to_ten": 1,
             "max_time_on_fire": 708,
             "max_game_length": 1584,
-            "combined_healing": 125805.92,
-            "avg_kills": 4.64,
-            "avg_assists": 15.89,
+            "combined_healing": 126343.55,
+            "avg_kills": 4.65,
+            "avg_assists": 15.9,
             "avg_takedowns": 20.6,
-            "avg_deaths": 3.57,
-            "avg_highest_kill_streak": 11.91,
-            "avg_hero_damage": 81344.55,
-            "avg_siege_damage": 66928.6,
-            "avg_structure_damage": 16414.85,
-            "avg_minion_damage": 42661.51,
-            "avg_creep_damage": 522.85,
-            "avg_summon_damage": 7656.06,
+            "avg_deaths": 3.63,
+            "avg_highest_kill_streak": 11.96,
+            "avg_hero_damage": 80901.96,
+            "avg_siege_damage": 66323.88,
+            "avg_structure_damage": 16305,
+            "avg_minion_damage": 42213.15,
+            "avg_creep_damage": 511.96,
+            "avg_summon_damage": 7611.08,
             "avg_time_cc_enemy_heroes": 0,
             "avg_healing": 116021.47,
-            "avg_self_healing": 9784.45,
-            "avg_damage_taken": 61682.79,
-            "avg_experience_contribution": 15912.79,
-            "avg_town_kills": 1.19,
-            "avg_time_spent_dead": 87.17,
-            "avg_merc_camp_captures": 0.11,
+            "avg_self_healing": 10322.08,
+            "avg_damage_taken": 63503.52,
+            "avg_experience_contribution": 15802.56,
+            "avg_town_kills": 1.21,
+            "avg_time_spent_dead": 86.75,
+            "avg_merc_camp_captures": 0.13,
             "avg_watch_tower_captures": 0,
-            "avg_meta_experience": 109470.79,
-            "avg_protection_allies": 1269.72,
-            "avg_silencing_enemies": 5.06,
-            "avg_rooting_enemies": 6.47,
-            "avg_stunning_enemies": 6.74,
-            "avg_clutch_heals": 1,
-            "avg_escapes": 1.74,
-            "avg_vengeance": 1,
-            "avg_outnumbered_deaths": 1.45,
+            "avg_meta_experience": 109199.38,
+            "avg_protection_allies": 1243.27,
+            "avg_silencing_enemies": 4.96,
+            "avg_rooting_enemies": 6.33,
+            "avg_stunning_enemies": 7.9,
+            "avg_clutch_heals": 0.98,
+            "avg_escapes": 1.73,
+            "avg_vengeance": 1.02,
+            "avg_outnumbered_deaths": 1.52,
             "avg_teamfight_escapes": 0.13,
-            "avg_teamfight_healing": 10277.49,
-            "avg_teamfight_damage_taken": 39268.62,
-            "avg_teamfight_hero_damage": 38609.53,
-            "avg_multikill": 3.96,
-            "avg_physical_damage": 25597.11,
-            "avg_spell_damage": 117642.94,
-            "avg_regen_globes": 38.57,
-            "avg_first_to_ten": 0.49,
-            "avg_time_on_fire": 123.06,
-            "avg_game_length": 954.09,
-            "sum_kills": 218,
-            "sum_assists": 747,
-            "sum_takedowns": 968,
-            "sum_deaths": 168,
-            "sum_highest_kill_streak": 560,
-            "sum_hero_damage": 3823194,
-            "sum_siege_damage": 3145644,
-            "sum_structure_damage": 771498,
-            "sum_minion_damage": 2005091,
+            "avg_teamfight_healing": 10063.38,
+            "avg_teamfight_damage_taken": 40972.38,
+            "avg_teamfight_hero_damage": 38825,
+            "avg_multikill": 4.04,
+            "avg_physical_damage": 25548.56,
+            "avg_spell_damage": 116749.02,
+            "avg_regen_globes": 38.21,
+            "avg_first_to_ten": 0.5,
+            "avg_time_on_fire": 120.85,
+            "avg_game_length": 952.23,
+            "sum_kills": 223,
+            "sum_assists": 763,
+            "sum_takedowns": 989,
+            "sum_deaths": 174,
+            "sum_highest_kill_streak": 574,
+            "sum_hero_damage": 3883294,
+            "sum_siege_damage": 3183546,
+            "sum_structure_damage": 782640,
+            "sum_minion_damage": 2026231,
             "sum_creep_damage": 24574,
-            "sum_summon_damage": 359835,
+            "sum_summon_damage": 365332,
             "sum_time_cc_enemy_heroes": 0,
             "sum_healing": 1972365,
-            "sum_self_healing": 459869,
-            "sum_damage_taken": 2899091,
-            "sum_experience_contribution": 747901,
-            "sum_town_kills": 56,
-            "sum_time_spent_dead": 4097,
-            "sum_merc_camp_captures": 5,
+            "sum_self_healing": 495460,
+            "sum_damage_taken": 3048169,
+            "sum_experience_contribution": 758523,
+            "sum_town_kills": 58,
+            "sum_time_spent_dead": 4164,
+            "sum_merc_camp_captures": 6,
             "sum_watch_tower_captures": 0,
-            "sum_meta_experience": 5145127,
+            "sum_meta_experience": 5241570,
             "sum_protection_allies": 59677,
             "sum_silencing_enemies": 238,
             "sum_rooting_enemies": 304,
-            "sum_stunning_enemies": 317,
+            "sum_stunning_enemies": 379,
             "sum_clutch_heals": 47,
-            "sum_escapes": 82,
-            "sum_vengeance": 47,
-            "sum_outnumbered_deaths": 68,
+            "sum_escapes": 83,
+            "sum_vengeance": 49,
+            "sum_outnumbered_deaths": 73,
             "sum_teamfight_escapes": 6,
             "sum_teamfight_healing": 483042,
-            "sum_teamfight_damage_taken": 1845625,
-            "sum_teamfight_hero_damage": 1814648,
-            "sum_multikill": 186,
-            "sum_physical_damage": 1203064,
-            "sum_spell_damage": 5529218,
-            "sum_regen_globes": 1813,
-            "sum_first_to_ten": 23,
-            "sum_time_on_fire": 5784,
-            "sum_game_length": 44842,
+            "sum_teamfight_damage_taken": 1966674,
+            "sum_teamfight_hero_damage": 1863600,
+            "sum_multikill": 194,
+            "sum_physical_damage": 1226331,
+            "sum_spell_damage": 5603953,
+            "sum_regen_globes": 1834,
+            "sum_first_to_ten": 24,
+            "sum_time_on_fire": 5801,
+            "sum_game_length": 45707,
+            "hero_results": {
+                "5": [
+                    0,
+                    1
+                ],
+                "7": [
+                    2,
+                    1
+                ],
+                "9": [
+                    1,
+                    0
+                ],
+                "12": [
+                    2,
+                    1
+                ],
+                "15": [
+                    1,
+                    0
+                ],
+                "19": [
+                    0,
+                    1
+                ],
+                "20": [
+                    1,
+                    0
+                ],
+                "21": [
+                    0,
+                    1
+                ],
+                "26": [
+                    0,
+                    1
+                ],
+                "29": [
+                    1,
+                    0
+                ],
+                "32": [
+                    1,
+                    1
+                ],
+                "33": [
+                    1,
+                    2
+                ],
+                "34": [
+                    4,
+                    0
+                ],
+                "36": [
+                    1,
+                    0
+                ],
+                "38": [
+                    1,
+                    0
+                ],
+                "41": [
+                    2,
+                    1
+                ],
+                "43": [
+                    1,
+                    1
+                ],
+                "45": [
+                    1,
+                    1
+                ],
+                "46": [
+                    0,
+                    1
+                ],
+                "51": [
+                    1,
+                    0
+                ],
+                "52": [
+                    0,
+                    1
+                ],
+                "53": [
+                    1,
+                    0
+                ],
+                "61": [
+                    1,
+                    1
+                ],
+                "64": [
+                    0,
+                    1
+                ],
+                "67": [
+                    2,
+                    0
+                ],
+                "71": [
+                    1,
+                    0
+                ],
+                "73": [
+                    1,
+                    0
+                ],
+                "83": [
+                    1,
+                    0
+                ],
+                "85": [
+                    0,
+                    2
+                ],
+                "91": [
+                    1,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -2008,6 +2598,32 @@
             "sum_first_to_ten": 3,
             "sum_time_on_fire": 0,
             "sum_game_length": 7791,
+            "hero_results": {
+                "27": [
+                    0,
+                    1
+                ],
+                "46": [
+                    1,
+                    0
+                ],
+                "52": [
+                    0,
+                    1
+                ],
+                "74": [
+                    1,
+                    1
+                ],
+                "79": [
+                    1,
+                    0
+                ],
+                "85": [
+                    1,
+                    0
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -2210,6 +2826,288 @@
             "sum_first_to_ten": 188,
             "sum_time_on_fire": 51599,
             "sum_game_length": 313513,
+            "hero_results": {
+                "2": [
+                    1,
+                    0
+                ],
+                "3": [
+                    0,
+                    3
+                ],
+                "5": [
+                    0,
+                    1
+                ],
+                "6": [
+                    1,
+                    2
+                ],
+                "7": [
+                    10,
+                    6
+                ],
+                "8": [
+                    3,
+                    2
+                ],
+                "9": [
+                    3,
+                    1
+                ],
+                "12": [
+                    8,
+                    1
+                ],
+                "13": [
+                    3,
+                    0
+                ],
+                "15": [
+                    1,
+                    4
+                ],
+                "16": [
+                    1,
+                    2
+                ],
+                "17": [
+                    4,
+                    2
+                ],
+                "19": [
+                    1,
+                    1
+                ],
+                "20": [
+                    4,
+                    1
+                ],
+                "21": [
+                    1,
+                    0
+                ],
+                "22": [
+                    2,
+                    1
+                ],
+                "23": [
+                    3,
+                    2
+                ],
+                "25": [
+                    3,
+                    0
+                ],
+                "27": [
+                    3,
+                    2
+                ],
+                "28": [
+                    2,
+                    2
+                ],
+                "29": [
+                    2,
+                    2
+                ],
+                "30": [
+                    0,
+                    1
+                ],
+                "31": [
+                    3,
+                    4
+                ],
+                "32": [
+                    6,
+                    3
+                ],
+                "33": [
+                    3,
+                    4
+                ],
+                "34": [
+                    5,
+                    3
+                ],
+                "35": [
+                    1,
+                    0
+                ],
+                "36": [
+                    6,
+                    0
+                ],
+                "38": [
+                    0,
+                    1
+                ],
+                "39": [
+                    4,
+                    0
+                ],
+                "40": [
+                    0,
+                    1
+                ],
+                "41": [
+                    3,
+                    1
+                ],
+                "42": [
+                    0,
+                    1
+                ],
+                "43": [
+                    2,
+                    0
+                ],
+                "44": [
+                    1,
+                    0
+                ],
+                "45": [
+                    2,
+                    3
+                ],
+                "46": [
+                    4,
+                    4
+                ],
+                "51": [
+                    5,
+                    3
+                ],
+                "52": [
+                    5,
+                    4
+                ],
+                "53": [
+                    1,
+                    0
+                ],
+                "54": [
+                    3,
+                    4
+                ],
+                "55": [
+                    1,
+                    1
+                ],
+                "57": [
+                    4,
+                    3
+                ],
+                "58": [
+                    0,
+                    1
+                ],
+                "59": [
+                    0,
+                    3
+                ],
+                "61": [
+                    4,
+                    1
+                ],
+                "62": [
+                    0,
+                    2
+                ],
+                "64": [
+                    4,
+                    6
+                ],
+                "66": [
+                    0,
+                    1
+                ],
+                "67": [
+                    7,
+                    4
+                ],
+                "68": [
+                    1,
+                    4
+                ],
+                "69": [
+                    1,
+                    0
+                ],
+                "70": [
+                    8,
+                    4
+                ],
+                "71": [
+                    7,
+                    4
+                ],
+                "72": [
+                    3,
+                    4
+                ],
+                "73": [
+                    6,
+                    3
+                ],
+                "74": [
+                    6,
+                    4
+                ],
+                "75": [
+                    6,
+                    0
+                ],
+                "78": [
+                    0,
+                    1
+                ],
+                "79": [
+                    0,
+                    2
+                ],
+                "80": [
+                    7,
+                    6
+                ],
+                "82": [
+                    3,
+                    3
+                ],
+                "83": [
+                    9,
+                    2
+                ],
+                "84": [
+                    0,
+                    1
+                ],
+                "85": [
+                    3,
+                    2
+                ],
+                "86": [
+                    6,
+                    1
+                ],
+                "88": [
+                    1,
+                    2
+                ],
+                "89": [
+                    2,
+                    4
+                ],
+                "90": [
+                    2,
+                    1
+                ],
+                "91": [
+                    2,
+                    3
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -2412,6 +3310,292 @@
             "sum_first_to_ten": 197,
             "sum_time_on_fire": 47111,
             "sum_game_length": 326175,
+            "hero_results": {
+                "2": [
+                    1,
+                    3
+                ],
+                "3": [
+                    2,
+                    2
+                ],
+                "5": [
+                    1,
+                    0
+                ],
+                "6": [
+                    0,
+                    3
+                ],
+                "7": [
+                    9,
+                    1
+                ],
+                "8": [
+                    5,
+                    7
+                ],
+                "9": [
+                    4,
+                    0
+                ],
+                "12": [
+                    7,
+                    1
+                ],
+                "13": [
+                    3,
+                    4
+                ],
+                "14": [
+                    0,
+                    1
+                ],
+                "15": [
+                    2,
+                    5
+                ],
+                "16": [
+                    3,
+                    3
+                ],
+                "17": [
+                    3,
+                    5
+                ],
+                "19": [
+                    3,
+                    3
+                ],
+                "20": [
+                    2,
+                    3
+                ],
+                "21": [
+                    0,
+                    1
+                ],
+                "23": [
+                    7,
+                    5
+                ],
+                "24": [
+                    0,
+                    1
+                ],
+                "25": [
+                    1,
+                    0
+                ],
+                "27": [
+                    3,
+                    3
+                ],
+                "28": [
+                    0,
+                    2
+                ],
+                "29": [
+                    1,
+                    0
+                ],
+                "31": [
+                    2,
+                    2
+                ],
+                "32": [
+                    7,
+                    3
+                ],
+                "33": [
+                    2,
+                    3
+                ],
+                "34": [
+                    8,
+                    3
+                ],
+                "35": [
+                    1,
+                    2
+                ],
+                "36": [
+                    5,
+                    2
+                ],
+                "38": [
+                    1,
+                    2
+                ],
+                "39": [
+                    2,
+                    0
+                ],
+                "40": [
+                    1,
+                    1
+                ],
+                "41": [
+                    6,
+                    3
+                ],
+                "42": [
+                    1,
+                    0
+                ],
+                "43": [
+                    0,
+                    1
+                ],
+                "44": [
+                    0,
+                    1
+                ],
+                "45": [
+                    1,
+                    3
+                ],
+                "46": [
+                    5,
+                    4
+                ],
+                "48": [
+                    0,
+                    1
+                ],
+                "51": [
+                    4,
+                    1
+                ],
+                "52": [
+                    5,
+                    6
+                ],
+                "53": [
+                    2,
+                    4
+                ],
+                "54": [
+                    3,
+                    1
+                ],
+                "57": [
+                    4,
+                    2
+                ],
+                "58": [
+                    0,
+                    1
+                ],
+                "59": [
+                    1,
+                    1
+                ],
+                "61": [
+                    1,
+                    0
+                ],
+                "62": [
+                    0,
+                    2
+                ],
+                "64": [
+                    3,
+                    3
+                ],
+                "65": [
+                    1,
+                    3
+                ],
+                "66": [
+                    2,
+                    2
+                ],
+                "67": [
+                    1,
+                    2
+                ],
+                "68": [
+                    7,
+                    0
+                ],
+                "70": [
+                    7,
+                    9
+                ],
+                "71": [
+                    6,
+                    3
+                ],
+                "72": [
+                    6,
+                    3
+                ],
+                "73": [
+                    6,
+                    2
+                ],
+                "74": [
+                    4,
+                    5
+                ],
+                "75": [
+                    6,
+                    1
+                ],
+                "77": [
+                    1,
+                    2
+                ],
+                "79": [
+                    0,
+                    2
+                ],
+                "80": [
+                    8,
+                    5
+                ],
+                "82": [
+                    0,
+                    1
+                ],
+                "83": [
+                    4,
+                    4
+                ],
+                "84": [
+                    0,
+                    2
+                ],
+                "85": [
+                    1,
+                    2
+                ],
+                "86": [
+                    1,
+                    2
+                ],
+                "87": [
+                    2,
+                    5
+                ],
+                "88": [
+                    2,
+                    1
+                ],
+                "89": [
+                    1,
+                    3
+                ],
+                "90": [
+                    2,
+                    1
+                ],
+                "91": [
+                    0,
+                    4
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -2614,6 +3798,36 @@
             "sum_first_to_ten": 4,
             "sum_time_on_fire": 0,
             "sum_game_length": 8546,
+            "hero_results": {
+                "34": [
+                    0,
+                    1
+                ],
+                "46": [
+                    1,
+                    0
+                ],
+                "52": [
+                    0,
+                    1
+                ],
+                "70": [
+                    1,
+                    0
+                ],
+                "71": [
+                    0,
+                    1
+                ],
+                "80": [
+                    1,
+                    2
+                ],
+                "87": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -2816,6 +4030,32 @@
             "sum_first_to_ten": 1,
             "sum_time_on_fire": 0,
             "sum_game_length": 5897,
+            "hero_results": {
+                "2": [
+                    0,
+                    1
+                ],
+                "45": [
+                    0,
+                    1
+                ],
+                "46": [
+                    1,
+                    0
+                ],
+                "72": [
+                    1,
+                    0
+                ],
+                "73": [
+                    1,
+                    0
+                ],
+                "85": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -3018,6 +4258,44 @@
             "sum_first_to_ten": 6,
             "sum_time_on_fire": 126,
             "sum_game_length": 9020,
+            "hero_results": {
+                "6": [
+                    1,
+                    0
+                ],
+                "12": [
+                    1,
+                    0
+                ],
+                "28": [
+                    0,
+                    1
+                ],
+                "32": [
+                    1,
+                    0
+                ],
+                "67": [
+                    0,
+                    1
+                ],
+                "72": [
+                    1,
+                    0
+                ],
+                "80": [
+                    1,
+                    0
+                ],
+                "87": [
+                    1,
+                    0
+                ],
+                "88": [
+                    1,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -3220,6 +4498,20 @@
             "sum_first_to_ten": 2,
             "sum_time_on_fire": 125,
             "sum_game_length": 4604,
+            "hero_results": {
+                "37": [
+                    1,
+                    0
+                ],
+                "70": [
+                    1,
+                    1
+                ],
+                "87": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,
@@ -3422,6 +4714,12 @@
             "sum_first_to_ten": 1,
             "sum_time_on_fire": 0,
             "sum_game_length": 1684,
+            "hero_results": {
+                "8": [
+                    0,
+                    1
+                ]
+            },
             "season_win_rate_data": null,
             "season_history": null,
             "map_data": null,

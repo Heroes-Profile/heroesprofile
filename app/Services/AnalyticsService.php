@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Models\Api\ApiAccount;
 use App\Services\Api\PlanService;
+use App\Support\AnalyticalDb;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -149,13 +152,11 @@ class AnalyticsService
     public function status(int $blizzId, int $region): array
     {
         $latest = (int) config('analytics.latest_extract_v');
-        $row = $this->seasonGames($blizzId, $region)
-            ->leftJoin('replay_deep', fn ($join) => $this->currentLoadedRow($join))
-            ->selectRaw('COUNT(*) AS total, COUNT(replay_deep.replayID) AS done, SUM(replay_deep.extract_v < ?) AS outdated, MIN(replay_deep.extract_v) AS oldest', [$latest])
-            ->first();
-        $total = (int) $row->total;
-        $done = (int) $row->done;
-        $outdated = (int) $row->outdated;
+        $games = $this->seasonGames($blizzId, $region);
+        $versions = $this->loadedVersions($games);
+        $total = count($games);
+        $done = $versions->count();
+        $outdated = $versions->filter(fn ($version) => $version < $latest)->count();
 
         // What the last request is working towards: a done count (fewer than all games when capped),
         // or for an update, an outdated count
@@ -172,7 +173,7 @@ class AnalyticsService
             'done' => $done,
             'processing' => $processing,
             'outdated' => $outdated,
-            'whats_new' => $outdated > 0 ? $this->whatsNew((int) $row->oldest) : [],
+            'whats_new' => $outdated > 0 ? $this->whatsNew((int) $versions->min()) : [],
         ];
     }
 
@@ -205,21 +206,18 @@ class AnalyticsService
             return ['queued' => 0, 'updated' => 0, 'already_requested' => true];
         }
 
-        $pending = $limit === 0 ? [] : $this->seasonGames($blizzId, $region)
-            ->leftJoin('replay_deep', fn ($join) => $this->currentLoadedRow($join))
-            ->whereNull('replay_deep.replayID')
-            ->orderByDesc('replay.replayID')
-            ->when($limit !== null, fn ($query) => $query->limit($limit))
-            ->pluck('replay.replayID')
-            ->map(fn ($id) => (int) $id)
+        $games = $this->seasonGames($blizzId, $region);
+        $versions = $this->loadedVersions($games);
+
+        $pending = $limit === 0 ? [] : collect($games)
+            ->reject(fn ($id) => $versions->has($id))
+            ->when($limit !== null, fn ($ids) => $ids->take($limit))
+            ->values()
             ->all();
 
-        $outdated = $this->seasonGames($blizzId, $region)
-            ->join('replay_deep', fn ($join) => $this->currentLoadedRow($join))
-            ->where('replay_deep.extract_v', '<', config('analytics.latest_extract_v'))
-            ->orderByDesc('replay.replayID')
-            ->pluck('replay.replayID')
-            ->map(fn ($id) => (int) $id)
+        $outdated = collect($games)
+            ->filter(fn ($id) => $versions->has($id) && $versions[$id] < (int) config('analytics.latest_extract_v'))
+            ->values()
             ->all();
 
         if ($pending === [] && $outdated === []) {
@@ -312,20 +310,37 @@ class AnalyticsService
         return $queued;
     }
 
-    private function currentLoadedRow($join): void
+    /**
+     * The player's season games, newest replay first
+     *
+     * @return array<int>
+     */
+    private function seasonGames(int $blizzId, int $region): array
     {
-        $join->on('replay_deep.replayID', '=', 'replay.replayID')
-            ->where('replay_deep.extract_v', '>=', config('analytics.extract_v'));
+        $cutover = Carbon::parse(config('analytics.cutover'))->toDateTimeString();
+
+        return AnalyticalDb::rows("SELECT replay_id FROM hp.games WHERE blizz_id = $blizzId AND region = $region AND is_duplicate = 0
+            AND game_date >= '$cutover' ORDER BY replay_id DESC")
+            ->map(fn ($row) => (int) $row->replay_id)
+            ->all();
     }
 
-    private function seasonGames(int $blizzId, int $region)
+    /**
+     * replay_deep's extract version for each of these games loaded at the current version or later, by replay id
+     *
+     * @param  array<int>  $replayIds
+     */
+    private function loadedVersions(array $replayIds): Collection
     {
-        return DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->where('player.blizz_id', $blizzId)
-            ->where('replay.region', $region)
-            ->where('replay.game_date', '>=', config('analytics.cutover'))
-            ->tap(fn ($query) => app(GlobalDataService::class)->excludeDuplicateReplays($query));
+        $versions = [];
+        foreach (array_chunk($replayIds, 5000) as $ids) {
+            foreach (DB::connection('heroesprofile')->table('replay_deep')->whereIn('replayID', $ids)
+                ->where('extract_v', '>=', config('analytics.extract_v'))->pluck('extract_v', 'replayID') as $id => $version) {
+                $versions[(int) $id] = (int) $version;
+            }
+        }
+
+        return collect($versions);
     }
 
     // Same host the global query tasks already reach this app on, so the callback takes the

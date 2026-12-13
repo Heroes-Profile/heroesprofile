@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Characterization\SeedFixtures;
 use Tests\Feature\FeatureTestCase;
 use Tests\Support\SimulatesCloudTasks;
+use Tests\Support\TimingOutGlobalHeroStatsController;
 
 /**
- * The global stats pipeline as production runs it: cache on, async on, the query handed to
- * Cloud Tasks, the worker route running it, the page polling for the result.
+ * The global stats pipeline as production runs it: cache on, async on. Global pages answer straight from
+ * analyticaldb; a query still running after the direct time limit is handed to Cloud Tasks, the worker route
+ * runs it, the page polls for the result. Global Hero here always runs out of time on the direct try.
  */
 class GlobalAsyncQueryTest extends FeatureTestCase
 {
@@ -34,6 +36,9 @@ class GlobalAsyncQueryTest extends FeatureTestCase
         Carbon::setTestNow(Carbon::createFromTimestamp(time()));
 
         $this->setUpCloudTasks();
+
+        TimingOutGlobalHeroStatsController::$timeOut = true;
+        $this->app->bind(GlobalHeroStatsController::class, TimingOutGlobalHeroStatsController::class);
     }
 
     protected function tearDown(): void
@@ -113,6 +118,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
 
     public function test_a_stale_result_is_served_while_a_refresh_is_queued(): void
     {
+        $this->treatEverySeededBuildAsPlayed();
         // Only the live (newest) patch goes stale; older ones are cached without a freshness window
         $request = $this->heroStatsRequest(['timeframe' => [self::MATCHUP_TALENTS_GAME_VERSION]]);
 
@@ -169,49 +175,38 @@ class GlobalAsyncQueryTest extends FeatureTestCase
         $this->getJson("/api/v1/global/status/{$jobId}")->assertStatus(500)->assertJson(['status' => 'failed']);
     }
 
-    public function test_an_api_group_by_map_batch_fans_out_one_job_per_map(): void
+    public function test_an_api_group_by_map_call_answers_every_map_directly(): void
     {
+        $this->treatEverySeededBuildAsPlayed();
         // group_by_map only takes builds from the last six months: the newest seeded patch, released a month ago
         SeasonGameVersion::where('game_version', self::MATCHUP_TALENTS_GAME_VERSION)->update(['date_added' => now()->subMonth(), 'patch_release_date' => now()->subMonth()]);
 
         $key = str_pad('basic_local_api_key_', 60, '0');
-        $query = http_build_query([
+        $url = route('api.external.heroes.stats', [], false).'?'.http_build_query([
             'timeframe_type' => 'minor', 'timeframe' => self::MATCHUP_TALENTS_GAME_VERSION, 'game_type' => 'Storm League',
             'group_by_map' => 1, 'api_token' => $key,
         ]);
 
-        $batch = $this->getJson(route('api.external.heroes.stats', [], false).'?'.$query);
-        $this->assertSame(202, $batch->status(), $batch->getContent());
-        $jobId = $batch->json('job_id');
-        $poll = route('api.external.jobs', ['jobId' => $jobId], false).'?api_token='.$key;
-        $total = $this->getJson($poll)->assertStatus(202)->assertJson(['completed' => 0])->json('total');
-        $this->assertGreaterThan(1, $total, 'one child per playable map');
-        $this->assertCount(min($total, (int) config('global.batch_max_in_flight')), $this->cloudTasks->queued, 'the first wave is capped at the in-flight limit');
-
-        // Each finished child queues the next; a polling client also tops the batch up
-        $delivered = 0;
-        for ($round = 0; $round < 30; $round++) {
-            $delivered += count($this->runQueuedTasks());
-            // A client waits between polls; the per-minute limits would otherwise fill up
-            $this->travel(61)->seconds();
-            $result = $this->getJson($poll);
-            if ($result->status() !== 202) {
-                break;
-            }
-        }
-        $result->assertOk();
-        $this->assertSame($total, $delivered, 'every map ran exactly once');
-        $maps = array_keys($result->json('data') ?? $result->json());
-        $this->assertCount($total, $maps);
+        // A query per map, answered straight away: no job, nothing queued
+        TimingOutGlobalHeroStatsController::$timeOut = false;
+        $grouped = $this->getJson($url);
+        $this->assertSame(200, $grouped->status(), $grouped->getContent());
+        $maps = array_keys($grouped->json());
+        $this->assertGreaterThan(1, count($maps), 'one result set per playable map');
         $this->assertContains(self::MAP, $maps, 'results are keyed by map name');
-
-        // A map already computed is served from the child's cache key, as a single-map request would be
-        $single = $this->getJson(route('api.external.heroes.stats', [], false).'?'.http_build_query([
-            'timeframe_type' => 'minor', 'timeframe' => self::MATCHUP_TALENTS_GAME_VERSION, 'game_type' => 'Storm League',
-            'game_map' => self::MAP, 'api_token' => $key,
-        ]));
-        $this->assertSame(200, $single->status(), $single->getContent());
         $this->assertSame([], $this->cloudTasks->queued);
+
+        // Past its time limit it's refused, not handed to the queue
+        $this->travel(61)->seconds();
+        TimingOutGlobalHeroStatsController::$timeOut = true;
+        $this->getJson($url)->assertStatus(422)->assertJsonPath('error.code', 'query_too_large');
+        $this->assertSame([], $this->cloudTasks->queued);
+    }
+
+    // The seeded games are all on one build; these tests need the newest seeded build to be selectable
+    private function treatEverySeededBuildAsPlayed(): void
+    {
+        Cache::memo()->put('played_game_version_ids', SeasonGameVersion::pluck('id')->map(fn ($id) => (int) $id)->all(), 600);
     }
 
     public function test_polling_an_unknown_job(): void

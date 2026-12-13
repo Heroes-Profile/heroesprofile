@@ -7,7 +7,9 @@
             "downloadable": null,
             "replay_download_blocked": null,
             "game_type": null,
+            "game_type_short": null,
             "game_date": null,
+            "mmr_status": null,
             "game_map": {
                 "map_id": null,
                 "name": null,
@@ -59,6 +61,8 @@
                         "role_conservative_rating": null,
                         "role_mmr": null,
                         "role_change": null,
+                        "map_mmr": null,
+                        "map_change": null,
                         "score": {
                             "level": null,
                             "takedowns": null,

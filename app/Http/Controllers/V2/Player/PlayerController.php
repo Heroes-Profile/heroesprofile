@@ -21,7 +21,8 @@ use App\Models\Replay;
 use App\Rules\DateInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\SeasonInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GameLength;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
@@ -116,30 +117,7 @@ class PlayerController extends Controller
             && Auth::user()->region == $request['region'];
         $request->merge(['show_weekday' => $isOwner || $this->weekdayPublic($request['blizz_id'], $request['region'])]);
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return $this->executePlayerData($request);
-        }
-
-        $params = $this->profileParams($request);
-
-        $state = $this->currentState($params['hash'], $params['blizz_id'], $params['region'],
-            $this->profileFilters($params), $this->profileFetch($params), $this->profileMerge($params));
-
-        if ($state !== null) {
-            return $this->profileResponse($request, $params, $state);
-        }
-
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return $this->executePlayerData($request);
-        }
-
-        return app(GlobalQueryService::class)->dispatchAsync(
-            'PlayerProfile|'.$params['hash'].'|'.(int) $request['show_weekday'],
-            static::class,
-            'executePlayerData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        return $this->executeAnalyticalDbPlayerData($request);
     }
 
     // The profile's owner turned on "Show my week day and time of day win rates" in Profile Settings
@@ -162,6 +140,125 @@ class PlayerController extends Controller
 
         // Plain arrays, as the async job stores them
         return json_decode(json_encode($this->profileResponse($request, $params, $state)), true);
+    }
+
+    /** The profile from analyticaldb's hp.games: one window over every game, no stored state */
+    public function executeAnalyticalDbPlayerData(Request $request)
+    {
+        $params = $this->profileParams($request);
+        $state = ($this->profileMerge($params))(null, $this->analyticalDbProfileWindow($params));
+
+        return json_decode(json_encode($this->profileResponse($request, $params, $state, refreshRatings: false)), true);
+    }
+
+    /** profileFetch's window from hp.games, every game at once. Ratings are set at insert, so none are pending. */
+    private function analyticalDbProfileWindow(array $params): ?array
+    {
+        // profileFetch joins scores and counts only games with a talents row
+        $where = AnalyticalDbPlayerFilters::where($params['blizz_id'], $params['region'], $params['game_type'],
+            $params['season'], $params['start_date'], $params['end_date']).' AND has_scores = 1 AND has_talents = 1';
+
+        $totals = AnalyticalDb::rows('SELECT '.collect($this->analyticalDbProfileCounters())
+            ->map(fn ($expression, $column) => "{$expression} AS {$column}")
+            ->push('count() AS games', 'max(replay_id) AS latest_replayID')
+            ->implode(', ').' FROM hp.games WHERE '.$where)->first();
+
+        if (! $totals || (int) $totals->games === 0) {
+            return null;
+        }
+
+        $matches = AnalyticalDb::rows('SELECT replay_id AS replayID, game_type, toString(game_date) AS game_date, game_map, winner, hero,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change,
+                role_conservative_rating, role_change, map_conservative_rating, map_change, team,
+                toString(date_added) AS date_added, '.AnalyticalDbPlayerFilters::playedLength().' AS game_length, kills, deaths, assists,
+                level_one, level_four, level_seven, level_ten, level_thirteen, level_sixteen, level_twenty
+            FROM hp.games WHERE '.$where.' ORDER BY game_date DESC LIMIT 7');
+
+        $matchRows = $matches->isEmpty() ? collect() : AnalyticalDb::rows('SELECT replay_id, blizz_id, hero, team, party, hero_level, mastery_taunt,
+                player_conservative_rating, battletag FROM hp.games WHERE replay_id IN ('.AnalyticalDb::ints($matches->pluck('replayID')->all()).') ORDER BY replay_id, battletag, hero');
+        $battletags = DB::table('battletags')->whereIn('player_id', $matchRows->pluck('battletag')->unique()->all())
+            ->get(['player_id', 'battletag', 'account_level'])->keyBy('player_id');
+        // Players without a battletags row are left out, as MySQL's join did
+        $matchPlayers = $matchRows->filter(fn ($player) => $battletags->has($player->battletag))->groupBy('replay_id');
+
+        $matches = $matches->map(function ($match) use ($matchPlayers, $battletags) {
+            $match->players = ($matchPlayers[$match->replayID] ?? collect())->map(fn ($player) => [
+                'battletag' => $battletags[$player->battletag]->battletag ?? null,
+                'blizz_id' => $player->blizz_id,
+                'hero' => $player->hero,
+                'team' => $player->team,
+                'party' => $player->party,
+                'hero_level' => $player->hero_level,
+                'mastery_taunt' => $player->mastery_taunt,
+                'player_conservative_rating' => $player->player_conservative_rating,
+                'account_level' => $battletags[$player->battletag]->account_level ?? null,
+            ])->values();
+
+            return $match;
+        });
+
+        // Bucket by UTC hour-of-week (0–167), Monday first, as WEEKDAY() * 24 + HOUR() in MySQL
+        $weekdayData = AnalyticalDb::rows('SELECT (toDayOfWeek(game_date) - 1) * 24 + toHour(game_date) AS bucket,
+                countIf(winner = 1) AS wins, countIf(winner = 0) AS losses FROM hp.games WHERE '.$where.' GROUP BY bucket')
+            ->mapWithKeys(fn ($row) => [(int) $row->bucket => ['wins' => (int) $row->wins, 'losses' => (int) $row->losses]])
+            ->toArray();
+
+        return [
+            'totals' => $totals->toArray(),
+            'account_level' => Battletag::where('blizz_id', $params['blizz_id'])->where('region', $params['region'])->max('account_level'),
+            'matches' => json_decode(json_encode($matches), true),
+            'hero_data' => $this->analyticalDbWinLossBy($where, 'hero'),
+            'map_data' => $this->analyticalDbWinLossBy($where, 'game_map'),
+            'weekday_data' => $weekdayData,
+        ];
+    }
+
+    /** profileCounters on hp.games; sums of only NULLs are 0, as COALESCE makes them in MySQL */
+    private function analyticalDbProfileCounters(): array
+    {
+        $counters = [
+            'wins' => 'countIf(winner = 1)',
+            'losses' => 'countIf(winner = 0)',
+            'kills' => 'ifNull(sum(kills), 0)',
+            'deaths' => 'ifNull(sum(deaths), 0)',
+            'takedowns' => 'ifNull(sum(takedowns), 0)',
+            'first_to_ten_wins' => 'countIf(winner = 1 AND first_to_ten = 1)',
+            'first_to_ten_losses' => 'countIf(winner = 0 AND first_to_ten = 1)',
+            'second_to_ten_wins' => 'countIf(winner = 1 AND first_to_ten = 0)',
+            'second_to_ten_losses' => 'countIf(winner = 0 AND first_to_ten = 0)',
+            // 10355545 is the replayID where we started tracking mvp
+            'mvp_games' => 'countIf(replay_id > 10355545)',
+            'games_mvp' => "countIf(match_award = '1')",
+            'time_on_fire_games' => 'countIf(time_on_fire IS NOT NULL)',
+            'time_on_fire_total' => 'ifNull(sum(time_on_fire), 0)',
+            'total_time_played' => 'sum('.AnalyticalDbPlayerFilters::playedLength().')',
+        ];
+
+        foreach (['bruiser' => 'Bruiser', 'support' => 'Support', 'ranged_assassin' => 'Ranged Assassin',
+            'melee_assassin' => 'Melee Assassin', 'healer' => 'Healer', 'tank' => 'Tank'] as $key => $role) {
+            $counters["{$key}_wins"] = "countIf(winner = 1 AND role = '{$role}')";
+            $counters["{$key}_losses"] = "countIf(winner = 0 AND role = '{$role}')";
+        }
+
+        // Solo queue is stored as 0 or 1
+        foreach (['one' => 'IN (0, 1)', 'two' => '= 2', 'three' => '= 3', 'four' => '= 4', 'five' => '= 5'] as $key => $condition) {
+            $counters["stack_{$key}_wins"] = "countIf(winner = 1 AND stack_size {$condition})";
+            $counters["stack_{$key}_losses"] = "countIf(winner = 0 AND stack_size {$condition})";
+        }
+
+        return $counters;
+    }
+
+    private function analyticalDbWinLossBy(string $where, string $column): array
+    {
+        return AnalyticalDb::rows("SELECT {$column} AS grouping_key, countIf(winner = 1) AS wins, countIf(winner = 0) AS losses,
+                toString(max(game_date)) AS game_date FROM hp.games WHERE {$where} GROUP BY {$column}")
+            ->mapWithKeys(fn ($row) => [$row->grouping_key => [
+                'wins' => (int) $row->wins,
+                'losses' => (int) $row->losses,
+                'games_played' => (int) $row->wins + (int) $row->losses,
+                'game_date' => $row->game_date,
+            ]])->all();
     }
 
     /** The request's filters as the profile counts them, and the cache key for them */
@@ -217,7 +314,7 @@ class PlayerController extends Controller
     }
 
     /** The profile for the stored state, with ratings calculated since swapped in, or null when there are no games */
-    private function profileResponse(Request $request, array $params, array $state)
+    private function profileResponse(Request $request, array $params, array $state, bool $refreshRatings = true)
     {
         if (! $state) {
             return null;
@@ -225,7 +322,7 @@ class PlayerController extends Controller
 
         $state['matches'] = $this->stateMatches($state);
 
-        if ($this->globalDataService->usesProductionCaching()) {
+        if ($refreshRatings && $this->globalDataService->usesProductionCaching()) {
             $state = $this->refreshPendingRatings($params['hash'], $state, $params['blizz_id']);
         }
 

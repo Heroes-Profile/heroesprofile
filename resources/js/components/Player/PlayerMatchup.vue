@@ -136,7 +136,7 @@
       <panel-box v-for="(card, index) in topCards" :key="card.title" :title="card.title" :subtitle="card.subtitle" :divider="false" :skeleton="true" :class="{ 'relative md:!rounded-tl-none': index === 0 }">
         <template v-if="index === 0">
           <loading-component v-if="asyncLoading" :compact="true" :tab="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ $t('This is taking longer than expected. A background task is computing your results. Please be patient.') }}</loading-component>
-          <loading-component v-else :compact="true" :tab="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
+          <loading-component v-else :compact="true" :tab="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ esport ? $t('Large amount of data. Please be patient.') : $t('Loading matchups...') }}</loading-component>
         </template>
         <div class="grid grid-cols-3 sm:grid-cols-5 gap-3">
           <div v-for="tile in 5" :key="tile" class="bg-surface-1 rounded-lg px-2 pt-5 pb-5 flex flex-col items-center text-center min-w-0">

@@ -10,7 +10,8 @@ use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
-use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use App\Support\PartyCombinations;
 use Illuminate\Http\Request;
@@ -82,36 +83,35 @@ class PlayerPartyController extends Controller
             ];
         }
 
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return response()->json($this->executePartyData($request));
+        return response()->json($this->partyResponse($this->analyticalDbCombos($request)));
+    }
+
+    /**
+     * mergeCombos' state from analyticaldb's hp.games, whose rows already carry both teams' stack makeup. A game with
+     * a player missing party data (old replays) is left out, as mergeCombos leaves it out.
+     */
+    private function analyticalDbCombos(Request $request): array
+    {
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'],
+            GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->all(),
+            $request['season'], $request['start_date'], $request['end_date']);
+        if ($request['game_map']) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($this->globalDataService->getGameMapFilterValues((array) $request['game_map'])).')';
+        }
+        if ($request['hero']) {
+            $where .= ' AND hero = '.(int) $request['hero'];
         }
 
-        $paramsHash = $this->paramsHash($request);
-
-        $state = $this->currentState(
-            $paramsHash,
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            fn ($query) => $this->applyFilters($query, $request, 'player'),
-            $this->fetchRows($request),
-            $this->mergeCombos(...)
-        );
-
-        if ($state !== null) {
-            return response()->json($this->partyResponse($state));
+        $state = [];
+        foreach (AnalyticalDb::rows("SELECT team_stack_value AS ally, enemy_stack_value AS enemy,
+                countIf(winner = 1) AS wins, countIf(winner = 0) AS losses
+            FROM hp.games WHERE {$where} AND replay_id NOT IN (
+                SELECT replay_id FROM hp.games WHERE stack_size IS NULL AND replay_id IN (SELECT replay_id FROM hp.games WHERE {$where}))
+            GROUP BY ally, enemy") as $row) {
+            $state[$row->ally.'|'.$row->enemy] = array_filter(['wins' => (int) $row->wins, 'losses' => (int) $row->losses]);
         }
 
-        if (! $this->globalDataService->isGlobalAsyncEnabled()) {
-            return response()->json($this->executePartyData($request));
-        }
-
-        return app(GlobalQueryService::class)->dispatchAsync(
-            'PlayerPartyData|'.$paramsHash,
-            static::class,
-            'executePartyData',
-            $request->all(),
-            self::CACHE_TTL_SECONDS
-        );
+        return $state;
     }
 
     public function executePartyData(Request $request)

@@ -53,8 +53,8 @@
         <table ref="friendtable" class="w-full rounded-table min-w-[36rem] table-fixed">
           <!-- The same column widths in both tables, so their columns line up -->
           <colgroup>
-            <col class="w-[27%]">
-            <col class="w-[22%]">
+            <col class="w-[24%]">
+            <col class="w-[25%]">
             <col class="w-[17%]">
             <col class="w-[21%]">
             <col v-if="!esport" class="w-[13%]">
@@ -111,8 +111,8 @@
         <table ref="enemytable" class="w-full rounded-table min-w-[36rem] table-fixed">
           <!-- The same column widths in both tables, so their columns line up -->
           <colgroup>
-            <col class="w-[27%]">
-            <col class="w-[22%]">
+            <col class="w-[24%]">
+            <col class="w-[25%]">
             <col class="w-[17%]">
             <col class="w-[21%]">
             <col v-if="!esport" class="w-[13%]">
@@ -178,14 +178,14 @@
       <!-- The tables start where the loaded ones do; the message sits on a tab of the panel above them -->
       <panel-box class="relative md:!rounded-tl-none">
         <loading-component :tab="true" v-if="asyncLoading" :compact="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ $t('This is taking longer than expected. A background task is computing your results. Please be patient.') }}</loading-component>
-        <loading-component :tab="true" v-else :compact="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ $t('Large amount of data. Please be patient.') }}</loading-component>
+        <loading-component :tab="true" v-else :compact="true" :textoverride="true" :overrideimage="league?.loaderImage">{{ esport ? $t('Large amount of data. Please be patient.') : $t('Loading data...') }}</loading-component>
         <!-- The loaded tables themselves: titles as text, the column names as grey blocks their size, and grey rows the same height -->
         <div class="flex gap-6 max-md:flex-col">
           <div v-for="side in [{ title: 'Friends', games: 'Games With', rate: 'Win Rate With' }, { title: 'Foes', games: 'Games Against', rate: 'Win Rate Against' }]" :key="side.title" ref="skeletoncontainer" class="flex-1 min-w-0 max-md:overflow-clip">
             <table ref="skeletontable" class="w-full rounded-table min-w-[36rem] table-fixed">
               <colgroup>
-                <col class="w-[27%]">
-                <col class="w-[22%]">
+                <col class="w-[24%]">
+                <col class="w-[25%]">
                 <col class="w-[17%]">
                 <col class="w-[21%]">
                 <col v-if="!esport" class="w-[13%]">

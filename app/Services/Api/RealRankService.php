@@ -7,6 +7,7 @@ use App\Models\BattletagRealRank;
 use App\Models\SeasonDate;
 use App\Models\UploadedReplayData;
 use App\Models\UploadedReplayPlayer;
+use App\Support\AnalyticalDb;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -205,12 +206,10 @@ class RealRankService
             return $players;
         }
 
-        return DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->where('player.replayID', $replayID)
-            ->where('replay.game_type', self::STORM_LEAGUE)
-            ->get(['battletags.battletag', 'battletags.region'])
+        $playerIds = AnalyticalDb::rows('SELECT battletag FROM hp.games WHERE replay_id = '.$replayID.' AND game_type = '.self::STORM_LEAGUE)
+            ->pluck('battletag')->all();
+
+        return Battletag::whereIn('player_id', $playerIds)->get(['battletag', 'region'])
             ->mapWithKeys(fn ($p) => [$p->battletag.'|'.$p->region => true])->all();
     }
 
@@ -218,7 +217,7 @@ class RealRankService
     private function gameDate(int $replayID): ?Carbon
     {
         $date = UploadedReplayData::where('replayID', $replayID)->whereNotNull('game_date')->value('game_date')
-            ?? DB::connection('heroesprofile')->table('replay')->where('replayID', $replayID)->value('game_date');
+            ?? AnalyticalDb::gameValue($replayID, 'toString(game_date)');
 
         return $date === null ? null : Carbon::parse($date);
     }

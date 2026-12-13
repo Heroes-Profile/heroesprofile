@@ -2,7 +2,7 @@
     "status": 200,
     "content_type": "application/json",
     "json": {
-        "total_games": 1207,
+        "total_games": 1208,
         "awards": [
             {
                 "award_id": 1,
@@ -10,7 +10,7 @@
                 "icon": "storm_ui_mvp_mvp",
                 "description": "Highest overall performance score in the match.",
                 "count": 262,
-                "rate": 21.71
+                "rate": 21.69
             },
             {
                 "award_id": 7,
@@ -18,7 +18,7 @@
                 "icon": "storm_ui_mvp_mainhealer",
                 "description": "Most healing done to allied heroes.",
                 "count": 98,
-                "rate": 8.12
+                "rate": 8.11
             },
             {
                 "award_id": 4,
@@ -26,7 +26,7 @@
                 "icon": "storm_ui_mvp_painbringer",
                 "description": "Most damage dealt to enemy heroes.",
                 "count": 87,
-                "rate": 7.21
+                "rate": 7.2
             },
             {
                 "award_id": 23,
@@ -41,8 +41,8 @@
                 "title": "Most Teamfight Damage Taken",
                 "icon": "storm_ui_mvp_guardian",
                 "description": "Most team fight damage soaked.",
-                "count": 61,
-                "rate": 5.05
+                "count": 62,
+                "rate": 5.13
             },
             {
                 "award_id": 13,
@@ -50,7 +50,7 @@
                 "icon": "storm_ui_mvp_clutchhealer",
                 "description": "Most clutch heals (healed a Hero who would otherwise die).",
                 "count": 48,
-                "rate": 3.98
+                "rate": 3.97
             },
             {
                 "award_id": 2,
@@ -74,7 +74,7 @@
                 "icon": "storm_ui_mvp_trapper",
                 "description": "Longest combined Root time against enemy heroes.",
                 "count": 30,
-                "rate": 2.49
+                "rate": 2.48
             },
             {
                 "award_id": 6,
@@ -319,6 +319,48 @@
         ],
         "recent_awards": [
             {
+                "replayID": 52026698,
+                "game_date": "2024-02-09 16:12:08",
+                "game_type": {
+                    "type_id": 6,
+                    "name": "ARAM",
+                    "no_space_name": "ARAM",
+                    "short_name": "ar"
+                },
+                "game_map": {
+                    "map_id": 17,
+                    "name": "Industrial District",
+                    "short_name": "IndustrialDistrict",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "industrial_district"
+                },
+                "hero": {
+                    "id": 15,
+                    "name": "Diablo",
+                    "short_name": "diablo",
+                    "alt_name": "",
+                    "role": "Warrior",
+                    "new_role": "Tank",
+                    "type": "Melee",
+                    "release_date": "2014-03-13 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.1.87306",
+                    "attribute_id": "Diab",
+                    "build_copy_name": "Diablo",
+                    "last_updated": null
+                },
+                "winner": 1,
+                "award": {
+                    "award_table_id": 20,
+                    "award_id": 21,
+                    "title": "Most Teamfight Damage Taken",
+                    "icon": "storm_ui_mvp_guardian",
+                    "description": "Most team fight damage soaked."
+                }
+            },
+            {
                 "replayID": 51987324,
                 "game_date": "2024-02-07 18:08:26",
                 "game_type": {
@@ -478,48 +520,6 @@
                     "last_updated": null
                 },
                 "winner": 0,
-                "award": {
-                    "award_table_id": 20,
-                    "award_id": 21,
-                    "title": "Most Teamfight Damage Taken",
-                    "icon": "storm_ui_mvp_guardian",
-                    "description": "Most team fight damage soaked."
-                }
-            },
-            {
-                "replayID": 51986175,
-                "game_date": "2024-02-07 16:53:56",
-                "game_type": {
-                    "type_id": 6,
-                    "name": "ARAM",
-                    "no_space_name": "ARAM",
-                    "short_name": "ar"
-                },
-                "game_map": {
-                    "map_id": 21,
-                    "name": "Braxis Outpost",
-                    "short_name": "BraxisOutpost",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "braxis_outpost"
-                },
-                "hero": {
-                    "id": 39,
-                    "name": "Muradin",
-                    "short_name": "muradin",
-                    "alt_name": "",
-                    "role": "Warrior",
-                    "new_role": "Tank",
-                    "type": "Melee",
-                    "release_date": "2014-03-13 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.54.2.85551",
-                    "attribute_id": "Mura",
-                    "build_copy_name": "Muradin",
-                    "last_updated": null
-                },
-                "winner": 1,
                 "award": {
                     "award_table_id": 20,
                     "award_id": 21,

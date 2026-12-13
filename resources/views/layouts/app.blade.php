@@ -47,6 +47,10 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="global-debug-banner" content="{{ config('global.debug_banner') ? 1 : 0 }}">
+    {{-- Read here, before the layout's own queries below --}}
+    @php
+      $pageDataSource = config('global.debug_banner') && \App\Support\DataSourceDebug::allowed() ? \App\Support\DataSourceDebug::summary() : null;
+    @endphp
 
     <title>@yield('title') | Heroes Profile</title>
     <meta name = "keywords" content = "@yield('meta_keywords')" />
@@ -227,6 +231,9 @@
     <main class="contents">
     {{-- The skip link's target: main itself has no box to scroll to --}}
     <div id="main-content" tabindex="-1" class="outline-none"></div>
+    @if($pageDataSource !== null)
+    <data-source-debug-banner :page-source="{{ json_encode($pageDataSource) }}"></data-source-debug-banner>
+    @endif
     @yield('content')
     </main>
 

@@ -14,6 +14,7 @@
             "filters": null,
             "gametypedefault": null,
             "heroes": null,
+            "herostatsbanphases": null,
             "main_search_account": null,
             "urlparameters": null
         },
@@ -27,6 +28,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

@@ -33,10 +33,6 @@
 
     <div v-if="data && patches.length" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- /Global/Hero/DataVisualization: made-up numbers for design work -->
-      <!-- While HeroPatchStats is still counting the replays -->
-      <div v-if="data.backfill" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
-        {{ $t('Still counting past games: :percent% of replays done. Older patches will fill in as it goes.', { percent: data.backfill.percent.toFixed(2) }) }}
-      </div>
       <div v-if="sample" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
         Sample data: every number on this page is made up, for design work. The real page is /Global/Hero/{{ inputhero.name }}.
       </div>
@@ -352,9 +348,6 @@
       <error-card :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
     </div>
     <div v-else-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <div v-if="data.backfill" class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-4 text-subtext">
-        {{ $t('Still counting past games: :percent% of replays done. Older patches will fill in as it goes.', { percent: data.backfill.percent.toFixed(2) }) }}
-      </div>
       <panel-box>
         <p class="text-subtext">{{ $t('No games for :hero in these filters.', { hero: $heroName(inputhero) }) }}</p>
       </panel-box>
@@ -526,11 +519,11 @@ export default {
         if (!groups.has(key)) {
           // A group is dated by its first build; first and last are its builds' places in patches, so a zoomed
           // stretch can be found again at another grouping
-          groups.set(key, { version: key, x_label: key, date: patch.date, first: index, last: index, builds: [], games_played: 0, scored_games: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, sums: {} });
+          groups.set(key, { version: key, x_label: key, date: patch.date, first: index, last: index, builds: [], games_played: 0, scored_games: 0, wins: 0, bans: 0, replays: 0, replays_with_bans: 0, game_time: 0, first_to_ten_games: 0, sums: {} });
         }
         const group = groups.get(key);
         group.last = index;
-        ['games_played', 'wins', 'bans', 'replays', 'replays_with_bans', 'game_time'].forEach(field => { group[field] += patch[field]; });
+        ['games_played', 'wins', 'bans', 'replays', 'replays_with_bans', 'game_time', 'first_to_ten_games'].forEach(field => { group[field] += patch[field]; });
         group.scored_games += this.scoredGames(patch);
         group.builds.push(patch.version.split('.').pop());
         Object.entries(patch.sums).forEach(([stat, value]) => { group.sums[stat] = (group.sums[stat] || 0) + value; });
@@ -666,9 +659,10 @@ export default {
     },
     // The ticked stats, in the list's order, on the latest patch and over every patch
     averageStats() {
-      const totals = { games_played: this.allTime.games, scored_games: 0, game_time: 0, sums: {} };
+      const totals = { games_played: this.allTime.games, scored_games: 0, game_time: 0, first_to_ten_games: 0, sums: {} };
       this.patches.forEach(patch => {
         totals.game_time += patch.game_time;
+        totals.first_to_ten_games += patch.first_to_ten_games;
         totals.scored_games += this.scoredGames(patch);
         Object.entries(patch.sums).forEach(([key, value]) => { totals.sums[key] = (totals.sums[key] || 0) + value; });
       });
@@ -888,6 +882,10 @@ export default {
     average(key, patch) {
       if (key === 'game_length') {
         return patch.games_played ? patch.game_time / patch.games_played : null;
+      }
+      // Only over the games that tracked it
+      if (key === 'first_to_ten') {
+        return patch.first_to_ten_games ? (patch.sums.first_to_ten || 0) / patch.first_to_ten_games : null;
       }
       const games = this.scoredGames(patch);
       if (!games) {
