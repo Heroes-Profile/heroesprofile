@@ -46,16 +46,16 @@ use App\Http\Controllers\SingleMatchController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
 use App\Http\Controllers\Tools\AutoBattlerController;
 use App\Http\Controllers\Tools\RandomizeMeController;
-use App\Http\Controllers\V1\Player\FriendFoeController;
-use App\Http\Controllers\V1\Player\PlayerAwardsController;
-use App\Http\Controllers\V1\Player\PlayerController;
-use App\Http\Controllers\V1\Player\PlayerHeroesMapsRolesController;
-use App\Http\Controllers\V1\Player\PlayerMatchHistory;
-use App\Http\Controllers\V1\Player\PlayerMatchupsController;
-use App\Http\Controllers\V1\Player\PlayerMMRController;
-use App\Http\Controllers\V1\Player\PlayerPartyController;
-use App\Http\Controllers\V1\Player\PlayerTalentsController;
 use App\Http\Controllers\V2;
+use App\Http\Controllers\V2\Player\FriendFoeController;
+use App\Http\Controllers\V2\Player\PlayerAwardsController;
+use App\Http\Controllers\V2\Player\PlayerController;
+use App\Http\Controllers\V2\Player\PlayerHeroesMapsRolesController;
+use App\Http\Controllers\V2\Player\PlayerMatchHistory;
+use App\Http\Controllers\V2\Player\PlayerMatchupsController;
+use App\Http\Controllers\V2\Player\PlayerMMRController;
+use App\Http\Controllers\V2\Player\PlayerPartyController;
+use App\Http\Controllers\V2\Player\PlayerTalentsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -365,27 +365,27 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
 // paths; everything else it still calls on v1.
 Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination'])->group(function () {
     // Player pages count new games into stored state instead of rebuilding (V2\Player\Concerns\IncrementalPlayerCache)
-    Route::post('player', [V2\Player\PlayerController::class, 'getPlayerData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/friendfoe', [V2\Player\FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player', [PlayerController::class, 'getPlayerData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/friendfoe', [FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     // Unchanged controllers, here so the redesign's player pages call only v2
     Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
     Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
-    Route::post('player/party', [V2\Player\PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/matchups', [V2\Player\PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/matchups', [PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('global/hero/overview', [GlobalHeroOverviewController::class, 'getData']);
-    Route::post('player/heroes/all', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/heroes/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/roles/all/', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('/player/role/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/maps/all/', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/maps/single', [V2\Player\PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/find/max/stat/match', [V2\Player\PlayerHeroesMapsRolesController::class, 'findMatch'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/talents/', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/talents/build/heroes', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentBuildHeroes'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/talents/build/hero', [V2\Player\PlayerTalentsController::class, 'getPlayerTalentBuildHero'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/mmr', [V2\Player\PlayerMMRController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/awards', [V2\Player\PlayerAwardsController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/awards/games', [V2\Player\PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/match/history', [V2\Player\PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/match/history/details', [V2\Player\PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
+    Route::post('player/heroes/all', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/heroes/single', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/roles/all/', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('/player/role/single', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/maps/all/', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/maps/single', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/find/max/stat/match', [PlayerHeroesMapsRolesController::class, 'findMatch'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/', [PlayerTalentsController::class, 'getPlayerTalentData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/build/heroes', [PlayerTalentsController::class, 'getPlayerTalentBuildHeroes'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/talents/build/hero', [PlayerTalentsController::class, 'getPlayerTalentBuildHero'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/mmr', [PlayerMMRController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/awards', [PlayerAwardsController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/awards/games', [PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/match/history', [PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/match/history/details', [PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
 });

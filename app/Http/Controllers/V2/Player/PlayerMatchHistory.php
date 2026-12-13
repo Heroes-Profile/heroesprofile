@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Models\GameType;
 use App\Models\Hero;
@@ -17,7 +16,6 @@ use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GameLength;
-use App\Support\GlobalCacheKey;
 use App\Support\MmrStatus;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,13 +25,6 @@ use Illuminate\Support\Facades\Validator;
 
 class PlayerMatchHistory extends Controller
 {
-    use IncrementalPlayerCache;
-
-    private const CACHE_TTL_SECONDS = 1200;
-
-    // Bump when the stored list changes shape: a new version is a new cache row
-    private const CACHE_VERSION = 1;
-
     /**
      * Every stat column on `scores`.
      *
@@ -57,20 +48,6 @@ class PlayerMatchHistory extends Controller
         'physical_damage', 'spell_damage', 'regen_globes', 'first_to_ten',
         'time_on_fire',
     ];
-
-    /**
-     * Qualified, because `level` and `match_award` are not unique across the
-     * joined tables.
-     *
-     * @return array<int, string>
-     */
-    private static function scoreColumns(): array
-    {
-        return array_map(
-            fn (string $column) => 'scores.'.$column.' AS '.$column,
-            self::SCORE_COLUMNS
-        );
-    }
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
@@ -145,7 +122,6 @@ class PlayerMatchHistory extends Controller
 
     public function getData(Request $request)
     {
-
         // One hero or role, or several
         foreach (['role', 'hero'] as $field) {
             if (! is_null($request[$field]) && ! is_array($request[$field])) {
@@ -261,153 +237,6 @@ class PlayerMatchHistory extends Controller
         }
 
         return implode(' AND ', $parts);
-    }
-
-    public function executeGetData(Request $request)
-    {
-        $store = $this->globalDataService->usesProductionCaching();
-        $state = $this->buildState($store ? $this->listHash($request) : '', (int) $request['blizz_id'], (int) $request['region'],
-            $this->listFetch($request), $this->listMerge(), $store);
-
-        return $this->pageData($request, $state);
-    }
-
-    /** The filters on replay ⨝ player, without the player and region */
-    private function listFilters(Request $request): callable
-    {
-        $game_type = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        $role = $request['role'] ? (array) $request['role'] : null;
-        $hero = $request['hero'] ? (array) $request['hero'] : null;
-        $game_map = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;
-        $season = $request['season'];
-        $startDate = $request['start_date'];
-        $endDate = $request['end_date'];
-        $stack_size = match ($request['stack_size'] ?? null) {
-            'Solo' => [0, 1],
-            'Duo' => 2,
-            '3 Players' => 3,
-            '4 Players' => 4,
-            '5 Players' => 5,
-            default => null,
-        };
-        $winner = match ($request['result'] ?? null) {
-            'win' => 1,
-            'loss' => 0,
-            default => null,
-        };
-        $ff_blizzid = $request['ff_blizzid'] ?? null;
-        $ff_region = $request['ff_region'] ?? null;
-
-        return function ($query) use ($game_type, $role, $hero, $game_map, $season, $startDate, $endDate, $stack_size, $winner, $ff_blizzid, $ff_region) {
-            $query->whereIn('replay.game_type', $game_type)
-                ->tap(function ($query) use ($season, $startDate, $endDate) {
-                    $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate, 'replay.game_date');
-                })
-                ->when(! is_null($game_map), function ($query) use ($game_map) {
-                    return $query->whereIn('replay.game_map', $game_map);
-                })
-                ->when(! is_null($role), function ($query) use ($role) {
-                    return $query->join('heroes', 'heroes.id', '=', 'player.hero')
-                        ->whereIn('heroes.new_role', $role);
-                })
-                ->when(! is_null($hero), function ($query) use ($hero) {
-                    return $query->whereIn('player.hero', $hero);
-                })
-                ->when(! is_null($stack_size), function ($query) use ($stack_size) {
-                    return is_array($stack_size)
-                        ? $query->whereIn('player.stack_size', $stack_size)
-                        : $query->where('player.stack_size', $stack_size);
-                })
-                ->when(! is_null($winner), fn ($query) => $query->where('player.winner', $winner))
-                ->when($ff_blizzid && $ff_region, function ($query) use ($ff_blizzid, $ff_region) {
-                    return $query->where('replay.region', $ff_region)
-                        ->whereExists(fn ($sub) => $sub->select(DB::raw(1))
-                            ->from('player as ff')
-                            ->whereColumn('ff.replayID', 'replay.replayID')
-                            ->where('ff.blizz_id', $ff_blizzid));
-                });
-        };
-    }
-
-    /** The player's games added in the window, as [replayID, game_date] */
-    private function listFetch(Request $request): callable
-    {
-        $filters = $this->listFilters($request);
-
-        return fn (?string $since, string $until) => DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.blizz_id', $request['blizz_id'])
-            ->where('replay.region', $request['region'])
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->tap($filters)
-            ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
-            ->where('replay.date_added', '<=', $until)
-            ->get(['replay.replayID', 'replay.game_date']);
-    }
-
-    /** Every game for the filters as [replayID, game_date], newest first; a page is a slice of it */
-    private function listMerge(): callable
-    {
-        return fn (?array $state, $rows) => collect($state ?? [])
-            ->concat($rows->map(fn ($row) => [(int) $row->replayID, $row->game_date]))
-            ->sortBy([[1, 'desc'], [0, 'desc']])
-            ->values()
-            ->all();
-    }
-
-    /** One page of the list, with its rows read fresh, so ratings calculated since are shown */
-    private function pageData(Request $request, array $state): array
-    {
-        $blizz_id = $request['blizz_id'];
-        $pagination_page = $request['pagination_page'];
-        $perPage = 100;
-        $total = count($state);
-
-        $replayIds = collect($state)->slice(($pagination_page - 1) * $perPage, $perPage)->pluck(0)->values();
-
-        $rows = $replayIds->isEmpty() ? collect() : DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->leftJoin('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->leftJoin('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->select([
-                'replay.replayID AS replayID',
-                'replay.game_type AS game_type',
-                'replay.game_date as game_date',
-                'replay.game_map AS game_map',
-                'replay.mmr_ran AS mmr_ran',
-                'player.winner AS winner',
-                'player.hero AS hero',
-                'player_conservative_rating',
-                'player_change',
-                'hero_conservative_rating',
-                'hero_change',
-                'role_conservative_rating',
-                'role_change',
-                'map_conservative_rating',
-                'map_change',
-                'heroes.new_role as role',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-                ...self::scoreColumns(),
-            ])
-            ->whereIn('replay.replayID', $replayIds)
-            ->where('player.blizz_id', $blizz_id)
-            ->orderByDesc('replay.game_date')
-            ->get();
-
-        return $this->formatPage($request, new LengthAwarePaginator($rows, $total, $perPage, $pagination_page, ['pageName' => 'page']));
     }
 
     /** A page of rows as the match history table reads it */
@@ -555,48 +384,5 @@ class PlayerMatchHistory extends Controller
                 $heroData
             ),
         ]);
-    }
-
-    // The async job's key, one page
-    private function paramsHash(Request $request): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'match_history',
-            'version' => self::CACHE_VERSION,
-            ...$this->filterParams($request),
-            'season_dates' => $this->seasonFilterKey($request['season']),
-            'pagination_page' => $request['pagination_page'],
-            'links' => $request['links'],
-        ])));
-    }
-
-    // The stored list of games, shared by every page
-    private function listHash(Request $request): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'match_history_list',
-            'version' => self::CACHE_VERSION,
-            ...$this->filterParams($request),
-            'season_dates' => $this->seasonFilterKey($request['season']),
-        ])));
-    }
-
-    private function filterParams(Request $request): array
-    {
-        return [
-            'blizz_id' => $request['blizz_id'],
-            'region' => $request['region'],
-            'game_type' => $request['game_type'],
-            'role' => $request['role'],
-            'hero' => $request['hero'],
-            'game_map' => $request['game_map'],
-            'season' => $request['season'],
-            'start_date' => $request['start_date'],
-            'end_date' => $request['end_date'],
-            'stack_size' => $request['stack_size'],
-            'result' => $request['result'],
-            'ff_blizzid' => $request['ff_blizzid'],
-            'ff_region' => $request['ff_region'],
-        ];
     }
 }

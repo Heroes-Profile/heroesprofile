@@ -7,7 +7,6 @@ use App\Http\Controllers\Global as GlobalControllers;
 use App\Http\Controllers\MatchSearchController;
 use App\Http\Controllers\SingleMatchController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
-use App\Http\Controllers\V1\Player as V1Player;
 use App\Http\Controllers\V2\Player;
 use App\Http\Controllers\XalatathRecapController;
 use App\Models\GameType;
@@ -226,7 +225,6 @@ class AnalyticalDbParity extends Command
         $cases[] = ['name' => "{$who}: match search with them", 'old' => [Legacy::class, 'MatchSearchController', 'getData'],
             'new' => [null, MatchSearchController::class, 'getData'],
             'params' => ['game_type' => ['qm', 'sl', 'ar'], 'players' => [['blizz_id' => $player['blizz_id'], 'region' => $player['region']]]]];
-        $cases = array_merge($cases, $this->v1Cases($player, $base, $who, $heroName, $mapName, $latestReplay));
         // Leaderboard season counts: master_games_played_data(_groups) vs hp.games by CalculateLeaderboards' rule
         $season = app(GlobalDataService::class)->getDefaultSeason();
         $seasonEnd = DB::table('season_dates')->where('id', $season)->value('end_date');
@@ -306,62 +304,6 @@ class AnalyticalDbParity extends Command
         ];
         $cases[] = $case('xalatath recap', ['starts_at' => $startsAt->toDateTimeString(), 'ends_at' => $endsAt->toDateTimeString()],
             $recap(Legacy\XalatathRecapController::class), $recap(XalatathRecapController::class));
-
-        return $cases;
-    }
-
-    /**
-     * The v1 controllers (production and the old design) through methods that don't read persisted caches. The v1
-     * profile always uses profile_page, so its totals are compared through calculateProfile() without saving.
-     */
-    private function v1Cases(array $player, array $base, string $who, ?string $heroName, ?string $mapName, $latestReplay): array
-    {
-        $case = fn ($name, $controller, $method, $params = []) => ['name' => "{$who}: v1 {$name}",
-            'old' => [Legacy\V1\Player::class, $controller, $method], 'new' => [V1Player::class, $controller, $method], 'params' => $params + $base];
-        $sl = ['game_type' => ['sl']];
-
-        $profile = function ($name, $gameType, $seasons = [], $start = null, $end = null) use ($player, $who) {
-            $run = fn ($class) => function () use ($class, $player, $gameType, $seasons, $start, $end) {
-                $method = new \ReflectionMethod($class, 'calculateProfile');
-
-                return $method->invoke(app($class), $player['blizz_id'], $player['region'], $gameType, $seasons, null, $start, $end, false)?->getAttributes();
-            };
-
-            return ['name' => "{$who}: v1 profile {$name}", 'params' => compact('gameType', 'seasons', 'start', 'end'),
-                'old' => $run(Legacy\V1\Player\PlayerController::class), 'new' => $run(V1Player\PlayerController::class)];
-        };
-
-        $cases = [
-            $profile('all', null),
-            $profile('sl', 5),
-            $profile('qm + sl', [1, 5]),
-            $profile('2025', null, [], '2025-01-01', '2025-12-31'),
-            $case('heroes all', 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'all', 'page' => 'hero', 'minimumgames' => 0]),
-            $case('roles all', 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'all', 'page' => 'role', 'minimumgames' => 0]),
-            $case('maps all', 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'all', 'page' => 'map', 'minimumgames' => 0]),
-            $case('role Support', 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'single', 'page' => 'role', 'role' => 'Support']),
-            $case('party sl', 'PlayerPartyController', 'executePartyData', $sl),
-            $case('party all', 'PlayerPartyController', 'executePartyData'),
-            $case('matchups sl', 'PlayerMatchupsController', 'executeMatchupData', $sl),
-            $case('matchups all', 'PlayerMatchupsController', 'executeMatchupData'),
-            $case('friends', 'FriendFoeController', 'executeFriendFoeData', ['type' => 'friend']),
-            $case('enemies sl', 'FriendFoeController', 'executeFriendFoeData', ['type' => 'enemy'] + $sl),
-            $case('award games', 'PlayerAwardsController', 'getAwardGames', ['pagination_page' => 1, 'per_page' => 100]),
-            $case('awards', 'PlayerAwardsController', 'executeGetData'),
-            $case('mmr player sl', 'PlayerMMRController', 'getData', ['type' => 'Player'] + $sl),
-            $case('talent heroes', 'PlayerTalentsController', 'getPlayerTalentBuildHeroes'),
-            $case('match history sl', 'PlayerMatchHistory', 'executeGetData', ['pagination_page' => 1] + $sl),
-        ];
-        if ($heroName) {
-            $cases[] = $case("hero {$heroName}", 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'single', 'page' => 'hero', 'hero' => $heroName]);
-            $cases[] = $case("talents {$heroName}", 'PlayerTalentsController', 'getPlayerTalentData', ['hero' => $heroName]);
-        }
-        if ($mapName) {
-            $cases[] = $case("map {$mapName}", 'PlayerHeroesMapsRolesController', 'executeGetData', ['type' => 'single', 'page' => 'map', 'game_map' => $mapName]);
-        }
-        if ($latestReplay) {
-            $cases[] = $case('match details', 'PlayerMatchHistory', 'getMatchDetails', ['replayIDs' => [$latestReplay]]);
-        }
 
         return $cases;
     }

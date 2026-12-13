@@ -38,9 +38,9 @@
 
           <div v-if="!esport && esport != true" class="flex w-full hover:backdrop-brightness-125 max-md:flex-col">
             <div class="flex w-full md:ml-10 max-md:flex-col">
-              <stat-box :title="'HP Player MMR'" :value="data.player_mmr.toLocaleString('en-US')" :secondstat="data.player_change !== null ? data.player_change.toFixed(2) : null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
-              <stat-box :title="'HP Hero MMR'" :value="data.hero_mmr.toLocaleString('en-US')" :secondstat="data.player_change !== null ? data.hero_change.toFixed(2): null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
-              <stat-box :title="'HP Role MMR'" :value="data.role_mmr.toLocaleString('en-US')" :secondstat="data.player_change !== null ? data.role_change.toFixed(2) : null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
+              <stat-box :title="'HP Player MMR'" :value="data.player_mmr != null ? data.player_mmr.toLocaleString('en-US') : null" :secondstat="data.player_change != null ? data.player_change.toFixed(2) : null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
+              <stat-box :title="'HP Hero MMR'" :value="data.hero_mmr != null ? data.hero_mmr.toLocaleString('en-US') : null" :secondstat="data.hero_change != null ? data.hero_change.toFixed(2) : null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
+              <stat-box :title="'HP Role MMR'" :value="data.role_mmr != null ? data.role_mmr.toLocaleString('en-US') : null" :secondstat="data.role_change != null ? data.role_change.toFixed(2) : null" :secondcaption="'Change'" secondtype="mmrchange" :color="data.winner === 1 ? 'blue' : 'red'"></stat-box>
             </div>
             <div class="flex gap-x-1 mx-2 items-center justify-start md:w-[450px] pl-2 max-md:flex-wrap">
               <div class="flex-1"><talent-image-wrapper :talent="data.level_one" :size="'medium'"></talent-image-wrapper></div>
