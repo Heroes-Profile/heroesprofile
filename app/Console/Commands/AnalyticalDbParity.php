@@ -227,6 +227,32 @@ class AnalyticalDbParity extends Command
             'new' => [null, MatchSearchController::class, 'getData'],
             'params' => ['game_type' => ['qm', 'sl', 'ar'], 'players' => [['blizz_id' => $player['blizz_id'], 'region' => $player['region']]]]];
         $cases = array_merge($cases, $this->v1Cases($player, $base, $who, $heroName, $mapName, $latestReplay));
+        // Leaderboard season counts: master_games_played_data(_groups) vs hp.games by CalculateLeaderboards' rule
+        $season = app(GlobalDataService::class)->getDefaultSeason();
+        $seasonEnd = DB::table('season_dates')->where('id', $season)->value('end_date');
+        $playerType = app(GlobalDataService::class)->getMMRTypeValue('player');
+        foreach (['sl' => 5, 'qm' => 1] as $short => $gameType) {
+            foreach (['all' => null, 'solo' => [0, 1]] as $group => $stacks) {
+                $params = ['blizz_id' => $player['blizz_id'], 'region' => $player['region'], 'season' => $season, 'game_type' => $gameType, 'stacks' => $stacks];
+                $cases[] = ['name' => "{$who}: leaderboard season games {$short} {$group}", 'params' => $params,
+                    'old' => function ($p) use ($playerType) {
+                        $row = DB::table($p['stacks'] === null ? 'master_games_played_data' : 'master_games_played_data_groups')
+                            ->where('type_value', $playerType)->whereIn('stack_size', $p['stacks'] ?? [0])->where('season', $p['season'])
+                            ->where('game_type', $p['game_type'])->where('blizz_id', $p['blizz_id'])->where('region', $p['region'])
+                            ->selectRaw('SUM(win_leaderboard) AS wins, SUM(loss_leaderboard) AS losses, SUM(games_played_leaderboard) AS games')->first();
+
+                        return ['wins' => (int) $row->wins, 'losses' => (int) $row->losses, 'games' => (int) $row->games];
+                    },
+                    'new' => function ($p) use ($seasonEnd) {
+                        $row = AnalyticalDb::rows('SELECT countIf(winner = 1) AS wins, countIf(winner != 1) AS losses, count() AS games FROM hp.games
+                            WHERE season = '.(int) $p['season'].' AND game_type = '.(int) $p['game_type']." AND is_duplicate = 0 AND date_added < '".$seasonEnd."'"
+                            .($p['stacks'] === null ? '' : ' AND stack_size IN ('.AnalyticalDb::ints($p['stacks']).')')
+                            .' AND blizz_id = '.(int) $p['blizz_id'].' AND region = '.(int) $p['region'])->first();
+
+                        return ['wins' => (int) $row->wins, 'losses' => (int) $row->losses, 'games' => (int) $row->games];
+                    }];
+            }
+        }
         $cases[] = ['name' => "{$who}: battletag search", 'old' => [Legacy::class, 'BattletagSearchController', 'battletagSearch'],
             'new' => [null, BattletagSearchController::class, 'battletagSearch'], 'params' => ['userinput' => $player['battletag']]];
 

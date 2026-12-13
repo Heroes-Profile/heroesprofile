@@ -7,8 +7,6 @@ use App\Models\BattlenetAccount;
 use App\Models\BattletagRealRank;
 use App\Models\HeroesDataTalent;
 use App\Models\Leaderboard;
-use App\Models\MasterGamesPlayedData;
-use App\Models\MasterGamesPlayedDataGroups;
 use App\Models\MasterMMRDataAR;
 use App\Models\MasterMMRDataHL;
 use App\Models\MasterMMRDataQM;
@@ -27,6 +25,7 @@ use App\Rules\SeasonInputValidation;
 use App\Rules\StackSizeInputValidation;
 use App\Rules\TierInputByIDValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
 use App\Support\GlobalCacheFreshness;
 use App\Support\GlobalCacheWindow;
 use Illuminate\Http\Request;
@@ -455,16 +454,11 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
             ->values();
 
         // This season's Storm League games, every upload counted
-        $playerType = $this->globalDataService->getMMRTypeValue('player');
         $games = collect();
         foreach ($latest->pluck('blizz_id')->unique()->chunk(1000) as $blizzIds) {
-            $games = $games->concat(MasterGamesPlayedData::query()
-                ->where('type_value', $playerType)
-                ->where('stack_size', 0)
-                ->where('season', $seasonDates->id)
-                ->where('game_type', self::STORM_LEAGUE)
-                ->whereIn('blizz_id', $blizzIds->values())
-                ->get(['blizz_id', 'region', 'win', 'loss']));
+            $games = $games->concat(AnalyticalDb::rows('SELECT blizz_id, region, countIf(winner = 1) AS win, countIf(winner != 1) AS loss
+                FROM hp.games WHERE season = '.(int) $seasonDates->id.' AND game_type = '.self::STORM_LEAGUE.' AND is_duplicate = 0
+                AND blizz_id IN ('.AnalyticalDb::ints($blizzIds->values()->all()).') GROUP BY blizz_id, region'));
         }
         $games = $games->keyBy(fn ($row) => $row->blizz_id.'|'.$row->region);
 
@@ -573,43 +567,42 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
             $typeNumber = $this->globalDataService->getMMRTypeValue($request['map']) ?? 0;
         }
 
-        // Mirrors CalculateLeaderboards (Calculate.getPlayers), so the estimate is the
-        // rating the board would give. `All` reads the ungrouped table; Solo takes
-        // stack_size 0 and 1, and like the board scores each row on its own and keeps
-        // the best rather than adding them together.
-        $stackSizes = match ($request['groupsize']) {
-            'Solo' => [0, 1],
-            'Duo' => [2],
-            '3 Players' => [3],
-            '4 Players' => [4],
-            '5 Players' => [5],
-            default => [0],
+        // Mirrors CalculateLeaderboards (Calculate.boardCounts), so the estimate is the rating the board would give:
+        // the season's games of this type and group size, added before the season ended. Solo is stack sizes 0 and 1.
+        $stackFilter = match ($request['groupsize']) {
+            'Solo' => ' AND stack_size IN (0, 1)',
+            'Duo' => ' AND stack_size = 2',
+            '3 Players' => ' AND stack_size = 3',
+            '4 Players' => ' AND stack_size = 4',
+            '5 Players' => ' AND stack_size = 5',
+            default => '',
+        };
+        $typeFilter = match ($type) {
+            'hero' => ' AND hero = '.(int) $hero,
+            'role' => " AND role = '".addslashes((string) $request['role'])."'",
+            'map' => ' AND game_map = '.((int) $typeNumber - 200000),
+            default => '',
         };
 
-        $table = $request['groupsize'] == 'All' ? MasterGamesPlayedData::class : MasterGamesPlayedDataGroups::class;
         $season = $this->globalDataService->getDefaultSeason();
+        $seasonEnd = SeasonDate::where('id', $season)->value('end_date');
         $weeks = $this->globalDataService->getWeeksSinceSeasonStart();
+        $board = 'season = '.(int) $season.' AND game_type = '.(int) $gameType." AND is_duplicate = 0 AND date_added < '".$seasonEnd."'".$stackFilter.$typeFilter;
 
-        $board = fn () => $table::query()
-            ->where('type_value', $typeNumber)
-            ->whereIn('stack_size', $stackSizes)
-            ->where('season', $season)
-            ->where('game_type', $gameType);
+        $player = AnalyticalDb::rows('SELECT countIf(winner = 1) AS wins, countIf(winner != 1) AS losses, count() AS games
+            FROM hp.games WHERE '.$board.' AND blizz_id = '.(int) $blizz_id.' AND region = '.(int) $region)->first();
 
-        $playerRows = $board()
-            ->where('blizz_id', $blizz_id)
-            ->where('region', $region)
-            ->get(['win_leaderboard', 'loss_leaderboard', 'games_played_leaderboard']);
-
-        if ($playerRows->isEmpty()) {
+        if (! $player || (int) $player->games === 0) {
             return ['rating' => 0, 'games_played' => 0];
         }
 
         // The average of the top `weeks` players' games, and the fewest games among
         // the top `weeks * 20`: the divisor and the cap in the formula below.
-        $topAverage = $board()->orderByDesc('games_played_leaderboard')->limit($weeks)->pluck('games_played_leaderboard')->avg();
+        $topGames = AnalyticalDb::rows('SELECT count() AS games FROM hp.games WHERE '.$board.'
+            GROUP BY blizz_id, region ORDER BY games DESC LIMIT '.max(1, (int) $weeks * 20))->pluck('games')->map(fn ($games) => (int) $games);
+        $topAverage = $topGames->take(max(1, (int) $weeks))->avg();
         $maxGamesPlayed = $topAverage === null ? 1 : (int) floor($topAverage);
-        $maxMinGamesPlayed = (int) ($board()->orderByDesc('games_played_leaderboard')->limit($weeks * 20)->pluck('games_played_leaderboard')->min() ?? 0);
+        $maxMinGamesPlayed = (int) ($topGames->min() ?? 0);
 
         $mmrTable = match ((int) $gameType) {
             1 => MasterMMRDataQM::class,
@@ -629,22 +622,14 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
         // The board inner-joins the rating, so a player without one is not on it.
         if ($conservativeRating === null) {
-            return ['rating' => 0, 'games_played' => (int) $playerRows->max('games_played_leaderboard')];
+            return ['rating' => 0, 'games_played' => (int) $player->games];
         }
 
-        $best = null;
+        $decided = (int) $player->wins + (int) $player->losses;
+        $winRate = $decided > 0 ? ($player->wins / $decided) * 100 : 0;
+        $cappedGames = min((int) $player->games, $maxMinGamesPlayed);
+        $rating = 50 + ($winRate - 50) * ($cappedGames / $maxGamesPlayed) + ($conservativeRating / 10);
 
-        foreach ($playerRows as $row) {
-            $decided = $row->win_leaderboard + $row->loss_leaderboard;
-            $winRate = $decided > 0 ? ($row->win_leaderboard / $decided) * 100 : 0;
-            $cappedGames = min($row->games_played_leaderboard, $maxMinGamesPlayed);
-            $rating = 50 + ($winRate - 50) * ($cappedGames / $maxGamesPlayed) + ($conservativeRating / 10);
-
-            if ($best === null || $rating > $best['rating']) {
-                $best = ['rating' => $rating, 'games_played' => (int) $row->games_played_leaderboard];
-            }
-        }
-
-        return ['rating' => round($best['rating'], 2), 'games_played' => $best['games_played']];
+        return ['rating' => round($rating, 2), 'games_played' => (int) $player->games];
     }
 }
