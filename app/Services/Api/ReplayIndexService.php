@@ -26,6 +26,11 @@ class ReplayIndexService
     /** What the old API returned per page, kept so porting is a rename. */
     public const PAGE_SIZE = 1000;
 
+    /** Replay ids read per query: about 5,000 games when unfiltered */
+    private const ID_WINDOW = 5000;
+
+    private const MAX_ID_WINDOW = 5000000;
+
     public function __construct(private readonly GlobalDataService $globalDataService) {}
 
     /**
@@ -63,16 +68,38 @@ class ReplayIndexService
 
         $rows = collect();
         $from = $after;
+        // hp.games is sorted by type, version, hero and map, so an open replay_id range reads the whole table. A bounded
+        // window goes through its by_replay projection. The last window is left open, for games newer than the cached max.
+        $maxId = $this->globalDataService->getMaxReplayId();
+        $window = self::ID_WINDOW;
         // A filter that matches no type, map or version lists nothing, as MySQL's empty whereIn did
         $nothing = $gameTypes === [] || $gameMaps === [] || $versionIds === [];
         while (! $nothing && $rows->count() < self::PAGE_SIZE) {
+            $to = $from + $window;
+            $open = $to >= $maxId;
             $games = AnalyticalDb::rows('SELECT replay_id, any(region) AS region, any(game_type) AS game_type,
                     any(game_version_id) AS game_version_id, any(game_map) AS game_map, toString(any(game_date)) AS game_date,
                     toString(any(date_added)) AS date_added
-                FROM hp.games WHERE replay_id > '.$from.' AND '.$where.'
+                FROM hp.games WHERE replay_id > '.$from.($open ? '' : ' AND replay_id <= '.$to).' AND '.$where.'
                 GROUP BY replay_id ORDER BY replay_id LIMIT '.self::PAGE_SIZE);
+
+            if ($games->count() < self::PAGE_SIZE) {
+                if ($open) {
+                    $from = PHP_INT_MAX;
+                } else {
+                    // The window is used up. A sparse one (a rare map, say) is widened for the next
+                    $from = $to;
+                    if ($games->count() < self::PAGE_SIZE / 2) {
+                        $window = min($window * 2, self::MAX_ID_WINDOW);
+                    }
+                }
+            }
             if ($games->isEmpty()) {
-                break;
+                if ($from === PHP_INT_MAX) {
+                    break;
+                }
+
+                continue;
             }
 
             $fingerprints = DB::table('replay_fingerprints')
@@ -98,7 +125,11 @@ class ReplayIndexService
                     ]);
                 }
             }
-            $from = (int) $games->last()->replay_id;
+            if ($games->count() === self::PAGE_SIZE) {
+                $from = (int) $games->last()->replay_id;
+            } elseif ($from === PHP_INT_MAX) {
+                break;
+            }
         }
 
         $gameTypeNames = $this->globalDataService->getGameTypeIDtoString();
