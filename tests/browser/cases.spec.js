@@ -206,6 +206,25 @@ test('CCL: Organizations lists only the chosen season\'s teams', async ({ page }
     expect(watch.problems).toEqual([]);
 });
 
+test('Hero Overview: starts on the current major patch and lets you clear it for all time', async ({ page }) => {
+    const watch = await open(page, '/Global/Hero/Abathur');
+    const requests = () => watch.requests.filter(request => request.path === '/api/v2/global/hero/overview');
+
+    // Signed-out visitors get Storm League. The seed's latest major patch is 2.55.
+    expect(requests()).toHaveLength(1);
+    expect(requests()[0].body).toMatchObject({ game_type: ['sl'], timeframe_type: 'major', timeframe: ['2.55'] });
+    await expect(page.locator('[data-filter="Game Type"]')).toHaveAttribute('data-value', '["sl"]');
+    const timeframe = page.locator('[data-filter="Timeframes"]');
+    await expect(timeframe).toContainText('2.55');
+
+    await timeframe.getByRole('button', { name: 'Clear', exact: true }).click();
+    await pressFilter(page);
+    await waitForLoaders(page, watch.problems, 'showing every patch');
+    expect(requests().at(-1).body).toMatchObject({ game_type: ['sl'], timeframe_type: null, timeframe: null });
+    await expect(timeframe).toHaveAttribute('data-value', '[]');
+    expect(watch.problems).toEqual([]);
+});
+
 test('Analytics sample: all maps survives a reload', async ({ page }) => {
     const watch = await open(page, '/Analytics/Sample?tab=deaths');
 

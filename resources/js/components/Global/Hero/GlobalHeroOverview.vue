@@ -19,7 +19,7 @@
         :filters="filters"
         :isLoading="isLoading"
         :gametypeinput="gametype"
-        :gametypedefault="allGameTypes"
+        :gametypedefault="gametypedefault"
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
         :includetimeframe="true"
@@ -293,7 +293,7 @@
       <panel-box class="relative md:!rounded-tl-none">
         <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading hero stats...') }}</loading-component>
         <div class="grid xl:grid-cols-2 gap-6">
-          <panel-box :inner="true" title="All-Time" subtitle="Every patch since launch, mirror matches excluded" link-text="Abilities & Talents" :skeleton="true">
+          <panel-box :inner="true" :title="timeframe.length ? 'Patches' : 'All-Time'" :subtitle="timeframe.length ? 'Mirror matches excluded' : 'Every patch since launch, mirror matches excluded'" link-text="Abilities & Talents" :skeleton="true">
             <overview-stats :loading="true" :count="6"></overview-stats>
           </panel-box>
           <panel-box :inner="true" title="Latest Patch" :subtitle="$t('Patch :patch', { patch: '2.55.3.94176' })" :skeleton="true">
@@ -451,13 +451,16 @@ export default {
     sample: { type: Object, default: null },
   },
   data() {
+    // A major patch keeps the charts useful across builds. The sample covers the full history.
+    const latestMajor = this.filters.timeframes_grouped?.[0]?.code;
+    const gameTypes = this.sample
+      ? this.filters.game_types_full.map(gameType => gameType.code)
+      : this.gametypedefault?.filter(Boolean);
     return {
       region: null,
-      // No timeframe is every patch since launch; one narrows every card to it
       timeframetype: 'major',
-      timeframe: [],
-      // Every game type to start with, so the all-time numbers cover the whole history
-      gametype: (this.filters.game_types_full || []).map(gameType => gameType.code),
+      timeframe: !this.sample && latestMajor ? [latestMajor] : [],
+      gametype: gameTypes?.length ? gameTypes : ['sl'],
       data: null,
       isLoading: false,
       loadError: null,
@@ -497,9 +500,6 @@ export default {
       const first = patches[0].x_label;
       const last = patches[patches.length - 1].x_label;
       return first === last ? first : `${first} – ${last}`;
-    },
-    allGameTypes() {
-      return (this.filters.game_types_full || []).map(gameType => gameType.code);
     },
     // Every patch the hero was played on, oldest first
     patches() {
