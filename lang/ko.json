@@ -4052,7 +4052,7 @@
     "Replication material.": "재현 자료.",
     "Report a Bug": "버그 신고",
     "Report a bug": "버그 신고",
-    "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.": "전체를 합친 결과 하나 대신 플레이 가능한 전장별로 결과를 하나씩, 전장 이름을 키로 반환합니다. 최근 6개월만 다룹니다: `timeframe`의 모든 빌드가 그 기간 안에 출시되었어야 하며, 그렇지 않으면 `group_by_map_timeframe_too_old`로 거부됩니다. 다른 전체 쿼리처럼 작업 ID로 응답하며, 전장 수와 관계없이 호출 1회로 집계됩니다 — 남용되는 것으로 드러나면 나중에 배수가 적용될 수 있습니다.",
+    "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.": "모든 전장을 합친 하나의 결과 대신, 플레이 가능한 전장마다 결과 세트를 하나씩 전장 이름을 키로 하여 반환합니다. 최근 6개월만 지원합니다. `timeframe`의 모든 빌드가 이 기간 내에 출시된 것이어야 하며, 그렇지 않으면 `group_by_map_timeframe_too_old` 오류와 함께 호출이 거부됩니다. 작업 ID 없이 즉시 응답하며, 포함된 전장 수와 관계없이 호출 1회로 계산됩니다. 악용 사례가 확인되면 추후 배수가 적용될 수 있습니다.",
     "reported change if |mean(last n) − mean(earlier)| > max(sd(earlier) / √n, 1% · |mean(earlier)|)": "변화 보고 조건: |평균(최근 n) − 평균(이전)| > max(표준편차(이전) / √n, 1% · |평균(이전)|)",
     "Request a Feature": "기능 요청",
     "Request a feature": "기능 요청",

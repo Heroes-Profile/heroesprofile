@@ -4052,7 +4052,7 @@
     "Replication material.": "重現資料。",
     "Report a Bug": "回報錯誤",
     "Report a bug": "回報錯誤",
-    "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.": "為每張可遊玩的地圖各回傳一組結果，以地圖名稱為鍵，而非合併所有地圖。僅涵蓋最近 6 個月：`timeframe` 中的每個組建版本都必須在此期間內發布，否則呼叫會以 `group_by_map_timeframe_too_old` 被拒絕。與其他全球查詢一樣回傳工作 ID，且不論涵蓋多少地圖都只算一次呼叫——若日後發現遭到濫用，可能會套用倍數計算。",
+    "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.": "為每張可遊玩地圖分別回傳一組結果，而非合併所有地圖，並以地圖名稱為鍵。僅涵蓋最近 6 個月：`timeframe` 中的每個版本都必須在此期間內發布，否則呼叫會遭拒絕並回傳 `group_by_map_timeframe_too_old`。結果會直接回傳，不會提供工作 ID。無論涵蓋多少張地圖，都只計為一次呼叫。若日後發現遭到濫用，可能會改為按倍數計算。",
     "reported change if |mean(last n) − mean(earlier)| > max(sd(earlier) / √n, 1% · |mean(earlier)|)": "若 |均值(最近 n 場) − 均值(之前)| > max(標準差(之前) / √n, 1% · |均值(之前)|) 則報告變化",
     "Request a Feature": "功能建議",
     "Request a feature": "功能建議",

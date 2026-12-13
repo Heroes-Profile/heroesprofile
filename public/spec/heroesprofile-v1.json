@@ -270,7 +270,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "minimum_games",
@@ -734,7 +734,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "composition_id",
@@ -1538,7 +1538,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "mode",
@@ -2483,7 +2483,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "mode",
@@ -3116,7 +3116,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "ally_enemy",
@@ -4404,7 +4404,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "mode",
@@ -6715,7 +6715,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "talentbuildtype",
@@ -60369,7 +60369,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "mode",
@@ -79297,7 +79297,7 @@
                                 "false"
                             ]
                         },
-                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
+                        "description": "Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused."
                     },
                     {
                         "name": "teamoneparty",

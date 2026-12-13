@@ -95,14 +95,17 @@ trait HandlesAsyncGlobalQueries
      */
     private function analyticalDbResponse(Request $request, string $cacheKey, array $gameVersion, string $executeMethod): JsonResponse
     {
-        $grouped = $request->boolean('group_by_map') && $request->attributes->get(GlobalQueryService::GROUP_BY_MAP_ALLOWED);
+        if ($request->boolean('group_by_map') && $request->attributes->get(GlobalQueryService::GROUP_BY_MAP_ALLOWED)) {
+            return $this->analyticalDbGroupedResponse($request, $executeMethod);
+        }
+
         $queued = $this->globalDataService->isGlobalAsyncEnabled();
         $fallbackKey = 'analyticaldb|'.$cacheKey;
 
         if ($queued && ($cached = Cache::store('database')->get($fallbackKey)) !== null) {
             // Past its freshness window: still served, and the queue computes it again
             $window = $this->globalDataService->calculateCacheWindow($gameVersion);
-            if (! $grouped && GlobalCacheFreshness::isStale($fallbackKey, $window)) {
+            if (GlobalCacheFreshness::isStale($fallbackKey, $window)) {
                 app(GlobalQueryService::class)->dispatchIfNotPending($fallbackKey, static::class, $executeMethod, $request->all(), $window->ttl);
 
                 return $this->jsonCacheHitResponse($cached, 'stale');
@@ -112,24 +115,21 @@ trait HandlesAsyncGlobalQueries
         }
 
         // An API call stopped as too large in the last 24 hours: refused without running it again
-        if ($queued && ! $grouped && app(GlobalQueryService::class)->isTooLarge($fallbackKey)) {
+        if ($queued && app(GlobalQueryService::class)->isTooLarge($fallbackKey)) {
             return app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
                 $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
         }
 
         try {
-            $data = AnalyticalDb::withTimeLimit($queued ? self::DIRECT_SECONDS : 30, fn () => $grouped
-                ? $this->analyticalDbByMap($request, $executeMethod)
-                : app(static::class)->{$executeMethod}($request), timeoutExpected: $queued);
+            $data = AnalyticalDb::withTimeLimit($queued ? self::DIRECT_SECONDS : 30,
+                fn () => app(static::class)->{$executeMethod}($request), timeoutExpected: $queued);
         } catch (\Throwable $e) {
             if (! $queued || ! AnalyticalDb::isTimeout($e)) {
                 throw $e;
             }
 
-            return $grouped
-                ? $this->groupedByMapResponse($request, $fallbackKey, $gameVersion, $executeMethod)
-                : app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
-                    $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
+            return app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
+                $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
         }
 
         return response()->json($data)
@@ -137,7 +137,30 @@ trait HandlesAsyncGlobalQueries
             ->withHeaders(DataSourceDebug::allowed() ? ['X-Global-Data-Source' => AnalyticalDb::sourceLabel()] : []);
     }
 
-    /** The API's group_by_map from analyticaldb: one answer per playable map, keyed by map name, as the queued batch gives */
+    /**
+     * The API's group_by_map from analyticaldb, answered directly and uncached: six months of every map
+     * takes a few seconds, so it never goes to the queue. Past 30 s it's refused, not remembered.
+     */
+    private function analyticalDbGroupedResponse(Request $request, string $executeMethod): JsonResponse
+    {
+        try {
+            $data = AnalyticalDb::withTimeLimit(30, fn () => $this->analyticalDbByMap($request, $executeMethod));
+        } catch (\Throwable $e) {
+            if (! AnalyticalDb::isTimeout($e)) {
+                throw $e;
+            }
+
+            return response()->json([
+                'error' => ['code' => 'query_too_large', 'message' => __(GlobalQueryService::TOO_LARGE_MESSAGE)],
+            ], 422);
+        }
+
+        return response()->json($data)
+            ->header('X-Global-Async-Mode', 'analyticaldb')
+            ->withHeaders(DataSourceDebug::allowed() ? ['X-Global-Data-Source' => AnalyticalDb::sourceLabel()] : []);
+    }
+
+    /** One answer per playable map, keyed by map name, as the queued batch gives */
     private function analyticalDbByMap(Request $request, string $executeMethod): array
     {
         $parameters = $request->all();
