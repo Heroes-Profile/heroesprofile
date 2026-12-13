@@ -111,7 +111,7 @@ trait HandlesAsyncGlobalQueries
             return $this->jsonCacheHitResponse($cached);
         }
 
-        // Stopped as too large in the queue in the last 24 hours: refused without running it again
+        // An API call stopped as too large in the last 24 hours: refused without running it again
         if ($queued && ! $grouped && app(GlobalQueryService::class)->isTooLarge($fallbackKey)) {
             return app(GlobalQueryService::class)->handle($fallbackKey, static::class, $executeMethod, $request->all(),
                 $this->globalDataService->calculateCacheWindow($gameVersion)->ttl);
