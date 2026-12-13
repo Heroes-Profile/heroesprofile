@@ -454,17 +454,17 @@
                     "build_copy_name": "Chromie",
                     "last_updated": null
                 },
-                "ally_wins": 36,
+                "ally_wins": 37,
                 "ally_losses": 42,
-                "ally_games_played": 78,
+                "ally_games_played": 79,
                 "enemy_wins": 33,
-                "enemy_losses": 54,
-                "enemy_games_played": 87,
+                "enemy_losses": 55,
+                "enemy_games_played": 88,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
-                "ally_win_rate": 46.15,
-                "enemy_win_rate": 62.07
+                "ally_win_rate": 46.84,
+                "enemy_win_rate": 62.5
             },
             {
                 "name": "D.Va",
@@ -483,16 +483,16 @@
                     "build_copy_name": "DVa",
                     "last_updated": null
                 },
-                "ally_wins": 19,
+                "ally_wins": 20,
                 "ally_losses": 21,
-                "ally_games_played": 40,
+                "ally_games_played": 41,
                 "enemy_wins": 28,
                 "enemy_losses": 31,
                 "enemy_games_played": 59,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
-                "ally_win_rate": 47.5,
+                "ally_win_rate": 48.78,
                 "enemy_win_rate": 52.54
             },
             {
@@ -1294,17 +1294,17 @@
                     "build_copy_name": "LtMorales",
                     "last_updated": null
                 },
-                "ally_wins": 25,
+                "ally_wins": 26,
                 "ally_losses": 23,
-                "ally_games_played": 48,
+                "ally_games_played": 49,
                 "enemy_wins": 21,
-                "enemy_losses": 30,
-                "enemy_games_played": 51,
+                "enemy_losses": 31,
+                "enemy_games_played": 52,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
-                "ally_win_rate": 52.08,
-                "enemy_win_rate": 58.82
+                "ally_win_rate": 53.06,
+                "enemy_win_rate": 59.62
             },
             {
                 "name": "Lunara",
@@ -1617,13 +1617,13 @@
                 "ally_losses": 6,
                 "ally_games_played": 20,
                 "enemy_wins": 3,
-                "enemy_losses": 23,
-                "enemy_games_played": 26,
+                "enemy_losses": 24,
+                "enemy_games_played": 27,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
                 "ally_win_rate": 70,
-                "enemy_win_rate": 88.46
+                "enemy_win_rate": 88.89
             },
             {
                 "name": "Nazeebo",
@@ -2395,13 +2395,13 @@
                 "ally_losses": 21,
                 "ally_games_played": 53,
                 "enemy_wins": 34,
-                "enemy_losses": 44,
-                "enemy_games_played": 78,
+                "enemy_losses": 46,
+                "enemy_games_played": 80,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
                 "ally_win_rate": 60.38,
-                "enemy_win_rate": 56.41
+                "enemy_win_rate": 57.5
             },
             {
                 "name": "Whitemane",
@@ -2594,16 +2594,16 @@
                     "build_copy_name": "Zuljin",
                     "last_updated": null
                 },
-                "ally_wins": 59,
+                "ally_wins": 60,
                 "ally_losses": 41,
-                "ally_games_played": 100,
+                "ally_games_played": 101,
                 "enemy_wins": 62,
                 "enemy_losses": 55,
                 "enemy_games_played": 117,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
-                "ally_win_rate": 59,
+                "ally_win_rate": 59.41,
                 "enemy_win_rate": 47.01
             }
         ],
@@ -2660,13 +2660,13 @@
                 "ally_losses": 6,
                 "ally_games_played": 20,
                 "enemy_wins": 3,
-                "enemy_losses": 23,
-                "enemy_games_played": 26,
+                "enemy_losses": 24,
+                "enemy_games_played": 27,
                 "battletag": "Zemill#194",
                 "blizz_id": 67280,
                 "region": 1,
                 "ally_win_rate": 70,
-                "enemy_win_rate": 88.46,
+                "enemy_win_rate": 88.89,
                 "win_rate": 70,
                 "games_played": 20
             },

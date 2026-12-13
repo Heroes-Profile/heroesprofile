@@ -214,6 +214,7 @@
                   <td v-if="showWinRateChange" :class="['py-2 px-3 whitespace-nowrap', row.win_rate_change > 0 ? 'text-win' : row.win_rate_change < 0 ? 'text-loss' : 'text-subtext']">
                     <template v-if="row.win_rate_change > 0">&#9650; +{{ getValueFixed(row.win_rate_change) }}</template>
                     <template v-else-if="row.win_rate_change < 0">&#9660; {{ getValueFixed(row.win_rate_change) }}</template>
+                    <template v-else-if="row.win_rate_change === null || row.win_rate_change === undefined">-</template>
                     <template v-else>0.00</template>
                   </td>
                   <td class="max-md:hidden py-2 px-3">{{ getValueFixed(row.popularity) }}%</td>
@@ -296,7 +297,7 @@
 
       <!-- The table is what's loading, so the message sits on its tab -->
       <panel-box title="Hero Win Rates" :skeleton="true" class="relative md:!rounded-tl-none">
-        <loading-component :compact="true" :tab="true" :textoverride="true">{{ loadingMessage }}</loading-component>
+        <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading hero stats...') }}</loading-component>
         <template #right>
           <div class="ml-auto flex flex-wrap items-center gap-4">
             <column-info :skeleton="true"></column-info>
@@ -451,36 +452,9 @@ export default {
       const match = this.filters.timeframes.find(t => t.code === selectedVersion);
       return match && match.patch_notes_url ? match.patch_notes_url : null;
     },
-    showWinRateChange(){
-      return (
-        this.timeframetype !== 'major' &&
-        this.timeframetype !== 'major_grouped' &&
-        this.timeframe.length === 1 &&
-        !this.region &&
-        this.gametype.length === 1 &&
-        this.gametype[0] !== 'br' &&
-        this.gametype[0] !== 'cu' &&
-        this.gametype[0] !== 'ud' &&
-        !this.gamemap &&
-        !this.playerrank &&
-        !this.herorank &&
-        !this.rolerank &&
-        !this.herolevel &&
-        this.statfilter === 'win_rate' &&
-        this.mirrormatch == 0 &&
-        !this.groupSizeActive &&
-        !this.isSLRank
-      );
-
-    },
-    loadingMessage() {
-      if (this.determineIfVeryLargeData()) {
-        return this.$t('Very large amount of data. Compiling can take 5-10 minutes. Please be patient.');
-      }
-      if (this.determineIfLargeData()) {
-        return this.$t('Large amount of data. Please be patient.');
-      }
-      return this.$t('Loading hero stats...');
+    // Whenever the previous period had games: the change is worked out for every filter now
+    showWinRateChange() {
+      return Array.isArray(this.data?.data) && this.data.data.some(row => row && row.win_rate_change !== null && row.win_rate_change !== undefined);
     },
     tierStatTabs() {
       const tabs = [
@@ -872,18 +846,6 @@ export default {
         this.getTalentBuildData(hero);
       }
       this.toggletalentbuilds[hero] = !this.toggletalentbuilds[hero];
-    },
-    determineIfLargeData(){
-      if(this.timeframetype == "major" || this.timeframetype == "major_grouped" || this.timeframe.length >= 3 || this.statfilter != "win_rate"){
-        return  true;
-      }
-      return false;
-    },
-    determineIfVeryLargeData(){
-      if((this.timeframetype == "major" || this.timeframetype == "major_grouped") && this.timeframe && this.timeframe.length > 1){
-        return true;
-      }
-      return false;
     },
     getGlobalTalentsURL(hero){
       var url = "";

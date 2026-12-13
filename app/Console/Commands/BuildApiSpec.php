@@ -200,8 +200,8 @@ class BuildApiSpec extends Command
             return $responses;
         }
 
-        // A cold global query answers 202 with a job id instead of data. It is a
-        // second documented shape per endpoint, and nothing in the code says so.
+        // A global query still running after 10 seconds answers 202 with a job id instead of data.
+        // It is a second documented shape per endpoint, and nothing in the code says so.
         if ($endpoint['async'] ?? false) {
             $responses['202'] = $this->jobAccepted();
         }
@@ -343,7 +343,7 @@ class BuildApiSpec extends Command
     private function jobAccepted(): array
     {
         return [
-            'description' => 'The result was not cached. Poll the job for it — polling costs no quota.',
+            'description' => 'The query ran longer than a direct answer waits (10 seconds), so it moved to a job. Poll the job for the result — polling costs no quota.',
             'headers' => [
                 'Location' => [
                     'description' => 'Where to collect the result.',
@@ -444,7 +444,7 @@ class BuildApiSpec extends Command
             '404' => $this->errorResponse('Nothing found for what was asked.', $notFound),
             '422' => $this->errorResponse('A parameter is missing or not accepted.', $invalid),
             '429' => $async
-                ? $this->errorResponse('Too many requests: the per-minute limit, the weekly allowance, or the account\'s active job limit (uncached calls still running). See `Retry-After`.', ['rate_limited', 'quota_exceeded', 'too_many_active_jobs'])
+                ? $this->errorResponse('Too many requests: the per-minute limit, the weekly allowance, or the account\'s active job limit (long-running calls still in a job). See `Retry-After`.', ['rate_limited', 'quota_exceeded', 'too_many_active_jobs'])
                 : $this->errorResponse('Too many requests: the per-minute limit, or the weekly allowance. See `Retry-After`.', ['rate_limited', 'quota_exceeded']),
             '500' => $this->errorResponse('Failed on our side. Not charged.', $isJob ? ['server_error', 'job_failed'] : ['server_error']),
         ];
@@ -452,7 +452,7 @@ class BuildApiSpec extends Command
         // Polling runs no key checks: the job id is what identifies the work.
         if ($isJob) {
             unset($responses['401'], $responses['403']);
-            $responses['422'] = $this->errorResponse('The query ran past 45 minutes and was stopped. Narrow the original call and make it again.', ['query_too_large']);
+            $responses['422'] = $this->errorResponse('The query ran past its time limit and was stopped. Narrow the original call and make it again.', ['query_too_large']);
         }
 
         return $responses;

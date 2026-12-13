@@ -10,6 +10,7 @@
             "bladeGlobals": null,
             "filters": null,
             "gametypedefault": null,
+            "heroes": null,
             "initialMatch": null,
             "initialTab": null,
             "locked": null,
@@ -32,6 +33,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Account\BillingController as ApiBillingController;
 use App\Http\Controllers\Api\Account\PatreonLinkController as ApiPatreonLinkController;
 use App\Http\Controllers\Api\Account\TwitchController as ApiTwitchController;
 use App\Http\Controllers\Api\Admin\AdminConsoleController as ApiAdminConsoleController;
+use App\Http\Controllers\Api\Admin\DatabaseVmController as ApiDatabaseVmController;
 use App\Http\Controllers\Api\Admin\ImpersonationController as ApiImpersonationController;
 use App\Http\Controllers\Api\ApiHomeController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController as ApiEmailVerificationController;
@@ -402,6 +403,9 @@ Route::middleware(['logIpAndUserAgent'])->prefix('Api')->group(function () {
         // Gated on the grant rather than on admin mode, so an admin looking at the
         // site as a customer keeps the door back. See EnsureApiAdmin.
         Route::get('/Admin', [ApiAdminConsoleController::class, 'show'])
+            ->middleware('ensureApiAdmin');
+
+        Route::get('/Admin/Database', [ApiDatabaseVmController::class, 'show'])
             ->middleware('ensureApiAdmin');
 
         Route::post('/Admin/Impersonate/{id}', [ApiImpersonationController::class, 'start'])

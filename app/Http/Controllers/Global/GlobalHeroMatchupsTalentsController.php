@@ -3,19 +3,32 @@
 namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
-use App\Models\GlobalHeromatchupsAlly;
-use App\Models\GlobalHeromatchupsEnemy;
-use App\Models\GlobalHeroTalentsVersusHeroes;
-use App\Models\GlobalHeroTalentsWithHeroes;
 use App\Models\Hero;
+use App\Models\HeroesDataTalent;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
+
+    // Talent tiers as the calculator stored them in global_hero_talents_with/versus_heroes.level
+    private const TALENT_LEVELS = [
+        1 => 'level_one',
+        4 => 'level_four',
+        7 => 'level_seven',
+        10 => 'level_ten',
+        13 => 'level_thirteen',
+        16 => 'level_sixteen',
+        20 => 'level_twenty',
+    ];
 
     public const MINIMUM_PATCH = '2.55.12.94786';
 
@@ -157,36 +170,15 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
             $allyEnemy = $temp;
         }
 
-        [$firstHeroWinRateData, $matchupGames] = $this->calculateWinRateData($hero, $allyEnemy, $type, $gameVersionIDs, $gameType, $leagueTier, $gameMap);
+        // The calculator kept only non-mirror players for the talent rows; hero level, region and the other tiers were never stored
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, gameMap: $gameMap, mirror: 0);
+        $column = $type === 'Ally' ? 'allies' : 'enemies';
+
+        [$firstHeroWinRateData, $matchupGames] = $this->calculateWinRateData($filters, $hero, $allyEnemy, $column);
         $secondHeroWinRate = $type == 'Ally' ? round($firstHeroWinRateData, 2) : round(100 - $firstHeroWinRateData, 2);
         $firstHeroWinRateData = round($firstHeroWinRateData, 2);
 
-        $model = $type === 'Ally' ? GlobalHeroTalentsWithHeroes::class : GlobalHeroTalentsVersusHeroes::class;
-
-        $allData = $model::query()
-            ->select('win_loss', 'level', 'talent')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByAllyEnemy($allyEnemy)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByGameMap($gameMap)
-            ->groupBy('win_loss', 'level', 'talent')
-            ->with(['talentInfo' => function ($query) {
-                $query->withAllStatuses();
-            }])
-            ->get()
-            ->map(function ($item) {
-                $array = $item->toArray();
-                // Normalize talentInfo to camelCase (toArray() converts relations to snake_case)
-                if (isset($array['talent_info']) && ! isset($array['talentInfo'])) {
-                    $array['talentInfo'] = $array['talent_info'];
-                    unset($array['talent_info']);
-                }
-
-                return $array;
-            });
+        $allData = $this->analyticalDbTalents($filters, $hero, $allyEnemy, $column);
 
         $data = $allData->filter(function ($item) {
             return is_array($item) && isset($item['win_loss']) && isset($item['level']) && isset($item['talent']);
@@ -225,24 +217,43 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
         return ['first_win_rate' => $firstHeroWinRateData, 'second_win_rate' => $secondHeroWinRate, 'games_played' => $matchupGames, 'data' => $data];
     }
 
-    // [win rate, games] for the hero in this matchup
-    private function calculateWinRateData($hero, $allyEnemy, $type, $gameVersionIDs, $gameType, $leagueTier, $gameMap)
+    /**
+     * The hero's picks per talent tier with the other hero on its team (allies) or the other team (enemies),
+     * counted once per pair like the calculator's rows; tiers with no talent were skipped.
+     */
+    private function analyticalDbTalents(AnalyticalDbGlobalFilters $filters, $hero, $allyEnemy, string $column)
     {
-        $model = $type === 'Ally' ? GlobalHeromatchupsAlly::class : GlobalHeromatchupsEnemy::class;
+        $tiers = implode(', ', array_map(fn ($level, $col) => "($level, ifNull($col, 0))", array_keys(self::TALENT_LEVELS), self::TALENT_LEVELS));
+        $other = AnalyticalDb::ints($allyEnemy);
 
-        $data = $model::query()
-            ->select('win_loss')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByAllyEnemy($allyEnemy)
-            ->filterByLeagueTier($leagueTier)
-            // The talent rows below are map-filtered; the headline has to match them.
-            ->filterByGameMap($gameMap)
-            ->excludeMirror(0)
-            ->groupBy('win_loss')
-            ->get();
+        // talent_level, not level: level is a scores column
+        $rows = AnalyticalDb::rows(
+            "SELECT winner AS win_loss, t.1 AS talent_level, t.2 AS talent, sum(countEqual($column, $other)) AS games_played
+             FROM hp.games ARRAY JOIN [$tiers] AS t
+             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." AND has($column, $other) AND t.2 != 0
+             GROUP BY win_loss, talent_level, talent ORDER BY talent_level, talent, win_loss"
+        );
+
+        $talents = HeroesDataTalent::withAllStatuses()->whereIn('talent_id', $rows->pluck('talent')->unique()->values())->get()->keyBy('talent_id');
+
+        return $rows->map(fn ($row) => [
+            'win_loss' => $row->win_loss,
+            'level' => $row->talent_level,
+            'talent' => $row->talent,
+            'games_played' => $row->games_played,
+            'talentInfo' => $talents->get($row->talent)?->toArray(),
+        ]);
+    }
+
+    // [win rate, games] for the hero in this matchup
+    private function calculateWinRateData(AnalyticalDbGlobalFilters $filters, $hero, $allyEnemy, string $column)
+    {
+        $other = AnalyticalDb::ints($allyEnemy);
+
+        $data = AnalyticalDb::rows(
+            "SELECT winner AS win_loss, sum(countEqual($column, $other)) AS games_played FROM hp.games
+             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." AND has($column, $other) GROUP BY win_loss"
+        );
 
         $wins = 0;
         $losses = 0;

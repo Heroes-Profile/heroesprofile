@@ -15,6 +15,7 @@
                     "sanitized_map_name": null
                 },
                 "win_rate": null,
+                "win_rate_change": null,
                 "games_played": null,
                 "ban_rate": null,
                 "total_games_played": null

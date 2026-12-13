@@ -68,6 +68,7 @@ function extractDebugHeaders(headers) {
     asyncMode: headers['x-global-async-mode'] || null,
     jobId: headers['x-global-job-id'] || null,
     cacheBypass: headers['x-global-cache-bypass'] || null,
+    dataSource: headers['x-global-data-source'] || null,
   };
 }
 
@@ -81,6 +82,7 @@ export function formatResponseHeaders(headers) {
     headers.cacheStatus ? `X-Global-Cache-Status=${headers.cacheStatus}` : null,
     headers.jobId ? `X-Global-Job-Id=${headers.jobId}` : null,
     headers.cacheBypass ? `X-Global-Cache-Bypass=${headers.cacheBypass}` : null,
+    headers.dataSource ? `X-Global-Data-Source=${headers.dataSource}` : null,
   ].filter(Boolean);
 
   return parts.length ? parts.join(' | ') : 'none';
@@ -146,6 +148,11 @@ export async function globalAsyncPost(axios, url, data, options = {}) {
       notify(`Complete after ${meta.pollAttempt} poll(s)`);
 
       return polled;
+    }
+
+    // Validation failures come back as a 200 with a status, not an HTTP error
+    if (typeof response.data?.status === 'string' && response.data.status.startsWith('failure')) {
+      throw new Error(`${url}: ${response.data.status}`);
     }
 
     meta.phase = 'complete';

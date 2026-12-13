@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Http\Middleware\AddDataSourceHeader;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AuthenticateTwitchUploaderKey;
 use App\Http\Middleware\BlockBannedIPs;
@@ -123,6 +124,7 @@ class Kernel extends HttpKernel
             LogInvalidApiInput::class,
             ThrottleRequests::class.':api',
             SubstituteBindings::class,
+            AddDataSourceHeader::class,
         ],
 
         /*

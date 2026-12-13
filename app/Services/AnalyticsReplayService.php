@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\AbilityLink;
+use App\Support\AnalyticalDb;
 use App\Support\MmrStatus;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -51,11 +53,14 @@ class AnalyticsReplayService
      */
     public function isSeasonGame(int $replayId): bool
     {
-        return DB::connection('heroesprofile')->table('replay')
-            ->where('replayID', $replayId)
-            ->where('game_date', '>=', config('analytics.cutover'))
-            ->exists()
+        return AnalyticalDb::rows("SELECT 1 AS found FROM hp.games WHERE replay_id = $replayId AND game_date >= ".self::cutover().' LIMIT 1')->isNotEmpty()
             && $this->globalDataService->canViewMatchReplay($replayId);
+    }
+
+    /** The analytics cutover as a ClickHouse date literal */
+    private static function cutover(): string
+    {
+        return "'".Carbon::parse(config('analytics.cutover'))->toDateTimeString()."'";
     }
 
     /** Processed at the current extract version and loaded into BigQuery. */
@@ -119,13 +124,8 @@ class AnalyticsReplayService
      */
     public function game(int $blizzId, int $region, int $replayId): ?array
     {
-        $row = DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->where('player.replayID', $replayId)
-            ->where('player.blizz_id', $blizzId)
-            ->where('replay.region', $region)
-            ->where('replay.game_date', '>=', config('analytics.cutover'))
-            ->first(['replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner']);
+        $row = AnalyticalDb::rows("SELECT toString(game_date) AS game_date, game_type, game_map, hero, winner FROM hp.games
+            WHERE replay_id = $replayId AND blizz_id = $blizzId AND region = $region AND game_date >= ".self::cutover().' LIMIT 1')->first();
         if (! $row || ! $this->isReady($replayId)) {
             return null;
         }
@@ -153,31 +153,32 @@ class AnalyticsReplayService
         $levels = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
 
         // Every season game, processed or not, so the Games tab can offer to process the rest
-        return DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->leftJoin('replay_deep', function ($join) {
-                $join->on('replay_deep.replayID', '=', 'replay.replayID')
-                    ->where('replay_deep.extract_v', '>=', config('analytics.extract_v'));
-            })
-            ->leftJoin('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->where('player.blizz_id', $blizzId)
-            ->where('replay.region', $region)
-            ->where('replay.game_date', '>=', config('analytics.cutover'))
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when($filters['game_types'] !== [], fn ($q) => $q->whereIn('replay.game_type', $filters['game_types']))
-            ->when($filters['maps'] !== [], fn ($q) => $q->whereIn('replay.game_map', $filters['maps']))
-            ->when($filters['hero'] > 0, fn ($q) => $q->where('player.hero', $filters['hero']))
-            ->orderByDesc('replay.game_date')
-            ->get(array_merge([
-                'replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'replay.mmr_ran', 'player.hero', 'player.winner',
-                'player.player_conservative_rating', 'player.player_change', 'player.hero_conservative_rating', 'player.hero_change',
-                'player.role_conservative_rating', 'player.role_change', 'player.map_conservative_rating', 'player.map_change',
-                'replay_deep.replayID as processed_id',
-            ], array_map(fn ($level) => 'talents.'.$level, $levels)))
-            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $nightly) {
+        $where = "blizz_id = $blizzId AND region = $region AND is_duplicate = 0 AND game_date >= ".self::cutover();
+        if ($filters['game_types'] !== []) {
+            $where .= ' AND game_type IN ('.AnalyticalDb::ints($filters['game_types']).')';
+        }
+        if ($filters['maps'] !== []) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($filters['maps']).')';
+        }
+        if ($filters['hero'] > 0) {
+            $where .= ' AND hero = '.(int) $filters['hero'];
+        }
+        $rows = AnalyticalDb::rows('SELECT replay_id AS replayID, toString(game_date) AS game_date, game_type, game_map, mmr_status AS mmr_ran, hero, winner,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change, role_conservative_rating, role_change,
+                map_conservative_rating, map_change, '.implode(', ', $levels)."
+            FROM hp.games WHERE $where ORDER BY game_date DESC");
+
+        // Processed at the current extract version (replay_deep is MySQL's)
+        $processed = $rows->pluck('replayID')->chunk(5000)
+            ->flatMap(fn ($ids) => DB::connection('heroesprofile')->table('replay_deep')
+                ->whereIn('replayID', $ids->values()->all())
+                ->where('extract_v', '>=', config('analytics.extract_v'))
+                ->pluck('replayID'))
+            ->map(fn ($id) => (int) $id)
+            ->flip();
+
+        return $rows
+            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $nightly, $processed) {
                 $game = [
                     'replayID' => (int) $row->replayID,
                     'game_date' => $row->game_date,
@@ -196,10 +197,10 @@ class AnalyticsReplayService
                     'map_mmr' => $row->map_conservative_rating === null ? null : round(1800 + (40 * $row->map_conservative_rating)),
                     'map_change' => $row->map_conservative_rating === null ? null : $row->map_change,
                     'mmr_status' => MmrStatus::of($row->mmr_ran),
-                    'processed' => $row->processed_id !== null,
+                    'processed' => isset($processed[(int) $row->replayID]),
                     // Null until processed; false until a nightly run has taken it in (Coaching, Sessions,
                     // Positioning and Objectives leave it out until then)
-                    'in_nightly' => $row->processed_id === null ? null : isset($nightly[(int) $row->replayID]),
+                    'in_nightly' => isset($processed[(int) $row->replayID]) ? isset($nightly[(int) $row->replayID]) : null,
                 ];
                 foreach ($levels as $level) {
                     $game[$level] = $row->{$level} ? ($talentData[$row->{$level}] ?? null) : null;
@@ -224,7 +225,7 @@ class AnalyticsReplayService
 
         // Private and banned players keep their slot without a name, as on the match page.
         // Per viewer, so after the shared cache: a private player still sees their own name.
-        $region = DB::connection('heroesprofile')->table('replay')->where('replayID', $replayId)->value('region');
+        $region = AnalyticalDb::gameValue($replayId, 'region');
         $viewer = Auth::user();
 
         // Mark the viewer's own player. Blizz IDs only leave the server inside a visible player's profile link
@@ -280,12 +281,21 @@ class AnalyticsReplayService
 
     private function trim(int $replayId, array $doc): array
     {
-        $replay = DB::connection('heroesprofile')->table('replay')->where('replayID', $replayId)->first(['game_date', 'game_type', 'game_map']);
-        $rows = DB::connection('heroesprofile')->table('player')
-            ->leftJoin('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->where('player.replayID', $replayId)
-            ->get(['player.blizz_id', 'player.hero', 'player.team', 'player.winner', 'battletags.battletag', 'battletags.opt_out'])
-            ->keyBy('blizz_id');
+        $players = AnalyticalDb::rows("SELECT toString(game_date) AS game_date, game_type, game_map, blizz_id, hero, team, winner, battletag AS player_id
+            FROM hp.games WHERE replay_id = $replayId");
+        $replay = $players->first();
+        // Names from MySQL's battletags
+        $names = DB::connection('heroesprofile')->table('battletags')
+            ->whereIn('player_id', $players->pluck('player_id')->all())
+            ->get(['player_id', 'battletag', 'opt_out'])
+            ->keyBy('player_id');
+        $rows = $players->map(function ($row) use ($names) {
+            $name = $names->get($row->player_id);
+            $row->battletag = $name?->battletag;
+            $row->opt_out = $name?->opt_out;
+
+            return $row;
+        })->keyBy('blizz_id');
         $heroes = $this->globalDataService->getHeroesByID();
         $maps = $this->globalDataService->getAllMapsKeyed();
 

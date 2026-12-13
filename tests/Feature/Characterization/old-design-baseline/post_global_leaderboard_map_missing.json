@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "view": null,
+    "shape": {
+        "json": {
+            "data": {
+                "season": null,
+                "game_type": null,
+                "type": null,
+                "groupsize": null
+            },
+            "errors": {
+                "*": null
+            },
+            "status": null
+        }
+    }
+}

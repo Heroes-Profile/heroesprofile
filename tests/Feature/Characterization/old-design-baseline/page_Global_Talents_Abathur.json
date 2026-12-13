@@ -14,11 +14,14 @@
             "filters": null,
             "gametypedefault": null,
             "heroes": null,
+            "herogames": null,
             "initialbuilddata": null,
             "initialtalentdata": null,
             "main_search_account": null,
+            "majorpatch": null,
             "talentStatsLayout": null,
             "talentimages": null,
+            "talentstatsstyle": null,
             "topbuild": null,
             "urlparameters": null,
             "userinput": null
@@ -33,6 +36,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

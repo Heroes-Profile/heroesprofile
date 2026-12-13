@@ -3,6 +3,7 @@
     <page-heading :infoText1="infoText" heading="Admin"></page-heading>
 
     <div class="mx-auto max-w-[100rem] p-4">
+      <a href="/Api/Admin/Database" class="link-more mb-4">{{ $t('Database VM') }}</a>
       <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
       <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
 

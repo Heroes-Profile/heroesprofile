@@ -13,6 +13,8 @@ use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
 use App\Rules\StackSizeInputValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -165,7 +167,6 @@ class FriendFoeController extends Controller
         $startDate = $request['start_date'];
         $endDate = $request['end_date'];
         $type = $request['type'];
-        $teamValue = $type == 'friend' ? 0 : 1;
         // The page's map filter is a multi-select.
         $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
         $hero = $request['hero'];
@@ -181,102 +182,59 @@ class FriendFoeController extends Controller
             default => null,
         };
 
-        $innerQuery = DB::table('replay')
-            ->select('replay.replayID', 'player.party')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->whereIn('game_type', $gameType)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when(! is_null($groupSize), function ($query) use ($groupSize) {
-                return $query->whereIn('stack_size', $groupSize);
-            })
-            ->where('team', $teamValue)
-            ->get();
+        $rows = collect();
+        if ($gameType) {
+            $where = AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $gameType, $season, $startDate, $endDate);
+            if (! is_null($gameMap)) {
+                $where .= $gameMap ? ' AND game_map IN ('.AnalyticalDb::ints($gameMap).')' : ' AND 0';
+            }
+            if (! is_null($hero)) {
+                $where .= ' AND hero = '.(int) $hero;
+            }
+            if (! is_null($groupSize)) {
+                $where .= ' AND stack_size IN ('.AnalyticalDb::ints($groupSize).')';
+            }
 
-        $result_team_zero = DB::table('replay')
-            ->select(
-                'hero',
-                'team',
-                'winner',
-                'player.blizz_id',
-                DB::raw(
-                    '(SELECT battletag
-                      FROM heroesprofile.battletags
-                      WHERE blizz_id = player.blizz_id
-                        AND region = replay.region
-                      ORDER BY latest_game DESC
-                      LIMIT 1) AS battletag'
-                ),
-                DB::raw('COUNT(*) AS total')
-            )
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->whereIn('replay.replayID', $innerQuery->pluck('replayID')->toArray())
-            ->when(! is_null($groupSize) && $type == 'friend', function ($query) use ($innerQuery) {
-                return $query->whereIn('party', $innerQuery->pluck('party')->toArray());
-            })
-            ->where('team', 0)
-            ->groupBy('hero', 'team', 'winner', 'player.blizz_id', 'battletag')
-            ->get();
+            // Everyone on the player's team (friend) or the other team (enemy) in the player's games; with a
+            // group size a friend is anyone in one of the player's parties on that team
+            $friend = $type == 'friend';
+            $byParty = $friend && ! is_null($groupSize)
+                ? " AND (team, party) IN (SELECT team, party FROM hp.games WHERE {$where})"
+                : '';
 
-        $teamValue = $type == 'friend' ? 1 : 0;
+            // Groups about in the order MySQL's scan first met them: by game, then by player. MySQL went by
+            // player_table_id within a game, which hp.games doesn't have, so ties in games played can come out differently
+            $rows = AnalyticalDb::rows('SELECT team, hero, winner, blizz_id, battletag AS player_id, count() AS games FROM hp.games
+                WHERE (replay_id, team) IN (SELECT replay_id, '.($friend ? 'team' : 'toUInt8(1 - team)')." FROM hp.games WHERE {$where}){$byParty}
+                GROUP BY team, hero, winner, blizz_id, battletag ORDER BY team, min((replay_id, player_order))");
+        }
 
-        $innerQuery = DB::table('replay')
-            ->select('replay.replayID', 'player.party')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->whereIn('game_type', $gameType)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when(! is_null($groupSize), function ($query) use ($groupSize) {
-                return $query->whereIn('stack_size', $groupSize);
-            })
-            ->where('team', $teamValue);
+        // The old join on battletags left out players without a battletags row
+        $known = $rows->pluck('player_id')->unique()->chunk(10000)
+            ->flatMap(fn ($ids) => DB::table('battletags')->whereIn('player_id', $ids->values()->all())->pluck('player_id'))
+            ->flip();
+        $rows = $rows->filter(fn ($row) => isset($known[$row->player_id]));
 
-        $result_team_one = DB::table('replay')
-            ->select(
-                'hero',
-                'team',
-                'winner',
-                'player.blizz_id',
-                DB::raw(
-                    '(SELECT battletag
-                      FROM heroesprofile.battletags
-                      WHERE blizz_id = player.blizz_id
-                        AND region = replay.region
-                      ORDER BY latest_game DESC
-                      LIMIT 1) AS battletag'
-                ),
-                DB::raw('COUNT(*) AS total')
-            )
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->whereIn('replay.replayID', $innerQuery->pluck('replayID')->toArray())
-            ->when(! is_null($groupSize) && $type == 'friend', function ($query) use ($innerQuery) {
-                return $query->whereIn('party', $innerQuery->pluck('party')->toArray());
-            })
-            ->where('team', 1)
-            ->groupBy('hero', 'team', 'winner', 'player.blizz_id', 'battletag')
-            ->get();
+        // Newest battletag for the blizz_id in the region last, so it's the one pluck keeps
+        $battletags = [];
+        foreach ($rows->pluck('blizz_id')->unique()->chunk(10000) as $ids) {
+            $battletags += DB::table('heroesprofile.battletags')
+                ->where('region', $region)
+                ->whereIn('blizz_id', $ids->values()->all())
+                ->orderBy('latest_game')
+                ->pluck('battletag', 'blizz_id')
+                ->all();
+        }
+
+        $result_team_zero = $rows->where('team', 0)->map(fn ($row) => (object) [
+            'hero' => $row->hero, 'winner' => $row->winner, 'blizz_id' => $row->blizz_id,
+            'battletag' => $battletags[$row->blizz_id] ?? null, 'total' => (int) $row->games,
+        ]);
+        $result_team_one = $rows->where('team', 1)->map(fn ($row) => (object) [
+            'hero' => $row->hero, 'winner' => $row->winner, 'blizz_id' => $row->blizz_id,
+            'battletag' => $battletags[$row->blizz_id] ?? null, 'total' => (int) $row->games,
+        ]);
+        unset($rows, $known, $battletags);
 
         // Totals as plain integers in one pass. A long career has thousands of
         // team-mates and opponents, and only the top 50 get the full row.

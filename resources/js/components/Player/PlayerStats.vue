@@ -151,7 +151,7 @@
       <!-- The cards start where the loaded ones do; the message sits on a tab of the panel above them -->
       <panel-box class="relative md:!rounded-tl-none">
         <loading-component v-if="asyncLoading" :compact="true" :tab="true" :textoverride="true">{{ $t('This is taking longer than expected. A background task is computing your results. Please be patient.') }}</loading-component>
-        <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Large amount of data. Please be patient. Loading data...') }}</loading-component>
+        <loading-component v-else :compact="true" :tab="true" :textoverride="true">{{ $t('Loading data...') }}</loading-component>
         <!-- Built from the loaded cards' own parts (the same labels, bars and boxes, empty), so nothing moves when the data arrives -->
         <div class="flex flex-col xl:flex-row gap-6">
           <panel-box :inner="true" class="!gap-8 xl:shrink-0">

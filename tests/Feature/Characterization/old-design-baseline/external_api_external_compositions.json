@@ -8,6 +8,7 @@
                 "wins": null,
                 "losses": null,
                 "win_rate": null,
+                "win_rate_change": null,
                 "games_played": null,
                 "popularity": null,
                 "role_one": {

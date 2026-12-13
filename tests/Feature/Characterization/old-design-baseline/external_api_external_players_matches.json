@@ -248,7 +248,8 @@
                     "player_mmr": null,
                     "hero_mmr": null,
                     "role_mmr": null,
-                    "map_mmr": null
+                    "map_mmr": null,
+                    "mmr_status": null
                 }
             },
             "first_page_url": null,

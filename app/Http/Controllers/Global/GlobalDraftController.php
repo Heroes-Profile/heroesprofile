@@ -4,18 +4,28 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalHeroDraftChange;
-use App\Models\GlobalHeroDraftOrder;
-use App\Models\GlobalHeroDraftOrderRealRank;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalDraftController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
+
     use ResolvesStatChange;
+
+    /*
+     * The calculator's global_hero_draft_order: Storm League games with all 16 draft rows, each draft row counted
+     * 0.2 for every player on the drafting team (their tiers, hero level and result). The first-pick team drafts
+     * these slots, bans included.
+     */
+    public const FIRST_PICK_TEAM_SLOTS = [0, 2, 4, 7, 8, 10, 13, 14];
 
     public const MINIMUM_PATCH = '2.52.0.81700';
 
@@ -115,52 +125,29 @@ class GlobalDraftController extends GlobalsInputValidationController
         $heroLevel = $request['hero_level'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $realRank = $request['rank_source'] === 'sl';
-
-        if ($realRank) {
-            $data = GlobalHeroDraftOrderRealRank::query()
-                ->select('pick_number', 'win_loss')
-                ->selectRaw('SUM(count) as games_played')
-                ->filterByGameVersion($gameVersionIDs)
-                ->filterByRealLeagueTier($this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
-                ->filterByGameMap($gameMap)
-                ->filterByRegion($region)
-                ->filterByHero($hero)
-                ->groupBy('pick_number', 'win_loss')
-                ->orderBy('pick_number')
-                ->orderBy('win_loss')
-                ->get();
-        } else {
-            $data = GlobalHeroDraftOrder::query()
-                ->select('pick_number', 'win_loss')
-                ->selectRaw('SUM(count) as games_played')
-                ->filterByGameVersion($gameVersionIDs)
-                ->filterByGameType($gameType)
-                ->filterByLeagueTier($leagueTier)
-                ->filterByHeroLeagueTier($heroLeagueTier)
-                ->filterByRoleLeagueTier($roleLeagueTier)
-                ->filterByGameMap($gameMap)
-                ->filterByHeroLevel($heroLevel)
-                ->filterByRegion($region)
-                ->filterByHero($hero)
-                ->groupBy('pick_number', 'win_loss')
-                ->orderBy('pick_number')
-                ->orderBy('win_loss')
-                ->get();
-        }
+        // By real Storm League rank: no HP tiers or hero level, as global_hero_draft_order_real_rank
+        $filters = $request['rank_source'] === 'sl'
+            ? new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, null, $region,
+                $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
+            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region);
+        $data = AnalyticalDb::rows(
+            'SELECT d.pick_number AS pick_number, winner AS win_loss, count() * 0.2 AS games_played FROM hp.games ARRAY JOIN draft_order AS d
+             WHERE '.self::draftWhere($filters).' AND d.hero = '.(int) $hero.'
+             GROUP BY pick_number, win_loss ORDER BY pick_number, win_loss'
+        );
 
         $totalGamesPlayed = $data->sum('games_played');
 
+        // The hero's win rate at each draft slot over the previous period, with the same filters
         $changeData = null;
-
-        // The change table is HP rank only
-        if (! $realRank && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalHeroDraftChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->filterByHero($hero)
-                ->get()
-                ->keyBy('pick_number');
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
+            $changeData = AnalyticalDb::rows(
+                'SELECT d.pick_number AS pick_number, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games ARRAY JOIN draft_order AS d
+                 WHERE '.self::draftWhere($previous).' AND d.hero = '.(int) $hero.' GROUP BY pick_number'
+            )->keyBy('pick_number');
         }
 
         $data = $data->groupBy('pick_number')->map(function ($group) use ($totalGamesPlayed, $changeData) {
@@ -188,5 +175,18 @@ class GlobalDraftController extends GlobalsInputValidationController
         })->values()->toArray();
 
         return $data;
+    }
+
+    /** Draft rows only exist for Storm League (game type 5) in the calculator's tables. */
+    public static function draftGameTypes($gameType): array
+    {
+        return array_values(array_intersect(array_map('intval', (array) $gameType), [5])) ?: [-1];
+    }
+
+    /** The WHERE for hp.games ARRAY JOIN draft_order AS d: one row per draft row per player on the drafting team. */
+    public static function draftWhere(AnalyticalDbGlobalFilters $filters): string
+    {
+        return $filters->where(mirror: false).' AND length(draft_order) = 16
+            AND team = if(d.pick_number IN ('.implode(', ', self::FIRST_PICK_TEAM_SLOTS).'), ifNull(first_pick_team, 0), 1 - ifNull(first_pick_team, 0))';
     }
 }

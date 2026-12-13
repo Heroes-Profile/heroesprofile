@@ -1,0 +1,198 @@
+<?php
+
+/*
+ * Frozen copy of app/Http/Controllers/Global/GlobalDraftController.php before the analyticaldb port (MySQL global_* tables), for
+ * php artisan analyticaldb:parity. Delete with the parity command.
+ */
+
+namespace App\Parity\Legacy\Global;
+
+use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
+use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
+use App\Http\Controllers\Global\GlobalsInputValidationController;
+use App\Models\GlobalHeroDraftChange;
+use App\Models\GlobalHeroDraftOrder;
+use App\Models\GlobalHeroDraftOrderRealRank;
+use App\Models\SeasonGameVersion;
+use App\Rules\HeroInputValidation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class GlobalDraftController extends GlobalsInputValidationController
+{
+    use HandlesAsyncGlobalQueries;
+    use ResolvesStatChange;
+
+    public const MINIMUM_PATCH = '2.52.0.81700';
+
+    // Bump when the cached data changes shape or maths, so old entries are skipped.
+    private const DRAFT_STATS_CACHE_VERSION = 2;
+
+    public function show(Request $request, $hero = null)
+    {
+        $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
+
+        $validator = Validator::make($request->all(), $validationRules);
+
+        if ($validator->fails()) {
+            if (config('app.env') === 'production') {
+                return \Redirect::to('/');
+            } else {
+                return [
+                    'data' => $request->all(),
+                    'errors' => $validator->errors()->all(),
+                    'status' => 'failure to validate inputs',
+                ];
+            }
+        }
+
+        if (! is_null($hero)) {
+            $validationRules = [
+                'hero' => ['required', new HeroInputValidation],
+            ];
+
+            $validator = Validator::make(['hero' => $hero], $validationRules);
+
+            if ($validator->fails()) {
+                if (config('app.env') === 'production') {
+                    return \Redirect::to('/');
+                } else {
+                    return [
+                        'data' => $request->all(),
+                        'errors' => $validator->errors()->all(),
+                        'status' => 'failure to validate inputs',
+                    ];
+                }
+            }
+        }
+        $userinput = $this->globalDataService->getHeroModel($request['hero']);
+
+        return view('Global.Draft.globalDraftStats')
+            ->with([
+                'heroes' => $this->globalDataService->getHeroes(),
+                'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
+                'userinput' => $userinput,
+                'filters' => $this->globalDataService->getFilterData(true, self::MINIMUM_PATCH),
+                'gametypedefault' => ['sl'], // $this->globalDataService->getGameTypeDefault('multi'),
+                'advancedfiltering' => $this->globalDataService->getAdvancedFilterShowDefault(),
+                'defaulttimeframetype' => $this->globalDataService->getDefaultTimeframeType(),
+                'defaulttimeframe' => [$this->globalDataService->getDefaultTimeframe()],
+                'urlparameters' => $request->all(),
+            ]);
+    }
+
+    public function getDraftData(Request $request)
+    {
+
+        // return response()->json($request->all());
+
+        $validationRules = array_merge($this->globalsValidationRules($request['timeframe_type'], $request['timeframe']), [
+            'hero' => ['required', new HeroInputValidation],
+        ]);
+
+        $validator = Validator::make($request->all(), $validationRules);
+
+        if ($validator->fails()) {
+            return [
+                'data' => $request->all(),
+                'errors' => $validator->errors()->all(),
+                'status' => 'failure to validate inputs',
+            ];
+        }
+
+        $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
+        $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
+
+        $cacheKey = $this->globalCacheKey('GlobalDraftStats', $gameVersionIDs, $request->all(), self::DRAFT_STATS_CACHE_VERSION);
+
+        return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeDraftData');
+    }
+
+    public function executeDraftData(Request $request)
+    {
+        $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
+        $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
+        $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
+        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
+        $leagueTier = $request['league_tier'];
+        $heroLeagueTier = $request['hero_league_tier'];
+        $roleLeagueTier = $request['role_league_tier'];
+        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
+        $heroLevel = $request['hero_level'];
+        $region = $this->globalDataService->getRegionFilterValues($request['region']);
+
+        $realRank = $request['rank_source'] === 'sl';
+
+        if ($realRank) {
+            $data = GlobalHeroDraftOrderRealRank::query()
+                ->select('pick_number', 'win_loss')
+                ->selectRaw('SUM(count) as games_played')
+                ->filterByGameVersion($gameVersionIDs)
+                ->filterByRealLeagueTier($this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
+                ->filterByGameMap($gameMap)
+                ->filterByRegion($region)
+                ->filterByHero($hero)
+                ->groupBy('pick_number', 'win_loss')
+                ->orderBy('pick_number')
+                ->orderBy('win_loss')
+                ->get();
+        } else {
+            $data = GlobalHeroDraftOrder::query()
+                ->select('pick_number', 'win_loss')
+                ->selectRaw('SUM(count) as games_played')
+                ->filterByGameVersion($gameVersionIDs)
+                ->filterByGameType($gameType)
+                ->filterByLeagueTier($leagueTier)
+                ->filterByHeroLeagueTier($heroLeagueTier)
+                ->filterByRoleLeagueTier($roleLeagueTier)
+                ->filterByGameMap($gameMap)
+                ->filterByHeroLevel($heroLevel)
+                ->filterByRegion($region)
+                ->filterByHero($hero)
+                ->groupBy('pick_number', 'win_loss')
+                ->orderBy('pick_number')
+                ->orderBy('win_loss')
+                ->get();
+        }
+
+        $totalGamesPlayed = $data->sum('games_played');
+
+        $changeData = null;
+
+        // The change table is HP rank only
+        if (! $realRank && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
+            $changeData = GlobalHeroDraftChange::query()
+                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
+                ->filterByGameType($gameType)
+                ->filterByHero($hero)
+                ->get()
+                ->keyBy('pick_number');
+        }
+
+        $data = $data->groupBy('pick_number')->map(function ($group) use ($totalGamesPlayed, $changeData) {
+            $firstItem = $group->first();
+
+            $wins = round($group->where('win_loss', 1)->sum('games_played'));
+            $losses = round($group->where('win_loss', 0)->sum('games_played'));
+            $gamesPlayed = $wins + $losses;
+
+            $winRate = $gamesPlayed > 0 ? round(($wins / $gamesPlayed) * 100, 2) : 0;
+
+            $popularity = $totalGamesPlayed > 0 ? round(($gamesPlayed / $totalGamesPlayed) * 100, 2) : 0;
+
+            $change = $changeData ? $changeData->get($firstItem['pick_number']) : null;
+
+            return [
+                'pick_number' => $firstItem['pick_number'],
+                'wins' => $wins,
+                'losses' => $losses,
+                'games_played' => $gamesPlayed,
+                'popularity' => $popularity,
+                'win_rate' => $winRate,
+                'win_rate_change' => $change ? round($winRate - $change->win_rate, 2) : null,
+            ];
+        })->values()->toArray();
+
+        return $data;
+    }
+}

@@ -32,7 +32,8 @@ class LogInvalidApiInput
     private function isInvalidInput(JsonResponse $response): bool
     {
         if ($response->getStatusCode() === 422) {
-            return true;
+            // A query stopped as too large is refused with 422 too, but nothing was wrong with its input
+            return ! str_contains((string) $response->getContent(), '"query_too_large"');
         }
 
         $content = (string) $response->getContent();

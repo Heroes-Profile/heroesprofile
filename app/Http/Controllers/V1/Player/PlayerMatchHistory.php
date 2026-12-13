@@ -14,6 +14,7 @@ use App\Rules\HeroInputByIDValidation;
 use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Services\GlobalQueryService;
+use App\Support\AnalyticalDb;
 use App\Support\GameLength;
 use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
@@ -49,20 +50,6 @@ class PlayerMatchHistory extends Controller
         'physical_damage', 'spell_damage', 'regen_globes', 'first_to_ten',
         'time_on_fire',
     ];
-
-    /**
-     * Qualified, because `level` and `match_award` are not unique across the
-     * joined tables.
-     *
-     * @return array<int, string>
-     */
-    private static function scoreColumns(): array
-    {
-        return array_map(
-            fn (string $column) => 'scores.'.$column.' AS '.$column,
-            self::SCORE_COLUMNS
-        );
-    }
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
@@ -125,18 +112,9 @@ class PlayerMatchHistory extends Controller
             }
         }
 
-        $latest_replay = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->select([
-                'replay.replayID AS replayID',
-            ])
-            ->where('blizz_id', $blizz_id)
-            ->where('region', $region)
-            // Custom game pages are for opted-in participants only.
-            ->where('game_type', '<>', 0)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->orderByDesc('game_date')
-            ->first();
+        // Custom game pages are for opted-in participants only.
+        $latest_replay = AnalyticalDb::rows('SELECT replay_id AS replayID FROM hp.games WHERE blizz_id = '.(int) $blizz_id
+            .' AND region = '.(int) $region.' AND game_type != 0 AND is_duplicate = 0 ORDER BY game_date DESC, replay_id DESC LIMIT 1')->first();
         if ($latest_replay) {
             return \Redirect::to('/Match/Single/'.$latest_replay->replayID);
         } else {
@@ -249,39 +227,9 @@ class PlayerMatchHistory extends Controller
         // Taken before the queries, so a game uploaded mid-query isn't stamped as included.
         $latestReplayId = $this->getLatestReplayId($request) ?? 0;
 
-        // Sorting needs every one of the player's games, so it runs on the narrow
-        // tables; scores and talents are only read for the page being returned.
-        $games = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('player.blizz_id', $blizz_id)
-            ->whereIn('replay.game_type', $game_type)
-            ->where('replay.region', $region)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate, 'replay.game_date');
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->when(! is_null($game_map), function ($query) use ($game_map) {
-                return $query->whereIn('replay.game_map', $game_map);
-            })
-            ->when(! is_null($role), function ($query) use ($role) {
-                return $query->join('heroes', 'heroes.id', '=', 'player.hero')
-                    ->where('heroes.new_role', $role);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('player.hero', $hero);
-            })
-            ->when(! is_null($stack_size), function ($query) use ($stack_size) {
-                return is_array($stack_size)
-                    ? $query->whereIn('player.stack_size', $stack_size)
-                    : $query->where('player.stack_size', $stack_size);
-            })
-            ->when($ff_blizzid && $ff_region, function ($query) use ($ff_blizzid, $ff_region) {
-                return $query->where('replay.region', $ff_region)
-                    ->whereExists(fn ($sub) => $sub->select(DB::raw(1))
-                        ->from('player as ff')
-                        ->whereColumn('ff.replayID', 'replay.replayID')
-                        ->where('ff.blizz_id', $ff_blizzid));
-            });
+        // One row per game: the player's row on hp.games
+        $where = $this->analyticalDbWhere((int) $blizz_id, (int) $region, $game_type, $season, $startDate, $endDate,
+            $game_map, $role, $hero, $stack_size, $ff_blizzid, $ff_region);
 
         // The total is the same on every page, so it's kept apart from the page cache
         // and only recounted once the player has a newer game.
@@ -291,7 +239,7 @@ class PlayerMatchHistory extends Controller
         if ($cachedTotal && (int) $cachedTotal->latest_replayID === $latestReplayId) {
             $total = (int) json_decode($cachedTotal->data);
         } else {
-            $total = (clone $games)->count();
+            $total = (int) AnalyticalDb::rows('SELECT count() AS total FROM hp.games WHERE '.$where)->first()->total;
 
             PlayerStatsCache::updateOrCreate(
                 ['params_hash' => $totalHash],
@@ -304,51 +252,12 @@ class PlayerMatchHistory extends Controller
             );
         }
 
-        $replayIds = $games
-            ->orderByDesc('replay.game_date')
-            ->forPage($pagination_page, $perPage)
-            ->pluck('replay.replayID');
-
-        $rows = $replayIds->isEmpty() ? collect() : DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->leftJoin('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->leftJoin('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->select([
-                'replay.replayID AS replayID',
-                'replay.game_type AS game_type',
-                'replay.game_date as game_date',
-                'replay.game_map AS game_map',
-                'player.winner AS winner',
-                'player.hero AS hero',
-                'player_conservative_rating',
-                'player_change',
-                'hero_conservative_rating',
-                'hero_change',
-                'role_conservative_rating',
-                'role_change',
-                'map_conservative_rating',
-                'map_change',
-                'heroes.new_role as role',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-                ...self::scoreColumns(),
-            ])
-            ->whereIn('replay.replayID', $replayIds)
-            ->where('player.blizz_id', $blizz_id)
-            ->orderByDesc('replay.game_date')
-            ->get();
+        $rows = AnalyticalDb::rows('SELECT replay_id AS replayID, game_type, toString(game_date) AS game_date, game_map, winner, hero,
+                player_conservative_rating, player_change, hero_conservative_rating, hero_change, role_conservative_rating,
+                role_change, map_conservative_rating, map_change, role, level_one, level_four, level_seven, level_ten,
+                level_thirteen, level_sixteen, level_twenty, '.implode(', ', self::SCORE_COLUMNS).'
+            FROM hp.games WHERE '.$where.' ORDER BY game_date DESC, replay_id DESC
+            LIMIT '.$perPage.' OFFSET '.(((int) $pagination_page - 1) * $perPage));
 
         $result = new LengthAwarePaginator($rows, $total, $perPage, $pagination_page, ['pageName' => 'page']);
 
@@ -476,31 +385,26 @@ class PlayerMatchHistory extends Controller
         $showCustomGames = $this->globalDataService->showcustomgames(null, $blizz_id, $region);
 
         // Only games this player was in
-        $replays = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->whereIn('replay.replayID', $request['replayIDs'])
-            ->where('player.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->when(! $showCustomGames, fn ($query) => $query->where('replay.game_type', '<>', 0))
-            ->get(['replay.replayID', 'replay.game_type', 'replay.game_length', 'replay.date_added', 'player.team'])
-            ->keyBy('replayID');
+        $replays = AnalyticalDb::rows('SELECT replay_id AS replayID, game_type, game_length, toString(date_added) AS date_added, team
+            FROM hp.games WHERE replay_id IN ('.AnalyticalDb::ints($request['replayIDs']).') AND blizz_id = '.(int) $blizz_id
+            .' AND region = '.(int) $region.($showCustomGames ? '' : ' AND game_type != 0').' ORDER BY replay_id')->keyBy('replayID');
 
-        $players = $replays->isEmpty() ? collect() : DB::table('player')
-            ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-            ->whereIn('player.replayID', $replays->keys())
-            ->get([
-                'player.replayID',
-                'player.blizz_id',
-                'player.hero',
-                'player.team',
-                'player.party',
-                'player.hero_level',
-                'player.mastery_taunt',
-                'player.player_conservative_rating',
-                'battletags.battletag',
-                'battletags.account_level',
-            ])
-            ->groupBy('replayID');
+        $playerRows = $replays->isEmpty() ? collect() : AnalyticalDb::rows('SELECT replay_id AS replayID, blizz_id, hero, team, party,
+                hero_level, mastery_taunt, player_conservative_rating, battletag AS player_id
+            FROM hp.games WHERE replay_id IN ('.AnalyticalDb::ints($replays->keys()->all()).') ORDER BY replay_id, battletag, hero');
+        $battletags = $playerRows->isEmpty() ? collect() : DB::table('battletags')
+            ->whereIn('player_id', $playerRows->pluck('player_id')->unique()->all())
+            ->get(['player_id', 'battletag', 'account_level'])
+            ->keyBy('player_id');
+        // Joined battletags: a player without a battletags row isn't listed
+        $players = $playerRows->filter(fn ($player) => isset($battletags[$player->player_id]))->map(function ($player) use ($battletags) {
+            $row = $player->toArray();
+            unset($row['player_id']);
+            $row['battletag'] = $battletags[$player->player_id]->battletag;
+            $row['account_level'] = $battletags[$player->player_id]->account_level;
+
+            return (object) $row;
+        })->groupBy('replayID');
 
         $heroData = $this->globalDataService->getHeroes()->keyBy('id');
 
@@ -514,6 +418,37 @@ class PlayerMatchHistory extends Controller
                 $heroData
             ),
         ]);
+    }
+
+    /** The match history filters on hp.games */
+    private function analyticalDbWhere(int $blizz_id, int $region, array $game_type, $season, $startDate, $endDate,
+        ?array $game_map, $role, $hero, $stack_size, $ff_blizzid, $ff_region): string
+    {
+        $parts = [
+            'blizz_id = '.$blizz_id,
+            $game_type ? 'game_type IN ('.AnalyticalDb::ints($game_type).')' : '0',
+            'region = '.$region,
+            $this->globalDataService->seasonsOrDateRangeSql($season, $startDate, $endDate),
+            'is_duplicate = 0',
+        ];
+        if (! is_null($game_map)) {
+            $parts[] = $game_map ? 'game_map IN ('.AnalyticalDb::ints($game_map).')' : '0';
+        }
+        if (! is_null($role)) {
+            $parts[] = "role = '".addslashes($role)."'";
+        }
+        if (! is_null($hero)) {
+            $parts[] = 'hero = '.(int) $hero;
+        }
+        if (! is_null($stack_size)) {
+            $parts[] = 'stack_size IN ('.AnalyticalDb::ints($stack_size).')';
+        }
+        if ($ff_blizzid && $ff_region) {
+            $parts[] = 'region = '.(int) $ff_region.' AND replay_id IN (SELECT replay_id FROM hp.games WHERE blizz_id = '.(int) $ff_blizzid
+                .' AND region = '.(int) $ff_region.')';
+        }
+
+        return implode(' AND ', $parts);
     }
 
     private function paramsHash(Request $request): string

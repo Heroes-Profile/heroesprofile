@@ -13,6 +13,7 @@
                     "patch": null,
                     "build": null,
                     "date_added": null,
+                    "patch_release_date": null,
                     "valid_globals": null,
                     "patch_notes_url": null
                 }

@@ -8,7 +8,7 @@ use App\Models\MasterMMRDataQM;
 use App\Models\MasterMMRDataSL;
 use App\Models\MasterMMRDataTL;
 use App\Models\MasterMMRDataUD;
-use App\Models\Replay;
+use App\Support\AnalyticalDb;
 use App\Support\ApiParameters;
 
 /**
@@ -120,13 +120,9 @@ class PlayerMmrService
      */
     private function recentGames(int $typeId, int $blizzId, int $region): int
     {
-        return Replay::join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('game_type', $typeId)
-            ->where('blizz_id', $blizzId)
-            ->where('region', $region)
-            ->whereDate('game_date', '>', now()->subDays(self::RECENT_DAYS))
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->count();
+        return (int) AnalyticalDb::rows('SELECT count() AS games FROM hp.games WHERE blizz_id = '.$blizzId.' AND region = '.$region
+            .' AND game_type = '.$typeId." AND toDate(game_date) > '".now()->subDays(self::RECENT_DAYS)->toDateString()."' AND is_duplicate = 0")
+            ->first()->games;
     }
 
     private function leagueTier(int $typeId, int $mmr, int $typeValue): ?string

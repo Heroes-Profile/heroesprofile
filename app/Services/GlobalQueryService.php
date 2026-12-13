@@ -6,6 +6,7 @@ use App\Http\Middleware\EnforceApiQuota;
 use App\Http\Middleware\TrackSlowRequests;
 use App\Models\Api\ApiUsage;
 use App\Services\Api\ApiActiveJobLimiter;
+use App\Support\AnalyticalDb;
 use App\Support\DatabaseCacheReader;
 use App\Support\DatabaseTimer;
 use App\Support\GlobalCacheFreshness;
@@ -73,7 +74,7 @@ class GlobalQueryService
     /** How long inputs that ran past the API limit are refused without running. */
     private const TOO_LARGE_REMEMBER_SECONDS = 86400;
 
-    public const TOO_LARGE_MESSAGE = 'This query ran for more than 45 minutes and was stopped. Narrow it'
+    public const TOO_LARGE_MESSAGE = 'This query ran past its time limit and was stopped. Narrow it'
         .' — a shorter timeframe, or fewer game types, leagues, maps or heroes — and try again.'
         .' The same request is refused for 24 hours.';
 
@@ -683,7 +684,8 @@ class GlobalQueryService
                 'cache_key' => $job['cache_key'],
             ]);
         } catch (\Throwable $exception) {
-            $tooLarge = $limited && $this->isQueryTimeout($exception);
+            // API only: site queries are expected to return, so a site timeout is ours to fix, never remembered
+            $tooLarge = $limited && ($this->isQueryTimeout($exception) || AnalyticalDb::isTimeout($exception));
             $killed = $this->isQueryKilled($exception);
             $ranTooLong = microtime(true) - $start > self::NO_RETRY_AFTER_SECONDS;
 
@@ -834,10 +836,10 @@ class GlobalQueryService
         }
     }
 
-    /** MySQL's "maximum statement execution time exceeded", anywhere in the chain. */
+    /** MySQL's "maximum statement execution time exceeded", anywhere in the chain, or analyticaldb's time limit */
     private function isQueryTimeout(\Throwable $exception): bool
     {
-        return $this->hasMysqlError($exception, 3024);
+        return $this->hasMysqlError($exception, 3024) || AnalyticalDb::isTimeout($exception);
     }
 
     /** Stopped by hand with `KILL QUERY`, so it isn't run again. */
@@ -865,10 +867,16 @@ class GlobalQueryService
         Cache::store('database')->put($this->tooLargeKey($job['cache_key']), true, self::TOO_LARGE_REMEMBER_SECONDS);
     }
 
+    /** An API request for inputs stopped as too large in the last 24 hours */
+    public function isTooLarge(string $cacheKey): bool
+    {
+        return $this->origin() === 'api' && Cache::store('database')->has($this->tooLargeKey($cacheKey));
+    }
+
     /** An API request for inputs already stopped as too large, answered without running. */
     private function tooLargeRefusal(string $cacheKey): ?JsonResponse
     {
-        if ($this->origin() !== 'api' || ! Cache::store('database')->has($this->tooLargeKey($cacheKey))) {
+        if (! $this->isTooLarge($cacheKey)) {
             return null;
         }
 

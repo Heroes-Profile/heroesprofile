@@ -3,16 +3,19 @@
 namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
-use App\Models\GlobalHeromatchupsAlly;
-use App\Models\GlobalHeromatchupsEnemy;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
 
     public const MINIMUM_PATCH = '2.47.0.75589';
 
@@ -118,44 +121,10 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
 
         $heroData = $this->globalDataService->getHeroes()->keyBy('id');
 
-        $allyData = GlobalHeromatchupsAlly::query()
-            ->select('ally', 'win_loss')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('ally')
-            ->groupBy('win_loss')
-            ->orderBy('ally')
-          // ->toSql();
-            ->get();
-        $allyData = $this->combineData($allyData, 'ally', $hero, $role, $heroData);
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
 
-        $enemyData = GlobalHeromatchupsEnemy::query()
-            ->select('enemy', 'win_loss')
-            ->selectRaw('SUM(games_played) as games_played')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('enemy')
-            ->groupBy('win_loss')
-            // ->toSql();
-            ->get();
-        $enemyData = $this->combineData($enemyData, 'enemy', $hero, $role, $heroData);
+        $allyData = $this->combineData($this->analyticalDbMatchups($filters, $hero, 'allies', 'ally'), 'ally', $hero, $role, $heroData);
+        $enemyData = $this->combineData($this->analyticalDbMatchups($filters, $hero, 'enemies', 'enemy'), 'enemy', $hero, $role, $heroData);
 
         $allyDataKeyed = collect($allyData)->keyBy(function ($item) {
             return $item['hero']['name'];
@@ -197,6 +166,18 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
         }
 
         return $data;
+    }
+
+    /**
+     * Games per other hero on the hero's own team (allies) or the other team (enemies), split by win_loss.
+     * The calculator wrote one row per player pair, so a hero on both sides counts as an enemy too.
+     */
+    private function analyticalDbMatchups(AnalyticalDbGlobalFilters $filters, $hero, string $column, string $alias)
+    {
+        return AnalyticalDb::rows(
+            "SELECT other AS $alias, winner AS win_loss, count() AS games_played FROM hp.games ARRAY JOIN $column AS other
+             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." GROUP BY $alias, win_loss ORDER BY $alias, win_loss"
+        );
     }
 
     private function combineData($data, $type, $heroID, $role, $heroData)

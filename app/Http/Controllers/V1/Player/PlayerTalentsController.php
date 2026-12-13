@@ -11,16 +11,19 @@ use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
 use App\Rules\SeasonInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
 use App\Support\TalentBuildAllowance;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerTalentsController extends Controller
 {
     // The game types the hero picker's build list has a column for, as on /Global/Talents
     private const BUILDS_ALL_GAME_TYPES = ['qm', 'sl', 'ar'];
+
+    private const TALENT_COLUMNS = 'level_one, level_four, level_seven, level_ten, level_thirteen, level_sixteen, level_twenty';
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
@@ -102,36 +105,15 @@ class PlayerTalentsController extends Controller
         $startDate = $request['start_date'];
         $endDate = $request['end_date'];
 
-        $result = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->select([
-                'player.winner AS winner',
-                'player.hero AS hero',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-            ])
-            ->where('blizz_id', $blizz_id)
-            ->where('hero', $hero)
-            ->whereIn('game_type', $gameType)
-            ->where('region', $region)
-            ->tap(function ($query) use ($season, $startDate, $endDate) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->when(! is_null($game_map), function ($query) use ($game_map) {
-                return $query->whereIn('game_map', $game_map);
-            })
-            // ->toSql();
-            ->get();
+        // One row per game, oldest first
+        $result = collect();
+        if ($gameType && $game_map !== []) {
+            $result = AnalyticalDb::rows('SELECT winner, hero, '.self::TALENT_COLUMNS.' FROM hp.games WHERE '
+                .AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, $gameType, $season, $startDate, $endDate)
+                .' AND hero = '.(int) $hero.' AND has_talents = 1'
+                .(is_null($game_map) ? '' : ' AND game_map IN ('.AnalyticalDb::ints($game_map).')')
+                .' ORDER BY replay_id');
+        }
 
         $talentData = $this->globalDataService->getAllTalentsKeyed();
 
@@ -287,18 +269,14 @@ class PlayerTalentsController extends Controller
 
         $season = $request['season'];
 
-        $heroIds = DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->where('blizz_id', $request['blizz_id'])
-            ->where('region', $request['region'])
-            ->whereIn('game_type', $this->buildsGameTypes()->keys())
-            ->tap(function ($query) use ($season) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->distinct()
-            ->pluck('player.hero')
-            ->values();
+        $gameTypes = $this->buildsGameTypes()->keys()->all();
+        $heroIds = $gameTypes
+            ? AnalyticalDb::rows('SELECT DISTINCT hero FROM hp.games WHERE '
+                .AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $gameTypes, $season)
+                .' ORDER BY hero')
+                ->pluck('hero')
+                ->values()
+            : collect();
 
         $builds = $this->upToDateHeroBuilds($request, $heroIds);
 
@@ -439,38 +417,17 @@ class PlayerTalentsController extends Controller
     /** One row per game on the hero: game type, result and the seven talents, for replays in (after, upTo]. */
     private function heroBuildRows(Request $request, int $heroId, ?int $afterReplayId, int $upToReplayId)
     {
-        $season = $request['season'];
+        $gameTypes = $this->buildsGameTypes()->keys()->all();
+        if (! $gameTypes) {
+            return collect();
+        }
 
-        return DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->select([
-                'replay.game_type AS game_type',
-                'player.winner AS winner',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-            ])
-            ->where('blizz_id', $request['blizz_id'])
-            ->where('region', $request['region'])
-            ->where('hero', $heroId)
-            ->whereIn('game_type', $this->buildsGameTypes()->keys())
-            ->when(! is_null($afterReplayId), function ($query) use ($afterReplayId) {
-                return $query->where('replay.replayID', '>', $afterReplayId);
-            })
-            ->where('replay.replayID', '<=', $upToReplayId)
-            ->tap(function ($query) use ($season) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $season);
-                $this->globalDataService->excludeDuplicateReplays($query);
-            })
-            ->get();
+        return AnalyticalDb::rows('SELECT game_type, winner, '.self::TALENT_COLUMNS.' FROM hp.games WHERE '
+            .AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $gameTypes, $request['season'])
+            .' AND hero = '.$heroId.' AND has_talents = 1'
+            .(is_null($afterReplayId) ? '' : ' AND replay_id > '.$afterReplayId)
+            .' AND replay_id <= '.$upToReplayId
+            .' ORDER BY replay_id');
     }
 
     /**

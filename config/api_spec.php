@@ -372,7 +372,6 @@ return [
             'description' => 'Only matches after award tracking began are counted. `rate` is the percentage of those matches in which the award was earned. Pass an `award_id` from here to `players/awards/games` for every match with that award.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Awards',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'hero' => ['description' => 'Restrict to one hero by name.', 'example' => 'Anduin'],
@@ -399,7 +398,6 @@ return [
             'summary' => 'Match history, with the full stat line for each game.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Match/History',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'hero' => ['multi' => true, 'description' => 'Restrict to one hero, or several comma-separated, by name.', 'example' => 'Dehaka,Leoric'],
@@ -414,7 +412,6 @@ return [
             'summary' => 'Per-hero performance for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Hero',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'minimumgames' => ['type' => 'integer', 'description' => 'Drop heroes below this many games.'],
@@ -427,7 +424,6 @@ return [
             'summary' => 'One hero, for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Hero/{hero}',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
@@ -439,7 +435,6 @@ return [
             'summary' => 'Per-map performance for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Map',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'hero' => ['description' => 'Filter to one hero, by name.', 'example' => 'Anduin'],
@@ -451,7 +446,6 @@ return [
             'summary' => 'One map, for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Map/{map}',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'map' => ['required' => true, 'description' => 'Map name.', 'example' => 'Alterac Pass'],
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
@@ -462,7 +456,6 @@ return [
             'summary' => 'Per-role performance for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Role',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'hero' => ['description' => 'Filter to one hero, by name.', 'example' => 'Anduin'],
@@ -475,7 +468,6 @@ return [
             'summary' => 'One role, for one player.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Role/{role}',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'role' => ['required' => true, 'description' => 'Role name.', 'example' => 'Healer'],
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
@@ -592,7 +584,6 @@ return [
             'summary' => 'Team-mates and opponents this player sees repeatedly.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/FriendFoe',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'type' => ['required' => true, 'enum' => ['friend', 'enemy'], 'description' => 'Which side to report: `friend` for team-mates, `enemy` for opponents. One call answers one side.'],
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
@@ -606,7 +597,6 @@ return [
             'summary' => 'Win rates by the party setup of this player\'s team against the enemy team\'s.',
             'page' => '/Player/{battletag}/{blizz_id}/{region}/Party',
             'uses' => ['player', 'player_dates'],
-            'async' => true,
             'parameters' => [
                 'game_type' => ['description' => 'Game type, by short name or display name — `sl` and `Storm League` both work. Comma-separated for several. Defaults to every game type.', 'example' => 'Storm League'],
                 'hero' => ['description' => 'Only games where this player was on this hero, by name.'],
@@ -689,8 +679,8 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
         ],
 
         /*
-        | Global statistics. Each can answer 202 with a job id instead of data,
-        | so each carries `async`.
+        | Global statistics. Each answers directly, but a query still running after
+        | 10 seconds answers 202 with a job id instead of data, so each carries `async`.
         */
 
         'api.external.heroes.stats' => [
@@ -705,7 +695,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
                     'example' => 'win_rate',
                 ],
                 'ban_phases' => ['enum' => ['true', 'false'], 'description' => 'Also report the ban rate split by draft phase for every hero: `early_ban_rate` (the first ban phase, four bans) and `mid_ban_rate` (the second, two bans mid draft), plus their averages. Storm League and other drafted modes only; not with `groupsize`.'],
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
             ],
         ],
 
@@ -718,7 +708,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['groupsize', 'statfilter'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
             ],
         ],
@@ -746,7 +736,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize', 'statfilter', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'mirror'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
                 'ally_enemy' => ['required' => true, 'description' => 'The other hero, by name.', 'example' => 'Johanna'],
                 'type' => ['enum' => ['Enemy', 'Ally'], 'description' => 'Whether the other hero is an opponent or a team-mate. Defaults to `Enemy`.'],
@@ -762,7 +752,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
             ],
         ],
@@ -776,7 +766,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
                 'talentbuildtype' => [
                     'enum' => ['Popular', 'HP Algorithm', 'Unique Lvl 1', 'Unique Lvl 4', 'Unique Lvl 7', 'Unique Lvl 10', 'Unique Lvl 13', 'Unique Lvl 16', 'Unique Lvl 20'],
@@ -873,7 +863,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize', 'statfilter'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'minimum_games' => ['type' => 'integer', 'description' => 'Drop compositions below this many games. Defaults to 100.'],
             ],
         ],
@@ -887,7 +877,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize', 'statfilter', 'hero'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'composition_id' => ['required' => true, 'type' => 'integer', 'description' => 'A `composition_id` from the `/compositions` response.', 'example' => 1],
             ],
         ],
@@ -901,7 +891,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize', 'statfilter', 'mirror'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
             ],
         ],
@@ -915,7 +905,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'except' => ['role', 'groupsize', 'statfilter'],
             'async' => true,
             'parameters' => [
-                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answers with a job id like any other global query, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
+                'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
                 'teamoneparty' => ['description' => 'Party combination code for the first team — see Variables.', 'example' => '00005'],
                 'teamtwoparty' => ['description' => 'Party combination code for the second team — see Variables.', 'example' => '00005'],
             ],

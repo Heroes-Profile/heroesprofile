@@ -10,8 +10,17 @@
             "bladeGlobals": null,
             "blizz_id": null,
             "esport": null,
+            "esportfilters": null,
             "filters": null,
+            "game_map": null,
+            "game_type": null,
+            "gametypedefault": null,
+            "leagueName": null,
             "main_search_account": null,
+            "patreon": null,
+            "playerloadsetting": null,
+            "playermatchtablestyle": null,
+            "region": null,
             "season": null
         },
         "blade_globals_keys": {
@@ -24,6 +33,7 @@
             "maps": null,
             "maxReplayID": null,
             "regions": null,
+            "sitenotice": null,
             "xalatathRecapAvailable": null
         }
     }

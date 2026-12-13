@@ -440,27 +440,27 @@
         },
         {
             "x_label": "2023-11",
-            "unique_players": 140
+            "unique_players": 527
         },
         {
             "x_label": "2023-12",
-            "unique_players": 10
+            "unique_players": 1371
         },
         {
             "x_label": "2024-01",
-            "unique_players": 406
+            "unique_players": 1546
         },
         {
             "x_label": "2024-02",
-            "unique_players": 178,
+            "unique_players": 188,
             "previous_months_to_date": [
                 {
                     "x_label": "2024-01",
-                    "unique_players": 119
+                    "unique_players": 552
                 },
                 {
                     "x_label": "2023-12",
-                    "unique_players": 0
+                    "unique_players": 459
                 },
                 {
                     "x_label": "2023-11",

@@ -3,6 +3,23 @@
     "content_type": "application/json",
     "json": [
         {
+            "name": "Volskaya Foundry",
+            "map": {
+                "map_id": 14,
+                "name": "Volskaya Foundry",
+                "short_name": "Volskaya",
+                "type": "standard",
+                "ranked_rotation": 1,
+                "playable": 1,
+                "sanitized_map_name": "volskaya_foundry"
+            },
+            "win_rate": 100,
+            "win_rate_change": null,
+            "games_played": 1,
+            "ban_rate": 9.68,
+            "total_games_played": 19
+        },
+        {
             "name": "Dragon Shire",
             "map": {
                 "map_id": 5,
@@ -13,45 +30,11 @@
                 "playable": 1,
                 "sanitized_map_name": "dragon_shire"
             },
-            "win_rate": 100,
+            "win_rate": 50,
             "win_rate_change": null,
-            "games_played": 2,
-            "ban_rate": 1.11,
-            "total_games_played": 26
-        },
-        {
-            "name": "Haunted Mines",
-            "map": {
-                "map_id": 8,
-                "name": "Haunted Mines",
-                "short_name": "HauntedMines",
-                "type": "standard",
-                "ranked_rotation": 0,
-                "playable": 0,
-                "sanitized_map_name": "haunted_mines"
-            },
-            "win_rate": 100,
-            "win_rate_change": null,
-            "games_played": 1,
-            "ban_rate": 5.56,
-            "total_games_played": 26
-        },
-        {
-            "name": "Warhead Junction",
-            "map": {
-                "map_id": 13,
-                "name": "Warhead Junction",
-                "short_name": "Warhead Junction",
-                "type": "standard",
-                "ranked_rotation": 1,
-                "playable": 1,
-                "sanitized_map_name": "warhead_junction"
-            },
-            "win_rate": 100,
-            "win_rate_change": null,
-            "games_played": 3,
-            "ban_rate": 20,
-            "total_games_played": 26
+            "games_played": 6,
+            "ban_rate": 16.13,
+            "total_games_played": 19
         },
         {
             "name": "Alterac Pass",
@@ -64,28 +47,28 @@
                 "playable": 1,
                 "sanitized_map_name": "alterac_pass"
             },
-            "win_rate": 100,
+            "win_rate": 50,
             "win_rate_change": null,
-            "games_played": 1,
-            "ban_rate": 4,
-            "total_games_played": 26
+            "games_played": 2,
+            "ban_rate": 17.24,
+            "total_games_played": 19
         },
         {
-            "name": "Tomb of the Spider Queen",
+            "name": "Braxis Holdout",
             "map": {
-                "map_id": 11,
-                "name": "Tomb of the Spider Queen",
-                "short_name": "Crypts",
+                "map_id": 3,
+                "name": "Braxis Holdout",
+                "short_name": "BraxisHoldout",
                 "type": "standard",
                 "ranked_rotation": 1,
                 "playable": 1,
-                "sanitized_map_name": "tomb_of_the_spider_queen"
+                "sanitized_map_name": "braxis_holdout"
             },
-            "win_rate": 100,
+            "win_rate": 0,
             "win_rate_change": null,
             "games_played": 1,
             "ban_rate": 0,
-            "total_games_played": 26
+            "total_games_played": 19
         },
         {
             "name": "Garden of Terror",
@@ -98,28 +81,11 @@
                 "playable": 1,
                 "sanitized_map_name": "garden_of_terror"
             },
-            "win_rate": 50,
+            "win_rate": 0,
             "win_rate_change": null,
-            "games_played": 6,
-            "ban_rate": 0,
-            "total_games_played": 26
-        },
-        {
-            "name": "Sky Temple",
-            "map": {
-                "map_id": 10,
-                "name": "Sky Temple",
-                "short_name": "ControlPoints",
-                "type": "standard",
-                "ranked_rotation": 1,
-                "playable": 1,
-                "sanitized_map_name": "sky_temple"
-            },
-            "win_rate": 40,
-            "win_rate_change": null,
-            "games_played": 5,
-            "ban_rate": 0,
-            "total_games_played": 26
+            "games_played": 3,
+            "ban_rate": 14.29,
+            "total_games_played": 19
         },
         {
             "name": "Cursed Hollow",
@@ -132,28 +98,28 @@
                 "playable": 1,
                 "sanitized_map_name": "cursed_hollow"
             },
-            "win_rate": 40,
+            "win_rate": 0,
             "win_rate_change": null,
-            "games_played": 5,
-            "ban_rate": 1.89,
-            "total_games_played": 26
+            "games_played": 1,
+            "ban_rate": 14.29,
+            "total_games_played": 19
         },
         {
-            "name": "Towers of Doom",
+            "name": "Sky Temple",
             "map": {
-                "map_id": 12,
-                "name": "Towers of Doom",
-                "short_name": "TowersOfDoom",
+                "map_id": 10,
+                "name": "Sky Temple",
+                "short_name": "ControlPoints",
                 "type": "standard",
                 "ranked_rotation": 1,
                 "playable": 1,
-                "sanitized_map_name": "towers_of_doom"
+                "sanitized_map_name": "sky_temple"
             },
             "win_rate": 0,
             "win_rate_change": null,
             "games_played": 1,
-            "ban_rate": 0,
-            "total_games_played": 26
+            "ban_rate": 9.09,
+            "total_games_played": 19
         },
         {
             "name": "Infernal Shrines",
@@ -168,9 +134,26 @@
             },
             "win_rate": 0,
             "win_rate_change": null,
-            "games_played": 1,
-            "ban_rate": 0.7,
-            "total_games_played": 26
+            "games_played": 2,
+            "ban_rate": 9.52,
+            "total_games_played": 19
+        },
+        {
+            "name": "Towers of Doom",
+            "map": {
+                "map_id": 12,
+                "name": "Towers of Doom",
+                "short_name": "TowersOfDoom",
+                "type": "standard",
+                "ranked_rotation": 1,
+                "playable": 1,
+                "sanitized_map_name": "towers_of_doom"
+            },
+            "win_rate": 0,
+            "win_rate_change": null,
+            "games_played": 2,
+            "ban_rate": 24,
+            "total_games_played": 19
         }
     ]
 }

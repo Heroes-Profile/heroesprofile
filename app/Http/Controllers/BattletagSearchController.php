@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Battletag;
 use App\Models\Map;
 use App\Rules\BattletagInputProhibitCharacters;
+use App\Support\AnalyticalDb;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class BattletagSearchController extends Controller
@@ -95,17 +95,11 @@ class BattletagSearchController extends Controller
     {
         $candidateIds = array_values(array_unique(array_map(fn ($account) => $account->blizz_id, $accounts)));
 
-        $together = DB::connection('heroesprofile')->table('player as me')
-            ->join('player as ff', 'ff.replayID', '=', 'me.replayID')
-            ->join('replay', 'replay.replayID', '=', 'me.replayID')
-            ->where('me.blizz_id', $blizzId)
-            ->where('replay.region', $region)
-            ->whereIn('ff.blizz_id', $candidateIds)
-            ->where('ff.blizz_id', '<>', $blizzId)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->groupBy('ff.blizz_id')
-            ->select('ff.blizz_id', DB::raw('COUNT(*) AS games'))
-            ->pluck('games', 'ff.blizz_id');
+        // The candidates' rows in games the profile player was in, both sides read through by_player
+        $together = AnalyticalDb::rows('SELECT blizz_id, count() AS games FROM hp.games
+            WHERE blizz_id IN ('.AnalyticalDb::ints($candidateIds).') AND blizz_id != '.$blizzId.' AND region = '.$region.'
+              AND replay_id IN (SELECT replay_id FROM hp.games WHERE blizz_id = '.$blizzId.' AND region = '.$region.' AND is_duplicate = 0)
+            GROUP BY blizz_id')->pluck('games', 'blizz_id');
 
         $kept = [];
         foreach ($accounts as $account) {
@@ -155,37 +149,19 @@ class BattletagSearchController extends Controller
             return [];
         }
 
-        // Separate whereIn lists rather than OR'd (blizz_id, region) pairs, so MySQL can
-        // seek player.blizzid_hero. That can match pairs outside $accounts; they are
-        // dropped once the rows are keyed.
+        $pairs = implode(', ', array_map(fn ($a) => '('.(int) $a->blizz_id.', '.(int) $a->region.')', $accounts));
         $blizzIds = array_values(array_unique(array_map(fn ($a) => $a->blizz_id, $accounts)));
-        $regionIds = array_values(array_unique(array_map(fn ($a) => $a->region, $accounts)));
-        $rowKey = fn ($row) => $row->blizz_id.'|'.$row->region;
 
-        $stats = DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->whereIn('player.blizz_id', $blizzIds)
-            ->whereIn('replay.region', $regionIds)
-            ->where('replay.game_type', '<>', 0) // Exclude custom games
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->groupBy('player.blizz_id', 'replay.region')
-            ->select('player.blizz_id', 'replay.region', DB::raw('COUNT(*) AS games'), DB::raw('MAX(replay.game_date) AS latest'))
-            ->get()
-            ->keyBy($rowKey)
-            ->intersectByKeys($accounts);
-
-        $latest = $stats->isEmpty() ? collect() : DB::connection('heroesprofile')->table('player')
-            ->join('replay', 'replay.replayID', '=', 'player.replayID')
-            ->whereIn('player.blizz_id', $blizzIds)
-            ->whereIn('replay.region', $regionIds)
-            ->whereIn('replay.game_date', $stats->pluck('latest')->unique()->values()->all())
-            ->where('replay.game_type', '<>', 0)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->select('player.blizz_id', 'replay.region', 'replay.replayID', 'replay.game_date', 'player.hero', 'replay.game_map')
-            ->get()
-            ->filter(fn ($row) => isset($stats[$rowKey($row)]) && $row->game_date == $stats[$rowKey($row)]->latest)
-            ->unique($rowKey)
-            ->keyBy($rowKey);
+        // Each account's non-custom games and its latest one; the blizz_id list lets by_player seek
+        $stats = AnalyticalDb::rows('SELECT blizz_id, region, count() AS games, toString(max(game_date)) AS latest,
+                argMax(replay_id, (game_date, replay_id)) AS replayID, argMax(hero, (game_date, replay_id)) AS hero,
+                argMax(game_map, (game_date, replay_id)) AS game_map
+            FROM hp.games
+            WHERE blizz_id IN ('.AnalyticalDb::ints($blizzIds).') AND (blizz_id, region) IN ('.$pairs.')
+              AND game_type != 0 AND is_duplicate = 0
+            GROUP BY blizz_id, region')
+            ->keyBy(fn ($row) => $row->blizz_id.'|'.$row->region);
+        $latest = $stats;
 
         $heroData = $this->globalDataService->getHeroes()->keyBy('id');
         $maps = Map::all()->keyBy('map_id');

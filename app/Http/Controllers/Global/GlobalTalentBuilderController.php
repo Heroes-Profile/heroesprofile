@@ -3,19 +3,21 @@
 namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
-use App\Models\GlobalHeroTalents;
 use App\Models\HeroesDataTalent;
-use App\Models\Replay;
 use App\Models\SeasonGameVersion;
-use App\Models\Talent;
 use App\Rules\HeroInputValidation;
 use App\Rules\SelectedTalentInputValidation;
+use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalTalentBuilderController extends GlobalsInputValidationController
 {
     use HandlesAsyncGlobalQueries;
+
+    // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
+    public const ANALYTICALDB_PAGE = true;
 
     public const MINIMUM_PATCH = '2.47.0.75589';
 
@@ -181,56 +183,8 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             ] + ($request->boolean('build_paths') ? ['paths' => []] : []);
         }
 
-        $data = GlobalHeroTalents::query()
-            ->join('heroesprofile_globals.talent_combinations as talent_combinations', 'talent_combinations.talent_combination_id', '=', 'global_hero_talents.talent_combination_id')
-            ->select('global_hero_talents.win_loss', 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->selectRaw('SUM(global_hero_talents.games_played) AS games_played')
-            ->filterByGameVersion($gameVersionIds)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->when(! is_null($level_one), function ($query) use ($level_one) {
-                return $query->where('level_one', $level_one);
-            })
-            ->when(! is_null($level_four), function ($query) use ($level_four) {
-                return $query->where('level_four', $level_four);
-            })
-            ->when(! is_null($level_seven), function ($query) use ($level_seven) {
-                return $query->where('level_seven', $level_seven);
-            })
-            ->when(! is_null($level_ten), function ($query) use ($level_ten) {
-                return $query->where('level_ten', $level_ten);
-            })
-            ->when(! is_null($level_thirteen), function ($query) use ($level_thirteen) {
-                return $query->where('level_thirteen', $level_thirteen);
-            })
-            ->when(! is_null($level_sixteen), function ($query) use ($level_sixteen) {
-                return $query->where('level_sixteen', $level_sixteen);
-            })
-            ->when(! is_null($level_twenty), function ($query) use ($level_twenty) {
-                return $query->where('level_twenty', $level_twenty);
-            })
-            ->groupBy('global_hero_talents.win_loss', 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'win_loss' => $item->win_loss,
-                    'level_one' => $item->level_one,
-                    'level_four' => $item->level_four,
-                    'level_seven' => $item->level_seven,
-                    'level_ten' => $item->level_ten,
-                    'level_thirteen' => $item->level_thirteen,
-                    'level_sixteen' => $item->level_sixteen,
-                    'level_twenty' => $item->level_twenty,
-                    'games_played' => $item->games_played,
-                ];
-            });
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $data = $this->analyticalDbTalentData($filters, $hero, array_combine(self::PATH_COLUMNS, [$level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty]));
 
         $transformedData = [
             'level_one' => [],
@@ -305,52 +259,8 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             ];
         }
 
-        $buildsData = GlobalHeroTalents::query()
-            ->join('heroesprofile_globals.talent_combinations as talent_combinations', 'talent_combinations.talent_combination_id', '=', 'global_hero_talents.talent_combination_id')
-            ->select('global_hero_talents.win_loss')
-            ->selectRaw('SUM(global_hero_talents.games_played) AS games_played')
-            ->filterByGameVersion($gameVersionIds)
-            ->filterByGameType($gameType)
-            ->filterByHero($hero)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByHeroLevel($heroLevel)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->when(! is_null($level_one), function ($query) use ($level_one) {
-                return $query->where('level_one', $level_one);
-            })
-            ->when(! is_null($level_four), function ($query) use ($level_four) {
-                return $query->where('level_four', $level_four);
-            })
-            ->when(! is_null($level_seven), function ($query) use ($level_seven) {
-                return $query->where('level_seven', $level_seven);
-            })
-            ->when(! is_null($level_ten), function ($query) use ($level_ten) {
-                return $query->where('level_ten', $level_ten);
-            })
-            ->when(! is_null($level_thirteen), function ($query) use ($level_thirteen) {
-                return $query->where('level_thirteen', $level_thirteen);
-            })
-            ->when(! is_null($level_sixteen), function ($query) use ($level_sixteen) {
-                return $query->where('level_sixteen', $level_sixteen);
-            })
-            ->when(! is_null($level_twenty), function ($query) use ($level_twenty) {
-                return $query->where('level_twenty', $level_twenty);
-            })
-            ->groupBy('global_hero_talents.win_loss')
-            ->get()
-            ->map(function ($item) {
-                return (object) [
-                    'win_loss' => $item->win_loss,
-                    'games_played' => $item->games_played,
-                ];
-            });
-
-        $wins = $buildsData->where('win_loss', 1)->sum('games_played');
-        $losses = $buildsData->where('win_loss', 0)->sum('games_played');
+        $wins = $data->where('win_loss', 1)->sum('games_played');
+        $losses = $data->where('win_loss', 0)->sum('games_played');
         $gamesPlayed = $wins + $losses;
         $winRate = $gamesPlayed > 0 ? round(($wins / $gamesPlayed) * 100, 2) : 0;
 
@@ -375,6 +285,42 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             'talentData' => $this->formatTalentData($talents, $transformedData),
             'buildData' => $buildReturnData,
         ] + ($request->boolean('build_paths') ? ['paths' => $this->buildPaths($data)] : []);
+    }
+
+    /**
+     * global_hero_talents from hp.games: a row per player, talents cut off after the first empty level the way the
+     * calculator built talent_combinations (NULL as 0), grouped by result and path.
+     */
+    private function analyticalDbTalentData(AnalyticalDbGlobalFilters $filters, $hero, array $picked)
+    {
+        $paths = [];
+        $previous = null;
+        foreach (self::PATH_COLUMNS as $i => $column) {
+            $paths[] = ($previous ? "if($previous = 0, 0, ifNull($column, 0))" : "ifNull($column, 0)")." AS t$i";
+            $previous = "t$i";
+        }
+
+        $where = $filters->where().' AND hero = '.(int) $hero;
+        foreach (self::PATH_COLUMNS as $i => $column) {
+            if (! is_null($picked[$column])) {
+                $where .= " AND t$i = ".(int) $picked[$column];
+            }
+        }
+
+        return AnalyticalDb::rows(
+            'SELECT winner AS win_loss, '.implode(', ', $paths).", count() AS games_played FROM hp.games WHERE $where
+             GROUP BY win_loss, t0, t1, t2, t3, t4, t5, t6"
+        )->map(fn ($row) => [
+            'win_loss' => (int) $row->win_loss,
+            'level_one' => (int) $row->t0,
+            'level_four' => (int) $row->t1,
+            'level_seven' => (int) $row->t2,
+            'level_ten' => (int) $row->t3,
+            'level_thirteen' => (int) $row->t4,
+            'level_sixteen' => (int) $row->t5,
+            'level_twenty' => (int) $row->t6,
+            'games_played' => (int) $row->games_played,
+        ]);
     }
 
     /**
@@ -487,7 +433,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
         );
     }
 
-    /** The replays behind a talent-builder result, newest first. */
+    /** The replays behind a talent-builder result: the newest 50 of every matching game, one row per player on the hero. */
     private function replayData($hero, $hero_name, $gameVersion, $gameType, $gameMap, $region, $level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty)
     {
         // Every status: older patches' builds still use talents that were since reworked or removed.
@@ -496,55 +442,41 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             ->get()
             ->keyBy('talent_id');
 
-        $replays = Replay::query()
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->select('replay.replayID', 'player.winner')
-            ->whereIn('game_version', $gameVersion)
-            ->whereIn('game_type', $gameType)
-            ->where('hero', $hero)
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($region), function ($query) use ($region) {
-                return $query->whereIn('region', $region);
-            })
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->orderByDesc('replay.game_date')
-        // ->toSql();
-            ->limit(10000)
-            ->get();
+        $gameVersionIds = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
+        if (empty($gameVersionIds)) {
+            return [];
+        }
 
-        $replayIDs = $replays->pluck('replayID')->toArray();
-        $winners = $replays->pluck('winner', 'replayID');
+        $where = 'game_version_id IN ('.AnalyticalDb::ints($gameVersionIds).') AND game_type IN ('.AnalyticalDb::ints($gameType).') AND hero = '.(int) $hero
+            .' AND is_duplicate = 0 AND has_talents = 1';
+        if (! is_null($gameMap)) {
+            $where .= ' AND game_map IN ('.AnalyticalDb::ints($gameMap).')';
+        }
+        if (! is_null($region)) {
+            $where .= ' AND region IN ('.AnalyticalDb::ints($region).')';
+        }
+        foreach (array_combine(self::PATH_COLUMNS, [$level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty]) as $column => $talent) {
+            if (! is_null($talent)) {
+                $where .= " AND $column = ".(int) $talent;
+            }
+        }
 
-        $replayTalents = Talent::select('replayID', 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->whereIn('talents.replayID', $replayIDs)
-            ->when(! is_null($level_one), function ($query) use ($level_one) {
-                return $query->where('level_one', $level_one);
-            })
-            ->when(! is_null($level_four), function ($query) use ($level_four) {
-                return $query->where('level_four', $level_four);
-            })
-            ->when(! is_null($level_seven), function ($query) use ($level_seven) {
-                return $query->where('level_seven', $level_seven);
-            })
-            ->when(! is_null($level_ten), function ($query) use ($level_ten) {
-                return $query->where('level_ten', $level_ten);
-            })
-            ->when(! is_null($level_thirteen), function ($query) use ($level_thirteen) {
-                return $query->where('level_thirteen', $level_thirteen);
-            })
-            ->when(! is_null($level_sixteen), function ($query) use ($level_sixteen) {
-                return $query->where('level_sixteen', $level_sixteen);
-            })
-            ->when(! is_null($level_twenty), function ($query) use ($level_twenty) {
-                return $query->where('level_twenty', $level_twenty);
-            })
-            ->limit(50)
-            ->get();
+        $replayTalents = AnalyticalDb::rows(
+            'SELECT replay_id, winner, '.implode(', ', self::PATH_COLUMNS)." FROM hp.games WHERE $where
+             ORDER BY game_date DESC, replay_id DESC, battletag LIMIT 50"
+        )->map(fn ($row) => [
+            'replayID' => (int) $row->replay_id,
+            'level_one' => $row->level_one,
+            'level_four' => $row->level_four,
+            'level_seven' => $row->level_seven,
+            'level_ten' => $row->level_ten,
+            'level_thirteen' => $row->level_thirteen,
+            'level_sixteen' => $row->level_sixteen,
+            'level_twenty' => $row->level_twenty,
+            'winner' => (int) $row->winner,
+        ]);
 
-        $replayTalents = $replayTalents->map(function ($replay) use ($talentData, $winners) {
-            $replay['winner'] = (int) ($winners[$replay['replayID']] ?? 0);
+        $replayTalents = $replayTalents->map(function ($replay) use ($talentData) {
             $replay['level_one'] = $replay['level_one'] ? ($talentData[$replay['level_one']] ?? null) : null;
             $replay['level_four'] = $replay['level_four'] ? ($talentData[$replay['level_four']] ?? null) : null;
             $replay['level_seven'] = $replay['level_seven'] ? ($talentData[$replay['level_seven']] ?? null) : null;

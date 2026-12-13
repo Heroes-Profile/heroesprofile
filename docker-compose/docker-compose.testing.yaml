@@ -1,4 +1,4 @@
-# Throwaway MySQL for the test suite. Never point this file's port at anything else.
+# Throwaway MySQL and analyticaldb (ClickHouse) for the test suite. Never point these ports at anything else.
 #   docker compose -f docker-compose/docker-compose.testing.yaml up -d
 services:
   mysql-testing:
@@ -19,5 +19,28 @@ services:
       interval: 2s
       retries: 30
 
+  analyticaldb-testing:
+    image: clickhouse/clickhouse-server:26.8
+    container_name: heroesprofile-analyticaldb-testing
+    ports:
+      - 127.0.0.1:18123:8123
+    environment:
+      CLICKHOUSE_DB: hp
+      CLICKHOUSE_USER: testing
+      CLICKHOUSE_PASSWORD: testing
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - analyticaldb_testing_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      timeout: 10s
+      interval: 2s
+      retries: 30
+
 volumes:
   mysql_testing_data:
+  analyticaldb_testing_data:
