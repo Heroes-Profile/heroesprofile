@@ -85,6 +85,11 @@ if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.games')
     $run('db:seed', ['--class' => 'AnalyticalDbGamesSeeder', '--force' => true]);
 }
 
+// Games seeded before the Hero Overview views existed never reached them
+if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.hero_patch_totals')->fetchOne('rows') === 0) {
+    $run('analyticaldb:hero-patch');
+}
+
 if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.experience')->fetchOne('rows') === 0) {
     $run('db:seed', ['--class' => 'AnalyticalDbExperienceSeeder', '--force' => true]);
 }
