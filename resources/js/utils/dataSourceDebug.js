@@ -17,6 +17,11 @@ export function recordDataSource(response) {
   subscribers.forEach((callback) => callback(calls));
 }
 
+// True on develop, test and local: only they send X-Data-Source
+export function dataSourceDebugOn() {
+  return calls.length > 0;
+}
+
 export function subscribeDataSources(callback) {
   subscribers.add(callback);
   callback(calls);
