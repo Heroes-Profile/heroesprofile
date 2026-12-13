@@ -185,32 +185,39 @@
 
       <div class="grid xl:grid-cols-2 gap-6">
         <panel-box :title="$t('Pick & ban order')" :subtitle="$t('How often :hero is picked or banned at each draft slot, and how the team does afterwards.', { hero: $heroName(inputhero) })" link-text="Latest Draft" :link-href="'/Global/Draft/' + encodeURIComponent(inputhero.name)">
-          <table class="w-full rounded-table">
-            <thead>
-              <tr>
-                <th class="text-left">{{ $t('Pick order') }}</th>
-                <th class="text-center">{{ $t('Pick / ban rate at position') }}</th>
-                <th class="text-center">{{ $t('Team win rate') }}</th>
-              </tr>
-            </thead>
-            <tbody class="text-center">
-              <template v-for="phase in draftPhases" :key="phase.label">
+          <div ref="mobileDraft" class="overflow-clip">
+            <table class="w-full rounded-table min-w-[24rem] max-sm:[&_th]:px-2 max-sm:[&_td]:px-2">
+              <thead>
                 <tr>
-                  <td colspan="3" class="px-4 pt-4 pb-2 text-left text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                  <th class="text-left">{{ $t('Pick order') }}</th>
+                  <th class="text-center">{{ $t('Pick / ban rate at position') }}</th>
+                  <th class="text-center">{{ $t('Games') }}</th>
+                  <th class="text-center">{{ $t('Team win rate') }}</th>
                 </tr>
-                <tr v-for="row in phase.rows" :key="row.label">
-                  <td class="text-left">
-                    <span :class="['flex items-center gap-2 border-l-2 pl-2', row.ban ? 'border-red' : 'border-teal']">
-                      <span :class="['px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
-                      <span class="font-semibold">{{ $t(row.ban ? 'Ban :number' : 'Pick :number', { number: row.number }) }}</span>
-                    </span>
-                  </td>
-                  <td><stat-bar :value="maxSlotRate ? (row.rate / maxSlotRate) * 100 : 0" :display-text="row.rate.toFixed(2)" suffix="%" :color="row.ban ? 'red' : 'teal'"></stat-bar></td>
-                  <td :class="['font-semibold tabular-nums', row.win_rate > 50 ? 'text-win' : '']">{{ percent(row.win_rate) }}</td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="text-center">
+                <template v-for="phase in draftPhases" :key="phase.label">
+                  <tr>
+                    <td colspan="4" class="px-4 pt-4 pb-2 text-left text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                  </tr>
+                  <tr v-for="row in phase.rows" :key="row.label">
+                    <td class="text-left">
+                      <span :class="['flex items-center gap-2 border-l-2 pl-2', row.ban ? 'border-red' : 'border-teal']">
+                        <span :class="['max-sm:hidden px-1.5 py-0.5 rounded-[0.25rem] text-2xs font-bold uppercase', row.ban ? 'bg-red/20 text-lred' : 'bg-teal/20 text-lteal']">{{ row.ban ? $t('Ban') : $t('Pick') }}</span>
+                        <span class="font-semibold whitespace-nowrap">{{ $t(row.ban ? 'Ban :number' : 'Pick :number', { number: row.number }) }}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <stat-bar class="max-sm:hidden" :value="maxSlotRate ? (row.rate / maxSlotRate) * 100 : 0" :display-text="row.rate.toFixed(2)" suffix="%" :color="row.ban ? 'red' : 'teal'"></stat-bar>
+                      <span class="sm:hidden font-semibold tabular-nums">{{ percent(row.rate) }}</span>
+                    </td>
+                    <td class="tabular-nums">{{ row.games.toLocaleString('en-US') }}</td>
+                    <td :class="['font-semibold tabular-nums', row.win_rate > 50 ? 'text-win' : '']">{{ percent(row.win_rate) }}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </panel-box>
 
         <!-- Party size with the top builds under it, beside the taller draft table -->
@@ -640,7 +647,7 @@ export default {
         label: phase.label,
         rows: phase.slots.map(([pickNumber, kind, number]) => {
           const row = bySlot[pickNumber];
-          return { label: kind + number, ban: kind === 'Ban', number, rate: row ? row.all_time_rate : 0, win_rate: row ? row.all_time : null };
+          return { label: kind + number, ban: kind === 'Ban', number, rate: row ? row.all_time_rate : 0, games: row?.all_games ?? 0, win_rate: row ? row.all_time : null };
         }),
       }));
     },
@@ -750,7 +757,7 @@ export default {
     this.getData();
   },
   mounted() {
-    this.fitMobileTalents();
+    this.fitMobileRows();
     this.phoneQuery = window.matchMedia('(max-width: 767px)');
     this.onPhoneChange = (event) => { this.phone = event.matches; };
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
@@ -759,7 +766,7 @@ export default {
     this.laptopQuery.addEventListener('change', this.onLaptopChange);
   },
   updated() {
-    this.fitMobileTalents();
+    this.fitMobileRows();
   },
   beforeUnmount() {
     this.phoneQuery?.removeEventListener('change', this.onPhoneChange);
@@ -767,10 +774,12 @@ export default {
     this.cancelTokenSource?.cancel('Request canceled');
   },
   methods: {
-    // On the narrowest phones a build's talents are wider than its card; shrink that row to fit, as the Talents page does
-    fitMobileTalents() {
+    // Keep the draft table and each build inside their cards on narrow phones.
+    fitMobileRows() {
       this.$nextTick(() => {
         if (!window.matchMedia('(max-width: 767px)').matches) return;
+        const draft = this.$refs.mobileDraft;
+        if (draft) scaleTableToFit(draft.firstElementChild, draft);
         (this.$refs.mobiletalents || []).forEach(box => scaleTableToFit(box.firstElementChild, box));
       });
     },

@@ -294,9 +294,16 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
         }
 
         $draft = [];
+        $allDrafts = $patches->sum('replays_with_draft');
         foreach (range(0, 15) as $pickNumber) {
             $ban = in_array($pickNumber, [0, 1, 2, 3, 9, 10]);
-            $draft[] = ['pick_number' => $pickNumber, 'all_time_rate' => round($random() * ($ban ? 12 : 6), 2), 'all_time' => round(44 + $random() * 12, 2)];
+            $rate = round($random() * ($ban ? 12 : 6), 2);
+            $draft[] = [
+                'pick_number' => $pickNumber,
+                'all_games' => (int) round($allDrafts * $rate / 100),
+                'all_time_rate' => $rate,
+                'all_time' => round(44 + $random() * 12, 2),
+            ];
         }
 
         $party = [];
@@ -379,6 +386,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'pick_number' => (int) $pickNumber,
                 'rate' => $latestDrafts > 0 ? round($nowGames / $latestDrafts * 100, 2) : 0,
                 'win_rate' => $nowGames > 0 ? round($now->wins / $nowGames * 100, 2) : null,
+                'all_games' => $allGames,
                 'all_time_rate' => $allDrafts > 0 ? round($allGames / $allDrafts * 100, 2) : 0,
                 'all_time' => $allGames > 0 ? round($slot->sum('wins') / $allGames * 100, 2) : null,
             ];

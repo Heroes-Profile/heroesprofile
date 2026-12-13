@@ -78,25 +78,16 @@
           <div id="table-container" ref="tablecontainer" class="overflow-clip">
             <!-- Fixed columns never overflow, so on phones it's laid out wide and scaleTableToFit shrinks it -->
             <table class="max-md:min-w-[60rem] w-full rounded-table table-fixed" ref="responsivetable">
-              <colgroup v-if="showWinRateChange">
+              <colgroup>
                 <col class="w-[15%]">
-                <col class="w-[33%]">
-                <col class="w-[13%]">
-                <col class="w-[13%]">
-                <col class="w-[13%]">
-                <col class="w-[13%]">
-              </colgroup>
-              <colgroup v-else>
-                <col class="w-[15%]">
-                <col class="w-[40%]">
-                <col class="w-[15%]">
-                <col class="w-[15%]">
-                <col class="w-[15%]">
+                <col :class="showWinRateChange ? 'w-[25%]' : 'w-[33%]'">
+                <col :span="showWinRateChange ? 5 : 4">
               </colgroup>
               <thead>
                 <tr>
                   <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Pick order') }}</th>
                   <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Pick / ban rate at position') }}</th>
+                  <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Games') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team wins') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team losses') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team win rate') }}</th>
@@ -106,7 +97,7 @@
               <tbody>
                 <template v-for="phase in phases" :key="phase.label">
                   <tr>
-                    <td :colspan="showWinRateChange ? 6 : 5" class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                    <td :colspan="showWinRateChange ? 7 : 6" class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
                   </tr>
                   <tr v-for="row in phase.rows" :key="row.pick_number">
                     <td class="py-2.5 px-4">
@@ -116,6 +107,7 @@
                       </span>
                     </td>
                     <td class="py-2.5 px-4"><stat-bar :value="maxPopularity ? (row.popularity / maxPopularity) * 100 : 0" :display-text="row.popularity.toFixed(2)" suffix="%" :color="row.ban ? 'red' : 'teal'"></stat-bar></td>
+                    <td class="py-2.5 px-4 text-center tabular-nums">{{ row.games_played.toLocaleString('en-US') }}</td>
                     <td class="py-2.5 px-4 text-center tabular-nums">{{ row.wins.toLocaleString('en-US') }}</td>
                     <td class="py-2.5 px-4 text-center tabular-nums">{{ row.losses.toLocaleString('en-US') }}</td>
                     <td :class="['py-2.5 px-4 text-center font-semibold tabular-nums', row.win_rate > 50 ? 'text-win' : '']">{{ row.win_rate.toFixed(2) }}%</td>
@@ -159,16 +151,14 @@
           <table class="w-full rounded-table table-fixed">
             <colgroup>
               <col class="w-[15%]">
-              <col class="w-[33%]">
-              <col class="w-[13%]">
-              <col class="w-[13%]">
-              <col class="w-[13%]">
-              <col class="w-[13%]">
+              <col class="w-[25%]">
+              <col span="5">
             </colgroup>
             <thead>
               <tr>
                 <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Pick order') }}</th>
                 <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Pick / ban rate at position') }}</th>
+                <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Games') }}</th>
                 <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team wins') }}</th>
                 <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team losses') }}</th>
                 <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Team win rate') }}</th>
@@ -178,7 +168,7 @@
             <tbody>
               <template v-for="phase in skeletonPhases" :key="phase.label">
                 <tr>
-                  <td colspan="6" class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                  <td colspan="7" class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
                 </tr>
                 <tr v-for="slot in phase.slots" :key="slot">
                   <td class="py-2.5 px-4">
@@ -188,6 +178,7 @@
                     </span>
                   </td>
                   <td class="py-2.5 px-4"><stat-bar value="0" display-text="" :hide-value="true"></stat-bar></td>
+                  <td class="py-2.5 px-4 text-center"><span class="skeleton-text">000</span></td>
                   <td class="py-2.5 px-4 text-center"><span class="skeleton-text">00</span></td>
                   <td class="py-2.5 px-4 text-center"><span class="skeleton-text">00</span></td>
                   <td class="py-2.5 px-4 text-center font-semibold"><span class="skeleton-text">00.00%</span></td>
@@ -374,9 +365,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             this.cancelTokenSource = null;
             this.isLoading = false;
             this.$nextTick(() => {
-              if (window.matchMedia('(max-width: 767px)').matches) {
-                scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
-              }
+              scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
             });
           }
         }

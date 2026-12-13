@@ -160,6 +160,34 @@ test('Drafter: bans can be skipped in either phase and undone or reset', async (
     expect(watch.problems).toEqual([]);
 });
 
+test('Hero Overview: each draft slot shows its game count across the selected patches', async ({ page }) => {
+    const response = page.waitForResponse('**/api/v2/global/hero/overview');
+    const watch = await open(page, '/Global/Hero/Abathur');
+    const { draft } = await (await response).json();
+    expect(draft.length).toBeGreaterThan(0);
+
+    const table = page.getByRole('table').filter({ hasText: 'Pick order' });
+    await expect(table.getByRole('columnheader', { name: 'Games', exact: true })).toBeVisible();
+    const counts = Array(16).fill('0');
+    for (const slot of draft) counts[slot.pick_number] = slot.all_games.toLocaleString('en-US');
+    await expect(table.locator('tbody tr td:nth-child(3)')).toHaveText(counts);
+    expect(watch.problems).toEqual([]);
+});
+
+test('Draft Stats: games played includes both wins and losses', async ({ page }) => {
+    const watch = await open(page, '/Global/Draft/Abathur?timeframe_type=minor&timeframe=2.55.4.91418');
+    const table = page.getByRole('table').filter({ hasText: 'Pick order' });
+    await expect(table.getByRole('columnheader', { name: 'Games', exact: true })).toBeVisible();
+    const rows = table.locator('tbody tr').filter({ has: page.locator('td:nth-child(3)') });
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const row of await rows.all()) {
+        const cells = await row.getByRole('cell').allTextContents();
+        const [games, wins, losses] = cells.slice(2, 5).map(value => Number(value.replaceAll(',', '')));
+        expect(games).toBe(wins + losses);
+    }
+    expect(watch.problems).toEqual([]);
+});
+
 test('Leaderboard: Type decides which dropdowns show', async ({ page }) => {
     const watch = await open(page, '/Global/Leaderboard?type=Hero');
     let filters = (await readFilters(page)).map(f => f.text);
