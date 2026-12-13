@@ -118,6 +118,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
 
     public function test_a_stale_result_is_served_while_a_refresh_is_queued(): void
     {
+        $this->treatEverySeededBuildAsPlayed();
         // Only the live (newest) patch goes stale; older ones are cached without a freshness window
         $request = $this->heroStatsRequest(['timeframe' => [self::MATCHUP_TALENTS_GAME_VERSION]]);
 
@@ -176,6 +177,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
 
     public function test_an_api_group_by_map_call_answers_every_map_directly(): void
     {
+        $this->treatEverySeededBuildAsPlayed();
         // group_by_map only takes builds from the last six months: the newest seeded patch, released a month ago
         SeasonGameVersion::where('game_version', self::MATCHUP_TALENTS_GAME_VERSION)->update(['date_added' => now()->subMonth(), 'patch_release_date' => now()->subMonth()]);
 
@@ -199,6 +201,12 @@ class GlobalAsyncQueryTest extends FeatureTestCase
         TimingOutGlobalHeroStatsController::$timeOut = true;
         $this->getJson($url)->assertStatus(422)->assertJsonPath('error.code', 'query_too_large');
         $this->assertSame([], $this->cloudTasks->queued);
+    }
+
+    // The seeded games are all on one build; these tests need the newest seeded build to be selectable
+    private function treatEverySeededBuildAsPlayed(): void
+    {
+        Cache::memo()->put('played_game_version_ids', SeasonGameVersion::pluck('id')->map(fn ($id) => (int) $id)->all(), 600);
     }
 
     public function test_polling_an_unknown_job(): void

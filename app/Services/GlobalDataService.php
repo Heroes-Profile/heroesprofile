@@ -678,7 +678,7 @@ class GlobalDataService
 
     public function getDefaultTimeframe()
     {
-        return SeasonGameVersion::select('game_version')->where('valid_globals', 1)->orderBy('major', 'DESC')->orderBy('minor', 'DESC')->orderBy('patch', 'DESC')->orderBy('build', 'DESC')->first()->game_version;
+        return SeasonGameVersion::select('game_version')->played()->orderBy('major', 'DESC')->orderBy('minor', 'DESC')->orderBy('patch', 'DESC')->orderBy('build', 'DESC')->first()->game_version;
     }
 
     public function getDefaultBuildType()
@@ -698,7 +698,9 @@ class GlobalDataService
     public function getLatestPatch()
     {
         return Cache::memo()->remember('global_latest_patch', 300, function () {
-            return SeasonGameVersion::orderBy('id', 'desc')->limit(1)->value('game_version');
+            // By version, not id: ids weren't always added in release order
+            return SeasonGameVersion::orderBy('major', 'desc')->orderBy('minor', 'desc')->orderBy('patch', 'desc')->orderBy('build', 'desc')
+                ->limit(1)->value('game_version');
         });
     }
 
@@ -1717,9 +1719,22 @@ class GlobalDataService
      *
      * @return array<int, string>
      */
+    /**
+     * season_game_versions ids of the builds with games in hp.games (custom games aside). Takes ClickHouse ~0.4 s, so
+     * kept 10 minutes: a new build shows up in the filters within 10 minutes of its first game.
+     *
+     * @return array<int>
+     */
+    public function playedGameVersionIds(): array
+    {
+        return Cache::memo()->remember('played_game_version_ids', 600, fn () => AnalyticalDb::rows(
+            'SELECT DISTINCT game_version_id FROM hp.games WHERE game_type != 0'
+        )->map(fn ($row) => (int) $row->game_version_id)->all());
+    }
+
     public function queryableGameVersions(?string $minimum = null): array
     {
-        $query = SeasonGameVersion::select('game_version')->where('valid_globals', 1);
+        $query = SeasonGameVersion::select('game_version')->played();
 
         return $this->applyVersionFilter($query, $minimum ?? self::MINIMUM_GLOBALS_PATCH)
             ->orderBy('major', 'DESC')
@@ -1733,7 +1748,7 @@ class GlobalDataService
     /**
      * Patches that global statistics will actually accept, as full rows.
      *
-     * Back to the oldest any endpoint accepts, plus `valid_globals`. Endpoints
+     * Back to the oldest any endpoint accepts, builds with games only. Endpoints
      * differ in how far back they go, so the public `/patches` endpoint lists each
      * one's oldest patch beside this. getPatches() stays unfiltered for the site's
      * own use.
@@ -1742,7 +1757,7 @@ class GlobalDataService
     {
         return Cache::memo()->remember('global_patches_queryable_oldest', 600, function () {
             return $this->applyVersionFilter(
-                SeasonGameVersion::where('valid_globals', 1),
+                SeasonGameVersion::played(),
                 self::MINIMUM_GLOBALS_PATCH_OLDEST
             )
                 ->orderBy('major', 'DESC')
@@ -1867,7 +1882,7 @@ class GlobalDataService
         ];
 
         $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')
-            ->where('valid_globals', 1);
+            ->played();
 
         $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')
@@ -1886,7 +1901,7 @@ class GlobalDataService
             });
 
         $timeframesGroupedQuery = SeasonGameVersion::select('game_version')
-            ->where('valid_globals', 1);
+            ->played();
 
         $filterData->timeframes_grouped = $this->applyVersionFilter($timeframesGroupedQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')
@@ -1910,7 +1925,7 @@ class GlobalDataService
             });
 
         $timeframesSubGroupedQuery = SeasonGameVersion::select('game_version')
-            ->where('valid_globals', 1);
+            ->played();
 
         $filterData->timeframes_sub_grouped = $this->applyVersionFilter($timeframesSubGroupedQuery, $filtersMinimumPatch)
             ->orderBy('major', 'DESC')

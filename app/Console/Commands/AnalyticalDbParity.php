@@ -6,20 +6,37 @@ use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\Global as GlobalControllers;
 use App\Http\Controllers\MatchSearchController;
 use App\Http\Controllers\SingleMatchController;
+use App\Http\Controllers\Tools\ActivityGraphsController;
 use App\Http\Controllers\V1\Player as V1Player;
 use App\Http\Controllers\V2\Player;
+use App\Http\Controllers\XalatathRecapController;
+use App\Models\GameType;
+use App\Models\Map;
+use App\Models\Replay;
+use App\Models\SeasonGameVersion;
 use App\Parity\Legacy;
+use App\Services\AnalyticsReplayService;
+use App\Services\AnalyticsService;
+use App\Services\Api\RealRankService;
 use App\Services\Api\ReplayIndexService;
+use App\Services\Api\ReplayUploadService;
 use App\Services\GlobalDataService;
+use App\Services\PlayerLobbyStatsService;
+use App\Services\PlayerMmrService;
 use App\Support\AnalyticalDb;
+use Carbon\Carbon;
+use Illuminate\Cache\CacheManager;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Sends the same requests through the pre-port controllers (App\Parity\Legacy, MySQL) and the current ones
  * (analyticaldb) and compares the answers. Run where both databases are reachable; it only reads.
+ *
+ * Not covered: MatchPredictionGameController and RandomizeMeController pick games at random, so two runs never match.
  */
 class AnalyticalDbParity extends Command
 {
@@ -30,7 +47,8 @@ class AnalyticalDbParity extends Command
         {--only= : case names containing this text}
         {--hero=Abathur : the hero for the global pages that take one}
         {--patch= : patch for the global pages (default: the newest)}
-        {--out= : write the full report (JSON) here}';
+        {--out= : write the full report (JSON) here}
+        {--raw : with --out, keep both answers of every case that differs}';
 
     protected $description = 'Compare the MySQL (pre-port) and analyticaldb answers of the ported pages';
 
@@ -212,6 +230,57 @@ class AnalyticalDbParity extends Command
         $cases[] = ['name' => "{$who}: battletag search", 'old' => [Legacy::class, 'BattletagSearchController', 'battletagSearch'],
             'new' => [null, BattletagSearchController::class, 'battletagSearch'], 'params' => ['userinput' => $player['battletag']]];
 
+        return array_merge($cases, $this->playerServiceCases($player, $who, $latestReplay));
+    }
+
+    /** Services and pages outside the player controllers that read a player's games: Analytics, pre-match, the API's MMR, the Xal'atath recap */
+    private function playerServiceCases(array $player, string $who, $latestReplay): array
+    {
+        $blizzId = $player['blizz_id'];
+        $region = $player['region'];
+        $case = fn ($name, $params, $old, $new) => ['name' => "{$who}: {$name}", 'params' => $params, 'old' => $old, 'new' => $new];
+        $noFilters = ['game_types' => [], 'maps' => [], 'hero' => 0];
+
+        // Analytics: only the game lookups; nothing here reaches BigQuery or queues a parse
+        $cases = [
+            $case('analytics season games', [],
+                fn () => app(Legacy\AnalyticsService::class)->seasonGameIds($blizzId, $region),
+                fn () => $this->invoke(app(AnalyticsService::class), 'seasonGames', $blizzId, $region)),
+            $case('analytics status', [],
+                fn () => app(Legacy\AnalyticsService::class)->status($blizzId, $region),
+                fn () => app(AnalyticsService::class)->status($blizzId, $region)),
+            $case('analytics games', $noFilters,
+                fn ($p) => app(Legacy\AnalyticsReplayService::class)->games($blizzId, $region, $p),
+                fn ($p) => app(AnalyticsReplayService::class)->games($blizzId, $region, $p)),
+        ];
+        if ($latestReplay) {
+            $cases[] = $case("analytics game {$latestReplay}", ['replayID' => $latestReplay],
+                fn ($p) => app(Legacy\AnalyticsReplayService::class)->game($blizzId, $region, $p['replayID']),
+                fn ($p) => app(AnalyticsReplayService::class)->game($blizzId, $region, $p['replayID']));
+        }
+
+        // Pre-match recent form; the current service caches, so it runs on an empty cache
+        $lobby = collect([(object) ['blizz_id' => $blizzId, 'region' => $region]]);
+        $cases[] = $case('pre-match recent games', [],
+            fn () => app(Legacy\PlayerLobbyStatsService::class)->recentGames($lobby),
+            fn () => $this->uncached(fn () => app(PlayerLobbyStatsService::class)->recentGames($lobby)));
+
+        $recent = fn ($class) => fn () => collect([1, 2, 3, 4, 5, 6])
+            ->mapWithKeys(fn ($type) => [$type => $this->invoke(app($class), 'recentGames', $type, $blizzId, $region)])->all();
+        $cases[] = $case('api mmr recent games', [], $recent(Legacy\PlayerMmrService::class), $recent(PlayerMmrService::class));
+
+        // The recap card's reads, per page mode, for this player as if signed in
+        $user = (object) ['blizz_id' => $blizzId, 'region' => $region];
+        $startsAt = Carbon::parse(config('global.xalatath_event.starts_at'));
+        $endsAt = app(GlobalDataService::class)->getXalatathEventEndsAt() ?? now();
+        $recap = fn ($class) => fn () => [
+            'faced' => $this->invoke(app($class), 'facedXalatath', $user, $startsAt, $endsAt),
+            'views' => collect(['all' => null, '1' => 1, '5' => 5, '6' => 6])
+                ->map(fn ($gameType) => $this->invoke(app($class), 'contributionView', $user, $startsAt, $endsAt, $gameType))->all(),
+        ];
+        $cases[] = $case('xalatath recap', ['starts_at' => $startsAt->toDateTimeString(), 'ends_at' => $endsAt->toDateTimeString()],
+            $recap(Legacy\XalatathRecapController::class), $recap(XalatathRecapController::class));
+
         return $cases;
     }
 
@@ -281,6 +350,19 @@ class AnalyticalDbParity extends Command
         $case = fn ($name, $controller, $method, $params = []) => ['name' => "global {$name} ({$version})",
             'old' => [Legacy::class, "Global\\{$controller}", $method], 'new' => [GlobalControllers::class, $controller, $method], 'params' => $params + $base];
 
+        // Old: the global_hero_change table (one unfiltered patch + game type); new: the previous patch with the same filters
+        $change = fn ($namespace, $controller) => fn ($p) => collect($this->answer([$namespace, $controller, 'executeGlobalHeroData'], $p)['data'] ?? [])
+            ->pluck('win_rate_change', 'name')->all();
+
+        // Hero Overview, the patch and the two before it. The MySQL hero_patch_* tables' backfill never finished, so older
+        // patches may legitimately differ from hp.hero_patch_*
+        $versionId = DB::table('season_game_versions')->where('game_version', $version)->value('id');
+        $overview = DB::table('season_game_versions')->where('id', '<=', $versionId)->orderByDesc('id')->limit(3)->pluck('game_version')
+            ->map(fn ($patch) => ['name' => "global hero overview {$hero} ({$patch})", 'params' => ['hero' => $hero, 'game_type' => ['sl'],
+                'timeframe_type' => 'minor', 'timeframe' => [$patch]],
+                'old' => [Legacy::class, 'Global\\GlobalHeroOverviewController', 'getData'], 'new' => [GlobalControllers::class, 'GlobalHeroOverviewController', 'getData']])
+            ->all();
+
         return [
             $case('hero sl', 'GlobalHeroStatsController', 'executeGlobalHeroData'),
             $case('hero qm', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['game_type' => ['qm']]),
@@ -306,6 +388,15 @@ class AnalyticalDbParity extends Command
             $case('drafter compositions', 'GlobalDrafterController', 'executeCompositionData'),
             $case('party 5 solo vs 5 solo', 'GlobalPartyStatsController', 'executePartyStats', ['teamoneparty' => '00005', 'teamtwoparty' => '00005']),
             $case('party all', 'GlobalPartyStatsController', 'executePartyStats'),
+            // By real Storm League rank (rank_source sl): the calculator's *_real_rank tables vs hp.games with hp.real_ranks
+            $case('hero sl real rank', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => null]),
+            $case('hero sl real rank diamond master', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => ['diamond', 'master']]),
+            $case('hero sl real rank kills ban phases', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => ['gold'], 'statfilter' => 'kills', 'ban_phases' => 1]),
+            $case("talents {$hero} sl real rank", 'GlobalTalentStatsController', 'executeGlobalHeroTalentData', ['hero' => $hero, 'rank_source' => 'sl', 'sl_rank' => null]),
+            $case("talent builds {$hero} popular sl real rank", 'GlobalTalentStatsController', 'executeGlobalHeroTalentBuildData', ['hero' => $hero, 'talentbuildtype' => 'Popular', 'rank_source' => 'sl', 'sl_rank' => null]),
+            $case("draft {$hero} sl real rank", 'GlobalDraftController', 'executeDraftData', ['hero' => $hero, 'rank_source' => 'sl', 'sl_rank' => null]),
+            ['name' => "global hero sl win rate change ({$version})", 'params' => $base, 'old' => $change(Legacy::class, 'Global\\GlobalHeroStatsController'), 'new' => $change(GlobalControllers::class, 'GlobalHeroStatsController')],
+            ...$overview,
             ...$this->matchCases(),
         ];
     }
@@ -332,7 +423,123 @@ class AnalyticalDbParity extends Command
                 'old' => fn ($p) => app(Legacy\GlobalData::class)->getReplayBans($p['replayID']), 'new' => fn ($p) => app(GlobalDataService::class)->getReplayBans($p['replayID'])],
             ['name' => "draft {$sl}", 'params' => ['replayID' => $sl],
                 'old' => fn ($p) => app(Legacy\GlobalData::class)->getReplayDraftOrder($p['replayID']), 'new' => fn ($p) => app(GlobalDataService::class)->getReplayDraftOrder($p['replayID'])],
+            ...$this->gameLookupCases($newest, $sl ?: $newest),
         ];
+    }
+
+    /**
+     * One game's lookups outside the pages (the Storm League game, or the newest when there's none): Analytics, real rank,
+     * downloads, the uploader's duplicate check, and the
+     * Activity Graphs player count for the newest game's month. Where the lookup sits inside a method that also reads
+     * BigQuery, a file or the bucket, the new side runs the ported lines on their own.
+     */
+    private function gameLookupCases(int $newest, int $game): array
+    {
+        $case = fn ($name, $old, $new) => ['name' => "{$name} {$game}", 'params' => ['replayID' => $game], 'old' => $old, 'new' => $new];
+        $sorted = fn (array $values) => collect($values)->sort()->values()->all();
+
+        $cases = [
+            $case('analytics season game', fn ($p) => app(Legacy\AnalyticsReplayService::class)->isSeasonGame($p['replayID']),
+                fn ($p) => app(AnalyticsReplayService::class)->isSeasonGame($p['replayID'])),
+            // AnalyticsPerformanceService::build()
+            $case('analytics performance game', function ($p) use ($sorted) {
+                $lookup = app(Legacy\AnalyticsPerformanceService::class)->game($p['replayID']);
+
+                return ['replay' => $lookup['replay'], 'heroes' => $sorted($lookup['heroes'])];
+            }, function ($p) use ($sorted) {
+                $replay = AnalyticalDb::rows("SELECT toString(game_date) AS game_date, game_map, game_version_id FROM hp.games WHERE replay_id = {$p['replayID']} LIMIT 1")->first();
+                if ($replay) {
+                    $replay->game_version = SeasonGameVersion::whereKey($replay->game_version_id)->value('game_version');
+                    unset($replay->game_version_id);
+                }
+                $heroes = AnalyticalDb::rows("SELECT DISTINCT hero FROM hp.games WHERE replay_id = {$p['replayID']}")->map(fn ($row) => (int) $row->hero)->all();
+
+                return ['replay' => $replay, 'heroes' => $sorted($heroes)];
+            }),
+            // AnalyticsReplayService::replay() and trim()
+            $case('analytics viewer game', function ($p) {
+                $legacy = app(Legacy\AnalyticsReplayService::class);
+                [$replay, $rows] = $legacy->trimRows($p['replayID']);
+
+                return ['region' => $legacy->region($p['replayID']), 'replay' => $replay, 'players' => $rows];
+            }, function ($p) {
+                $players = AnalyticalDb::rows("SELECT toString(game_date) AS game_date, game_type, game_map, blizz_id, hero, team, winner, battletag AS player_id
+                    FROM hp.games WHERE replay_id = {$p['replayID']}");
+                $replay = $players->first();
+                $names = DB::connection('heroesprofile')->table('battletags')->whereIn('player_id', $players->pluck('player_id')->all())
+                    ->get(['player_id', 'battletag', 'opt_out'])->keyBy('player_id');
+
+                return [
+                    'region' => AnalyticalDb::gameValue($p['replayID'], 'region'),
+                    'replay' => $replay ? ['game_date' => $replay->game_date, 'game_type' => $replay->game_type, 'game_map' => $replay->game_map] : null,
+                    'players' => $players->map(fn ($row) => ['blizz_id' => $row->blizz_id, 'hero' => $row->hero, 'team' => $row->team, 'winner' => $row->winner,
+                        'battletag' => $names->get($row->player_id)?->battletag, 'opt_out' => $names->get($row->player_id)?->opt_out])->keyBy('blizz_id'),
+                ];
+            }),
+            $case('real rank players and date', fn ($p) => $this->realRank(app(Legacy\RealRankService::class), $p['replayID']),
+                fn ($p) => $this->realRank(app(RealRankService::class), $p['replayID'])),
+            // ReplayDownloadService::download() and SiteReplayDownloadService::standardReplay() share the line
+            $case('replay download date_added', fn ($p) => Replay::where('replayID', $p['replayID'])->value('date_added'),
+                fn ($p) => AnalyticalDb::gameValue($p['replayID'], 'toString(date_added)')),
+        ];
+
+        // The game as the uploader's parse would describe it, so both checks find it
+        $rows = AnalyticalDb::rows("SELECT blizz_id, region, toString(game_date) AS game_date, game_length, game_type, game_map FROM hp.games WHERE replay_id = $game");
+        if ($first = $rows->first()) {
+            $parsed = [
+                'players' => $rows->map(fn ($row) => ['blizz_id' => (int) $row->blizz_id, 'region' => (int) $row->region])->all(),
+                'game_date' => $first->game_date,
+                'length' => (int) $first->game_length,
+                'game_mode' => GameType::where('type_id', $first->game_type)->value('name'),
+                'map' => Map::where('map_id', $first->game_map)->value('name'),
+            ];
+            $cases[] = $case('upload same game check', fn () => $this->invoke(app(Legacy\ReplayUploadService::class), 'sameGameReplayID', $parsed),
+                fn () => $this->invoke(app(ReplayUploadService::class), 'sameGameReplayID', $parsed));
+        }
+
+        $date = AnalyticalDb::gameValue($newest, 'toString(game_date)');
+        if ($date) {
+            $month = Carbon::parse($date);
+            $players = fn ($class, $gameType, $region) => fn () => $this->invoke(app($class), 'queryUniquePlayers',
+                $month->copy()->startOfMonth(), $month->copy()->endOfMonth(), $gameType, $region);
+            foreach (['all' => [null, null], 'sl' => [[5], null], 'qm NA' => [[1], [1]]] as $name => [$gameType, $region]) {
+                $cases[] = ['name' => "activity graph players {$name} ".$month->format('Y-m'), 'params' => compact('gameType', 'region'),
+                    'old' => $players(Legacy\Tools\ActivityGraphsController::class, $gameType, $region),
+                    'new' => $players(ActivityGraphsController::class, $gameType, $region)];
+            }
+        }
+
+        return $cases;
+    }
+
+    /** RealRankService's replay players and game date */
+    private function realRank(object $service, int $replayID): array
+    {
+        return ['players' => $this->invoke($service, 'replayPlayers', $replayID), 'game_date' => $this->invoke($service, 'gameDate', $replayID)?->toDateTimeString()];
+    }
+
+    /** A private method's answer, for a part compared on its own */
+    private function invoke(object $object, string $method, mixed ...$args): mixed
+    {
+        return (new \ReflectionMethod($object, $method))->invoke($object, ...$args);
+    }
+
+    /** Runs $call on an empty cache of its own, so a service that caches neither reads nor fills the real one */
+    private function uncached(\Closure $call): mixed
+    {
+        $cache = Cache::getFacadeRoot();
+        Cache::swap(new class(app()) extends CacheManager
+        {
+            public function getDefaultDriver()
+            {
+                return 'array';
+            }
+        });
+        try {
+            return $call();
+        } finally {
+            Cache::swap($cache);
+        }
     }
 
     private function runCase(array $case): array
@@ -360,6 +567,10 @@ class AnalyticalDbParity extends Command
             $orderOnly = $this->canonical($old) === $this->canonical($new);
             $result['status'] = $orderOnly ? 'order' : 'different';
             $result['differences'] = $orderOnly ? ['same values, different order (first: '.$differences[0].')'] : $differences;
+            if ($this->option('raw')) {
+                $result['old'] = $old;
+                $result['new'] = $new;
+            }
         }
 
         return $result;

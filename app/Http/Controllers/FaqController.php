@@ -14,7 +14,7 @@ class FaqController extends Controller
     public function show(Request $request)
     {
         $versions = DB::table('season_game_versions')
-            ->where('valid_globals', 1)
+            ->whereIn('id', $this->globalDataService->playedGameVersionIds())
             ->orderBy('patch_release_date')
             ->orderBy('id')
             ->get(['id', 'season', 'game_version', 'patch_release_date', 'patch_notes_url'])

@@ -104,8 +104,56 @@ class FriendFoeController extends Controller
             ];
         }
 
-        return response()->json($this->buildResponse(
-            $this->mergeRows(null, $this->analyticalDbRows($request), $request['blizz_id']), $request['region']));
+        $rows = $this->knownRows($this->analyticalDbRows($request), (int) $request['blizz_id'], (int) $request['region']);
+
+        return response()->json($this->buildResponse($this->mergeRows(null, $rows, $request['blizz_id']), $request['region']));
+    }
+
+    /**
+     * Rows whose battletag is in battletags, as fetchRows' inner join, checked only for the players who can reach
+     * the shown 50: a heavy player has tens of thousands of team-mates, and 10,000 ids take MySQL ~1.5 s.
+     * A player's rows only lose games here, so once 50 shown players have more games than any unchecked one
+     * could, the rest can't make the list.
+     */
+    private function knownRows($rows, int $blizzId, int $region)
+    {
+        $byPlayer = [];
+        foreach ($rows as $row) {
+            if ($row->blizz_id != $blizzId) {
+                $byPlayer[$row->blizz_id][] = $row;
+            }
+        }
+        $upperBound = array_map(fn ($playerRows) => array_sum(array_column($playerRows, 'total')), $byPlayer);
+        arsort($upperBound);
+        $candidates = array_keys($upperBound);
+
+        $kept = [];
+        $checked = [];
+        for ($next = 0; $next < count($candidates); $next += 100) {
+            $batch = array_slice($candidates, $next, 100);
+            $known = DB::table('battletags')
+                ->whereIn('player_id', collect($batch)->flatMap(fn ($id) => array_column($byPlayer[$id], 'battletag'))->unique()->values()->all())
+                ->pluck('player_id')
+                ->flip();
+            foreach ($batch as $id) {
+                $checked[$id] = 0;
+                foreach ($byPlayer[$id] as $row) {
+                    if (isset($known[$row->battletag])) {
+                        $kept[spl_object_id($row)] = true;
+                        $checked[$id] += $row->total;
+                    }
+                }
+            }
+
+            $unchecked = $upperBound[$candidates[$next + 100] ?? null] ?? 0;
+            $sure = array_filter($checked, fn ($games, $id) => $games > $unchecked && ! $this->globalDataService->isHiddenFrom($id, $region), ARRAY_FILTER_USE_BOTH);
+            if (count($sure) >= 50) {
+                break;
+            }
+        }
+
+        // In the query's order, so ties fall as before
+        return $rows->filter(fn ($row) => isset($kept[spl_object_id($row)]))->values();
     }
 
     /**
@@ -134,15 +182,9 @@ class FriendFoeController extends Controller
             ? " AND (team, party) IN (SELECT team, party FROM hp.games WHERE {$where})"
             : '';
 
-        $rows = AnalyticalDb::rows('SELECT team, hero, winner, blizz_id, battletag, count() AS total FROM hp.games
+        return AnalyticalDb::rows('SELECT team, hero, winner, blizz_id, battletag, count() AS total FROM hp.games
             WHERE (replay_id, team) IN (SELECT replay_id, '.($friend ? 'team' : 'toUInt8(1 - team)')." FROM hp.games WHERE {$where}){$byParty}
             GROUP BY team, hero, winner, blizz_id, battletag ORDER BY team, min((replay_id, player_order))");
-
-        $known = $rows->pluck('battletag')->unique()->chunk(10000)
-            ->flatMap(fn ($ids) => DB::table('battletags')->whereIn('player_id', $ids->values()->all())->pluck('player_id'))
-            ->flip();
-
-        return $rows->filter(fn ($row) => isset($known[$row->battletag]))->values();
     }
 
     public function executeFriendFoeData(Request $request)

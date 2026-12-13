@@ -3,10 +3,45 @@
 namespace App\Http\Controllers\Global\Concerns;
 
 use App\Models\SeasonGameVersion;
+use App\Services\GlobalDataService;
 
 // Change values come from CalculateChange, which only covers one unfiltered patch + game type, and skips Unranked Draft.
+// analyticaldb pages instead compare against previousGameVersionIds() with the same filters.
 trait ResolvesStatChange
 {
+    /**
+     * The period a change compares against: as many timeframes, at the same level (builds, sub patches or majors), as
+     * were picked, just before the earliest picked one. Its season_game_versions ids, or null when there's nothing before.
+     */
+    protected function previousGameVersionIds($timeframeType, $timeframes): ?array
+    {
+        $timeframes = array_values(array_filter((array) $timeframes));
+        if ($timeframes === []) {
+            return null;
+        }
+
+        // Each queryable build as the code it has at this level: the build itself, or its first parts (2.57 / 2.57.1)
+        $parts = $timeframeType === 'minor' ? null : count(explode('.', $timeframes[0]));
+        $versions = $this->globalDataService->queryableGameVersions(GlobalDataService::MINIMUM_GLOBALS_PATCH_OLDEST);
+        usort($versions, 'version_compare');
+        $codes = array_values(array_unique(array_map(
+            fn ($version) => $parts === null ? $version : implode('.', array_slice(explode('.', $version), 0, $parts)),
+            $versions
+        )));
+
+        $positions = array_keys(array_intersect($codes, $timeframes));
+        if ($positions === [] || min($positions) === 0) {
+            return null;
+        }
+        $earliest = min($positions);
+        $previous = array_slice($codes, max(0, $earliest - count($timeframes)), min(count($timeframes), $earliest));
+
+        $ids = SeasonGameVersion::whereIn('game_version', $this->globalDataService->getTimeframeFilterValues($timeframeType, $previous))
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        return $ids ?: null;
+    }
+
     private function checkIfChange($timeframe, $region, $game_type, $map, $league_tier, $hero_league_tier, $role_league_tier, $hero_level)
     {
         $timeframe = (array) $timeframe;

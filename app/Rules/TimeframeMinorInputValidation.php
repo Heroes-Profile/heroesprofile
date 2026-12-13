@@ -21,7 +21,7 @@ class TimeframeMinorInputValidation implements Rule
         }
 
         if ($this->timeframeType === 'minor') {
-            $existingVersions = SeasonGameVersion::where('valid_globals', 1)->pluck('game_version')->toArray();
+            $existingVersions = SeasonGameVersion::played()->pluck('game_version')->toArray();
             $invalidVersions = array_diff($value, $existingVersions);
             if (! empty($invalidVersions)) {
                 return false;
@@ -30,7 +30,7 @@ class TimeframeMinorInputValidation implements Rule
             foreach ($value as $timeframeValue) {
                 // Escaped so `%` or `_` cannot match every patch.
                 $matchingVersions = SeasonGameVersion::where('game_version', 'like', addcslashes(trim($timeframeValue), '%_\\').'%')
-                    ->where('valid_globals', 1)
+                    ->played()
                     ->count();
                 if ($matchingVersions === 0) {
                     return false;

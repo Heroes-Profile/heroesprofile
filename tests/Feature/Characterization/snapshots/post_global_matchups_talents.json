@@ -2,9 +2,31 @@
     "status": 200,
     "content_type": "application/json",
     "json": {
-        "first_win_rate": 0,
-        "second_win_rate": 0,
-        "games_played": 0,
-        "data": []
+        "data": {
+            "timeframe": [
+                "2.55.12.94786"
+            ],
+            "hero": "Abathur",
+            "ally_enemy": "Auriel",
+            "type": "Ally",
+            "talent_view": "hero",
+            "timeframe_type": "minor",
+            "game_type": [
+                "sl"
+            ],
+            "region": null,
+            "statfilter": "win_rate",
+            "hero_level": null,
+            "role": null,
+            "game_map": null,
+            "league_tier": null,
+            "hero_league_tier": null,
+            "role_league_tier": null,
+            "mirror": 0
+        },
+        "errors": [
+            "The selected game versions are invalid."
+        ],
+        "status": "failure to validate inputs"
     }
 }

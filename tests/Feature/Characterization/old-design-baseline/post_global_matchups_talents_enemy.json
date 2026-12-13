@@ -3,12 +3,32 @@
     "view": null,
     "shape": {
         "json": {
-            "first_win_rate": null,
-            "second_win_rate": null,
-            "games_played": null,
             "data": {
+                "timeframe": {
+                    "*": null
+                },
+                "hero": null,
+                "ally_enemy": null,
+                "type": null,
+                "talent_view": null,
+                "timeframe_type": null,
+                "game_type": {
+                    "*": null
+                },
+                "region": null,
+                "statfilter": null,
+                "hero_level": null,
+                "role": null,
+                "game_map": null,
+                "league_tier": null,
+                "hero_league_tier": null,
+                "role_league_tier": null,
+                "mirror": null
+            },
+            "errors": {
                 "*": null
-            }
+            },
+            "status": null
         }
     }
 }

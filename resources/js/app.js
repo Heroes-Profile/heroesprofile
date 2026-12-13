@@ -1,7 +1,7 @@
 import { createApp, defineAsyncComponent } from 'vue';
 import axios from 'axios';
 import { globalAsyncPost, formatLoadMeta, formatResponseHeaders, createLoadMeta } from './utils/globalAsyncPost';
-import { recordDataSource } from './utils/dataSourceDebug';
+import { recordDataSource, dataSourceDebugOn } from './utils/dataSourceDebug';
 import Cookies from 'js-cookie';
 import { flare } from "@flareapp/flare-client";
 import { flareVue } from "@flareapp/flare-vue";
@@ -161,9 +161,18 @@ app.config.globalProperties.$loadError = (error, retry) => {
   if (axios.isCancel(error)) {
     return null;
   }
+  // No HTTP response: a script error, a dropped connection or a failed job. PHP never saw it, so Flare hears it here.
+  if (!error?.response) {
+    flare.report(error);
+  }
   const status = error?.response?.status || 500;
   const reason = error?.response?.data?.error;
-  return { status, message: status === 422 && typeof reason === 'string' ? reason : null, retry };
+  let message = status === 422 && typeof reason === 'string' ? reason : null;
+  // Develop, test and local show what actually failed
+  if (!message && dataSourceDebugOn()) {
+    message = error?.response ? `HTTP ${error.response.status}: ${error.config?.url || ''}` : String(error?.message || error);
+  }
+  return { status, message, retry };
 };
 
 // Teams, game length and download state for match rows. They depend on the viewer,

@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalHeroDraftChange;
-use App\Models\GlobalHeroDraftOrderRealRank;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
 use App\Support\AnalyticalDb;
@@ -127,42 +125,29 @@ class GlobalDraftController extends GlobalsInputValidationController
         $heroLevel = $request['hero_level'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $realRank = $request['rank_source'] === 'sl';
-
-        if ($realRank) {
-            $data = GlobalHeroDraftOrderRealRank::query()
-                ->select('pick_number', 'win_loss')
-                ->selectRaw('SUM(count) as games_played')
-                ->filterByGameVersion($gameVersionIDs)
-                ->filterByRealLeagueTier($this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
-                ->filterByGameMap($gameMap)
-                ->filterByRegion($region)
-                ->filterByHero($hero)
-                ->groupBy('pick_number', 'win_loss')
-                ->orderBy('pick_number')
-                ->orderBy('win_loss')
-                ->get();
-        } else {
-            $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region);
-            $data = AnalyticalDb::rows(
-                'SELECT d.pick_number AS pick_number, winner AS win_loss, count() * 0.2 AS games_played FROM hp.games ARRAY JOIN draft_order AS d
-                 WHERE '.self::draftWhere($filters).' AND d.hero = '.(int) $hero.'
-                 GROUP BY pick_number, win_loss ORDER BY pick_number, win_loss'
-            );
-        }
+        // By real Storm League rank: no HP tiers or hero level, as global_hero_draft_order_real_rank
+        $filters = $request['rank_source'] === 'sl'
+            ? new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, null, $region,
+                $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
+            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region);
+        $data = AnalyticalDb::rows(
+            'SELECT d.pick_number AS pick_number, winner AS win_loss, count() * 0.2 AS games_played FROM hp.games ARRAY JOIN draft_order AS d
+             WHERE '.self::draftWhere($filters).' AND d.hero = '.(int) $hero.'
+             GROUP BY pick_number, win_loss ORDER BY pick_number, win_loss'
+        );
 
         $totalGamesPlayed = $data->sum('games_played');
 
+        // The hero's win rate at each draft slot over the previous period, with the same filters
         $changeData = null;
-
-        // The change table is HP rank only
-        if (! $realRank && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalHeroDraftChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->filterByHero($hero)
-                ->get()
-                ->keyBy('pick_number');
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
+            $changeData = AnalyticalDb::rows(
+                'SELECT d.pick_number AS pick_number, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games ARRAY JOIN draft_order AS d
+                 WHERE '.self::draftWhere($previous).' AND d.hero = '.(int) $hero.' GROUP BY pick_number'
+            )->keyBy('pick_number');
         }
 
         $data = $data->groupBy('pick_number')->map(function ($group) use ($totalGamesPlayed, $changeData) {

@@ -133,7 +133,8 @@
           </div>
         </div>
 
-        <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
+        <!-- The draft is in the address, so a retry or a reload carries on from it -->
+        <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="$t('Something went wrong loading the draft data. Your draft is saved in the page address, so Try again or reload the page to carry on where you left off.')" @retry="boardError.retry"></error-card>
         <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #header>
             <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats" :model="winModel"></draft-win-rates>
@@ -240,6 +241,7 @@ export default {
     },
     gametypedefault: Array,
     defaulttimeframe: Array,
+    urlparameters: Object,
     patreonUser: {
       type: Boolean,
       default: false,
@@ -285,11 +287,18 @@ export default {
   created() {
     this.timeframe = this.defaulttimeframe;
     this.gametype = this.gametypedefault;
+
+    if (this.urlparameters) {
+      this.setURLParameters();
+    }
   },
   mounted() {
     this.loadBaseData();
   },
   watch: {
+    queryString(query) {
+      history.replaceState(null, null, location.pathname + query);
+    },
     async needsWinModel(needed) {
       if (!needed) return;
       const loadId = this.loadId;
@@ -304,6 +313,29 @@ export default {
     },
   },
   computed: {
+    // The filters and the draft in the address: a reload, Back or a shared link opens the same draft. A Cho'gall half filled
+    // in automatically isn't written; it comes back with the half that brought it
+    queryString() {
+      const rankNames = ranks => ranks.map(code => this.filters.rank_tiers.find(tier => tier.code == code)?.name).filter(Boolean);
+      const params = [
+        ['timeframe_type', this.timeframetype],
+        ['timeframe', this.timeframe],
+        ['game_type', this.gametype],
+        ['region', this.region],
+        ['hero_level', this.herolevel],
+        ['game_map', this.gamemap],
+        ['league_tier', this.playerrank && rankNames(this.playerrank)],
+        ['hero_league_tier', this.herorank && rankNames(this.herorank)],
+        ['role_league_tier', this.rolerank && rankNames(this.rolerank)],
+        ['first', this.firstPickTeam === 'team2' ? 'enemy' : null],
+        ['nodata', this.mockDraft ? 1 : null],
+        ['draft', this.picks.filter(pick => !pick.auto).map(pick => pick.heroId === null ? '-' : this.heroesById[pick.heroId]?.short_name)],
+      ];
+      return '?' + params
+        .filter(([, value]) => value !== null && value !== undefined && !(Array.isArray(value) && !value.length))
+        .map(([key, value]) => key + '=' + encodeURIComponent(Array.isArray(value) ? value.join(',') : value).replace(/%2C/g, ','))
+        .join('&');
+    },
     needsWinModel() {
       // The first four steps are bans. Skip the request if even the unpaired sample is below DraftWinModel::MIN_GAMES.
       return !this.mockDraft && !this.isLoading && !this.loadError && !this.winModel && this.currentPick > 4 && this.totalGames >= 5000;
@@ -514,12 +546,45 @@ export default {
     pickHero(hero) {
       if (this.waiting || this.boardError || this.draftComplete) return;
 
-      this.picks.push({ heroId: hero.id, auto: false });
+      this.addPick(hero.id);
+    },
+    addPick(heroId) {
+      this.picks.push({ heroId, auto: false });
 
       // Picking either half of Cho'gall fills the team's next slot with the other half
       const next = this.currentPick;
-      if ((hero.id === CHO || hero.id === GALL) && next > 4 && next !== 10 && next !== 11 && next < this.pickOrder.length) {
-        this.picks.push({ heroId: hero.id === CHO ? GALL : CHO, auto: true });
+      if ((heroId === CHO || heroId === GALL) && next > 4 && next !== 10 && next !== 11 && next < this.pickOrder.length) {
+        this.picks.push({ heroId: heroId === CHO ? GALL : CHO, auto: true });
+      }
+    },
+    setURLParameters() {
+      const list = key => this.urlparameters[key] ? String(this.urlparameters[key]).split(',') : null;
+      const rankCodes = key => list(key)?.map(name => this.filters.rank_tiers.find(tier => tier.name.toLowerCase() === name.toLowerCase())?.code).filter(code => code !== undefined) || null;
+
+      if (this.urlparameters.timeframe_type) this.timeframetype = this.urlparameters.timeframe_type;
+      this.timeframe = list('timeframe') || this.timeframe;
+      this.gametype = list('game_type') || this.gametype;
+      this.region = list('region');
+      this.herolevel = list('hero_level');
+      this.gamemap = list('game_map');
+      this.playerrank = rankCodes('league_tier');
+      this.herorank = rankCodes('hero_league_tier');
+      this.rolerank = rankCodes('role_league_tier');
+      if (this.urlparameters.first === 'enemy') this.firstPickTeam = 'team2';
+      if (this.urlparameters.nodata) this.mockDraft = true;
+
+      // The draft's steps in order; anything that doesn't fit (an unknown or repeated hero, a skipped pick) ends it there
+      const byShortName = Object.fromEntries(this.heroes.map(hero => [hero.short_name, hero.id]));
+      for (const name of list('draft') || []) {
+        if (this.currentPick >= this.pickOrder.length) break;
+        if (name === '-') {
+          if (!this.isBanStep) break;
+          this.picks.push({ heroId: null, auto: false });
+          continue;
+        }
+        const heroId = byShortName[name];
+        if (heroId === undefined || this.picks.some(pick => pick.heroId === heroId)) break;
+        this.addPick(heroId);
       }
     },
     skipBan() {

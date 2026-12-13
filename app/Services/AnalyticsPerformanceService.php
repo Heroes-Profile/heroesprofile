@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\SeasonGameVersion;
+use App\Support\AnalyticalDb;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Match performance: how each player in one processed game played, metric by metric, against the
@@ -51,12 +52,15 @@ class AnalyticsPerformanceService
     /** @return array<string, mixed>|null */
     private function build(int $replayId): ?array
     {
-        $replay = DB::connection('heroesprofile')->table('replay')->where('replayID', $replayId)->first(['game_date', 'game_map', 'game_version']);
+        $replay = AnalyticalDb::rows("SELECT toString(game_date) AS game_date, game_map, game_version_id FROM hp.games WHERE replay_id = $replayId LIMIT 1")->first();
+        if ($replay) {
+            $replay->game_version = SeasonGameVersion::whereKey($replay->game_version_id)->value('game_version');
+        }
         $indexes = $this->replays->playerIndexes($replayId);
         if (! $replay || $indexes === []) {
             return null;
         }
-        $heroes = DB::connection('heroesprofile')->table('player')->where('replayID', $replayId)->pluck('hero')->map(fn ($hero) => (int) $hero)->unique()->values()->all();
+        $heroes = AnalyticalDb::rows("SELECT DISTINCT hero FROM hp.games WHERE replay_id = $replayId")->map(fn ($row) => (int) $row->hero)->values()->all();
 
         $data = $this->queries->run([
             'metrics' => 'SELECT blizz_id, hero_id, win, area, metric, value

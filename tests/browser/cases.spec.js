@@ -155,12 +155,17 @@ test('Drafter: counters and synergy update the estimate locally, unsupported pic
     await expect(panel).toContainText(/Your team\s*20\.0%.*Enemy team\s*80\.0%/s);
     await page.getByRole('button', { name: 'Swap sides' }).click();
     await expect(panel).toContainText(/Your team\s*80\.0%.*Enemy team\s*20\.0%/s);
+    const modelRequests = () => watch.requests.filter(r => r.path === '/api/v1/drafter/win-model');
+    expect(modelRequests()).toHaveLength(1);
+    await page.reload();
+    await waitForLoaders(page, watch.problems, 'restoring the draft and its estimate');
+    await expect(panel).toContainText(/Your team\s*80\.0%.*Enemy team\s*20\.0%/s);
     await page.getByRole('button', { name: 'Go back to Your team · Pick 2' }).click();
     await expect(panel).toContainText(/Your team\s*25\.0%.*Enemy team\s*75\.0%/s);
     await takeDraftHero(page, 'Jaina');
     await expect(chance).toHaveCount(0);
     await expect(panel).toContainText('55.88%');
-    expect(watch.requests.filter(r => r.path === '/api/v1/drafter/win-model')).toHaveLength(1);
+    expect(modelRequests()).toHaveLength(2);
     expect(watch.problems).toEqual([]);
 });
 

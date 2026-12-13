@@ -1,10 +1,10 @@
 {
-    "status": 200,
+    "status": 422,
     "content_type": "application/json",
     "json": {
-        "first_win_rate": 0,
-        "second_win_rate": 100,
-        "games_played": 0,
-        "data": []
+        "error": {
+            "code": "timeframe_unavailable",
+            "message": "That patch is not available on this endpoint. The oldest it accepts is 2.55.12.94786. `patches` lists every patch, and the oldest for each endpoint."
+        }
     }
 }
