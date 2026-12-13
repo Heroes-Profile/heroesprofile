@@ -8,7 +8,9 @@ use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
+use App\Support\DraftWinModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalDrafterController extends GlobalsInputValidationController
@@ -22,6 +24,8 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const DRAFT_ORDER_CACHE_VERSION = 1;
+
+    private const WIN_MODEL_CACHE_VERSION = 1;
 
     private const COMPOSITION_CACHE_VERSION = 2;
 
@@ -39,6 +43,21 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
     public function getDraftOrderData(Request $request)
     {
+        return $this->draftResponse($request, 'DrafterDraftOrder', self::DRAFT_ORDER_CACHE_VERSION, 'executeDraftOrderData');
+    }
+
+    public function getWinModel(Request $request)
+    {
+        return $this->draftResponse($request, 'DrafterWinModel', self::WIN_MODEL_CACHE_VERSION, 'executeWinModel');
+    }
+
+    public function getCompositionData(Request $request)
+    {
+        return $this->draftResponse($request, 'DrafterComposition', self::COMPOSITION_CACHE_VERSION, 'executeCompositionData');
+    }
+
+    private function draftResponse(Request $request, string $prefix, int $version, string $method)
+    {
         $validator = Validator::make($request->all(), $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']));
 
         if ($validator->fails()) {
@@ -50,21 +69,17 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $cacheKey = $this->globalCacheKey('DrafterDraftOrder', $gameVersionIDs, $request->all(), self::DRAFT_ORDER_CACHE_VERSION);
+        $cacheKey = $this->globalCacheKey($prefix, $gameVersionIDs, $request->all(), $version);
 
-        return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeDraftOrderData');
+        return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, $method);
     }
 
-    /**
-     * Pick counts for every hero at every draft position, keyed pick_number => hero_id => count.
-     */
-    public function executeDraftOrderData(Request $request)
+    private function draftFilters(Request $request): AnalyticalDbGlobalFilters
     {
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
 
-        // global_hero_draft_order_summary was global_hero_draft_order without win/loss, hero rank, role rank and hero level
-        $filters = new AnalyticalDbGlobalFilters(
+        return new AnalyticalDbGlobalFilters(
             $gameVersionIDs,
             GlobalDraftController::draftGameTypes($this->globalDataService->getGameTypeFilterValues($request['game_type'])),
             $request['league_tier'],
@@ -75,6 +90,37 @@ class GlobalDrafterController extends GlobalsInputValidationController
             null,
             $this->globalDataService->getRegionFilterValues($request['region']),
         );
+    }
+
+    public function executeWinModel(Request $request): array
+    {
+        $filters = $this->draftFilters($request);
+        $where = $filters->where();
+
+        // Use one row per game. Player filters must cover all ten players in a draft.
+        if ($filters->leagueTier || $filters->heroLeagueTier || $filters->roleLeagueTier || $filters->heroLevel) {
+            $where .= " AND replay_id IN (SELECT replay_id FROM hp.games WHERE $where GROUP BY replay_id HAVING count() = 10)";
+        }
+
+        $sql = "WITH arraySort(d -> d.pick_number, arrayFilter(d -> d.type = 1, draft_order)) AS picks_in_order
+                SELECT arrayMap(d -> d.hero, picks_in_order) AS picks, if(team = first_pick_team, winner, 1 - winner) AS won
+                FROM hp.games WHERE $where AND player_order = 0 AND first_pick_team IS NOT NULL
+                    AND length(draft_order) = 16 AND arrayMap(d -> d.pick_number, picks_in_order) = [4,5,6,7,8,11,12,13,14,15]
+                    AND NOT has(picks, 0) AND length(arrayDistinct(picks)) = 10
+                ORDER BY game_date DESC, replay_id DESC LIMIT ".DraftWinModel::MAX_GAMES;
+
+        // Reuse the fitted coefficients across drafts with the same filters, including a failed validation.
+        $key = 'draft-win-model-v'.self::WIN_MODEL_CACHE_VERSION.':'.sha1($sql);
+
+        return Cache::remember($key, 1800, static fn () => DraftWinModel::train(AnalyticalDb::rows($sql)->all()));
+    }
+
+    /**
+     * Pick counts for every hero at every draft position, keyed pick_number => hero_id => count.
+     */
+    public function executeDraftOrderData(Request $request)
+    {
+        $filters = $this->draftFilters($request);
         // grouped on d.*, not the aliases: hero is also a column (prefer_column_name_to_alias)
         $rows = AnalyticalDb::rows(
             'SELECT d.hero AS hero, d.pick_number AS pick_number, count() * 0.2 AS total FROM hp.games ARRAY JOIN draft_order AS d
@@ -88,24 +134,6 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
         // An object keyed by pick number, as before, even when every pick from 0 is present
         return (object) $data;
-    }
-
-    public function getCompositionData(Request $request)
-    {
-        $validator = Validator::make($request->all(), $this->globalsValidationRules($request['timeframe_type'], $request['timeframe']));
-
-        if ($validator->fails()) {
-            return [
-                'data' => $request->all(),
-                'status' => 'failure to validate inputs',
-            ];
-        }
-
-        $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
-        $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $cacheKey = $this->globalCacheKey('DrafterComposition', $gameVersionIDs, $request->all(), self::COMPOSITION_CACHE_VERSION);
-
-        return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeCompositionData');
     }
 
     /**
