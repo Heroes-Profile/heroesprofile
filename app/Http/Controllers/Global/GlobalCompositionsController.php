@@ -6,7 +6,6 @@ use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\Composition;
 use App\Models\GameType;
-use App\Models\GlobalCompositionChange;
 use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
@@ -129,15 +128,16 @@ class GlobalCompositionsController extends GlobalsInputValidationController
         $roleData = MMRTypeID::all();
         $roleData = $roleData->keyBy('mmr_type_id');
 
+        // Each composition's win rate over the previous period, with the same filters
         $changeData = null;
-
-        if (empty($mirror) && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalCompositionChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->filterByHero($hero ?? 0)
-                ->get()
-                ->keyBy('composition_id');
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
+            $changeData = AnalyticalDb::rows(
+                'SELECT '.self::COMPOSITION_ROLES.' AS roles, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games WHERE '
+                    .$previous->where().(is_null($hero) ? '' : ' AND hero = '.(int) $hero).' GROUP BY roles'
+            )->keyBy(fn ($row) => $compositionIDs[implode(',', $row->roles)] ?? 0);
         }
 
         $totalGamesPlayed = $hero ? (collect($data)->sum('games_played')) : (collect($data)->sum('games_played') / 5);

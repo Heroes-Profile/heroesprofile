@@ -340,7 +340,7 @@ class MatchPredictionGameController extends Controller
     /** Newest patches first, as many as it takes to reach REPLAY_POOL_SIZE replays of this type. */
     private function replayPoolVersions(int $gameType): array
     {
-        $versions = SeasonGameVersion::where('valid_globals', 1)
+        $versions = SeasonGameVersion::played()
             ->orderBy('major', 'DESC')
             ->orderBy('minor', 'DESC')
             ->orderBy('patch', 'DESC')

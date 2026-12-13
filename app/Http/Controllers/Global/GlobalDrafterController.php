@@ -34,6 +34,8 @@ class GlobalDrafterController extends GlobalsInputValidationController
                 'filters' => $this->globalDataService->getFilterData(true, self::MINIMUM_PATCH),
                 'gametypedefault' => ['sl'],
                 'defaulttimeframe' => [$this->globalDataService->getDefaultTimeframe()],
+                // The filters and the draft so far, so a reload or a shared link opens the same draft
+                'urlparameters' => $request->all(),
             ]);
     }
 

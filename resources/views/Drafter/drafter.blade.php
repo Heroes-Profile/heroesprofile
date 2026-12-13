@@ -11,6 +11,7 @@
     :filters="{{ json_encode($filters) }}"
     :gametypedefault="{{ json_encode($gametypedefault) }}"
     :defaulttimeframe="{{ json_encode($defaulttimeframe) }}"
+    :urlparameters="{{ json_encode($urlparameters) }}"
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
   >
   </drafter>

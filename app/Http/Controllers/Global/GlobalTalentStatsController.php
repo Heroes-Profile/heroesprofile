@@ -8,7 +8,6 @@ use App\Models\GameType;
 use App\Models\GlobalHeroTalentDetails;
 use App\Models\GlobalHeroTalentDetailsRealRank;
 use App\Models\GlobalHeroTalentsRealRank;
-use App\Models\GlobalTalentChange;
 use App\Models\HeroesDataTalent;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
@@ -250,13 +249,28 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 return $array;
             });
 
+        // Each talent's win rate over the previous period, with the same filters, keyed level|talent
         $changeData = null;
-
-        if (is_null($realLeagueTier) && empty($mirror) && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalTalentChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null && is_null($realLeagueTier)) {
+            $tiers = implode(', ', array_map(fn ($level, $col) => "($level, ifNull($col, 0))", array_keys(self::TALENT_LEVELS), self::TALENT_LEVELS));
+            $changeData = AnalyticalDb::rows(
+                'SELECT t.1 AS talent_level, t.2 AS talent, countIf(winner = 1) / count() * 100 AS win_rate
+                 FROM hp.games ARRAY JOIN ['.$tiers.'] AS t
+                 WHERE '.(new AnalyticalDbGlobalFilters($previousIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region))->where()
+                    .' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0 GROUP BY talent_level, talent'
+            )->keyBy(fn ($row) => $row->talent_level.'|'.$row->talent);
+        } elseif ($previousIds !== null) {
+            $changeData = $model::query()
+                ->select("{$table}.level", "{$table}.talent")
+                ->selectRaw("SUM(CASE WHEN {$table}.win_loss = 1 THEN {$table}.games_played ELSE 0 END) / SUM({$table}.games_played) * 100 as win_rate")
+                ->filterByGameVersion($previousIds)
                 ->filterByHero($hero)
+                ->tap(fn ($query) => $this->applyRankFilters($query, $realLeagueTier, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel))
+                ->filterByGameMap($gameMap)
+                ->excludeMirror($mirror)
+                ->filterByRegion($region)
+                ->groupBy("{$table}.level", "{$table}.talent")
                 ->get()
                 ->keyBy(fn ($row) => $row->level.'|'.$row->talent);
         }

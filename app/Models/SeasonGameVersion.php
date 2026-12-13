@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\GlobalDataService;
 use Illuminate\Database\Eloquent\Model;
 
 class SeasonGameVersion extends Model
@@ -33,4 +34,10 @@ class SeasonGameVersion extends Model
         'patch_release_date' => 'datetime',
         'valid_globals' => 'boolean',
     ];
+
+    /** Builds with games in hp.games: the ones global stats can show (valid_globals was the Globals calculator's switch) */
+    public function scopePlayed($query)
+    {
+        return $query->whereIn('id', app(GlobalDataService::class)->playedGameVersionIds());
+    }
 }

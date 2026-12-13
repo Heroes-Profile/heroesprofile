@@ -4,19 +4,6 @@
     "json": {
         "patches": [
             {
-                "id": 248,
-                "season": 30,
-                "game_version": "2.55.12.94786",
-                "major": 2,
-                "minor": 55,
-                "patch": 12,
-                "build": 94786,
-                "date_added": "2025-08-04T19:29:22.000000Z",
-                "patch_release_date": "2025-08-04T19:29:22.000000Z",
-                "valid_globals": true,
-                "patch_notes_url": null
-            },
-            {
                 "id": 231,
                 "season": 25,
                 "game_version": "2.55.4.91418",

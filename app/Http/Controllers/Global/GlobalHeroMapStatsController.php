@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalHeroMapChange;
 use App\Models\Map;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
@@ -138,15 +137,15 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
             return $row;
         });
 
+        // The hero's win rate on each map over the previous period, with the same filters
         $changeData = null;
-
-        if (empty($mirror) && $this->checkIfChange($gameVersion, $region, $gameType, null, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalHeroMapChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->filterByHero($hero)
-                ->get()
-                ->keyBy('game_map');
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
+            $changeData = AnalyticalDb::rows(
+                'SELECT game_map, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games WHERE '.$previous->where().$heroWhere.' GROUP BY game_map'
+            )->keyBy('game_map');
         }
 
         return $this->combineData($gameType, $hero, $data, $gamesPlayedPerMap, $banData, $changeData);

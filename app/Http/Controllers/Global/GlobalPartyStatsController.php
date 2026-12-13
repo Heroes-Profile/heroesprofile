@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalPartyChange;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
 use App\Rules\PartyCombinationRule;
@@ -104,15 +103,20 @@ class GlobalPartyStatsController extends GlobalsInputValidationController
         $teamtwoparty = $request['teamtwoparty'];
 
         $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
-        $where = $filters->where();
-        if ($hero) {
-            $where .= ' AND hero = '.(int) $hero;
-        }
-        foreach (['team_stack_value' => $teamoneparty, 'enemy_stack_value' => $teamtwoparty] as $column => $value) {
-            if ($value) {
-                $where .= " AND $column = '".preg_replace('/\D/', '', $value)."'";
+        $whereFor = function (AnalyticalDbGlobalFilters $filters) use ($hero, $teamoneparty, $teamtwoparty) {
+            $where = $filters->where();
+            if ($hero) {
+                $where .= ' AND hero = '.(int) $hero;
             }
-        }
+            foreach (['team_stack_value' => $teamoneparty, 'enemy_stack_value' => $teamtwoparty] as $column => $value) {
+                if ($value) {
+                    $where .= " AND $column = '".preg_replace('/\D/', '', $value)."'";
+                }
+            }
+
+            return $where;
+        };
+        $where = $whereFor($filters);
 
         // one row per player, as global_hero_stack_size counted them
         $data = AnalyticalDb::rows(
@@ -121,15 +125,16 @@ class GlobalPartyStatsController extends GlobalsInputValidationController
              FROM hp.games WHERE $where GROUP BY team_stack_value, enemy_stack_value ORDER BY team_stack_value, enemy_stack_value"
         );
 
+        // Each party setup's win rate over the previous period, with the same filters
         $changeData = null;
-
-        if (empty($mirror) && $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
-            $changeData = GlobalPartyChange::query()
-                ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-                ->filterByGameType($gameType)
-                ->filterByHero($hero ?? 0)
-                ->get()
-                ->keyBy(fn ($row) => $row->team_ally_stack_value.'|'.$row->team_enemy_stack_value);
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
+            $changeData = AnalyticalDb::rows(
+                'SELECT team_stack_value, enemy_stack_value, countIf(winner = 1) / count() * 100 AS win_rate
+                 FROM hp.games WHERE '.$whereFor($previous).' GROUP BY team_stack_value, enemy_stack_value'
+            )->keyBy(fn ($row) => $row->team_stack_value.'|'.$row->enemy_stack_value);
         }
 
         $returnData = [];

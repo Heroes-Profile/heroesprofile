@@ -88,6 +88,8 @@ class AnalyticalDbSchema
             level_thirteen Nullable(UInt16),
             level_sixteen Nullable(UInt16),
             level_twenty Nullable(UInt16),
+            -- Seconds each talent was picked, level_one ... level_twenty order; empty when unknown (games before deep extracts)
+            talent_times Array(UInt16),
             has_scores UInt8,
             level Nullable(UInt8),
             kills Nullable(UInt16),

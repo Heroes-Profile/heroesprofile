@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalHeroChange;
 use App\Models\GlobalHeroDraftOrderRealRank;
 use App\Models\GlobalHeroStatsBansRealRank;
 use App\Models\GlobalHeroStatsRealRank;
@@ -139,23 +138,28 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
         $statFilter = $groupSize ? 'win_rate' : $statFilter;
         [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $statFilter, $groupSize, $request->boolean('ban_phases'));
-        $changeData = $this->heroChangeData($groupSize, $gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel);
+        $changeData = $this->heroChangeData($filters, $groupSize, $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']));
 
         return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
     }
 
-    private function heroChangeData($groupSize, $gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)
+    /** Each hero's win rate over the previous period, with the same filters: what win_rate_change compares against */
+    private function heroChangeData(AnalyticalDbGlobalFilters $filters, ?array $groupSize, ?array $previousIds)
     {
-        if ($groupSize || ! $this->checkIfChange($gameVersion, $region, $gameType, $gameMap, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)) {
+        if ($previousIds === null) {
             return null;
         }
 
-        return GlobalHeroChange::query()
-            ->join('heroesprofile.heroes', 'heroesprofile.heroes.id', '=', 'global_hero_change.hero')
-            ->select('heroes.name', 'heroes.id as hero_id', 'win_rate as change_win_rate')
-            ->filterByGameVersion($this->calculateGameVersionsForHeroChange($gameVersion))
-            ->filterByGameType($gameType)
-            ->get();
+        $previous = clone $filters;
+        $previous->gameVersionIDs = $previousIds;
+        $where = $previous->where();
+        if ($groupSize) {
+            $where .= ' AND stack_size IN ('.AnalyticalDb::ints($groupSize).')';
+        }
+
+        return $this->withHeroNames(AnalyticalDb::rows(
+            "SELECT hero AS hero_id, countIf(winner = 1) / count() * 100 AS change_win_rate FROM hp.games WHERE $where GROUP BY hero"
+        ));
     }
 
     /**
@@ -285,7 +289,20 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             ->filterByGameMap($gameMap)
             ->filterByRegion($region), 'global_hero_draft_order_real_rank') : null;
 
-        return $this->combineData($data, $statFilter, $banData, null, $hero, $role, $phaseData);
+        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
+        $changeData = $previousIds === null ? null : GlobalHeroStatsRealRank::query()
+            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', 'global_hero_stats_real_rank.hero')
+            ->select('heroes.name')
+            ->selectRaw('SUM(CASE WHEN global_hero_stats_real_rank.win_loss = 1 THEN global_hero_stats_real_rank.games_played ELSE 0 END) / SUM(global_hero_stats_real_rank.games_played) * 100 as change_win_rate')
+            ->filterByGameVersion($previousIds)
+            ->filterByRealLeagueTier($realLeagueTier)
+            ->filterByGameMap($gameMap)
+            ->excludeMirror($mirror)
+            ->filterByRegion($region)
+            ->groupBy('global_hero_stats_real_rank.hero', 'heroes.name')
+            ->get();
+
+        return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
     }
 
     /**
@@ -342,14 +359,8 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 $banRate = ($bans / $totalGamesPlayed) * 100;
             }
 
-            $changeWinRate = 0;
-
-            if ($changeData) {
-                $matchingChange = $changeData->where('name', $firstItem['name'])->first();
-                if ($matchingChange) {
-                    $changeWinRate = $matchingChange['change_win_rate'];
-                }
-            }
+            // Null when the previous period has no games for the hero to compare against
+            $changeWinRate = $changeData?->firstWhere('name', $firstItem['name'])?->change_win_rate;
 
             $popularity = $totalGamesPlayed > 0 ? (($gamesPlayed + $bans) / $totalGamesPlayed) * 100 : 0;
             $pickRate = $totalGamesPlayed > 0 ? ($gamesPlayed / $totalGamesPlayed) * 100 : 0;
@@ -387,7 +398,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 'games_played' => $gamesPlayed,
                 'win_rate' => round($winRate, 2),
                 'ban_rate' => round($banRate, 2),
-                'win_rate_change' => round($winRate - $changeWinRate, 2),
+                'win_rate_change' => $changeWinRate === null ? null : round($winRate - $changeWinRate, 2),
                 'popularity' => round($popularity, 2),
                 'pick_rate' => round($pickRate, 2),
                 'influence' => $influence,
