@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\GameType;
 use App\Models\Map;
 use App\Rules\DateInputValidation;
@@ -13,19 +12,11 @@ use App\Rules\HeroInputByIDValidation;
 use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
-use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerMatchupsController extends Controller
 {
-    use IncrementalPlayerCache;
-
-    private const CACHE_TTL_SECONDS = 1200;
-
-    private const CACHE_VERSION = 2;
-
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
         $validationRules = [
@@ -113,92 +104,6 @@ class PlayerMatchupsController extends Controller
         return $state;
     }
 
-    public function executeMatchupData(Request $request)
-    {
-        $state = $this->buildState(
-            $this->paramsHash($request),
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            $this->fetchCounts($request),
-            $this->mergeCounts(...)
-        );
-
-        return $this->matchupResponse($request, $state);
-    }
-
-    // Other players' results by hero and side, in the player's games added after $since up to $until
-    private function fetchCounts(Request $request): callable
-    {
-        return function (?string $since, string $until) use ($request) {
-            $rows = [];
-
-            for ($i = 0; $i <= 1; $i++) {
-                $subquery = DB::table('player')
-                    ->join('replay', 'replay.replayID', '=', 'player.replayID')
-                    ->where('blizz_id', $request['blizz_id'])
-                    ->where('region', $request['region'])
-                    ->where('team', $i)
-                    ->tap(fn ($query) => $this->applyFilters($query, $request))
-                    ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
-                    ->where('replay.date_added', '<=', $until)
-                    ->select('player.replayID');
-
-                // Duplicate check on the outer query; inside the IN subquery it ran for hours
-                $result = DB::table('player')
-                    ->whereIn('replayID', $subquery)
-                    ->whereNotIn('replayID', DB::table('replay_duplicates')->select('replayID'))
-                    ->where('blizz_id', '<>', $request['blizz_id'])
-                    ->groupBy('hero', 'team', 'winner')
-                    ->select('hero', 'team', 'winner', DB::raw('COUNT(*) AS total'))
-                    ->get();
-
-                foreach ($result as $value) {
-                    $rows[] = [
-                        'hero' => $value->hero,
-                        'side' => $value->team == $i ? 'ally' : 'enemy',
-                        'result' => $value->winner == 0 ? 'losses' : 'wins',
-                        'total' => (int) $value->total,
-                    ];
-                }
-            }
-
-            return $rows;
-        };
-    }
-
-    // [hero id => [ally|enemy => [wins|losses => games]]]
-    private function mergeCounts(?array $state, array $rows): array
-    {
-        $state ??= [];
-
-        foreach ($rows as $row) {
-            $state[$row['hero']][$row['side']][$row['result']] = ($state[$row['hero']][$row['side']][$row['result']] ?? 0) + $row['total'];
-        }
-
-        return $state;
-    }
-
-    private function applyFilters($query, Request $request)
-    {
-        $gameType = $request['game_type'] ? GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray() : null;
-        $gameMap = $request['game_map'] ? Map::whereIn('name', $request['game_map'])->pluck('map_id')->toArray() : null;
-        $hero = $request['hero'];
-
-        return $query
-            ->where(function ($query) use ($gameType) {
-                if (is_null($gameType)) {
-                    $query->whereNot('replay.game_type', 0);
-                } else {
-                    $query->whereIn('replay.game_type', $gameType);
-                }
-            })
-            ->when(! is_null($hero), fn ($query) => $query->where('player.hero', $hero))
-            ->when(! is_null($gameMap), fn ($query) => $query->whereIn('replay.game_map', $gameMap))
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            });
-    }
-
     private function matchupResponse(Request $request, array $state): array
     {
         $returnData = [];
@@ -282,22 +187,5 @@ class PlayerMatchupsController extends Controller
         });
 
         return ['tabledata' => $returnData, 'top_five_heroes' => $topFiveAllyHeroes, 'top_five_enemies' => $topFiveEnemyHeroes];
-    }
-
-    private function paramsHash(Request $request): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'matchups',
-            'version' => self::CACHE_VERSION,
-            'season_dates' => $this->seasonFilterKey($request['season']),
-            'blizz_id' => $request['blizz_id'],
-            'region' => $request['region'],
-            'game_type' => $request['game_type'],
-            'season' => $request['season'],
-            'start_date' => $request['start_date'],
-            'end_date' => $request['end_date'],
-            'hero' => $request['hero'],
-            'game_map' => $request['game_map'],
-        ])));
     }
 }

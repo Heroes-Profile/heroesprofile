@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\BattlenetAccount;
 use App\Models\GameType;
 use App\Rules\DateInputValidation;
@@ -14,19 +13,12 @@ use App\Rules\SeasonInputValidation;
 use App\Rules\StackSizeInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
-use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class FriendFoeController extends Controller
 {
-    use IncrementalPlayerCache;
-
-    private const CACHE_TTL_SECONDS = 1200;
-
-    private const STATE_VERSION = 1;
-
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
         $validationRules = [
@@ -187,62 +179,6 @@ class FriendFoeController extends Controller
             GROUP BY team, hero, winner, blizz_id, battletag ORDER BY team, min((replay_id, player_order))");
     }
 
-    public function executeFriendFoeData(Request $request)
-    {
-        $state = $this->buildState(
-            $this->stateHash($request),
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            fn ($since, $until) => $this->fetchRows($request, $since, $until),
-            fn ($state, $rows) => $this->mergeRows($state, $rows, $request['blizz_id']),
-        );
-
-        return $this->buildResponse($state, $request['region']);
-    }
-
-    private function stateHash(Request $request): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'friendfoe',
-            'version' => self::STATE_VERSION,
-            'blizz_id' => $request['blizz_id'],
-            'region' => $request['region'],
-            'type' => $request['type'],
-            'game_type' => $request['game_type'],
-            'season' => $request['season'],
-            'start_date' => $request['start_date'],
-            'end_date' => $request['end_date'],
-            'hero' => $request['hero'],
-            'game_map' => $request['game_map'],
-            'groupsize' => $request['groupsize'],
-            'season_dates' => $this->seasonFilterKey($request['season']),
-        ])));
-    }
-
-    /** The page's filters on the player's own row, on a replay ⨝ player query. */
-    private function applyFilters($query, Request $request): void
-    {
-        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        // The page's map filter is a multi-select.
-        $gameMap = $request['game_map'] ? $this->globalDataService->getGameMapFilterValues((array) $request['game_map']) : null;
-        $hero = $request['hero'];
-        $groupSize = $this->groupSizeValues($request['groupsize']);
-
-        $query->whereIn('game_type', $gameType)
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            })
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('game_map', $gameMap);
-            })
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('hero', $hero);
-            })
-            ->when(! is_null($groupSize), function ($query) use ($groupSize) {
-                return $query->whereIn('stack_size', $groupSize);
-            });
-    }
-
     // A solo player is stored as stack_size 0 or 1.
     private function groupSizeValues($groupSize): ?array
     {
@@ -254,45 +190,6 @@ class FriendFoeController extends Controller
             '5 Players' => [5],
             default => null,
         };
-    }
-
-    /** Games per team-mate or opponent, hero and result, in the player's games added after $since up to $until. */
-    private function fetchRows(Request $request, ?string $since, string $until)
-    {
-        $type = $request['type'];
-        $byParty = ! is_null($this->groupSizeValues($request['groupsize'])) && $type == 'friend';
-
-        // The player's games on one team, then everyone on the team that counts in those games
-        $rows = collect();
-        foreach ([0, 1] as $team) {
-            $ownGames = DB::table('replay')
-                ->select('replay.replayID', 'player.party')
-                ->join('player', 'player.replayID', '=', 'replay.replayID')
-                ->where('player.blizz_id', $request['blizz_id'])
-                ->where('replay.region', $request['region'])
-                ->when(! is_null($since), fn ($query) => $query->where('replay.date_added', '>', $since))
-                ->where('replay.date_added', '<=', $until)
-                ->tap(fn ($query) => $this->applyFilters($query, $request))
-                ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-                ->where('team', $type == 'friend' ? $team : 1 - $team)
-                ->get();
-
-            if ($ownGames->isEmpty()) {
-                continue;
-            }
-
-            $rows = $rows->concat(DB::table('replay')
-                ->select('hero', 'winner', 'player.blizz_id', DB::raw('COUNT(*) AS total'))
-                ->join('player', 'player.replayID', '=', 'replay.replayID')
-                ->join('battletags', 'battletags.player_id', '=', 'player.battletag')
-                ->whereIn('replay.replayID', $ownGames->pluck('replayID')->toArray())
-                ->when($byParty, fn ($query) => $query->whereIn('party', $ownGames->pluck('party')->toArray()))
-                ->where('team', $team)
-                ->groupBy('hero', 'winner', 'player.blizz_id')
-                ->get());
-        }
-
-        return $rows;
     }
 
     /**
