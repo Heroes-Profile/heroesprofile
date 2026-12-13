@@ -15,7 +15,6 @@ use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\GlobalCacheKey;
-use App\Support\TalentBuildAllowance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -346,8 +345,8 @@ class PlayerTalentsController extends Controller
     }
 
     /**
-     * Ids of the heroes the player has QM, SL or ARAM games on, all time or in the given
-     * season. The Talents hero picker then asks for each one's builds in turn.
+     * Ids of the heroes the player has QM, SL or ARAM games on, all time or in the given season, with every one's
+     * builds from one query. The page only asks per hero for heroes missing from builds, so it asks for none.
      */
     public function getPlayerTalentBuildHeroes(Request $request)
     {
@@ -363,21 +362,23 @@ class PlayerTalentsController extends Controller
 
         $season = $request['season'];
 
-        $heroIds = AnalyticalDb::rows('SELECT DISTINCT hero FROM hp.games WHERE '
-            .AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $this->buildsGameTypes()->keys()->all(), $season)
-            .' ORDER BY hero')
+        $where = AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $this->buildsGameTypes()->keys()->all(), $season);
+        $heroIds = AnalyticalDb::rows("SELECT DISTINCT hero FROM hp.games WHERE $where ORDER BY hero")
             ->pluck('hero')
             ->values();
 
-        // No stored builds to hand back: the page asks for each hero
-        $builds = [];
+        $levels = implode(', ', array_keys(self::LEVELS));
+        $rows = AnalyticalDb::rows("SELECT hero, game_type, $levels, count() AS games, countIf(winner = 1) AS wins
+            FROM hp.games WHERE $where AND has_talents = 1 GROUP BY hero, game_type, $levels")->groupBy('hero');
 
-        // The page asks for each of the rest by name; those calls don't count against the rate limit
+        // A hero with no complete build is an empty entry, so the page doesn't ask for it again
         $heroes = $this->globalDataService->getHeroes()->keyBy('id');
-        TalentBuildAllowance::grant($request, $heroIds
-            ->filter(fn ($heroId) => $heroes->has($heroId))
-            ->map(fn ($heroId) => $heroes[$heroId]->name)
-            ->reject(fn ($name) => array_key_exists($name, $builds)));
+        $builds = [];
+        foreach ($heroIds as $heroId) {
+            if ($heroes->has($heroId)) {
+                $builds[$heroes[$heroId]->name] = $this->topBuilds($this->addBuildCounts([], $rows->get($heroId, collect())), $heroes[$heroId]) ?: new \stdClass;
+            }
+        }
 
         return [
             'heroes' => $heroIds,
