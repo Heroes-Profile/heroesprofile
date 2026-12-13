@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Global;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
-use App\Models\GlobalHeroDraftOrderRealRank;
-use App\Models\GlobalHeroStatsBansRealRank;
-use App\Models\GlobalHeroStatsRealRank;
 use App\Models\SeasonGameVersion;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
@@ -203,10 +200,13 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         if ($banPhases) {
             $first = implode(', ', self::FIRST_BAN_SLOTS);
             $second = implode(', ', self::SECOND_BAN_SLOTS);
+            // By real rank, as global_hero_draft_order_real_rank: only the banning team's ranked players, 0.2 each
+            [$where, $share] = $filters->realTier === null
+                ? [$filters->where(mirror: false).' AND length(draft_order) = 16', 0.1]
+                : [GlobalDraftController::draftWhere($filters), 0.2];
             $phaseData = AnalyticalDb::rows(
-                "SELECT d.hero AS ban_hero, countIf(d.pick_number IN ($first)) * 0.1 AS early_bans, countIf(d.pick_number IN ($second)) * 0.1 AS mid_bans
-                 FROM hp.games ARRAY JOIN draft_order AS d WHERE ".$filters->where(mirror: false)." AND length(draft_order) = 16
-                 AND d.pick_number IN ($first, $second) GROUP BY ban_hero"
+                "SELECT d.hero AS ban_hero, countIf(d.pick_number IN ($first)) * $share AS early_bans, countIf(d.pick_number IN ($second)) * $share AS mid_bans
+                 FROM hp.games ARRAY JOIN draft_order AS d WHERE $where AND d.pick_number IN ($first, $second) GROUP BY ban_hero"
             )->keyBy('ban_hero');
         }
 
@@ -229,78 +229,14 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
     }
 
     /**
-     * Each hero's bans in the first ban phase (draft slots 0-3) and the second (9-10), keyed by hero id.
-     */
-    private function banPhases($query, string $table)
-    {
-        return $query
-            ->whereIn($table.'.pick_number', [...self::FIRST_BAN_SLOTS, ...self::SECOND_BAN_SLOTS])
-            ->select($table.'.hero')
-            ->selectRaw('SUM(CASE WHEN '.$table.'.pick_number IN ('.implode(',', self::FIRST_BAN_SLOTS).') THEN '.$table.'.count ELSE 0 END) as early_bans')
-            ->selectRaw('SUM(CASE WHEN '.$table.'.pick_number IN ('.implode(',', self::SECOND_BAN_SLOTS).') THEN '.$table.'.count ELSE 0 END) as mid_bans')
-            ->groupBy($table.'.hero')
-            ->get()
-            ->keyBy('hero');
-    }
-
-    /**
      * Real Storm League ranks: Storm League only, no HP tiers, hero level, group size or win rate change.
      */
     private function executeGlobalHeroRealRankData(Request $request, $gameVersionIDs, $gameMap, $mirror, $region, $statFilter, $hero, $role)
     {
-        $realLeagueTier = $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']);
-
-        $data = GlobalHeroStatsRealRank::query()
-            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', 'global_hero_stats_real_rank.hero')
-            ->select('heroes.name', 'heroes.short_name', 'heroes.id as hero_id', 'global_hero_stats_real_rank.win_loss', 'heroes.new_role as role')
-            ->selectRaw('SUM(global_hero_stats_real_rank.games_played) as games_played')
-            ->when(! empty($statFilter) && $statFilter !== 'win_rate', function ($query) use ($statFilter) {
-                if ($statFilter === 'game_time') {
-                    return $query->selectRaw('SUM(global_hero_stats_real_rank.game_time) - SUM(global_hero_stats_real_rank.games_played * '.GameLength::OFFSET.') as total_filter_type');
-                }
-
-                return $query->selectRaw("SUM(global_hero_stats_real_rank.$statFilter) as total_filter_type");
-            })
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('global_hero_stats_real_rank.hero', 'global_hero_stats_real_rank.win_loss')
-            ->orderBy('heroes.name', 'asc')
-            ->orderBy('global_hero_stats_real_rank.win_loss', 'asc')
-            ->get();
-
-        $banData = GlobalHeroStatsBansRealRank::query()
-            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', 'global_hero_stats_bans_real_rank.hero')
-            ->select('heroes.name', 'heroes.id as hero_id')
-            ->selectRaw('SUM(global_hero_stats_bans_real_rank.bans) as bans')
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByRegion($region)
-            ->groupBy('global_hero_stats_bans_real_rank.hero')
-            ->orderBy('heroes.name', 'asc')
-            ->get();
-
-        $phaseData = $request->boolean('ban_phases') ? $this->banPhases(GlobalHeroDraftOrderRealRank::query()
-            ->filterByGameVersion($gameVersionIDs)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->filterByRegion($region), 'global_hero_draft_order_real_rank') : null;
-
-        $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
-        $changeData = $previousIds === null ? null : GlobalHeroStatsRealRank::query()
-            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', 'global_hero_stats_real_rank.hero')
-            ->select('heroes.name')
-            ->selectRaw('SUM(CASE WHEN global_hero_stats_real_rank.win_loss = 1 THEN global_hero_stats_real_rank.games_played ELSE 0 END) / SUM(global_hero_stats_real_rank.games_played) * 100 as change_win_rate')
-            ->filterByGameVersion($previousIds)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($gameMap)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy('global_hero_stats_real_rank.hero', 'heroes.name')
-            ->get();
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, $mirror, $region,
+            $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']));
+        [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $statFilter, null, $request->boolean('ban_phases'));
+        $changeData = $this->heroChangeData($filters, null, $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']));
 
         return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
     }

@@ -46,9 +46,12 @@ class AnalyticalDbCreateSchema extends Command
             $client->write('DROP DATABASE IF EXISTS '.AnalyticalDbDeepSchema::DATABASE.' SYNC');
             $client->write('DROP TABLE IF EXISTS '.AnalyticalDbSchema::DATABASE.'.games');
             $client->write('DROP TABLE IF EXISTS '.AnalyticalDbSchema::DATABASE.'.experience');
+            $client->write('DROP TABLE IF EXISTS '.AnalyticalDbSchema::DATABASE.'.real_ranks');
         }
         $client->write(AnalyticalDbSchema::GAMES);
         $client->write(AnalyticalDbSchema::EXPERIENCE);
+        // Real ranks read the VM MySQL, which a local container doesn't have
+        $client->write(AnalyticalDb::isLocal() ? AnalyticalDbSchema::REAL_RANKS_TABLE : AnalyticalDbSchema::REAL_RANKS_DICTIONARY);
         // Hero Overview's counts; on a hp.games that already has games they start empty (backfilled by hand)
         foreach (AnalyticalDbSchema::heroPatch() as $table => $parts) {
             $client->write($parts['table']);

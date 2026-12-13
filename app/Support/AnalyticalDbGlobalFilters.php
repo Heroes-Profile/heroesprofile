@@ -18,7 +18,28 @@ class AnalyticalDbGlobalFilters
         public mixed $heroLevel = null,
         public mixed $mirror = null,
         public mixed $region = null,
+        // Real Storm League ranks (rank_source sl): the tiers, [] for any ranked player, null when not filtering by them
+        public ?array $realTier = null,
     ) {}
+
+    /** When the uploader started sending real ranks; the calculator counted nothing before it */
+    public const REAL_RANKS_START = '2026-10-18 00:00:00';
+
+    /**
+     * Each Storm League game's players with a real rank at that game, as the calculator found them: a ranked period of
+     * theirs in battletags_real_ranks covering game_date, or read from this very replay; periods that disagree mean
+     * no rank. Tier 7 is Grandmaster.
+     */
+    private function realTierWhere(): string
+    {
+        $tiers = $this->realTier === [] ? '' : ' AND any(r.tier) IN ('.AnalyticalDb::ints($this->realTier).')';
+
+        return "game_type = 5 AND game_date >= '".self::REAL_RANKS_START."' AND (replay_id, blizz_id) IN (
+            SELECT g.replay_id, g.blizz_id FROM hp.games AS g INNER JOIN hp.real_ranks AS r ON r.blizz_id = g.blizz_id AND r.region = g.region
+            WHERE g.game_type = 5 AND g.game_date >= '".self::REAL_RANKS_START."' AND g.game_version_id IN (".AnalyticalDb::ints($this->gameVersionIDs ?: [-1]).')
+            AND ((r.first_game_date <= g.game_date AND r.last_game_date >= g.game_date) OR r.first_replay_id = g.replay_id OR r.last_replay_id = g.replay_id)
+            GROUP BY g.replay_id, g.blizz_id HAVING uniqExact(r.tier) = 1'.$tiers.')';
+    }
 
     /**
      * $mirror false: no mirror condition (bans and draft never had one).
@@ -41,6 +62,10 @@ class AnalyticalDbGlobalFilters
             // A replay uploaded twice counts once
             'is_duplicate = 0',
         ];
+
+        if ($this->realTier !== null) {
+            $parts[] = $this->realTierWhere();
+        }
 
         foreach ([
             'league_tier' => $this->leagueTier,

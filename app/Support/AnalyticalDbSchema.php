@@ -168,6 +168,32 @@ class AnalyticalDbSchema
         ORDER BY (replay_id, team)
         SQL;
 
+    /**
+     * MySQL heroesprofile.battletags_real_ranks on the database VM, the ranked periods only, re-read every few minutes so
+     * a rank the uploader sends after its game counts soon after. tier is 7 for Grandmaster. Through mysql_lookups
+     * (hp_lookups: SELECT on the lookup tables only), so the VM only; the test container gets REAL_RANKS_TABLE.
+     */
+    public const REAL_RANKS_DICTIONARY = <<<'SQL'
+        CREATE DICTIONARY IF NOT EXISTS hp.real_ranks
+        (
+            id UInt64, blizz_id UInt64, region UInt8, tier UInt8,
+            first_replay_id UInt32, first_game_date DateTime, last_replay_id UInt32, last_game_date DateTime
+        )
+        PRIMARY KEY id
+        SOURCE(MYSQL(NAME mysql_lookups QUERY 'SELECT id, blizz_id, region, IF(grandmaster = 1, 7, league_tier) AS tier, first_replayID AS first_replay_id, first_game_date, last_replayID AS last_replay_id, last_game_date FROM battletags_real_ranks WHERE unranked = 0 AND league_tier IS NOT NULL'))
+        LIFETIME(MIN 240 MAX 300)
+        LAYOUT(HASHED())
+        SQL;
+
+    public const REAL_RANKS_TABLE = <<<'SQL'
+        CREATE TABLE IF NOT EXISTS hp.real_ranks
+        (
+            id UInt64, blizz_id UInt64, region UInt8, tier UInt8,
+            first_replay_id UInt32, first_game_date DateTime, last_replay_id UInt32, last_game_date DateTime
+        )
+        ENGINE = MergeTree ORDER BY id
+        SQL;
+
     /** The score columns hero_patch_stats sums, NULL counted as 0 (GlobalHeroOverviewController averages them per game) */
     public const HERO_PATCH_STATS = [
         'assists', 'clutch_heals', 'creep_damage', 'damage_taken', 'deaths', 'escapes', 'experience_contribution',

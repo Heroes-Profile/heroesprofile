@@ -5,9 +5,6 @@ namespace App\Http\Controllers\Global;
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Models\GameType;
-use App\Models\GlobalHeroTalentDetails;
-use App\Models\GlobalHeroTalentDetailsRealRank;
-use App\Models\GlobalHeroTalentsRealRank;
 use App\Models\HeroesDataTalent;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
@@ -199,8 +196,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         $statFilter = $this->normalizeStatFilter($request['statfilter'] ?? null);
         $mirror = $request['mirror'];
         $realLeagueTier = $this->realLeagueTierFor($request);
-        $model = is_null($realLeagueTier) ? GlobalHeroTalentDetails::class : GlobalHeroTalentDetailsRealRank::class;
-        $table = (new $model)->getTable();
 
         $gameVersionIds = SeasonGameVersion::whereIn('game_version', $gameVersion)
             ->pluck('id')
@@ -210,69 +205,24 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             return collect();
         }
 
-        $data = is_null($realLeagueTier) ? $this->analyticalDbTalentDetails(
-            new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region),
-            $hero,
-            $statFilter
-        ) : $model::query()
-            ->join('heroesprofile.heroes as heroes', 'heroes.id', '=', "{$table}.hero")
-            ->select('heroes.name', "{$table}.hero as id", "{$table}.win_loss", "{$table}.talent", "{$table}.level")
-            ->selectRaw("SUM({$table}.games_played) as games_played")
-            ->when($statFilter !== 'win_rate', function ($query) use ($statFilter, $table, $realLeagueTier) {
-                if ($statFilter === 'game_time') {
-                    return $query->selectRaw("SUM({$table}.game_time) - SUM({$table}.games_played * ".$this->gameTimeOffsetSql($table, $realLeagueTier).') as total_filter_type');
-                }
-
-                $column = str_replace('`', '``', $statFilter);
-
-                return $query->selectRaw("SUM(`{$table}`.`{$column}`) as total_filter_type");
-            })
-            ->filterByGameVersion($gameVersionIds)
-            ->filterByHero($hero)
-            ->tap(fn ($query) => $this->applyRankFilters($query, $realLeagueTier, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel))
-            ->filterByGameMap($gameMap)
-            ->excludeMirror($mirror)
-            ->filterByRegion($region)
-            ->groupBy("{$table}.hero", "{$table}.win_loss", "{$table}.talent", "{$table}.level")
-            ->with(['talentInfo' => function ($query) {
-                $query->withAllStatuses();
-            }])
-            ->get()
-            ->map(function ($item) {
-                $array = $item->toArray();
-                // Normalize talentInfo to camelCase (toArray() converts relations to snake_case)
-                if (isset($array['talent_info']) && ! isset($array['talentInfo'])) {
-                    $array['talentInfo'] = $array['talent_info'];
-                    unset($array['talent_info']);
-                }
-
-                return $array;
-            });
+        // By real Storm League rank: no HP tiers or hero level, as global_hero_talents_details_real_rank
+        $filters = is_null($realLeagueTier)
+            ? new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region)
+            : new AnalyticalDbGlobalFilters($gameVersionIds, [5], null, null, null, $gameMap, null, $mirror, $region, $realLeagueTier);
+        $data = $this->analyticalDbTalentDetails($filters, $hero, $statFilter);
 
         // Each talent's win rate over the previous period, with the same filters, keyed level|talent
         $changeData = null;
         $previousIds = $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']);
-        if ($previousIds !== null && is_null($realLeagueTier)) {
+        if ($previousIds !== null) {
+            $previous = clone $filters;
+            $previous->gameVersionIDs = $previousIds;
             $tiers = implode(', ', array_map(fn ($level, $col) => "($level, ifNull($col, 0))", array_keys(self::TALENT_LEVELS), self::TALENT_LEVELS));
             $changeData = AnalyticalDb::rows(
                 'SELECT t.1 AS talent_level, t.2 AS talent, countIf(winner = 1) / count() * 100 AS win_rate
                  FROM hp.games ARRAY JOIN ['.$tiers.'] AS t
-                 WHERE '.(new AnalyticalDbGlobalFilters($previousIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region))->where()
-                    .' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0 GROUP BY talent_level, talent'
+                 WHERE '.$previous->where().' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0 GROUP BY talent_level, talent'
             )->keyBy(fn ($row) => $row->talent_level.'|'.$row->talent);
-        } elseif ($previousIds !== null) {
-            $changeData = $model::query()
-                ->select("{$table}.level", "{$table}.talent")
-                ->selectRaw("SUM(CASE WHEN {$table}.win_loss = 1 THEN {$table}.games_played ELSE 0 END) / SUM({$table}.games_played) * 100 as win_rate")
-                ->filterByGameVersion($previousIds)
-                ->filterByHero($hero)
-                ->tap(fn ($query) => $this->applyRankFilters($query, $realLeagueTier, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel))
-                ->filterByGameMap($gameMap)
-                ->excludeMirror($mirror)
-                ->filterByRegion($region)
-                ->groupBy("{$table}.level", "{$table}.talent")
-                ->get()
-                ->keyBy(fn ($row) => $row->level.'|'.$row->talent);
         }
 
         $data = collect($data)->groupBy('level')->map(function ($levelGroup) use ($changeData) {
@@ -493,16 +443,15 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         // created is gone by the time the query gets here.
         $this->buildsToReturn = $this->buildsToReturnFor($request);
 
+        // By real Storm League rank: no HP tiers or hero level, as global_hero_talents_real_rank
         $realLeagueTier = $this->realLeagueTierFor($request);
-        if (is_null($realLeagueTier)) {
-            return $this->analyticalDbBuilds($request, collect([$heroModel]), false)[$heroModel->id] ?? collect();
+        $filters = null;
+        if (! is_null($realLeagueTier)) {
+            $f = $this->buildFilters($request);
+            $filters = new AnalyticalDbGlobalFilters($f['gameVersionIDs'], [5], null, null, null, $f['gameMap'], null, $f['mirror'], $f['region'], $realLeagueTier);
         }
 
-        $statFilter = $this->normalizeStatFilter($request['statfilter'] ?? null);
-        $topBuilds = $this->selectBuilds($this->realRankFullBuilds($request, $heroModel->id, $realLeagueTier), $request['talentbuildtype']);
-        $buildData = $this->realRankBuildPaths($request, $heroModel->id, $realLeagueTier, $topBuilds, $statFilter);
-
-        return $this->presentBuilds($topBuilds, $buildData, $heroModel, $this->heroTalents(collect([$heroModel]))->get($heroModel->name, collect()), $statFilter);
+        return $this->analyticalDbBuilds($request, collect([$heroModel]), false, $filters)[$heroModel->id] ?? collect();
     }
 
     /** The build type's pick from a hero's full builds: most played, then one per level 1-7 path (HP Algorithm) or per talent at one tier (Unique). */
@@ -606,11 +555,11 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
      * Builds for several heroes at once from hp.games, keyed by hero id, or "game_type|hero id" with $byGameType.
      * Each key gets what the single-hero request returns: the same picks, win chance weighting and shape.
      */
-    private function analyticalDbBuilds(Request $request, $heroes, bool $byGameType): array
+    private function analyticalDbBuilds(Request $request, $heroes, bool $byGameType, ?AnalyticalDbGlobalFilters $filters = null): array
     {
         $statFilter = $this->normalizeStatFilter($request['statfilter'] ?? null);
         $talentbuildType = $request['talentbuildtype'];
-        $filters = new AnalyticalDbGlobalFilters(...$this->buildFilters($request));
+        $filters ??= new AnalyticalDbGlobalFilters(...$this->buildFilters($request));
         $keys = $byGameType ? ['game_type', 'hero'] : ['hero'];
         $key = fn ($row) => implode('|', array_map(fn ($column) => $row->{$column}, $keys));
 
@@ -703,100 +652,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         ]));
     }
 
-    /** The SL rank source's full builds, from global_hero_talents_real_rank. */
-    private function realRankFullBuilds(Request $request, $hero, array $realLeagueTier)
-    {
-        $f = $this->buildFilters($request);
-        $table = (new GlobalHeroTalentsRealRank)->getTable();
-
-        return GlobalHeroTalentsRealRank::query()
-            ->join('heroesprofile_globals.talent_combinations as talent_combinations', 'talent_combinations.talent_combination_id', '=', "{$table}.talent_combination_id")
-            ->select("{$table}.hero", 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->selectRaw("SUM({$table}.games_played) AS games_played")
-            ->filterByGameVersion($f['gameVersionIDs'])
-            ->filterByHero($hero)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($f['gameMap'])
-            ->excludeMirror($f['mirror'])
-            ->filterByRegion($f['region'])
-            ->where('level_twenty', '!=', 0)
-            ->groupBy("{$table}.hero", 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->get()
-            ->map(function ($item) {
-                return (object) [
-                    'hero' => $item->hero,
-                    'level_one' => $item->level_one,
-                    'level_four' => $item->level_four,
-                    'level_seven' => $item->level_seven,
-                    'level_ten' => $item->level_ten,
-                    'level_thirteen' => $item->level_thirteen,
-                    'level_sixteen' => $item->level_sixteen,
-                    'level_twenty' => $item->level_twenty,
-                    'games_played' => $item->games_played,
-                ];
-            });
-    }
-
-    /** The SL rank source's games on the builds' level 1-10 paths, through BuildWinChance. */
-    private function realRankBuildPaths(Request $request, $hero, array $realLeagueTier, $builds, string $statFilter)
-    {
-        if ($builds->isEmpty()) {
-            return [];
-        }
-
-        $f = $this->buildFilters($request);
-        $table = (new GlobalHeroTalentsRealRank)->getTable();
-
-        $query = GlobalHeroTalentsRealRank::query()
-            ->join('heroesprofile_globals.talent_combinations as talent_combinations', 'talent_combinations.talent_combination_id', '=', "{$table}.talent_combination_id")
-            ->select("{$table}.win_loss", 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->selectRaw("SUM({$table}.games_played) AS games_played")
-            ->when($statFilter !== 'win_rate', function ($query) use ($statFilter, $table, $realLeagueTier) {
-                if ($statFilter === 'game_time') {
-                    return $query->selectRaw("SUM({$table}.game_time) - SUM({$table}.games_played * ".$this->gameTimeOffsetSql($table, $realLeagueTier).') as total_filter_type');
-                }
-
-                $column = str_replace('`', '``', $statFilter);
-
-                return $query->selectRaw("SUM(`{$table}`.`{$column}`) as total_filter_type");
-            })
-            ->filterByGameVersion($f['gameVersionIDs'])
-            ->filterByHero($hero)
-            ->filterByRealLeagueTier($realLeagueTier)
-            ->filterByGameMap($f['gameMap'])
-            ->excludeMirror($f['mirror'])
-            ->filterByRegion($f['region'])
-            // Every game on each build's level 1-10 path: the pick shares at 13, 16 and 20 need the other choices too.
-            ->where(function ($outerQuery) use ($builds) {
-                foreach ($builds->unique(fn ($build) => $build->level_one.'-'.$build->level_four.'-'.$build->level_seven.'-'.$build->level_ten) as $build) {
-                    $outerQuery->orWhere(function ($q) use ($build) {
-                        $q->where('level_one', $build->level_one)
-                            ->where('level_four', $build->level_four)
-                            ->where('level_seven', $build->level_seven)
-                            ->where('level_ten', $build->level_ten);
-                    });
-                }
-            })
-            ->groupBy("{$table}.win_loss", 'level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty')
-            ->get()
-            ->map(function ($item) {
-                return (object) [
-                    'win_loss' => $item->win_loss,
-                    'level_one' => $item->level_one,
-                    'level_four' => $item->level_four,
-                    'level_seven' => $item->level_seven,
-                    'level_ten' => $item->level_ten,
-                    'level_thirteen' => $item->level_thirteen,
-                    'level_sixteen' => $item->level_sixteen,
-                    'level_twenty' => $item->level_twenty,
-                    'games_played' => $item->games_played,
-                    'total_filter_type' => $item->total_filter_type ?? null,
-                ];
-            });
-
-        return BuildWinChance::compute($builds, $query, $statFilter !== 'win_rate');
-    }
-
     /** Real SL tiers when the SL rank source is picked (empty for every tier), null for HP ranks. */
     private function realLeagueTierFor(Request $request): ?array
     {
@@ -805,25 +660,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         }
 
         return $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']);
-    }
-
-    /** The real-rank tables are Storm League only, with no HP tiers or hero level. */
-    private function applyRankFilters($query, $realLeagueTier, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $heroLevel)
-    {
-        if (! is_null($realLeagueTier)) {
-            return $query->filterByRealLeagueTier($realLeagueTier);
-        }
-
-        return $query->filterByGameType($gameType)
-            ->filterByLeagueTier($leagueTier)
-            ->filterByHeroLeagueTier($heroLeagueTier)
-            ->filterByRoleLeagueTier($roleLeagueTier)
-            ->filterByHeroLevel($heroLevel);
-    }
-
-    private function gameTimeOffsetSql($table, $realLeagueTier): string
-    {
-        return is_null($realLeagueTier) ? GameLength::offsetSql($table.'.game_type') : (string) GameLength::OFFSET;
     }
 
     private function normalizeStatFilter($statFilter): string

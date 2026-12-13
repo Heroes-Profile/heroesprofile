@@ -388,6 +388,13 @@ class AnalyticalDbParity extends Command
             $case('drafter compositions', 'GlobalDrafterController', 'executeCompositionData'),
             $case('party 5 solo vs 5 solo', 'GlobalPartyStatsController', 'executePartyStats', ['teamoneparty' => '00005', 'teamtwoparty' => '00005']),
             $case('party all', 'GlobalPartyStatsController', 'executePartyStats'),
+            // By real Storm League rank (rank_source sl): the calculator's *_real_rank tables vs hp.games with hp.real_ranks
+            $case('hero sl real rank', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => null]),
+            $case('hero sl real rank diamond master', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => ['diamond', 'master']]),
+            $case('hero sl real rank kills ban phases', 'GlobalHeroStatsController', 'executeGlobalHeroData', ['rank_source' => 'sl', 'sl_rank' => ['gold'], 'statfilter' => 'kills', 'ban_phases' => 1]),
+            $case("talents {$hero} sl real rank", 'GlobalTalentStatsController', 'executeGlobalHeroTalentData', ['hero' => $hero, 'rank_source' => 'sl', 'sl_rank' => null]),
+            $case("talent builds {$hero} popular sl real rank", 'GlobalTalentStatsController', 'executeGlobalHeroTalentBuildData', ['hero' => $hero, 'talentbuildtype' => 'Popular', 'rank_source' => 'sl', 'sl_rank' => null]),
+            $case("draft {$hero} sl real rank", 'GlobalDraftController', 'executeDraftData', ['hero' => $hero, 'rank_source' => 'sl', 'sl_rank' => null]),
             ['name' => "global hero sl win rate change ({$version})", 'params' => $base, 'old' => $change(Legacy::class, 'Global\\GlobalHeroStatsController'), 'new' => $change(GlobalControllers::class, 'GlobalHeroStatsController')],
             ...$overview,
             ...$this->matchCases(),
