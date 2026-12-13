@@ -135,6 +135,9 @@
 
         <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
         <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
+          <template #header>
+            <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats"></draft-win-rates>
+          </template>
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>

@@ -51,14 +51,14 @@ const draftStats = JSON.parse(readFileSync(new URL(
 ), 'utf8')).json;
 const draftEndpoints = ['/api/v1/global/hero', '/api/v1/drafter/draft-order', '/api/v1/drafter/composition'];
 
-async function mockDraftStats(page, failingMap) {
+async function mockDraftStats(page, failingMap, stats = draftStats) {
     await page.route(url => draftEndpoints.includes(url.pathname), async route => {
         const path = new URL(route.request().url()).pathname;
         const map = route.request().postDataJSON().game_map?.[0];
         if (failingMap && map === failingMap && path.endsWith('/draft-order')) {
             await route.fulfill({ status: 503, json: {} });
         } else {
-            await route.fulfill({ json: path.endsWith('/hero') ? draftStats : {} });
+            await route.fulfill({ json: path.endsWith('/hero') ? stats : {} });
         }
     });
 }
@@ -70,6 +70,70 @@ function availableDraftHeroes(page) {
         hasNot: page.locator('span[title="Cho"], span[title="Gall"]'),
     });
 }
+
+function takeDraftHero(page, name) {
+    return availableDraftHeroes(page).filter({ has: page.locator(`span[title="${name}"]`) }).click();
+}
+
+test('Drafter: team win rates follow the picks through side swaps, undo, completion and reset', async ({ page }) => {
+    // Keep the heroes' different game counts. Each pick counts equally, including Ana at 0%.
+    const rates = { Raynor: 50, Valla: 50, Diablo: 60.01, Ana: 0, Jaina: 40, Uther: 70, Rehgar: 60, Johanna: 50, Thrall: 50, Anduin: 40 };
+    const data = draftStats.data.map(row => ({ ...row, win_rate: rates[row.name] ?? row.win_rate }));
+    await mockDraftStats(page, null, { ...draftStats, data });
+    const watch = await open(page, '/Drafter');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    const percentages = panel.getByText(/^\d+\.\d+%$/);
+    const skip = () => page.getByRole('button', { name: 'No Ban', exact: true }).click();
+
+    await takeDraftHero(page, 'Kerrigan');
+    for (let i = 0; i < 3; i++) await skip();
+    await expect(percentages).toHaveCount(0);
+    await takeDraftHero(page, 'Raynor');
+    await expect(percentages).toHaveText(['50.00%']);
+    await expect(panel).not.toContainText('pts');
+    await takeDraftHero(page, 'Valla');
+    await expect(panel).toContainText('Even');
+    await takeDraftHero(page, 'Diablo');
+    await expect(percentages).toHaveText(['50.00%', '55.01%']);
+    await expect(panel).toContainText('Enemy team +5.01 pts');
+
+    await page.getByRole('button', { name: 'Swap sides' }).click();
+    await expect(percentages).toHaveText(['55.01%', '50.00%']);
+    await expect(panel).toContainText('Your team +5.01 pts');
+    await page.getByRole('button', { name: 'Go back to Your team · Pick 2' }).click();
+    await expect(panel).toContainText('Even');
+    for (const name of ['Diablo', 'Ana', 'Jaina']) await takeDraftHero(page, name);
+    await skip();
+    await skip();
+    for (const name of ['Uther', 'Rehgar', 'Johanna', 'Thrall', 'Anduin']) await takeDraftHero(page, name);
+    await expect(page.getByText('Draft complete', { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(percentages).toHaveText(['56.00%', '38.00%']);
+    await expect(panel).toContainText('Your team +18.00 pts');
+    expect(watch.requests.filter(r => draftEndpoints.includes(r.path))).toHaveLength(3);
+
+    await page.getByRole('button', { name: 'Reset draft' }).click();
+    await expect(percentages).toHaveCount(0);
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: only picks with games contribute to a team average when data is enabled', async ({ page }) => {
+    const data = draftStats.data.filter(row => row.name !== 'Ana').map(row =>
+        row.name === 'Diablo' ? { ...row, games_played: 0 } : { ...row, win_rate: 50 },
+    );
+    await mockDraftStats(page, null, { ...draftStats, data });
+    const watch = await open(page, '/Drafter');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    const noData = page.getByRole('checkbox', { name: 'No data', exact: true });
+    await noData.check();
+    await expect(panel).toHaveCount(0);
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'No Ban', exact: true }).click();
+    for (const name of ['Ana', 'Valla', 'Diablo']) await takeDraftHero(page, name);
+    await noData.uncheck();
+    await expect(panel.getByTitle('Picks with data')).toHaveText(['0/1', '1/2']);
+    await expect(panel.getByText('50.00%', { exact: true })).toHaveCount(1);
+    await expect(panel).not.toContainText('pts');
+    expect(watch.problems).toEqual([]);
+});
 
 test('Drafter: repeated battleground changes between drafts and recovery from a failed load', async ({ page }) => {
     const failingMap = 'Towers of Doom';
