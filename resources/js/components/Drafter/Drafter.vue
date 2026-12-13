@@ -136,7 +136,7 @@
         <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="boardError.message" @retry="boardError.retry"></error-card>
         <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #header>
-            <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats"></draft-win-rates>
+            <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats" :model="winModel"></draft-win-rates>
           </template>
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
@@ -260,6 +260,7 @@ export default {
       isLoading: false,
       loadError: null,
       heroStats: {},
+      winModel: null,
       totalGames: 0,
       draftOrder: {},
       compositions: {},
@@ -288,7 +289,25 @@ export default {
   mounted() {
     this.loadBaseData();
   },
+  watch: {
+    async needsWinModel(needed) {
+      if (!needed) return;
+      const loadId = this.loadId;
+      // One attempt per filter load, even if the draft is undone or the sample fails validation.
+      this.winModel = {};
+      try {
+        const { data } = await this.$globalAsyncPost('/api/v1/drafter/win-model', this.filterParameters());
+        if (this.loadId === loadId && data?.weights) this.winModel = data;
+      } catch {
+        // Optional. A failed estimate must not interrupt picks or hide the hero averages.
+      }
+    },
+  },
   computed: {
+    needsWinModel() {
+      // The first four steps are bans. Skip the request if even the unpaired sample is below DraftWinModel::MIN_GAMES.
+      return !this.mockDraft && !this.isLoading && !this.loadError && !this.winModel && this.currentPick > 4 && this.totalGames >= 5000;
+    },
     drafterFilters() {
       return { ...this.filters, timeframes: this.filters.timeframes.slice(0, 5) };
     },
@@ -560,6 +579,7 @@ export default {
     async loadBaseData() {
       // Filters apply as they change, so an older load can finish after a newer one
       const loadId = ++this.loadId;
+      this.winModel = null;
       this.isLoading = true;
       this.loadError = null;
       this.compositions = {};

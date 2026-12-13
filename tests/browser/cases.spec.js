@@ -110,6 +110,7 @@ test('Drafter: team win rates follow the picks through side swaps, undo, complet
     await expect(percentages).toHaveText(['56.00%', '38.00%']);
     await expect(panel).toContainText('Your team +18.00 pts');
     expect(watch.requests.filter(r => draftEndpoints.includes(r.path))).toHaveLength(3);
+    expect(watch.requests.some(r => r.path === '/api/v1/drafter/win-model')).toBe(false);
 
     await page.getByRole('button', { name: 'Reset draft' }).click();
     await expect(percentages).toHaveCount(0);
@@ -133,6 +134,51 @@ test('Drafter: only picks with games contribute to a team average when data is e
     await expect(panel.getByText('50.00%', { exact: true })).toHaveCount(1);
     await expect(panel).not.toContainText('pts');
     expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: counters and synergy update the estimate locally, unsupported picks keep only the averages', async ({ page }) => {
+    const data = draftStats.data.map(row => ({ ...row, games_played: 700 }));
+    await mockDraftStats(page, null, { ...draftStats, data });
+    // Raynor counters Valla, Diablo counters Raynor, and Diablo and Valla work well together.
+    const weights = { 45: 0, 64: 0, 15: 0, '45>64': Math.log(3), '15>45': Math.log(3), '15+64': Math.log(4) };
+    await page.route('**/api/v1/drafter/win-model', route => route.fulfill({ json: { games: 5040, stages: [2, 3, 4], weights } }));
+    const watch = await open(page, '/Drafter');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    const chance = panel.getByText('Estimated win chance', { exact: true });
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'No Ban', exact: true }).click();
+    await takeDraftHero(page, 'Raynor');
+    await expect(chance).toHaveCount(0);
+    await takeDraftHero(page, 'Valla');
+    await expect(chance).toBeVisible();
+    await expect(panel).toContainText(/Your team\s*75\.0%.*Enemy team\s*25\.0%/s);
+    await takeDraftHero(page, 'Diablo');
+    await expect(panel).toContainText(/Your team\s*20\.0%.*Enemy team\s*80\.0%/s);
+    await page.getByRole('button', { name: 'Swap sides' }).click();
+    await expect(panel).toContainText(/Your team\s*80\.0%.*Enemy team\s*20\.0%/s);
+    await page.getByRole('button', { name: 'Go back to Your team · Pick 2' }).click();
+    await expect(panel).toContainText(/Your team\s*25\.0%.*Enemy team\s*75\.0%/s);
+    await takeDraftHero(page, 'Jaina');
+    await expect(chance).toHaveCount(0);
+    await expect(panel).toContainText('55.88%');
+    expect(watch.requests.filter(r => r.path === '/api/v1/drafter/win-model')).toHaveLength(1);
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: an unavailable model leaves averages and picking usable', async ({ page }) => {
+    const data = draftStats.data.map(row => ({ ...row, games_played: 700 }));
+    await mockDraftStats(page, null, { ...draftStats, data });
+    await page.route('**/api/v1/drafter/win-model', route => route.fulfill({ status: 503, json: {} }));
+    const watch = await open(page, '/Drafter');
+    await pickOption(page, 'Map', 'Dragon Shire');
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'No Ban', exact: true }).click();
+    await takeDraftHero(page, 'Raynor');
+    await expect.poll(() => watch.requests.find(r => r.path === '/api/v1/drafter/win-model')?.body.game_map).toEqual(['Dragon Shire']);
+    await takeDraftHero(page, 'Valla');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    await expect(panel).toContainText('55.88%');
+    await expect(panel).toContainText('54.95%');
+    await expect(panel).not.toContainText('Estimated win chance');
+    expect(watch.problems).toEqual([expect.stringContaining('HTTP 503 from POST /api/v1/drafter/win-model')]);
 });
 
 test('Drafter: repeated battleground changes between drafts and recovery from a failed load', async ({ page }) => {
