@@ -470,6 +470,9 @@
             @input-changed="handleInputChange"
           ></single-select-filter>
 
+          <!-- A page's own advanced filter (Hero Stats' and Talents' Stats box) -->
+          <slot name="advanced"></slot>
+
           <!-- Hero Level -->
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeherolevel && toggleExtraFilters && !rankSourceSL"
             :values="filters.hero_level" 
@@ -1042,7 +1045,7 @@
       hasAdvancedFilters(){
         return !!(this.includestatfilter || this.includeteamoneparty || this.includeteamtwoparty || (this.includeminimumgames && !this.hideadvancedfilteringbutton) || this.includeherolevel || this.includemmrranges || this.includeherorank || this.includerolerank
           || this.includetalentbuildtype || this.includemirror || this.includeresult || (this.modifiedincludegroupsize && this.groupsizeadvanced)
-          || this.matchhistorybattletagsearch);
+          || this.matchhistorybattletagsearch || !!this.$slots.advanced);
       },
       toggleButtonText(){
         if(this.toggleExtraFilters){

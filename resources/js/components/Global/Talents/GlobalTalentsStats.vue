@@ -90,8 +90,10 @@
             :advancedfiltering="advancedfiltering"
 
             >
-            <!-- Up to five stats, each its own column; the picks apply with the other filters on Filter -->
-            <column-chooser :filter="true" :stats="chooserStats" :max="5" note="Talent, Win rate, Confidence, Popularity and Games are always visible" @apply="pickedstats = $event"></column-chooser>
+            <template #advanced>
+              <!-- Up to five stats, each its own column; the picks apply with the other filters on Filter -->
+              <column-chooser :filter="true" :stats="chooserStats" :max="5" note="Talent, Win rate, Confidence, Popularity and Games are always visible" @apply="pickedstats = $event"></column-chooser>
+            </template>
           </filters>
         </player-page-top>
 
