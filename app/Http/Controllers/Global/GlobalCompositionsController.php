@@ -10,7 +10,6 @@ use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Rules\HeroInputValidation;
 use App\Support\AnalyticalDb;
-use App\Support\AnalyticalDbGlobalFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -26,8 +25,6 @@ class GlobalCompositionsController extends GlobalsInputValidationController
     // The player's team's five roles sorted by name (the calculator sorted them by mmr_type_id and looked the set up in compositions)
     public const COMPOSITION_ROLES = 'arraySort(arrayPushBack(ally_roles, role))';
 
-    public const MINIMUM_PATCH = '2.47.0.75589';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const COMPOSITION_STATS_CACHE_VERSION = 2;
 
@@ -37,7 +34,13 @@ class GlobalCompositionsController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -100,18 +103,12 @@ class GlobalCompositionsController extends GlobalsInputValidationController
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
-        $leagueTier = $request['league_tier'];
-        $heroLeagueTier = $request['hero_league_tier'];
-        $roleLeagueTier = $request['role_league_tier'];
-        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
-        $heroLevel = $request['hero_level'];
-        $region = $this->globalDataService->getRegionFilterValues($request['region']);
-        $mirror = $request['mirror'];
         $minimumGames = $request['minimum_games'];
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
-        $where = $filters->where().(is_null($hero) ? '' : ' AND hero = '.(int) $hero);
+        $filters = $this->analyticalDbFilters($request, $gameVersionIDs);
+        // Each player's own group size, like the rank filters; none by in-game rank, as Hero Stats
+        $groupSizeWhere = $request['rank_source'] === 'sl' ? '' : $this->groupSizeWhere($request['groupsize']);
+        $where = $filters->where().$groupSizeWhere.(is_null($hero) ? '' : ' AND hero = '.(int) $hero);
 
         // One row per player, as global_compositions counted them
         $compositionIDs = self::compositionIDs();
@@ -136,7 +133,7 @@ class GlobalCompositionsController extends GlobalsInputValidationController
             $previous->gameVersionIDs = $previousIds;
             $changeData = AnalyticalDb::rows(
                 'SELECT '.self::COMPOSITION_ROLES.' AS roles, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games WHERE '
-                    .$previous->where().(is_null($hero) ? '' : ' AND hero = '.(int) $hero).' GROUP BY roles'
+                    .$previous->where().$groupSizeWhere.(is_null($hero) ? '' : ' AND hero = '.(int) $hero).' GROUP BY roles'
             )->keyBy(fn ($row) => $compositionIDs[implode(',', $row->roles)] ?? 0);
         }
 
@@ -226,13 +223,6 @@ class GlobalCompositionsController extends GlobalsInputValidationController
     {
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']))->pluck('id')->toArray();
         $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        $leagueTier = $request['league_tier'];
-        $heroLeagueTier = $request['hero_league_tier'];
-        $roleLeagueTier = $request['role_league_tier'];
-        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
-        $heroLevel = $request['hero_level'];
-        $region = $this->globalDataService->getRegionFilterValues($request['region']);
-        $mirror = $request['mirror'];
         $compositionID = $request['composition_id'];
 
         $roles = self::compositionRoles($compositionID);
@@ -240,9 +230,10 @@ class GlobalCompositionsController extends GlobalsInputValidationController
             return [];
         }
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $filters = $this->analyticalDbFilters($request, $gameVersionIDs, $gameType);
+        $groupSizeWhere = $request['rank_source'] === 'sl' ? '' : $this->groupSizeWhere($request['groupsize']);
         $data = AnalyticalDb::rows(
-            'SELECT hero, count() AS games_played FROM hp.games WHERE '.$filters->where().' AND '.self::COMPOSITION_ROLES.' = '.$roles.' GROUP BY hero'
+            'SELECT hero, count() AS games_played FROM hp.games WHERE '.$filters->where().$groupSizeWhere.' AND '.self::COMPOSITION_ROLES.' = '.$roles.' GROUP BY hero'
         )->map(function ($row) {
             // MySQL's SUM came back as a string
             $row->games_played = (string) $row->games_played;

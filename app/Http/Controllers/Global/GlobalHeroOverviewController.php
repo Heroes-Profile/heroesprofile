@@ -8,6 +8,7 @@ use App\Models\SeasonGameVersion;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
 use App\Rules\RegionInputValidation;
+use App\Services\GlobalDataService;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbSchema;
 use App\Support\BuildWinChance;
@@ -142,7 +143,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 $version = $versions[$row->game_version_id];
                 $row->game_version = $version->game_version;
                 $row->patch_release_date = $version->patch_release_date;
-                $row->parts = $this->versionParts((int) $version->major, (int) $version->minor, (int) $version->patch, (int) $version->build);
+                $row->parts = GlobalDataService::versionParts((int) $version->major, (int) $version->minor, (int) $version->patch, (int) $version->build);
 
                 return $row;
             })
@@ -222,7 +223,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
         $versions = SeasonGameVersion::select('id', 'game_version', 'major', 'minor', 'patch', 'build', 'patch_release_date')->get()
             ->map(function ($row) {
-                $row->parts = $this->versionParts((int) $row->major, (int) $row->minor, (int) $row->patch, (int) $row->build);
+                $row->parts = GlobalDataService::versionParts((int) $row->major, (int) $row->minor, (int) $row->patch, (int) $row->build);
 
                 return $row;
             })
@@ -324,21 +325,6 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             'maps' => $maps,
             'matchups' => ['ally' => $side(), 'enemy' => $side()],
         ];
-    }
-
-    // A version as [major, minor, patch, build], the way it sorts and is shown. Pre-2.0 versions are stored as
-    // 0.minor.patch.build, but a few lost the leading 0 (13.1.0.37274 is 0.13.1.37274), and two season 11 rows are
-    // shifted one place with no build (1.2.41.2 reads as 2.41.2)
-    private function versionParts(int $major, int $minor, int $patch, int $build): array
-    {
-        if ($major >= 3) {
-            return [0, $major, $minor, $build];
-        }
-        if ($major === 1) {
-            return [$minor, $patch, $build, 0];
-        }
-
-        return [$major, $minor, $patch, $build];
     }
 
     // Hero Stats' formulas; bans only divide by the games that have bans stored

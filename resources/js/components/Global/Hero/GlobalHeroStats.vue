@@ -25,7 +25,6 @@
         :timeframeinput="timeframe"
         :gametypeinput="gametype"
         :regioninput="region"
-        :statfilterinput="statfilter"
         :herolevelinput="herolevel"
         :heroinput="getHeroID()"
         :roleinput="role"
@@ -41,7 +40,6 @@
         :gametypedefault="gametypedefault"
         :includetimeframe="true"
         :includeregion="true"
-        :includestatfilter="true"
         :includeherolevel="true"
         :includerole="true"
         :includehero="true"
@@ -126,6 +124,8 @@
             <column-info :items="columnInfo"></column-info>
             <!-- Ban Rate as one column, or split into the two ban phases -->
             <span v-if="showBanRate && !togglechart" class="flex items-center gap-2 text-sm text-subtext">{{ $t('Bans') }}<tab-button :small="true" :tabs="[{ key: 'total', text: 'Total' }, { key: 'phases', text: 'Early / Mid' }]" :ignoreclick="true" :overridedefaultside="banPhases ? 'phases' : 'total'" @tab-click="setBanPhases($event === 'phases')"></tab-button></span>
+            <!-- Up to five stats, each its own column; the picks are fetched once the panel closes -->
+            <column-chooser v-if="!togglechart" :small="true" :stats="chooserStats" :max="5" note="Hero, Win Rate, Pick Rate and Games are always visible" @apply="pickedStats = $event" @close="applyStatFilters"></column-chooser>
             <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
           </div>
         </template>
@@ -177,8 +177,8 @@
                 <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'games_played' }">
                   {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
-                <th v-if="this.showStatTypeColumn" @click="sortTable('total_filter_type')" tabindex="0" @keydown.enter.prevent="sortTable('total_filter_type')" @keydown.space.prevent="sortTable('total_filter_type')" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === 'total_filter_type' }">
-                  {{ this.statfiltername }}<sort-indicator :column="'total_filter_type'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                <th v-for="stat in statColumns" :key="stat.key" @click="sortTable(stat.key)" tabindex="0" @keydown.enter.prevent="sortTable(stat.key)" @keydown.space.prevent="sortTable(stat.key)" class="py-2 px-3 text-center text-sm leading-4 cursor-pointer" :class="{ 'bg-teal text-white': sortKey === stat.key }">
+                  {{ $t(stat.name) }}<sort-indicator :column="stat.key" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                 </th>
                 <th v-if="!this.groupSizeActive" class="py-2 px-3 text-center text-sm leading-4 w-px whitespace-nowrap">
                   {{ $t('Builds') }}
@@ -199,7 +199,7 @@
                 <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-3 px-3">{{ getValueFixed(data['average_' + phase.key]) }}%</td>
                 <td class="max-md:hidden py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
                 <td class="py-3 px-3">{{ getValueLocal(data.average_games_played) }}</td>
-                <td v-if="this.showStatTypeColumn" class="py-3 px-3">{{ getValueLocal(getValueFixed(data.average_total_filter_type)) }}</td>
+                <td v-for="stat in statColumns" :key="stat.key" class="py-3 px-3">{{ getValueLocal(getValueFixed(data['average_' + stat.key])) }}</td>
                 <td v-if="!groupSizeActive"></td>
               </tr>
               <template v-for="(row, index) in sortedData" :key="row.name">
@@ -223,7 +223,7 @@
                   <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-2 px-3">{{ getValueFixed(row[phase.key]) }}%</td>
                   <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
-                  <td v-if="this.showStatTypeColumn" class="py-2 px-3">{{ getValueLocal(getValueFixed(row.total_filter_type)) }}</td>
+                  <td v-for="stat in statColumns" :key="stat.key" class="py-2 px-3">{{ getValueLocal(getValueFixed(row[stat.key])) }}</td>
                   <td v-if="!groupSizeActive" class="relative">
                     <!-- Like Friend Foe's Matches column: a chevron that opens this hero's builds below the row -->
                     <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="link-cell">
@@ -381,13 +381,14 @@ export default {
       talentbuilddata: {},
       selectedbuildtype: null,
       cancelTokenSource: null,
-      statfiltername: null,
+      // Ticked in the column chooser; statfilters is what was last fetched
+      pickedStats: [],
 
       //Sending to filter
       timeframetype: null,
       timeframe: null,
       region: null,
-      statfilter: "win_rate",
+      statfilters: [],
       herolevel: null,
       role: null,
       hero: null,
@@ -432,11 +433,17 @@ export default {
     isSLRank(){
       return this.ranksource === 'sl';
     },
-    showStatTypeColumn(){
-      if(this.statfilter && this.statfilter != "win_rate" && !this.isLoading){
-        return true;
-      }
-      return false;
+    // Every stat but win rate (always shown), named "Avg" so the chooser puts them under Averages
+    chooserStats() {
+      return this.filters.stat_filter
+        .filter(stat => stat.code !== 'win_rate')
+        .map(stat => ({ name: 'Avg ' + stat.name, value: stat.code, selected: this.pickedStats.includes(stat.code) }));
+    },
+    // The fetched stats still ticked, so unticking one hides it straight away
+    statColumns() {
+      return this.chooserStats
+        .filter(stat => this.statfilters.includes(stat.value) && this.pickedStats.includes(stat.value))
+        .map(stat => ({ key: 'stat_' + stat.value, name: stat.name }));
     },
     groupSizeActive(){
       // `All`, or every size picked, is the unfiltered table rather than a stack size.
@@ -524,11 +531,12 @@ export default {
         'stat', 'stat',
         ...(this.gametype.includes('sl') && !this.groupSizeActive ? ['stat'] : []),
         'stat', 'stat',
+        ...this.statfilters.map(() => 'stat'),
         ...(!this.groupSizeActive ? ['rank'] : []),
       ];
     },
     rankChanged() {
-      return !!this.sortKey && this.sortKey !== 'rank' && this.sortKey !== (this.statfilter === 'win_rate' ? 'win_rate' : 'total_filter_type');
+      return !!this.sortKey && this.sortKey !== 'rank' && this.sortKey !== 'win_rate';
     },
     // What the columns mean (column-info by the title): the ban rates only on game types with bans
     columnInfo() {
@@ -607,7 +615,9 @@ export default {
         }
       }
 
-      queryString += `&statfilter=${this.statfilter}`;
+      if(this.statfilters.length){
+        queryString += `&statfilters=${this.statfilters.join(',')}`;
+      }
       queryString += `&build_type=${this.talentbuildtype}`;
       queryString += `&mirror=${this.mirrormatch}`;
 
@@ -641,7 +651,7 @@ export default {
       this.banPhases = on;
       Cookies.set('herostatsbanphases', on ? '1' : '0', { expires: 365, path: '/' });
       if (this.authenticated) {
-        this.$axios.post('/api/v1/profile/save/settings', { herostatsbanphases: on }).catch(() => {});
+        this.$saveSettings({ herostatsbanphases: on });
       }
       // A sort on a column that's going away goes back to the default order
       if (['early_ban_rate', 'mid_ban_rate', 'ban_rate'].includes(this.sortKey)) {
@@ -670,7 +680,6 @@ export default {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
-          statfilter: this.statfilter,
           hero_level: this.herolevel,
           role: this.role,
           hero: this.hero,
@@ -685,6 +694,7 @@ export default {
           sl_rank: this.isSLRank ? this.slrank : null,
           // Only sent when on, so the usual request (and its cache) is unchanged
           ...(this.banPhases ? { ban_phases: true } : {}),
+          ...(this.statfilters.length ? { statfilters: this.statfilters } : {}),
         },
         {
           cancelToken: this.cancelTokenSource.token,
@@ -723,7 +733,7 @@ export default {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
-          statfilter: this.statfilter,
+          ...(this.statfilters.length ? { statfilters: this.statfilters } : {}),
           hero_level: this.herolevel,
           game_type: this.gametype,
           game_map: this.gamemap,
@@ -766,9 +776,6 @@ export default {
       this.timeframetype = filteredData.single["Timeframe Type"] ? filteredData.single["Timeframe Type"] : this.timeframetype;
       this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes): this.defaultMinor;
       this.region = filteredData.multi.Regions ? [...Array.from(filteredData.multi.Regions)] : null;
-      this.statfilter = filteredData.single["Stat Filter"] ? filteredData.single["Stat Filter"] : this.statfilter;
-      this.statfiltername = this.statfilter ? this.filters.stat_filter.find(s => s.code === this.statfilter).name : null;
-
       this.herolevel = filteredData.multi["Hero Level"] ? Array.from(filteredData.multi["Hero Level"]) : null;
       this.role = filteredData.single["Role"] ? filteredData.single["Role"] : null;
       this.hero = filteredData.single.Heroes ? filteredData.single.Heroes : null;
@@ -785,11 +792,6 @@ export default {
       this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
       this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
-      if(this.groupSizeActive && this.statfilter != 'win_rate'){
-        this.statfilter = 'win_rate';
-        this.statfiltername = this.filters.stat_filter.find(s => s.code === this.statfilter).name;
-      }
-      
       this.talentbuilddata = {};
       this.toggletalentbuilds = {};
       this.loadingStates = {};
@@ -804,6 +806,27 @@ export default {
       this.data = null;
 
       this.getData();
+    },
+    // The chooser closed: fetch the stats ticked since, or just drop the unticked ones
+    applyStatFilters() {
+      const picked = this.chooserStats.filter(stat => this.pickedStats.includes(stat.value)).map(stat => stat.value);
+      if (picked.join() === this.statfilters.join()) {
+        return;
+      }
+      const added = picked.some(code => !this.statfilters.includes(code));
+      this.statfilters = picked;
+      if (this.sortKey.startsWith('stat_') && !picked.includes(this.sortKey.slice(5))) {
+        this.sortKey = '';
+        this.sortDir = 'desc';
+      }
+      history.pushState(null, null, `${window.location.pathname}${this.queryString}`);
+      if (added) {
+        this.talentbuilddata = {};
+        this.toggletalentbuilds = {};
+        this.loadingStates = {};
+        this.buildGeneration++;
+        this.getData();
+      }
     },
     // A click sorts by the column, a second reverses it, and a third goes back to the default order (as the Talents grid)
     sortTable(key) {
@@ -851,7 +874,7 @@ export default {
       var url = "";
       if(hero){
         if(this.queryString){
-          url = '/Global/Talents/' + hero.name + this.queryString.replace(/&group_size=[^&]*/, '');
+          url = '/Global/Talents/' + hero.name + this.queryString;
         }else{
           url = '/Global/Talents/' + hero.name;
         }
@@ -890,9 +913,12 @@ export default {
         this.region = this.urlparameters["region"].split(',');
       }
 
-      if(this.urlparameters["statfilter"]){
-        this.statfilter = this.urlparameters["statfilter"];
-        this.statfiltername = this.statfilter ? this.filters.stat_filter.find(s => s.code === this.statfilter).name : null;
+      // statfilters=a,b, or an old link's single statfilter
+      const stats = this.urlparameters["statfilters"] || this.urlparameters["statfilter"];
+      if(stats){
+        const codes = String(stats).split(',');
+        this.statfilters = this.chooserStats.map(stat => stat.value).filter(code => codes.includes(code)).slice(0, 5);
+        this.pickedStats = [...this.statfilters];
       }
       
       if(this.urlparameters["hero_level"]){
@@ -964,11 +990,6 @@ export default {
 
       if (this.urlparameters["group_size"]) {
         this.groupsize = this.urlparameters["group_size"].split(',');
-
-        if(this.groupSizeActive && this.statfilter != 'win_rate'){
-          this.statfilter = 'win_rate';
-          this.statfiltername = this.filters.stat_filter.find(s => s.code === this.statfilter).name;
-        }
       }
     },
   }

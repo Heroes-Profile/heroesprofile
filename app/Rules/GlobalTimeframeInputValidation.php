@@ -4,10 +4,11 @@ namespace App\Rules;
 
 use App\Services\GlobalDataService;
 use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Only the timeframes the filter dropdowns offer this user, and no more than two
- * major patches of them.
+ * major patches of them unless they're logged in with Battle.net.
  */
 class GlobalTimeframeInputValidation implements Rule
 {
@@ -46,7 +47,7 @@ class GlobalTimeframeInputValidation implements Rule
             return false;
         }
 
-        $this->tooWide = ! self::withinTwoMajorPatches($value);
+        $this->tooWide = ! Auth::check() && ! self::withinTwoMajorPatches($value);
 
         return ! $this->tooWide;
     }
@@ -71,7 +72,7 @@ class GlobalTimeframeInputValidation implements Rule
     public function message()
     {
         if ($this->tooWide) {
-            return 'The selected timeframes can span at most two major patches.';
+            return 'The selected timeframes can span at most two major patches. Log in with Battle.net to pick more.';
         }
 
         return 'The selected game versions are invalid.';

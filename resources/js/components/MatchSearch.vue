@@ -487,7 +487,7 @@ import { toRaw } from 'vue';
         this.expanded = side === 'right';
         Cookies.set('playerhistorytable', this.expanded ? '1' : '0', { expires: 365, path: '/' });
         if (this.authenticated) {
-          this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.expanded }).catch(() => {});
+          this.$saveSettings({ playerhistorytable: this.expanded });
         }
       },
       // Same rules as the match history's Watch Replay icon; esports games have no replay viewer

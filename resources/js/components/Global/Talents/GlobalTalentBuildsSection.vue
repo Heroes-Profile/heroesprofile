@@ -17,7 +17,7 @@
         <span v-if="heroWinRate != null" class="flex flex-col"><span class="text-xs text-subtext">{{ $t('vs hero avg') }}</span><span :class="['font-semibold tabular-nums', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</span></span>
         <span v-else class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Confidence') }}</span><span class="tabular-nums text-subtext">{{ confidenceText(row) }}</span></span>
       </div>
-      <span v-if="statfilter && statfilter != 'win_rate'" class="text-xs text-subtext">{{ statFilterLabel(statfilter) }}: {{ getValueLocal(row.total_filter_type) }}</span>
+      <span v-for="column in extraColumns" :key="column.key" class="text-xs text-subtext">{{ column.label }}: {{ getValueLocal(row[column.key]) }}</span>
       <build-code :build="row" :hero="row.hero" show="code" :align="copyOnly ? 'end' : 'start'" :copy-only="copyOnly" :class="{ 'ml-auto': copyOnly }"></build-code>
     </div>
     </template>
@@ -38,14 +38,14 @@
           </th>
           <th v-if="heroWinRate != null" class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('Win chance against the hero\'s win rate in these filters')">{{ $t('vs hero avg') }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap" :title="$t('How far the win chance could be off, from how many games it is based on (95% confidence)')">{{ $t('Confidence') }}</th>
-          <th v-if="statfilter && statfilter != 'win_rate'" class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ statFilterLabel(statfilter) }}</th>
+          <th v-for="column in extraColumns" :key="column.key" class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ column.label }}</th>
           <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('Build code') }}</th>
         </tr>
       </thead>
       <tbody>
         <template v-for="(row, index) in talentbuilddata" :key="index">
         <tr v-if="ads && !phone && !patreonUser && index != 0 && index % 50 === 0">
-          <td colspan="7">
+          <td :colspan="5 + (heroWinRate != null ? 1 : 0) + extraColumns.length">
             <dynamic-banner-ad :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad>
           </td>
         </tr>
@@ -55,7 +55,7 @@
           <td class="py-2.5 px-4"><stat-bar class="min-w-[9rem]" :value="Number(row.win_rate) || 0" :display-text="(Number(row.win_rate) || 0).toFixed(2)" suffix="%" color="teal"></stat-bar></td>
           <td v-if="heroWinRate != null" :class="['py-2.5 px-4 text-center font-semibold tabular-nums whitespace-nowrap', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</td>
           <td class="py-2.5 px-4 text-center text-subtext tabular-nums whitespace-nowrap">{{ confidenceText(row) }}</td>
-          <td v-if="statfilter && statfilter != 'win_rate'" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row.total_filter_type) }}</td>
+          <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row[column.key]) }}</td>
           <td class="py-2.5 px-4 text-center"><build-code :build="row" :hero="row.hero" show="code" align="center"></build-code></td>
         </tr>
         </template>
@@ -79,6 +79,8 @@ export default {
     },
     buildtype: String,
     statfilter: String,
+    // Several stat columns, [{ key, label }]; used instead of statfilter when given
+    statColumns: { type: Array, default: () => [] },
     talentimages: Array,
     // The hero's win rate in the same filters; with it, each build shows how far above or below it is
     heroWinRate: { type: Number, default: null },
@@ -107,11 +109,16 @@ export default {
     this.fitMobileTalents();
   },
   computed: {
+    extraColumns() {
+      if (this.statColumns.length) {
+        return this.statColumns;
+      }
+      return this.statfilter && this.statfilter != 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statfilter) }] : [];
+    },
   },
   watch: {
   },
   methods: {
-    statFilterLabel,
     // On the narrowest phones a build's seven talents are wider than its card; shrink that row to fit
     fitMobileTalents() {
       this.$nextTick(() => {

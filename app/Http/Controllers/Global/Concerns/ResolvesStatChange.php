@@ -73,7 +73,7 @@ trait ResolvesStatChange
             $patch = (int) $patch;
             $build = (int) $build;
 
-            $previousVersion = SeasonGameVersion::where('valid_globals', 1)
+            $previousVersion = SeasonGameVersion::played()
                 ->where(function ($query) use ($major, $minor, $patch, $build) {
                     $query->where('major', '<', $major)
                         ->orWhere(function ($q) use ($major, $minor) {

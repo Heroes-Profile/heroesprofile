@@ -452,8 +452,8 @@ class GlobalStatsController extends Controller
         // handled another. Pass an explicit list only to override that.
         ?array $arrays = null
     ): Response {
-        // The SL rank view and the builder's build paths are site-only for now: dropped before the target or the cache key sees them.
-        foreach (['rank_source', 'sl_rank', 'build_paths'] as $siteOnly) {
+        // The SL rank view, the builder's build paths and the stat columns are site-only for now: dropped before the target or the cache key sees them.
+        foreach (['rank_source', 'sl_rank', 'build_paths', 'statfilters'] as $siteOnly) {
             $request->query->remove($siteOnly);
             $request->request->remove($siteOnly);
             if ($request->isJson()) {
@@ -463,6 +463,17 @@ class GlobalStatsController extends Controller
 
         $routeName = $request->route()?->getName();
         $arrays ??= ApiSpecConfig::multiForRoute($routeName);
+
+        // Filters the site pages take but this endpoint doesn't document are dropped, so they can't change its answer
+        foreach (['groupsize', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'mirror'] as $filter) {
+            if (! ApiSpecConfig::declaresParameter($routeName, $filter)) {
+                $request->query->remove($filter);
+                $request->request->remove($filter);
+                if ($request->isJson()) {
+                    $request->json()->remove($filter);
+                }
+            }
+        }
 
         // `group_by_map` fans one request out into a query per playable map, so it
         // is offered only where that is worth doing. Refused rather than ignored
@@ -595,7 +606,8 @@ class GlobalStatsController extends Controller
             return null;
         }
 
-        $queryable = $this->globalDataService->queryableGameVersions($minimumPatch);
+        // Timeframes are named as the filters list them (GlobalDataService::displayVersion)
+        $queryable = array_map([GlobalDataService::class, 'displayVersion'], $this->globalDataService->queryableGameVersions($minimumPatch));
         $exact = $request->input('timeframe_type', 'minor') === 'minor';
 
         foreach ($timeframes as $timeframe) {

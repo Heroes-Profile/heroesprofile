@@ -41,17 +41,54 @@ class AnalyticalDbGlobalFilters
             GROUP BY g.replay_id, g.blizz_id HAVING uniqExact(r.tier) = 1'.$tiers.')';
     }
 
+    /** No filter on a player's own rank or hero level: every row of a game passes or none does */
+    private function perGame(): bool
+    {
+        $perPlayer = array_filter([$this->leagueTier, $this->heroLeagueTier, $this->roleLeagueTier, $this->heroLevel],
+            fn ($values) => ! is_null($values) && $values !== [] && $values !== '');
+
+        return $perPlayer === [] && $this->realTier === null;
+    }
+
+    /**
+     * The WHERE for hp.global_bans / hp.global_draft (per game, by map), or null when a filter is on a player's own
+     * rank or hero level and the query has to read hp.games.
+     */
+    public function summaryWhere(bool $bans = false): ?string
+    {
+        if (! $this->perGame()) {
+            return null;
+        }
+
+        $parts = [
+            'game_version_id IN ('.AnalyticalDb::ints($this->gameVersionIDs ?: [-1]).')',
+            'game_type IN ('.AnalyticalDb::ints($this->gameTypes($bans)).')',
+        ];
+        foreach (['game_map' => $this->gameMap, 'region' => $this->region] as $column => $values) {
+            if (! is_null($values) && $values !== []) {
+                $values = is_string($values) ? explode(',', $values) : $values;
+                $parts[] = $column.' IN ('.AnalyticalDb::ints($values).')';
+            }
+        }
+
+        return implode(' AND ', $parts);
+    }
+
+    /** Custom games (0) never count, as the calculator never counted them; nor do 1 and 6 for bans, like its ban data */
+    private function gameTypes(bool $bans): array
+    {
+        $gameTypes = array_values(array_diff(array_map('intval', (array) $this->gameType), [0])) ?: [-1];
+
+        return $bans ? (array_values(array_diff($gameTypes, [1, 6])) ?: [-1]) : $gameTypes;
+    }
+
     /**
      * $mirror false: no mirror condition (bans and draft never had one).
      * $bans true: game types 1 and 6 left out, like the calculator's ban data.
      */
     public function where(bool $mirror = true, bool $bans = false): string
     {
-        // Custom games (0) never count, as the calculator never counted them
-        $gameTypes = array_values(array_diff(array_map('intval', (array) $this->gameType), [0])) ?: [-1];
-        if ($bans) {
-            $gameTypes = array_values(array_diff($gameTypes, [1, 6])) ?: [-1];
-        }
+        $gameTypes = $this->gameTypes($bans);
 
         // The calculator counted only full games and skipped games with a banned account; hp.games keeps both for player pages
         $parts = [

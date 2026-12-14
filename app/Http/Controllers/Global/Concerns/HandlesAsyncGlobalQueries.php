@@ -16,6 +16,9 @@ trait HandlesAsyncGlobalQueries
     // How long an analyticaldb page's answer may take before the queue takes it over
     private const DIRECT_SECONDS = 10;
 
+    // A queued answer served from the cache is computed again for the next visitor once it's this old
+    private const REFRESH_AFTER_SECONDS = 15 * 60;
+
     protected function asyncGlobalResponse(
         Request $request,
         string $cacheKey,
@@ -89,7 +92,7 @@ trait HandlesAsyncGlobalQueries
 
     /**
      * An analyticaldb page's answer, straight from analyticaldb and uncached. A query still running after
-     * DIRECT_SECONDS goes to the queue instead, where it gets the client's full 30 s and its result is cached:
+     * DIRECT_SECONDS goes to the queue instead, where it runs as the queue user (AnalyticalDb::QUEUE_SECONDS) and its result is cached:
      * the caller gets the usual 202 and job, and later requests get that result until its window ends.
      * Cached under its own key prefix, so no answer cached from the old MySQL tables is ever served.
      */
@@ -103,12 +106,14 @@ trait HandlesAsyncGlobalQueries
         $fallbackKey = 'analyticaldb|'.$cacheKey;
 
         if ($queued && ($cached = Cache::store('database')->get($fallbackKey)) !== null) {
-            // Past its freshness window: still served, and the queue computes it again
+            // Served from the cache; a timeframe still getting games is computed again in the background, and the page
+            // offers a reload once it's done. Closed patches keep theirs
             $window = $this->globalDataService->calculateCacheWindow($gameVersion);
-            if (GlobalCacheFreshness::isStale($fallbackKey, $window)) {
-                app(GlobalQueryService::class)->dispatchIfNotPending($fallbackKey, static::class, $executeMethod, $request->all(), $window->ttl);
+            if ($window->fresh !== null && GlobalCacheFreshness::olderThan($fallbackKey, self::REFRESH_AFTER_SECONDS)) {
+                $jobId = app(GlobalQueryService::class)->dispatchIfNotPending($fallbackKey, static::class, $executeMethod, $request->all(), $window->ttl);
+                $response = $this->jsonCacheHitResponse($cached, 'stale');
 
-                return $this->jsonCacheHitResponse($cached, 'stale');
+                return $jobId !== null ? $response->header('X-Global-Refresh-Job', $jobId) : $response;
             }
 
             return $this->jsonCacheHitResponse($cached);

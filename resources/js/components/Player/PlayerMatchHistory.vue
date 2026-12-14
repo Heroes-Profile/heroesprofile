@@ -216,7 +216,7 @@ export default {
       this.compact = side === 'right';
       Cookies.set('playerhistorytable', this.compact ? '1' : '0', { expires: 365, path: '/' });
       if (this.authenticated) {
-        this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.compact }).catch(() => {});
+        this.$saveSettings({ playerhistorytable: this.compact });
       }
     },
     async getData(page){      

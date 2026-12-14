@@ -13,23 +13,12 @@ use Illuminate\Support\Facades\Validator;
 
 class GlobalHeroStatsController extends GlobalsInputValidationController
 {
-    /** Solo spans two stored values; the rest map one to one. */
-    private const STACK_SIZES = [
-        'Solo' => [0, 1],
-        'Duo' => [2],
-        '3 Players' => [3],
-        '4 Players' => [4],
-        '5 Players' => [5],
-    ];
-
     use HandlesAsyncGlobalQueries;
 
     // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
     public const ANALYTICALDB_PAGE = true;
 
     use ResolvesStatChange;
-
-    public const MINIMUM_PATCH = '2.47.0.75589';
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const HERO_STATS_CACHE_VERSION = 1;
@@ -119,25 +108,27 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         $mirror = $request['mirror'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $statFilter = $request->input('statfilter');
-        if (empty($statFilter)) {
-            $statFilter = 'win_rate';
-        }
+        $stats = $this->statColumns($request);
+        // The site's stat columns (statfilters) come back as stat_<code> as well; the API's single statfilter only as total_filter_type
+        $statColumns = $request->has('statfilters');
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $role = $request['role'];
 
         if ($request['rank_source'] === 'sl') {
-            return $this->executeGlobalHeroRealRankData($request, $gameVersionIDs, $gameMap, $mirror, $region, $statFilter, $hero, $role);
+            return $this->executeGlobalHeroRealRankData($request, $gameVersionIDs, $gameMap, $mirror, $region, $stats, $statColumns, $hero, $role);
         }
 
         $groupSize = $this->getGroupSizeFilterValues($request['groupsize']);
 
         $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
-        $statFilter = $groupSize ? 'win_rate' : $statFilter;
-        [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $statFilter, $groupSize, $request->boolean('ban_phases'));
+        // The API still ignores its statfilter with a group size, as documented
+        if ($groupSize && ! $statColumns) {
+            $stats = [];
+        }
+        [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $stats, $groupSize, $request->boolean('ban_phases'));
         $changeData = $this->heroChangeData($filters, $groupSize, $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']));
 
-        return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
+        return $this->combineData($data, $stats, $statColumns, $banData, $changeData, $hero, $role, $phaseData);
     }
 
     /** Each hero's win rate over the previous period, with the same filters: what win_rate_change compares against */
@@ -163,7 +154,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
      * The same three result sets from analyticaldb's hp.games. Rows carry the columns the
      * MySQL queries return, so combineData() is shared.
      */
-    private function analyticalDbHeroData(AnalyticalDbGlobalFilters $filters, string $statFilter, ?array $groupSize, bool $banPhases): array
+    private function analyticalDbHeroData(AnalyticalDbGlobalFilters $filters, array $stats, ?array $groupSize, bool $banPhases): array
     {
         $where = $filters->where();
         if ($groupSize) {
@@ -171,12 +162,14 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         }
 
         $stat = '';
-        // ClickHouse names are case sensitive (protection_Allies)
-        $column = strtolower($statFilter);
-        if ($column !== 'win_rate' && preg_match('/^[a-z_]+$/', $column)) {
-            $stat = $column === 'game_time'
-                ? ', sum(game_length) - sum('.GameLength::offsetSql('game_type').') AS total_filter_type'
-                : ", sum($column) AS total_filter_type";
+        foreach ($stats as $code) {
+            // ClickHouse names are case sensitive (protection_Allies)
+            $column = strtolower($code);
+            if (preg_match('/^[a-z_]+$/', $column)) {
+                $stat .= $column === 'game_time'
+                    ? ', sum(game_length) - sum('.GameLength::offsetSql('game_type').") AS total_$code"
+                    : ", sum($column) AS total_$code";
+            }
         }
 
         $data = $this->withHeroNames(AnalyticalDb::rows(
@@ -188,8 +181,10 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
         }
 
         // ban_total, not bans: an alias named bans would replace the column in ARRAY JOIN
-        $banData = $this->withHeroNames(AnalyticalDb::rows(
-            'SELECT ban.hero AS hero_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' AND ban.hero != 0 GROUP BY hero_id'
+        $banSummary = $filters->summaryWhere(bans: true);
+        $banData = $this->withHeroNames(AnalyticalDb::rows($banSummary !== null
+            ? "SELECT hero AS hero_id, sum(bans) AS ban_total FROM hp.global_bans WHERE $banSummary GROUP BY hero"
+            : 'SELECT ban.hero AS hero_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' AND ban.hero != 0 GROUP BY hero_id'
         ))->map(function ($row) {
             $row->bans = $row->ban_total;
 
@@ -201,13 +196,21 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             $first = implode(', ', self::FIRST_BAN_SLOTS);
             $second = implode(', ', self::SECOND_BAN_SLOTS);
             // By real rank, as global_hero_draft_order_real_rank: only the banning team's ranked players, 0.2 each
-            [$where, $share] = $filters->realTier === null
-                ? [$filters->where(mirror: false).' AND length(draft_order) = 16', 0.1]
-                : [GlobalDraftController::draftWhere($filters), 0.2];
-            $phaseData = AnalyticalDb::rows(
-                "SELECT d.hero AS ban_hero, countIf(d.pick_number IN ($first)) * $share AS early_bans, countIf(d.pick_number IN ($second)) * $share AS mid_bans
-                 FROM hp.games ARRAY JOIN draft_order AS d WHERE $where AND d.pick_number IN ($first, $second) GROUP BY ban_hero"
-            )->keyBy('ban_hero');
+            $draftSummary = $filters->summaryWhere();
+            if ($draftSummary !== null) {
+                $phaseData = AnalyticalDb::rows(
+                    "SELECT hero AS ban_hero, sumIf(games, pick_number IN ($first)) AS early_bans, sumIf(games, pick_number IN ($second)) AS mid_bans
+                     FROM hp.global_draft WHERE $draftSummary AND pick_number IN ($first, $second) GROUP BY hero"
+                )->keyBy('ban_hero');
+            } else {
+                [$where, $share] = $filters->realTier === null
+                    ? [$filters->where(mirror: false).' AND length(draft_order) = 16', 0.1]
+                    : [GlobalDraftController::draftWhere($filters), 0.2];
+                $phaseData = AnalyticalDb::rows(
+                    "SELECT d.hero AS ban_hero, countIf(d.pick_number IN ($first)) * $share AS early_bans, countIf(d.pick_number IN ($second)) * $share AS mid_bans
+                     FROM hp.games ARRAY JOIN draft_order AS d WHERE $where AND d.pick_number IN ($first, $second) GROUP BY ban_hero"
+                )->keyBy('ban_hero');
+            }
         }
 
         return [$data, $banData, $phaseData];
@@ -231,51 +234,26 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
     /**
      * Real Storm League ranks: Storm League only, no HP tiers, hero level, group size or win rate change.
      */
-    private function executeGlobalHeroRealRankData(Request $request, $gameVersionIDs, $gameMap, $mirror, $region, $statFilter, $hero, $role)
+    private function executeGlobalHeroRealRankData(Request $request, $gameVersionIDs, $gameMap, $mirror, $region, array $stats, bool $statColumns, $hero, $role)
     {
         $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, $mirror, $region,
             $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']));
-        [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $statFilter, null, $request->boolean('ban_phases'));
+        [$data, $banData, $phaseData] = $this->analyticalDbHeroData($filters, $stats, null, $request->boolean('ban_phases'));
         $changeData = $this->heroChangeData($filters, null, $this->previousGameVersionIds($request['timeframe_type'], $request['timeframe']));
 
-        return $this->combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData);
+        return $this->combineData($data, $stats, $statColumns, $banData, $changeData, $hero, $role, $phaseData);
     }
 
     /**
-     * Stack sizes for one or more selected group sizes, or null for none.
-     *
-     * Null is not just "do not filter" — it sends the caller to global_hero_stats
-     * instead of global_hero_stack_size, which is the only table carrying ban and
-     * change data. `All`, or every size picked, therefore means the same as
-     * selecting nothing.
+     * total_filter_type is the first stat's average (the API's one statfilter), 0 without one; with $statColumns
+     * each stat also comes as stat_<code>, and the site's order stays by win rate.
      */
-    private function getGroupSizeFilterValues($groupsize)
-    {
-        $selected = array_filter((array) $groupsize, fn ($value) => $value !== null && $value !== '');
-
-        if ($selected === [] || in_array('All', $selected, true)) {
-            return null;
-        }
-
-        if (array_diff(array_keys(self::STACK_SIZES), $selected) === []) {
-            return null;
-        }
-
-        $values = [];
-
-        foreach ($selected as $entry) {
-            $values = array_merge($values, self::STACK_SIZES[$entry] ?? []);
-        }
-
-        return $values === [] ? null : array_values(array_unique($values));
-    }
-
-    private function combineData($data, $statFilter, $banData, $changeData, $hero, $role, $phaseData = null)
+    private function combineData($data, array $stats, bool $statColumns, $banData, $changeData, $hero, $role, $phaseData = null)
     {
         $totalGamesPlayed = collect($data)->sum('games_played') / 10;
 
-        $sortBy = $statFilter == 'win_rate' ? 'win_rate' : 'total_filter_type';
-        $combinedData = collect($data)->groupBy('name')->map(function ($group) use ($banData, $changeData, $totalGamesPlayed, $phaseData) {
+        $sortBy = $stats && ! $statColumns ? 'total_filter_type' : 'win_rate';
+        $combinedData = collect($data)->groupBy('name')->map(function ($group) use ($banData, $changeData, $totalGamesPlayed, $phaseData, $stats, $statColumns) {
             $firstItem = $group->first();
 
             $wins = $group->where('win_loss', 1)->sum('games_played');
@@ -309,7 +287,11 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
             $confidenceInterval = $this->globalDataService->calculateWinRateConfidenceInterval($wins, $gamesPlayed);
 
-            $statFilterTotal = $group->sum('total_filter_type');
+            $statFilterTotal = $stats ? $group->sum('total_'.$stats[0]) : 0;
+            $statAverages = [];
+            foreach ($stats as $code) {
+                $statAverages[$code] = $gamesPlayed > 0 ? round($group->sum('total_'.$code) / $gamesPlayed, 2) : 0;
+            }
 
             // Only when asked for, so the usual response (and its cache) stays as it was
             // Ban Rate shared between the phases in the draft slots' proportion, so the two add up to it (a few games
@@ -340,7 +322,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
                 'influence' => $influence,
                 'confidence_interval' => round($confidenceInterval, 2),
                 'total_filter_type' => $gamesPlayed > 0 ? round($statFilterTotal / $gamesPlayed, 2) : 0,
-            ] + $phases;
+            ] + ($statColumns ? collect($statAverages)->mapWithKeys(fn ($value, $code) => ['stat_'.$code => $value])->all() : []) + $phases;
         })->sortByDesc($sortBy)->values()->toArray();
 
         if ($hero) {
@@ -398,9 +380,10 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
             'average_games_played' => round($averageGamesPlayed, 0),
             'average_total_filter_type' => round($averageTotalFilterType, 0),
             'data' => $combinedData,
-        ] + ($phaseData === null ? [] : [
-            'average_early_ban_rate' => round($combinedCollection->avg('early_ban_rate'), 2),
-            'average_mid_ban_rate' => round($combinedCollection->avg('mid_ban_rate'), 2),
-        ]);
+        ] + ($statColumns ? collect($stats)->mapWithKeys(fn ($code) => ['average_stat_'.$code => round($combinedCollection->avg('stat_'.$code), 2)])->all() : [])
+          + ($phaseData === null ? [] : [
+              'average_early_ban_rate' => round($combinedCollection->avg('early_ban_rate'), 2),
+              'average_mid_ban_rate' => round($combinedCollection->avg('mid_ban_rate'), 2),
+          ]);
     }
 }

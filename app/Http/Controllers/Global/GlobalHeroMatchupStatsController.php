@@ -17,8 +17,6 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
     // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
     public const ANALYTICALDB_PAGE = true;
 
-    public const MINIMUM_PATCH = '2.47.0.75589';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const MATCHUP_STATS_CACHE_VERSION = 1;
 
@@ -26,7 +24,13 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -109,22 +113,16 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
-        $leagueTier = $request['league_tier'];
-        $heroLeagueTier = $request['hero_league_tier'];
-        $roleLeagueTier = $request['role_league_tier'];
-        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
-        $heroLevel = $request['hero_level'];
-        $region = $this->globalDataService->getRegionFilterValues($request['region']);
-        $mirror = $request['mirror'];
         $role = $request['role'];
 
         $heroData = $this->globalDataService->getHeroes()->keyBy('id');
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $filters = $this->analyticalDbFilters($request, $gameVersionIDs);
+        // The in-game rank view has no group size
+        $groupSizeWhere = $request['rank_source'] === 'sl' ? '' : $this->groupSizeWhere($request['groupsize']);
 
-        $allyData = $this->combineData($this->analyticalDbMatchups($filters, $hero, 'allies', 'ally'), 'ally', $hero, $role, $heroData);
-        $enemyData = $this->combineData($this->analyticalDbMatchups($filters, $hero, 'enemies', 'enemy'), 'enemy', $hero, $role, $heroData);
+        $allyData = $this->combineData($this->analyticalDbMatchups($filters, $groupSizeWhere, $hero, 'allies', 'ally'), 'ally', $hero, $role, $heroData);
+        $enemyData = $this->combineData($this->analyticalDbMatchups($filters, $groupSizeWhere, $hero, 'enemies', 'enemy'), 'enemy', $hero, $role, $heroData);
 
         $allyDataKeyed = collect($allyData)->keyBy(function ($item) {
             return $item['hero']['name'];
@@ -152,7 +150,10 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
 
         $data = ['ally' => $allyData, 'enemy' => $enemyData, 'combined' => $combinedData];
 
-        $heroWinRates = $this->globalDataService->getAllHeroesGlobalWinRates($request);
+        // The shared win rates know neither in-game ranks nor group sizes
+        $heroWinRates = $request['rank_source'] === 'sl' || $groupSizeWhere !== ''
+            ? $this->heroWinRates($filters, $groupSizeWhere, $heroData)
+            : $this->globalDataService->getAllHeroesGlobalWinRates($request);
         $heroDataByName = collect($heroWinRates)->keyBy('name');
 
         foreach ($data['combined'] as &$combinedEntry) {
@@ -172,12 +173,29 @@ class GlobalHeroMatchupStatsController extends GlobalsInputValidationController
      * Games per other hero on the hero's own team (allies) or the other team (enemies), split by win_loss.
      * The calculator wrote one row per player pair, so a hero on both sides counts as an enemy too.
      */
-    private function analyticalDbMatchups(AnalyticalDbGlobalFilters $filters, $hero, string $column, string $alias)
+    private function analyticalDbMatchups(AnalyticalDbGlobalFilters $filters, string $groupSizeWhere, $hero, string $column, string $alias)
     {
         return AnalyticalDb::rows(
             "SELECT other AS $alias, winner AS win_loss, count() AS games_played FROM hp.games ARRAY JOIN $column AS other
-             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." GROUP BY $alias, win_loss ORDER BY $alias, win_loss"
+             WHERE ".$filters->where().$groupSizeWhere.' AND hero = '.AnalyticalDb::ints($hero)." GROUP BY $alias, win_loss ORDER BY $alias, win_loss"
         );
+    }
+
+    /** Each hero's own win rate on the same filters, for the in-game rank and group size views */
+    private function heroWinRates(AnalyticalDbGlobalFilters $filters, string $groupSizeWhere, $heroData): array
+    {
+        return AnalyticalDb::rows('SELECT hero AS hero_id, countIf(winner = 1) AS wins, count() AS games_played FROM hp.games WHERE '.$filters->where().$groupSizeWhere.' GROUP BY hero')
+            ->filter(fn ($row) => $heroData->has($row->hero_id))
+            ->map(fn ($row) => [
+                'name' => $heroData[$row->hero_id]->name,
+                'short_name' => $heroData[$row->hero_id]->short_name,
+                'hero_id' => (int) $row->hero_id,
+                'role' => $heroData[$row->hero_id]->new_role,
+                'wins' => (int) $row->wins,
+                'losses' => (int) $row->games_played - (int) $row->wins,
+                'games_played' => (int) $row->games_played,
+                'win_rate' => $row->games_played > 0 ? round($row->wins / $row->games_played * 100, 2) : 0,
+            ])->values()->toArray();
     }
 
     private function combineData($data, $type, $heroID, $role, $heroData)

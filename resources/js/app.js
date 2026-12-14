@@ -49,6 +49,7 @@ const eagerComponents = import.meta.glob([
     './components/LoadingComponent.vue',
     './components/ErrorCard.vue',
     './components/DataSourceDebugBanner.vue',
+    './components/GlobalRefreshNotice.vue',
 ], { eager: true });
 // The rest, which the page views mount, load as their own chunks
 const lazyComponents = import.meta.glob('./components/**/*.vue');
@@ -151,6 +152,10 @@ Object.entries(lazyComponents).forEach(([path, loader]) => {
 
 // Set up axios on Vue's prototype
 app.config.globalProperties.$axios = axios;
+// Saves account settings; a guest has no account, so nothing is sent (their cookies still remember)
+app.config.globalProperties.$saveSettings = (settings) => window.loggedIn
+  ? axios.post('/api/v1/profile/save/settings', settings).catch(() => {})
+  : Promise.resolve();
 app.config.globalProperties.$globalAsyncPost = (url, data, options = {}) => globalAsyncPost(axios, url, data, options);
 app.config.globalProperties.$formatLoadMeta = formatLoadMeta;
 app.config.globalProperties.$formatResponseHeaders = formatResponseHeaders;

@@ -262,7 +262,7 @@ return [
                 ],
                 [
                     'q' => 'What does the Timeframes filter do?',
-                    'a' => 'Timeframes picks which patches the data comes from. Builds are listed under their major patch and sub patch: tick a heading to take the whole patch, or tick single builds. It defaults to the newest build, and you can pick builds from at most two major patches at a time. See <a href="/FAQ#patch-history" class="link">patch history</a> for what each patch changed.',
+                    'a' => 'Timeframes picks which patches the data comes from. Builds are listed under their major patch and sub patch: tick a heading to take the whole patch, or tick single builds. It defaults to the newest build, and you can pick builds from up to two major patches at a time, or any number once you log in with Battle.net. See <a href="/FAQ#patch-history" class="link">patch history</a> for what each patch changed.',
                 ],
                 [
                     'q' => 'What does the Game Type filter do?',

@@ -41,10 +41,11 @@
           <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includetimeframe" class="md:!min-w-[17rem]"
             :key="rankSourceSL ? 'timeframes-sl' : 'timeframes-hp'"
             :groupby="timeframeGroupOf"
-            :maxgroups="2"
-            :grouplimittext="$t('Only 2 major patches of data can be picked at a time. Picking this one deselects the first major patch you picked.')"
-            :groupswaptext="patch => $t('Only 2 major patches of data can be picked at a time. Picking this one deselects :patch, the first major patch you picked.', { patch })"
-            :groupwarningtext="$t('Two major patches is a lot of data. Some of it may be years old, and it may take a while to process.')"
+            :maxgroups="timeframeMaxGroups"
+            :selectall="true"
+            :grouplimittext="$t('Only 2 major patches of data can be picked at a time unless you log in with Battle.net. Picking this one deselects the first major patch you picked.')"
+            :groupswaptext="patch => $t('Only 2 major patches of data can be picked at a time unless you log in with Battle.net. Picking this one deselects :patch, the first major patch you picked.', { patch })"
+            :selectalllimittext="$t('Only 2 major patches of data can be picked at a time unless you log in with Battle.net. Select All picks 2: any you already picked, then the newest.')"
             :headings="timeframeHeadingsOf"
             :values="timeframes"
             :text="'Timeframes'"
@@ -397,16 +398,27 @@
           </icon-with-hover>
           <!-- Loading: the disabled colours, reading Filtering. to Filtering.... over and over; the label swaps with the
                site's drop transition and each dot fades in -->
-          <button v-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 flex-1 min-w-[7.5rem] disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
-            <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
-            <span class="grid">
-              <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
-              <transition name="drop" mode="out-in">
-                <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-                <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
-              </transition>
-            </span>
-          </button>
+          <!-- The slow-filter warning sits on the button's top right corner, like the toggle's dot -->
+          <div v-if="!autoapply" class="relative flex-1 min-w-[7.5rem]">
+            <button :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 w-full disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
+              <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
+              <span class="grid">
+                <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+                <transition name="drop" mode="out-in">
+                  <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+                  <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+                </transition>
+              </span>
+            </button>
+            <!-- Wide timeframes (more than 2 major patches, or 2 with Quick Match) are slow the first time; after that they're saved -->
+            <icon-with-hover v-if="slowFilters" class="!absolute -top-2 -right-2 z-10" popupsize="fit">
+              <template #trigger>
+                <span class="w-5 h-5 rounded-full bg-surface-3 flex items-center justify-center text-yellow text-xs" :aria-label="$t('May take longer')"><i class="fas fa-triangle-exclamation"></i></span>
+              </template>
+              <p class="font-semibold text-white">{{ $t('May take longer') }}</p>
+              <p>{{ $t('This much data can take up to a minute to load the first time. After that it\'s saved.') }}</p>
+            </icon-with-hover>
+          </div>
         </div>
         <button v-else-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] px-5 h-10 disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
           <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
@@ -910,6 +922,8 @@
     mounted() {
       // After the initial selections are in, so opening and closing a dropdown untouched doesn't reload
       this.$nextTick(() => { this.lastAppliedFilters = this.filterSnapshot(); });
+      // GlobalRefreshNotice's Reload: the page loads its data again, now from the rebuilt cache
+      window.addEventListener('global-data-reload', this.reloadData);
       if(!this.compact){
         this.watchFilterRows();
       }
@@ -941,6 +955,10 @@
       }
     },
     computed: {
+      // Battle.net login lifts the two-major-patch limit (checked again by the server)
+      timeframeMaxGroups() {
+        return window.loggedIn ? Infinity : 2;
+      },
       inGameRankInfo() {
         return "In-game rank is the Storm League rank Blizzard shows on the loading screen, read by players using the Heroes Profile uploader's opt-in rank reader. Each player counts in the rank they had going into that game. Only players whose rank was read count, so sample sizes are smaller than HP rank.";
       },
@@ -950,19 +968,13 @@
         return (this.filters.group_size || []).filter(option => option.code !== 'All');
       },
       showStatTypeFilter(){
-
-        if(this.includestatfilter && this.toggleExtraFilters){
-          if(this.selectedMultiFilters.hasOwnProperty('Timeframes')){
-            if(this.selectedSingleFilters['Timeframe Type'] == 'major' || this.selectedSingleFilters['Timeframe Type'] == 'major_grouped' || this.selectedMultiFilters['Timeframes'].length > 5){
-              return false;
-            }
-          }
-          return true;
-        }
-         
-
-
-        return false;
+        return !!(this.includestatfilter && this.toggleExtraFilters);
+      },
+      // The timeframe spans more than 2 major patches, or 2 with Quick Match: measured as the slow ones
+      slowFilters(){
+        const majors = new Set((this.selectedMultiFilters['Timeframes'] || []).map(timeframe => this.timeframeGroupOf(timeframe))).size;
+        const quickMatch = (this.selectedMultiFilters['Game Type'] || []).includes('qm');
+        return majors > 2 || (majors === 2 && quickMatch);
       },
       disabledFilter(){
         if(this.isLoading){
@@ -1049,8 +1061,9 @@
         return updatedList;
       },
       // The global stats pages don't offer Unranked Draft
+      // Every mode hp.games has, Hero League, Team League and Unranked Draft included (custom games never count)
       globalGameTypes(){
-        return this.filters.game_types.filter(gameType => gameType.code !== 'ud');
+        return this.filters.game_types_full;
       },
       leaderboardGameTypes(){
         if(!this.seasonvalue || this.seasonvalue >= 26){
@@ -1113,6 +1126,7 @@
     },
     unmounted(){
       clearInterval(this.loadingDotsTimer);
+      window.removeEventListener('global-data-reload', this.reloadData);
       window.removeEventListener('resize', this.checkScreenWidth);
       if(this.rowObservers){
         this.rowObservers.forEach(observer => observer.disconnect());
@@ -1217,11 +1231,10 @@
         }
       },
       // Show/Hide advanced filters, remembered for the next page: a cookie, and the account setting when logged in
-      // (a guest's save is refused by the server, harmlessly)
       setAdvancedFilters(show) {
         this.toggleExtraFilters = show;
         Cookies.set('advancedfiltering', show ? 'true' : 'false', { expires: 365, path: '/' });
-        this.$axios.post('/api/v1/profile/save/settings', { advancedfiltering: show ? 1 : 0 }).catch(() => {});
+        this.$saveSettings({ advancedfiltering: show ? 1 : 0 });
       },
       // The leaderboard lays its filters out in the redesign's order; other pages keep the template order
       leaderboardOrder(name) {
@@ -1661,6 +1674,10 @@
           };
           this.onFilter(allSelectedFilters);
         }
+      },
+      reloadData(event) {
+        event.detail.handled = true;
+        this.applyFilter();
       },
       filterSnapshot() {
         return JSON.stringify({ single: this.selectedSingleFilters, multi: this.selectedMultiFilters });

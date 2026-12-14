@@ -67,7 +67,7 @@ export default {
     // As tall as a toggle (tab-button) beside it
     small: { type: Boolean, default: false },
   },
-  emits: ['apply'],
+  emits: ['apply', 'close'],
   data() {
     return {
       open: false,
@@ -79,6 +79,14 @@ export default {
       // The columns the page started with, for Reset to default
       defaults: this.stats.filter(stat => stat.selected).map(stat => stat.value),
     };
+  },
+  watch: {
+    // For pages that fetch the picked columns once the panel closes, not on every tick
+    open(isOpen) {
+      if (!isOpen) {
+        this.$emit('close');
+      }
+    },
   },
   computed: {
     draftCount() {

@@ -24,15 +24,29 @@ class AnalyticalDb
     /** Set by withTimeLimit when the caller has a fallback for a timeout, so it's reported as a warning */
     private static bool $timeoutExpected = false;
 
+    /** The site user's limit per query; its profile refuses anything longer */
+    public const SITE_SECONDS = 30;
+
+    /** The queue user's limit per query, for global queries handed to the background queue */
+    public const QUEUE_SECONDS = 300;
+
+    /** The connection self::client() gives: analyticaldb, or analyticaldb_queue inside a queue job */
+    private static string $connection = 'analyticaldb';
+
     /** The client's time limit right now, for the alert */
-    private static int $timeLimit = 30;
+    private static int $timeLimit = self::SITE_SECONDS;
 
     /** When withTimeLimit's time runs out (microtime), shared by every query it runs */
     private static ?float $deadline = null;
 
-    /** $connection: analyticaldb (the site, read-only) or analyticaldb_monitor (the admin dashboard) */
-    public static function client(string $connection = 'analyticaldb'): Client
+    /**
+     * $connection: analyticaldb (the site, read-only), analyticaldb_queue (the global queue's jobs) or
+     * analyticaldb_monitor (the admin dashboard). Null: the one this request reads with.
+     */
+    public static function client(?string $connection = null): Client
     {
+        $connection ??= self::$connection;
+
         if (! isset(self::$clients[$connection])) {
             $config = config('database.connections.'.$connection);
 
@@ -44,8 +58,8 @@ class AnalyticalDb
             ]);
             $client->database($config['database']);
             $client->setConnectTimeOut(5);
-            // sent as max_execution_time; the site user's profile refuses anything over 30 s
-            $client->setTimeout(30);
+            // sent as max_execution_time; each user's profile refuses anything over its own limit
+            $client->setTimeout($connection === 'analyticaldb_queue' ? self::QUEUE_SECONDS : self::SITE_SECONDS);
             // WHERE / GROUP BY / ORDER BY read the column even when the SELECT reuses its name for an alias
             // (toString(game_date) AS game_date would otherwise turn date filters into string comparisons)
             $client->settings()->set('prefer_column_name_to_alias', 1);
@@ -54,6 +68,24 @@ class AnalyticalDb
         }
 
         return self::$clients[$connection];
+    }
+
+    /**
+     * The rest of this request reads as the queue user: longer queries, more threads, a few at once. Stays the
+     * site user where the queue user isn't set up (local).
+     */
+    public static function useQueueConnection(): void
+    {
+        if (config('database.connections.analyticaldb_queue.username')) {
+            self::$connection = 'analyticaldb_queue';
+            self::$timeLimit = self::QUEUE_SECONDS;
+        }
+    }
+
+    /** The current connection's own limit per query */
+    private static function baseSeconds(): int
+    {
+        return self::$connection === 'analyticaldb_queue' ? self::QUEUE_SECONDS : self::SITE_SECONDS;
     }
 
     /** Hosts a local or test ClickHouse runs on (analyticaldb: the docker-compose service) */
@@ -177,7 +209,7 @@ class AnalyticalDb
             return $query();
         } finally {
             [self::$deadline, self::$timeLimit, self::$timeoutExpected] = $was;
-            self::client()->setTimeout(self::$deadline === null ? 30 : max(1, (int) ceil(self::$deadline - microtime(true))));
+            self::client()->setTimeout(self::$deadline === null ? self::baseSeconds() : max(1, (int) ceil(self::$deadline - microtime(true))));
         }
     }
 
