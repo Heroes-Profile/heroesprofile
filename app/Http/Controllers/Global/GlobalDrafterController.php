@@ -78,9 +78,9 @@ class GlobalDrafterController extends GlobalsInputValidationController
         // grouped on d.*, not the aliases: hero is also a column (prefer_column_name_to_alias)
         $summary = $filters->summaryWhere();
         $rows = AnalyticalDb::rows($summary !== null
-            ? 'SELECT hero, pick_number, sum(games) AS total FROM hp.global_draft WHERE '.$summary.' GROUP BY hero, pick_number'
+            ? 'SELECT hero, pick_number, sum(games) AS total FROM hp.global_draft WHERE '.$summary.' GROUP BY hero, pick_number ORDER BY pick_number, hero'
             : 'SELECT d.hero AS hero, d.pick_number AS pick_number, count() * 0.2 AS total FROM hp.games ARRAY JOIN draft_order AS d
-             WHERE '.GlobalDraftController::draftWhere($filters).' AND d.hero != 0 GROUP BY d.hero, d.pick_number'
+             WHERE '.GlobalDraftController::draftWhere($filters).' AND d.hero != 0 GROUP BY d.hero, d.pick_number ORDER BY d.pick_number, d.hero'
         );
 
         $data = [];

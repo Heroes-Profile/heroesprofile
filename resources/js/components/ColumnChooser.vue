@@ -9,7 +9,7 @@
       <span>{{ $t(filterlabel) }}</span>
       <span :class="['h-[2.5rem] p-2 overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white flex items-center gap-2 min-w-0 w-full', { 'ring-1 ring-teal': open }]">
         <span class="font-bold px-1 truncate min-w-0">{{ pickedSummary }}</span>
-        <i class="fas fa-chevron-down text-xs ml-auto shrink-0"></i>
+        <basil-icon name="arrow" class="rotate-90 ml-auto shrink-0 text-xs transition-transform" :class="{ '-rotate-90': open }"></basil-icon>
       </span>
     </div>
     <custom-button v-else :class="['relative min-w-[11.75rem]', { 'min-h-[2.375rem]': small }]" :size="small ? 'small' : null" @click="toggle" :text="open ? 'Hide columns' : 'Choose columns'" :alt="open ? 'Hide columns' : 'Choose columns'" :ignoreclick="true"></custom-button>
