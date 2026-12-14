@@ -1,7 +1,8 @@
 // Desktop nav menus open on CSS :hover, which gets two moves wrong:
 // - heading diagonally from a row into its flyout crosses the rows below, which take over and close it. While the
 //   pointer stays inside the triangle from where it left the row to the flyout's near corners, the flyout stays open
-//   and the rows it crosses don't react (the "menu aim" / safe triangle most menus use).
+//   and the rows it crosses don't react (the "menu aim" / safe triangle most menus use). It also has to be moving
+//   sideways toward the flyout: straight down to the next row is inside a tall flyout's triangle too.
 // - overshooting the edge of a menu closes it at once. It stays open for a moment instead, flyout included, except
 //   out past a side or the bottom with no open flyout there.
 // Open state is kept as classes the whole time a menu or flyout is in use (nav-open on the menu's group,
@@ -10,6 +11,9 @@
 
 const AIM_MS = 400;
 const LINGER_MS = 300;
+// Pixels moved before the direction is judged, and how steep a move can be and still head for the flyout (down per across)
+const AIM_STEP = 4;
+const AIM_STEEPEST = 2;
 const LARGE = 1024;
 
 // Dropdowns open to the right, and their flyouts to the right of that. Near the edge of the window either can run off
@@ -93,6 +97,15 @@ export function initNavMenuAim() {
             releaseAim();
             return;
         }
+        const across = aim.toLeft ? aim.last[0] - pointer[0] : pointer[0] - aim.last[0];
+        const down = Math.abs(pointer[1] - aim.last[1]);
+        if (Math.hypot(across, down) >= AIM_STEP) {
+            if (across * AIM_STEEPEST < down) {
+                releaseAim();
+                return;
+            }
+            aim.last = pointer;
+        }
         // Still moving, so still heading there; only a pause lets the row under the pointer take over
         clearTimeout(aim.timer);
         aim.timer = setTimeout(releaseAim, AIM_MS);
@@ -114,6 +127,8 @@ export function initNavMenuAim() {
         aim = {
             wrapper,
             menu,
+            toLeft,
+            last: pointer,
             triangle: [[event.clientX + (toLeft ? 2 : -2), event.clientY], [edge, rect.top], [edge, rect.bottom]],
             timer: setTimeout(releaseAim, AIM_MS),
         };
