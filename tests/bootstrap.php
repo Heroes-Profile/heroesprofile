@@ -85,8 +85,9 @@ if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.games')
     $run('db:seed', ['--class' => 'AnalyticalDbGamesSeeder', '--force' => true]);
 }
 
-// Games seeded before the Hero Overview views existed never reached them
-if ((int) AnalyticalDb::client()->select('SELECT count() AS rows FROM hp.hero_patch_totals')->fetchOne('rows') === 0) {
+// Games seeded before a summary table's views existed never reached it (Hero Overview, global bans and draft)
+$emptySummary = fn (string $table) => (int) AnalyticalDb::client()->select("SELECT count() AS rows FROM hp.$table")->fetchOne('rows') === 0;
+if ($emptySummary('hero_patch_totals') || $emptySummary('global_bans') || $emptySummary('global_draft')) {
     $run('analyticaldb:hero-patch');
 }
 

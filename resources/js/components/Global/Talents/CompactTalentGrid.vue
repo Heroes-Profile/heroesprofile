@@ -78,7 +78,7 @@
             <td class="py-2.5 px-4 text-center text-subtext tabular-nums whitespace-nowrap">{{ confidenceText(talent) }}</td>
             <td :class="['py-2.5 px-4 text-center font-semibold tabular-nums whitespace-nowrap', { 'text-lteal': bestBy === 'popularity' && isBest(talent, tier) }]">{{ talent.popularity.toFixed(2) }}%</td>
             <td class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent.games_played) }}</td>
-            <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent[column.key]) }}</td>
+            <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums">{{ column.legacy ? formatNumber(talent[column.key]) : formatStat(talent[column.key]) }}</td>
           </tr>
         </tbody>
       </table>
@@ -150,7 +150,7 @@
                   </span>
                 </span>
               </div>
-              <span v-for="column in extraColumns" :key="column.key" class="text-2xs text-subtext">{{ column.label }}: {{ formatNumber(talent[column.key]) }}</span>
+              <span v-for="column in extraColumns" :key="column.key" class="text-2xs text-subtext">{{ column.label }}: {{ column.legacy ? formatNumber(talent[column.key]) : formatStat(talent[column.key]) }}</span>
             </div>
           </div>
         </div>
@@ -163,6 +163,7 @@
 <script>
 import Cookies from 'js-cookie';
 import { statFilterLabel } from '../../../utils/statFilterLabel';
+import { formatStat } from '../../../utils/translate';
 
 export default {
   name: 'CompactTalentGrid',
@@ -235,7 +236,7 @@ export default {
       if (this.statColumns.length) {
         return this.statColumns;
       }
-      return this.statFilter && this.statFilter !== 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statFilter) }] : [];
+      return this.statFilter && this.statFilter !== 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statFilter), legacy: true }] : [];
     },
     shownTiers() {
       if (this.skeleton) {
@@ -260,6 +261,7 @@ export default {
     },
   },
   methods: {
+    formatStat,
     toggleLevel(tier) {
       this.focusedLevel = this.focusedLevel === tier.level ? null : tier.level;
     },

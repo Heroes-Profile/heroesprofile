@@ -260,12 +260,11 @@ class BuildApiSpec extends Command
         // than rejecting them, because the caller believes the result is filtered.
         $declared = ApiSpecConfig::resolve($endpoint, $config);
 
-        // Each endpoint reaches back a different distance, so the shared description
-        // cannot say how far.
-        $oldestPatch = GlobalStatsController::oldestPatches()[$route->getName()] ?? null;
+        // The floor moves with each major patch, so the document says how far back, not which build
+        $oldestPatch = isset(GlobalStatsController::TARGETS[$route->getName()]) ? 'the first build of the previous major patch' : null;
 
         if ($oldestPatch !== null && isset($declared['timeframe']['description'])) {
-            $declared['timeframe']['description'] .= ' The oldest patch this endpoint accepts is `'.$oldestPatch.'`; `patches` lists the rest.';
+            $declared['timeframe']['description'] .= ' Only the last two major patches: the oldest build this endpoint accepts is '.$oldestPatch.'. `patches` lists them, and `oldest_patch` the current floor.';
         }
 
         // Applied by middleware across the board, so declaring it per endpoint would

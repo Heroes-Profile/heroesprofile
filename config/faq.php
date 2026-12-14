@@ -581,7 +581,7 @@ return [
                 ],
                 [
                     'q' => 'Does Heroes Profile have an API?',
-                    'a' => 'Yes. The <a href="/Api" class="link">Heroes Profile API</a> needs an API account and a paid plan (Basic, Intermediate or Developer; a $5 or $10 Patreon pledge can also grant a plan). Each endpoint has a weekly allowance plus a per-minute limit, listed on <a href="/Api/EndpointLimits" class="link">Endpoint Limits</a>, and the documentation is at <a href="/Api/Docs" class="link">API Docs</a>. It is intended for reasonable use, not for bulk downloading the entire replay database. Any paid API plan also includes <a href="/Analytics" class="link">Player Analytics</a> for one Battle.net account you link on your API account page.',
+                    'a' => 'Yes. The <a href="/Api" class="link">Heroes Profile API</a> needs an API account and a paid plan (Basic, Intermediate or Developer; a $5 or $10 Patreon pledge can also grant a plan). Each endpoint has a weekly allowance plus a per-minute limit, listed on <a href="/Api/EndpointLimits" class="link">Endpoint Limits</a>, and the documentation is at <a href="/Api/Docs" class="link">API Docs</a>. Global statistics through the API cover the last two major patches; the website has every patch. It is intended for reasonable use, not for bulk downloading the entire replay database. Any paid API plan also includes <a href="/Analytics" class="link">Player Analytics</a> for one Battle.net account you link on your API account page.',
                 ],
             ],
         ],

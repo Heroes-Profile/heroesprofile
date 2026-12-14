@@ -112,6 +112,12 @@
             {{ $t('Add') }} <code class="font-mono text-base text-lteal">lang</code> {{ $t('to any call, such as') }} <code class="font-mono text-base text-lteal">?lang=ko</code>{{ $t(', for names and error messages in that language. Hero, map, talent, role, game type and award names keep their English field and gain a') }} <code class="font-mono text-base text-lteal">_localized</code> {{ $t('one beside it, such as') }} <code class="font-mono text-base text-lteal">hero</code> {{ $t('and') }} <code class="font-mono text-base text-lteal">hero_localized</code>{{ $t('. Send the English names back as parameters. Error codes never change.') }}
           </p>
 
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Patches') }}</h3>
+          <p>
+            {{ $t('Global statistics cover the last two major patches: the current one and the one before it. When a new major patch comes out, the oldest drops off. Asking for anything older answers') }} <code class="font-mono text-base text-lteal">timeframe_unavailable</code>{{ $t('. The website has every patch back to 2014.') }}
+            <code class="font-mono text-base text-lteal">/patches</code> {{ $t('lists the patches, and its') }} <code class="font-mono text-base text-lteal">oldest_patch</code> {{ $t('the first build each endpoint accepts today.') }}
+          </p>
+
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
           <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
         </section>

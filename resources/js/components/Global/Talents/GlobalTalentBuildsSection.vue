@@ -17,7 +17,7 @@
         <span v-if="heroWinRate != null" class="flex flex-col"><span class="text-xs text-subtext">{{ $t('vs hero avg') }}</span><span :class="['font-semibold tabular-nums', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</span></span>
         <span v-else class="flex flex-col"><span class="text-xs text-subtext">{{ $t('Confidence') }}</span><span class="tabular-nums text-subtext">{{ confidenceText(row) }}</span></span>
       </div>
-      <span v-for="column in extraColumns" :key="column.key" class="text-xs text-subtext">{{ column.label }}: {{ getValueLocal(row[column.key]) }}</span>
+      <span v-for="column in extraColumns" :key="column.key" class="text-xs text-subtext">{{ column.label }}: {{ column.legacy ? getValueLocal(row[column.key]) : formatStat(row[column.key]) }}</span>
       <build-code :build="row" :hero="row.hero" show="code" :align="copyOnly ? 'end' : 'start'" :copy-only="copyOnly" :class="{ 'ml-auto': copyOnly }"></build-code>
     </div>
     </template>
@@ -55,7 +55,7 @@
           <td class="py-2.5 px-4"><stat-bar class="min-w-[9rem]" :value="Number(row.win_rate) || 0" :display-text="(Number(row.win_rate) || 0).toFixed(2)" suffix="%" color="teal"></stat-bar></td>
           <td v-if="heroWinRate != null" :class="['py-2.5 px-4 text-center font-semibold tabular-nums whitespace-nowrap', vsHero(row) >= 0 ? 'text-win' : 'text-loss']">{{ vsHeroText(row) }}</td>
           <td class="py-2.5 px-4 text-center text-subtext tabular-nums whitespace-nowrap">{{ confidenceText(row) }}</td>
-          <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row[column.key]) }}</td>
+          <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ column.legacy ? getValueLocal(row[column.key]) : formatStat(row[column.key]) }}</td>
           <td class="py-2.5 px-4 text-center"><build-code :build="row" :hero="row.hero" show="code" align="center"></build-code></td>
         </tr>
         </template>
@@ -68,6 +68,7 @@
 <script>
 import { statFilterLabel } from '../../../utils/statFilterLabel';
 import { scaleTableToFit } from '../../../utils/scaleTable';
+import { formatStat } from '../../../utils/translate';
 
 export default {
   name: 'GlobalTalentBuildsSection',
@@ -113,12 +114,13 @@ export default {
       if (this.statColumns.length) {
         return this.statColumns;
       }
-      return this.statfilter && this.statfilter != 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statfilter) }] : [];
+      return this.statfilter && this.statfilter != 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statfilter), legacy: true }] : [];
     },
   },
   watch: {
   },
   methods: {
+    formatStat,
     // On the narrowest phones a build's seven talents are wider than its card; shrink that row to fit
     fitMobileTalents() {
       this.$nextTick(() => {

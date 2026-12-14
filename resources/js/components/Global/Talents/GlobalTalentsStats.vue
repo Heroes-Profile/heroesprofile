@@ -90,6 +90,8 @@
             :advancedfiltering="advancedfiltering"
 
             >
+            <!-- Up to five stats, each its own column; the picks apply with the other filters on Filter -->
+            <column-chooser :filter="true" :stats="chooserStats" :max="5" note="Talent, Win rate, Confidence, Popularity and Games are always visible" @apply="pickedstats = $event"></column-chooser>
           </filters>
         </player-page-top>
 
@@ -100,7 +102,6 @@
             <template #right>
               <div class="ml-auto flex flex-wrap items-center gap-6">
                 <column-info :items="talentColumnInfo"></column-info>
-                <column-chooser :stats="chooserStats" :max="5" note="Talent, Win rate, Confidence, Popularity and Games are always visible" @apply="pickedstats = $event" @close="applyStats"></column-chooser>
                 <button v-if="talentbuilddata" type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
               </div>
             </template>
@@ -228,7 +229,7 @@
        timeframetype: null,
        timeframe: null,
        region: null,
-       // Stat columns (codes), up to 5; pickedstats is the chooser's ticks until it closes
+       // Stat columns (codes), up to 5; pickedstats is the Stats box's ticks until Filter applies them
        statfilters: [],
        pickedstats: null,
        herolevel: null,
@@ -298,18 +299,19 @@
           { title: this.$t('Change'), text: this.$t('How many points the talent\'s win rate moved since the previous patch.') },
           { title: this.$t('Confidence'), text: this.$t('The ± figure is the 95% confidence range of the win rate: the talent\'s true win rate is very likely within that many points of the one shown. Fewer games mean a wider range.') },
           { title: this.$t('Popularity'), text: this.$t('How often the talent was picked, out of every game that reached its level.') },
+          ...(this.statColumns.length ? [{ title: this.$t('Stats'), text: this.$t('The stats picked in the Stats filter, each the average per game in games where the talent was picked, such as kills or hero damage in one game.') }] : []),
         ];
       },
       chooserStats() {
         return this.filters.stat_filter
           .filter(stat => stat.code !== 'win_rate')
-          .map(stat => ({ name: `Avg ${stat.name}`, value: stat.code, selected: this.statfilters.includes(stat.code) }));
+          .map(stat => ({ name: `Avg ${stat.name}`, value: stat.code, selected: (this.pickedstats ?? this.statfilters).includes(stat.code) }));
       },
       // The picked stats as table columns, the response's stat_<code> fields
       statColumns() {
         return this.statfilters.map(code => ({
           key: `stat_${code}`,
-          label: `Avg ${this.filters.stat_filter.find(stat => stat.code === code)?.name || code}`,
+          label: this.filters.stat_filter.find(stat => stat.code === code)?.name || code,
         }));
       },
       isSLRank() {
@@ -497,6 +499,11 @@
         }
       },
       filterData(filteredData){
+        // The Stats box's picks take effect with the other filters
+        if (this.pickedstats) {
+          this.statfilters = this.pickedstats;
+          this.pickedstats = null;
+        }
         const heroId = filteredData.single.Heroes;
         if (heroId && heroId !== this.selectedHero.id) {
           this.selectedHero = this.heroes.find(hero => hero.id === heroId) || this.selectedHero;
@@ -528,20 +535,6 @@
         this.getTalentBuildData();
       },
       // The chooser closed: fetch the picked stats if they changed
-      applyStats(){
-        const picked = this.pickedstats;
-        this.pickedstats = null;
-        if(!picked || (picked.length === this.statfilters.length && picked.every(code => this.statfilters.includes(code)))){
-          return;
-        }
-        this.statfilters = picked;
-        this.talentdetaildata = null;
-        this.talentbuilddata = null;
-
-        this.updateQueryString();
-        this.getTalentData();
-        this.getTalentBuildData();
-      },
       buildtypechange(eventPayload){
         this.talentbuildtype = eventPayload.value;
         this.talentbuilddata  = null;

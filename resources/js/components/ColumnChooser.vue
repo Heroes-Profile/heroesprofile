@@ -1,17 +1,25 @@
 <template>
   <!-- The "Choose columns" button and its panel: ticking a column shows it straight away; Close closes the panel -->
   <!-- Raised over its dimmed backdrop while open -->
-  <div :class="['relative', { 'z-50': open }]">
+  <!-- filter: a box in a filter row, labelled, showing the picks, with its panel opening from the left -->
+  <div :class="['relative', { 'z-50': open }, filter ? 'filter-fill max-md:w-full md:w-[12.5rem]' : '']">
     <!-- Dims the page behind the open panel so it stands off the table; a click on it closes the panel -->
     <div v-if="open" class="fixed inset-0 bg-black/50" @click="open = false"></div>
-    <custom-button :class="['relative min-w-[11.75rem]', { 'min-h-[2.375rem]': small }]" :size="small ? 'small' : null" @click="toggle" :text="open ? 'Hide columns' : 'Choose columns'" :alt="open ? 'Hide columns' : 'Choose columns'" :ignoreclick="true"></custom-button>
+    <div v-if="filter" class="relative flex flex-col gap-1.5 p-2 text-sm font-medium text-subtext cursor-pointer" tabindex="0" role="button" :aria-expanded="open ? 'true' : 'false'" @click="toggle" @keydown.enter.prevent="toggle" @keydown.space.prevent="toggle">
+      <span>{{ $t(filterlabel) }}</span>
+      <span :class="['h-[2.5rem] p-2 overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white flex items-center gap-2 min-w-0 w-full', { 'ring-1 ring-teal': open }]">
+        <span class="font-bold px-1 truncate min-w-0">{{ pickedSummary }}</span>
+        <i class="fas fa-chevron-down text-xs ml-auto shrink-0"></i>
+      </span>
+    </div>
+    <custom-button v-else :class="['relative min-w-[11.75rem]', { 'min-h-[2.375rem]': small }]" :size="small ? 'small' : null" @click="toggle" :text="open ? 'Hide columns' : 'Choose columns'" :alt="open ? 'Hide columns' : 'Choose columns'" :ignoreclick="true"></custom-button>
 
     <!-- Phones: centred over the backdrop, since the button can sit anywhere in the header -->
-    <div v-if="open" class="md:absolute md:right-0 md:top-full md:mt-[1.125rem] max-md:fixed max-md:inset-x-4 max-md:top-1/2 max-md:-translate-y-1/2 max-md:max-h-[85dvh] max-md:overflow-y-auto z-50 md:w-[min(77.5rem,calc(100vw-2rem))] bg-surface-4 border border-surface-3 rounded shadow-2xl p-4 md:p-[1.5625rem] flex flex-col gap-5 text-sm">
+    <div v-if="open" :class="filter ? (openRight ? 'md:right-2 md:mt-1' : 'md:left-2 md:mt-1') : 'md:right-0 md:mt-[1.125rem]'" class="md:absolute md:top-full max-md:fixed max-md:inset-x-4 max-md:top-1/2 max-md:-translate-y-1/2 max-md:max-h-[85dvh] max-md:overflow-y-auto z-50 md:w-[min(77.5rem,calc(100vw-2rem))] bg-surface-4 border border-surface-3 rounded shadow-2xl p-4 md:p-[1.5625rem] flex flex-col gap-5 text-sm">
       <div class="flex justify-between gap-4">
         <div>
-          <h4 class="text-xl font-bold leading-tight">{{ $t('Table columns') }}</h4>
-          <p class="text-sm text-subtext mt-1">{{ $t(':shown of :total columns shown', { shown: draftCount, total: stats.length }) }} · {{ $t(note) }}</p>
+          <h4 class="text-xl font-bold leading-tight">{{ filter ? $t(filterlabel) : $t('Table columns') }}</h4>
+          <p class="text-sm text-subtext mt-1">{{ filter ? $t(':shown of :total stats picked', { shown: draftCount, total: stats.length }) : $t(':shown of :total columns shown', { shown: draftCount, total: stats.length }) }} · {{ $t(note) }}</p>
         </div>
         <button type="button" class="self-start w-9 h-9 flex items-center justify-center rounded hover:bg-surface-3 transition-colors" :aria-label="$t('Close')" @click="open = false"><basil-icon name="cross" class="text-xl"></basil-icon></button>
       </div>
@@ -30,7 +38,7 @@
         <p v-if="!shownStats.length" class="text-subtext col-span-full">{{ $t('No columns match ":search".', { search: search }) }}</p>
       </div>
       <p v-if="replaceAtCap" class="text-xs text-subtext">{{ $t('Up to :max columns fit on a phone. Turning on another turns off the one you turned on last.', { max: max }) }}</p>
-      <p v-else-if="atCap" class="text-xs text-subtext">{{ $t('Up to :max columns can be shown at once.', { max: max }) }}</p>
+      <p v-else-if="atCap" class="text-xs text-subtext">{{ filter ? $t('Up to :max stats can be picked at once.', { max: max }) : $t('Up to :max columns can be shown at once.', { max: max }) }}</p>
 
       <div class="h-px bg-gray-dark"></div>
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -66,11 +74,15 @@ export default {
     selectedOrder: { type: Array, default: null },
     // As tall as a toggle (tab-button) beside it
     small: { type: Boolean, default: false },
+    // A box in a filter row (Filters' slot) instead of a button
+    filter: { type: Boolean, default: false },
+    filterlabel: { type: String, default: 'Stats' },
   },
   emits: ['apply', 'close'],
   data() {
     return {
       open: false,
+      openRight: false,
       search: '',
       group: 'avg',
       draft: {},
@@ -89,6 +101,11 @@ export default {
     },
   },
   computed: {
+    // The filter box's value: the picked stats, or None
+    pickedSummary() {
+      const picked = this.stats.filter(stat => stat.selected).map(stat => this.$t(stat.name.replace(/^Avg /, '')));
+      return picked.length ? picked.join(', ') : this.$t('None');
+    },
     draftCount() {
       return Object.values(this.draft).filter(v => v).length;
     },
@@ -139,6 +156,8 @@ export default {
     },
     toggle() {
       this.open = !this.open;
+      // A box on the right half of the row opens its panel leftwards, so it stays on screen
+      this.openRight = this.filter && this.$el.getBoundingClientRect().left > window.innerWidth / 2;
       if (this.open) {
         this.draft = Object.fromEntries(this.stats.map(stat => [stat.value, stat.selected]));
         this.order = this.selectedOrder ? [...this.selectedOrder] : this.stats.filter(stat => stat.selected).map(stat => stat.value);

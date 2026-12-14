@@ -1722,6 +1722,26 @@ class GlobalDataService
         )->map(fn ($row) => (int) $row->game_version_id)->all());
     }
 
+    /**
+     * The public API's floor: the first build of the previous major patch, so API keys reach the last two major
+     * patches only. Moves on by itself when a new major patch ships.
+     */
+    public function apiMinimumPatch(): string
+    {
+        return Cache::memo()->remember('api_minimum_patch', 600, function () {
+            $byMajor = [];
+            foreach ($this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST) as $version) {
+                $parts = explode('.', self::displayVersion($version));
+                $byMajor[$parts[0].'.'.$parts[1]][] = $version;
+            }
+            uksort($byMajor, fn ($a, $b) => version_compare($b, $a));
+            $previous = array_values($byMajor)[1] ?? array_values($byMajor)[0] ?? [self::MINIMUM_GLOBALS_PATCH];
+            usort($previous, 'version_compare');
+
+            return $previous[0];
+        });
+    }
+
     public function queryableGameVersions(?string $minimum = null): array
     {
         $query = SeasonGameVersion::select('game_version')->played();

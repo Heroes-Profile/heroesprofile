@@ -59,6 +59,8 @@
         :buildtypedefault="defaultbuildtype"
   
         >
+        <!-- Up to five stats, each its own column; the picks apply with the other filters on Filter -->
+        <column-chooser :filter="true" :stats="chooserStats" :max="5" note="Hero, Win Rate, Pick Rate and Games are always visible" @apply="pickedStats = $event"></column-chooser>
       </filters>
     </player-page-top>
 
@@ -124,8 +126,6 @@
             <column-info :items="columnInfo"></column-info>
             <!-- Ban Rate as one column, or split into the two ban phases -->
             <span v-if="showBanRate && !togglechart" class="flex items-center gap-2 text-sm text-subtext">{{ $t('Bans') }}<tab-button :small="true" :tabs="[{ key: 'total', text: 'Total' }, { key: 'phases', text: 'Early / Mid' }]" :ignoreclick="true" :overridedefaultside="banPhases ? 'phases' : 'total'" @tab-click="setBanPhases($event === 'phases')"></tab-button></span>
-            <!-- Up to five stats, each its own column; the picks are fetched once the panel closes -->
-            <column-chooser v-if="!togglechart" :small="true" :stats="chooserStats" :max="5" note="Hero, Win Rate, Pick Rate and Games are always visible" @apply="pickedStats = $event" @close="applyStatFilters"></column-chooser>
             <tab-button :small="true" tab1text="Table" tab2text="Chart" :ignoreclick="true" :overridedefaultside="togglechart ? 'right' : 'left'" @tab-click="togglechart = $event === 'right'"></tab-button>
           </div>
         </template>
@@ -199,7 +199,7 @@
                 <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-3 px-3">{{ getValueFixed(data['average_' + phase.key]) }}%</td>
                 <td class="max-md:hidden py-3 px-3 whitespace-nowrap">{{ getValueLocal(data.average_positive_influence) }} / {{ getValueLocal(data.average_negative_influence) }}</td>
                 <td class="py-3 px-3">{{ getValueLocal(data.average_games_played) }}</td>
-                <td v-for="stat in statColumns" :key="stat.key" class="py-3 px-3">{{ getValueLocal(getValueFixed(data['average_' + stat.key])) }}</td>
+                <td v-for="stat in statColumns" :key="stat.key" class="py-3 px-3">{{ formatStat(data['average_' + stat.key]) }}</td>
                 <td v-if="!groupSizeActive"></td>
               </tr>
               <template v-for="(row, index) in sortedData" :key="row.name">
@@ -223,7 +223,7 @@
                   <td v-for="phase in (showBanPhases ? banPhaseColumns : [])" :key="phase.key" class="py-2 px-3">{{ getValueFixed(row[phase.key]) }}%</td>
                   <td class="max-md:hidden py-2 px-3">{{ getValueLocal(row.influence) }}</td>
                   <td class="py-2 px-3">{{ getValueLocal(row.games_played) }}</td>
-                  <td v-for="stat in statColumns" :key="stat.key" class="py-2 px-3">{{ getValueLocal(getValueFixed(row[stat.key])) }}</td>
+                  <td v-for="stat in statColumns" :key="stat.key" class="py-2 px-3">{{ formatStat(row[stat.key]) }}</td>
                   <td v-if="!groupSizeActive" class="relative">
                     <!-- Like Friend Foe's Matches column: a chevron that opens this hero's builds below the row -->
                     <button type="button" @click="viewtalentbuilds(row.name, index)" :aria-expanded="!!toggletalentbuilds[row.name]" :aria-label="$t(':hero talent builds', { hero: $heroName(row.name) })" :title="$t('Talent Builds')" class="link-cell">
@@ -321,6 +321,7 @@
 import { toRaw } from 'vue';
 import Cookies from 'js-cookie';
 import { scaleTableToFit } from '../../../utils/scaleTable';
+import { formatStat } from '../../../utils/translate';
 export default {
   name: 'GlobalHeroStats',
   components: {
@@ -381,7 +382,7 @@ export default {
       talentbuilddata: {},
       selectedbuildtype: null,
       cancelTokenSource: null,
-      // Ticked in the column chooser; statfilters is what was last fetched
+      // Ticked in the Stats box; statfilters is what Filter last applied
       pickedStats: [],
 
       //Sending to filter
@@ -439,11 +440,11 @@ export default {
         .filter(stat => stat.code !== 'win_rate')
         .map(stat => ({ name: 'Avg ' + stat.name, value: stat.code, selected: this.pickedStats.includes(stat.code) }));
     },
-    // The fetched stats still ticked, so unticking one hides it straight away
+    // The stats last applied with Filter
     statColumns() {
       return this.chooserStats
-        .filter(stat => this.statfilters.includes(stat.value) && this.pickedStats.includes(stat.value))
-        .map(stat => ({ key: 'stat_' + stat.value, name: stat.name }));
+        .filter(stat => this.statfilters.includes(stat.value))
+        .map(stat => ({ key: 'stat_' + stat.value, name: stat.name.replace(/^Avg /, '') }));
     },
     groupSizeActive(){
       // `All`, or every size picked, is the unfiltered table rather than a stack size.
@@ -549,6 +550,7 @@ export default {
           { title: this.$t('Mid Ban Rate'), text: this.$t('The part of Ban Rate from the second ban phase, the two bans mid draft. Early and Mid add up to Ban Rate.') },
         ] : []),
         { title: this.$t('Influence'), text: this.$t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') },
+        ...(this.statColumns.length ? [{ title: this.$t('Stats'), text: this.$t('The stats picked in the Stats filter, each the average per game for the hero, such as kills or hero damage in one game. The top row is the average across every hero.') }] : []),
       ];
     },
     sortedData() {
@@ -644,6 +646,7 @@ export default {
     },
   },
   methods: {
+    formatStat,
     setBanPhases(on) {
       if (this.banPhases === on) {
         return;
@@ -773,6 +776,12 @@ export default {
       }
     },
     filterData(filteredData){
+      // The Stats box's picks take effect with the other filters
+      this.statfilters = this.chooserStats.filter(stat => this.pickedStats.includes(stat.value)).map(stat => stat.value);
+      if (this.sortKey.startsWith('stat_') && !this.statfilters.includes(this.sortKey.slice(5))) {
+        this.sortKey = '';
+        this.sortDir = 'desc';
+      }
       this.timeframetype = filteredData.single["Timeframe Type"] ? filteredData.single["Timeframe Type"] : this.timeframetype;
       this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes): this.defaultMinor;
       this.region = filteredData.multi.Regions ? [...Array.from(filteredData.multi.Regions)] : null;
@@ -808,26 +817,6 @@ export default {
       this.getData();
     },
     // The chooser closed: fetch the stats ticked since, or just drop the unticked ones
-    applyStatFilters() {
-      const picked = this.chooserStats.filter(stat => this.pickedStats.includes(stat.value)).map(stat => stat.value);
-      if (picked.join() === this.statfilters.join()) {
-        return;
-      }
-      const added = picked.some(code => !this.statfilters.includes(code));
-      this.statfilters = picked;
-      if (this.sortKey.startsWith('stat_') && !picked.includes(this.sortKey.slice(5))) {
-        this.sortKey = '';
-        this.sortDir = 'desc';
-      }
-      history.pushState(null, null, `${window.location.pathname}${this.queryString}`);
-      if (added) {
-        this.talentbuilddata = {};
-        this.toggletalentbuilds = {};
-        this.loadingStates = {};
-        this.buildGeneration++;
-        this.getData();
-      }
-    },
     // A click sorts by the column, a second reverses it, and a third goes back to the default order (as the Talents grid)
     sortTable(key) {
       if (key !== this.sortKey) {
