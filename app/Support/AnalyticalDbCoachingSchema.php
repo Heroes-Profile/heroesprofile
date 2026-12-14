@@ -18,7 +18,7 @@ class AnalyticalDbCoachingSchema
     public const RULES_V = 1;
 
     // Games per refresh: one run's materialized positions stay small and well under its minute
-    public const BATCH = 200;
+    public const BATCH = 500;
 
     // In run order: performance_metrics reads the others' rows
     public const TABLES = [
