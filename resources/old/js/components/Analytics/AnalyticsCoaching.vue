@@ -5,7 +5,7 @@
     </analytics-heading>
     <p v-if="computedAt" class="text-sm text-gray-light mb-4">Signal ratings updated {{ computedAt }}.</p>
 
-    <p v-if="!mine.games" class="text-center text-gray-light">No coaching data for these filters yet. It's built nightly from processed games.</p>
+    <p v-if="!mine.games" class="text-center text-gray-light">No coaching data for these filters yet. It's worked out from each game a minute or two after the rest of Analytics.</p>
 
     <template v-else>
       <!-- The replay viewer's announcer, summing up what to work on -->
@@ -18,11 +18,11 @@
       <!-- Your last game: this one game's signals against your usual, and its flagged moments -->
       <template v-if="lastGame">
         <analytics-heading :title="game ? 'This match' : 'Your last game'" :takeaway="lastGameTakeaway">
-          Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. Coaching is rebuilt overnight, so a game you just played shows up here the day after it is processed. Check the game below is the one you expect.
+          Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. A game you just played shows up here a minute or two after the rest of Analytics. Check the game below is the one you expect.
         </analytics-heading>
-        <!-- Coaching is rebuilt once a day, so the newest games can be missing -->
+        <!-- Coaching takes a game in a minute or two after the rest, so the newest can be missing -->
         <p v-if="notYet > 0 && !game" class="text-sm bg-darken rounded p-3 mb-2 border-l-4 border-yellow">
-          This isn't your most recent game: {{ notYet }} newer {{ notYet === 1 ? "game hasn't" : "games haven't" }} been added to coaching yet. Coaching updates once a day; check back after {{ nextUpdate }}.
+          This isn't your most recent game: {{ notYet }} newer {{ notYet === 1 ? "game hasn't" : "games haven't" }} been added to coaching yet. Games are added a minute or two after the rest of Analytics.
         </p>
         <div class="flex flex-wrap items-center justify-between gap-4 bg-darken rounded p-3 mb-2">
           <div>
@@ -105,7 +105,7 @@
       <template v-if="!game">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <analytics-heading :title="'Are you improving?'" :takeaway="progressTakeaway">
-          Your average over your last {{ recentCount }} games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here the day after they are processed.
+          Your average over your last {{ recentCount }} games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here a minute or two after the rest of Analytics.
         </analytics-heading>
         <tab-button :tab1text="'Last 3 games'" :tab2text="'Last 5 games'" :ignoreclick="true" @tab-click="setRecentCount" :overridedefaultside="recentCount === 3 ? 'left' : 'right'"></tab-button>
       </div>
@@ -383,13 +383,6 @@ export default {
     },
     notYet() {
       return Number(((this.data.not_yet || [])[0] || {}).games || 0);
-    },
-    // The nightly rebuild runs at 14:00 UTC; shown in the player's own time
-    nextUpdate() {
-      const next = new Date();
-      next.setUTCHours(14, 0, 0, 0);
-      if (next <= new Date()) next.setUTCDate(next.getUTCDate() + 1);
-      return next.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     },
     computedAt() {
       const any = (this.data.signals || [])[0];

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
  * Match performance: how each player in one processed game played, metric by metric, against the
  * same hero on the same map in the global sample.
  *
- * A player's metrics (BigQuery player_game_metrics, run for this one replay) are rated against games
+ * A player's metrics (performance_metrics on ClickHouse, BigQuery's player_game_metrics) are rated against games
  * with the same result: a loss against losses, a win against wins, so a good game on a losing team
  * still rates well. Each metric also carries the winners' typical range, to show how far it is from a
  * winning game. Ratings come from the nightly performance_baseline and performance_weights tables.
@@ -44,7 +44,7 @@ class AnalyticsPerformanceService
             return null;
         }
 
-        $key = 'analytics:performance:v1:'.config('analytics.latest_extract_v').':'.$replayId.':'.$this->baselineVersion();
+        $key = 'analytics:performance:'.$this->queries->source()->name().':v1:'.config('analytics.latest_extract_v').':'.$replayId.':'.$this->baselineVersion();
 
         return Cache::remember($key, now()->addDays(7), fn () => $this->build($replayId));
     }
@@ -62,14 +62,7 @@ class AnalyticsPerformanceService
         }
         $heroes = AnalyticalDb::rows("SELECT DISTINCT hero FROM hp.games WHERE replay_id = $replayId")->map(fn ($row) => (int) $row->hero)->values()->all();
 
-        $data = $this->queries->run([
-            'metrics' => 'SELECT blizz_id, hero_id, win, area, metric, value
-                FROM `{dataset}.player_game_metrics`([@replay], DATETIME(@game_date), DATETIME(@game_date))',
-            'baseline' => 'SELECT hero_id, game_map, won, metric, games, q, CAST(computed_at AS STRING) AS computed_at
-                FROM `{dataset}.performance_baseline`
-                WHERE hero_id IN UNNEST(@heroes) AND (game_map = @map OR game_map IS NULL)',
-            'weights' => 'SELECT hero_id, metric, games, r_win FROM `{dataset}.performance_weights` WHERE hero_id IN UNNEST(@heroes)',
-        ], [
+        $data = $this->queries->run($this->queries->source()->performance(), [
             'replay' => $replayId,
             'game_date' => (string) $replay->game_date,
             'map' => (int) $replay->game_map,
@@ -92,7 +85,7 @@ class AnalyticsPerformanceService
     }
 
     /**
-     * Rates each player's metrics from the BigQuery results.
+     * Rates each player's metrics.
      *
      * @param  array<string, array<int, array<string, mixed>>>  $data  metrics, baseline and weights rows
      * @param  array<int, int>  $indexes  viewer player index by blizz ID
@@ -256,8 +249,8 @@ class AnalyticsPerformanceService
     /** When the baselines were last rebuilt, checked every 10 minutes. */
     private function baselineVersion(): string
     {
-        return Cache::remember('analytics:performance_version', now()->addMinutes(10), function () {
-            $rows = $this->queries->run(['v' => 'SELECT CAST(MAX(computed_at) AS STRING) AS computed_at FROM `{dataset}.performance_baseline`'], []);
+        return Cache::remember('analytics:performance_version:'.$this->queries->source()->name(), now()->addMinutes(10), function () {
+            $rows = $this->queries->run(['v' => $this->queries->source()->baselineVersion()], []);
 
             return (string) ($rows['v'][0]['computed_at'] ?? 'none');
         });

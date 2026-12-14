@@ -6,7 +6,7 @@
     <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10 text-sm">
       <div class="bg-darken rounded p-4">
         <h3 class="font-bold mb-2">You vs global</h3>
-        <p>Each section compares your games with a fixed 10% sample of all games under the same filters. Every game in that sample is processed, whoever played it, so the comparison isn't tilted towards people who use Analytics.</p>
+        <p>Each section compares your games with every game under the same filters, or a fixed sample of about 150,000 once the season has more. Every game is analysed, whoever played it, so the comparison isn't tilted towards people who use Analytics.</p>
       </div>
       <div class="bg-darken rounded p-4">
         <h3 class="font-bold mb-2">One match at a time</h3>

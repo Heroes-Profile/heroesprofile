@@ -7,24 +7,13 @@ use App\Services\Api\PlanService;
 use App\Support\AnalyticalDb;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
- * On-demand analytics for a player's season games.
- *
- * A request queues every season game not yet in replay_deep. The page answers right
- * away: it queues one Cloud Task per chunk of games to this app's fan-out route, and
- * each of those queues the chunk's analytics parses on the replay parser's analytics service (replay-parser-deep).
- * The VM loader writes replay_deep once a game's rows are in BigQuery, so progress is
- * a count of those rows. Rows from an older extract version still count as done; the
- * same request rebuilds them.
+ * Who can use Analytics, and how much of a player's season it covers. Every season game gets its analytics when it's
+ * parsed (hp_deep); an account without a subscription sees its newest analytics.free_games of them.
  */
 class AnalyticsService
 {
-    public function __construct(private CloudTasksDispatcher $tasks) {}
-
     /**
      * Who can use the Analytics pages (not the replay viewer), and why: the allowlist, a current
      * Patreon supporter, a paid plan on a linked API account, or a free trial still running. A supporter is a linked Patreon account
@@ -81,36 +70,14 @@ class AnalyticsService
     }
 
     /**
-     * The free processing allowance for an account without a subscription (trial or not): used,
-     * limit and left for the current stage. Null when it has Patreon, a paid API plan or the allowlist.
-     *
-     * @return array{used: int, limit: int, left: int}|null
+     * How many of the account's newest games Analytics covers without a subscription (trial or not), for the current
+     * stage. Null when it has Patreon, a paid API plan or the allowlist: every game.
      */
-    public function freeGames($user, ?array $access = null): ?array
+    public function gameLimit($user, ?array $access = null): ?int
     {
         $access ??= $this->access($user);
-        if (in_array($access['via'], ['allowlist', 'patreon', 'api'], true)) {
-            return null;
-        }
 
-        $limit = (int) config('analytics.free_games');
-        $used = $user->analytics_free_stage === $access['trial_stage'] ? (int) $user->analytics_free_games : 0;
-
-        return ['used' => $used, 'limit' => $limit, 'left' => max(0, $limit - $used)];
-    }
-
-    public function useFreeGames($user, int $games): void
-    {
-        if ($games <= 0) {
-            return;
-        }
-
-        $stage = (string) config('analytics.trial_stage');
-        if ($user->analytics_free_stage === $stage) {
-            $user->increment('analytics_free_games', $games);
-        } else {
-            $user->forceFill(['analytics_free_games' => $games, 'analytics_free_stage' => $stage])->save();
-        }
+        return in_array($access['via'], ['allowlist', 'patreon', 'api'], true) ? null : (int) config('analytics.free_games');
     }
 
     /**
@@ -143,218 +110,42 @@ class AnalyticsService
     }
 
     /**
-     * processing: a request is still working through the games, so a page opened later
-     * picks up where it left off. Games that never finish (no replay file anywhere) would
-     * keep it set, so it also runs out on its own.
+     * The player's season games and how many have analytics (rows in hp_deep), up to $limit newest when capped.
      *
-     * @return array{total: int, done: int, processing: bool}
+     * @return array{total: int, done: int, limit: ?int}
      */
-    public function status(int $blizzId, int $region): array
+    public function status(int $blizzId, int $region, ?int $limit = null): array
     {
-        $latest = (int) config('analytics.latest_extract_v');
-        $games = $this->seasonGames($blizzId, $region);
-        $versions = $this->loadedVersions($games);
-        $total = count($games);
-        $done = $versions->count();
-        $outdated = $versions->filter(fn ($version) => $version < $latest)->count();
-
-        // What the last request is working towards: a done count (fewer than all games when capped),
-        // or for an update, an outdated count
-        $target = Cache::get($this->processingKey($blizzId, $region));
-        $processing = $target !== null;
-        $target = is_array($target) ? $target : ['done' => (int) $target, 'outdated' => PHP_INT_MAX];
-        if ($processing && $done >= min($total, $target['done']) && $outdated <= $target['outdated']) {
-            Cache::forget($this->processingKey($blizzId, $region));
-            $processing = false;
-        }
+        $row = AnalyticalDb::rows('SELECT count() AS total, countIf('.self::DEEP.") AS deep FROM hp.games
+            WHERE blizz_id = $blizzId AND region = $region AND is_duplicate = 0 AND game_date >= ".self::cutover())->first();
 
         return [
-            'total' => $total,
-            'done' => $done,
-            'processing' => $processing,
-            'outdated' => $outdated,
-            'whats_new' => $outdated > 0 ? $this->whatsNew((int) $versions->min()) : [],
+            'total' => (int) $row?->total,
+            'done' => $limit === null ? (int) $row?->deep : min($limit, (int) $row?->deep),
+            'limit' => $limit,
         ];
     }
 
     /**
-     * What versions after this one added, newest last, for the update notices.
-     *
-     * @return array<string>
+     * The oldest replay ID counted for a capped account: its $limit-th newest game with analytics. 0 when not capped or
+     * it has no more than that.
      */
-    public function whatsNew(int $version): array
+    public function fromReplay(int $blizzId, int $region, ?int $limit): int
     {
-        return array_values(array_filter(
-            config('analytics.extract_versions'),
-            fn ($v) => $v > $version && $v <= (int) config('analytics.latest_extract_v'),
-            ARRAY_FILTER_USE_KEY
-        ));
-    }
-
-    /**
-     * Queues the player's unprocessed season games (with a limit, only that many of the newest) plus
-     * every game processed at an older version. queued is the new games only, since updates don't count
-     * toward the free allowance. A second request inside the lock window queues nothing, so refreshing
-     * or double-clicking costs nothing.
-     *
-     * @return array{queued: int, updated: int, already_requested: bool}
-     */
-    public function request(int $blizzId, int $region, ?int $limit = null): array
-    {
-        $lockKey = 'analytics:request:'.$region.':'.$blizzId;
-        if (! Cache::add($lockKey, 1, config('analytics.request_lock_seconds'))) {
-            return ['queued' => 0, 'updated' => 0, 'already_requested' => true];
-        }
-
-        $games = $this->seasonGames($blizzId, $region);
-        $versions = $this->loadedVersions($games);
-
-        $pending = $limit === 0 ? [] : collect($games)
-            ->reject(fn ($id) => $versions->has($id))
-            ->when($limit !== null, fn ($ids) => $ids->take($limit))
-            ->values()
-            ->all();
-
-        $outdated = collect($games)
-            ->filter(fn ($id) => $versions->has($id) && $versions[$id] < (int) config('analytics.latest_extract_v'))
-            ->values()
-            ->all();
-
-        if ($pending === [] && $outdated === []) {
-            Cache::forget($lockKey);
-
-            return ['queued' => 0, 'updated' => 0, 'already_requested' => false];
-        }
-
-        $this->dispatch(array_merge($pending, $outdated));
-        $target = [
-            'done' => $this->status($blizzId, $region)['done'] + count($pending),
-            'outdated' => $outdated === [] ? PHP_INT_MAX : 0,
-        ];
-        Cache::put($this->processingKey($blizzId, $region), $target, config('analytics.processing_seconds'));
-
-        return ['queued' => count($pending), 'updated' => count($outdated), 'already_requested' => false];
-    }
-
-    /** @param  array<int>  $replayIds */
-    private function dispatch(array $replayIds): void
-    {
-        foreach (array_chunk($replayIds, config('analytics.fanout_chunk')) as $chunk) {
-            $this->tasks->dispatchHttp(
-                url: $this->fanoutUrl(),
-                body: ['replay_ids' => $chunk],
-                queue: config('analytics.queue'),
-            );
-        }
-    }
-
-    private function processingKey(int $blizzId, int $region): string
-    {
-        return 'analytics:processing:'.$region.':'.$blizzId;
-    }
-
-    /**
-     * Run by the fan-out task: queues one analytics parse per replay, reading it from its
-     * archive bundle or, if it was parsed too recently to be archived, the upload bucket.
-     *
-     * @param  array<int>  $replayIds
-     */
-    public function fanOut(array $replayIds): int
-    {
-        if ($replayIds === []) {
+        if ($limit === null) {
             return 0;
         }
 
-        $archived = DB::connection('heroesprofile')->table('replay_archive')
-            ->whereIn('replayID', $replayIds)
-            ->get(['replayID', 'bundle', 'byte_offset', 'byte_length'])
-            ->keyBy('replayID');
-
-        $fingerprints = DB::connection('heroesprofile')->table('replay_fingerprints')
-            ->whereIn('replayID', $replayIds)
-            ->pluck('fingerprint', 'replayID');
-
-        $serviceUrl = config('analytics.service_url');
-        $queued = 0;
-
-        foreach ($replayIds as $replayId) {
-            if ($archive = $archived->get($replayId)) {
-                $body = [
-                    'parseType' => 'deep',
-                    'replayID' => $replayId,
-                    'bucket' => config('analytics.archive_bucket'),
-                    'input' => $archive->bundle,
-                    'offset' => (int) $archive->byte_offset,
-                    'length' => (int) $archive->byte_length,
-                ];
-            } elseif ($fingerprint = $fingerprints->get($replayId)) {
-                $body = [
-                    'parseType' => 'deep',
-                    'replayID' => $replayId,
-                    'bucket' => config('analytics.replay_bucket'),
-                    'input' => $fingerprint.'.StormReplay',
-                ];
-            } else {
-                continue;
-            }
-
-            $this->tasks->dispatchHttp(
-                url: $serviceUrl,
-                body: $body,
-                queue: config('analytics.queue'),
-                audience: $serviceUrl,
-            );
-            $queued++;
-        }
-
-        return $queued;
+        return (int) AnalyticalDb::rows("SELECT replay_id FROM hp.games
+            WHERE blizz_id = $blizzId AND region = $region AND is_duplicate = 0 AND game_date >= ".self::cutover().' AND '.self::DEEP.'
+            ORDER BY replay_id DESC LIMIT 1 OFFSET '.max(0, $limit - 1))->first()?->replay_id;
     }
 
-    /**
-     * The player's season games, newest replay first
-     *
-     * @return array<int>
-     */
-    private function seasonGames(int $blizzId, int $region): array
+    private const DEEP = 'replay_id IN (SELECT replay_id FROM hp_deep.games)';
+
+    /** The analytics cutover as a ClickHouse date literal */
+    private static function cutover(): string
     {
-        $cutover = Carbon::parse(config('analytics.cutover'))->toDateTimeString();
-
-        return AnalyticalDb::rows("SELECT replay_id FROM hp.games WHERE blizz_id = $blizzId AND region = $region AND is_duplicate = 0
-            AND game_date >= '$cutover' ORDER BY replay_id DESC")
-            ->map(fn ($row) => (int) $row->replay_id)
-            ->all();
-    }
-
-    /**
-     * replay_deep's extract version for each of these games loaded at the current version or later, by replay id
-     *
-     * @param  array<int>  $replayIds
-     */
-    private function loadedVersions(array $replayIds): Collection
-    {
-        $versions = [];
-        foreach (array_chunk($replayIds, 5000) as $ids) {
-            foreach (DB::connection('heroesprofile')->table('replay_deep')->whereIn('replayID', $ids)
-                ->where('extract_v', '>=', config('analytics.extract_v'))->pluck('extract_v', 'replayID') as $id => $version) {
-                $versions[(int) $id] = (int) $version;
-            }
-        }
-
-        return collect($versions);
-    }
-
-    // Same host the global query tasks already reach this app on, so the callback takes the
-    // path Cloud Tasks is known to get through.
-    private function fanoutUrl(): string
-    {
-        if ($url = config('analytics.fanout_url')) {
-            return (string) $url;
-        }
-
-        $handler = parse_url((string) config('global.cloud_tasks.handler_url'));
-
-        return isset($handler['scheme'], $handler['host'])
-            ? $handler['scheme'].'://'.$handler['host'].(isset($handler['port']) ? ':'.$handler['port'] : '').'/api/v1/internal/analytics/fanout'
-            : url('/api/v1/internal/analytics/fanout');
+        return "'".Carbon::parse(config('analytics.cutover'))->toDateTimeString()."'";
     }
 }

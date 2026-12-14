@@ -1,7 +1,7 @@
 <template>
   <div>
     <p v-if="!rowFor('you', 'all').games" class="text-center text-gray-light mb-8">
-      Positioning is worked out overnight, so {{ game ? 'this match appears' : 'your newest games appear' }} here the day after {{ game ? 'it is' : 'they are' }} processed.
+      Positioning is worked out a minute or two after the rest of Analytics, so {{ game ? 'this match appears' : 'your newest games appear' }} here shortly after.
     </p>
 
     <template v-else>

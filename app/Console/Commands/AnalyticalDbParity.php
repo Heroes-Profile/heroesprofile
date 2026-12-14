@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\ComparesAnswers;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\Global as GlobalControllers;
 use App\Http\Controllers\MatchSearchController;
@@ -15,7 +16,6 @@ use App\Models\Replay;
 use App\Models\SeasonGameVersion;
 use App\Parity\Legacy;
 use App\Services\AnalyticsReplayService;
-use App\Services\AnalyticsService;
 use App\Services\Api\RealRankService;
 use App\Services\Api\ReplayIndexService;
 use App\Services\Api\ReplayUploadService;
@@ -39,6 +39,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class AnalyticalDbParity extends Command
 {
+    use ComparesAnswers;
+
     protected $signature = 'analyticaldb:parity
         {--player=* : blizz_id:region, repeatable}
         {--auto : add players picked by game count (new, ~100, ~2000, the most, a pre-2020 one, one with a banned-account game)}
@@ -52,9 +54,6 @@ class AnalyticalDbParity extends Command
     protected $description = 'Compare the MySQL (pre-port) and analyticaldb answers of the ported pages';
 
     private const ALL_GAME_TYPES = ['qm', 'ud', 'hl', 'tl', 'sl', 'ar'];
-
-    // a rounded value (2 decimals) may land 0.01 apart when sums are added in another order
-    private const ROUNDING = 0.0100001;
 
     private array $report = [];
 
@@ -263,25 +262,7 @@ class AnalyticalDbParity extends Command
         $blizzId = $player['blizz_id'];
         $region = $player['region'];
         $case = fn ($name, $params, $old, $new) => ['name' => "{$who}: {$name}", 'params' => $params, 'old' => $old, 'new' => $new];
-        $noFilters = ['game_types' => [], 'maps' => [], 'hero' => 0];
-
-        // Analytics: only the game lookups; nothing here reaches BigQuery or queues a parse
-        $cases = [
-            $case('analytics season games', [],
-                fn () => app(Legacy\AnalyticsService::class)->seasonGameIds($blizzId, $region),
-                fn () => $this->invoke(app(AnalyticsService::class), 'seasonGames', $blizzId, $region)),
-            $case('analytics status', [],
-                fn () => app(Legacy\AnalyticsService::class)->status($blizzId, $region),
-                fn () => app(AnalyticsService::class)->status($blizzId, $region)),
-            $case('analytics games', $noFilters,
-                fn ($p) => app(Legacy\AnalyticsReplayService::class)->games($blizzId, $region, $p),
-                fn ($p) => app(AnalyticsReplayService::class)->games($blizzId, $region, $p)),
-        ];
-        if ($latestReplay) {
-            $cases[] = $case("analytics game {$latestReplay}", ['replayID' => $latestReplay],
-                fn ($p) => app(Legacy\AnalyticsReplayService::class)->game($blizzId, $region, $p['replayID']),
-                fn ($p) => app(AnalyticsReplayService::class)->game($blizzId, $region, $p['replayID']));
-        }
+        $cases = [];
 
         // Pre-match recent form; the current service caches, so it runs on an empty cache
         $lobby = collect([(object) ['blizz_id' => $blizzId, 'region' => $region]]);
@@ -564,59 +545,5 @@ class AnalyticalDbParity extends Command
         }
 
         return json_decode(json_encode($answer), true);
-    }
-
-    private function compare(mixed $old, mixed $new, string $path, array &$differences, bool &$rounding): void
-    {
-        if (count($differences) >= 50) {
-            return;
-        }
-        if (is_array($old) && is_array($new)) {
-            foreach (array_unique(array_merge(array_keys($old), array_keys($new))) as $key) {
-                if (! array_key_exists($key, $new)) {
-                    $differences[] = "{$path}.{$key}: only in old";
-                } elseif (! array_key_exists($key, $old)) {
-                    $differences[] = "{$path}.{$key}: only in new";
-                } else {
-                    $this->compare($old[$key], $new[$key], "{$path}.{$key}", $differences, $rounding);
-                }
-            }
-
-            return;
-        }
-        if (is_numeric($old) && is_numeric($new)) {
-            $gap = abs((float) $old - (float) $new);
-            if ($gap == 0) {
-                return;
-            }
-            if ($gap <= self::ROUNDING || $gap <= 1e-9 * max(1, abs((float) $old))) {
-                $rounding = true;
-
-                return;
-            }
-        }
-        if ($old !== $new && ! (is_numeric($old) && is_numeric($new) && (float) $old == (float) $new)) {
-            $differences[] = "{$path}: old ".json_encode($old).', new '.json_encode($new);
-        }
-    }
-
-    /** The value with every list sorted, to tell order-only differences from real ones */
-    private function canonical(mixed $value): string
-    {
-        $sort = function ($value) use (&$sort) {
-            if (! is_array($value)) {
-                return is_float($value) ? round($value, 6) : $value;
-            }
-            $value = array_map($sort, $value);
-            if (array_is_list($value)) {
-                usort($value, fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
-            } else {
-                ksort($value);
-            }
-
-            return $value;
-        };
-
-        return json_encode($sort($value));
     }
 }

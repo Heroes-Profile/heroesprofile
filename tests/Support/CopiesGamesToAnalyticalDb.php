@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbCoachingSchema;
 use Database\Seeders\AnalyticalDbGamesSeeder;
 use Illuminate\Support\Facades\Artisan;
 
@@ -24,5 +25,24 @@ trait CopiesGamesToAnalyticalDb
         $delete();
         (new AnalyticalDbGamesSeeder)->insertGames($replayIds);
         $this->beforeApplicationDestroyed($delete);
+    }
+
+    /**
+     * Gives copied games their analytics: an hp_deep.games row at $extractV (the deep rows themselves stay empty). Deleted
+     * again when the test ends, with any coaching rows the per-game views made from them.
+     *
+     * @param  array<int>  $replayIds
+     */
+    protected function giveGamesAnalytics(array $replayIds, int $extractV): void
+    {
+        $ids = AnalyticalDb::ints($replayIds);
+        AnalyticalDb::client()->write("INSERT INTO hp_deep.games (replay_id, game_date, game_type, game_map, region, extract_v, parser_version)
+            SELECT replay_id, any(game_date), any(game_type), any(game_map), any(region), $extractV, 'test' FROM hp.games WHERE replay_id IN ($ids) GROUP BY replay_id");
+
+        $this->beforeApplicationDestroyed(function () use ($ids) {
+            foreach (['games', ...array_keys(AnalyticalDbCoachingSchema::TABLES)] as $table) {
+                AnalyticalDb::client()->write("ALTER TABLE hp_deep.$table DELETE WHERE replay_id IN ($ids) SETTINGS mutations_sync = 1");
+            }
+        });
     }
 }

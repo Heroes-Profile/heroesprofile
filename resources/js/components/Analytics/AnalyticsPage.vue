@@ -42,45 +42,21 @@
     </player-page-top>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <!-- Processing status: how many games are in, a bar, and the button that processes the rest -->
-      <div v-if="!sample" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <loading-component v-if="processing" :compact="true" :textoverride="true"><span class="font-semibold text-white">{{ $t('Processing your games: :uptodate of :total up to date. You can leave this page; it carries on.', { uptodate: upToDate, total: status.total }) }}</span></loading-component>
-          <!-- Locked with games left: say they're waiting on a subscription, so it doesn't read as stuck -->
-          <span v-else-if="locked && status.done < status.total" class="font-semibold">{{ $t(':done of :total season games processed. The other :left are processed once you subscribe.', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US'), left: (status.total - status.done).toLocaleString('en-US') }) }}</span>
-          <span v-else class="font-semibold">{{ $t(':done of :total season games processed', { done: status.done.toLocaleString('en-US'), total: status.total.toLocaleString('en-US') }) }}</span>
-          <stat-bar class="w-full md:w-80" :value="processing ? upToDatePercent : percent" :display-text="(processing ? upToDatePercent : percent).toFixed(1) + '%'" color="teal"></stat-bar>
-          <custom-button
-            v-if="!processing && !locked && ((status.done < status.total && (!status.free || status.free.left > 0)) || status.outdated > 0)"
-            class="md:ml-auto"
-            @click="request"
-            :text="processText"
-            :alt="processText"
-            :loading="requesting"
-            :disabled="requesting"
-            :ignoreclick="true"
-          ></custom-button>
-        </div>
-        <!-- Free trial: days left, and the ways to keep Analytics in its last two days -->
+      <!-- Free trial: days left, and without a subscription, the newest games Analytics covers -->
+      <div v-if="!sample && (trialDaysLeft !== null || (status.limit && !locked))" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
         <p v-if="trialDaysLeft !== null" class="text-subtext">
           {{ $t(':trialstage free trial: :trialdaysleft :days left.', { trialstage: trialStage, trialdaysleft: trialDaysLeft, days: trialDaysLeft === 1 ? $t('day') : $t('days') }) }}
           <template v-if="trialDaysLeft <= 2">
             {{ $t('To keep Analytics after that,') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a> {{ $t('and link it to your account.') }}
           </template>
         </p>
-        <!-- Games processed before a newer version: what they're missing; the button above updates them -->
-        <p v-if="!processing && status.outdated > 0 && !locked" class="text-subtext">
-          {{ $t(':outdated of your games were processed before Analytics added :value. Rebuilding them is free.', { outdated: status.outdated.toLocaleString('en-US'), value: (status.whats_new || []).join('; ') }) }}
-        </p>
-        <!-- Without a subscription: a set number of games per stage -->
-        <p v-if="status.free && !locked" class="text-subtext">
-          {{ $t('Your :trialstage free processing covers :limit games, newest first, including games processed in the replay viewer: :left left.', { trialstage: trialStage, limit: status.free.limit, left: status.free.left }) }}
-          <template v-if="status.free.left < status.total - status.done">
-            {{ $t('To process the rest,') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a>
+        <p v-if="status.limit && !locked" class="text-subtext">
+          {{ $t('Without a subscription, Analytics covers your newest :limit games.', { limit: status.limit }) }}
+          <template v-if="status.total > status.limit">
+            {{ $t('To see the rest,') }} <a class="link-text" href="https://www.patreon.com/heroesprofile" target="_blank">{{ $t('subscribe on Patreon') }}</a>
             {{ $t('or link a paid') }} <a class="link-text" href="/Api">{{ $t('API plan') }}</a>.
           </template>
         </p>
-        <p v-if="error" class="text-red">{{ error }}</p>
       </div>
 
       <!-- Trial used up: the ways to keep Analytics; the page below stays greyed out -->
@@ -92,7 +68,7 @@
         ></analytics-subscribe>
       </panel-box>
 
-      <!-- Nothing processed yet: what Analytics is, while the first games process -->
+      <!-- No games with analytics yet: what Analytics is -->
       <analytics-summary v-if="status.done === 0 && !sample" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
 
       <!-- Analytics (greyed out and inert when locked) -->
@@ -137,7 +113,7 @@
         ></analytics-match-picker>
 
         <!-- The sections, across the page; on phones two to a row -->
-        <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label, disabled: nightlyPending && nightlyTabs.includes(t.key), hint: 'Coaching, Sessions, Positioning and Objectives & Bosses include this game after the nightly update, daily at 14:00 UTC.' }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
+        <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label, disabled: nightlyPending && nightlyTabs.includes(t.key), hint: 'Coaching, Sessions, Positioning and Objectives & Bosses include this game a minute or two after the rest of Analytics.' }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
 
         <analytics-summary v-if="activeTab === 'summary'" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
 
@@ -162,7 +138,6 @@
             :sample="!!sample"
             :sample-match="sampleMatch"
             :replay-link="replayLink"
-            :processing="processing"
             @analyze="selectGame"
           ></analytics-games>
         </template>
@@ -186,7 +161,7 @@ import { ANALYTICS_DISCLAIMER_KEY } from './AnalyticsDisclaimerPopup.vue';
 
 // Tabs that need many matches, left out when showing one match
 const ONE_GAME_HIDDEN = ['sessions', 'stacks'];
-// Tabs built from the nightly coaching tables, which a game is only in after the next nightly run
+// Tabs built from the coaching tables, which take a game in a minute or two after its analytics
 const NIGHTLY_TABS = ['coaching', 'sessions', 'positioning', 'objectives'];
 
 // Each section's path after /Analytics (or after /Analytics/Match/Single/{id} for one match)
@@ -235,10 +210,6 @@ export default {
       // The alpha notice, until it has been acknowledged in this browser
       showDisclaimer: !this.sample && (() => { try { return !localStorage.getItem(ANALYTICS_DISCLAIMER_KEY); } catch (e) { return true; } })(),
       status: { ...this.initialStatus },
-      requesting: false,
-      processing: Boolean(this.initialStatus.processing),
-      pollTimer: null,
-      error: '',
       tabs: [
         { key: 'deaths', label: this.$t('Deaths') },
         { key: 'map', label: this.$t('Map & Positions') },
@@ -298,17 +269,6 @@ export default {
     if (this.status.done > 0) {
       this.loadTab();
     }
-    // A request still running from an earlier visit
-    if (this.processing && !this.sample) {
-      this.startPolling();
-    }
-    document.addEventListener('visibilitychange', this.onVisible);
-    window.addEventListener('focus', this.onVisible);
-  },
-  beforeUnmount() {
-    clearInterval(this.pollTimer);
-    document.removeEventListener('visibilitychange', this.onVisible);
-    window.removeEventListener('focus', this.onVisible);
   },
   computed: {
     // The sample match that Analyze can open (older samples have none)
@@ -318,24 +278,6 @@ export default {
     trialDaysLeft() {
       if (!this.trialEndsAt) return null;
       return Math.max(1, Math.ceil((new Date(this.trialEndsAt) - Date.now()) / 86400000));
-    },
-    processText() {
-      const left = this.status.free ? this.status.free.left : null;
-      const pending = this.status.total - this.status.done;
-      if (this.status.outdated > 0) {
-        return this.$t('Rebuild all games to latest analytics');
-      }
-      return left !== null && left < pending ? this.$t('Process my latest :count games', { count: left }) : this.$t('Process my games');
-    },
-    percent() {
-      return this.status.total > 0 ? Math.floor((this.status.done / this.status.total) * 1000) / 10 : 0;
-    },
-    // Processed at the latest version
-    upToDate() {
-      return this.status.done - (this.status.outdated || 0);
-    },
-    upToDatePercent() {
-      return this.status.total > 0 ? Math.floor((this.upToDate / this.status.total) * 1000) / 10 : 0;
     },
     // The maps the open tab shows: its own pick, else the Map filter
     tabMaps() {
@@ -355,7 +297,7 @@ export default {
     tabData() {
       return this.tabCache[this.cacheKey()];
     },
-    // One game, processed since the last nightly run, so the nightly tabs don't have it yet
+    // One game the coaching tables haven't taken in yet, so their tabs don't have it
     nightlyPending() {
       return !!this.game && (this.gameInfo?.in_nightly === false || this.gameRow?.in_nightly === false);
     },
@@ -512,89 +454,6 @@ export default {
         this.tabError = this.$loadError(e, () => this.loadTab());
       } finally {
         this.isLoading = false;
-      }
-    },
-    async request() {
-      this.requesting = true;
-      this.error = '';
-      try {
-        const response = await this.$axios.post('/Analytics/Request');
-        if (response.data.limit_reached) {
-          this.error = this.$t('You have used your free processing for this stage. Subscribe on Patreon or link a paid API plan to process the rest.');
-        } else if (response.data.already_requested) {
-          this.error = this.$t('Your games were already requested in the last 10 minutes. Try again in a few minutes if they are not processing.');
-        } else if (response.data.queued === 0 && response.data.updated === 0) {
-          this.error = this.$t('There are no games to process or update.');
-        } else {
-          this.startPolling();
-        }
-      } catch (e) {
-        this.error = this.$t('Could not start processing. Please try again in a minute.');
-      } finally {
-        this.requesting = false;
-      }
-    },
-    startPolling() {
-      if (this.pollTimer) {
-        return;
-      }
-      this.processing = true;
-      this.pollTimer = setInterval(this.refresh, 5000);
-      this.refresh();
-    },
-    // Browsers slow or pause timers in background tabs; catch up as soon as the page is looked at
-    onVisible() {
-      if (this.processing && document.visibilityState === 'visible') {
-        this.refresh();
-      }
-    },
-    // Fetches the open tab again behind what's shown, so nothing blanks while it loads
-    async reloadTabQuietly() {
-      const key = this.cacheKey();
-      if (this.activeTab === 'summary' || !this.tabCache[key]) {
-        return;
-      }
-      try {
-        const response = await this.$axios.post(this.dataUrl + this.activeTab, this.filterParams);
-        if (key === this.cacheKey()) {
-          this.tabCache = { ...this.tabCache, [key]: response.data };
-        }
-      } catch (e) {
-        // Kept as it was; the next update tries again
-      }
-    },
-    async refresh() {
-      try {
-        const response = await this.$axios.get('/Analytics/Status');
-        const before = this.status;
-        this.status = response.data;
-        const changed = this.status.done !== before.done || this.status.outdated !== before.outdated;
-        if (!this.status.processing) {
-          clearInterval(this.pollTimer);
-          this.pollTimer = null;
-          this.processing = false;
-          // Every tab's numbers moved: the open one updates in place, the others load fresh when opened
-          const key = this.cacheKey();
-          this.tabCache = this.tabCache[key] ? { [key]: this.tabCache[key] } : {};
-          this.pickerLoaded = false;
-          this.loadGameOptions();
-          if (this.tabCache[key]) {
-            this.reloadTabQuietly();
-          } else if (this.status.done > 0) {
-            this.loadTab();
-          }
-        } else if (changed && this.status.done > 0) {
-          // The games list follows each game as it comes in; the first games in bring up the tab
-          if (this.tabData) {
-            if (this.activeTab === 'games') {
-              this.reloadTabQuietly();
-            }
-          } else if (!this.isLoading) {
-            this.loadTab();
-          }
-        }
-      } catch (e) {
-        // A missed poll is retried on the next tick.
       }
     },
   },

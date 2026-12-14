@@ -5,15 +5,13 @@ namespace Tests\Feature\Backend;
 use App\Models\BattlenetAccount;
 use App\Models\Hero;
 use App\Services\AnalyticsQueryService;
-use App\Services\AnalyticsService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Characterization\AssertsSnapshots;
 use Tests\Feature\FeatureTestCase;
 use Tests\Support\CopiesGamesToAnalyticalDb;
-use Tests\Support\FakeBigQuery;
-use Tests\Support\SimulatesCloudTasks;
+use Tests\Support\FakeAnalyticsQueries;
 
 /**
  * The replay viewer on a real Deep Analytics document: the public sample game (66135342), which
@@ -23,13 +21,12 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
 {
     use AssertsSnapshots;
     use CopiesGamesToAnalyticalDb;
-    use SimulatesCloudTasks;
 
     private const REPLAY_ID = 66135342;
 
     private const ZEMILL = 67280;
 
-    private FakeBigQuery $bigQuery;
+    private FakeAnalyticsQueries $bigQuery;
 
     private array $doc;
 
@@ -38,15 +35,14 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
         parent::setUp();
 
         Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
-        $this->setUpCloudTasks();
-        config(['analytics.allowlist' => [self::ZEMILL], 'analytics.service_url' => 'https://deep-analytics.test/parse']);
+        config(['analytics.allowlist' => [self::ZEMILL]]);
 
-        $this->bigQuery = new FakeBigQuery(app(AnalyticsService::class));
+        $this->bigQuery = new FakeAnalyticsQueries;
         $this->app->instance(AnalyticsQueryService::class, $this->bigQuery);
 
         $raw = file_get_contents(__DIR__.'/../../Fixtures/analytics-replay/'.self::REPLAY_ID.'.json.gz');
         $this->doc = json_decode(gzdecode($raw), true);
-        Storage::fake('gcs-analytics')->put('doc/'.self::REPLAY_ID.'.json.gz', $raw);
+        Storage::fake('gcs-analytics')->put('game/'.self::REPLAY_ID.'.json.gz', $raw);
 
         $this->seedGame();
     }
@@ -73,8 +69,7 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
         }
 
         $this->copyGamesToAnalyticalDb([self::REPLAY_ID]);
-
-        $db->table('replay_deep')->insert(['replayID' => self::REPLAY_ID, 'extract_v' => $this->doc['extract_v'], 'loaded_at' => '2026-11-06 00:00:00']);
+        $this->giveGamesAnalytics([self::REPLAY_ID], $this->doc['extract_v']);
     }
 
     private function signIn(int $blizzId = self::ZEMILL): BattlenetAccount
@@ -97,7 +92,7 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
 
         $this->assertSame(self::REPLAY_ID, $replay['replay_id']);
         $this->assertSame('Battlefield of Eternity', $replay['game_map']);
-        $this->assertNull($replay['win_model'], 'BigQuery has no win model here, so the viewer uses its built-in weights');
+        $this->assertNull($replay['win_model'], 'no win model here, so the viewer uses its built-in weights');
 
         $you = array_values(array_filter($replay['players'], fn ($p) => $p['you']));
         $this->assertCount(1, $you);
@@ -120,31 +115,23 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
         $this->assertSame([], array_values(array_filter(array_column($players, 'you'))));
     }
 
-    public function test_an_older_version_document_offers_an_update_that_re_parses_from_the_archive(): void
+    public function test_status_follows_the_games_analytics_version(): void
     {
         $this->signIn();
-        DB::connection('heroesprofile')->table('replay_archive')->insert([
-            'replayID' => self::REPLAY_ID, 'bundle' => 'bundles/2026-11-06.bin', 'byte_offset' => 0, 'byte_length' => 1024,
-            'archived_at' => '2026-11-07 00:00:00',
-        ]);
 
         $this->getJson('/Analytics/Match/Single/'.self::REPLAY_ID.'/Status')->assertOk()
             ->assertExactJson(['ready' => true, 'current' => $this->doc['extract_v'] >= config('analytics.latest_extract_v')]);
-
-        $this->postJson('/Analytics/Match/Single/'.self::REPLAY_ID.'/Update')->assertOk()->assertJson(['queued' => true]);
-        $this->assertSame(self::REPLAY_ID, $this->cloudTasks->queued[0]['body']['replayID']);
-        $this->assertSame('https://deep-analytics.test/parse', $this->cloudTasks->queued[0]['url']);
     }
 
     public function test_a_document_that_is_missing_or_unreadable_is_a_404(): void
     {
         $this->signIn();
 
-        Storage::disk('gcs-analytics')->put('doc/'.self::REPLAY_ID.'.json.gz', gzencode('{"error":"parse failed"}'));
+        Storage::disk('gcs-analytics')->put('game/'.self::REPLAY_ID.'.json.gz', gzencode('{"error":"parse failed"}'));
         $this->getJson('/Analytics/Match/Single/'.self::REPLAY_ID.'/Data')->assertNotFound();
     }
 
-    public function test_performance_rates_every_player_from_real_bigquery_rows(): void
+    public function test_performance_rates_every_player_from_real_rows(): void
     {
         $this->signIn();
         // Real rows: this game's metrics plus the baselines and weights for its heroes, from BigQuery on 2026-11-18
@@ -171,7 +158,7 @@ class AnalyticsReplayViewerTest extends FeatureTestCase
 
         $this->assertMatchesSnapshot('analytics replay performance', [
             'response' => $performance,
-            'bigquery' => array_map(fn ($call) => ['queries' => array_map('sha1', $call['queries']), 'params' => $call['params']], $this->bigQuery->calls),
+            'queries' => array_map(fn ($call) => ['queries' => array_map('sha1', $call['queries']), 'params' => $call['params']], $this->bigQuery->calls),
         ]);
     }
 

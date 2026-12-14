@@ -742,12 +742,12 @@
         ],
         "layout": []
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "death_timing": "bdfb025dbdc31a19a8993d8c4ed320acfacc16c1",
-                "death_context": "b8aec5225012cba6dac9307ab6f719a3a6cc6fef",
-                "overextension": "cd93fca7e7b7576232fb285fbc76f342ec021c32"
+                "death_timing": "0b74e1bdb5174aa26a2cef1b08c85364b028b3a8",
+                "death_context": "e6181f93779f70095a6a8bf9e3c769c949dfa0f7",
+                "overextension": "ddc845b18f4be39ab9124c6f9b1361be0ff91103"
             },
             "params": {
                 "game_types": [
@@ -760,21 +760,21 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "death_points": "51a89b7751ab39fc83917186e8ab57594524a043",
-                "death_timing": "bdfb025dbdc31a19a8993d8c4ed320acfacc16c1",
-                "death_context": "b8aec5225012cba6dac9307ab6f719a3a6cc6fef",
-                "overextension": "cd93fca7e7b7576232fb285fbc76f342ec021c32",
-                "nemesis_heroes": "dd874defe23bc71fd9e3c082626f9cefc1669703",
-                "nemesis_players": "c5399327f5ca824d548628af3dc9a57c30932a90",
-                "victim_heroes": "655a085bf1ed5a3d62ab9f651c016077b9300ad0",
-                "victim_players": "d2fb401d4197f34f7f53e771c6ee5f05daf789b4"
+                "death_points": "b682dc1811734f5cca99c4a66bae1126e291f7f8",
+                "death_timing": "0b74e1bdb5174aa26a2cef1b08c85364b028b3a8",
+                "death_context": "e6181f93779f70095a6a8bf9e3c769c949dfa0f7",
+                "overextension": "ddc845b18f4be39ab9124c6f9b1361be0ff91103",
+                "nemesis_heroes": "c18981615867e766c3b5c440130308e4103418d3",
+                "nemesis_players": "e853059e6c721d56ef8e9ce91a9edb24511fd37f",
+                "victim_heroes": "9ea9eda9106e2906f7467ee924c4eafd134cea4f",
+                "victim_players": "07516ba079c65fdb6e60a9984f0954d6aab568d6"
             },
             "params": {
                 "blizz": 900010,
@@ -787,14 +787,16 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         },
         {
             "queries": {
-                "layout": "25e4aa8254c79b7f4d1b56d9109410cc57626174"
+                "layout": "ecc8ce02ade5de8389a510c6525cb0b0f03e8d58"
             },
             "params": {
                 "cutover": "2026-10-02 16:00:01"
