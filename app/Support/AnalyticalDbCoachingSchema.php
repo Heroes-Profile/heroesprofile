@@ -38,7 +38,12 @@ class AnalyticalDbCoachingSchema
         'coaching_signal_stats' => 'signal',
         'performance_baseline' => 'hero_id, metric',
         'performance_weights' => 'hero_id, metric',
+        'win_model_features' => 'replay_id, t',
     ];
+
+    // The replay viewer's win model: fitted nightly by the backend (WinModel) on win_model_features; the site reads the newest row
+    public const WIN_MODEL_INFO = 'CREATE TABLE IF NOT EXISTS hp_deep.win_model_info (trained_at DateTime, games UInt32, accuracy Float64,
+        weights Array(Tuple(feature String, weight Float64))) ENGINE = MergeTree ORDER BY trained_at';
 
     private const SETTINGS = ' SETTINGS join_use_nulls = 1, enable_materialized_cte = 1';
 
@@ -55,6 +60,7 @@ class AnalyticalDbCoachingSchema
         foreach (self::GLOBAL_TABLES as $table => $order) {
             $tables[$table] = "CREATE TABLE IF NOT EXISTS hp_deep.$table ENGINE = MergeTree ORDER BY ($order) EMPTY AS ".self::globalSelect($table);
         }
+        $tables['win_model_info'] = self::WIN_MODEL_INFO;
 
         return $tables;
     }
@@ -894,6 +900,7 @@ class AnalyticalDbCoachingSchema
             'coaching_signal_stats' => self::signalStats(),
             'performance_baseline' => self::baseline(),
             'performance_weights' => self::weights(),
+            'win_model_features' => self::winModelFeatures(),
         };
 
         return strtr($sql, [
@@ -1030,6 +1037,77 @@ class AnalyticalDbCoachingSchema
               if(isNaN(corr(value, toFloat64(win))), NULL, corr(value, toFloat64(win))) AS r_win
             FROM hp_deep.performance_metrics WHERE {season}
             GROUP BY hero_id, area, metric
+            SQL;
+    }
+
+    // Win model training rows: Blue's side of the game state every minute from 2:00 to 30 s before the end, in the
+    // features AnalyticsReplayAnnouncer.vue computes. Dead: in no life, counted for 15 s + 1.2 s a level to 10, then
+    // 2.5 s a level, at most 75 s after dying (the team's level then). is_eval: the 1 in 5 games held out for accuracy.
+    private static function winModelFeatures(): string
+    {
+        return <<<'SQL'
+            WITH sg AS (
+              SELECT replay_id, any(game_length) AS length_s, anyIf(team, winner = 1) AS winning_team
+              FROM hp.games WHERE {season} AND replay_id IN (SELECT replay_id FROM hp_deep.games)
+              GROUP BY replay_id HAVING countIf(winner = 1) > 0
+            ),
+            lv AS (
+              SELECT replay_id, groupArrayIf((toInt32(t), toInt32(level)), team = 0) AS l0, groupArrayIf((toInt32(t), toInt32(level)), team = 1) AS l1
+              FROM hp_deep.team_levels WHERE replay_id IN (SELECT replay_id FROM sg) GROUP BY replay_id
+            ),
+            xp AS (
+              SELECT replay_id,
+                anyIf(t, team = 0) AS t0, anyIf(arrayMap((a, b, c, d, e) -> toInt64(a) + b + c + d + e, minion_xp, creep_xp, structure_xp, hero_xp, trickle_xp), team = 0) AS x0,
+                anyIf(t, team = 1) AS t1, anyIf(arrayMap((a, b, c, d, e) -> toInt64(a) + b + c + d + e, minion_xp, creep_xp, structure_xp, hero_xp, trickle_xp), team = 1) AS x1
+              FROM hp.experience WHERE replay_id IN (SELECT replay_id FROM sg) GROUP BY replay_id
+            ),
+            bld AS (
+              SELECT replay_id,
+                groupArrayIf(toInt32(t), team = 0 AND type = 'TownTownHallL2') AS f0, groupArrayIf(toInt32(t), team = 1 AND type = 'TownTownHallL2') AS f1,
+                groupArrayIf(toInt32(t), team = 0 AND type = 'TownTownHallL3') AS k0, groupArrayIf(toInt32(t), team = 1 AND type = 'TownTownHallL3') AS k1
+              FROM hp_deep.objectives WHERE kind = 'building' AND replay_id IN (SELECT replay_id FROM sg) GROUP BY replay_id
+            ),
+            dth AS (
+              SELECT d.replay_id AS replay_id, groupArray((toInt32(d.t), toInt32(d.victim_team),
+                least(75, if(lvl <= 10, 15 + 1.2 * (lvl - 1), 25.8 + 2.5 * (lvl - 10))))) AS ds
+              FROM (
+                SELECT d.replay_id AS replay_id, d.t AS t, d.victim_team AS victim_team,
+                  arrayMax(arrayMap(x -> x.2, arrayFilter(x -> x.1 <= toInt32(d.t), if(d.victim_team = 0, lv.l0, lv.l1)))) AS lvl_raw,
+                  if(lvl_raw = 0, 1, lvl_raw) AS lvl
+                FROM hp_deep.deaths d LEFT JOIN lv ON lv.replay_id = d.replay_id
+                WHERE d.replay_id IN (SELECT replay_id FROM sg)
+              ) d
+              GROUP BY d.replay_id
+            ),
+            snaps AS (
+              SELECT g.replay_id AS replay_id, g.winning_team AS winning_team, s AS t,
+                if(empty(arrayFilter(x -> x.1 <= s, lv.l0)), 1, arrayMax(arrayMap(x -> x.2, arrayFilter(x -> x.1 <= s, lv.l0)))) AS lvl0,
+                if(empty(arrayFilter(x -> x.1 <= s, lv.l1)), 1, arrayMax(arrayMap(x -> x.2, arrayFilter(x -> x.1 <= s, lv.l1)))) AS lvl1,
+                if(arrayLastIndex(x -> x <= s, xp.t0) = 0, 0, xp.x0[arrayLastIndex(x -> x <= s, xp.t0)]) AS xp0,
+                if(arrayLastIndex(x -> x <= s, xp.t1) = 0, 0, xp.x1[arrayLastIndex(x -> x <= s, xp.t1)]) AS xp1,
+                arrayCount(x -> x <= s, bld.f0) AS forts_lost0, arrayCount(x -> x <= s, bld.f1) AS forts_lost1,
+                arrayCount(x -> x <= s, bld.k0) AS keeps_lost0, arrayCount(x -> x <= s, bld.k1) AS keeps_lost1,
+                arrayCount(x -> x.2 = 0 AND x.1 <= s AND s < x.1 + x.3, dth.ds) AS dead0, arrayCount(x -> x.2 = 1 AND x.1 <= s AND s < x.1 + x.3, dth.ds) AS dead1,
+                arrayCount(x -> x.2 = 0 AND x.1 <= s, dth.ds) AS died0, arrayCount(x -> x.2 = 1 AND x.1 <= s, dth.ds) AS died1
+              FROM sg g
+              LEFT JOIN lv ON lv.replay_id = g.replay_id
+              LEFT JOIN xp ON xp.replay_id = g.replay_id
+              LEFT JOIN bld ON bld.replay_id = g.replay_id
+              LEFT JOIN dth ON dth.replay_id = g.replay_id
+              ARRAY JOIN range(120, toInt32(g.length_s) - 29, 60) AS s
+            )
+            SELECT replay_id, t,
+              toFloat64(lvl0 - lvl1) AS level_diff,
+              (lvl0 - lvl1) * least(t, 1800) / 600 AS level_diff_late,
+              (xp0 - xp1) / 1000 AS xp_diff_k,
+              toFloat64(forts_lost1) - forts_lost0 AS forts_diff,
+              toFloat64(keeps_lost1) - keeps_lost0 AS keeps_diff,
+              toFloat64(dead1) - dead0 AS dead_diff,
+              (toFloat64(dead1) - dead0) * least(t, 1800) / 600 AS dead_diff_late,
+              toFloat64(died1) - died0 AS takedown_diff,
+              toUInt8(winning_team = 0) AS blue_won,
+              toUInt8(replay_id % 5 = 0) AS is_eval
+            FROM snaps
             SQL;
     }
 }
