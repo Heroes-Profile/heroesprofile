@@ -154,7 +154,7 @@ class TwitchHelix
     {
         $response = $exception->response ?? null;
 
-        return ! $response instanceof Response || $response->serverError() || $response->status() === 429;
+        return ! $response instanceof Response || $response->serverError() || in_array($response->status(), [409, 429], true);
     }
 
     private function clientId(): string

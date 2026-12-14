@@ -292,7 +292,7 @@ body{
    dark specks, weighted so the page keeps its brightness; a plain background layer, so it costs nothing to scroll */
 .page-background{
   background-image:
-    url('/images/redesign/dither.png'),
+    url('../../public/images/redesign/dither.png'),
     radial-gradient(ellipse 137.5rem 193.75rem at 50% 9.6875rem, rgba(33,61,122,0.6), rgba(33,61,122,0.57) 12.5%, rgba(33,61,122,0.48) 25%, rgba(33,61,122,0.37) 37.5%, rgba(33,61,122,0.25) 50%, rgba(33,61,122,0.14) 62.5%, rgba(33,61,122,0.07) 75%, rgba(33,61,122,0.03) 87.5%, transparent);
   background-repeat: repeat, no-repeat;
 }

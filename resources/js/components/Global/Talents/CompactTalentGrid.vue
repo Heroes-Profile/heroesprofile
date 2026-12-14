@@ -33,7 +33,7 @@
         <colgroup>
           <col class="w-[34%]">
           <col><col><col><col>
-          <col v-if="statFilter && statFilter !== 'win_rate'">
+          <col v-for="column in extraColumns" :key="column.key">
         </colgroup>
         <thead>
           <!-- The level as a band across the top, then the column headers, as on the old design -->
@@ -78,7 +78,7 @@
             <td class="py-2.5 px-4 text-center text-subtext tabular-nums whitespace-nowrap">{{ confidenceText(talent) }}</td>
             <td :class="['py-2.5 px-4 text-center font-semibold tabular-nums whitespace-nowrap', { 'text-lteal': bestBy === 'popularity' && isBest(talent, tier) }]">{{ talent.popularity.toFixed(2) }}%</td>
             <td class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent.games_played) }}</td>
-            <td v-if="statFilter && statFilter !== 'win_rate'" class="py-2.5 px-4 text-center tabular-nums">{{ formatNumber(talent.total_filter_type) }}</td>
+            <td v-for="column in extraColumns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums">{{ column.legacy ? formatNumber(talent[column.key]) : formatStat(talent[column.key]) }}</td>
           </tr>
         </tbody>
       </table>
@@ -150,7 +150,7 @@
                   </span>
                 </span>
               </div>
-              <span v-if="statFilter && statFilter !== 'win_rate'" class="text-2xs text-subtext">{{ statFilterLabel(statFilter) }}: {{ formatNumber(talent.total_filter_type) }}</span>
+              <span v-for="column in extraColumns" :key="column.key" class="text-2xs text-subtext">{{ column.label }}: {{ column.legacy ? formatNumber(talent[column.key]) : formatStat(talent[column.key]) }}</span>
             </div>
           </div>
         </div>
@@ -163,12 +163,15 @@
 <script>
 import Cookies from 'js-cookie';
 import { statFilterLabel } from '../../../utils/statFilterLabel';
+import { formatStat } from '../../../utils/translate';
 
 export default {
   name: 'CompactTalentGrid',
   props: {
     talentData: { type: Object, default: () => ({}) },
     statFilter: { type: String, default: 'win_rate' },
+    // Several stat columns, [{ key, label }]; used instead of statFilter when given
+    statColumns: { type: Array, default: () => [] },
     // A loading layout: the rows and tiles in grey
     skeleton: { type: Boolean, default: false },
     // The saved layout from the server (account setting or cookie); pages that don't pass it use the cookie
@@ -227,10 +230,13 @@ export default {
         { key: 'popularity', label: this.$t('Popularity') },
         { key: 'games_played', label: this.$t('Games') },
       ];
-      if (this.statFilter && this.statFilter !== 'win_rate') {
-        columns.push({ key: 'total_filter_type', label: statFilterLabel(this.statFilter) });
+      return [...columns, ...this.extraColumns];
+    },
+    extraColumns() {
+      if (this.statColumns.length) {
+        return this.statColumns;
       }
-      return columns;
+      return this.statFilter && this.statFilter !== 'win_rate' ? [{ key: 'total_filter_type', label: statFilterLabel(this.statFilter), legacy: true }] : [];
     },
     shownTiers() {
       if (this.skeleton) {
@@ -255,7 +261,7 @@ export default {
     },
   },
   methods: {
-    statFilterLabel,
+    formatStat,
     toggleLevel(tier) {
       this.focusedLevel = this.focusedLevel === tier.level ? null : tier.level;
     },
@@ -265,8 +271,7 @@ export default {
     layoutStyleSelected(key) {
       this.localStyle = ['horizontal', 'table'].includes(key) ? key : 'vertical';
       Cookies.set('talentstatsstyle', this.localStyle, { expires: 365, path: '/' });
-      // A guest's save is refused by the server, harmlessly
-      this.$axios.post('/api/v1/profile/save/settings', { talentstatsstyle: this.localStyle }).catch(() => {});
+      this.$saveSettings({ talentstatsstyle: this.localStyle });
     },
     isBest(talent, tier) {
       const highest = this.bestBy === 'popularity' ? tier.highestPopularity : tier.highestWinRate;

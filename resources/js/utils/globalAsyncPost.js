@@ -6,6 +6,26 @@ const DEFAULT_MAX_ATTEMPTS = 123;
 const debugSubscribers = new Set();
 let latestDebug = { loadMeta: null, loadDebugStatus: null };
 
+// A cached answer being computed again in the background: the page offers a reload once it's done
+const refreshSubscribers = new Set();
+const watchedRefreshJobs = new Set();
+
+export function subscribeGlobalRefresh(callback) {
+  refreshSubscribers.add(callback);
+
+  return () => refreshSubscribers.delete(callback);
+}
+
+function watchRefreshJob(axios, jobId) {
+  if (!jobId || watchedRefreshJobs.has(jobId)) {
+    return;
+  }
+  watchedRefreshJobs.add(jobId);
+  pollGlobalAsyncStatus(axios, jobId)
+    .then(() => refreshSubscribers.forEach((callback) => callback(jobId)))
+    .catch(() => {});
+}
+
 export function getLatestGlobalAsyncDebug() {
   return latestDebug;
 }
@@ -154,6 +174,8 @@ export async function globalAsyncPost(axios, url, data, options = {}) {
     if (typeof response.data?.status === 'string' && response.data.status.startsWith('failure')) {
       throw new Error(`${url}: ${response.data.status}`);
     }
+
+    watchRefreshJob(axios, response.headers?.['x-global-refresh-job']);
 
     meta.phase = 'complete';
     meta.mode = meta.postHeaders?.cacheStatus === 'fresh' ? 'cache-fresh' : 'direct-sync';

@@ -148,6 +148,8 @@
     <script>
       window.navLists = {!! json_encode($navLists, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
       window.flairState = {!! json_encode($flairState, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};
+      {{-- Battle.net login lifts the global pages' two-major-patch limit --}}
+      window.loggedIn = {{ json_encode(Auth::check()) }};
       @if (app()->getLocale() !== 'en')
       {{-- English hero/map name => name in the chosen language, read by $heroName / $mapName --}}
       window.gameStrings = {!! json_encode(app(\App\Services\LocalizedGameStrings::class)->names(app()->getLocale()), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_FORCE_OBJECT) !!};
@@ -234,6 +236,7 @@
     @if($pageDataSource !== null)
     <data-source-debug-banner :page-source="{{ json_encode($pageDataSource) }}"></data-source-debug-banner>
     @endif
+    <global-refresh-notice></global-refresh-notice>
     @yield('content')
     </main>
 

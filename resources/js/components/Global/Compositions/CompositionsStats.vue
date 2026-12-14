@@ -5,7 +5,16 @@
     <!-- As Hero Stats: the heading with the filters beside it -->
     <player-page-top>
       <template #heading>
-        <page-heading scope="Global" heading="Composition Stats" subheading="All players"></page-heading>
+        <page-heading scope="Global" heading="Composition Stats" subheading="All players">
+          <template v-if="isSLRank" #headingInfo>
+            <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+              <p class="font-normal">
+                {{ $t("In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.") }}
+                <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">How rank reading works</a>
+              </p>
+            </round-image>
+          </template>
+        </page-heading>
       </template>
       <filters
         :onFilter="filterData"
@@ -23,6 +32,8 @@
         :herorankinput="herorank"
         :rolerankinput="rolerank"
         :mirrormatchinput="mirrormatch"
+        :ranksourceinput="ranksource"
+        :slrankinput="slrank"
 
         :gametypedefault="gametypedefault"
         :includetimeframe="true"
@@ -35,6 +46,11 @@
         :includeherorank="true"
         :includerolerank="true"
         :includemirror="true"
+        :includegroupsize="true"
+        :groupsizeadvanced="true"
+        :groupsizemulti="true"
+        :groupSizeDefaultValue="groupsize"
+        :includeranksource="true"
         :includeminimumgames="true"
         :minimumgamesdefault="minimumgames"
         :advancedfiltering="advancedfiltering"
@@ -294,6 +310,9 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       herorank: null,
       rolerank: null,
       mirrormatch: 0,
+      groupsize: [],
+      ranksource: 'hp',
+      slrank: null,
       minimumgames: 100,
       isLoading: false,
       // By composition id
@@ -316,6 +335,15 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
   mounted() {
   },
   computed: {
+    isSLRank() {
+      return this.ranksource === 'sl';
+    },
+    groupSizeActive(){
+      // `All`, or every size picked, is the unfiltered table rather than a stack size.
+      const selected = Array.isArray(this.groupsize) ? this.groupsize : (this.groupsize ? [this.groupsize] : []);
+      const allSizes = ["Solo", "Duo", "3 Players", "4 Players", "5 Players"];
+      return selected.length > 0 && !selected.includes("All") && !allSizes.every(size => selected.includes(size));
+    },
     patchNotesUrl() {
       if (this.timeframetype !== 'minor' || !this.timeframe || this.timeframe.length !== 1) {
         return null;
@@ -417,6 +445,9 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
           hero_league_tier: this.herorank,
           role_league_tier: this.rolerank,
           mirror: this.mirrormatch,
+          groupsize: this.groupsize,
+          rank_source: this.isSLRank ? 'sl' : null,
+          sl_rank: this.isSLRank ? this.slrank : null,
           minimum_games: this.minimumgames
         },
         {
@@ -468,6 +499,9 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
           hero_league_tier: this.herorank,
           role_league_tier: this.rolerank,
           mirror: this.mirrormatch,
+          groupsize: this.groupsize,
+          rank_source: this.isSLRank ? 'sl' : null,
+          sl_rank: this.isSLRank ? this.slrank : null,
           minimum_games: this.minimumgames,
           composition_id: compositionid,
         });
@@ -507,6 +541,9 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
       this.mirrormatch = filteredData.single["Mirror Matches"] ? filteredData.single["Mirror Matches"] : this.mirrormatch;
       this.minimumgames = filteredData.single["Minimum Games"] ? filteredData.single["Minimum Games"] : this.minimumgames;
+      this.groupsize = filteredData.multi["Group Size"] ? Array.from(filteredData.multi["Group Size"]) : [];
+      this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
+      this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
       this.loadingStates = {};
 
       let queryString = `?timeframe_type=${this.timeframetype}`;
@@ -539,6 +576,18 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
 
       if(this.rolerank){
         queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
+      }
+
+      if(this.groupSizeActive){
+        queryString += `&group_size=${this.groupsize.join(',')}`;
+      }
+
+      if(this.isSLRank){
+        queryString += `&rank_source=sl`;
+
+        if(this.slrank){
+          queryString += `&sl_rank=${this.slrank}`;
+        }
       }
 
       if(this.minimumgames){
@@ -699,6 +748,22 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
 
       if (this.urlparameters["mirror"]) {
         this.mirrormatch = this.urlparameters["mirror"];
+      }
+
+      if (this.urlparameters["rank_source"]) {
+        this.ranksource = this.urlparameters["rank_source"];
+      }
+
+      if (this.isSLRank) {
+        this.gametype = ['sl'];
+      }
+
+      if (this.urlparameters["sl_rank"] && this.isSLRank) {
+        this.slrank = this.urlparameters["sl_rank"].split(',');
+      }
+
+      if (this.urlparameters["group_size"]) {
+        this.groupsize = this.urlparameters["group_size"].split(',');
       }
     },
   }

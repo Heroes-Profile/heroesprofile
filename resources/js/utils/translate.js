@@ -15,3 +15,11 @@ export function siteLocale() {
   const lang = document.documentElement.lang;
   return lang && lang !== 'en' ? lang : undefined;
 }
+
+// A stat in the viewer's number format (1,234.56 or 1.234,56), as siteLocale picks for dates; blank when there's none
+export function formatStat(value, decimals = 2) {
+  if (value === null || value === undefined || value === '' || isNaN(value)) {
+    return '';
+  }
+  return Number(value).toLocaleString(siteLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}

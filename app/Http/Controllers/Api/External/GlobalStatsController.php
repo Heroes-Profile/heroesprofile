@@ -65,7 +65,7 @@ class GlobalStatsController extends Controller
      * The site controller behind each patch-scoped route. Its `MINIMUM_PATCH` is the
      * oldest patch that route accepts, so the floor is stated once, on the page.
      */
-    private const TARGETS = [
+    public const TARGETS = [
         'api.external.heroes.stats' => GlobalHeroStatsController::class,
         'api.external.heroes.maps' => GlobalHeroMapStatsController::class,
         'api.external.heroes.matchups' => GlobalHeroMatchupStatsController::class,
@@ -88,7 +88,10 @@ class GlobalStatsController extends Controller
      */
     public static function oldestPatches(): array
     {
-        return array_map(fn ($controller) => $controller::MINIMUM_PATCH, self::TARGETS);
+        // API keys reach the last two major patches, whatever the page offers
+        $apiFloor = app(GlobalDataService::class)->apiMinimumPatch();
+
+        return array_map(fn ($controller) => version_compare($controller::MINIMUM_PATCH, $apiFloor, '>') ? $controller::MINIMUM_PATCH : $apiFloor, self::TARGETS);
     }
 
     /**
@@ -452,8 +455,8 @@ class GlobalStatsController extends Controller
         // handled another. Pass an explicit list only to override that.
         ?array $arrays = null
     ): Response {
-        // The SL rank view and the builder's build paths are site-only for now: dropped before the target or the cache key sees them.
-        foreach (['rank_source', 'sl_rank', 'build_paths'] as $siteOnly) {
+        // The SL rank view, the builder's build paths and the stat columns are site-only for now: dropped before the target or the cache key sees them.
+        foreach (['rank_source', 'sl_rank', 'build_paths', 'statfilters'] as $siteOnly) {
             $request->query->remove($siteOnly);
             $request->request->remove($siteOnly);
             if ($request->isJson()) {
@@ -463,6 +466,17 @@ class GlobalStatsController extends Controller
 
         $routeName = $request->route()?->getName();
         $arrays ??= ApiSpecConfig::multiForRoute($routeName);
+
+        // Filters the site pages take but this endpoint doesn't document are dropped, so they can't change its answer
+        foreach (['groupsize', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'mirror'] as $filter) {
+            if (! ApiSpecConfig::declaresParameter($routeName, $filter)) {
+                $request->query->remove($filter);
+                $request->request->remove($filter);
+                if ($request->isJson()) {
+                    $request->json()->remove($filter);
+                }
+            }
+        }
 
         // `group_by_map` fans one request out into a query per playable map, so it
         // is offered only where that is worth doing. Refused rather than ignored
@@ -506,7 +520,8 @@ class GlobalStatsController extends Controller
 
         $target = $controller instanceof Controller ? $controller : app($controller);
 
-        if ($rejection = $this->rejectUnqueryableTimeframe($request, $target::MINIMUM_PATCH)) {
+        $oldest = self::oldestPatches()[$request->route()?->getName()] ?? $target::MINIMUM_PATCH;
+        if ($rejection = $this->rejectUnqueryableTimeframe($request, $oldest)) {
             return $rejection;
         }
 
@@ -595,7 +610,8 @@ class GlobalStatsController extends Controller
             return null;
         }
 
-        $queryable = $this->globalDataService->queryableGameVersions($minimumPatch);
+        // Timeframes are named as the filters list them (GlobalDataService::displayVersion)
+        $queryable = array_map([GlobalDataService::class, 'displayVersion'], $this->globalDataService->queryableGameVersions($minimumPatch));
         $exact = $request->input('timeframe_type', 'minor') === 'minor';
 
         foreach ($timeframes as $timeframe) {

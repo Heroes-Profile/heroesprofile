@@ -341,6 +341,16 @@ return [
             'password' => env('ANALYTICALDB_PASSWORD'),
         ],
 
+        // The global queue's jobs: same server, a user with a longer limit and more threads but few queries at once
+        'analyticaldb_queue' => [
+            'driver' => 'clickhouse',
+            'host' => env('ANALYTICALDB_HOST'),
+            'port' => env('ANALYTICALDB_PORT', '8123'),
+            'database' => env('ANALYTICALDB_DATABASE', 'hp'),
+            'username' => env('ANALYTICALDB_QUEUE_USERNAME'),
+            'password' => env('ANALYTICALDB_QUEUE_PASSWORD'),
+        ],
+
         // Admin database dashboard: same server, its own user (system.* and hp_monitor.* reads, KILL QUERY)
         'analyticaldb_monitor' => [
             'driver' => 'clickhouse',

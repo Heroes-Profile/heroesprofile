@@ -18,8 +18,6 @@ class GlobalDrafterController extends GlobalsInputValidationController
     // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
     public const ANALYTICALDB_PAGE = true;
 
-    public const MINIMUM_PATCH = '2.52.0.81700';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const DRAFT_ORDER_CACHE_VERSION = 1;
 
@@ -78,9 +76,11 @@ class GlobalDrafterController extends GlobalsInputValidationController
             $this->globalDataService->getRegionFilterValues($request['region']),
         );
         // grouped on d.*, not the aliases: hero is also a column (prefer_column_name_to_alias)
-        $rows = AnalyticalDb::rows(
-            'SELECT d.hero AS hero, d.pick_number AS pick_number, count() * 0.2 AS total FROM hp.games ARRAY JOIN draft_order AS d
-             WHERE '.GlobalDraftController::draftWhere($filters).' AND d.hero != 0 GROUP BY d.hero, d.pick_number'
+        $summary = $filters->summaryWhere();
+        $rows = AnalyticalDb::rows($summary !== null
+            ? 'SELECT hero, pick_number, sum(games) AS total FROM hp.global_draft WHERE '.$summary.' GROUP BY hero, pick_number ORDER BY pick_number, hero'
+            : 'SELECT d.hero AS hero, d.pick_number AS pick_number, count() * 0.2 AS total FROM hp.games ARRAY JOIN draft_order AS d
+             WHERE '.GlobalDraftController::draftWhere($filters).' AND d.hero != 0 GROUP BY d.hero, d.pick_number ORDER BY d.pick_number, d.hero'
         );
 
         $data = [];

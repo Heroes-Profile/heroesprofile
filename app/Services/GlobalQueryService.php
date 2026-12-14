@@ -223,13 +223,13 @@ class GlobalQueryService
         string $handlerMethod,
         array $requestData,
         int $cacheTtlSeconds
-    ): void {
+    ): ?string {
         $cache = Cache::store('database');
         $cacheIndexKey = $this->cacheIndexKey($cacheKey);
 
         $existing = $cache->get($cacheIndexKey);
         if ($this->stillRunning($existing)) {
-            return;
+            return $existing['job_id'] ?? null;
         }
 
         $jobId = (string) Str::uuid();
@@ -260,7 +260,11 @@ class GlobalQueryService
                 'job_id' => $jobId,
                 'error' => $e->getMessage(),
             ]);
+
+            return null;
         }
+
+        return $jobId;
     }
 
     /**
@@ -660,6 +664,7 @@ class GlobalQueryService
         $start = microtime(true);
         $dbMark = DatabaseTimer::mark();
         $limited = ($job['origin'] ?? null) === 'api';
+        AnalyticalDb::useQueueConnection();
 
         if ($limited) {
             $this->limitQueries(self::API_QUERY_LIMIT_SECONDS);
