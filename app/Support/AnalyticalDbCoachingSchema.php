@@ -32,7 +32,18 @@ class AnalyticalDbCoachingSchema
         'performance_metrics' => 'hero_id, metric, replay_id',
     ];
 
+    // Rebuilt from the current season's games every day at 06:00 UTC, in order: signal stats read hero camps
+    public const GLOBAL_TABLES = [
+        'coaching_hero_camps' => 'hero_id',
+        'coaching_signal_stats' => 'signal',
+        'performance_baseline' => 'hero_id, metric',
+        'performance_weights' => 'hero_id, metric',
+    ];
+
     private const SETTINGS = ' SETTINGS join_use_nulls = 1, enable_materialized_cte = 1';
+
+    // The current season: from the first game of hp.games' newest season
+    private const SEASON = 'game_date >= (SELECT min(game_date) FROM hp.games WHERE season = (SELECT max(season) FROM hp.games))';
 
     /** @return array<string, string> table => CREATE TABLE (columns from its SELECT over no games) */
     public static function tables(): array
@@ -40,6 +51,9 @@ class AnalyticalDbCoachingSchema
         $tables = [];
         foreach (self::TABLES as $table => $order) {
             $tables[$table] = "CREATE TABLE IF NOT EXISTS hp_deep.$table ENGINE = MergeTree ORDER BY ($order) EMPTY AS ".self::select($table, false);
+        }
+        foreach (self::GLOBAL_TABLES as $table => $order) {
+            $tables[$table] = "CREATE TABLE IF NOT EXISTS hp_deep.$table ENGINE = MergeTree ORDER BY ($order) EMPTY AS ".self::globalSelect($table);
         }
 
         return $tables;
@@ -54,6 +68,10 @@ class AnalyticalDbCoachingSchema
                 ? ' DEPENDS ON hp_deep.positioning_laning_refresh, hp_deep.positioning_fights_refresh, hp_deep.positioning_objectives_refresh'
                 : '';
             $views[$table.'_refresh'] = "CREATE MATERIALIZED VIEW IF NOT EXISTS hp_deep.{$table}_refresh REFRESH EVERY 1 MINUTE$depends APPEND TO hp_deep.$table AS ".self::select($table, true);
+        }
+        foreach (array_keys(self::GLOBAL_TABLES) as $table) {
+            $depends = $table === 'coaching_signal_stats' ? ' DEPENDS ON hp_deep.coaching_hero_camps_refresh' : '';
+            $views[$table.'_refresh'] = "CREATE MATERIALIZED VIEW IF NOT EXISTS hp_deep.{$table}_refresh REFRESH EVERY 1 DAY OFFSET 6 HOUR$depends TO hp_deep.$table AS ".self::globalSelect($table);
         }
 
         return $views;
@@ -865,6 +883,153 @@ class AnalyticalDbCoachingSchema
             JOIN g ON g.replay_id = l.replay_id AND g.blizz_id = l.blizz_id
             JOIN b ON b.replay_id = l.replay_id
             WHERE l.value IS NOT NULL AND isFinite(l.value)
+            SQL;
+    }
+
+    /** A nightly global table's SELECT (the rest of coaching.sql) */
+    public static function globalSelect(string $table): string
+    {
+        $sql = match ($table) {
+            'coaching_hero_camps' => self::heroCamps(),
+            'coaching_signal_stats' => self::signalStats(),
+            'performance_baseline' => self::baseline(),
+            'performance_weights' => self::weights(),
+        };
+
+        return strtr($sql, [
+            '{season}' => self::SEASON,
+            '{rules_v}' => (string) self::RULES_V,
+            '{q20}' => self::levels(20),
+            '{q100}' => self::levels(100),
+        ]).self::SETTINGS;
+    }
+
+    // quantilesExact levels for 0, 1/n ... 1: n + 1 values, as BigQuery's APPROX_QUANTILES(value, n)
+    private static function levels(int $n): string
+    {
+        return implode(', ', array_map(fn (int $i) => rtrim(rtrim(number_format($i / $n, 4, '.', ''), '0'), '.'), range(0, $n)));
+    }
+
+    // Camp duty: how often each hero is at its team's camp captures; the top third of heroes (200+ captures) count as strong campers
+    private static function heroCamps(): string
+    {
+        return <<<'SQL'
+            WITH by_hero AS (
+              SELECT hero_id, sum(camp_present) / sum(camp_events) AS camp_rate, sum(camp_events) AS n
+              FROM hp_deep.coaching_player_game WHERE {season}
+              GROUP BY hero_id HAVING n >= 200
+            )
+            SELECT hero_id, camp_rate, ntile(3) OVER (ORDER BY camp_rate) = 3 AS strong FROM by_hero
+            SQL;
+    }
+
+    // How much each signal matters: early-game effect (win rate with vs without the early behaviour, within games with
+    // the same early death gap), habit consistency (each player's odd vs even games, 6+ games) and, for players with
+    // 10+ games, correlation with win rate holding deaths per game fixed
+    private static function signalStats(): string
+    {
+        $signal = fn (string $name, string $value, string $early) => "('$name', CAST($value AS Nullable(Float64)), CAST($early AS Nullable(UInt8)))";
+
+        $signals = implode(",\n                ", [
+            $signal('overstay', 'overstay', 'e_overstay > 0'),
+            $signal('missed_lost_fight', 'lost_absent', 'e_lost_absent > 0'),
+            $signal('missed_costly_fight', 'lost_absent_costly', 'NULL'),
+            $signal('caught_first', 'caught_first', 'e_caught_first > 0'),
+            $signal('picked_alone', 'picked_alone', 'e_picked_alone > 0'),
+            $signal('fight_presence', 'fights_present / nullIf(fights, 0)', 'NULL'),
+            $signal('tier_down_fights', 'tier_down_present', 'NULL'),
+            $signal('objective_presence', 'obj_present / nullIf(obj_events, 0)', 'if(e_obj_events > 0, e_obj_present / e_obj_events < 0.5, NULL)'),
+            $signal('heroic_delay', 'heroic_delay_s', 'NULL'),
+            $signal('repeat_nemesis', 'repeat_deaths', 'NULL'),
+            $signal('matchup_unadapted', 'matchups_unadapted', 'matchups_unadapted > 0'),
+            $signal('unmounted_travel', 'if(mounts_used AND travel_s >= 30, unmounted_travel_s / nullIf(travel_s, 0), NULL)', 'NULL'),
+            $signal('bush_deaths', 'if(bush_map, bush_deaths, NULL)', 'if(bush_map, e_bush_deaths > 0, NULL)'),
+            // Camp presence against the hero's norm, only in games on strong camp heroes
+            $signal('camp_duty', 'if(ifNull(hc.strong, 0) = 1 AND camp_events > 0, camp_present / camp_events - hc.camp_rate, NULL)', 'NULL'),
+        ]);
+
+        return <<<SQL
+            WITH long_rows AS (
+              SELECT g.replay_id AS replay_id, g.blizz_id AS blizz_id, g.win AS win, g.deaths AS deaths,
+                ifNull(g.e_team_deaths, 0) - ifNull(g.e_enemy_deaths, 0) AS team_diff, sg.1 AS signal, sg.2 AS value, sg.3 AS early_flag
+              FROM hp_deep.coaching_player_game g
+              LEFT JOIN hp_deep.coaching_hero_camps hc ON hc.hero_id = g.hero_id
+              ARRAY JOIN [
+                $signals
+              ] AS sg
+              WHERE {season} AND sg.2 IS NOT NULL
+            ),
+            strata AS (
+              SELECT signal, greatest(-4, least(4, team_diff)) AS s,
+                avgIf(win, early_flag = 1) AS win_yes, countIf(early_flag = 1) AS n_yes,
+                avgIf(win, early_flag = 0) AS win_no, countIf(early_flag = 0) AS n_no
+              FROM long_rows WHERE early_flag IS NOT NULL GROUP BY signal, s
+            ),
+            early AS (
+              SELECT signal, sum(n_yes * (win_yes - win_no)) / nullIf(sum(n_yes), 0) * 100 AS early_effect_pts, sum(n_yes) AS early_n
+              FROM strata WHERE n_yes >= 50 AND n_no >= 50 GROUP BY signal
+            ),
+            numbered AS (
+              SELECT *, row_number() OVER (PARTITION BY signal, blizz_id ORDER BY replay_id) AS k, count() OVER (PARTITION BY signal, blizz_id) AS games
+              FROM long_rows
+            ),
+            halves AS (
+              SELECT signal, blizz_id, avgIf(value, k % 2 = 1) AS odd_v, avgIf(value, k % 2 = 0) AS even_v
+              FROM numbered WHERE games >= 6 GROUP BY signal, blizz_id
+            ),
+            consistency AS (SELECT signal, corr(odd_v, even_v) AS consistency_r, count() AS consistency_players FROM halves GROUP BY signal),
+            players AS (
+              SELECT signal, blizz_id, avg(value) AS v, avg(win) AS wr, avg(deaths) AS dpg FROM numbered WHERE games >= 10 GROUP BY signal, blizz_id
+            ),
+            partial AS (
+              SELECT signal, count() AS players_10, corr(v, wr) AS r_win, corr(v, dpg) AS r_deaths, corr(wr, dpg) AS r_wd,
+                (r_win - r_deaths * r_wd) / sqrt((1 - pow(r_deaths, 2)) * (1 - pow(r_wd, 2))) AS partial_raw,
+                quantilesExact({q100})(v) AS percentiles
+              FROM players GROUP BY signal
+            ),
+            counts AS (SELECT signal, count() AS player_games FROM long_rows GROUP BY signal)
+            SELECT {rules_v} AS rules_v, now() AS computed_at, p.signal AS signal, lc.player_games AS player_games,
+              e.early_effect_pts AS early_effect_pts, e.early_n AS early_n,
+              if(isNaN(c.consistency_r), NULL, c.consistency_r) AS consistency_r, c.consistency_players AS consistency_players,
+              p.players_10 AS players_10, if(isNaN(p.r_win), NULL, p.r_win) AS r_win, if(isNaN(p.partial_raw), NULL, p.partial_raw) AS partial_r,
+              p.percentiles AS percentiles,
+              multiIf(
+                abs(ifNull(partial_r, 0)) >= 0.15 AND abs(ifNull(early_effect_pts, 0)) >= 3 AND ifNull(consistency_r, 0) >= 0.2, 'High',
+                abs(ifNull(partial_r, 0)) >= 0.15 OR abs(ifNull(early_effect_pts, 0)) >= 3, 'Medium',
+                'Low'
+              ) AS confidence
+            FROM partial p
+            LEFT JOIN early e ON e.signal = p.signal
+            LEFT JOIN consistency c ON c.signal = p.signal
+            LEFT JOIN counts lc ON lc.signal = p.signal
+            SQL;
+    }
+
+    // Match performance baselines: each metric for a hero, split by result, per map and across all maps (game_map NULL)
+    // for when a map has too few games. q holds the 5% steps (21 values, q[1] lowest, q[11] median, q[21] highest).
+    private static function baseline(): string
+    {
+        return <<<'SQL'
+            SELECT now() AS computed_at, hero_id, CAST(game_map AS Nullable(UInt8)) AS game_map, win = 1 AS won, area, metric,
+              count() AS games, quantilesExact({q20})(value) AS q
+            FROM hp_deep.performance_metrics WHERE {season}
+            GROUP BY hero_id, game_map, won, area, metric
+            UNION ALL
+            SELECT now(), hero_id, CAST(NULL AS Nullable(UInt8)), win = 1 AS won, area, metric, count(), quantilesExact({q20})(value)
+            FROM hp_deep.performance_metrics WHERE {season}
+            GROUP BY hero_id, won, area, metric
+            SQL;
+    }
+
+    // How much each metric goes with winning on each hero: the correlation of the value with the result (sign: whether
+    // more is better; size: a weight). NULL when the hero never varies on it.
+    private static function weights(): string
+    {
+        return <<<'SQL'
+            SELECT now() AS computed_at, hero_id, area, metric, count() AS games, countIf(win = 1) AS wins,
+              if(isNaN(corr(value, toFloat64(win))), NULL, corr(value, toFloat64(win))) AS r_win
+            FROM hp_deep.performance_metrics WHERE {season}
+            GROUP BY hero_id, area, metric
             SQL;
     }
 }
