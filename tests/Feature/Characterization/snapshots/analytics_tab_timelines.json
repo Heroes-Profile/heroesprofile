@@ -697,16 +697,16 @@
             }
         ]
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "level_lead": "b53a8a2a1e85726ae390ba3ef41808ef5bfd5f72",
-                "comebacks": "4fa2ed5ad26b7fb7eda9ba1e6e55f3eb87df7a39",
-                "tier_windows": "eee265139c2cb4ea7fbacdaab13fafd625a5d872",
-                "objective_timing": "140ec9b9d15ed2c39f38943ead57af828ea6daf0",
-                "xp_sources": "3fb7289d832695155a434a777669c73d44f69d71",
-                "takedowns": "1883245a1a92a9c5349b76fd154f7add5f78a856",
-                "takedown_phases": "cd516ee6c750f02c145d7c4432ea04676cd034ac"
+                "level_lead": "7cb2f1f144cd70b6708acce10ecdecaba5da4695",
+                "comebacks": "c75af408bd68c33fc155b8e56abbfdc4487a8983",
+                "tier_windows": "74851720377f15e73c253fd8e75134e4bd52e61c",
+                "objective_timing": "5afd231e463c4508021beeaf93e935aeb1053437",
+                "xp_sources": "4d0201168347b512786ae045a8c6e1fb4f40778e",
+                "takedowns": "dee71803aafb2544781427583542a8c1b3624a00",
+                "takedown_phases": "3d6f4bbb78198d630bb61269756396465bc0d62a"
             },
             "params": {
                 "game_types": [
@@ -719,20 +719,20 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "level_lead": "b53a8a2a1e85726ae390ba3ef41808ef5bfd5f72",
-                "comebacks": "4fa2ed5ad26b7fb7eda9ba1e6e55f3eb87df7a39",
-                "tier_windows": "eee265139c2cb4ea7fbacdaab13fafd625a5d872",
-                "objective_timing": "140ec9b9d15ed2c39f38943ead57af828ea6daf0",
-                "xp_sources": "3fb7289d832695155a434a777669c73d44f69d71",
-                "takedowns": "1883245a1a92a9c5349b76fd154f7add5f78a856",
-                "takedown_phases": "cd516ee6c750f02c145d7c4432ea04676cd034ac"
+                "level_lead": "7cb2f1f144cd70b6708acce10ecdecaba5da4695",
+                "comebacks": "c75af408bd68c33fc155b8e56abbfdc4487a8983",
+                "tier_windows": "74851720377f15e73c253fd8e75134e4bd52e61c",
+                "objective_timing": "5afd231e463c4508021beeaf93e935aeb1053437",
+                "xp_sources": "4d0201168347b512786ae045a8c6e1fb4f40778e",
+                "takedowns": "dee71803aafb2544781427583542a8c1b3624a00",
+                "takedown_phases": "3d6f4bbb78198d630bb61269756396465bc0d62a"
             },
             "params": {
                 "blizz": 900010,
@@ -745,8 +745,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-6">
     <p v-if="!rowFor('you', 'all').games" class="text-center text-gray-light mb-8">
-      {{ $t('Positioning is worked out overnight, so :appear here the day after :are processed.', { appear: game ? $t('this match appears') : $t('your newest games appear'), are: game ? $t('it is') : $t('they are') }) }}
+      {{ $t('Positioning is worked out a minute or two after the rest of Analytics, so :appear here shortly after.', { appear: game ? $t('this match appears') : $t('your newest games appear') }) }}
     </p>
 
     <template v-else>

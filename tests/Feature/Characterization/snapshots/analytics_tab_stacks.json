@@ -271,13 +271,13 @@
             }
         ]
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "party_size": "541df83bd809266c2492ecafc9bc6298c6c3bec1",
-                "enemy_stack": "c1bcdba3f09236b1e3a22f7616b70bf909c4fa22",
-                "advantage": "a84330bee8c34d7d5642ec24b8bb699d2eeb348e",
-                "beat_stacks": "292a5db495ebc6173e010e7e8a36e60f222e1819"
+                "party_size": "9fea7349d96f4fd4252eb725a1072357af687ed5",
+                "enemy_stack": "b85fa9460a89af4985a890bfb2691678ec456ec8",
+                "advantage": "47abff79e1ffeddae626339fc6acc8f76be1b2ea",
+                "beat_stacks": "6ac2e2d2b0635d4481487cca244e1bd0dc362c68"
             },
             "params": {
                 "game_types": [
@@ -290,17 +290,17 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "party_size": "541df83bd809266c2492ecafc9bc6298c6c3bec1",
-                "enemy_stack": "c1bcdba3f09236b1e3a22f7616b70bf909c4fa22",
-                "advantage": "a84330bee8c34d7d5642ec24b8bb699d2eeb348e",
-                "mine_vs_stacks": "597ba8e0074ba658e20b945f1551a315968a2ebb"
+                "party_size": "9fea7349d96f4fd4252eb725a1072357af687ed5",
+                "enemy_stack": "b85fa9460a89af4985a890bfb2691678ec456ec8",
+                "advantage": "47abff79e1ffeddae626339fc6acc8f76be1b2ea",
+                "mine_vs_stacks": "cd7f2e34d36d3642e02489587345dc5e1852ca0c"
             },
             "params": {
                 "blizz": 900010,
@@ -313,8 +313,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

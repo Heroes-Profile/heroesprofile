@@ -115,7 +115,7 @@ class CaptureAnalyticsSample extends Command
         $save('meta', [
             'captured_at' => now()->toDateString(),
             'battletag' => config('analytics.sample.battletag'),
-            'status' => array_merge($analytics->status($blizzId, $region), ['processing' => false]),
+            'status' => $analytics->status($blizzId, $region),
             'maps' => $mapNames,
             'tabs' => AnalyticsQueryService::TABS,
             'replay_id' => $replayId,

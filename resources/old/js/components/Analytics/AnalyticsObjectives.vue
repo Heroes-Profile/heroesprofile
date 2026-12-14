@@ -1,7 +1,7 @@
 <template>
   <div>
     <p v-if="!takes('you').length" class="text-center text-gray-light mb-8">
-      Objectives and bosses are worked out overnight, so {{ game ? 'this match appears' : 'your newest games appear' }} here the day after {{ game ? 'it is' : 'they are' }} processed.
+      Objectives and bosses are worked out a minute or two after the rest of Analytics, so {{ game ? 'this match appears' : 'your newest games appear' }} here shortly after.
       Only maps with a boss camp have boss takes.
     </p>
 

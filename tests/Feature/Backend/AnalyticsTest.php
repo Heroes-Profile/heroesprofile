@@ -13,24 +13,22 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Characterization\AssertsSnapshots;
 use Tests\Feature\FeatureTestCase;
 use Tests\Support\CopiesGamesToAnalyticalDb;
-use Tests\Support\FakeBigQuery;
-use Tests\Support\SimulatesCloudTasks;
+use Tests\Support\FakeAnalyticsQueries;
 
 /**
- * Player Analytics with BigQuery and the Deep Analytics parser simulated: who gets in, the
- * request → fan-out → parse pipeline, and every data tab's queries and post-processing.
+ * Player Analytics with the analytics source simulated: who gets in, which games it covers (the ones with rows in
+ * hp_deep, the newest free_games without a subscription), and every data tab's queries and post-processing.
  */
 class AnalyticsTest extends FeatureTestCase
 {
     use AssertsSnapshots;
     use CopiesGamesToAnalyticalDb;
-    use SimulatesCloudTasks;
 
     private const BLIZZ_ID = 900010;
 
     private const REGION = 1;
 
-    /** Season games (after analytics.cutover): loaded at the latest version, loaded at an older one, archived, uploaded */
+    /** Season games (after analytics.cutover): with analytics at the latest version, at an older one, and two without */
     private const CURRENT = 99000001;
 
     private const OUTDATED = 99000002;
@@ -39,7 +37,7 @@ class AnalyticsTest extends FeatureTestCase
 
     private const UPLOADED = 99000004;
 
-    private FakeBigQuery $bigQuery;
+    private FakeAnalyticsQueries $bigQuery;
 
     protected function setUp(): void
     {
@@ -48,10 +46,9 @@ class AnalyticsTest extends FeatureTestCase
         // Analytics only counts games after the 2026-10-02 cutover
         Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
 
-        $this->setUpCloudTasks();
-        config(['analytics.allowlist' => [67280], 'analytics.service_url' => 'https://deep-analytics.test/parse']);
+        config(['analytics.allowlist' => [67280]]);
 
-        $this->bigQuery = new FakeBigQuery(app(AnalyticsService::class));
+        $this->bigQuery = new FakeAnalyticsQueries;
         $this->app->instance(AnalyticsQueryService::class, $this->bigQuery);
 
         $this->seedSeasonGames();
@@ -74,16 +71,8 @@ class AnalyticsTest extends FeatureTestCase
         }
 
         $this->copyGamesToAnalyticalDb([self::CURRENT, self::OUTDATED, self::ARCHIVED, self::UPLOADED]);
-
-        $db->table('replay_deep')->insert([
-            ['replayID' => self::CURRENT, 'extract_v' => config('analytics.latest_extract_v'), 'loaded_at' => '2026-10-12 00:00:00'],
-            ['replayID' => self::OUTDATED, 'extract_v' => config('analytics.extract_v'), 'loaded_at' => '2026-10-12 00:00:00'],
-        ]);
-        $db->table('replay_archive')->insert([
-            'replayID' => self::ARCHIVED, 'bundle' => 'bundles/2026-10-11.bin', 'byte_offset' => 4096, 'byte_length' => 2048,
-            'archived_at' => '2026-10-12 00:00:00',
-        ]);
-        $db->table('replay_fingerprints')->insert(['replayID' => self::UPLOADED, 'fingerprint' => 'f00dfacef00dfacef00dfacef00dface']);
+        $this->giveGamesAnalytics([self::CURRENT], config('analytics.latest_extract_v'));
+        $this->giveGamesAnalytics([self::OUTDATED], config('analytics.extract_v'));
     }
 
     private function user(array $attributes = []): BattlenetAccount
@@ -112,7 +101,6 @@ class AnalyticsTest extends FeatureTestCase
         $this->assertFalse($access['allowed']);
         $this->assertTrue($access['trial_available']);
 
-        $this->getJson('/Analytics/Status')->assertNotFound();
         $this->postJson('/Analytics/Data/deaths')->assertNotFound();
 
         $this->postJson('/Analytics/Trial')->assertOk()->assertJson(['started' => true]);
@@ -121,14 +109,14 @@ class AnalyticsTest extends FeatureTestCase
         $access = app(AnalyticsService::class)->access($user->refresh());
         $this->assertSame('trial', $access['via']);
         $this->assertSame('2026-11-17 12:00:00', $access['trial_ends_at']->format('Y-m-d H:i:s'));
-        $this->getJson('/Analytics/Status')->assertOk();
+        $this->postJson('/Analytics/Data/deaths')->assertOk();
 
         // A week later the trial is over and can't be restarted this stage
         $this->travel(8)->days();
         $access = app(AnalyticsService::class)->access($user->refresh());
         $this->assertFalse($access['allowed']);
         $this->assertFalse($access['trial_available']);
-        $this->getJson('/Analytics/Status')->assertNotFound();
+        $this->postJson('/Analytics/Data/deaths')->assertNotFound();
     }
 
     public function test_access_through_the_allowlist_patreon_or_a_paid_api_plan(): void
@@ -138,7 +126,7 @@ class AnalyticsTest extends FeatureTestCase
 
         config(['analytics.allowlist' => [self::BLIZZ_ID]]);
         $this->assertSame('allowlist', $analytics->access($user)['via']);
-        $this->assertNull($analytics->freeGames($user), 'no free-game cap for the allowlist');
+        $this->assertNull($analytics->gameLimit($user), 'no newest-games cap for the allowlist');
         config(['analytics.allowlist' => [67280]]);
 
         DB::connection('heroesprofile')->table('patreon_accounts')->insert([
@@ -152,59 +140,31 @@ class AnalyticsTest extends FeatureTestCase
         $this->assertSame('api', $analytics->access($user->refresh())['via']);
     }
 
-    public function test_status_counts_season_games_by_extract_version(): void
+    public function test_status_counts_the_season_games_with_analytics(): void
+    {
+        $analytics = app(AnalyticsService::class);
+
+        $this->assertSame(['total' => 4, 'done' => 2, 'limit' => null], $analytics->status(self::BLIZZ_ID, self::REGION));
+        $this->assertSame(['total' => 4, 'done' => 1, 'limit' => 1], $analytics->status(self::BLIZZ_ID, self::REGION, 1));
+
+        $this->assertSame(0, $analytics->fromReplay(self::BLIZZ_ID, self::REGION, null), 'no cap');
+        $this->assertSame(0, $analytics->fromReplay(self::BLIZZ_ID, self::REGION, 100), 'fewer games than the cap');
+        $this->assertSame(self::OUTDATED, $analytics->fromReplay(self::BLIZZ_ID, self::REGION, 1), 'the newest game with analytics');
+    }
+
+    public function test_without_a_subscription_analytics_covers_the_newest_games(): void
     {
         $this->onTrial();
+        config(['analytics.free_games' => 1]);
 
-        $this->getJson('/Analytics/Status')->assertOk()->assertJson([
-            'total' => 4,
-            'done' => 2,
-            'outdated' => 1,
-            'processing' => false,
-            'whats_new' => [config('analytics.extract_versions')[config('analytics.latest_extract_v')]],
-            'free' => ['used' => 0, 'limit' => config('analytics.free_games'), 'left' => config('analytics.free_games')],
-        ]);
-    }
+        $this->postJson('/Analytics/Data/stacks')->assertOk();
+        $this->assertSame(self::OUTDATED, end($this->bigQuery->calls)['params']['from_replay']);
 
-    public function test_a_request_fans_out_to_the_parser_and_finishes_when_the_games_load(): void
-    {
-        $user = $this->onTrial();
+        $games = $this->postJson('/Analytics/Data/games')->assertOk()->json('games');
+        $this->assertSame([false, false, true, false], array_column($games, 'processed'), 'the older game with analytics is past the cap');
 
-        $this->postJson('/Analytics/Request')->assertOk()->assertExactJson(['queued' => 2, 'updated' => 1, 'already_requested' => false]);
-        $this->postJson('/Analytics/Request')->assertOk()->assertJson(['already_requested' => true], 'a second click inside the lock window does nothing');
-
-        $this->assertCount(1, $this->cloudTasks->queued);
-        $this->assertSame('https://worker.test/api/v1/internal/analytics/fanout', $this->cloudTasks->queued[0]['url']);
-        $this->assertSame([self::UPLOADED, self::ARCHIVED, self::OUTDATED], $this->cloudTasks->queued[0]['body']['replay_ids']);
-        $this->assertSame(2, $user->refresh()->analytics_free_games, 'only new games count against the free allowance');
-        $this->getJson('/Analytics/Status')->assertJson(['processing' => true]);
-
-        // Cloud Tasks delivers the fan-out to our worker, which queues one parse per replay file it can find
-        [$fanOut] = $this->runQueuedTasks();
-        $fanOut->assertOk();
-        $this->assertSame([
-            ['parseType' => 'deep', 'replayID' => self::UPLOADED, 'bucket' => config('analytics.replay_bucket'), 'input' => 'f00dfacef00dfacef00dfacef00dface.StormReplay'],
-            ['parseType' => 'deep', 'replayID' => self::ARCHIVED, 'bucket' => config('analytics.archive_bucket'), 'input' => 'bundles/2026-10-11.bin', 'offset' => 4096, 'length' => 2048],
-        ], array_column($this->externalTasks, 'body'), 'the outdated game has no replay file to re-parse');
-        $this->assertSame(['https://deep-analytics.test/parse'], array_unique(array_column($this->externalTasks, 'audience')));
-
-        // The parser loads them into BigQuery and records each in replay_deep
-        DB::connection('heroesprofile')->table('replay_deep')->insert([
-            ['replayID' => self::ARCHIVED, 'extract_v' => config('analytics.latest_extract_v'), 'loaded_at' => now()],
-            ['replayID' => self::UPLOADED, 'extract_v' => config('analytics.latest_extract_v'), 'loaded_at' => now()],
-        ]);
-        DB::connection('heroesprofile')->table('replay_deep')->where('replayID', self::OUTDATED)->update(['extract_v' => config('analytics.latest_extract_v')]);
-
-        $this->getJson('/Analytics/Status')->assertJson(['total' => 4, 'done' => 4, 'outdated' => 0, 'processing' => false]);
-    }
-
-    public function test_out_of_free_games_only_updates_older_games(): void
-    {
-        $user = $this->onTrial();
-        $user->forceFill(['analytics_free_games' => config('analytics.free_games'), 'analytics_free_stage' => config('analytics.trial_stage')])->save();
-
-        $this->postJson('/Analytics/Request')->assertOk()->assertJson(['queued' => 0, 'updated' => 1]);
-        $this->assertSame([self::OUTDATED], $this->cloudTasks->queued[0]['body']['replay_ids']);
+        $this->postJson('/Analytics/Data/stacks', ['game' => self::CURRENT])->assertNotFound();
+        $this->postJson('/Analytics/Data/stacks', ['game' => self::OUTDATED])->assertOk();
     }
 
     public static function tabs(): array
@@ -213,11 +173,11 @@ class AnalyticsTest extends FeatureTestCase
     }
 
     #[DataProvider('tabs')]
-    public function test_each_tab_queries_bigquery_with_the_filters(string $tab): void
+    public function test_each_tab_queries_with_the_filters(string $tab): void
     {
         $this->onTrial();
-        // Real rows: the app's own queries for the sample player, run against BigQuery on 2026-11-18
-        // (up to 50 per query). Post-processing runs on them as it does in production.
+        // Real rows: the app's own queries for the sample player, run against BigQuery on 2026-11-18 (up to 50 per query;
+        // ClickHouse answers with the same columns). Post-processing runs on them as it does in production.
         $this->bigQuery->rows = json_decode(file_get_contents(__DIR__."/../../Fixtures/analytics-bigquery/{$tab}.json"), true);
 
         $response = $this->postJson("/Analytics/Data/{$tab}", ['game_type' => ['sl'], 'game_map' => ['Battlefield of Eternity'], 'hero' => 80]);
@@ -225,7 +185,7 @@ class AnalyticsTest extends FeatureTestCase
 
         $this->assertMatchesSnapshot("analytics tab {$tab}", [
             'response' => $response->json(),
-            'bigquery' => array_map(fn ($call) => [
+            'queries' => array_map(fn ($call) => [
                 'queries' => array_map('sha1', $call['queries']),
                 'params' => $call['params'],
             ], $this->bigQuery->calls),
@@ -243,7 +203,7 @@ class AnalyticsTest extends FeatureTestCase
         $this->postJson('/Analytics/Data/stacks')->assertOk();
         $before = count($this->bigQuery->calls);
 
-        DB::connection('heroesprofile')->table('replay_deep')->insert(['replayID' => self::ARCHIVED, 'extract_v' => config('analytics.latest_extract_v'), 'loaded_at' => now()]);
+        $this->giveGamesAnalytics([self::ARCHIVED], config('analytics.latest_extract_v'));
 
         $this->postJson('/Analytics/Data/stacks')->assertOk();
         $this->assertGreaterThan($before, count($this->bigQuery->calls));
@@ -315,27 +275,23 @@ class AnalyticsTest extends FeatureTestCase
 
         $games = $this->postJson('/Analytics/Data/games')->assertOk()->json('games');
         $this->assertSame([self::UPLOADED, self::ARCHIVED, self::OUTDATED, self::CURRENT], array_column($games, 'replayID'));
-        $this->assertSame([false, false, true, true], array_column($games, 'processed'), 'every season game, processed or not');
+        $this->assertSame([false, false, true, true], array_column($games, 'processed'), 'every season game, with analytics or not');
 
         $this->postJson('/Analytics/Data/ability', ['ability_hero' => 80, 'ability_id' => 'DeckardHealingPotion'])->assertOk()->assertJsonStructure(['timeline']);
         $this->postJson('/Analytics/Data/ability', ['ability_hero' => 80, 'ability_id' => 'bad id;'])->assertUnprocessable();
     }
 
-    public function test_replay_viewer_status_process_and_update(): void
+    public function test_replay_viewer_status(): void
     {
         Storage::fake('gcs-analytics');
         $this->onTrial();
 
-        $this->getJson('/Analytics/Match/Single/'.self::CURRENT.'/Status')->assertOk();
+        $this->getJson('/Analytics/Match/Single/'.self::CURRENT.'/Status')->assertOk()->assertExactJson(['ready' => true, 'current' => true]);
+        $this->getJson('/Analytics/Match/Single/'.self::OUTDATED.'/Status')->assertOk()
+            ->assertExactJson(['ready' => true, 'current' => config('analytics.extract_v') >= config('analytics.latest_extract_v')]);
+        $this->getJson('/Analytics/Match/Single/'.self::ARCHIVED.'/Status')->assertOk()->assertExactJson(['ready' => false, 'current' => false]);
         $this->getJson('/Analytics/Match/Single/999/Status')->assertNotFound();
         // Ready, but its document isn't in the bucket
         $this->getJson('/Analytics/Match/Single/'.self::CURRENT.'/Data')->assertNotFound();
-
-        $this->postJson('/Analytics/Match/Single/'.self::CURRENT.'/Process')->assertOk()->assertJson(['queued' => false], 'already loaded');
-        $this->postJson('/Analytics/Match/Single/'.self::ARCHIVED.'/Process')->assertOk()->assertJson(['queued' => true]);
-        $this->postJson('/Analytics/Match/Single/'.self::ARCHIVED.'/Process')->assertOk()->assertJson(['queued' => false], 'locked after the first');
-        $this->postJson('/Analytics/Match/Single/'.self::OUTDATED.'/Update')->assertOk()->assertJson(['queued' => false], 'no replay file to re-parse');
-
-        $this->assertSame([self::ARCHIVED], array_column(array_column($this->cloudTasks->queued, 'body'), 'replayID'));
     }
 }

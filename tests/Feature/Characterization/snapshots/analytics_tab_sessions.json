@@ -765,17 +765,17 @@
             }
         ]
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "v": "cc6888d2389f8cf3a196d934c74982618b53bdc2"
+                "v": "f5cc9176f399a44b33c9c462327b3385673c3762"
             },
             "params": []
         },
         {
             "queries": {
-                "games": "171411ba8b1d480c33785928859ef8c0c7536a97",
-                "disconnects": "8b3cf7966ff57a04dee09c253166fbebc694f5db"
+                "games": "2ebc4c606e8e8a1f29681f75c3f2ddd4b8791e15",
+                "disconnects": "933fd8852a3fe456750b5dc16c78c2894830b386"
             },
             "params": {
                 "blizz": 900010,
@@ -788,8 +788,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

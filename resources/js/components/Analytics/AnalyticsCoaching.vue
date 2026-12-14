@@ -5,7 +5,7 @@
         {{ $t('Coaching looks for 14 habits (signals) in your processed games, like dying after a fight is already lost or walking without mounting, and compares your rate with other players under the same filters. Each signal has two ratings. Signal says how strongly that habit goes with winning or losing across all players: High means strong evidence, Medium some, Low not enough yet. Your sample says how many of your games back your number: High is 30+, Medium 10-29, Low under 10. The tips focus on signals that are both rated Medium or High and where most players do better than you. Click any signal for recent examples, each linked into the replay viewer.') }}
       </template>
       <p v-if="computedAt" class="text-sm text-subtext">{{ $t('Signal ratings updated :computedat.', { computedat: computedAt }) }}</p>
-      <p v-if="!mine.games" class="text-subtext">{{ $t("No coaching data for these filters yet. It's built nightly from processed games.") }}</p>
+      <p v-if="!mine.games" class="text-subtext">{{ $t("No coaching data for these filters yet. It's worked out from each game a minute or two after the rest of Analytics.") }}</p>
       <!-- The replay viewer's announcer, summing up what to work on -->
       <analytics-speech-bubble v-else :talking="talking" @done="talking = false">
         <div v-for="(line, index) in summary" :key="index" :class="{ 'mt-1': index > 0 }">
@@ -22,11 +22,11 @@
       <template v-if="lastGame">
         <analytics-heading :title="game ? $t('This match') : $t('Your last game')" :takeaway="lastGameTakeaway">
           <template #info>
-            {{ $t('Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. Coaching is rebuilt overnight, so a game you just played shows up here the day after it is processed. Check the game below is the one you expect.') }}
+            {{ $t('Your most recent game under these filters, broken down signal by signal. Your usual is your average over your earlier games; a value counts as better or worse than usual only when it is further from that average than your games normally vary. A game you just played shows up here a minute or two after the rest of Analytics. Check the game below is the one you expect.') }}
           </template>
           <!-- Coaching is rebuilt once a day, so the newest games can be missing -->
           <p v-if="notYet > 0 && !game" class="text-sm bg-surface-1 rounded-control p-3 border-l-4 border-yellow">
-            {{ $t("This isn't your most recent game: :notyet newer :t been added to coaching yet. Coaching updates once a day; check back after :nextupdate.", { notyet: notYet, t: notYet === 1 ? "game hasn't" : "games haven't", nextupdate: nextUpdate }) }}
+            {{ $t("This isn't your most recent game: :notyet newer :t been added to coaching yet. Games are added a minute or two after the rest of Analytics.", { notyet: notYet, t: notYet === 1 ? "game hasn't" : "games haven't" }) }}
           </p>
           <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-1 rounded-control p-3">
             <div>
@@ -110,7 +110,7 @@
       <template v-if="!game">
         <analytics-heading :title="'Are you improving?'" :takeaway="progressTakeaway">
           <template #info>
-            {{ $t('Your average over your last :recentcount games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here the day after they are processed.', { recentcount: recentCount }) }}
+            {{ $t('Your average over your last :recentcount games compared with your average over your earlier games under these filters, for each signal rated Medium or High. Improving or Worse only shows when the change is bigger than your usual swing, worked out from how much your earlier games vary (shown under each verdict); anything smaller is About the same, because a few games are mostly noise. Signals marked (working on) are the ones the summary above tells you to work on. Click a signal for a chart of up to your last 20 games. New games appear here a minute or two after the rest of Analytics.', { recentcount: recentCount }) }}
           </template>
           <template #right>
             <tab-button :dark="true" :tab1text="'Last 3 games'" :tab2text="'Last 5 games'" :ignoreclick="true" @tab-click="setRecentCount" :overridedefaultside="recentCount === 3 ? 'left' : 'right'"></tab-button>
@@ -306,7 +306,6 @@
 
 <script>
 import { formatDate as formatLocalDate } from '../../utils/formatGameDate';
-import { siteLocale } from '../../utils/translate';
 import moment from 'moment-timezone';
 import analytics from '../../utils/analyticsFormat.js';
 
@@ -394,13 +393,6 @@ export default {
     },
     notYet() {
       return Number(((this.data.not_yet || [])[0] || {}).games || 0);
-    },
-    // The nightly rebuild runs at 14:00 UTC; shown in the player's own time
-    nextUpdate() {
-      const next = new Date();
-      next.setUTCHours(14, 0, 0, 0);
-      if (next <= new Date()) next.setUTCDate(next.getUTCDate() + 1);
-      return next.toLocaleString(siteLocale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     },
     computedAt() {
       const any = (this.data.signals || [])[0];

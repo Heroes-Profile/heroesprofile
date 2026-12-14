@@ -22,7 +22,7 @@
           <game-summary-box :data="game"></game-summary-box>
           <div class="flex justify-end gap-2 mt-1">
             <custom-button
-              v-if="isProcessed(game) && (!sample || game.replayID === sampleMatch)"
+              v-if="game.processed && (!sample || game.replayID === sampleMatch)"
               :text="'Analyze'"
               :alt="'See every Analytics section for this match'"
               size="small"
@@ -30,22 +30,11 @@
               @click="$emit('analyze', game.replayID)"
             ></custom-button>
             <custom-button
-              v-if="isProcessed(game) && replayLink(game.replayID)"
+              v-if="game.processed && replayLink(game.replayID)"
               :href="replayLink(game.replayID)"
               :text="'Watch Replay'"
               :alt="'Watch this game in the replay viewer'"
               size="small"
-            ></custom-button>
-            <custom-button
-              v-else-if="!sample"
-              :text="processButtonText(game)"
-              :alt="'Process this game'"
-              size="small"
-              color="teal"
-              :loading="isQueued(game)"
-              :disabled="isQueued(game)"
-              :ignoreclick="true"
-              @click="process(game)"
             ></custom-button>
           </div>
         </div>
@@ -106,7 +95,7 @@
               </td>
               <td>
                 <custom-button
-                  v-if="isProcessed(row) && (!sample || row.replayID === sampleMatch)"
+                  v-if="row.processed && (!sample || row.replayID === sampleMatch)"
                   class="mr-1"
                   :text="'Analyze'"
                   :alt="'See every Analytics section for this match'"
@@ -115,22 +104,11 @@
                   @click="$emit('analyze', row.replayID)"
                 ></custom-button>
                 <custom-button
-                  v-if="isProcessed(row) && replayLink(row.replayID)"
+                  v-if="row.processed && replayLink(row.replayID)"
                   :href="replayLink(row.replayID)"
                   :text="'Watch'"
                   :alt="'Watch this game in the replay viewer'"
                   size="small"
-                ></custom-button>
-                <custom-button
-                  v-else-if="!sample"
-                  :text="processButtonText(row)"
-                  :alt="'Process this game'"
-                  size="small"
-                  color="teal"
-                  :loading="isQueued(row)"
-                  :disabled="isQueued(row)"
-                  :ignoreclick="true"
-                  @click="process(row)"
                 ></custom-button>
               </td>
             </tr>
@@ -158,7 +136,7 @@ export default {
       type: [String, Boolean, Number],
     },
     authenticated: Boolean,
-    // The public sample: nothing to process, and only its one game has a replay
+    // The public sample: only its one game has a replay
     sample: Boolean,
     // The sample's one match that has an Analyze view, if it was captured
     sampleMatch: { type: Number, default: null },
@@ -167,9 +145,6 @@ export default {
   emits: ['analyze'],
   data() {
     return {
-      // replayID: 'queued' while a Process request runs, 'ready' once it's done, 'error' if it failed
-      processState: {},
-      processTimer: null,
       windowWidth: window.innerWidth,
       compact: this.playermatchtablestyle == 1,
     };
@@ -182,56 +157,7 @@ export default {
   mounted() {
     this.$nextTick(() => this.scaleTable());
   },
-  beforeUnmount() {
-    clearInterval(this.processTimer);
-  },
   methods: {
-    isProcessed(game) {
-      return game.processed || this.processState[game.replayID] === 'ready';
-    },
-    isQueued(game) {
-      return this.processState[game.replayID] === 'queued';
-    },
-    processButtonText(game) {
-      const state = this.processState[game.replayID];
-      if (state === 'limit') return 'Free limit reached';
-      return state === 'queued' ? 'Processing' : state === 'error' ? 'Try again' : 'Process';
-    },
-    async process(game) {
-      this.processState = { ...this.processState, [game.replayID]: 'queued' };
-      try {
-        const response = await this.$axios.post('/Analytics/Match/Single/' + game.replayID + '/Process');
-        if (response.data.limit_reached) {
-          this.processState = { ...this.processState, [game.replayID]: 'limit' };
-          return;
-        }
-        this.pollProcessing();
-      } catch (e) {
-        this.processState = { ...this.processState, [game.replayID]: 'error' };
-      }
-    },
-    // One timer for every game being processed; stops when none are left
-    pollProcessing() {
-      if (this.processTimer) return;
-      this.processTimer = setInterval(async () => {
-        const queued = Object.keys(this.processState).filter(id => this.processState[id] === 'queued');
-        if (!queued.length) {
-          clearInterval(this.processTimer);
-          this.processTimer = null;
-          return;
-        }
-        for (const id of queued) {
-          try {
-            const response = await this.$axios.get('/Analytics/Match/Single/' + id + '/Status');
-            if (response.data.ready) {
-              this.processState = { ...this.processState, [id]: 'ready' };
-            }
-          } catch (e) {
-            // Keep waiting; the next round tries again
-          }
-        }
-      }, 5000);
-    },
     // Like the Talent Builder's layout toggle: a cookie for everyone, and the account setting when logged in
     setStyle(side) {
       this.compact = side === 'right';
