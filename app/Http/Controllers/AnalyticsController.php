@@ -130,6 +130,7 @@ class AnalyticsController extends Controller
             'trialStage' => $access['trial_stage'],
             'locked' => $locked,
             'patreonLinked' => (bool) $user->patreonAccount,
+            'backfillNotice' => (bool) config('analytics.backfill_notice'),
         ]);
     }
 

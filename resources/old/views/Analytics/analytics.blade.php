@@ -18,6 +18,7 @@
     :trial-stage="{{ json_encode($trialStage ?? null) }}"
     :locked="{{ json_encode($locked ?? false) }}"
     :patreon-linked="{{ json_encode($patreonLinked ?? false) }}"
+    :backfill-notice="{{ json_encode($backfillNotice ?? false) }}"
   >
   </analytics-page>
 @endsection

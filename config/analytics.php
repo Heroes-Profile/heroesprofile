@@ -6,6 +6,10 @@ return [
     // it's retired; analytics:parity compares the two).
     'source' => env('ANALYTICS_SOURCE', 'clickhouse'),
 
+    // The note on the Analytics page that older season games are still being added (the season backfill into hp_deep);
+    // turn off once it has finished.
+    'backfill_notice' => true,
+
     // ClickHouse's global rows use every season game until there are more than this, then a sample of about this many
     // (replay_id % 100 below the share), so they stay quick as the season grows.
     'global_sample_games' => 150000,

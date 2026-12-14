@@ -42,8 +42,11 @@
     </player-page-top>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <!-- Free trial: days left, and without a subscription, the newest games Analytics covers -->
-      <div v-if="!sample && (trialDaysLeft !== null || (status.limit && !locked))" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
+      <!-- The season backfill; free trial: days left; without a subscription, the newest games Analytics covers -->
+      <div v-if="!sample && (backfillNotice || trialDaysLeft !== null || (status.limit && !locked))" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
+        <p v-if="backfillNotice" class="text-subtext">
+          {{ $t("We're moving Analytics to a new backend. Your most recent games are complete; older games from this season are still being added, so some may be missing or unavailable for now.") }}
+        </p>
         <p v-if="trialDaysLeft !== null" class="text-subtext">
           {{ $t(':trialstage free trial: :trialdaysleft :days left.', { trialstage: trialStage, trialdaysleft: trialDaysLeft, days: trialDaysLeft === 1 ? $t('day') : $t('days') }) }}
           <template v-if="trialDaysLeft <= 2">
@@ -200,6 +203,8 @@ export default {
     // Trial used up and no Patreon: the page greyed out with the ways to keep Analytics, no data loaded
     locked: Boolean,
     patreonLinked: Boolean,
+    // Older season games are still being added (config analytics.backfill_notice)
+    backfillNotice: Boolean,
     // The section and match from the page's path
     initialTab: { type: String, default: null },
     initialMatch: { type: Number, default: null },

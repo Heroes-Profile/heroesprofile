@@ -34,6 +34,11 @@
         </template>
       </p>
 
+      <!-- The season backfill: older games are still being added -->
+      <p v-if="!sample && backfillNotice" class="text-center text-sm mb-4">
+        We're moving Analytics to a new backend. Your most recent games are complete; older games from this season are still being added, so some may be missing or unavailable for now.
+      </p>
+
       <!-- Without a subscription: the newest games Analytics covers -->
       <p v-if="!sample && status.limit && !locked" class="text-center text-sm mb-6">
         Without a subscription, Analytics covers your newest {{ status.limit }} games.
@@ -182,6 +187,8 @@ export default {
     // Trial used up and no Patreon: the page greyed out with the ways to keep Analytics, no data loaded
     locked: Boolean,
     patreonLinked: Boolean,
+    // Older season games are still being added (config analytics.backfill_notice)
+    backfillNotice: Boolean,
     // The section and match from the page's path
     initialTab: { type: String, default: null },
     initialMatch: { type: Number, default: null },
