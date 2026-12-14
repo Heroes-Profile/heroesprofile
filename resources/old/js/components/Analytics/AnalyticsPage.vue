@@ -35,7 +35,7 @@
       </p>
 
       <!-- The season backfill: older games are still being added -->
-      <p v-if="!sample && backfillNotice" class="text-center text-sm mb-4">
+      <p v-if="!sample && backfillNotice" class="text-sm bg-darken rounded p-3 mb-4 border-l-4 border-yellow">
         We're moving Analytics to a new backend. Your most recent games are complete; older games from this season are still being added, so some may be missing or unavailable for now.
       </p>
 
