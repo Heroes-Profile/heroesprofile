@@ -2,11 +2,12 @@
 
 name: CI
 
+# Not on master or pull requests into it: master only ever gets develop, which has already been checked
 on:
   push:
-    branches: '*'
+    branches-ignore: [master]
   pull_request:
-    branches: '*'
+    branches-ignore: [master]
 
 jobs:
   ci:
