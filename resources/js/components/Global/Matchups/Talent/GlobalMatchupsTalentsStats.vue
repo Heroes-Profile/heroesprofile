@@ -20,6 +20,7 @@
         :playerrankinput="playerrank"
         :herorankinput="herorank"
         :rolerankinput="rolerank"
+        :maprankinput="maprank"
         :mirrormatchinput="mirrormatch"
         :ranksourceinput="ranksource"
         :slrankinput="slrank"
@@ -33,6 +34,7 @@
         :includeplayerrank="true"
         :includeherorank="true"
         :includerolerank="true"
+        :includemaprank="true"
         :includemirror="true"
         :includegroupsize="true"
         :groupsizeadvanced="true"
@@ -163,6 +165,7 @@ import { toRaw } from 'vue';
         playerrank: null,
         herorank: null,
         rolerank: null,
+        maprank: null,
         mirrormatch: 0,
         groupsize: [],
         ranksource: 'hp',
@@ -304,6 +307,7 @@ import { toRaw } from 'vue';
             league_tier: this.playerrank,
             hero_league_tier: this.herorank,
             role_league_tier: this.rolerank,
+            map_league_tier: this.maprank,
             mirror: this.mirrormatch,
             groupsize: this.groupsize,
             rank_source: this.isSLRank ? 'sl' : null,
@@ -370,6 +374,7 @@ import { toRaw } from 'vue';
         this.herolevel = filteredData.multi["Hero Level"] ? Array.from(filteredData.multi["Hero Level"]) : null;
         this.herorank = filteredData.multi["HP Hero Rank"] ? Array.from(filteredData.multi["HP Hero Rank"]) : null;
         this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
+        this.maprank = filteredData.multi["HP Map Rank"] ? Array.from(filteredData.multi["HP Map Rank"]) : null;
         this.mirrormatch = filteredData.single["Mirror Matches"] ? filteredData.single["Mirror Matches"] : this.mirrormatch;
         this.groupsize = filteredData.multi["Group Size"] ? Array.from(filteredData.multi["Group Size"]) : [];
         this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
@@ -402,6 +407,10 @@ import { toRaw } from 'vue';
 
         if(this.rolerank){
           queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
+        }
+
+        if(this.maprank){
+          queryString += `&map_league_tier=${this.convertRankIDtoName(this.maprank)}`;
         }
 
         if(this.isSLRank){
@@ -507,6 +516,16 @@ import { toRaw } from 'vue';
 
         if (this.urlparameters["role_league_tier"]) {
           this.rolerank = this.urlparameters["role_league_tier"]
+          .split(',')
+          .map(tierName => {
+              const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+              const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+              return tier?.code;
+          });
+        }
+
+        if (this.urlparameters["map_league_tier"]) {
+          this.maprank = this.urlparameters["map_league_tier"]
           .split(',')
           .map(tierName => {
               const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);

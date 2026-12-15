@@ -196,6 +196,7 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
             $request['hero_level'],
             $request['mirror'],
             $this->globalDataService->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
 
         $data = AnalyticalDb::rows(

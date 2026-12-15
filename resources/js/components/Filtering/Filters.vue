@@ -529,6 +529,14 @@
             :defaultValue="rolerank"
             @input-changed="handleInputChange"
           ></multi-select-filter>
+          <!-- Map Rank -->
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includemaprank && toggleExtraFilters && !rankSourceSL"
+            :values="filters.rank_tiers"
+            :text="'HP Map Rank'" :nosearch="true"
+            :showrankinfo="true"
+            :defaultValue="maprank"
+            @input-changed="handleInputChange"
+          ></multi-select-filter>
           <!-- Talent built Type -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includetalentbuildtype && toggleExtraFilters"
             :values="filters.talent_build_types" 
@@ -631,6 +639,7 @@
       playerrankinput: Array,
       herorankinput: Array,
       rolerankinput: Array,
+      maprankinput: Array,
       talentbuildtypeinput: String,
       mirrormatchinput: {
         type: [String, Number]
@@ -662,6 +671,7 @@
       includeplayerrank: Boolean,
       includeherorank: Boolean,
       includerolerank: Boolean,
+      includemaprank: Boolean,
       includemirror: Boolean,
       includeresult: Boolean,
       includetalentbuildtype: Boolean,
@@ -759,6 +769,7 @@
         tierrank: String,
         herorank: Array,
         rolerank: Array,
+        maprank: Array,
         talentbuildtype: String,
         mirrormatch: {
           type: [String, Number]
@@ -825,6 +836,7 @@
       this.playerrank = this.playerrankinput ? this.playerrankinput : null;
       this.herorank = this.herorankinput ? this.herorankinput : null;
       this.rolerank = this.rolerankinput ? this.rolerankinput : null;
+      this.maprank = this.maprankinput ? this.maprankinput : null;
       this.talentbuildtype = this.talentbuildtypeinput ? this.talentbuildtypeinput : "Popular";
       this.mirrormatch = this.mirrormatchinput ? this.mirrormatchinput : this.filters.mirror[0].code;
 
@@ -945,6 +957,10 @@
         this.selectedMultiFilters["HP Role Rank"] = this.rolerankinput;
       }
 
+      if(this.maprankinput){
+        this.selectedMultiFilters["HP Map Rank"] = this.maprankinput;
+      }
+
       if(this.regioninput){
         this.selectedMultiFilters["Regions"] = this.regioninput;
       }
@@ -1038,6 +1054,7 @@
           || (this.includeherolevel && set(this.herolevelinput))
           || (this.includeherorank && set(this.herorankinput))
           || (this.includerolerank && set(this.rolerankinput))
+          || (this.includemaprank && set(this.maprankinput))
           || (this.includemirror && set(this.mirrormatchinput) && this.filters.mirror && String(this.mirrormatchinput) !== String(this.filters.mirror[0].code))
           || (this.includeresult && set(this.resultinput))
           || (this.includetalentbuildtype && set(this.talentbuildtypeinput) && this.talentbuildtypeinput !== 'Popular')
@@ -1045,7 +1062,7 @@
       },
       // Whether this page has any filter that lives in the advanced row
       hasAdvancedFilters(){
-        return !!(this.includestatfilter || this.includeteamoneparty || this.includeteamtwoparty || (this.includeminimumgames && !this.hideadvancedfilteringbutton) || this.includeherolevel || this.includemmrranges || this.includeherorank || this.includerolerank
+        return !!(this.includestatfilter || this.includeteamoneparty || this.includeteamtwoparty || (this.includeminimumgames && !this.hideadvancedfilteringbutton) || this.includeherolevel || this.includemmrranges || this.includeherorank || this.includerolerank || this.includemaprank
           || this.includetalentbuildtype || this.includemirror || this.includeresult || (this.modifiedincludegroupsize && this.groupsizeadvanced)
           || this.matchhistorybattletagsearch || !!this.$slots.advanced);
       },
@@ -1101,6 +1118,7 @@
           delete this.selectedMultiFilters['Hero Level'];
           delete this.selectedMultiFilters['HP Hero Rank'];
           delete this.selectedMultiFilters['HP Role Rank'];
+          delete this.selectedMultiFilters['HP Map Rank'];
           delete this.selectedSingleFilters['Mirror Matches'];
           delete this.selectedSingleFilters['Team One Party'];
           delete this.selectedSingleFilters['Team Two Party'];
@@ -1293,6 +1311,7 @@
           delete this.selectedMultiFilters['HP Player Rank'];
           delete this.selectedMultiFilters['HP Hero Rank'];
           delete this.selectedMultiFilters['HP Role Rank'];
+          delete this.selectedMultiFilters['HP Map Rank'];
           delete this.selectedMultiFilters['Hero Level'];
           delete this.selectedSingleFilters['Group Size'];
           delete this.selectedMultiFilters['Group Size'];
@@ -1316,6 +1335,9 @@
           }
           if(this.rolerankinput){
             this.selectedMultiFilters['HP Role Rank'] = this.rolerankinput;
+          }
+          if(this.maprankinput){
+            this.selectedMultiFilters['HP Map Rank'] = this.maprankinput;
           }
           if(this.herolevelinput){
             this.selectedMultiFilters['Hero Level'] = this.herolevelinput;

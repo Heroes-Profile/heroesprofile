@@ -2555,6 +2555,7 @@ class GlobalDataService
             $request['hero_level'],
             $request['mirror'],
             $this->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
 
         $heroes = $this->getHeroes()->keyBy('id');

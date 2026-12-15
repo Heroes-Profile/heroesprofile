@@ -274,7 +274,7 @@ return [
             'items' => [
                 [
                     'q' => 'How do the filters work?',
-                    'a' => 'Change any filters you want, then click <strong>Filter</strong> to reload the page with them. On most global stats pages, the sliders button next to <strong>Filter</strong> (Show advanced filters) opens more, such as Stat Filter, Hero Level, HP Hero Rank, HP Role Rank and Mirror Matches; Hero Stats adds Party Size and Talent Build Type, Party adds Team One and Team Two Party, and Compositions adds Minimum Games. Leaderboards, Matchup Talents and Hero Overview have no advanced filters. Global stats pages save your filters in the page link, so you can share or bookmark a filtered page. On mobile, tap <strong>Show Filters</strong> to open them.',
+                    'a' => 'Change any filters you want, then click <strong>Filter</strong> to reload the page with them. On most global stats pages, the sliders button next to <strong>Filter</strong> (Show advanced filters) opens more, such as Stat Filter, Hero Level, HP Hero Rank, HP Role Rank, HP Map Rank and Mirror Matches; Hero Stats adds Party Size and Talent Build Type, Party adds Team One and Team Two Party, and Compositions adds Minimum Games. Leaderboards, Matchup Talents and Hero Overview have no advanced filters. Global stats pages save your filters in the page link, so you can share or bookmark a filtered page. On mobile, tap <strong>Show Filters</strong> to open them.',
                 ],
                 [
                     'q' => 'What does the Timeframes filter do?',
@@ -301,8 +301,8 @@ return [
                     'a' => 'They limit the data to a hero or a role. On Match History you can pick several heroes and several roles. On <a href="/Match/Search" class="link-text">Replay Search</a> you can pick several heroes and choose <strong>OR</strong> (games with any of them) or <strong>AND</strong> (games with all of them).',
                 ],
                 [
-                    'q' => 'What do the HP Player Rank, HP Hero Rank and HP Role Rank filters do?',
-                    'a' => 'They filter by skill using Heroes Profile\'s own MMR: the player\'s overall MMR, their MMR on that specific hero, or their MMR on that hero\'s role. The tiers mirror the in-game ones but use our formula, so they won\'t match in-game ranks. The MMR &amp; Rankings section explains how our MMR works. On Hero Stats, Talents and Draft Stats the player one is called <strong>Player Rank</strong> and sits with the main filters, with an HP / In-Game switch.',
+                    'q' => 'What do the HP Player Rank, HP Hero Rank, HP Role Rank and HP Map Rank filters do?',
+                    'a' => 'They filter by skill using Heroes Profile\'s own MMR: the player\'s overall MMR, their MMR on that specific hero, their MMR on that hero\'s role, or their MMR on the map the game was played on. The tiers mirror the in-game ones but use our formula, so they won\'t match in-game ranks. The MMR &amp; Rankings section explains how our MMR works. On Hero Stats, Talents and Draft Stats the player one is called <strong>Player Rank</strong> and sits with the main filters, with an HP / In-Game switch.',
                 ],
                 [
                     'q' => 'What is the HP / In-Game switch on Player Rank?',
@@ -539,7 +539,7 @@ return [
                 ],
                 [
                     'q' => 'What do the Drafter filters do?',
-                    'a' => '<ul class="list-disc pl-6 flex flex-col gap-2"><li><strong>Timeframes</strong>: which of the latest five patches to include.</li><li><strong>Region</strong>: only include games from the selected regions.</li><li><strong>Hero Level</strong>: only include games where players were the selected hero levels, for example only drafts where every player was hero level 40 to 60.</li><li><strong>Map</strong>: only include games on one map.</li><li><strong>Player Rank, Hero Rank and Role Rank</strong>: filter by skill using Heroes Profile\'s own MMR on the player overall, on the specific hero, or on the role. The tiers mirror the in-game ones but are calculated with our formula, so they will not match in-game ranks.</li></ul>',
+                    'a' => '<ul class="list-disc pl-6 flex flex-col gap-2"><li><strong>Timeframes</strong>: which of the latest five patches to include.</li><li><strong>Region</strong>: only include games from the selected regions.</li><li><strong>Hero Level</strong>: only include games where players were the selected hero levels, for example only drafts where every player was hero level 40 to 60.</li><li><strong>Map</strong>: only include games on one map.</li><li><strong>Player Rank, Hero Rank, Role Rank and Map Rank</strong>: filter by skill using Heroes Profile\'s own MMR on the player overall, on the specific hero, on the role, or on the map. The tiers mirror the in-game ones but are calculated with our formula, so they will not match in-game ranks.</li></ul>',
                 ],
             ],
         ],

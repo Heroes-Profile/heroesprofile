@@ -468,7 +468,7 @@ class GlobalStatsController extends Controller
         $arrays ??= ApiSpecConfig::multiForRoute($routeName);
 
         // Filters the site pages take but this endpoint doesn't document are dropped, so they can't change its answer
-        foreach (['groupsize', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'mirror'] as $filter) {
+        foreach (['groupsize', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'mirror'] as $filter) {
             if (! ApiSpecConfig::declaresParameter($routeName, $filter)) {
                 $request->query->remove($filter);
                 $request->request->remove($filter);
@@ -714,6 +714,7 @@ class GlobalStatsController extends Controller
             'league_tier' => fn () => LeagueTier::pluck('tier_id')->map(fn ($id) => (string) $id)->all(),
             'hero_league_tier' => fn () => LeagueTier::pluck('tier_id')->map(fn ($id) => (string) $id)->all(),
             'role_league_tier' => fn () => LeagueTier::pluck('tier_id')->map(fn ($id) => (string) $id)->all(),
+            'map_league_tier' => fn () => LeagueTier::pluck('tier_id')->map(fn ($id) => (string) $id)->all(),
         ];
 
         foreach ($checks as $parameter => $allowed) {
