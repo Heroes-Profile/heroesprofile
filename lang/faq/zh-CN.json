@@ -21,37 +21,37 @@
             "q": "如何找到我的玩家资料？",
             "a": "使用网站顶部的搜索栏，输入你的战网昵称（例如 <code>Zemill#1940</code>）。找到后，你可以查看自己的比赛历史、英雄统计、MMR、地图、对位等内容。请确保你已先上传录像，这样你的数据才会显示。"
         },
-        "718a29824ecf8cbe": {
+        "afdb5285a524c3b1": {
             "q": "我本赛季打了多少场比赛？",
-            "a": "打开你的个人资料，将<strong>赛季</strong>筛选设置为当前赛季。概览中便会显示你在该赛季的场次、胜场和胜率，<a href=\"/Player/Zemill/67280/1/Match/History\" class=\"link\">比赛历史</a>会列出其中的每一场比赛。只有已上传的比赛才会计入，因此总数可能低于你在游戏中实际进行的场次。"
+            "a": "打开你的个人资料，将<strong>赛季</strong>筛选设置为当前赛季。概览中便会显示你在该赛季的场次、胜场和胜率，<a href=\"/Player/Zemill/67280/1/Match/History\" class=\"link-text\">比赛历史</a>会列出其中的每一场比赛。只有已上传的比赛才会计入，因此总数可能低于你在游戏中实际进行的场次。"
         },
-        "fee6b20b0ee8251f": {
+        "9e036953c2a63c19": {
             "q": "Heroes Profile 是免费的吗？",
-            "a": "是的，Heroes Profile 完全免费。我们通过 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 获得社区支持。Patreon 赞助者可享受无广告体验和专属网站标识。"
+            "a": "是的，Heroes Profile 完全免费。我们通过 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link-text\">Patreon</a> 获得社区支持。Patreon 赞助者可享受无广告体验和专属网站标识。"
         },
-        "a93400381abe0bdf": {
+        "6169e3b09f9df299": {
             "q": "如何更改网站的语言？",
-            "a": "点击顶部菜单中的地球图标并选择一种语言：English、Deutsch、Español (España)、Español (Latinoamérica)、Français、Italiano、한국어、Polski、Português (Brasil)、Русский、简体中文或繁體中文。如果你已登录，所选语言会保存到你的账号中；你也可以在<a href=\"/Profile/Settings\" class=\"link\">设置</a>中的<strong>语言</strong>处进行更改。英雄、地图、天赋和技能名称取自游戏本身，与你在《风暴英雄》中看到的一致。网站的其余部分为机器翻译，可能存在错误；每个页面底部的提示链接到 GitHub，你可以在那里提出更好的翻译建议。"
+            "a": "点击顶部菜单中的地球图标并选择一种语言：English、Deutsch、Español (España)、Español (Latinoamérica)、Français、Italiano、한국어、Polski、Português (Brasil)、Русский、简体中文或繁體中文。如果你已登录，所选语言会保存到你的账号中；你也可以在<a href=\"/Profile/Settings\" class=\"link-text\">设置</a>中的<strong>语言</strong>处进行更改。英雄、地图、天赋和技能名称取自游戏本身，与你在《风暴英雄》中看到的一致。网站的其余部分为机器翻译，可能存在错误；每个页面底部的提示链接到 GitHub，你可以在那里提出更好的翻译建议。"
         },
-        "1f24ac4a5f56a752": {
+        "3eaafa0238a9bb97": {
             "q": "我可以切换回网站的旧版设计吗？",
-            "a": "可以。每个页面底部的<strong>经典设计</strong>链接会将你带到 2026 改版之前的网站样式，位于 old.heroesprofile.com。如果你已登录，可以在<a href=\"/Profile/Settings\" class=\"link\">设置</a>中将<strong>设计</strong>设为经典，这样就会始终前往旧版网站。<a href=\"/Redesign/2026\" class=\"link\">2026 年改版</a>页面介绍了具体的变化内容。"
+            "a": "可以。每个页面底部的<strong>经典设计</strong>链接会将你带到 2026 改版之前的网站样式，位于 old.heroesprofile.com。如果你已登录，可以在<a href=\"/Profile/Settings\" class=\"link-text\">设置</a>中将<strong>设计</strong>设为经典，这样就会始终前往旧版网站。<a href=\"/Redesign/2026\" class=\"link-text\">2026 年改版</a>页面介绍了具体的变化内容。"
         },
-        "7d30963b6347e608": {
+        "19be5f87bb38ed57": {
             "q": "我可以在设置中更改哪些内容？",
-            "a": "使用 Battle.net 登录并打开<a href=\"/Profile/Settings\" class=\"link\">设置</a>：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>常规</strong>：你的个人资料是公开还是私密、谁可以查看你按星期和时段统计的胜率、网站语言，以及设计样式（新版或经典）。</li><li><strong>全球页面</strong>：默认游戏模式、构筑类型，以及高级筛选是否默认展开。</li><li><strong>玩家页面</strong>：比赛历史样式、默认游戏模式、页面的初始加载方式，以及是否显示自定义比赛。</li><li><strong>天赋</strong>：天赋构建器和天赋统计的布局，以及构建器的加载方式。</li><li>Patreon 支持者可以选择头像边框和标识。</li><li><strong>关联账号</strong>：关联或移除你的 Patreon 账号。</li></ul>"
+            "a": "使用 Battle.net 登录并打开<a href=\"/Profile/Settings\" class=\"link-text\">设置</a>：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>常规</strong>：你的个人资料是公开还是私密、谁可以查看你按星期和时段统计的胜率、网站语言，以及设计样式（新版或经典）。</li><li><strong>全球页面</strong>：默认游戏模式、构筑类型，以及高级筛选是否默认展开。</li><li><strong>玩家页面</strong>：比赛历史样式、默认游戏模式、页面的初始加载方式，以及是否显示自定义比赛。</li><li><strong>天赋</strong>：天赋构建器和天赋统计的布局，以及构建器的加载方式。</li><li>Patreon 支持者可以选择头像边框和标识。</li><li><strong>关联账号</strong>：关联或移除你的 Patreon 账号。</li></ul>"
         },
-        "7ba1b5ca799e4b7a": {
+        "b50d54f241d34f62": {
             "q": "如何让我的数据出现在 Heroes Profile 上？",
-            "a": "你需要上传录像文件。最简单的方法是下载 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile Uploader</a>，它会在后台运行，并在每场比赛结束后自动上传录像。你也可以<a href=\"/Upload\" class=\"link\">手动上传录像</a>。上传后，请等待 5–10 分钟完成处理。"
+            "a": "你需要上传录像文件。最简单的方法是下载 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a>，它会在后台运行，并在每场比赛结束后自动上传录像。你也可以<a href=\"/Upload\" class=\"link-text\">手动上传录像</a>。上传后，请等待 5–10 分钟完成处理。"
         },
-        "1784061c5e512b03": {
+        "ae497f90454ccf57": {
             "q": "Heroes Profile 上传工具安全吗？",
-            "a": "安全。上传工具完全开源——你可以在 GitHub 上查看完整源代码：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>。它不含广告或捆绑软件，除基本的页面分析外也不进行任何追踪。如果你愿意，也可以改为手动上传录像。<br><br>Windows 和 Mac 安装程序均已进行代码签名，Linux 下载附带签名校验和。如果杀毒软件或浏览器仍然标记某个下载，那属于误报——你可以查看开源代码自行验证。如果你仍不放心，请改用<a href=\"/Upload\" class=\"link\">手动上传页面</a>。"
+            "a": "安全。上传工具完全开源——你可以在 GitHub 上查看完整源代码：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link-text\">HeroesProfile.Uploader</a>。它不含广告或捆绑软件，除基本的页面分析外也不进行任何追踪。如果你愿意，也可以改为手动上传录像。<br><br>Windows 和 Mac 安装程序均已进行代码签名，Linux 下载附带签名校验和。如果杀毒软件或浏览器仍然标记某个下载，那属于误报——你可以查看开源代码自行验证。如果你仍不放心，请改用<a href=\"/Upload\" class=\"link-text\">手动上传页面</a>。"
         },
-        "2592ec4b12cebf97": {
+        "62ed37e386359b14": {
             "q": "为什么我的比赛没有全部显示？",
-            "a": "Heroes Profile 只包含已上传到我们系统的比赛。如果你还没有上传过录像，或者最近才开始上传，较早的比赛将不会显示。你可以<a href=\"/Upload\" class=\"link\">手动上传过去的录像文件</a>，或者使用 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile 上传工具</a>在今后自动上传。上传工具会自动为你找到录像文件；在 Windows 上，《风暴英雄》会将录像文件保存在 Documents\\Heroes of the Storm\\Accounts 中。"
+            "a": "Heroes Profile 只包含已上传到我们系统的比赛。如果你还没有上传过录像，或者最近才开始上传，较早的比赛将不会显示。你可以<a href=\"/Upload\" class=\"link-text\">手动上传过去的录像文件</a>，或者使用 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile 上传工具</a>在今后自动上传。上传工具会自动为你找到录像文件；在 Windows 上，《风暴英雄》会将录像文件保存在 Documents\\Heroes of the Storm\\Accounts 中。"
         },
         "9ea212dc517ae501": {
             "q": "比赛显示的日期和时间是开始时间还是结束时间？",
@@ -61,29 +61,29 @@
             "q": "我可以上传旧录像吗？这会影响我的 MMR 吗？",
             "a": "可以上传旧录像。但上传顺序会影响 MMR。MMR 系统在初期会做较大幅度的调整，以便将你定位到合适的水平。如果你先上传近期（胜率较高）的比赛，再上传较早（胜率较低）的比赛，你的 MMR 可能会比按时间顺序上传时更高。为了得到最准确的 MMR，请按比赛的进行顺序上传所有录像。"
         },
-        "9d33bcc4b479b937": {
+        "246a21240e08ac47": {
             "q": "上传工具支持 macOS 或 Linux 吗？",
-            "a": "支持。上传工具是同一个应用，适用于 Windows、macOS 和 Linux。各平台的下载链接都在<a href=\"/Upload\" class=\"link\">上传页面</a>上，<a href=\"/Upload/Uploader\" class=\"link\">上传工具页面</a>介绍了有哪些变化以及如何从旧版 Windows 上传工具迁移。"
+            "a": "支持。上传工具是同一个应用，适用于 Windows、macOS 和 Linux。各平台的下载链接都在<a href=\"/Upload\" class=\"link-text\">上传页面</a>上，<a href=\"/Upload/Uploader\" class=\"link-text\">上传工具页面</a>介绍了有哪些变化以及如何从旧版 Windows 上传工具迁移。"
         },
-        "a1eb614636680760": {
+        "2e4472bc0e93d119": {
             "q": "如何将我的个人资料设为私密？",
-            "a": "使用你的 Battle.net 账号登录，前往<a href=\"/Profile/Settings\" class=\"link\">个人资料设置</a>，将“账号可见性”设为“私密”。你的战网昵称仍会出现在其他玩家的比赛历史中（因为它是录像文件的一部分），但你的个人资料页面将无法被公开访问。"
+            "a": "使用你的 Battle.net 账号登录，前往<a href=\"/Profile/Settings\" class=\"link-text\">个人资料设置</a>，将“账号可见性”设为“私密”。你的战网昵称仍会出现在其他玩家的比赛历史中（因为它是录像文件的一部分），但你的个人资料页面将无法被公开访问。"
         },
         "1e64e45e269cdb50": {
             "q": "上传工具会在哪里查找我的录像？",
             "a": "上传工具会自动找到游戏自带的录像文件夹：Windows 上为 <code>Documents\\Heroes of the Storm\\Accounts</code>，macOS 上为 <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>。如需使用该文件夹，请将上传工具设置中的<strong>录像文件夹</strong>留空。只有在文件夹被移动过，或者你想指定其他位置的 Accounts 文件夹时才需要填写。点击<strong>浏览...</strong>可选择文件夹，点击<strong>使用默认</strong>可恢复默认设置。输入框下方会显示是否找到了该文件夹。<br><br>在 Linux 上，游戏通过 Wine 或 Proton 运行。请将其设置为游戏所在的前缀（即包含 <code>drive_c</code> 的文件夹）、Steam 的 <code>compatdata/&lt;appid&gt;</code> 文件夹，或直接设置为 Accounts 文件夹。"
         },
-        "28c85d1013f10f58": {
+        "3e7299d801c8a471": {
             "q": "上传工具的“赛前页面”选项有什么作用？",
-            "a": "勾选<strong>赛前页面</strong>后，每当比赛进入载入画面，上传工具就会在浏览器中打开一个页面。页面会显示全部 10 名玩家的数据、最常玩的英雄、MMR 等信息，让你在比赛开始前了解你的队友和对手。人机比赛不会打开此页面。另请参阅<a href=\"/FAQ#prematch\" class=\"link\">什么是赛前功能？</a>"
+            "a": "勾选<strong>赛前页面</strong>后，每当比赛进入载入画面，上传工具就会在浏览器中打开一个页面。页面会显示全部 10 名玩家的数据、最常玩的英雄、MMR 等信息，让你在比赛开始前了解你的队友和对手。人机比赛不会打开此页面。另请参阅<a href=\"/FAQ#prematch\" class=\"link-text\">什么是赛前功能？</a>"
         },
         "2436c3194a2a0532": {
             "q": "上传工具的“赛后页面”选项有什么作用？",
             "a": "勾选<strong>赛后页面</strong>后，每场比赛结束时，上传工具会在浏览器中打开该场比赛在 Heroes Profile 上的比赛页面。录像上传后，它最多等待一分钟让网站完成处理，然后打开页面。此功能仅对刚结束的比赛生效，因此上传工具启动时上传的旧录像不会逐一打开页面。"
         },
-        "d4a1fc6c475c07e9": {
+        "59234006b858e463": {
             "q": "如何在上传工具中开启 Twitch 扩展？",
-            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>在你的<a href=\"/Api/Account\" class=\"link\">API 账号页面</a>上连接你的 Twitch 频道，并在 Twitch 扩展部分创建一个上传工具密钥。</li><li>在上传工具的设置中，将密钥粘贴到<strong>Twitch 扩展（测试版）</strong>下方，然后点击<strong>检查密钥</strong>。点击<strong>打开 Twitch 设置</strong>可直接前往上述页面。</li><li>在上传工具主窗口中勾选<strong>Twitch 扩展</strong>。其下方会显示是否已连接。</li></ol>之后，上传工具会在你游戏时将你的房间信息、英雄和天赋发送给扩展。该功能目前处于测试阶段。另请参阅<a href=\"/FAQ#twitch-extension\" class=\"link\">什么是 Heroes Profile Twitch 扩展？</a>"
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>在你的<a href=\"/Api/Account\" class=\"link-text\">API 账号页面</a>上连接你的 Twitch 频道，并在 Twitch 扩展部分创建一个上传工具密钥。</li><li>在上传工具的设置中，将密钥粘贴到<strong>Twitch 扩展（测试版）</strong>下方，然后点击<strong>检查密钥</strong>。点击<strong>打开 Twitch 设置</strong>可直接前往上述页面。</li><li>在上传工具主窗口中勾选<strong>Twitch 扩展</strong>。其下方会显示是否已连接。</li></ol>之后，上传工具会在你游戏时将你的房间信息、英雄和天赋发送给扩展。该功能目前处于测试阶段。另请参阅<a href=\"/FAQ#twitch-extension\" class=\"link-text\">什么是 Heroes Profile Twitch 扩展？</a>"
         },
         "dad1e7e20ea80e39": {
             "q": "上传工具的 Webhook 设置是什么？",
@@ -97,29 +97,29 @@
             "q": "上传工具的“主题”“设计”和“大小”设置会改变什么？",
             "a": "这些设置只改变上传工具的外观，无论选择哪一项，上传功能都完全相同。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>主题</strong>：浅色、深色，或选择跟随系统，与你电脑的浅色或深色设置保持一致。</li><li><strong>设计</strong>：“默认”的布局与旧版 Windows 上传工具相同。Lite 是一种紧凑布局，不常用的按钮会收进菜单中，由 Azax 为 Linux 上传工具设计。</li><li><strong>大小</strong>：以 0.5 倍到 2 倍的比例显示上传工具，适用于小屏幕或高分辨率屏幕。</li></ul>"
         },
-        "e143527271315de1": {
+        "5996e6e19aa6a569": {
             "q": "上传工具的各个按钮有什么作用？",
-            "a": "在 Lite 设计中，除“设置”外的所有按钮都位于顶部的 <strong>⋯</strong> 菜单中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>重试失败的上传</strong>：当有上传失败时会出现此按钮，点击后会立即重试。每次启动上传工具时也会自动重试。</li><li><strong>设置</strong>：包括录像文件夹、外观、Twitch 密钥、Webhook 和段位读取。</li><li><strong>显示日志</strong>：打开存放上传工具日志的文件夹，在报告问题时很有帮助。</li><li><strong>报告问题</strong>：打开上传工具的 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link\">GitHub issues</a> 页面。</li><li><strong>打开录像文件夹</strong>：打开上传工具读取录像的文件夹。</li><li><strong>检查更新</strong>：立即查找新版本。上传工具也会自动检查更新，新版本准备就绪后会显示“立即重启”提示横幅。</li></ul>"
+            "a": "在 Lite 设计中，除“设置”外的所有按钮都位于顶部的 <strong>⋯</strong> 菜单中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>重试失败的上传</strong>：当有上传失败时会出现此按钮，点击后会立即重试。每次启动上传工具时也会自动重试。</li><li><strong>设置</strong>：包括录像文件夹、外观、Twitch 密钥、Webhook 和段位读取。</li><li><strong>显示日志</strong>：打开存放上传工具日志的文件夹，在报告问题时很有帮助。</li><li><strong>报告问题</strong>：打开上传工具的 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/issues\" target=\"_blank\" class=\"link-text\">GitHub issues</a> 页面。</li><li><strong>打开录像文件夹</strong>：打开上传工具读取录像的文件夹。</li><li><strong>检查更新</strong>：立即查找新版本。上传工具也会自动检查更新，新版本准备就绪后会显示“立即重启”提示横幅。</li></ul>"
         },
-        "b41031495560ed28": {
+        "66427c441228e113": {
             "q": "上传工具的段位读取设置有哪些？",
-            "a": "这些设置仅在<strong>带段位读取功能的</strong>上传工具版本中提供，该版本可在<a href=\"/Upload\" class=\"link\">上传页面</a>下载。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>从载入画面读取段位</strong>：用于开启此功能，在你勾选之前默认关闭。开启后，上传工具会从载入画面读取每名玩家的风暴联赛段位，并随比赛录像一起发送，这样个人资料中就能显示真实段位。</li><li><strong>捕获游戏画面时显示 Windows 边框</strong>（仅限 Windows）：除非勾选此项，否则 Windows 11 在捕获画面时不会显示黄色边框。Windows 10 则始终会显示该边框。</li></ul>在 macOS 上，首次弹出请求时，请在“系统设置 → 隐私与安全性 → 屏幕录制”中允许上传工具，然后重启上传工具。另请参阅<a href=\"/FAQ#real-rank\" class=\"link\">Heroes Profile 能显示我真实的游戏内段位吗？</a>以及<a href=\"/Upload/Uploader#rank-reading\" class=\"link\">段位读取的工作原理</a>。"
+            "a": "这些设置仅在<strong>带段位读取功能的</strong>上传工具版本中提供，该版本可在<a href=\"/Upload\" class=\"link-text\">上传页面</a>下载。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>从载入画面读取段位</strong>：用于开启此功能，在你勾选之前默认关闭。开启后，上传工具会从载入画面读取每名玩家的风暴联赛段位，并随比赛录像一起发送，这样个人资料中就能显示真实段位。</li><li><strong>捕获游戏画面时显示 Windows 边框</strong>（仅限 Windows）：除非勾选此项，否则 Windows 11 在捕获画面时不会显示黄色边框。Windows 10 则始终会显示该边框。</li></ul>在 macOS 上，首次弹出请求时，请在“系统设置 → 隐私与安全性 → 屏幕录制”中允许上传工具，然后重启上传工具。另请参阅<a href=\"/FAQ#real-rank\" class=\"link-text\">Heroes Profile 能显示我真实的游戏内段位吗？</a>以及<a href=\"/Upload/Uploader#rank-reading\" class=\"link-text\">段位读取的工作原理</a>。"
         },
         "c4b452b25e56c717": {
             "q": "Heroes Profile 的 MMR 是如何计算的？",
             "a": "Blizzard 不会在录像文件中包含 MMR 或段位数据，因此我们无法从录像中获取你官方的游戏内段位或 MMR。我们会根据你上传录像中的胜负计算自己的 MMR。这只是估算值，上传的比赛越多就越准确。新游戏模式（例如风暴联赛刚推出时）会让所有人从头开始，因此早期的 MMR 数值不确定性较高。你真实的风暴联赛段位可以单独显示，它是从载入画面中读取的（见下文）。"
         },
-        "ce9abd80c6b80a74": {
+        "6e18b039e99f26bd": {
             "q": "在哪里可以进一步了解 MMR 背后的数学原理？",
-            "a": "我们的 MMR 基于 TrueSkill，这是一种评分系统，既会追踪对水平的估计值，也会追踪该估计的确定程度。如需详尽易懂的原理讲解，请参阅 Jeff Moser 撰写的 <a href=\"https://www.moserware.com/2010/03/computing-your-skill.html\" target=\"_blank\" class=\"link\">Computing Your Skill</a>。"
+            "a": "我们的 MMR 基于 TrueSkill，这是一种评分系统，既会追踪对水平的估计值，也会追踪该估计的确定程度。如需详尽易懂的原理讲解，请参阅 Jeff Moser 撰写的 <a href=\"https://www.moserware.com/2010/03/computing-your-skill.html\" target=\"_blank\" class=\"link-text\">Computing Your Skill</a>。"
         },
         "628d7a2936bd5087": {
             "q": "为什么我的 Heroes Profile MMR 与游戏内段位不一致？",
             "a": "我们的 MMR 是独立计算的，只依据上传到我们系统的录像。它并非来自 Blizzard 的服务器，也不代表你官方的游戏内排名。上传的比赛越多，它就越接近你的实际水平。如果你刚开始上传录像，多打几场后数值就会趋于稳定。如果我们获取到了你真实的游戏内段位，它会显示在你个人资料中单独的风暴联赛段位区域。"
         },
-        "561dd721f50a722e": {
+        "6c097db718f8f9dd": {
             "q": "Heroes Profile 能显示我真实的游戏内段位吗？",
-            "a": "可以，仅限风暴联赛。录像文件中没有段位信息，但游戏会在载入画面显示每位玩家的段位。<strong>带段位读取功能</strong>的上传工具版本（Windows、macOS 或 Linux）可以从载入画面读取段位：<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>从<a href=\"/Upload\" class=\"link\">录像上传工具</a>页面安装。</li><li>在上传工具的设置中开启<strong>从载入画面读取段位</strong>。该功能在你开启前处于关闭状态。</li><li>进行风暴联赛比赛。比赛录像上传后，从其载入画面读取的段位会被保存，并显示在每位玩家个人资料的风暴联赛段位区域。</li></ol>它只捕获游戏窗口，只在载入画面期间捕获，并且只发送风暴联赛的比赛。只有当玩家出现在该场比赛的录像中，且读取工具确信段位卡属于该玩家时，段位才会被保留，因此你也可以通过别人的比赛获得段位。段位按读取结果显示，并注明最后一次读取的时间和读取的场次，偶尔可能有误或已过时。<a href=\"/Upload/Uploader#rank-reading\" class=\"link\">段位读取的工作原理</a>。"
+            "a": "可以，仅限风暴联赛。录像文件中没有段位信息，但游戏会在载入画面显示每位玩家的段位。<strong>带段位读取功能</strong>的上传工具版本（Windows、macOS 或 Linux）可以从载入画面读取段位：<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>从<a href=\"/Upload\" class=\"link-text\">录像上传工具</a>页面安装。</li><li>在上传工具的设置中开启<strong>从载入画面读取段位</strong>。该功能在你开启前处于关闭状态。</li><li>进行风暴联赛比赛。比赛录像上传后，从其载入画面读取的段位会被保存，并显示在每位玩家个人资料的风暴联赛段位区域。</li></ol>它只捕获游戏窗口，只在载入画面期间捕获，并且只发送风暴联赛的比赛。只有当玩家出现在该场比赛的录像中，且读取工具确信段位卡属于该玩家时，段位才会被保留，因此你也可以通过别人的比赛获得段位。段位按读取结果显示，并注明最后一次读取的时间和读取的场次，偶尔可能有误或已过时。<a href=\"/Upload/Uploader#rank-reading\" class=\"link-text\">段位读取的工作原理</a>。"
         },
         "7f06bccca4d8a03e": {
             "q": "全球统计页面上的联赛段位代表什么？",
@@ -141,9 +141,17 @@
             "q": "什么是英雄 MMR？",
             "a": "英雄 MMR 是针对每个英雄单独计算的 MMR 评分。你不只有一个总体评分，而是每个使用过的英雄都有各自的 MMR。该评分会将你与其他玩家使用同一英雄的表现进行比较。即使你是高水平的风暴联赛玩家，也不代表你在很少使用的英雄上就有很高的英雄 MMR。"
         },
-        "8bf956ea6278aa6f": {
+        "9bc29fd8e5aec4ad": {
             "q": "什么是地图 MMR？",
-            "a": "地图 MMR 是针对你在每种游戏模式下所玩的每张地图的评分，就像英雄 MMR 是针对每个英雄的评分一样。它反映了你在该地图上与其他玩家相比的表现。你可以在你的 <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link\">MMR 页面</a>（选择“地图”并选定一张地图）、你的地图页面、每场比赛的 HP MMR 变化以及地图<a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link\">排行榜</a>中查看。录像搜索也支持按 HP 地图 MMR 和排名进行筛选。"
+            "a": "地图 MMR 是针对你在每种游戏模式下所玩的每张地图的评分，就像英雄 MMR 是针对每个英雄的评分一样。它反映了你在该地图上与其他玩家相比的表现。你可以在你的 <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">MMR 页面</a>（选择“地图”并选定一张地图）、你的地图页面、每场比赛的 HP MMR 变化以及地图<a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">排行榜</a>中查看。录像搜索也支持按 HP 地图 MMR 和排名进行筛选。"
+        },
+        "676efd4401fe8e6a": {
+            "q": "什么是玩家 MMR？",
+            "a": "玩家 MMR 是你在每种游戏模式中的总体评分，根据你在该模式中进行的每一场比赛计算得出。它是显示在你的个人资料上、并用于玩家<a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">排行榜</a>的 MMR。英雄 MMR、职责 MMR 和地图 MMR 是同一类评分，只是范围缩小到单个英雄、职责或地图。"
+        },
+        "48d88981fdbad153": {
+            "q": "什么是职责 MMR？",
+            "a": "职责 MMR 是你在每种游戏模式中针对每个职责（坦克、斗士、治疗者、支援者、近战刺客和远程刺客）的评分。它根据你使用该职责英雄进行的比赛计算得出，因此能体现你在担任某个职责（例如坦克）时与其他玩家相比的表现，无论你选择的是哪位坦克英雄。你可以在你的 <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">MMR 页面</a>（选择“职责”并选择一个职责）、每场比赛的 HP MMR 变化以及职责<a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">排行榜</a>中找到它。"
         },
         "4f0391d0e1d4e289": {
             "q": "Heroes Profile 的数据有多准确？",
@@ -153,77 +161,93 @@
             "q": "为什么对位胜率要排除镜像对局？",
             "a": "当一名英雄在镜像对局中遇到自己时，同一场比赛中该英雄的结果必然是一胜一负。如果计入镜像对局，每个英雄的平均胜率都会被拉向 50%，无法提供任何有用信息。排除镜像对局后，对位数据才能真正反映有意义的竞技态势。默认情况下镜像对局不计入；在对位页面的 <strong>镜像对局</strong> 高级筛选中可以将其包含在内。"
         },
-        "0f9eaea9f05e8a07": {
+        "4f7c6653dd4c7210": {
             "q": "如何查找某个英雄的克制英雄？",
-            "a": "在 <a href=\"/Global/Matchups\" class=\"link\">对位</a> 中打开该英雄，例如 <a href=\"/Global/Matchups/Li-Ming\" class=\"link\">/Global/Matchups/Li-Ming</a>。<strong>最大威胁</strong> 会显示最能拉低其胜率的 5 名英雄（40 场以上）。在表格中，“对阵”各列显示所选英雄对阵每个英雄的胜率，因此可将 <strong>对阵胜率</strong> 按从低到高排序，或将其 <strong>差值</strong> 按负值最大优先排序：这些英雄就是它的克制英雄。请留意 <strong>对阵场次</strong>，以免被过小的样本误导。随后，<a href=\"/Global/Matchups/Talents\" class=\"link\">对位天赋</a> 会显示在该对位中应选择哪些天赋。"
+            "a": "在 <a href=\"/Global/Matchups\" class=\"link-text\">对位</a> 中打开该英雄，例如 <a href=\"/Global/Matchups/Li-Ming\" class=\"link-text\">/Global/Matchups/Li-Ming</a>。<strong>最大威胁</strong> 会显示最能拉低其胜率的 5 名英雄（40 场以上）。在表格中，“对阵”各列显示所选英雄对阵每个英雄的胜率，因此可将 <strong>对阵胜率</strong> 按从低到高排序，或将其 <strong>差值</strong> 按负值最大优先排序：这些英雄就是它的克制英雄。请留意 <strong>对阵场次</strong>，以免被过小的样本误导。随后，<a href=\"/Global/Matchups/Talents\" class=\"link-text\">对位天赋</a> 会显示在该对位中应选择哪些天赋。"
         },
         "6e86dc2af01924e6": {
             "q": "比赛页面上的 HP 评分是如何计算的？",
             "a": "<strong>HP 评分</strong> 会在单场比赛页面上，根据 11 项数据将该场比赛的全部 10 名玩家从最好到最差进行排名：击杀、助攻、死亡、死亡时间、经验贡献、攻城伤害、治疗量、自我治疗、雇佣兵营地占领、占领瞭望塔和承受伤害。每名玩家的评分是这些排名的平均值。它只是该场比赛内的相对衡量，而非全球基准。"
         },
-        "199e6ba2d5e28495": {
+        "c07ba1583cde8601": {
             "q": "时间范围筛选是什么意思（主要补丁与次要补丁）？",
-            "a": "Heroes Profile 上的主要补丁通常对应新英雄发布或重大重做，即 Blizzard 修改小数点后第一位数字的时候（例如 2.44 → 2.45）。次要补丁是主要补丁中较小的平衡性更新。时间范围筛选会将每个版本列在对应的主要补丁和子补丁下：勾选标题即选择整个补丁，也可以只勾选单个版本。各补丁的改动请查看<a href=\"/FAQ#patch-history\" class=\"link\">补丁历史</a>。"
+            "a": "Heroes Profile 上的主要补丁通常对应新英雄发布或重大重做，即 Blizzard 修改小数点后第一位数字的时候（例如 2.44 → 2.45）。次要补丁是主要补丁中较小的平衡性更新。时间范围筛选会将每个版本列在对应的主要补丁和子补丁下：勾选标题即选择整个补丁，也可以只勾选单个版本。各补丁的改动请查看<a href=\"/FAQ#patch-history\" class=\"link-text\">补丁历史</a>。"
+        },
+        "90e6383987be94bb": {
+            "q": "我能查看英雄的平均游戏内数据吗？例如攻城伤害或英雄伤害。",
+            "a": "是。在<a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>页面，点击<strong>筛选</strong>旁边的滑块按钮（显示高级筛选），打开<strong>数据</strong>，勾选最多五项数据（例如攻城伤害、英雄伤害或治疗量），然后点击<strong>筛选</strong>。每项数据都会单独显示为一列，列出每位英雄每场比赛的平均值，最上面一行则是所有英雄平均值。此功能适用于任意时间范围，也可以与组队人数筛选搭配使用。<a href=\"/Global/Talents\" class=\"link-text\">天赋</a>页面也有相同的筛选，按天赋分别显示。“这些数据是什么意思？”中对每项数据都有说明。"
         },
         "8b86a4ca4006babb": {
             "q": "为什么新补丁发布后全球数据有时是空的？",
             "a": "Blizzard 刚推送补丁时，该补丁的上传数据还不足以显示有意义的结果。请扩大时间范围筛选以包含多个补丁，或等几天、上传的比赛增多后再来查看。"
         },
-        "4e2e5ea58dc7a0a8": {
+        "9971470a81a81ee5": {
             "q": "天赋构筑上的“胜利概率”是什么？它与胜率有何不同？",
-            "a": "胜利概率是我们计算出的、一套从 1 级到 20 级的完整天赋构筑带来胜利的概率。它并不是简单的胜率。由于许多比赛在 20 级之前就已结束，我们无法总是看到玩家原本打算选择的完整构筑。我们使用后端逻辑，根据玩家已选择的天赋推断其意图的构筑，并同时考虑达到 20 级和未达到 20 级的比赛。与仅统计完成比赛中的胜场相比，这能更准确地反映一套构筑的整体可行性。你可以在 <a href=\"/Global/Talents\" class=\"link\">天赋</a> 页面的构筑表格中，以及每个英雄的英雄概览中的热门构筑里查看构筑的胜利概率。<a href=\"/Global/Talents/Builder\" class=\"link\">天赋构建器</a> 显示的是你所选构筑的普通胜率，而非胜利概率。"
+            "a": "胜利概率是我们计算出的、一套从 1 级到 20 级的完整天赋构筑带来胜利的概率。它并不是简单的胜率。由于许多比赛在 20 级之前就已结束，我们无法总是看到玩家原本打算选择的完整构筑。我们使用后端逻辑，根据玩家已选择的天赋推断其意图的构筑，并同时考虑达到 20 级和未达到 20 级的比赛。与仅统计完成比赛中的胜场相比，这能更准确地反映一套构筑的整体可行性。你可以在 <a href=\"/Global/Talents\" class=\"link-text\">天赋</a> 页面的构筑表格中，以及每个英雄的英雄概览中的热门构筑里查看构筑的胜利概率。<a href=\"/Global/Talents/Builder\" class=\"link-text\">天赋构建器</a> 显示的是你所选构筑的普通胜率，而非胜利概率。"
         },
         "c2692ad41dc38841": {
             "q": "“影响力”统计是什么意思？",
             "a": "影响力是一个介于 -5000 到 5000 之间的数值，用于衡量英雄对比赛结果的实际影响程度。它将英雄胜率高于或低于 50% 的幅度，乘以该英雄在未被禁用的比赛中的选取频率。一个胜率很高但很少被选的英雄，其影响力会低于一个胜率稍低但在大多数比赛中被选的英雄，因为后者实际左右了更多的比赛。可以把它理解为按相关性加权的胜率。"
         },
-        "2989200632165596": {
+        "c76b44b10c1a64f8": {
             "q": "± 数字（胜率置信度）是什么意思？",
-            "a": "<p>它表示 95% 置信区间，单位为百分点。显示为 55% ±3 的英雄，其真实胜率很可能在 52% 到 58% 之间。场次越少，区间越宽。因此，如果胜率很高但 ± 值很大，这个胜率远不能确定。</p><p class=\"mt-2\">它出现在<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>的胜率旁边，在<a href=\"/Global/Talents\" class=\"link\">天赋</a>页面的构筑表格中作为胜利概率的“置信度”列，并在<a href=\"/Drafter\" class=\"link\">选秀助手</a>的弹出窗口中显示为“胜率置信度”。</p>"
+            "a": "<p>它表示 95% 置信区间，单位为百分点。显示为 55% ±3 的英雄，其真实胜率很可能在 52% 到 58% 之间。场次越少，区间越宽。因此，如果胜率很高但 ± 值很大，这个胜率远不能确定。</p><p class=\"mt-2\">它出现在<a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>的胜率旁边，在<a href=\"/Global/Talents\" class=\"link-text\">天赋</a>页面的构筑表格中作为胜利概率的“置信度”列，并在<a href=\"/Drafter\" class=\"link-text\">选秀助手</a>的弹出窗口中显示为“胜率置信度”。</p>"
         },
-        "6c642fa09a76b4d6": {
+        "908d958bc717927d": {
             "q": "热度、选取率和禁用率有什么区别？",
-            "a": "在<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>中，选取率是英雄被选择的场次占比，禁用率是英雄被禁用的场次占比。热度是两者之和，因此它会计入该英雄出现在选秀环节中的每一场比赛。一个英雄的热度可能很高，但主要来自禁用。按选取率排序，可以查看该英雄实际上场的频率。"
+            "a": "在<a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>中，选取率是英雄被选择的场次占比，禁用率是英雄被禁用的场次占比。热度是两者之和，因此它会计入该英雄出现在选秀环节中的每一场比赛。一个英雄的热度可能很高，但主要来自禁用。按选取率排序，可以查看该英雄实际上场的频率。"
         },
-        "1270cad4843f9a19": {
+        "591c67cd7da5e888": {
             "q": "英雄统计中的前期禁用率和中期禁用率是什么？",
-            "a": "在 <a href=\"/Global/Hero\" class=\"link\">英雄统计</a> 中，禁用率是某个英雄被禁用的比赛所占的比例。表格上方的 <strong>禁用</strong> 开关（在表格视图中、游戏模式包含风暴联赛且未选择组队人数时显示）可将其从 <strong>总计</strong> 切换为 <strong>前期 / 中期</strong>，按禁用阶段进行拆分。<strong>前期禁用率</strong> 指第一禁用阶段，即任何选择之前的四次禁用。<strong>中期禁用率</strong> 指第二禁用阶段，即选秀中段的两次禁用。拆分依据是该英雄的禁用在这些选秀位置上的分布，因此前期与中期之和始终等于其禁用率。你的选择会被保存。"
+            "a": "在 <a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a> 中，禁用率是某个英雄被禁用的比赛所占的比例。表格上方的 <strong>禁用</strong> 开关（在表格视图中、游戏模式包含风暴联赛且未选择组队人数时显示）可将其从 <strong>总计</strong> 切换为 <strong>前期 / 中期</strong>，按禁用阶段进行拆分。<strong>前期禁用率</strong> 指第一禁用阶段，即任何选择之前的四次禁用。<strong>中期禁用率</strong> 指第二禁用阶段，即选秀中段的两次禁用。拆分依据是该英雄的禁用在这些选秀位置上的分布，因此前期与中期之和始终等于其禁用率。你的选择会被保存。"
         },
-        "45f86255a4818b02": {
+        "cde87264bcca4132": {
             "q": "在哪里可以查看英雄的技能、天赋和基础属性？",
-            "a": "<a href=\"/Heroes\" class=\"link\">英雄</a> 页面（也可在顶部菜单的“工具”下找到）为每个英雄都提供了一个页面，例如 <a href=\"/Heroes/Abathur\" class=\"link\">Abathur</a>。它基于当前版本的游戏文件生成，包含三个标签页：<strong>简介</strong>（职责、难度、描述、评级、基础属性和背景故事）、<strong>技能</strong> 和 <strong>天赋</strong>。将鼠标悬停在技能或天赋图标上（或点击图标）即可查看完整的说明。等级滑块可将生命值、攻击伤害和技能数值缩放到 1 至 30 级之间的任意等级，随等级成长的数值会显示其每级成长率，例如 62（每级 +4%）。页面顶部的按钮可在统计页面（如天赋统计和天赋构建器）中打开该英雄，以查看胜率和构筑。"
+            "a": "<a href=\"/Heroes\" class=\"link-text\">英雄</a> 页面（也可在顶部菜单的“工具”下找到）为每个英雄都提供了一个页面，例如 <a href=\"/Heroes/Abathur\" class=\"link-text\">Abathur</a>。它基于当前版本的游戏文件生成，包含三个标签页：<strong>简介</strong>（职责、难度、描述、评级、基础属性和背景故事）、<strong>技能</strong> 和 <strong>天赋</strong>。将鼠标悬停在技能或天赋图标上（或点击图标）即可查看完整的说明。等级滑块可将生命值、攻击伤害和技能数值缩放到 1 至 30 级之间的任意等级，随等级成长的数值会显示其每级成长率，例如 62（每级 +4%）。页面顶部的按钮可在统计页面（如天赋统计和天赋构建器）中打开该英雄，以查看胜率和构筑。"
         },
-        "12719ae9d3be4488": {
+        "c6ed524bb77353d5": {
             "q": "什么是天赋构建器？",
-            "a": "<a href=\"/Global/Talents/Builder\" class=\"link\">天赋构建器</a> 让你逐级选择天赋，并查看该组合的确切比赛场次和胜率、最常选择的下一个天赋，以及使用该构筑的录像。它一次只显示一套构筑，其胜率是普通胜率，而非胜利概率。"
+            "a": "<a href=\"/Global/Talents/Builder\" class=\"link-text\">天赋构建器</a> 让你逐级选择天赋，并查看该组合的确切比赛场次和胜率、最常选择的下一个天赋，以及使用该构筑的录像。它一次只显示一套构筑，其胜率是普通胜率，而非胜利概率。"
         },
-        "b7a70512e7f8c16c": {
+        "5da4d5f74e548cdc": {
             "q": "我能查看某个英雄在每个版本中的表现吗？",
-            "a": "<p>可以，在该英雄的英雄概览中查看，例如 <a href=\"/Global/Hero/Valla\" class=\"link\">/Global/Hero/Valla</a>。将鼠标悬停在菜单中的 <strong>英雄统计</strong> 上并选择一个英雄，或使用页面顶部的英雄选择器。它涵盖自 2014 年以来上传的所有录像（不含镜像对局），并每小时添加新的比赛。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部时间</strong> 和 <strong>最新版本</strong> 卡片：胜率、场次、最佳和最差版本、选取率和禁用率。</li><li>按版本显示胜率、选取率、禁用率或热度的 <strong>版本图表</strong>。可按主版本、主版本子版本或次要补丁分组，拖动图表下方的滑条进行缩放，并查看测试版、上线和 2.0 的起始位置。</li><li><strong>平均数据</strong>：所有版本中 38 项数据的场均值，每项均按版本绘制图表。录像从 0.16 版本（2016 年 2 月）起才记录这些数据，因此更早的版本会显示为空缺。</li><li>所有版本中的 <strong>选择与禁用顺序</strong> 和 <strong>组队人数</strong>。较早的录像未存储禁用、选秀顺序或组队信息，因此这些数据只统计包含相关信息的比赛。</li><li>自上线以来带有胜利概率的 <strong>热门构筑</strong>。包含已从游戏中移除的天赋的构筑会被隐藏，勾选“显示旧天赋”后才会显示。</li><li>所有版本中最佳和最差的 <strong>地图</strong>、<strong>队友</strong> 和 <strong>对手</strong>。</li></ul><p>可按游戏模式、区域进行筛选，也可选择 <strong>时间范围</strong> 将其限定在某个版本区间内。如只需查看当前版本，请使用 <a href=\"/Global/Hero\" class=\"link\">英雄统计</a>、<a href=\"/Global/Talents\" class=\"link\">天赋</a> 及其他全球页面。</p>"
+            "a": "<p>可以，在该英雄的英雄概览中查看，例如 <a href=\"/Global/Hero/Valla\" class=\"link-text\">/Global/Hero/Valla</a>。将鼠标悬停在菜单中的 <strong>英雄统计</strong> 上并选择一个英雄，或使用页面顶部的英雄选择器。它涵盖自 2014 年以来上传的所有录像（不含镜像对局），并每小时添加新的比赛。</p><ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>全部时间</strong> 和 <strong>最新版本</strong> 卡片：胜率、场次、最佳和最差版本、选取率和禁用率。</li><li>按版本显示胜率、选取率、禁用率或热度的 <strong>版本图表</strong>。可按主版本、主版本子版本或次要补丁分组，拖动图表下方的滑条进行缩放，并查看测试版、上线和 2.0 的起始位置。</li><li><strong>平均数据</strong>：所有版本中 38 项数据的场均值，每项均按版本绘制图表。录像从 0.16 版本（2016 年 2 月）起才记录这些数据，因此更早的版本会显示为空缺。</li><li>所有版本中的 <strong>选择与禁用顺序</strong> 和 <strong>组队人数</strong>。较早的录像未存储禁用、选秀顺序或组队信息，因此这些数据只统计包含相关信息的比赛。</li><li>自上线以来带有胜利概率的 <strong>热门构筑</strong>。包含已从游戏中移除的天赋的构筑会被隐藏，勾选“显示旧天赋”后才会显示。</li><li>所有版本中最佳和最差的 <strong>地图</strong>、<strong>队友</strong> 和 <strong>对手</strong>。</li></ul><p>可按游戏模式、区域进行筛选，也可选择 <strong>时间范围</strong> 将其限定在某个版本区间内。如只需查看当前版本，请使用 <a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>、<a href=\"/Global/Talents\" class=\"link-text\">天赋</a> 及其他全球页面。</p>"
         },
-        "e739789532431ca0": {
+        "ce94e40a44352e3a": {
             "q": "现在哪个英雄最强？",
-            "a": "打开 <a href=\"/Global/Hero\" class=\"link\">英雄统计</a>。它列出了最新版本号中每个英雄的胜率、热度和选取率（游戏模式包含风暴联赛时还会显示禁用率），并可在顶部打开强度榜。按 <strong>胜率</strong> 排序，并留意比赛场次，因为场次较少的英雄可能看起来比实际更强。<strong>游戏模式</strong> 和 <strong>玩家段位</strong> 筛选（HP 段位，或通过“游戏内”开关切换为真实的风暴联赛段位）可显示在风暴联赛中或你所在段位下最强的英雄。如需查看某个英雄的最佳天赋和构筑，请参阅 <a href=\"/Global/Talents\" class=\"link\">天赋</a>。"
+            "a": "打开 <a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>。它列出了最新版本号中每个英雄的胜率、热度和选取率（游戏模式包含风暴联赛时还会显示禁用率），并可在顶部打开强度榜。按 <strong>胜率</strong> 排序，并留意比赛场次，因为场次较少的英雄可能看起来比实际更强。<strong>游戏模式</strong> 和 <strong>玩家段位</strong> 筛选（HP 段位，或通过“游戏内”开关切换为真实的风暴联赛段位）可显示在风暴联赛中或你所在段位下最强的英雄。如需查看某个英雄的最佳天赋和构筑，请参阅 <a href=\"/Global/Talents\" class=\"link-text\">天赋</a>。"
         },
-        "3a329bcbcf0ecb46": {
+        "be3a4834fb2056fa": {
             "q": "某个英雄的最佳构筑是什么？",
-            "a": "在 <a href=\"/Global/Talents\" class=\"link\">天赋</a> 中打开该英雄，例如 <a href=\"/Global/Talents/Valla\" class=\"link\">/Global/Talents/Valla</a>。默认显示最新版本号的数据。构筑表格列出了 1 至 20 级的完整构筑，按 <strong>胜利概率</strong> 从高到低排列；请留意比赛场次，因为场次较少的构筑可能看起来比实际更好。表格上方的 <strong>构筑类型</strong> 下拉菜单可在最常用构筑（热门）、HP 算法构筑，以及在所选等级各选择不同天赋的构筑（独特 1 至 20 级）之间切换。其上方的天赋表格显示每个天赋单独的胜率，这与完整构筑的胜率并不相同。如需测试你自己的天赋组合，请使用 <a href=\"/Global/Talents/Builder\" class=\"link\">天赋构建器</a>。"
-        },
-        "dd540668a2b0a5de": {
-            "q": "我能查看英雄的平均游戏内数据吗？例如攻城伤害或英雄伤害。",
-            "a": "是。在<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>页面，点击<strong>筛选</strong>旁边的滑块按钮（显示高级筛选），打开<strong>数据</strong>，勾选最多五项数据（例如攻城伤害、英雄伤害或治疗量），然后点击<strong>筛选</strong>。每项数据都会单独显示为一列，列出每位英雄每场比赛的平均值，最上面一行则是所有英雄平均值。此功能适用于任意时间范围，也可以与组队人数筛选搭配使用。<a href=\"/Global/Talents\" class=\"link\">天赋</a>页面也有相同的筛选，按天赋分别显示。“这些数据是什么意思？”中对每项数据都有说明。"
+            "a": "在 <a href=\"/Global/Talents\" class=\"link-text\">天赋</a> 中打开该英雄，例如 <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>。默认显示最新版本号的数据。构筑表格列出了 1 至 20 级的完整构筑，按 <strong>胜利概率</strong> 从高到低排列；请留意比赛场次，因为场次较少的构筑可能看起来比实际更好。表格上方的 <strong>构筑类型</strong> 下拉菜单可在最常用构筑（热门）、HP 算法构筑，以及在所选等级各选择不同天赋的构筑（独特 1 至 20 级）之间切换。其上方的天赋表格显示每个天赋单独的胜率，这与完整构筑的胜率并不相同。如需测试你自己的天赋组合，请使用 <a href=\"/Global/Talents/Builder\" class=\"link-text\">天赋构建器</a>。"
         },
         "16e3418c1b96b77e": {
             "q": "筛选是如何工作的？",
             "a": "先修改你想要的任意筛选条件，然后点击<strong>筛选</strong>，页面会按这些条件重新加载。在大多数全球统计页面上，<strong>筛选</strong>旁边的滑块按钮（显示高级筛选）可以打开更多筛选，例如统计筛选、英雄等级、HP 英雄段位、HP 职责段位和镜像对局。英雄统计页面另有组队人数和天赋构筑类型，组队页面另有队伍一组队和队伍二组队，阵容页面另有最少场次。排行榜、对位天赋和英雄概览没有高级筛选。全球统计页面会把你的筛选条件保存在页面链接中，因此你可以分享或收藏筛选后的页面。在移动设备上，点击<strong>显示筛选</strong>即可打开筛选。"
         },
+        "f75c551cce8ad403": {
+            "q": "“时间范围”筛选有什么作用？",
+            "a": "“时间范围”用于选择数据来自哪些版本。构筑按主要补丁和子补丁分组列出：勾选标题即可选中整个版本，也可以单独勾选某个构筑。默认选中最新构筑。你一次最多可以选择两个主要补丁中的构筑，使用 Battle.net 登录后则不受数量限制。各版本的具体改动请参阅<a href=\"/FAQ#patch-history\" class=\"link-text\">版本历史</a>。"
+        },
+        "5edebe6bc1bbcfbe": {
+            "q": "“游戏模式”筛选有什么作用？",
+            "a": "“游戏模式”会将数据限定在你所选的游戏模式内。全球统计和个人资料页面提供所有模式：快速比赛、非排位模式、英雄联赛、团队联赛、风暴联赛和 ARAM。比赛历史还可以显示自定义比赛。"
+        },
+        "08ae39d947f64e12": {
+            "q": "“数据”筛选有什么作用？",
+            "a": "在<a href=\"/Global/Hero\" class=\"link-text\">英雄统计</a>和<a href=\"/Global/Talents\" class=\"link-text\">天赋</a>页面中，“数据”最多可以向表格添加五项游戏内数据。每项数据单独占一列，显示每场比赛的平均值，与胜率并列展示。该选项位于高级筛选中（“筛选”旁边的滑块按钮），与其他筛选项一样，点击“筛选”后才会生效。具体操作步骤见“我能查看英雄的游戏内平均数据吗”，各项数据的含义见“这些数据代表什么？”，两者均位于“全球统计与数据”分类下。"
+        },
+        "44d3036a64f9d95f": {
+            "q": "这些数据代表什么？",
+            "a": "这些数据来自每场比赛结束时的计分界面。在英雄统计和天赋页面中，每项数据均为每场比赛的平均值。<ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>击杀</strong>：对敌方英雄造成最后一击的次数。</li><li><strong>助攻</strong>：由其他人完成最后一击的参与击杀。</li><li><strong>参与击杀</strong>：击杀与助攻之和。</li><li><strong>死亡</strong>：英雄阵亡的次数。</li><li><strong>最高连杀</strong>：在不阵亡的情况下连续击杀的最多次数。</li><li><strong>多杀</strong>：在短时间内连续完成的最多击杀数（双杀、三杀等）。</li><li><strong>复仇</strong>：击杀刚刚击杀过友方英雄的敌方英雄的次数。</li><li><strong>逃脱</strong>：英雄在低生命值或寡不敌众时成功存活脱身的次数。该数据由游戏自行判定。</li><li><strong>寡不敌众死亡</strong>：在敌方参战英雄数量多于己方时阵亡的次数。</li><li><strong>死亡时间</strong>：处于阵亡状态的秒数。</li><li><strong>英雄伤害</strong>：对敌方英雄造成的伤害。</li><li><strong>物理伤害 / 法术伤害</strong>：普通攻击和技能分别造成的伤害，统计对象为所有类型的单位，而不仅限于英雄。</li><li><strong>攻城伤害</strong>：对建筑、小兵和召唤物造成的伤害总和。</li><li><strong>小兵伤害</strong>：对小兵造成的伤害，包括已被占领的雇佣兵。</li><li><strong>兵线雇佣兵伤害</strong>：在雇佣兵营地被占领前对其造成的伤害。</li><li><strong>召唤物伤害</strong>：对召唤单位造成的伤害，例如 Zagara 或 Nazeebo 的召唤物。</li><li><strong>承受伤害</strong>：英雄受到的伤害。</li><li><strong>治疗量</strong>：对盟友造成的治疗。</li><li><strong>自我治疗</strong>：英雄对自身造成的治疗。</li><li><strong>关键治疗</strong>：对濒死盟友进行的治疗。</li><li><strong>保护队友</strong>：为盟友提供的护盾及其他保护效果所抵挡的伤害。</li><li><strong>眩晕敌人 / 定身敌人 / 沉默敌人</strong>：对敌方英雄施加眩晕（包括沉睡）、定身或沉默的秒数。</li><li><strong>团战英雄伤害 / 治疗量 / 承受伤害 / 逃脱</strong>：与上述同名数据相同，但仅统计团战期间的数值。</li><li><strong>经验贡献</strong>：英雄为队伍获取的经验。</li><li><strong>雇佣兵营地占领</strong>：占领的雇佣兵营地数量。</li><li><strong>占领瞭望塔</strong>：占领瞭望塔的次数。</li><li><strong>摧毁城镇</strong>：摧毁的堡垒和要塞数量。</li><li><strong>再生球</strong>：拾取的再生球数量。</li><li><strong>游戏时长</strong>：比赛持续的时间。</li></ul>"
+        },
         "93da9eaa18b9675f": {
             "q": "区域和地图筛选有什么作用？",
             "a": "<strong>区域</strong>可将数据限定为在 NA、EU、KR 或 CN 进行的比赛。<strong>地图</strong>可将数据限定为你所选地图上的比赛。"
         },
-        "b28ed3bbda72c18a": {
+        "047dc6186efc66a9": {
             "q": "英雄和职责筛选有什么作用？",
-            "a": "它们会把数据限定为某个英雄或某个职责。在比赛历史中，你可以选择多个英雄和多个职责。在<a href=\"/Match/Search\" class=\"link\">录像搜索</a>中，你可以选择多个英雄，并选择<strong>或</strong>（包含其中任意一个英雄的比赛）或<strong>且</strong>（包含所有这些英雄的比赛）。"
+            "a": "它们会把数据限定为某个英雄或某个职责。在比赛历史中，你可以选择多个英雄和多个职责。在<a href=\"/Match/Search\" class=\"link-text\">录像搜索</a>中，你可以选择多个英雄，并选择<strong>或</strong>（包含其中任意一个英雄的比赛）或<strong>且</strong>（包含所有这些英雄的比赛）。"
         },
         "0675ef6a36f11b23": {
             "q": "HP 玩家段位、HP 英雄段位和 HP 职责段位筛选有什么作用？",
@@ -241,129 +265,113 @@
             "q": "镜像对局筛选有什么作用？",
             "a": "它决定是否计入双方队伍使用同一英雄的比赛。默认为排除，因为英雄与自身对战时总会同时增加一场胜利和一场失败，使其胜率向 50% 靠拢。"
         },
-        "043f94ebd0882b9e": {
+        "b90dad2c3826aba4": {
             "q": "组队人数筛选有什么作用？",
-            "a": "组队人数可将数据限定为以单排、双排、三排、四排或五排方式排队的玩家。在<a href=\"/Global/Party\" class=\"link\">组队</a>页面上，<strong>队伍一组队</strong>和<strong>队伍二组队</strong>用于选择每支队伍的完整组队构成，范围从 5 名单排到五排。"
+            "a": "组队人数可将数据限定为以单排、双排、三排、四排或五排方式排队的玩家。在<a href=\"/Global/Party\" class=\"link-text\">组队</a>页面上，<strong>队伍一组队</strong>和<strong>队伍二组队</strong>用于选择每支队伍的完整组队构成，范围从 5 名单排到五排。"
         },
         "34aa4d9109cf513d": {
             "q": "最少场次筛选有什么作用？",
             "a": "它会隐藏场次少于你所选数值的行，避免小样本数据占据表格顶部。"
         },
-        "2b9035e9b690ef1c": {
+        "921f01f89dddabdb": {
             "q": "构筑类型和天赋构筑类型有什么作用？",
-            "a": "在<a href=\"/Global/Talents\" class=\"link\">天赋</a>页面上，天赋构筑表格上方的<strong>构筑类型</strong>下拉菜单用于选择列出哪些构筑；英雄统计页面的高级筛选中也有同样的选项，名为<strong>天赋构筑类型</strong>。只有达到 20 级的构筑才会计入。<ul class=\"list-disc pl-6 mt-2 flex flex-col gap-1\"><li><strong>热门</strong>：最常用的构筑。</li><li><strong>HP 算法</strong>：最常用的构筑，但每种 1 级、4 级和 7 级天赋组合只保留一个，因此你能看到不同的前期路线。</li><li><strong>独特 X 级</strong>：该等级每个不同天赋对应的最常用构筑。</li></ul>"
+            "a": "在<a href=\"/Global/Talents\" class=\"link-text\">天赋</a>页面上，天赋构筑表格上方的<strong>构筑类型</strong>下拉菜单用于选择列出哪些构筑；英雄统计页面的高级筛选中也有同样的选项，名为<strong>天赋构筑类型</strong>。只有达到 20 级的构筑才会计入。<ul class=\"list-disc pl-6 mt-2 flex flex-col gap-1\"><li><strong>热门</strong>：最常用的构筑。</li><li><strong>HP 算法</strong>：最常用的构筑，但每种 1 级、4 级和 7 级天赋组合只保留一个，因此你能看到不同的前期路线。</li><li><strong>独特 X 级</strong>：该等级每个不同天赋对应的最常用构筑。</li></ul>"
         },
         "f485a44e467332ce": {
             "q": "赛季和日期筛选有什么作用？",
             "a": "<strong>赛季</strong>可将数据限定为你所选赛季中的比赛，赛季按年份分组。在个人资料页面中可以多选。<strong>日期范围</strong>筛选可将数据限定为在你所选日期之间进行的比赛。"
         },
-        "ecb200bb2cf25fef": {
+        "e1b7531aee7ea46f": {
             "q": "排行榜类型和联赛筛选有什么作用？",
-            "a": "在<a href=\"/Global/Leaderboard\" class=\"link\">排行榜</a>上，排行榜类型可在玩家、英雄、职责、地图、比赛预测和风暴联赛段位排行榜之间切换。风暴联赛段位排行榜列出游戏内的风暴联赛段位，并额外提供一个联赛选择器。"
+            "a": "在<a href=\"/Global/Leaderboard\" class=\"link-text\">排行榜</a>上，排行榜类型可在玩家、英雄、职责、地图、比赛预测和风暴联赛段位排行榜之间切换。风暴联赛段位排行榜列出游戏内的风暴联赛段位，并额外提供一个联赛选择器。"
         },
-        "3ee342a8b2a02bc3": {
+        "98e477c37c0bd281": {
             "q": "录像搜索有哪些筛选？",
-            "a": "<a href=\"/Match/Search\" class=\"link\">录像搜索</a>另有几项专属筛选：<strong>版本</strong>、<strong>日期范围</strong>、<strong>电竞</strong>（改为搜索某个电竞联赛的比赛）、<strong>玩家</strong>（只查找包含这些 BattleTag 的比赛），以及高级筛选中针对 <strong>HP 玩家、英雄、职责和地图 MMR</strong> 的范围和段位。比赛历史中有类似的<strong>队友或对手玩家</strong>搜索。"
+            "a": "<a href=\"/Match/Search\" class=\"link-text\">录像搜索</a>另有几项专属筛选：<strong>版本</strong>、<strong>日期范围</strong>、<strong>电竞</strong>（改为搜索某个电竞联赛的比赛）、<strong>玩家</strong>（只查找包含这些 BattleTag 的比赛），以及高级筛选中针对 <strong>HP 玩家、英雄、职责和地图 MMR</strong> 的范围和段位。比赛历史中有类似的<strong>队友或对手玩家</strong>搜索。"
         },
         "dd2e2fa841409455": {
             "q": "电竞页面有哪些筛选？",
             "a": "电竞页面提供的是该联赛专属的筛选，例如赛季、分区、战队或锦标赛，具体取决于该联赛记录的内容。"
         },
-        "c7e1a45862db8907": {
-            "q": "“时间范围”筛选有什么作用？",
-            "a": "“时间范围”用于选择数据来自哪些版本。构筑按主要补丁和子补丁分组列出：勾选标题即可选中整个版本，也可以单独勾选某个构筑。默认选中最新构筑。你一次最多可以选择两个主要补丁中的构筑，使用 Battle.net 登录后则不受数量限制。各版本的具体改动请参阅<a href=\"/FAQ#patch-history\" class=\"link\">版本历史</a>。"
-        },
-        "5edebe6bc1bbcfbe": {
-            "q": "“游戏模式”筛选有什么作用？",
-            "a": "“游戏模式”会将数据限定在你所选的游戏模式内。全球统计和个人资料页面提供所有模式：快速比赛、非排位模式、英雄联赛、团队联赛、风暴联赛和 ARAM。比赛历史还可以显示自定义比赛。"
-        },
-        "a759877956edfe63": {
-            "q": "“数据”筛选有什么作用？",
-            "a": "在<a href=\"/Global/Hero\" class=\"link\">英雄统计</a>和<a href=\"/Global/Talents\" class=\"link\">天赋</a>页面中，“数据”最多可以向表格添加五项游戏内数据。每项数据单独占一列，显示每场比赛的平均值，与胜率并列展示。该选项位于高级筛选中（“筛选”旁边的滑块按钮），与其他筛选项一样，点击“筛选”后才会生效。具体操作步骤见“我能查看英雄的游戏内平均数据吗”，各项数据的含义见“这些数据代表什么？”，两者均位于“全球统计与数据”分类下。"
-        },
-        "44d3036a64f9d95f": {
-            "q": "这些数据代表什么？",
-            "a": "这些数据来自每场比赛结束时的计分界面。在英雄统计和天赋页面中，每项数据均为每场比赛的平均值。<ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li><strong>击杀</strong>：对敌方英雄造成最后一击的次数。</li><li><strong>助攻</strong>：由其他人完成最后一击的参与击杀。</li><li><strong>参与击杀</strong>：击杀与助攻之和。</li><li><strong>死亡</strong>：英雄阵亡的次数。</li><li><strong>最高连杀</strong>：在不阵亡的情况下连续击杀的最多次数。</li><li><strong>多杀</strong>：在短时间内连续完成的最多击杀数（双杀、三杀等）。</li><li><strong>复仇</strong>：击杀刚刚击杀过友方英雄的敌方英雄的次数。</li><li><strong>逃脱</strong>：英雄在低生命值或寡不敌众时成功存活脱身的次数。该数据由游戏自行判定。</li><li><strong>寡不敌众死亡</strong>：在敌方参战英雄数量多于己方时阵亡的次数。</li><li><strong>死亡时间</strong>：处于阵亡状态的秒数。</li><li><strong>英雄伤害</strong>：对敌方英雄造成的伤害。</li><li><strong>物理伤害 / 法术伤害</strong>：普通攻击和技能分别造成的伤害，统计对象为所有类型的单位，而不仅限于英雄。</li><li><strong>攻城伤害</strong>：对建筑、小兵和召唤物造成的伤害总和。</li><li><strong>小兵伤害</strong>：对小兵造成的伤害，包括已被占领的雇佣兵。</li><li><strong>兵线雇佣兵伤害</strong>：在雇佣兵营地被占领前对其造成的伤害。</li><li><strong>召唤物伤害</strong>：对召唤单位造成的伤害，例如 Zagara 或 Nazeebo 的召唤物。</li><li><strong>承受伤害</strong>：英雄受到的伤害。</li><li><strong>治疗量</strong>：对盟友造成的治疗。</li><li><strong>自我治疗</strong>：英雄对自身造成的治疗。</li><li><strong>关键治疗</strong>：对濒死盟友进行的治疗。</li><li><strong>保护队友</strong>：为盟友提供的护盾及其他保护效果所抵挡的伤害。</li><li><strong>眩晕敌人 / 定身敌人 / 沉默敌人</strong>：对敌方英雄施加眩晕（包括沉睡）、定身或沉默的秒数。</li><li><strong>团战英雄伤害 / 治疗量 / 承受伤害 / 逃脱</strong>：与上述同名数据相同，但仅统计团战期间的数值。</li><li><strong>经验贡献</strong>：英雄为队伍获取的经验。</li><li><strong>雇佣兵营地占领</strong>：占领的雇佣兵营地数量。</li><li><strong>占领瞭望塔</strong>：占领瞭望塔的次数。</li><li><strong>摧毁城镇</strong>：摧毁的堡垒和要塞数量。</li><li><strong>再生球</strong>：拾取的再生球数量。</li><li><strong>游戏时长</strong>：比赛持续的时间。</li></ul>"
-        },
-        "d554dc1496f5a40a": {
+        "cdc1cf77a6c5f1d6": {
             "q": "什么是赛前功能？",
-            "a": "赛前是 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link\">Heroes Profile 上传工具</a>内置的一项功能。启用后，它会在比赛载入画面期间打开一个浏览器页面。页面会显示本场比赛全部 10 名玩家的信息，包括他们的统计数据、最常用的英雄、MMR 等。这能帮助你在比赛开始前了解你的队友和对手。"
+            "a": "赛前是 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile 上传工具</a>内置的一项功能。启用后，它会在比赛载入画面期间打开一个浏览器页面。页面会显示本场比赛全部 10 名玩家的信息，包括他们的统计数据、最常用的英雄、MMR 等。这能帮助你在比赛开始前了解你的队友和对手。"
         },
-        "43893ec09753fb1b": {
+        "e9abe33234e0e272": {
             "q": "什么是队友与对手页面？",
-            "a": "个人资料中的队友与对手页面会显示你<em>与</em>特定玩家同队或<em>对阵</em>特定玩家时的胜率。例如，请查看<a href=\"/Player/Zemill/67280/1/FriendFoe\" class=\"link\">这个队友与对手页面</a>。上传你的录像，然后在自己个人资料的队友与对手部分查看你的数据。"
+            "a": "个人资料中的队友与对手页面会显示你<em>与</em>特定玩家同队或<em>对阵</em>特定玩家时的胜率。例如，请查看<a href=\"/Player/Zemill/67280/1/FriendFoe\" class=\"link-text\">这个队友与对手页面</a>。上传你的录像，然后在自己个人资料的队友与对手部分查看你的数据。"
         },
-        "45276df330656d04": {
+        "581bbdf81dea50b7": {
             "q": "什么是奖项页面？",
-            "a": "玩家资料中的奖项页面会显示你获得各项赛后奖项的频率，例如 MVP、痛苦使者或主治疗，以占你比赛场次的百分比表示。示例请参见<a href=\"/Player/Zemill/67280/1/Awards\" class=\"link\">这个奖项页面</a>。点击某个奖项，即可列出你获得该奖项的所有比赛。只有 Heroes Profile 开始记录奖项之后进行的比赛才会被统计，因此非常旧的录像不包含在内。所有奖项及其获得条件都列在常见问题页面的<a href=\"/FAQ#awards\" class=\"link\">比赛奖项</a>部分。"
+            "a": "玩家资料中的奖项页面会显示你获得各项赛后奖项的频率，例如 MVP、痛苦使者或主治疗，以占你比赛场次的百分比表示。示例请参见<a href=\"/Player/Zemill/67280/1/Awards\" class=\"link-text\">这个奖项页面</a>。点击某个奖项，即可列出你获得该奖项的所有比赛。只有 Heroes Profile 开始记录奖项之后进行的比赛才会被统计，因此非常旧的录像不包含在内。所有奖项及其获得条件都列在常见问题页面的<a href=\"/FAQ#awards\" class=\"link-text\">比赛奖项</a>部分。"
         },
         "fbaeab80872fc8f9": {
             "q": "我可以下载录像文件吗？",
             "a": "可以。从比赛历史、录像搜索或任意比赛列表打开该场比赛的比赛页面，然后点击地图和比赛时长旁边的<strong>下载录像</strong>。比赛历史和录像搜索的每一行也有下载图标。你需要使用 Battle.net 登录，且移动端不显示该按钮。你每天最多可下载 100 个录像，次数在 UTC 午夜重置。录像文件只保留有限时间，因此非常旧的比赛可能没有该按钮。"
         },
-        "478f82984e8a52b5": {
+        "214a85004c63c06a": {
             "q": "我可以下载电竞比赛录像吗？",
-            "a": "部分联赛可以。在 <a href=\"/Esports/CCL\" class=\"link\">CCL</a> 或 <a href=\"/Esports/Other\" class=\"link\">HGC 及更多</a>的比赛页面上，点击地图和比赛时长旁边的<strong>下载录像</strong>，方法与其他比赛相同：你需要使用 Battle.net 登录，且该按钮在移动端不显示。NGS、Masters Clash、Heroes International 和 Nut Cup 的录像无法从 Heroes Profile 下载。"
+            "a": "部分联赛可以。在 <a href=\"/Esports/CCL\" class=\"link-text\">CCL</a> 或 <a href=\"/Esports/Other\" class=\"link-text\">HGC 及更多</a>的比赛页面上，点击地图和比赛时长旁边的<strong>下载录像</strong>，方法与其他比赛相同：你需要使用 Battle.net 登录，且该按钮在移动端不显示。NGS、Masters Clash、Heroes International 和 Nut Cup 的录像无法从 Heroes Profile 下载。"
         },
-        "4ae2b2d1c52dd51b": {
+        "88f9becd4b4ab67b": {
             "q": "什么是录像搜索？如何使用？",
-            "a": "<a href=\"/Match/Search\" class=\"link\">录像搜索</a>用于查找最近上传到 Heroes Profile 的比赛。选择筛选条件后点击“筛选”，每条结果都会链接到对应的完整比赛页面。<p class=\"mt-2\"><b>搜索范围</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li>当前赛季和上一赛季进行的比赛，按最新优先排列。</li><li>包括快速比赛、风暴联赛和 ARAM。非排位模式、英雄联赛和团队联赛在此时间范围内没有比赛。</li><li>每次返回 100 条结果。通过分页栏前往下一页时，会加载更早的比赛。</li></ul><p class=\"mt-2\"><b>筛选</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>游戏模式、区域、地图、版本、开始/结束日期</b>：将结果限定在符合条件的比赛中。版本选项只会列出搜索范围内的版本。</li><li><b>电竞</b>：改为搜索某个电竞联赛的比赛。此时游戏模式、版本、MMR 和段位筛选将变为灰色不可用。</li><li><b>英雄</b>：可选择一个或多个英雄。选择多个英雄时，可用<b>或 / 且</b>开关决定搜索方式。“或”会找出包含其中任意一个英雄的比赛，“且”会找出包含所有所选英雄的比赛。英雄在任一方队伍中均可。</li><li><b>玩家</b>：输入战网昵称并点击<b>查找玩家</b>。如果有多个账号匹配，请选择正确的那个。无法搜索私密资料的玩家。选择多名玩家时，<b>或 / 且</b>的作用与英雄筛选相同。</li></ul><p class=\"mt-2\"><b>高级筛选</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>HP 玩家、英雄、职责和地图 MMR</b>的最小值和最大值，使用的是每名玩家在该场比赛中的评分。</li><li><b>HP 玩家、英雄、职责和地图段位</b>（青铜至大师）。段位使用各游戏模式当前的联赛分界。HP 英雄段位只有在你选择英雄后才会出现，因为每个英雄都有各自的分界。</li><li>所有 MMR 和段位筛选条件必须由<em>同一名</em>玩家同时满足。未选择英雄时，该玩家可以是比赛中的任何人。英雄筛选为“或”时，该玩家是使用所选英雄之一的玩家。英雄筛选为“且”时，使用每个所选英雄的玩家都必须满足这些条件。</li></ul><p class=\"mt-2\"><b>为什么会显示“继续搜索”？</b></p><p class=\"mt-1\">罕见的条件组合可能需要很长时间才能找到结果，例如多个英雄都处于大师段位。录像搜索每次会查找几秒钟能处理的比赛量，然后显示目前找到的结果以及已回溯搜索到的时间。你可以点击<b>继续搜索</b>接着查找。只有在整个搜索范围都检查完毕后，才会显示“没有符合这些筛选条件的录像”。</p><p class=\"mt-2\"><b>限制</b></p><p class=\"mt-1\">为了让网站对所有人都保持流畅，搜索次数限制为每分钟 10 次。每多加载一页或每点击一次“继续搜索”，都计为一次。如果达到上限，请等待一分钟后重试。</p>"
+            "a": "<a href=\"/Match/Search\" class=\"link-text\">录像搜索</a>用于查找最近上传到 Heroes Profile 的比赛。选择筛选条件后点击“筛选”，每条结果都会链接到对应的完整比赛页面。<p class=\"mt-2\"><b>搜索范围</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li>当前赛季和上一赛季进行的比赛，按最新优先排列。</li><li>包括快速比赛、风暴联赛和 ARAM。非排位模式、英雄联赛和团队联赛在此时间范围内没有比赛。</li><li>每次返回 100 条结果。通过分页栏前往下一页时，会加载更早的比赛。</li></ul><p class=\"mt-2\"><b>筛选</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>游戏模式、区域、地图、版本、开始/结束日期</b>：将结果限定在符合条件的比赛中。版本选项只会列出搜索范围内的版本。</li><li><b>电竞</b>：改为搜索某个电竞联赛的比赛。此时游戏模式、版本、MMR 和段位筛选将变为灰色不可用。</li><li><b>英雄</b>：可选择一个或多个英雄。选择多个英雄时，可用<b>或 / 且</b>开关决定搜索方式。“或”会找出包含其中任意一个英雄的比赛，“且”会找出包含所有所选英雄的比赛。英雄在任一方队伍中均可。</li><li><b>玩家</b>：输入战网昵称并点击<b>查找玩家</b>。如果有多个账号匹配，请选择正确的那个。无法搜索私密资料的玩家。选择多名玩家时，<b>或 / 且</b>的作用与英雄筛选相同。</li></ul><p class=\"mt-2\"><b>高级筛选</b></p><ul class=\"list-disc list-inside mt-1 space-y-1\"><li><b>HP 玩家、英雄、职责和地图 MMR</b>的最小值和最大值，使用的是每名玩家在该场比赛中的评分。</li><li><b>HP 玩家、英雄、职责和地图段位</b>（青铜至大师）。段位使用各游戏模式当前的联赛分界。HP 英雄段位只有在你选择英雄后才会出现，因为每个英雄都有各自的分界。</li><li>所有 MMR 和段位筛选条件必须由<em>同一名</em>玩家同时满足。未选择英雄时，该玩家可以是比赛中的任何人。英雄筛选为“或”时，该玩家是使用所选英雄之一的玩家。英雄筛选为“且”时，使用每个所选英雄的玩家都必须满足这些条件。</li></ul><p class=\"mt-2\"><b>为什么会显示“继续搜索”？</b></p><p class=\"mt-1\">罕见的条件组合可能需要很长时间才能找到结果，例如多个英雄都处于大师段位。录像搜索每次会查找几秒钟能处理的比赛量，然后显示目前找到的结果以及已回溯搜索到的时间。你可以点击<b>继续搜索</b>接着查找。只有在整个搜索范围都检查完毕后，才会显示“没有符合这些筛选条件的录像”。</p><p class=\"mt-2\"><b>限制</b></p><p class=\"mt-1\">为了让网站对所有人都保持流畅，搜索次数限制为每分钟 10 次。每多加载一页或每点击一次“继续搜索”，都计为一次。如果达到上限，请等待一分钟后重试。</p>"
         },
-        "1c71ed501632f6c5": {
+        "3bda37e08bce93f5": {
             "q": "我个人资料中的组队页面显示什么内容？",
-            "a": "组队页面（例如 <a href=\"/Player/Zemill/67280/1/Party\" class=\"link\">/Player/Zemill/67280/1/Party</a>）会按你方的组队人数显示你的胜率，并提供概览和<strong>组队对位</strong>。组队对位展示你的队伍与敌方队伍的组队构成对比，例如一组双排加 3 名单排玩家对阵一支五排队伍。你可以按英雄、地图、游戏模式、赛季和日期进行筛选。与你组队的玩家以及这些比赛的结果，请查看队友与对手页面。"
+            "a": "组队页面（例如 <a href=\"/Player/Zemill/67280/1/Party\" class=\"link-text\">/Player/Zemill/67280/1/Party</a>）会按你方的组队人数显示你的胜率，并提供概览和<strong>组队对位</strong>。组队对位展示你的队伍与敌方队伍的组队构成对比，例如一组双排加 3 名单排玩家对阵一支五排队伍。你可以按英雄、地图、游戏模式、赛季和日期进行筛选。与你组队的玩家以及这些比赛的结果，请查看队友与对手页面。"
         },
-        "7e23bc2d0691da5b": {
+        "2ec59f5091120162": {
             "q": "什么是 Heroes Profile Twitch 扩展？",
-            "a": "它向主播的观众展示其比赛中的所有玩家：双方队伍按各自所在的地图一侧排列，显示每位玩家的英雄、胜率和账号等级，以及实时选择的天赋，并附有可复制到游戏内聊天的构筑代码。点击玩家名称会打开其 Heroes Profile 页面。该扩展目前为测试版，并非完全实时，因此天赋选择可能会落后于比赛进度。<p class=\"mt-2\"><b>观看：</b>从 <a href=\"/Twitch\" class=\"link\">Twitch 主播</a>打开一个频道，将鼠标移到视频上，然后点击播放器右侧边缘的 Heroes Profile 图标。在 Twitch 手机应用上，从聊天界面滑动到扩展面板。在主播进入大厅之前，显示“等待下一场比赛”是正常现象；主播最多可设置 15 分钟的延迟，如果主播没有运行上传工具，则不会显示任何内容。</p><p class=\"mt-2\"><b>直播：</b>每个频道均可免费使用第一个月，且任意 <a href=\"/Api\" class=\"link\">API 方案</a>均包含此功能；请在你的 <a href=\"/Api/Account\" class=\"link\">API 账号页面</a>上进行设置。若要在主播页面上展示，须遵守<a href=\"/Twitch/Guidelines\" class=\"link\">主播行为准则</a>。</p>"
+            "a": "它向主播的观众展示其比赛中的所有玩家：双方队伍按各自所在的地图一侧排列，显示每位玩家的英雄、胜率和账号等级，以及实时选择的天赋，并附有可复制到游戏内聊天的构筑代码。点击玩家名称会打开其 Heroes Profile 页面。该扩展目前为测试版，并非完全实时，因此天赋选择可能会落后于比赛进度。<p class=\"mt-2\"><b>观看：</b>从 <a href=\"/Twitch\" class=\"link-text\">Twitch 主播</a>打开一个频道，将鼠标移到视频上，然后点击播放器右侧边缘的 Heroes Profile 图标。在 Twitch 手机应用上，从聊天界面滑动到扩展面板。在主播进入大厅之前，显示“等待下一场比赛”是正常现象；主播最多可设置 15 分钟的延迟，如果主播没有运行上传工具，则不会显示任何内容。</p><p class=\"mt-2\"><b>直播：</b>每个频道均可免费使用第一个月，且任意 <a href=\"/Api\" class=\"link-text\">API 方案</a>均包含此功能；请在你的 <a href=\"/Api/Account\" class=\"link-text\">API 账号页面</a>上进行设置。若要在主播页面上展示，须遵守<a href=\"/Twitch/Guidelines\" class=\"link-text\">主播行为准则</a>。</p>"
         },
         "ca7c53eb0ef3a841": {
             "q": "社区投票是如何进行的？",
             "a": "我们会不定期发起投票，投票开放期间网站上会提供链接。投票需要使用 Battle.net 登录，每个账号限投一票。有些投票只能选择一个选项，有些则可以任意多选。你还可以添加评论，评论仅 Heroes Profile 可见。在投票结束前，你可以随时更改你的投票。你投票后即可看到结果，投票结束后结果将对所有人公开。"
         },
-        "9c63dcfa1043446a": {
+        "809f7f37a292871a": {
             "q": "什么是随机选择、自走棋和活动图表？",
-            "a": "它们位于顶部菜单的“工具”下：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><a href=\"/Tools/RandomizeMe\" class=\"link\">随机选择</a>会随机挑选一个英雄及一套真实玩家使用过的天赋构筑，并随机选择地图、区域和游戏模式。其中任何一项都可以重新随机。</li><li><a href=\"/Tools/AutoBattler\" class=\"link\">自走棋</a>会组建两支各由五名英雄组成的 AI 队伍，并为每个英雄配好完整的天赋构筑。下载 AI 构筑文件后，即可在 Veteran Introduction 中观看它们对战。</li><li><a href=\"/Tools/Activity\" class=\"link\">活动图表</a>会显示根据已上传录像统计的每月独立玩家数，可追溯至 2014 年。</li></ul>"
+            "a": "它们位于顶部菜单的“工具”下：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><a href=\"/Tools/RandomizeMe\" class=\"link-text\">随机选择</a>会随机挑选一个英雄及一套真实玩家使用过的天赋构筑，并随机选择地图、区域和游戏模式。其中任何一项都可以重新随机。</li><li><a href=\"/Tools/AutoBattler\" class=\"link-text\">自走棋</a>会组建两支各由五名英雄组成的 AI 队伍，并为每个英雄配好完整的天赋构筑。下载 AI 构筑文件后，即可在 Veteran Introduction 中观看它们对战。</li><li><a href=\"/Tools/Activity\" class=\"link-text\">活动图表</a>会显示根据已上传录像统计的每月独立玩家数，可追溯至 2014 年。</li></ul>"
         },
         "e62237f1953d9ea2": {
             "q": "什么是比赛预测游戏？",
             "a": "比赛预测游戏让你查看一场选秀，并在看到结果之前预测哪支队伍会获胜。这是检验你游戏知识的有趣方式，还能看看你的预测与实际结果相比如何。"
         },
-        "856d9d3013ae5051": {
+        "e79dd754349524d2": {
             "q": "Heroes Profile 有电竞、锦标赛、系列赛或联赛数据吗？",
-            "a": "有。顶部菜单中的<a href=\"/Esports\" class=\"link\">社区电竞</a>涵盖以下社区联赛和锦标赛：NGS（时空枢纽游戏系列赛）、CCL（社区冲突联赛）、Masters Clash、Heroes International、Nut Cup，以及 HGC 及更多。HGC 及更多收录了 HGC 等过往的锦标赛和系列赛。大多数赛事都有各自的战队、玩家、比赛以及英雄和天赋数据，Nut Cup 仅提供英雄和天赋数据。Heroes International 同时涵盖主赛事和 Nations Cup。"
+            "a": "有。顶部菜单中的<a href=\"/Esports\" class=\"link-text\">社区电竞</a>涵盖以下社区联赛和锦标赛：NGS（时空枢纽游戏系列赛）、CCL（社区冲突联赛）、Masters Clash、Heroes International、Nut Cup，以及 HGC 及更多。HGC 及更多收录了 HGC 等过往的锦标赛和系列赛。大多数赛事都有各自的战队、玩家、比赛以及英雄和天赋数据，Nut Cup 仅提供英雄和天赋数据。Heroes International 同时涵盖主赛事和 Nations Cup。"
         },
-        "bf4555b9f7c4901c": {
+        "bfc6c091c442940f": {
             "q": "什么是 Heroes Profile 选秀助手？",
-            "a": "<a href=\"/Drafter\" class=\"link\">Heroes Profile 选秀助手</a>是一款选秀工具，它利用 Heroes Profile 的胜率数据，帮助你在选秀阶段评估阵容。它并非完美的预测工具，请将其作为选秀知识的补充，用于研究各种阵容的表现。其工作原理请参阅下方的选秀助手部分。"
+            "a": "<a href=\"/Drafter\" class=\"link-text\">Heroes Profile 选秀助手</a>是一款选秀工具，它利用 Heroes Profile 的胜率数据，帮助你在选秀阶段评估阵容。它并非完美的预测工具，请将其作为选秀知识的补充，用于研究各种阵容的表现。其工作原理请参阅下方的选秀助手部分。"
         },
         "61996207b9dc9813": {
             "q": "我可以把网站上的天赋构筑复制到游戏中吗？",
             "a": "可以。在天赋页面、单场比赛页面以及网站上的其他多个位置，天赋构筑都附有构筑代码和复制图标。点击图标即可复制代码，例如 <code>[T1121113,Abathur]</code>。将其粘贴到游戏内聊天中，即可分享该构筑或直接使用它。"
         },
-        "d8d835d1b1e2096e": {
+        "a9805e87482774e5": {
             "q": "什么是“虚空印记”？",
-            "a": "这是来自萨拉塔斯入侵活动的标识。在网站上找到她隐藏的眼睛的玩家获得了虚空印记，即显示在其名字旁的虚空之眼。活动已经结束，但该标识永久保留。<a href=\"/Event/Xalatath\" class=\"link\">萨拉塔斯活动回顾</a>中有最终统计，包括获得该标识的玩家人数，以及顶尖玩家和你自己的贡献。"
+            "a": "这是来自萨拉塔斯入侵活动的标识。在网站上找到她隐藏的眼睛的玩家获得了虚空印记，即显示在其名字旁的虚空之眼。活动已经结束，但该标识永久保留。<a href=\"/Event/Xalatath\" class=\"link-text\">萨拉塔斯活动回顾</a>中有最终统计，包括获得该标识的玩家人数，以及顶尖玩家和你自己的贡献。"
         },
         "0fb09b6b1c7e46e9": {
             "q": "帮助助手是如何工作的？",
             "a": "左下角的帮助助手由 Anthropic 开发的 AI 模型 Claude Haiku 5.5 驱动。它根据本常见问题、网站页面列表以及主要统计页面的每日快照来回答问题。快照采用页面的默认视图，即最新版本、风暴联赛、全部段位。助手会通过匹配你问题中的词语来选取快照页面，不使用向量搜索。它也无法实时查询任何内容，因此看不到你的统计数据或任何筛选后的视图，遇到这类问题时会为你提供相应页面的链接。使用帮助助手需要 Battle.net 登录，每天可提问 20 个问题，Patreon 支持者每天可提问 25 个。"
         },
-        "5b0b9ae2c87a4fda": {
+        "ca50eed5bcdcebb3": {
             "q": "如何获得玩家分析？",
-            "a": "<a href=\"/Analytics\" class=\"link\">玩家分析</a>目前处于 Alpha 测试版阶段。每个 Battle.net 账号都可以在分析页面开始一次为期 7 天的免费试用。试用从你按下按钮时开始计算。每进入一个新的开发阶段（Alpha 测试版、测试版及之后），都会提供一次新的免费试用。没有订阅时，无论是否在试用期内，分析都涵盖你最新的 100 场比赛。你也可以先<a href=\"/Analytics/Sample\" class=\"link\">查看示例</a>。试用结束后如需继续使用，有两种方式。一是在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 上订阅任意档位，并将其关联到你的 Heroes Profile 账号。二是持有任意付费 <a href=\"/Api\" class=\"link\">API 方案</a>，并在 <a href=\"/Api/Account#analytics\" class=\"link\">API 账号页面</a>关联你的 Battle.net 账号。无论你是否订阅，你的比赛都会被分析，因此一旦订阅，所有数据即可立即查看。"
+            "a": "<a href=\"/Analytics\" class=\"link-text\">玩家分析</a>目前处于 Alpha 测试版阶段。每个 Battle.net 账号都可以在分析页面开始一次为期 7 天的免费试用。试用从你按下按钮时开始计算。每进入一个新的开发阶段（Alpha 测试版、测试版及之后），都会提供一次新的免费试用。没有订阅时，无论是否在试用期内，分析都涵盖你最新的 100 场比赛。你也可以先<a href=\"/Analytics/Sample\" class=\"link-text\">查看示例</a>。试用结束后如需继续使用，有两种方式。一是在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link-text\">Patreon</a> 上订阅任意档位，并将其关联到你的 Heroes Profile 账号。二是持有任意付费 <a href=\"/Api\" class=\"link-text\">API 方案</a>，并在 <a href=\"/Api/Account#analytics\" class=\"link-text\">API 账号页面</a>关联你的 Battle.net 账号。无论你是否订阅，你的比赛都会被分析，因此一旦订阅，所有数据即可立即查看。"
         },
-        "e29f96c95e02b7da": {
+        "0979cb931cd926f2": {
             "q": "如何在录像查看器中观看比赛？",
-            "a": "在比赛页面点击<strong>观看录像</strong>，或在比赛历史或录像搜索中点击比赛上的观看图标。你需要使用 Battle.net 登录，该功能适用于赛季比赛（自 2026 年 10 月 2 日起）。尚未被任何人处理过的比赛会在你打开时进行处理，这大约需要一分钟，并会计入你的免费分析处理额度。任何人无需登录即可试用<a href=\"/Analytics/Sample/Match/Single\" class=\"link\">示例比赛</a>。"
+            "a": "在比赛页面点击<strong>观看录像</strong>，或在比赛历史或录像搜索中点击比赛上的观看图标。你需要使用 Battle.net 登录，该功能适用于赛季比赛（自 2026 年 10 月 2 日起）。尚未被任何人处理过的比赛会在你打开时进行处理，这大约需要一分钟，并会计入你的免费分析处理额度。任何人无需登录即可试用<a href=\"/Analytics/Sample/Match/Single\" class=\"link-text\">示例比赛</a>。"
         },
-        "88b0a9e5d44f89fe": {
+        "5638d0a3e753812f": {
             "q": "玩家分析中的指导数据是什么意思？",
-            "a": "<a href=\"/Analytics\" class=\"link\">玩家分析</a>的<strong>指导</strong>标签页会在你已处理的比赛中找出各种习惯。一场战斗是指短时间内接连发生 2 次或以上死亡。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>逗留在已输的战斗中</strong>：你方在战斗中已落后 2 次或以上死亡，你仍然阵亡。</li><li><strong>错过你方输掉的战斗</strong>：你方输掉了一场战斗，而你根本不在附近。</li><li><strong>错过代价高昂的输掉的战斗</strong>：同上，但敌方随后借此拿下了目标、营地或建筑。</li><li><strong>目标参与度</strong>：你方的营地占领和敌方建筑摧毁中，有多少次你在场。</li><li><strong>落后一个天赋层级时参战</strong>：敌方已达到 10 级或 20 级而你方尚未达到时，你参与的战斗。</li><li><strong>率先被抓</strong>：战斗爆发时，你是第一个阵亡的。</li><li><strong>落单被击杀</strong>：你独自阵亡，前后 15 秒内没有其他死亡。</li><li><strong>战斗参与度</strong>：你方的战斗中，有多少次你在场或在附近。</li><li><strong>不骑坐骑移动</strong>：在战斗之间的移动中，有多少是你步行而非骑坐骑完成的。没有坐骑的英雄不计入。</li><li><strong>营地职责</strong>：使用擅长占领营地的英雄时，与该英雄的其他玩家相比，你出现在你方营地占领处的频率。</li><li><strong>再次死于同一英雄</strong>：一场比赛中你在单挑或小规模抓人中第 3 次及以后死于同一敌方英雄。</li><li><strong>不适应劣势对线</strong>：某个英雄在前 8 分钟内击杀了你两次，而你在之后 5 分钟内又死于该英雄。</li><li><strong>在草丛旁被抓</strong>：你在紧挨草丛的位置成为一场战斗中第一个或唯一的阵亡者，通常是因为在没有视野的情况下走进了草丛。</li><li><strong>首次使用英雄技能的时间</strong>：选择终极技能后，你过了多久才首次使用它。</li></ul>"
+            "a": "<a href=\"/Analytics\" class=\"link-text\">玩家分析</a>的<strong>指导</strong>标签页会在你已处理的比赛中找出各种习惯。一场战斗是指短时间内接连发生 2 次或以上死亡。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>逗留在已输的战斗中</strong>：你方在战斗中已落后 2 次或以上死亡，你仍然阵亡。</li><li><strong>错过你方输掉的战斗</strong>：你方输掉了一场战斗，而你根本不在附近。</li><li><strong>错过代价高昂的输掉的战斗</strong>：同上，但敌方随后借此拿下了目标、营地或建筑。</li><li><strong>目标参与度</strong>：你方的营地占领和敌方建筑摧毁中，有多少次你在场。</li><li><strong>落后一个天赋层级时参战</strong>：敌方已达到 10 级或 20 级而你方尚未达到时，你参与的战斗。</li><li><strong>率先被抓</strong>：战斗爆发时，你是第一个阵亡的。</li><li><strong>落单被击杀</strong>：你独自阵亡，前后 15 秒内没有其他死亡。</li><li><strong>战斗参与度</strong>：你方的战斗中，有多少次你在场或在附近。</li><li><strong>不骑坐骑移动</strong>：在战斗之间的移动中，有多少是你步行而非骑坐骑完成的。没有坐骑的英雄不计入。</li><li><strong>营地职责</strong>：使用擅长占领营地的英雄时，与该英雄的其他玩家相比，你出现在你方营地占领处的频率。</li><li><strong>再次死于同一英雄</strong>：一场比赛中你在单挑或小规模抓人中第 3 次及以后死于同一敌方英雄。</li><li><strong>不适应劣势对线</strong>：某个英雄在前 8 分钟内击杀了你两次，而你在之后 5 分钟内又死于该英雄。</li><li><strong>在草丛旁被抓</strong>：你在紧挨草丛的位置成为一场战斗中第一个或唯一的阵亡者，通常是因为在没有视野的情况下走进了草丛。</li><li><strong>首次使用英雄技能的时间</strong>：选择终极技能后，你过了多久才首次使用它。</li></ul>"
         },
-        "7f03f262363f66a7": {
+        "2c7997450b24a699": {
             "q": "玩家分析中的指导是什么？",
-            "a": "<strong>指导</strong>是<a href=\"/Analytics\" class=\"link\">玩家分析</a>中的一个实验性标签页。它会在你已处理的比赛中寻找 14 种习惯（指标），例如在战斗已输后仍然阵亡，或不骑坐骑移动，并在相同筛选条件下将你的比率与其他玩家进行比较。它会总结你需要改进的地方，逐项展示你上一场比赛的各项指标，追踪你是否在进步，并列出所有指标及其近期示例，你可以在录像查看器中观看这些示例。"
+            "a": "<strong>指导</strong>是<a href=\"/Analytics\" class=\"link-text\">玩家分析</a>中的一个实验性标签页。它会在你已处理的比赛中寻找 14 种习惯（指标），例如在战斗已输后仍然阵亡，或不骑坐骑移动，并在相同筛选条件下将你的比率与其他玩家进行比较。它会总结你需要改进的地方，逐项展示你上一场比赛的各项指标，追踪你是否在进步，并列出所有指标及其近期示例，你可以在录像查看器中观看这些示例。"
         },
         "449d7d4c0988a2d5": {
             "q": "指导中的信号评级（高、中等、低）是什么意思？",
@@ -441,9 +449,9 @@
             "q": "录像查看器中的胜利概率和“每位玩家的表现”是如何运作的？",
             "a": "<strong>胜利概率</strong>是每支队伍在该时刻获胜的概率，依据队伍等级、经验、已摧毁的堡垒和要塞、当前阵亡的英雄以及参与击杀计算得出。它是一个每晚基于过往比赛重新训练的模型，在大门打开前始终保持 50/50。当概率在 20 秒内变动 12 个百分点以上时，解说会播报<strong>大幅波动</strong>；当某队领先 3 个百分点以上并持续 10 秒时，会播报新的优势方；“原因”列出最有利于领先队伍的因素。<br><br><strong>每位玩家的表现</strong>（需玩家分析访问权限）会将每位玩家与同一地图、同一结果下的同一英雄进行比较，给出 0 到 100 的评分：胜局与胜局比，败局与败局比。50 为一般水平，90 表示优于十分之九的玩家。每个方面会根据各项数值与该英雄胜利的关联程度进行加权，总体为各方面的平均值。<strong>胜方通常</strong>是该英雄在该地图上胜局数据的中间一半。当某项数值与该英雄的胜利无关或比赛数量不足时，评分留空；如果该地图上的比赛太少，则与所有地图进行比较。时长不足 5 分钟的比赛不予评分。"
         },
-        "8ea08a77afbba1e9": {
+        "32f4b09ba879c45d": {
             "q": "如何使用选秀助手？",
-            "a": "<p>选秀助手并不能完美预测选秀结果。它的设计初衷是研究和评估阵容，因此请将它作为你自身选秀知识的补充。</p><ol class=\"list-decimal pl-6 mt-2 flex flex-col gap-2\"><li>打开<a href=\"/Drafter\" class=\"link\">选秀助手</a>并选择筛选条件。选秀助手的数据仅来自风暴联赛，范围为最近五个版本。筛选条件过窄可能导致可用场次很少，因此请留意英雄弹窗中的比赛场次、禁用场次和胜率置信度。</li><li>你的队伍在左侧，敌方队伍在右侧。默认由你的队伍先选；如果敌方拥有首选权，请点击<strong>交换双方</strong>，以与游戏内的选秀保持一致。</li><li>系统会立即为当前的禁用或选择加载推荐，按从优到劣排序。前三名会显示在<strong>建议禁用</strong>或<strong>建议选择</strong>栏中，并在面板上以金色高亮显示。各标签页分别按<strong>HP 价值</strong>、<strong>胜率</strong>、<strong>影响力</strong>或<strong>选秀顺序</strong>进行排名，你也可以改为按 A–Z 对面板排序。将鼠标悬停在英雄上即可查看其统计数据。</li><li>点击英雄即可禁用或选择该英雄。随着选秀推进，选秀助手会自动在双方之间切换。点击选秀栏中较早的步骤可返回该步骤，点击<strong>重置选秀</strong>可重新开始。</li></ol><p class=\"mt-2\">搜索框和职责标签页可以缩小显示的英雄范围，但不会改变其排序。请在开始前设置好筛选条件：一旦做出第一次禁用或选择，筛选条件就会被锁定，重置选秀后才会解锁。</p><p class=\"mt-2\">勾选<strong>无数据</strong>，即可在列出所有英雄且不显示任何推荐的情况下模拟一次选秀。</p><p class=\"mt-2\">选秀助手最适合在电脑上使用。它也支持移动设备，但需要显示的信息较多。</p>"
+            "a": "<p>选秀助手并不能完美预测选秀结果。它的设计初衷是研究和评估阵容，因此请将它作为你自身选秀知识的补充。</p><ol class=\"list-decimal pl-6 mt-2 flex flex-col gap-2\"><li>打开<a href=\"/Drafter\" class=\"link-text\">选秀助手</a>并选择筛选条件。选秀助手的数据仅来自风暴联赛，范围为最近五个版本。筛选条件过窄可能导致可用场次很少，因此请留意英雄弹窗中的比赛场次、禁用场次和胜率置信度。</li><li>你的队伍在左侧，敌方队伍在右侧。默认由你的队伍先选；如果敌方拥有首选权，请点击<strong>交换双方</strong>，以与游戏内的选秀保持一致。</li><li>系统会立即为当前的禁用或选择加载推荐，按从优到劣排序。前三名会显示在<strong>建议禁用</strong>或<strong>建议选择</strong>栏中，并在面板上以金色高亮显示。各标签页分别按<strong>HP 价值</strong>、<strong>胜率</strong>、<strong>影响力</strong>或<strong>选秀顺序</strong>进行排名，你也可以改为按 A–Z 对面板排序。将鼠标悬停在英雄上即可查看其统计数据。</li><li>点击英雄即可禁用或选择该英雄。随着选秀推进，选秀助手会自动在双方之间切换。点击选秀栏中较早的步骤可返回该步骤，点击<strong>重置选秀</strong>可重新开始。</li></ol><p class=\"mt-2\">搜索框和职责标签页可以缩小显示的英雄范围，但不会改变其排序。请在开始前设置好筛选条件：一旦做出第一次禁用或选择，筛选条件就会被锁定，重置选秀后才会解锁。</p><p class=\"mt-2\">勾选<strong>无数据</strong>，即可在列出所有英雄且不显示任何推荐的情况下模拟一次选秀。</p><p class=\"mt-2\">选秀助手最适合在电脑上使用。它也支持移动设备，但需要显示的信息较多。</p>"
         },
         "a9545cdaa87b457c": {
             "q": "选秀助手如何推荐禁用？",
@@ -473,9 +481,9 @@
             "q": "为什么排行榜要分组？",
             "a": "在赛季初期，或在较少人玩的英雄和组队人数下，满足完整场次要求的玩家可能不足 50 人。这时，场次要求会每次降低每周 1 场，最低降至 5 场，直到至少有 50 名玩家符合条件。每降低一级就形成一个单独的分组，每个分组都会显示其所需的场次。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>A 组</strong>满足完整要求。</li><li><strong>B 组</strong>在降低一级后满足要求，<strong>C 组</strong>在降低两级后满足要求，以此类推。</li></ul>较高分组中的所有玩家都排在较低分组的所有玩家之前，即使其 Heroes Profile 评分更低。如果不分组，只打了寥寥几场、凭运气获得高胜率的玩家就可能排到打满场次的玩家前面。在每个分组内，玩家照常按 Heroes Profile 评分排名，排名序号会从一个分组延续到下一个分组。"
         },
-        "f0eafd5a557bcf5f": {
+        "c296f9dfe4203313": {
             "q": "什么是 Heroes Profile 评分？它是如何计算的？",
-            "a": "HP 评分是用于在排行榜上为玩家排名的自定义分数。它刻意没有采用纯 MMR 排名：纯 MMR 排行榜很快就会被小号以及达到高 MMR 后就停止游戏的玩家占据，变得一成不变、索然无味。<br><br>因此，HP 评分综合了三个因素：你在该赛季的 <strong>MMR</strong>、<strong>胜率</strong>和<strong>比赛场次</strong>。MMR 和胜率只取决于你自己；比赛场次则会与该排行榜上最活跃的玩家进行比较，并设有上限，因此仅靠刷场次无法让你登顶。最终结果会奖励那些积极游戏、赢得胜利并保持高水平表现的玩家。你可以在<a href=\"/Global/Leaderboard\" class=\"link\">排行榜页面</a>点击“排行榜要求”查看具体公式。"
+            "a": "HP 评分是用于在排行榜上为玩家排名的自定义分数。它刻意没有采用纯 MMR 排名：纯 MMR 排行榜很快就会被小号以及达到高 MMR 后就停止游戏的玩家占据，变得一成不变、索然无味。<br><br>因此，HP 评分综合了三个因素：你在该赛季的 <strong>MMR</strong>、<strong>胜率</strong>和<strong>比赛场次</strong>。MMR 和胜率只取决于你自己；比赛场次则会与该排行榜上最活跃的玩家进行比较，并设有上限，因此仅靠刷场次无法让你登顶。最终结果会奖励那些积极游戏、赢得胜利并保持高水平表现的玩家。你可以在<a href=\"/Global/Leaderboard\" class=\"link-text\">排行榜页面</a>点击“排行榜要求”查看具体公式。"
         },
         "2799edd46240bfe7": {
             "q": "为什么 Heroes Profile 使用 HP 评分，而不是直接显示 MMR？",
@@ -485,9 +493,9 @@
             "q": "为什么可以按组队人数筛选排行榜？",
             "a": "五排预组队伍相比单排玩家拥有明显的配合优势。如果把他们放在同一个排行榜上，单排玩家就很难争夺顶端排名。按组队人数（单排、双排、三排、四排、五排或全部）筛选，可以让你看到自己与在相同条件下排队的玩家相比排名如何。第 20 赛季之前的赛季不按组队人数区分。"
         },
-        "c435190d1a79f579": {
+        "309c653305319b95": {
             "q": "赛季何时开始和结束？",
-            "a": "排行榜按赛季划分，依据每个赛季的开始和结束日期。请查看常见问题页面中的<a href=\"/FAQ#season-dates\" class=\"link\">赛季日期</a>，了解迄今为止所有赛季的日期。"
+            "a": "排行榜按赛季划分，依据每个赛季的开始和结束日期。请查看常见问题页面中的<a href=\"/FAQ#season-dates\" class=\"link-text\">赛季日期</a>，了解迄今为止所有赛季的日期。"
         },
         "e84d33fa67b6bd91": {
             "q": "为什么我的一些比赛被计入了错误的赛季？",
@@ -497,25 +505,29 @@
             "q": "排行榜什么时候更新？",
             "a": "排行榜每天重新计算一次，从美国东部时间凌晨 4 点开始。所有类型的排行榜计算完毕大约需要 16 到 20 个小时，因此通常会在美国东部时间的傍晚或深夜完成。如果你今天进行了游戏，这些场次可能会在当天出现在部分排行榜上，但请在第二天再来查看，以确保所有排行榜都已更新。"
         },
-        "dff2eac90eecfc72": {
+        "7a3fe35939a8c9dc": {
+            "q": "排行榜上的“排名段位”和“MMR”两列显示的是什么？",
+            "a": "MMR 取决于你正在查看的榜单：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>玩家</strong>：每位玩家在该游戏模式下的总体评分，基于其所有场次计算。</li><li><strong>英雄</strong>：每位玩家使用这一位英雄的评分，与所有使用该英雄的玩家相比较。</li><li><strong>职责</strong>：每位玩家在该职责下的评分，基于其使用该职责任意英雄的场次计算。</li><li><strong>地图</strong>：每位玩家在这一张地图上的评分，基于其在该地图上使用任意英雄的场次计算。</li></ul>排名段位是指该 MMR 在该榜单所有 MMR 中所处的联赛，因此英雄榜单的段位是与所有人的英雄 MMR 相比较得出的。榜单的排序依据仍然是 HP 评分，而非 MMR。"
+        },
+        "28d6307fd55e9446": {
             "q": "我该如何支持 Heroes Profile？",
-            "a": "支持我们的最佳方式有：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link\">Patreon</a> 上订阅（任意金额均可享受无广告、网站标识、<a href=\"/Analytics\" class=\"link\">玩家分析</a>，以及每天额外 5 次帮助助手提问）</li><li>通过 Open Collective 捐助，入口位于顶部菜单的<strong>捐助</strong>中</li><li>向其他玩家介绍本站——口碑是我们最大的增长动力</li><li>坚持上传你的录像，帮助扩充数据集</li><li>在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/issues\" target=\"_blank\" class=\"link\">GitHub</a> 上提交错误报告和反馈</li></ul>"
+            "a": "支持我们的最佳方式有：<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>在 <a href=\"https://www.patreon.com/heroesprofile\" target=\"_blank\" class=\"link-text\">Patreon</a> 上订阅（任意金额均可享受无广告、网站标识、<a href=\"/Analytics\" class=\"link-text\">玩家分析</a>，以及每天额外 5 次帮助助手提问）</li><li>通过 Open Collective 捐助，入口位于顶部菜单的<strong>捐助</strong>中</li><li>向其他玩家介绍本站——口碑是我们最大的增长动力</li><li>坚持上传你的录像，帮助扩充数据集</li><li>在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/issues\" target=\"_blank\" class=\"link-text\">GitHub</a> 上提交错误报告和反馈</li></ul>"
         },
-        "4c721b892d1fca24": {
+        "c9d182a8089a2401": {
             "q": "如何关联我的 Patreon 会员资格以去除广告？",
-            "a": "使用 Battle.net 登录，打开<a href=\"/Profile/Settings\" class=\"link\">设置</a>，在<strong>关联账号</strong>下点击<strong>使用 Patreon 登录</strong>，并使用持有会员资格的 Patreon 账号登录。关联成功后，Patreon 将显示为已连接，并显示你的 Patreon 电子邮箱。<br><br>订阅并关联之后，去广告及其他支持者功能最多可能需要 15 分钟才能生效，你可能需要刷新页面。如果之后仍然看到广告，或者会员资格无法关联，请附上你的战网昵称<a href=\"/Contact\" class=\"link\">联系我们</a>。"
+            "a": "使用 Battle.net 登录，打开<a href=\"/Profile/Settings\" class=\"link-text\">设置</a>，在<strong>关联账号</strong>下点击<strong>使用 Patreon 登录</strong>，并使用持有会员资格的 Patreon 账号登录。关联成功后，Patreon 将显示为已连接，并显示你的 Patreon 电子邮箱。<br><br>订阅并关联之后，去广告及其他支持者功能最多可能需要 15 分钟才能生效，你可能需要刷新页面。如果之后仍然看到广告，或者会员资格无法关联，请附上你的战网昵称<a href=\"/Contact\" class=\"link-text\">联系我们</a>。"
         },
-        "e19915550dcb29d8": {
+        "b72140f219d4f29f": {
             "q": "Heroes Profile 是开源的吗？",
-            "a": "是的！网站代码已在 GitHub 上公开：<a href=\"https://github.com/Heroes-Profile/heroesprofile\" target=\"_blank\" class=\"link\">Heroes-Profile/heroesprofile</a>。上传工具同样开源：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link\">HeroesProfile.Uploader</a>。欢迎贡献代码和提供反馈。"
+            "a": "是的！网站代码已在 GitHub 上公开：<a href=\"https://github.com/Heroes-Profile/heroesprofile\" target=\"_blank\" class=\"link-text\">Heroes-Profile/heroesprofile</a>。上传工具同样开源：<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader\" target=\"_blank\" class=\"link-text\">HeroesProfile.Uploader</a>。欢迎贡献代码和提供反馈。"
         },
-        "85713debe7bdf233": {
+        "015389910f993de6": {
             "q": "我该如何报告错误或提出功能建议？",
-            "a": "请在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/issues\" target=\"_blank\" class=\"link\">GitHub Issues</a> 提交错误报告。如有功能建议和想法，请在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/discussions\" target=\"_blank\" class=\"link\">GitHub Discussions</a> 发起讨论。你也可以使用<a href=\"/Contact\" class=\"link\">联系表单</a>，或发送邮件至 <a href=\"mailto:Zemill@heroesprofile.com\" class=\"link\">Zemill@heroesprofile.com</a>。"
+            "a": "请在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/issues\" target=\"_blank\" class=\"link-text\">GitHub Issues</a> 提交错误报告。如有功能建议和想法，请在 <a href=\"https://github.com/Heroes-Profile/heroesprofile/discussions\" target=\"_blank\" class=\"link-text\">GitHub Discussions</a> 发起讨论。你也可以使用<a href=\"/Contact\" class=\"link-text\">联系表单</a>，或发送邮件至 <a href=\"mailto:Zemill@heroesprofile.com\" class=\"link-text\">Zemill@heroesprofile.com</a>。"
         },
-        "edf46339855aa70f": {
+        "9e3b94d687407e70": {
             "q": "Heroes Profile 有 API 吗？",
-            "a": "是。使用 <a href=\"/Api\" class=\"link\">Heroes Profile API</a> 需要一个 API 账号和一个付费方案（基础、中级或开发者；5 美元或 10 美元的 Patreon 赞助也可获得方案）。每个端点都有每周额度和每分钟限制，详见<a href=\"/Api/EndpointLimits\" class=\"link\">端点限制</a>，文档请参阅 <a href=\"/Api/Docs\" class=\"link\">API 文档</a>。通过 API 获取的全球统计仅涵盖最近两个大版本；网站则包含所有版本。API 仅供合理使用，不得用于批量下载整个录像数据库。此外，任意付费 API 方案还包含<a href=\"/Analytics\" class=\"link\">玩家分析</a>功能，适用于你在 API 账号页面上关联的一个 Battle.net 账号。"
+            "a": "是。使用 <a href=\"/Api\" class=\"link-text\">Heroes Profile API</a> 需要一个 API 账号和一个付费方案（基础、中级或开发者；5 美元或 10 美元的 Patreon 赞助也可获得方案）。每个端点都有每周额度和每分钟限制，详见<a href=\"/Api/EndpointLimits\" class=\"link-text\">端点限制</a>，文档请参阅 <a href=\"/Api/Docs\" class=\"link-text\">API 文档</a>。通过 API 获取的全球统计仅涵盖最近两个大版本；网站则包含所有版本。API 仅供合理使用，不得用于批量下载整个录像数据库。此外，任意付费 API 方案还包含<a href=\"/Analytics\" class=\"link-text\">玩家分析</a>功能，适用于你在 API 账号页面上关联的一个 Battle.net 账号。"
         }
     }
 }
