@@ -69,6 +69,10 @@
             "q": "Como deixo meu perfil privado?",
             "a": "Entre com sua conta Battle.net, vá até <a href=\"/Profile/Settings\" class=\"link-text\">Configurações do perfil</a> e defina a Visibilidade da conta como Privada. Seu BattleTag continuará aparecendo no histórico de partidas de outros jogadores (já que faz parte do arquivo de replay), mas a sua página de perfil não ficará acessível publicamente."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Por que meu perfil não está atualizado com minhas partidas mais recentes?",
+            "a": "Seu perfil mostra apenas as partidas que foram enviadas. Verifique se o <a href=\"/Upload\" class=\"link\">Enviador do Heroes Profile</a> está em execução enquanto você joga, já que ele envia cada replay após o término da partida. Depois, aguarde de 5 a 10 minutos para que os novos envios sejam processados. Se o enviador não estava em execução, envie manualmente os replays que faltam na <a href=\"/Upload\" class=\"link\">página de envio</a>. Suas partidas mais recentes aparecem primeiro no Histórico de partidas do seu perfil. As seções de Análises do jogador, como Treinamento, são geradas uma vez por dia, então as novas partidas aparecem nelas no dia seguinte ao processamento."
+        },
         "1e64e45e269cdb50": {
             "q": "Onde o enviador procura meus replays?",
             "a": "Na própria pasta de replays do jogo, que ele encontra para você: no Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, no macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Para usar essa pasta, deixe <strong>Pasta de replays</strong> vazia nas Configurações do enviador. Preencha só se a pasta tiver mudado de lugar ou se quiser apontar para uma pasta Accounts em outro local. <strong>Procurar...</strong> escolhe uma pasta e <strong>Usar padrão</strong> volta à pasta padrão. A linha abaixo do campo informa se a pasta foi encontrada.<br><br>No Linux, o jogo roda sob Wine ou Proton. Por isso, defina o prefixo em que o jogo roda (a pasta que contém <code>drive_c</code>), uma pasta <code>compatdata/&lt;appid&gt;</code> da Steam ou a própria pasta Accounts."
@@ -137,14 +141,6 @@
             "q": "Por que meu MMR caiu depois de uma vitória (ou subiu depois de uma derrota)?",
             "a": "O MMR do Heroes Profile não é uma métrica que cresce infinitamente: ele mede sua habilidade em relação a todos os outros. Se seu MMR caiu depois de uma vitória, o sistema detectou que você estava jogando contra jogadores com MMR bem mais baixo que o seu. O algoritmo vê um jogador de MMR alto vencendo adversários de MMR baixo e interpreta isso como sinal de que sua pontuação atual pode estar alta demais, então a reduz um pouco. O contrário também vale: perder para jogadores com MMR muito mais alto pode fazer sua pontuação subir. Isso é intencional: o sistema está sempre tentando encontrar a faixa a que você realmente pertence, e não apenas recompensar vitórias."
         },
-        "d9046734a5b347eb": {
-            "q": "O que é MMR de herói?",
-            "a": "O MMR de herói é uma pontuação de MMR por herói. Em vez de uma única pontuação geral, você tem um MMR diferente para cada herói que joga. Essa pontuação compara você com o desempenho de outros jogadores com aquele mesmo herói. Ser um jogador de nível alto na Liga da Tempestade não significa automaticamente ter um MMR de herói alto com um herói que você raramente joga."
-        },
-        "9bc29fd8e5aec4ad": {
-            "q": "O que é o MMR de mapa?",
-            "a": "O MMR de mapa é uma pontuação para cada mapa que você joga, em cada modo de jogo, da mesma forma que o MMR de herói é uma pontuação para cada herói. Ele mostra seu desempenho naquele mapa em comparação com outros jogadores. Você o encontra na sua <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">página de MMR</a> (escolha Mapa e um mapa), nas suas páginas de mapas, na variação do MMR HP de cada partida e nas <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classificações</a> de Mapa. A Busca de replays também pode filtrar por MMR de mapa HP e ranque."
-        },
         "676efd4401fe8e6a": {
             "q": "O que é o MMR do jogador?",
             "a": "O MMR do jogador é a sua pontuação geral em cada modo de jogo, calculada com base em todas as partidas que você joga nele. É o MMR exibido no seu perfil e usado nas <a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">classificações</a> de Jogador. Os MMRs de herói, de função e de mapa são o mesmo tipo de pontuação, restrito a um herói, uma função ou um mapa."
@@ -152,6 +148,14 @@
         "48d88981fdbad153": {
             "q": "O que é o MMR de função?",
             "a": "O MMR de função é uma pontuação para cada função (Tanque, Guerreiro, Curandeiro, Suporte, Assassino Corpo a Corpo e Assassino de Longo Alcance) em cada modo de jogo. Ele é calculado com base nas partidas que você joga com heróis dessa função. Assim, mostra o seu desempenho como Tanque, por exemplo, em comparação com outros jogadores, independentemente do tanque que você escolher. Você o encontra na sua <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">página de MMR</a> (escolha Função e uma função), na variação do MMR HP de cada partida e nas <a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">classificações</a> de Função."
+        },
+        "d9046734a5b347eb": {
+            "q": "O que é MMR de herói?",
+            "a": "O MMR de herói é uma pontuação de MMR por herói. Em vez de uma única pontuação geral, você tem um MMR diferente para cada herói que joga. Essa pontuação compara você com o desempenho de outros jogadores com aquele mesmo herói. Ser um jogador de nível alto na Liga da Tempestade não significa automaticamente ter um MMR de herói alto com um herói que você raramente joga."
+        },
+        "9bc29fd8e5aec4ad": {
+            "q": "O que é o MMR de mapa?",
+            "a": "O MMR de mapa é uma pontuação para cada mapa que você joga, em cada modo de jogo, da mesma forma que o MMR de herói é uma pontuação para cada herói. Ele mostra seu desempenho naquele mapa em comparação com outros jogadores. Você o encontra na sua <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">página de MMR</a> (escolha Mapa e um mapa), nas suas páginas de mapas, na variação do MMR HP de cada partida e nas <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classificações</a> de Mapa. A Busca de replays também pode filtrar por MMR de mapa HP e ranque."
         },
         "4f0391d0e1d4e289": {
             "q": "Qual é a precisão dos dados do Heroes Profile?",
@@ -489,6 +493,10 @@
             "q": "Por que o Heroes Profile usa a pontuação HP em vez de mostrar só o MMR?",
             "a": "Uma classificação puramente por MMR tem uma falha fundamental: quando um jogador atinge um MMR alto, ele quase não muda mais. Isso faria as mesmas contas ficarem no topo de todas as classificações indefinidamente, principalmente smurfs, que podem inflar o MMR artificialmente e depois parar de jogar. A pontuação HP resolve isso considerando a atividade em cada temporada. Se você parar de jogar, sua posição cai mesmo que seu MMR continue alto. Há coisas concretas que você pode fazer para subir: vencer mais partidas e jogar com regularidade ao longo da temporada."
         },
+        "7a3fe35939a8c9dc": {
+            "q": "O que as colunas Nível de Ranque e MMR da classificação mostram?",
+            "a": "O MMR depende da classificação que você está vendo:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Jogador</strong>: a pontuação geral de cada jogador neste modo de jogo, considerando todas as suas partidas.</li><li><strong>Herói</strong>: a pontuação de cada jogador com este herói específico, comparada com a de todos os outros que jogam com ele.</li><li><strong>Função</strong>: a pontuação de cada jogador nesta função, considerando suas partidas com qualquer herói dessa função.</li><li><strong>Mapa</strong>: a pontuação de cada jogador neste mapa específico, considerando suas partidas nele com qualquer herói.</li></ul>O Nível de Ranque é a liga em que esse MMR se encaixa entre os MMRs daquela classificação, então o nível em uma classificação de Herói é medido em relação ao MMR de herói de todos. A classificação continua sendo ordenada pela Pontuação HP, e não pelo MMR."
+        },
         "28e7c0cc886d0117": {
             "q": "Por que posso filtrar as classificações por tamanho do grupo?",
             "a": "Uma equipe pré-formada de 5 jogadores tem uma vantagem significativa de coordenação em relação a jogadores solo. Colocá-los na mesma classificação dificulta que jogadores solo disputem o topo. Filtrar por tamanho do grupo (Solo, Dupla, Trio, Quarteto, Grupo de 5 ou Todos) permite ver como você se posiciona em relação a jogadores que entraram na fila nas mesmas condições que você. As temporadas anteriores à temporada 20 não são divididas por tamanho do grupo."
@@ -504,10 +512,6 @@
         "66f572dac82ba51d": {
             "q": "Quando as classificações são atualizadas?",
             "a": "As classificações são recalculadas uma vez por dia, a partir das 4h no horário do Leste dos EUA. O cálculo leva aproximadamente de 16 a 20 horas para todos os tipos de classificação, então normalmente termina à noite ou durante a madrugada, no horário do Leste dos EUA. Se você jogou partidas hoje, elas podem aparecer em algumas classificações no mesmo dia, mas volte no dia seguinte para garantir que todas as classificações tenham sido atualizadas."
-        },
-        "7a3fe35939a8c9dc": {
-            "q": "O que as colunas Nível de Ranque e MMR da classificação mostram?",
-            "a": "O MMR depende da classificação que você está vendo:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Jogador</strong>: a pontuação geral de cada jogador neste modo de jogo, considerando todas as suas partidas.</li><li><strong>Herói</strong>: a pontuação de cada jogador com este herói específico, comparada com a de todos os outros que jogam com ele.</li><li><strong>Função</strong>: a pontuação de cada jogador nesta função, considerando suas partidas com qualquer herói dessa função.</li><li><strong>Mapa</strong>: a pontuação de cada jogador neste mapa específico, considerando suas partidas nele com qualquer herói.</li></ul>O Nível de Ranque é a liga em que esse MMR se encaixa entre os MMRs daquela classificação, então o nível em uma classificação de Herói é medido em relação ao MMR de herói de todos. A classificação continua sendo ordenada pela Pontuação HP, e não pelo MMR."
         },
         "28d6307fd55e9446": {
             "q": "Como posso apoiar o Heroes Profile?",

@@ -53,6 +53,10 @@ return [
                     'a' => 'Heroes Profile only contains games that have been uploaded to our system. If you haven\'t uploaded your replays, or only recently started uploading, older games won\'t appear. You can <a href="/Upload" class="link-text">upload past replay files manually</a>, or use the <a href="https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe" class="link-text">Heroes Profile Uploader</a> to auto-upload going forward. The uploader finds your replay files for you; on Windows, Heroes of the Storm keeps them in Documents\Heroes of the Storm\Accounts.',
                 ],
                 [
+                    'q' => 'Why isn\'t my profile up to date with my latest games?',
+                    'a' => 'Your profile only shows games that have been uploaded. Check that the <a href="/Upload" class="link">Heroes Profile Uploader</a> is running while you play, since it uploads each replay after the game ends, then give new uploads 5–10 minutes to process. If the uploader wasn\'t running, upload the missing replays by hand on the <a href="/Upload" class="link">Upload page</a>. Your newest games are listed first in your profile\'s Match History. Player Analytics sections such as Coaching are built once a day, so new games show up there the day after they are processed.',
+                ],
+                [
                     'q' => 'Is a game\'s date and time when it started or when it ended?',
                     'a' => 'When it ended. The time shown for a game comes from its replay file, which Heroes of the Storm saves at the end of the game, so a 25 minute game that started at 8:00 shows as 8:25.',
                 ],

@@ -69,6 +69,10 @@
             "q": "Comment rendre mon profil privé ?",
             "a": "Connectez-vous avec votre compte Battle.net, allez dans <a href=\"/Profile/Settings\" class=\"link-text\">Paramètres du profil</a> et réglez la Visibilité du compte sur Privé. Votre BattleTag apparaîtra toujours dans l'historique des parties des autres joueurs (puisqu'il fait partie du fichier de replay), mais votre page de profil ne sera pas accessible publiquement."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Pourquoi mon profil n'affiche-t-il pas mes dernières parties ?",
+            "a": "Votre profil n'affiche que les parties qui ont été envoyées. Vérifiez que l'<a href=\"/Upload\" class=\"link\">Outil d'envoi Heroes Profile</a> est en cours d'exécution pendant que vous jouez, car il envoie chaque replay à la fin de la partie. Laissez ensuite 5 à 10 minutes aux nouveaux envois pour être traités. Si l'outil d'envoi n'était pas lancé, envoyez manuellement les replays manquants depuis la <a href=\"/Upload\" class=\"link\">page Envoi</a>. Vos parties les plus récentes apparaissent en premier dans l'Historique des parties de votre profil. Les sections des Analyses du joueur, comme Coaching, sont générées une fois par jour. Les nouvelles parties y apparaissent donc le lendemain de leur traitement."
+        },
         "1e64e45e269cdb50": {
             "q": "Où l'outil d'envoi cherche-t-il mes replays ?",
             "a": "Dans le dossier de replays du jeu, qu'il trouve tout seul : sous Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, sous macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Pour utiliser ce dossier, laissez vide le champ <strong>Dossier des replays</strong> dans les Paramètres de l'outil d'envoi. Ne le remplissez que si le dossier a été déplacé, ou pour indiquer un dossier Accounts situé ailleurs. <strong>Parcourir...</strong> permet d'en choisir un et <strong>Utiliser le dossier par défaut</strong> rétablit le dossier d'origine. La ligne sous le champ indique si le dossier a été trouvé.<br><br>Sous Linux, le jeu tourne avec Wine ou Proton. Indiquez alors le préfixe dans lequel le jeu s'exécute (le dossier qui contient <code>drive_c</code>), un dossier Steam <code>compatdata/&lt;appid&gt;</code> ou directement le dossier Accounts."
@@ -137,14 +141,6 @@
             "q": "Pourquoi mon MMR a-t-il baissé après une victoire (ou augmenté après une défaite) ?",
             "a": "Le MMR Heroes Profile n'est pas une valeur qui augmente indéfiniment : il mesure votre niveau par rapport à celui de tous les autres joueurs. Si votre MMR a baissé après une victoire, c'est que le système a détecté que vous affrontiez des joueurs au MMR nettement inférieur au vôtre. L'algorithme voit un joueur au MMR élevé battre des adversaires au MMR faible et interprète cela comme le signe que votre note actuelle est peut-être trop haute : il la baisse donc légèrement. L'inverse est aussi vrai : perdre contre des joueurs au MMR bien plus élevé peut faire monter votre note. C'est voulu : le système cherche toujours la tranche à laquelle vous appartenez vraiment, pas seulement à vous récompenser pour vos victoires."
         },
-        "d9046734a5b347eb": {
-            "q": "Qu'est-ce que le MMR de héros ?",
-            "a": "Le MMR de héros est une note de MMR propre à chaque héros. Au lieu d'une note globale unique, vous avez un MMR différent pour chaque héros que vous jouez. Cette note vous compare aux performances des autres joueurs sur ce même héros. Être un joueur de haut niveau en Ligue du Nexus ne signifie pas automatiquement que vous avez un MMR de héros élevé sur un héros que vous jouez rarement."
-        },
-        "9bc29fd8e5aec4ad": {
-            "q": "Qu'est-ce que le MMR de carte ?",
-            "a": "Le MMR de carte est une note propre à chaque carte sur laquelle vous jouez, dans chaque mode de jeu, de la même manière que le MMR de héros est une note propre à chaque héros. Il indique vos performances sur cette carte par rapport aux autres joueurs. Vous le trouverez sur votre <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">page MMR</a> (sélectionnez Carte, puis une carte), sur vos pages de cartes, dans la variation du MMR HP de chaque partie et dans les <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classements</a> par carte. La Recherche de replays permet également de filtrer par MMR de carte HP et par rang."
-        },
         "676efd4401fe8e6a": {
             "q": "Qu'est-ce que le MMR du joueur ?",
             "a": "Le MMR du joueur est votre note globale dans chaque mode de jeu, calculée à partir de toutes les parties que vous y jouez. C'est le MMR affiché sur votre profil et utilisé pour les <a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">classements</a> des joueurs. Les MMR de héros, de rôle et de carte sont le même type de note, limité à un seul héros, rôle ou carte."
@@ -152,6 +148,14 @@
         "48d88981fdbad153": {
             "q": "Qu'est-ce que le MMR de rôle ?",
             "a": "Le MMR de rôle est une note propre à chaque rôle (Guerrier défensif, Guerrier offensif, Soigneur, Soutien, Assassin en mêlée et Assassin à distance), dans chaque mode de jeu. Il est calculé à partir des parties que vous jouez avec des héros de ce rôle. Il montre donc vos performances, par exemple en tant que Guerrier défensif, par rapport aux autres joueurs, quel que soit le guerrier défensif que vous choisissez. Vous le trouverez sur votre <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">page MMR</a> (sélectionnez Rôle, puis un rôle), dans la variation du MMR HP de chaque partie, et dans les <a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">classements</a> par rôle."
+        },
+        "d9046734a5b347eb": {
+            "q": "Qu'est-ce que le MMR de héros ?",
+            "a": "Le MMR de héros est une note de MMR propre à chaque héros. Au lieu d'une note globale unique, vous avez un MMR différent pour chaque héros que vous jouez. Cette note vous compare aux performances des autres joueurs sur ce même héros. Être un joueur de haut niveau en Ligue du Nexus ne signifie pas automatiquement que vous avez un MMR de héros élevé sur un héros que vous jouez rarement."
+        },
+        "9bc29fd8e5aec4ad": {
+            "q": "Qu'est-ce que le MMR de carte ?",
+            "a": "Le MMR de carte est une note propre à chaque carte sur laquelle vous jouez, dans chaque mode de jeu, de la même manière que le MMR de héros est une note propre à chaque héros. Il indique vos performances sur cette carte par rapport aux autres joueurs. Vous le trouverez sur votre <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">page MMR</a> (sélectionnez Carte, puis une carte), sur vos pages de cartes, dans la variation du MMR HP de chaque partie et dans les <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classements</a> par carte. La Recherche de replays permet également de filtrer par MMR de carte HP et par rang."
         },
         "4f0391d0e1d4e289": {
             "q": "Quelle est la fiabilité des données de Heroes Profile ?",
@@ -489,6 +493,10 @@
             "q": "Pourquoi Heroes Profile utilise-t-il la note HP plutôt que le MMR seul ?",
             "a": "Un classement basé uniquement sur le MMR a un défaut fondamental : une fois qu'un joueur atteint un MMR élevé, celui-ci ne bouge presque plus. Les mêmes comptes resteraient donc indéfiniment en tête de chaque classement, en particulier les smurfs, qui peuvent gonfler artificiellement leur MMR puis arrêter de jouer. La note HP corrige cela en tenant compte de l'activité à chaque saison. Si vous arrêtez de jouer, votre classement baisse même si votre MMR reste élevé. Il existe des moyens concrets de progresser : gagner plus de parties et jouer régulièrement tout au long de la saison."
         },
+        "7a3fe35939a8c9dc": {
+            "q": "Que montrent les colonnes Palier de rang et MMR du classement ?",
+            "a": "Le MMR dépend du classement que vous consultez :<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Joueur</strong> : la note globale de chaque joueur dans ce mode de jeu, calculée sur toutes ses parties.</li><li><strong>Héros</strong> : la note de chaque joueur sur ce héros précis, comparée à celle de tous les autres joueurs qui le jouent.</li><li><strong>Rôle</strong> : la note de chaque joueur dans ce rôle, calculée sur ses parties avec n'importe quel héros de ce rôle.</li><li><strong>Carte</strong> : la note de chaque joueur sur cette carte précise, calculée sur ses parties sur celle-ci avec n'importe quel héros.</li></ul>Le Palier de rang correspond à la ligue dans laquelle se situe ce MMR parmi les MMR de ce classement : le palier d'un classement Héros est donc établi par rapport au MMR de héros de tous les joueurs. Le classement reste néanmoins trié par Note HP, et non par MMR."
+        },
         "28e7c0cc886d0117": {
             "q": "Pourquoi puis-je filtrer les classements par taille du groupe ?",
             "a": "Une équipe constituée d'un groupe de 5 dispose d'un net avantage de coordination sur les joueurs solo. Les placer dans le même classement rend difficile pour les joueurs solo de rivaliser au sommet. Filtrer par taille du groupe (Solo, Duo, Trio, Quatuor, Groupe de 5 ou Tous) vous permet de voir votre rang face aux joueurs qui ont lancé leurs parties dans les mêmes conditions que vous. Les saisons antérieures à la saison 20 ne sont pas divisées par taille du groupe."
@@ -504,10 +512,6 @@
         "66f572dac82ba51d": {
             "q": "Quand les classements sont-ils mis à jour ?",
             "a": "Les classements sont recalculés une fois par jour, à partir de 4 h du matin, heure de l'Est. Le calcul prend environ 16 à 20 heures pour l'ensemble des types de classements, il se termine donc généralement en soirée ou pendant la nuit, heure de l'Est. Si vous avez joué des parties aujourd'hui, elles peuvent apparaître dans certains classements le jour même, mais revenez le lendemain pour vous assurer que tous les classements ont bien été mis à jour."
-        },
-        "7a3fe35939a8c9dc": {
-            "q": "Que montrent les colonnes Palier de rang et MMR du classement ?",
-            "a": "Le MMR dépend du classement que vous consultez :<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Joueur</strong> : la note globale de chaque joueur dans ce mode de jeu, calculée sur toutes ses parties.</li><li><strong>Héros</strong> : la note de chaque joueur sur ce héros précis, comparée à celle de tous les autres joueurs qui le jouent.</li><li><strong>Rôle</strong> : la note de chaque joueur dans ce rôle, calculée sur ses parties avec n'importe quel héros de ce rôle.</li><li><strong>Carte</strong> : la note de chaque joueur sur cette carte précise, calculée sur ses parties sur celle-ci avec n'importe quel héros.</li></ul>Le Palier de rang correspond à la ligue dans laquelle se situe ce MMR parmi les MMR de ce classement : le palier d'un classement Héros est donc établi par rapport au MMR de héros de tous les joueurs. Le classement reste néanmoins trié par Note HP, et non par MMR."
         },
         "28d6307fd55e9446": {
             "q": "Comment puis-je soutenir Heroes Profile ?",

@@ -69,6 +69,10 @@
             "q": "Come rendo privato il mio profilo?",
             "a": "Accedi con il tuo account Battle.net, vai nelle <a href=\"/Profile/Settings\" class=\"link-text\">Impostazioni profilo</a> e imposta la Visibilità dell'account su Privato. Il tuo BattleTag comparirà comunque nella cronologia partite degli altri giocatori (perché fa parte del file replay), ma la pagina del tuo profilo non sarà accessibile pubblicamente."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Perché il mio profilo non è aggiornato con le mie ultime partite?",
+            "a": "Il tuo profilo mostra solo le partite che sono state caricate. Verifica che il <a href=\"/Upload\" class=\"link\">Caricatore di Heroes Profile</a> sia in esecuzione mentre giochi, poiché carica ogni replay al termine della partita, quindi attendi 5–10 minuti affinché i nuovi caricamenti vengano elaborati. Se il caricatore non era in esecuzione, carica manualmente i replay mancanti nella <a href=\"/Upload\" class=\"link\">pagina Carica</a>. Le tue partite più recenti sono elencate per prime nella Cronologia partite del tuo profilo. Le sezioni di Analisi giocatore, come Coaching, vengono generate una volta al giorno, quindi le nuove partite vi compaiono il giorno dopo essere state elaborate."
+        },
         "1e64e45e269cdb50": {
             "q": "Dove cerca i miei replay il caricatore?",
             "a": "Nella cartella dei replay del gioco, che trova da solo: su Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, su macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Per usare quella cartella, lascia vuoto il campo <strong>Cartella dei replay</strong> nelle Impostazioni del caricatore. Compilalo solo se la cartella è stata spostata o se vuoi indicare una cartella Accounts in un'altra posizione. <strong>Sfoglia...</strong> ne seleziona una e <strong>Usa predefinita</strong> ripristina quella originale. La riga sotto il campo indica se la cartella è stata trovata.<br><br>Su Linux il gioco gira tramite Wine o Proton. In questo caso indica il prefisso in cui gira il gioco (la cartella che contiene <code>drive_c</code>), una cartella <code>compatdata/&lt;appid&gt;</code> di Steam oppure direttamente la cartella Accounts."
@@ -137,14 +141,6 @@
             "q": "Perché il mio MMR è sceso dopo una vittoria (o salito dopo una sconfitta)?",
             "a": "L'MMR di Heroes Profile non è un valore che cresce all'infinito: misura la tua abilità rispetto a tutti gli altri. Se il tuo MMR è sceso dopo una vittoria, significa che il sistema ha rilevato che giocavi contro avversari con un MMR molto più basso del tuo. L'algoritmo vede un giocatore con MMR alto che vince contro avversari con MMR basso e lo interpreta come un segnale che il tuo punteggio attuale potrebbe essere troppo alto, quindi lo abbassa leggermente. Vale anche il contrario: perdere contro giocatori con MMR molto più alto può far salire il tuo punteggio. È voluto: il sistema cerca sempre di trovare la fascia a cui appartieni davvero, non solo di premiarti per le vittorie."
         },
-        "d9046734a5b347eb": {
-            "q": "Cos'è l'MMR eroe?",
-            "a": "L'MMR eroe è un punteggio MMR specifico per ciascun eroe. Invece di un unico punteggio complessivo, hai un MMR diverso per ogni eroe che giochi. Questo punteggio ti confronta con il rendimento degli altri giocatori con lo stesso eroe. Essere un giocatore di alto livello nella Lega della Tempesta non significa automaticamente avere un MMR eroe alto con un eroe che giochi di rado."
-        },
-        "9bc29fd8e5aec4ad": {
-            "q": "Cos'è l'MMR mappa?",
-            "a": "L'MMR mappa è una valutazione per ogni mappa su cui giochi, in ciascuna modalità di gioco, così come l'MMR eroe è una valutazione per ogni eroe. Mostra il tuo rendimento su quella mappa rispetto agli altri giocatori. Lo trovi nella tua <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">pagina MMR</a> (scegli Mappa e una mappa), nelle tue pagine delle mappe, nella variazione MMR HP di ogni partita e nelle <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classifiche</a> per mappa. Anche la Ricerca replay consente di filtrare per MMR mappa HP e posizione."
-        },
         "676efd4401fe8e6a": {
             "q": "Cos'è l'MMR giocatore?",
             "a": "L'MMR giocatore è la tua valutazione complessiva in ciascuna modalità di gioco, calcolata su tutte le partite che giochi in quella modalità. È l'MMR mostrato sul tuo profilo e utilizzato per le <a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">classifiche</a> dei giocatori. L'MMR eroe, l'MMR ruolo e l'MMR mappa sono lo stesso tipo di valutazione, ma limitati a un singolo eroe, ruolo o mappa."
@@ -152,6 +148,14 @@
         "48d88981fdbad153": {
             "q": "Cos'è l'MMR ruolo?",
             "a": "L'MMR ruolo è una valutazione per ciascun ruolo (Difensore, Combattente, Guaritore, Supporto, Assassino (Mischia) e Assassino (Distanza)), in ciascuna modalità di gioco. Deriva dalle partite che giochi con gli eroi di quel ruolo, quindi mostra come te la cavi, ad esempio, come Difensore rispetto agli altri giocatori, indipendentemente dal difensore che scegli. Puoi trovarlo nella tua <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">pagina MMR</a> (seleziona Ruolo e un ruolo), nella variazione MMR HP di ogni partita e nelle <a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">classifiche</a> per ruolo."
+        },
+        "d9046734a5b347eb": {
+            "q": "Cos'è l'MMR eroe?",
+            "a": "L'MMR eroe è un punteggio MMR specifico per ciascun eroe. Invece di un unico punteggio complessivo, hai un MMR diverso per ogni eroe che giochi. Questo punteggio ti confronta con il rendimento degli altri giocatori con lo stesso eroe. Essere un giocatore di alto livello nella Lega della Tempesta non significa automaticamente avere un MMR eroe alto con un eroe che giochi di rado."
+        },
+        "9bc29fd8e5aec4ad": {
+            "q": "Cos'è l'MMR mappa?",
+            "a": "L'MMR mappa è una valutazione per ogni mappa su cui giochi, in ciascuna modalità di gioco, così come l'MMR eroe è una valutazione per ogni eroe. Mostra il tuo rendimento su quella mappa rispetto agli altri giocatori. Lo trovi nella tua <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">pagina MMR</a> (scegli Mappa e una mappa), nelle tue pagine delle mappe, nella variazione MMR HP di ogni partita e nelle <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">classifiche</a> per mappa. Anche la Ricerca replay consente di filtrare per MMR mappa HP e posizione."
         },
         "4f0391d0e1d4e289": {
             "q": "Quanto sono precisi i dati di Heroes Profile?",
@@ -489,6 +493,10 @@
             "q": "Perché Heroes Profile usa il punteggio HP invece di mostrare solo l'MMR?",
             "a": "Una classifica basata solo sull'MMR ha un difetto di fondo: una volta che un giocatore raggiunge un MMR alto, questo cambia appena. Di conseguenza gli stessi account resterebbero in cima a ogni classifica a tempo indefinito, soprattutto gli smurf, che possono gonfiare artificialmente l'MMR e poi smettere di giocare. Il punteggio HP risolve il problema tenendo conto dell'attività di gioco in ogni stagione. Se smetti di giocare, la tua posizione scende anche se il tuo MMR resta alto. Per salire ci sono cose concrete che puoi fare: vincere più partite e giocare con costanza durante tutta la stagione."
         },
+        "7a3fe35939a8c9dc": {
+            "q": "Cosa mostrano le colonne Fascia di lega e MMR nella classifica?",
+            "a": "L'MMR dipende dalla classifica che stai consultando:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Giocatore</strong>: la valutazione complessiva di ogni giocatore in questa modalità di gioco, calcolata su tutte le sue partite.</li><li><strong>Eroe</strong>: la valutazione di ogni giocatore con questo specifico eroe, confrontata con quella di tutti gli altri che lo giocano.</li><li><strong>Ruolo</strong>: la valutazione di ogni giocatore in questo ruolo, calcolata sulle sue partite con qualsiasi eroe di quel ruolo.</li><li><strong>Mappa</strong>: la valutazione di ogni giocatore su questa specifica mappa, calcolata sulle sue partite giocate lì con qualsiasi eroe.</li></ul>La Fascia di lega è la lega in cui rientra quell'MMR rispetto agli MMR di quella classifica, quindi la fascia di una classifica Eroe viene misurata rispetto all'MMR eroe di tutti i giocatori. La classifica è comunque ordinata in base al Punteggio HP, non all'MMR."
+        },
         "28e7c0cc886d0117": {
             "q": "Perché posso filtrare le classifiche per dimensione del gruppo?",
             "a": "Un gruppo da 5 precostituito ha un notevole vantaggio di coordinazione rispetto ai giocatori in solitaria. Inserirli nella stessa classifica rende difficile per i giocatori in solitaria competere per le prime posizioni. Filtrare per dimensione del gruppo (In solitaria, Coppia, Trio, Quartetto, Gruppo da 5 o Tutti) ti permette di vedere la tua posizione rispetto ai giocatori che sono entrati in coda nelle tue stesse condizioni. Le stagioni precedenti alla stagione 20 non sono suddivise per dimensione del gruppo."
@@ -504,10 +512,6 @@
         "66f572dac82ba51d": {
             "q": "Quando vengono aggiornate le classifiche?",
             "a": "Le classifiche vengono ricalcolate una volta al giorno, a partire dalle 4 del mattino (ora della costa orientale degli Stati Uniti). Il calcolo richiede circa 16-20 ore per tutti i tipi di classifica, quindi di solito termina in serata o durante la notte, sempre secondo l'ora della costa orientale. Se hai giocato delle partite oggi, potrebbero comparire in alcune classifiche già in giornata, ma ricontrolla il giorno successivo per essere sicuro che tutte le classifiche siano state aggiornate."
-        },
-        "7a3fe35939a8c9dc": {
-            "q": "Cosa mostrano le colonne Fascia di lega e MMR nella classifica?",
-            "a": "L'MMR dipende dalla classifica che stai consultando:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Giocatore</strong>: la valutazione complessiva di ogni giocatore in questa modalità di gioco, calcolata su tutte le sue partite.</li><li><strong>Eroe</strong>: la valutazione di ogni giocatore con questo specifico eroe, confrontata con quella di tutti gli altri che lo giocano.</li><li><strong>Ruolo</strong>: la valutazione di ogni giocatore in questo ruolo, calcolata sulle sue partite con qualsiasi eroe di quel ruolo.</li><li><strong>Mappa</strong>: la valutazione di ogni giocatore su questa specifica mappa, calcolata sulle sue partite giocate lì con qualsiasi eroe.</li></ul>La Fascia di lega è la lega in cui rientra quell'MMR rispetto agli MMR di quella classifica, quindi la fascia di una classifica Eroe viene misurata rispetto all'MMR eroe di tutti i giocatori. La classifica è comunque ordinata in base al Punteggio HP, non all'MMR."
         },
         "28d6307fd55e9446": {
             "q": "Come posso supportare Heroes Profile?",
