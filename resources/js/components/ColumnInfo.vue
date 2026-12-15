@@ -35,5 +35,18 @@ export default {
       open: false,
     };
   },
+  mounted() {
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this.handleClickOutside);
+  },
+  methods: {
+    handleClickOutside(event) {
+      if (this.open && !this.$el.contains(event.target)) {
+        this.open = false;
+      }
+    },
+  },
 };
 </script>
