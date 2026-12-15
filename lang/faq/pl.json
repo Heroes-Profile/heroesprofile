@@ -53,6 +53,10 @@
             "q": "Dlaczego nie widzę wszystkich moich meczów?",
             "a": "Heroes Profile zawiera wyłącznie mecze, które zostały przesłane do naszego systemu. Jeśli nie przesyłasz swoich powtórek albo robisz to dopiero od niedawna, starsze mecze nie będą widoczne. Możesz <a href=\"/Upload\" class=\"link-text\">ręcznie przesłać wcześniejsze pliki powtórek</a> lub skorzystać z <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a>, aby od teraz przesyłać je automatycznie. Przesyłarka sama odnajdzie pliki Twoich powtórek. W systemie Windows Heroes of the Storm przechowuje je w folderze Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Dlaczego mój profil nie pokazuje moich najnowszych meczów?",
+            "a": "Twój profil pokazuje tylko mecze, które zostały przesłane. Upewnij się, że <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> działa podczas gry, ponieważ przesyła każdą powtórkę po zakończeniu meczu. Następnie odczekaj 5–10 minut, aż nowo przesłane powtórki zostaną przetworzone. Jeśli program nie był uruchomiony, prześlij brakujące powtórki ręcznie na <a href=\"/Upload\" class=\"link\">stronie Prześlij</a>. Najnowsze mecze są wyświetlane jako pierwsze w Historii meczów w Twoim profilu. Sekcje Analityki gracza, takie jak Coaching, są aktualizowane raz dziennie, więc nowe mecze pojawiają się tam dzień po ich przetworzeniu."
+        },
         "9ea212dc517ae501": {
             "q": "Czy data i godzina meczu oznaczają jego początek, czy koniec?",
             "a": "Koniec. Czas meczu pochodzi z pliku powtórki, który Heroes of the Storm zapisuje po zakończeniu meczu, więc 25-minutowy mecz rozpoczęty o 8:00 będzie widoczny jako 8:25."
@@ -65,13 +69,13 @@
             "q": "Czy przesyłarka działa na macOS lub Linuksie?",
             "a": "Tak. Przesyłarka to jedna aplikacja dla Windows, macOS i Linuksa. Pliki do pobrania dla każdego systemu znajdziesz na <a href=\"/Upload\" class=\"link-text\">stronie przesyłania</a>, a <a href=\"/Upload/Uploader\" class=\"link-text\">strona przesyłarki</a> opisuje, co się zmieniło i jak przejść ze starej przesyłarki dla Windows."
         },
-        "2e4472bc0e93d119": {
-            "q": "Jak ustawić profil jako prywatny?",
-            "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link-text\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatne. Twój BattleTag nadal będzie widoczny w historii meczów innych graczy (ponieważ jest częścią pliku powtórki), ale Twoja strona profilu nie będzie publicznie dostępna."
+        "fb81731234e9463a": {
+            "q": "Jak ustawić mój profil jako prywatny?",
+            "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link-text\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatny. Twoja strona profilu będzie wtedy zamknięta dla wszystkich oprócz Ciebie. W meczach innych graczy Twój bohater i statystyki nadal będą widoczne, ale w miejscu Twojego BattleTagu będzie puste pole."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Dlaczego mój profil nie pokazuje moich najnowszych meczów?",
-            "a": "Twój profil pokazuje tylko mecze, które zostały przesłane. Upewnij się, że <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> działa podczas gry, ponieważ przesyła każdą powtórkę po zakończeniu meczu. Następnie odczekaj 5–10 minut, aż nowo przesłane powtórki zostaną przetworzone. Jeśli program nie był uruchomiony, prześlij brakujące powtórki ręcznie na <a href=\"/Upload\" class=\"link\">stronie Prześlij</a>. Najnowsze mecze są wyświetlane jako pierwsze w Historii meczów w Twoim profilu. Sekcje Analityki gracza, takie jak Coaching, są aktualizowane raz dziennie, więc nowe mecze pojawiają się tam dzień po ich przetworzeniu."
+        "bf7cf723783f2e49": {
+            "q": "Dlaczego nazwa gracza jest pusta?",
+            "a": "Konto tego gracza jest ukryte w Heroes Profile z jednego z dwóch powodów:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Gracz ustawił swój profil jako prywatny w ustawieniach.</li><li>Konto zostało zbanowane w serwisie.</li></ul><p class=\"mt-2\">Mecze tego gracza nadal są liczone, a jego bohater i statystyki wciąż są widoczne. Jednak wszędzie tam, gdzie pojawiłby się jego BattleTag (strony meczów, historia meczów, Wyszukiwanie powtórek, lobby przed meczem), pole pozostaje puste, a jego nazwa nie prowadzi do profilu. Gracz jest również pomijany w rankingach i na listach Przyjaciele i wrogowie. Gracz z prywatnym profilem po zalogowaniu nadal widzi swoją nazwę.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Gdzie przesyłarka szuka moich replayów?",

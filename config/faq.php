@@ -70,7 +70,11 @@ return [
                 ],
                 [
                     'q' => 'How do I make my profile private?',
-                    'a' => 'Log in with your Battle.net account, go to <a href="/Profile/Settings" class="link-text">Profile Settings</a>, and set your Account Visibility to Private. Your BattleTag will still appear in other players\' match history (since it is part of the replay file), but your individual profile page will not be publicly accessible.',
+                    'a' => 'Log in with your Battle.net account, go to <a href="/Profile/Settings" class="link-text">Profile Settings</a>, and set your Account Visibility to Private. Your profile page is then closed to everyone but you, and in other players\' games your hero and stats still show but your BattleTag is left blank.',
+                ],
+                [
+                    'q' => 'Why is a player\'s name blank?',
+                    'a' => 'Their account is hidden on Heroes Profile, for one of two reasons:<ul class="list-disc list-inside mt-2 space-y-1"><li>They made their profile private in their settings.</li><li>The account was banned from the site.</li></ul><p class="mt-2">Their games still count and their hero and stats still show, but wherever their BattleTag would appear (match pages, match history, Replay Search, the pre-match lobby) it is left blank, and their name doesn\'t link to a profile. They are also left out of leaderboards and Friends &amp; Foes lists. A private player still sees their own name when logged in.</p>',
                 ],
             ],
         ],

@@ -53,6 +53,10 @@
             "q": "Warum werden nicht alle meine Spiele angezeigt?",
             "a": "Heroes Profile enthält nur Spiele, die in unser System hochgeladen wurden. Wenn du deine Replays nicht hochgeladen hast oder erst vor Kurzem mit dem Hochladen begonnen hast, werden ältere Spiele nicht angezeigt. Du kannst <a href=\"/Upload\" class=\"link-text\">frühere Replay-Dateien manuell hochladen</a> oder den <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a> verwenden, um künftige Spiele automatisch hochzuladen. Der Uploader findet deine Replay-Dateien für dich; unter Windows speichert Heroes of the Storm sie in Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Warum ist mein Profil nicht auf dem neuesten Stand mit meinen letzten Spielen?",
+            "a": "Dein Profil zeigt nur Spiele an, die hochgeladen wurden. Prüfe, ob der <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> läuft, während du spielst, denn er lädt jedes Replay nach Spielende hoch. Gib neuen Uploads dann 5–10 Minuten Zeit zur Verarbeitung. Falls der Uploader nicht lief, lade die fehlenden Replays manuell auf der <a href=\"/Upload\" class=\"link\">Seite „Hochladen“</a> hoch. Deine neuesten Spiele werden im Spielverlauf deines Profils zuerst angezeigt. Bereiche der Spieleranalysen wie Coaching werden einmal am Tag erstellt, daher erscheinen neue Spiele dort erst am Tag, nachdem sie verarbeitet wurden."
+        },
         "9ea212dc517ae501": {
             "q": "Zeigen Datum und Uhrzeit eines Spiels den Beginn oder das Ende?",
             "a": "Das Ende. Die angezeigte Zeit stammt aus der Replay-Datei, die Heroes of the Storm am Ende des Spiels speichert. Ein 25-minütiges Spiel, das um 8:00 Uhr begann, wird also mit 8:25 Uhr angezeigt."
@@ -65,13 +69,13 @@
             "q": "Funktioniert der Uploader unter macOS oder Linux?",
             "a": "Ja. Der Uploader ist eine einzige App für Windows, macOS und Linux. Die Downloads für alle Systeme findest du auf der <a href=\"/Upload\" class=\"link-text\">Upload-Seite</a>. Auf <a href=\"/Upload/Uploader\" class=\"link-text\">der Uploader-Seite</a> erfährst du, was sich geändert hat und wie du vom alten Windows-Uploader umsteigst."
         },
-        "2e4472bc0e93d119": {
+        "fb81731234e9463a": {
             "q": "Wie mache ich mein Profil privat?",
-            "a": "Melde dich mit deinem Battle.net-Account an, öffne die <a href=\"/Profile/Settings\" class=\"link-text\">Profileinstellungen</a> und stelle die Sichtbarkeit des Accounts auf „Privat“. Dein BattleTag erscheint weiterhin im Spielverlauf anderer Spieler, da er Teil der Replay-Datei ist. Deine eigene Profilseite ist dann aber nicht mehr öffentlich zugänglich."
+            "a": "Melde dich mit deinem Battle.net-Account an, öffne die <a href=\"/Profile/Settings\" class=\"link-text\">Profileinstellungen</a> und stelle die Sichtbarkeit des Accounts auf „Privat“. Deine Profilseite ist dann für alle außer dir geschlossen. In den Spielen anderer Spieler werden dein Held und deine Statistiken weiterhin angezeigt, dein BattleTag bleibt jedoch leer."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Warum ist mein Profil nicht auf dem neuesten Stand mit meinen letzten Spielen?",
-            "a": "Dein Profil zeigt nur Spiele an, die hochgeladen wurden. Prüfe, ob der <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> läuft, während du spielst, denn er lädt jedes Replay nach Spielende hoch. Gib neuen Uploads dann 5–10 Minuten Zeit zur Verarbeitung. Falls der Uploader nicht lief, lade die fehlenden Replays manuell auf der <a href=\"/Upload\" class=\"link\">Seite „Hochladen“</a> hoch. Deine neuesten Spiele werden im Spielverlauf deines Profils zuerst angezeigt. Bereiche der Spieleranalysen wie Coaching werden einmal am Tag erstellt, daher erscheinen neue Spiele dort erst am Tag, nachdem sie verarbeitet wurden."
+        "bf7cf723783f2e49": {
+            "q": "Warum ist der Name eines Spielers leer?",
+            "a": "Der Account dieses Spielers ist auf Heroes Profile aus einem von zwei Gründen ausgeblendet:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Der Spieler hat sein Profil in seinen Einstellungen auf privat gestellt.</li><li>Der Account wurde von der Seite gebannt.</li></ul><p class=\"mt-2\">Seine Spiele zählen weiterhin, und sein Held und seine Statistiken werden weiterhin angezeigt. Überall dort, wo sein BattleTag erscheinen würde (Spielseiten, Spielverlauf, Replay-Suche, Lobby vor dem Spiel), bleibt dieser jedoch leer, und sein Name verlinkt nicht auf ein Profil. Außerdem taucht er nicht in den Bestenlisten und in den Listen „Freunde und Feinde“ auf. Ein privater Spieler sieht seinen eigenen Namen weiterhin, wenn er angemeldet ist.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Wo sucht der Uploader nach meinen Replays?",

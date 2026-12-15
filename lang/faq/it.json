@@ -53,6 +53,10 @@
             "q": "Perché non vedo tutte le mie partite?",
             "a": "Heroes Profile contiene solo le partite caricate nel nostro sistema. Se non hai caricato i tuoi replay, o hai iniziato a farlo da poco, le partite più vecchie non compariranno. Puoi <a href=\"/Upload\" class=\"link-text\">caricare manualmente i file dei replay passati</a> oppure usare il <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Caricatore di Heroes Profile</a> per caricarli automaticamente d'ora in poi. Il caricatore trova i file dei replay al posto tuo; su Windows, Heroes of the Storm li salva in Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Perché il mio profilo non è aggiornato con le mie ultime partite?",
+            "a": "Il tuo profilo mostra solo le partite che sono state caricate. Verifica che il <a href=\"/Upload\" class=\"link\">Caricatore di Heroes Profile</a> sia in esecuzione mentre giochi, poiché carica ogni replay al termine della partita, quindi attendi 5–10 minuti affinché i nuovi caricamenti vengano elaborati. Se il caricatore non era in esecuzione, carica manualmente i replay mancanti nella <a href=\"/Upload\" class=\"link\">pagina Carica</a>. Le tue partite più recenti sono elencate per prime nella Cronologia partite del tuo profilo. Le sezioni di Analisi giocatore, come Coaching, vengono generate una volta al giorno, quindi le nuove partite vi compaiono il giorno dopo essere state elaborate."
+        },
         "9ea212dc517ae501": {
             "q": "La data e l'ora di una partita indicano quando è iniziata o quando è finita?",
             "a": "Quando è finita. L'orario mostrato per una partita proviene dal suo file replay, che Heroes of the Storm salva alla fine della partita, quindi una partita di 25 minuti iniziata alle 8:00 viene mostrata alle 8:25."
@@ -65,13 +69,13 @@
             "q": "Il caricatore funziona su macOS o Linux?",
             "a": "Sì. Il caricatore è un'unica app per Windows, macOS e Linux. I download per ciascun sistema si trovano nella <a href=\"/Upload\" class=\"link-text\">pagina di caricamento</a>, mentre <a href=\"/Upload/Uploader\" class=\"link-text\">la pagina del caricatore</a> spiega cosa è cambiato e come passare dal vecchio caricatore per Windows."
         },
-        "2e4472bc0e93d119": {
-            "q": "Come rendo privato il mio profilo?",
-            "a": "Accedi con il tuo account Battle.net, vai nelle <a href=\"/Profile/Settings\" class=\"link-text\">Impostazioni profilo</a> e imposta la Visibilità dell'account su Privato. Il tuo BattleTag comparirà comunque nella cronologia partite degli altri giocatori (perché fa parte del file replay), ma la pagina del tuo profilo non sarà accessibile pubblicamente."
+        "fb81731234e9463a": {
+            "q": "Come posso rendere privato il mio profilo?",
+            "a": "Accedi con il tuo account Battle.net, vai su <a href=\"/Profile/Settings\" class=\"link-text\">Impostazioni profilo</a> e imposta la Visibilità dell'account su Privato. La pagina del tuo profilo sarà così visibile solo a te. Nelle partite degli altri giocatori il tuo eroe e le tue statistiche resteranno visibili, ma il tuo BattleTag non verrà mostrato."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Perché il mio profilo non è aggiornato con le mie ultime partite?",
-            "a": "Il tuo profilo mostra solo le partite che sono state caricate. Verifica che il <a href=\"/Upload\" class=\"link\">Caricatore di Heroes Profile</a> sia in esecuzione mentre giochi, poiché carica ogni replay al termine della partita, quindi attendi 5–10 minuti affinché i nuovi caricamenti vengano elaborati. Se il caricatore non era in esecuzione, carica manualmente i replay mancanti nella <a href=\"/Upload\" class=\"link\">pagina Carica</a>. Le tue partite più recenti sono elencate per prime nella Cronologia partite del tuo profilo. Le sezioni di Analisi giocatore, come Coaching, vengono generate una volta al giorno, quindi le nuove partite vi compaiono il giorno dopo essere state elaborate."
+        "bf7cf723783f2e49": {
+            "q": "Perché il nome di un giocatore non viene mostrato?",
+            "a": "Il suo account è nascosto su Heroes Profile per uno di questi due motivi:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Ha reso privato il proprio profilo nelle impostazioni.</li><li>L'account è stato bannato dal sito.</li></ul><p class=\"mt-2\">Le sue partite vengono comunque conteggiate e il suo eroe e le sue statistiche restano visibili. Ovunque dovrebbe comparire il suo BattleTag (pagine delle partite, cronologia partite, Ricerca replay, lobby pre-partita) il campo resta vuoto e il nome non rimanda a nessun profilo. Il giocatore viene inoltre escluso dalle classifiche e dagli elenchi Amici e nemici. Un giocatore con profilo privato vede comunque il proprio nome quando ha effettuato l'accesso.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Dove cerca i miei replay il caricatore?",

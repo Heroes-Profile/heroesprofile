@@ -53,6 +53,10 @@
             "q": "¿Por qué no aparecen todas mis partidas?",
             "a": "Heroes Profile solo contiene las partidas que se han subido a nuestro sistema. Si no has subido tus repeticiones, o has empezado a subirlas hace poco, las partidas más antiguas no aparecerán. Puedes <a href=\"/Upload\" class=\"link-text\">subir manualmente archivos de repeticiones anteriores</a> o usar el <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Cargador de Heroes Profile</a> para subirlas automáticamente a partir de ahora. El cargador encuentra tus archivos de repeticiones por ti; en Windows, Heroes of the Storm los guarda en Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "¿Por qué mi perfil no está actualizado con mis últimas partidas?",
+            "a": "Tu perfil solo muestra las partidas que se han subido. Comprueba que el <a href=\"/Upload\" class=\"link\">Cargador de Heroes Profile</a> esté en ejecución mientras juegas, ya que sube cada repetición cuando termina la partida, y después espera entre 5 y 10 minutos a que se procesen las nuevas subidas. Si el cargador no estaba en ejecución, sube manualmente las repeticiones que falten en la <a href=\"/Upload\" class=\"link\">página de subida</a>. Tus partidas más recientes aparecen en primer lugar en el Historial de partidas de tu perfil. Las secciones de Análisis de jugador, como Entrenamiento, se generan una vez al día, así que las nuevas partidas aparecerán ahí al día siguiente de que se procesen."
+        },
         "9ea212dc517ae501": {
             "q": "¿La fecha y hora de una partida corresponden a cuando empezó o a cuando terminó?",
             "a": "A cuando terminó. La hora que se muestra para una partida procede de su archivo de repetición, que Heroes of the Storm guarda al final de la partida, así que una partida de 25 minutos que empezó a las 8:00 aparece como 8:25."
@@ -65,13 +69,13 @@
             "q": "¿El cargador funciona en macOS o Linux?",
             "a": "Sí. El cargador es una sola aplicación para Windows, macOS y Linux. Las descargas para cada sistema están en la <a href=\"/Upload\" class=\"link-text\">página de subida</a>, y en <a href=\"/Upload/Uploader\" class=\"link-text\">la página del cargador</a> se explica qué ha cambiado y cómo pasar desde el antiguo cargador de Windows."
         },
-        "2e4472bc0e93d119": {
-            "q": "¿Cómo hago privado mi perfil?",
-            "a": "Inicia sesión con tu cuenta de Battle.net, ve a <a href=\"/Profile/Settings\" class=\"link-text\">Ajustes del perfil</a> y cambia la visibilidad de la cuenta a Privada. Tu BattleTag seguirá apareciendo en el historial de partidas de otros jugadores (ya que forma parte del archivo de repetición), pero tu página de perfil no será accesible públicamente."
+        "fb81731234e9463a": {
+            "q": "¿Cómo hago que mi perfil sea privado?",
+            "a": "Inicia sesión con tu cuenta de Battle.net, ve a <a href=\"/Profile/Settings\" class=\"link-text\">Ajustes del perfil</a> y cambia la Visibilidad de la cuenta a Privado. A partir de entonces, la página de tu perfil quedará cerrada para todos excepto para ti y, en las partidas de otros jugadores, tu héroe y tus estadísticas seguirán apareciendo, pero tu BattleTag se mostrará en blanco."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "¿Por qué mi perfil no está actualizado con mis últimas partidas?",
-            "a": "Tu perfil solo muestra las partidas que se han subido. Comprueba que el <a href=\"/Upload\" class=\"link\">Cargador de Heroes Profile</a> esté en ejecución mientras juegas, ya que sube cada repetición cuando termina la partida, y después espera entre 5 y 10 minutos a que se procesen las nuevas subidas. Si el cargador no estaba en ejecución, sube manualmente las repeticiones que falten en la <a href=\"/Upload\" class=\"link\">página de subida</a>. Tus partidas más recientes aparecen en primer lugar en el Historial de partidas de tu perfil. Las secciones de Análisis de jugador, como Entrenamiento, se generan una vez al día, así que las nuevas partidas aparecerán ahí al día siguiente de que se procesen."
+        "bf7cf723783f2e49": {
+            "q": "¿Por qué el nombre de un jugador aparece en blanco?",
+            "a": "Su cuenta está oculta en Heroes Profile por uno de estos dos motivos:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Ha configurado su perfil como privado en sus ajustes.</li><li>La cuenta ha sido baneada del sitio.</li></ul><p class=\"mt-2\">Sus partidas siguen contando y su héroe y sus estadísticas siguen apareciendo, pero allí donde aparecería su BattleTag (páginas de partidas, historial de partidas, Búsqueda de repeticiones, sala antes de la partida) se muestra en blanco, y su nombre no enlaza a ningún perfil. Tampoco aparece en las clasificaciones ni en las listas de Amigos y enemigos. Un jugador con perfil privado sigue viendo su propio nombre cuando ha iniciado sesión.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "¿Dónde busca el cargador mis repeticiones?",

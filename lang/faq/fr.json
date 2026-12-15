@@ -53,6 +53,10 @@
             "q": "Pourquoi toutes mes parties n'apparaissent-elles pas ?",
             "a": "Heroes Profile ne contient que les parties qui ont été envoyées sur notre système. Si vous n'avez pas envoyé vos replays, ou si vous n'avez commencé à les envoyer que récemment, vos anciennes parties n'apparaîtront pas. Vous pouvez <a href=\"/Upload\" class=\"link-text\">envoyer manuellement vos anciens fichiers de replay</a>, ou utiliser l'<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Outil d'envoi Heroes Profile</a> pour les envoyer automatiquement à l'avenir. L'outil d'envoi trouve vos fichiers de replay pour vous ; sous Windows, Heroes of the Storm les enregistre dans Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Pourquoi mon profil n'affiche-t-il pas mes dernières parties ?",
+            "a": "Votre profil n'affiche que les parties qui ont été envoyées. Vérifiez que l'<a href=\"/Upload\" class=\"link\">Outil d'envoi Heroes Profile</a> est en cours d'exécution pendant que vous jouez, car il envoie chaque replay à la fin de la partie. Laissez ensuite 5 à 10 minutes aux nouveaux envois pour être traités. Si l'outil d'envoi n'était pas lancé, envoyez manuellement les replays manquants depuis la <a href=\"/Upload\" class=\"link\">page Envoi</a>. Vos parties les plus récentes apparaissent en premier dans l'Historique des parties de votre profil. Les sections des Analyses du joueur, comme Coaching, sont générées une fois par jour. Les nouvelles parties y apparaissent donc le lendemain de leur traitement."
+        },
         "9ea212dc517ae501": {
             "q": "La date et l'heure d'une partie correspondent-elles à son début ou à sa fin ?",
             "a": "À sa fin. L'heure affichée pour une partie provient de son fichier de replay, que Heroes of the Storm enregistre à la fin de la partie : une partie de 25 minutes commencée à 8 h 00 s'affiche donc à 8 h 25."
@@ -65,13 +69,13 @@
             "q": "L'outil d'envoi fonctionne-t-il sous macOS ou Linux ?",
             "a": "Oui. L'outil d'envoi est une seule application pour Windows, macOS et Linux. Les téléchargements pour chaque système se trouvent sur la <a href=\"/Upload\" class=\"link-text\">page d'envoi</a>, et <a href=\"/Upload/Uploader\" class=\"link-text\">la page de l'outil d'envoi</a> présente les nouveautés et explique comment passer de l'ancien outil Windows."
         },
-        "2e4472bc0e93d119": {
+        "fb81731234e9463a": {
             "q": "Comment rendre mon profil privé ?",
-            "a": "Connectez-vous avec votre compte Battle.net, allez dans <a href=\"/Profile/Settings\" class=\"link-text\">Paramètres du profil</a> et réglez la Visibilité du compte sur Privé. Votre BattleTag apparaîtra toujours dans l'historique des parties des autres joueurs (puisqu'il fait partie du fichier de replay), mais votre page de profil ne sera pas accessible publiquement."
+            "a": "Connectez-vous avec votre compte Battle.net, allez dans les <a href=\"/Profile/Settings\" class=\"link-text\">Paramètres du profil</a> et réglez la Visibilité du compte sur Privé. Votre page de profil n'est alors plus visible que par vous. Dans les parties des autres joueurs, votre héros et vos statistiques restent affichés, mais votre BattleTag n'apparaît pas."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Pourquoi mon profil n'affiche-t-il pas mes dernières parties ?",
-            "a": "Votre profil n'affiche que les parties qui ont été envoyées. Vérifiez que l'<a href=\"/Upload\" class=\"link\">Outil d'envoi Heroes Profile</a> est en cours d'exécution pendant que vous jouez, car il envoie chaque replay à la fin de la partie. Laissez ensuite 5 à 10 minutes aux nouveaux envois pour être traités. Si l'outil d'envoi n'était pas lancé, envoyez manuellement les replays manquants depuis la <a href=\"/Upload\" class=\"link\">page Envoi</a>. Vos parties les plus récentes apparaissent en premier dans l'Historique des parties de votre profil. Les sections des Analyses du joueur, comme Coaching, sont générées une fois par jour. Les nouvelles parties y apparaissent donc le lendemain de leur traitement."
+        "bf7cf723783f2e49": {
+            "q": "Pourquoi le nom d'un joueur est-il vide ?",
+            "a": "Son compte est masqué sur Heroes Profile, pour l'une de ces deux raisons :<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Le joueur a rendu son profil privé dans ses paramètres.</li><li>Le compte a été banni du site.</li></ul><p class=\"mt-2\">Ses parties sont toujours prises en compte et son héros et ses statistiques restent affichés. En revanche, son BattleTag n'apparaît pas aux endroits où il devrait figurer (pages des parties, historique des parties, Recherche de replays, salon d'avant-partie), et son nom ne renvoie vers aucun profil. Il est également exclu des classements et des listes Amis et ennemis. Un joueur au profil privé voit toujours son propre nom lorsqu'il est connecté.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Où l'outil d'envoi cherche-t-il mes replays ?",

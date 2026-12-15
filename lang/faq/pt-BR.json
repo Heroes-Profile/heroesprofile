@@ -53,6 +53,10 @@
             "q": "Por que nem todas as minhas partidas estão aparecendo?",
             "a": "O Heroes Profile contém apenas as partidas que foram enviadas ao nosso sistema. Se você não enviou seus replays, ou começou a enviá-los só recentemente, as partidas mais antigas não aparecerão. Você pode <a href=\"/Upload\" class=\"link-text\">enviar arquivos de replay antigos manualmente</a> ou usar o <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Enviador do Heroes Profile</a> para enviá-los automaticamente daqui em diante. O enviador encontra os arquivos de replay para você. No Windows, o Heroes of the Storm os salva em Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Por que meu perfil não está atualizado com minhas partidas mais recentes?",
+            "a": "Seu perfil mostra apenas as partidas que foram enviadas. Verifique se o <a href=\"/Upload\" class=\"link\">Enviador do Heroes Profile</a> está em execução enquanto você joga, já que ele envia cada replay após o término da partida. Depois, aguarde de 5 a 10 minutos para que os novos envios sejam processados. Se o enviador não estava em execução, envie manualmente os replays que faltam na <a href=\"/Upload\" class=\"link\">página de envio</a>. Suas partidas mais recentes aparecem primeiro no Histórico de partidas do seu perfil. As seções de Análises do jogador, como Treinamento, são geradas uma vez por dia, então as novas partidas aparecem nelas no dia seguinte ao processamento."
+        },
         "9ea212dc517ae501": {
             "q": "A data e hora de uma partida são de quando ela começou ou terminou?",
             "a": "De quando terminou. O horário mostrado vem do arquivo de replay, que o Heroes of the Storm salva ao fim da partida; assim, uma partida de 25 minutos que começou às 8:00 aparece como 8:25."
@@ -65,13 +69,13 @@
             "q": "O enviador funciona no macOS ou no Linux?",
             "a": "Sim. O enviador é um único aplicativo para Windows, macOS e Linux. Os downloads de cada um estão na <a href=\"/Upload\" class=\"link-text\">página de envio</a>, e <a href=\"/Upload/Uploader\" class=\"link-text\">a página do enviador</a> explica o que mudou e como migrar do antigo enviador para Windows."
         },
-        "2e4472bc0e93d119": {
+        "fb81731234e9463a": {
             "q": "Como deixo meu perfil privado?",
-            "a": "Entre com sua conta Battle.net, vá até <a href=\"/Profile/Settings\" class=\"link-text\">Configurações do perfil</a> e defina a Visibilidade da conta como Privada. Seu BattleTag continuará aparecendo no histórico de partidas de outros jogadores (já que faz parte do arquivo de replay), mas a sua página de perfil não ficará acessível publicamente."
+            "a": "Entre com sua conta Battle.net, acesse <a href=\"/Profile/Settings\" class=\"link-text\">Configurações do perfil</a> e defina a Visibilidade da conta como Privado. A partir daí, sua página de perfil fica fechada para todos, exceto você, e, nas partidas de outros jogadores, seu herói e suas estatísticas continuam aparecendo, mas sua BattleTag fica em branco."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Por que meu perfil não está atualizado com minhas partidas mais recentes?",
-            "a": "Seu perfil mostra apenas as partidas que foram enviadas. Verifique se o <a href=\"/Upload\" class=\"link\">Enviador do Heroes Profile</a> está em execução enquanto você joga, já que ele envia cada replay após o término da partida. Depois, aguarde de 5 a 10 minutos para que os novos envios sejam processados. Se o enviador não estava em execução, envie manualmente os replays que faltam na <a href=\"/Upload\" class=\"link\">página de envio</a>. Suas partidas mais recentes aparecem primeiro no Histórico de partidas do seu perfil. As seções de Análises do jogador, como Treinamento, são geradas uma vez por dia, então as novas partidas aparecem nelas no dia seguinte ao processamento."
+        "bf7cf723783f2e49": {
+            "q": "Por que o nome de um jogador aparece em branco?",
+            "a": "A conta desse jogador está oculta no Heroes Profile por um destes dois motivos:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Ele deixou o perfil privado nas configurações.</li><li>A conta foi banida do site.</li></ul><p class=\"mt-2\">As partidas dele continuam contando, e o herói e as estatísticas continuam aparecendo, mas onde a BattleTag apareceria (páginas de partidas, histórico de partidas, Busca de replays, lobby de pré-partida), ela fica em branco, e o nome não leva a nenhum perfil. Esse jogador também fica de fora das classificações e das listas de Amigos e inimigos. Um jogador com perfil privado ainda vê o próprio nome quando está conectado.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Onde o enviador procura meus replays?",
