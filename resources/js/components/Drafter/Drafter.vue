@@ -365,7 +365,7 @@ export default {
     },
     topSuggestions() {
       const field = this.suggestMetric.field;
-      return this.rankedSuggestions.filter(hero => Number(hero[field]) > 0).slice(0, 3);
+      return this.rankedSuggestions.filter(hero => !hero.unavailable && Number(hero[field]) > 0).slice(0, 3);
     },
     // The strip's heroes glow on the board too
     glowIds() {
@@ -397,8 +397,8 @@ export default {
       if (this.draftComplete) return [];
       if (this.mockDraft) {
         return this.heroes
-          .filter(hero => !this.isExcluded(hero.id))
-          .map(hero => this.buildSuggestion(hero, 0, 0, null));
+          .filter(hero => !this.isTaken(hero.id))
+          .map(hero => this.markBlocked(this.buildSuggestion(hero, 0, 0, null)));
       }
 
       let list;
@@ -409,7 +409,7 @@ export default {
       } else {
         list = this.compositionSuggestions();
       }
-      return list.sort((a, b) => b.value - a.value);
+      return list.sort((a, b) => b.value - a.value).map(hero => this.markBlocked(hero));
     },
     // Heroes from the most played composition containing the team's current roles,
     // with games played zeroed for roles the team has already filled
@@ -685,11 +685,17 @@ export default {
       const total = positions.reduce((sum, position) => sum + (this.draftOrder[position]?.[heroId] || 0), 0);
       return total > 0 ? count / total : null;
     },
-    isExcluded(heroId) {
+    // Picked or banned, or the other half of a Cho'gall that's gone
+    isTaken(heroId) {
       if (this.pickedIds.includes(heroId)) return true;
-      if (heroId !== CHO && heroId !== GALL) return false;
-      if (this.pickedIds.includes(CHO) || this.pickedIds.includes(GALL)) return true;
-      return !this.isBanStep && !this.hasDoublePick;
+      return (heroId === CHO || heroId === GALL) && (this.pickedIds.includes(CHO) || this.pickedIds.includes(GALL));
+    },
+    isExcluded(heroId) {
+      return this.isTaken(heroId) || ((heroId === CHO || heroId === GALL) && !this.isBanStep && !this.hasDoublePick);
+    },
+    // Cho'gall on a single pick keeps its place on the board, greyed out
+    markBlocked(hero) {
+      return this.isExcluded(hero.id) ? { ...hero, unavailable: true } : hero;
     },
     buildSuggestion(hero, value, games, share) {
       const stats = this.heroStats[hero.id] || {};
@@ -713,7 +719,7 @@ export default {
     },
     banSuggestions() {
       const entries = this.heroes
-        .filter(hero => !this.isExcluded(hero.id))
+        .filter(hero => !this.isTaken(hero.id))
         .map(hero => {
           const bans = this.estimatedBans(hero.id);
           const share = this.pickOrderShare(BAN_POSITIONS, hero.id);
@@ -723,7 +729,7 @@ export default {
     },
     initialSuggestions() {
       const entries = this.heroes
-        .filter(hero => this.heroStats[hero.id] && !this.isExcluded(hero.id))
+        .filter(hero => this.heroStats[hero.id] && !this.isTaken(hero.id))
         .map(hero => {
           const stats = this.heroStats[hero.id];
           const share = this.pickOrderShare(INITIAL_POSITIONS, hero.id);
@@ -741,7 +747,7 @@ export default {
       const max = Math.max(0, ...Object.keys(compositionGames).map(heroId => score(Number(heroId))));
 
       const entries = this.heroes
-        .filter(hero => !this.isExcluded(hero.id))
+        .filter(hero => !this.isTaken(hero.id))
         .map(hero => ({
           hero,
           score: score(hero.id),
