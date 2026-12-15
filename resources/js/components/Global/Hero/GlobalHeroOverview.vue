@@ -190,13 +190,14 @@
               <tr>
                 <th class="text-left">{{ $t('Pick order') }}</th>
                 <th class="text-center">{{ $t('Pick / ban rate at position') }}</th>
+                <th class="text-center">{{ $t('Games') }}</th>
                 <th class="text-center">{{ $t('Team win rate') }}</th>
               </tr>
             </thead>
             <tbody class="text-center">
               <template v-for="phase in draftPhases" :key="phase.label">
                 <tr>
-                  <td colspan="3" class="px-4 pt-4 pb-2 text-left text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
+                  <td colspan="4" class="px-4 pt-4 pb-2 text-left text-xs font-bold uppercase tracking-wider text-subtext">{{ $t(phase.label) }}</td>
                 </tr>
                 <tr v-for="row in phase.rows" :key="row.label">
                   <td class="text-left">
@@ -206,6 +207,7 @@
                     </span>
                   </td>
                   <td><stat-bar :value="maxSlotRate ? (row.rate / maxSlotRate) * 100 : 0" :display-text="row.rate.toFixed(2)" suffix="%" :color="row.ban ? 'red' : 'teal'"></stat-bar></td>
+                  <td class="tabular-nums">{{ row.games.toLocaleString('en-US') }}</td>
                   <td :class="['font-semibold tabular-nums', row.win_rate > 50 ? 'text-win' : '']">{{ percent(row.win_rate) }}</td>
                 </tr>
               </template>
@@ -640,7 +642,7 @@ export default {
         label: phase.label,
         rows: phase.slots.map(([pickNumber, kind, number]) => {
           const row = bySlot[pickNumber];
-          return { label: kind + number, ban: kind === 'Ban', number, rate: row ? row.all_time_rate : 0, win_rate: row ? row.all_time : null };
+          return { label: kind + number, ban: kind === 'Ban', number, rate: row ? row.all_time_rate : 0, win_rate: row ? row.all_time : null, games: row?.all_games ?? 0 };
         }),
       }));
     },
