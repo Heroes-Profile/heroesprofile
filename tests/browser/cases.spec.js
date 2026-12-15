@@ -123,6 +123,77 @@ test('Drafter: leaving No data mode loads the battleground selected in that mode
     expect(watch.problems).toEqual([]);
 });
 
+for (const { mode, secondTeam, firstHero, secondHero } of [
+    { mode: 'No data', secondTeam: 'Enemy team', firstHero: 'Cho', secondHero: 'Gall' },
+    { mode: 'recommendations', secondTeam: 'Your team', firstHero: 'Gall', secondHero: 'Cho' },
+]) {
+    test(`Drafter: Cho and Gall share a double pick in ${mode} mode`, async ({ page }) => {
+        await mockDraftStats(page);
+        const watch = await open(page, '/Drafter');
+        if (mode === 'No data') {
+            await page.getByRole('checkbox', { name: 'No data', exact: true }).check();
+        } else {
+            await page.getByRole('button', { name: 'Swap sides', exact: true }).click();
+        }
+
+        const noBan = page.getByRole('button', { name: 'No Ban', exact: true });
+        const heroTile = name => page.locator('[role="button"]').filter({ has: page.locator(`span[title="${name}"]`) });
+        const first = heroTile(firstHero);
+        const second = heroTile(secondHero);
+
+        for (let ban = 0; ban < 4; ban++) {
+            await noBan.click();
+        }
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeEnabled();
+        await expect(second).toBeEnabled();
+        await first.click();
+
+        const firstSlot = page.getByRole('button', { name: `Go back to ${secondTeam} · Pick 1`, exact: true });
+        const secondSlot = page.getByRole('button', { name: `Go back to ${secondTeam} · Pick 2`, exact: true });
+        await expect(secondSlot).toBeEnabled();
+        // Only the manually picked half goes in the URL. Reloading must restore the pair on the same side.
+        expect(new URL(page.url()).searchParams.get('draft').split(',').slice(5)).toEqual([firstHero.toLowerCase()]);
+        await page.reload();
+        await waitForLoaders(page, watch.problems, 'restoring the double pick');
+        await expect(firstSlot.locator(`[style*="/images/heroes/${firstHero.toLowerCase()}.png"]`)).toBeVisible();
+        await expect(secondSlot.locator(`[style*="/images/heroes/${secondHero.toLowerCase()}.png"]`)).toBeVisible();
+
+        await secondSlot.click();
+        await expect(firstSlot).toHaveCount(0);
+        await expect(secondSlot).toHaveCount(0);
+        await expect(first).toBeEnabled();
+        await expect(second).toBeEnabled();
+
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+
+        await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
+        await first.click();
+        await expect(second).toBeDisabled();
+        for (let ban = 0; ban < 3; ban++) {
+            await noBan.click();
+        }
+        await availableDraftHeroes(page).first().click();
+        await expect(first).toBeDisabled();
+        await expect(second).toBeDisabled();
+        expect(watch.problems).toEqual([]);
+    });
+}
+
+test('Drafter: a shared draft stops before a Cho pick that would put Gall on the other team', async ({ page }) => {
+    await mockDraftStats(page);
+    const watch = await open(page, '/Drafter?draft=-,-,-,-,cho,raynor');
+    await expect(page.getByRole('button', { name: 'Your team · Pick 1', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Go back to Enemy team · Ban 2 · No Ban', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /Go back to .* · Pick/ })).toHaveCount(0);
+    expect(watch.problems).toEqual([]);
+});
+
 test('Drafter: bans can be skipped in either phase and undone or reset', async ({ page }) => {
     await mockDraftStats(page);
     const watch = await open(page, '/Drafter');

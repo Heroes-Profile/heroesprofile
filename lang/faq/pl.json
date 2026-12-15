@@ -69,6 +69,10 @@
             "q": "Jak ustawić profil jako prywatny?",
             "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link-text\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatne. Twój BattleTag nadal będzie widoczny w historii meczów innych graczy (ponieważ jest częścią pliku powtórki), ale Twoja strona profilu nie będzie publicznie dostępna."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Dlaczego mój profil nie pokazuje moich najnowszych meczów?",
+            "a": "Twój profil pokazuje tylko mecze, które zostały przesłane. Upewnij się, że <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> działa podczas gry, ponieważ przesyła każdą powtórkę po zakończeniu meczu. Następnie odczekaj 5–10 minut, aż nowo przesłane powtórki zostaną przetworzone. Jeśli program nie był uruchomiony, prześlij brakujące powtórki ręcznie na <a href=\"/Upload\" class=\"link\">stronie Prześlij</a>. Najnowsze mecze są wyświetlane jako pierwsze w Historii meczów w Twoim profilu. Sekcje Analityki gracza, takie jak Coaching, są aktualizowane raz dziennie, więc nowe mecze pojawiają się tam dzień po ich przetworzeniu."
+        },
         "1e64e45e269cdb50": {
             "q": "Gdzie przesyłarka szuka moich replayów?",
             "a": "W folderze replayów samej gry, który znajduje automatycznie: w systemie Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, w systemie macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Aby z niego korzystać, pozostaw pole <strong>Folder replayów</strong> w Ustawieniach przesyłarki puste. Wypełnij je tylko wtedy, gdy folder został przeniesiony lub gdy chcesz wskazać folder Accounts w innym miejscu. <strong>Przeglądaj...</strong> pozwala wybrać folder, a <strong>Użyj domyślnego</strong> przywraca ustawienie domyślne. Wiersz pod polem informuje, czy folder został znaleziony.<br><br>W systemie Linux gra działa pod Wine lub Protonem, więc wskaż prefiks, w którym działa gra (folder zawierający <code>drive_c</code>), folder Steam <code>compatdata/&lt;appid&gt;</code> albo bezpośrednio folder Accounts."
@@ -137,14 +141,6 @@
             "q": "Dlaczego mój MMR spadł po zwycięstwie (albo wzrósł po porażce)?",
             "a": "MMR Heroes Profile nie jest wskaźnikiem rosnącym w nieskończoność – mierzy Twoje umiejętności w porównaniu ze wszystkimi innymi. Jeśli Twój MMR spadł po zwycięstwie, oznacza to, że system wykrył, iż grałeś przeciwko graczom o znacznie niższym MMR niż Twój. Algorytm widzi gracza o wysokim MMR wygrywającego z przeciwnikami o niskim MMR i interpretuje to jako znak, że Twoja obecna ocena może być zbyt wysoka, więc lekko ją obniża. Działa to też w drugą stronę – porażka z graczami o dużo wyższym MMR może podnieść Twoją ocenę. Tak to zaprojektowano: system zawsze próbuje znaleźć przedział, do którego naprawdę należysz, a nie tylko nagradzać Cię za zwycięstwa."
         },
-        "d9046734a5b347eb": {
-            "q": "Czym jest MMR bohatera?",
-            "a": "MMR bohatera to ocena MMR dla każdego bohatera osobno. Zamiast jednej ogólnej oceny masz osobny MMR dla każdego bohatera, którym grasz. Ta ocena porównuje Cię z wynikami innych graczy na tym samym bohaterze. Bycie wysoko notowanym graczem Ligi Burzy nie oznacza automatycznie wysokiego MMR bohatera na postaci, którą grasz rzadko."
-        },
-        "9bc29fd8e5aec4ad": {
-            "q": "Czym jest MMR mapy?",
-            "a": "MMR mapy to osobna ocena dla każdej mapy, na której grasz, w każdym trybie gry. Działa tak samo jak MMR bohatera, który jest osobną oceną dla każdego bohatera. Pokazuje, jak radzisz sobie na danej mapie w porównaniu z innymi graczami. Znajdziesz go na swojej <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">stronie MMR</a> (wybierz opcję Mapa i konkretną mapę), na stronach swoich map, w zmianie MMR HP przy każdym meczu oraz w <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">rankingach</a> map. W Wyszukiwaniu powtórek możesz też filtrować według MMR mapy HP i miejsca."
-        },
         "676efd4401fe8e6a": {
             "q": "Czym jest MMR gracza?",
             "a": "MMR gracza to Twoja ogólna ocena w każdym trybie gry, wyliczana ze wszystkich meczów, które w nim rozgrywasz. To właśnie ten MMR jest widoczny na Twoim profilu i używany w <a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">rankingach</a> graczy. MMR bohatera, MMR roli i MMR mapy to ten sam rodzaj oceny, zawężony do jednego bohatera, roli lub mapy."
@@ -152,6 +148,14 @@
         "48d88981fdbad153": {
             "q": "Czym jest MMR roli?",
             "a": "MMR roli to ocena dla każdej roli (Tank, Brutal, Uzdrowiciel, Pomocnik, Zabójca w Zwarciu i Dystansowy Zabójca) w każdym trybie gry. Wynika z meczów rozegranych bohaterami danej roli, więc pokazuje, jak radzisz sobie np. jako Tank w porównaniu z innymi graczami, niezależnie od tego, którego tanka wybierzesz. Znajdziesz go na swojej <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">stronie MMR</a> (wybierz Rola i konkretną rolę), w zmianie MMR HP przy każdym meczu oraz w <a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">rankingach</a> ról."
+        },
+        "d9046734a5b347eb": {
+            "q": "Czym jest MMR bohatera?",
+            "a": "MMR bohatera to ocena MMR dla każdego bohatera osobno. Zamiast jednej ogólnej oceny masz osobny MMR dla każdego bohatera, którym grasz. Ta ocena porównuje Cię z wynikami innych graczy na tym samym bohaterze. Bycie wysoko notowanym graczem Ligi Burzy nie oznacza automatycznie wysokiego MMR bohatera na postaci, którą grasz rzadko."
+        },
+        "9bc29fd8e5aec4ad": {
+            "q": "Czym jest MMR mapy?",
+            "a": "MMR mapy to osobna ocena dla każdej mapy, na której grasz, w każdym trybie gry. Działa tak samo jak MMR bohatera, który jest osobną oceną dla każdego bohatera. Pokazuje, jak radzisz sobie na danej mapie w porównaniu z innymi graczami. Znajdziesz go na swojej <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">stronie MMR</a> (wybierz opcję Mapa i konkretną mapę), na stronach swoich map, w zmianie MMR HP przy każdym meczu oraz w <a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">rankingach</a> map. W Wyszukiwaniu powtórek możesz też filtrować według MMR mapy HP i miejsca."
         },
         "4f0391d0e1d4e289": {
             "q": "Jak dokładne są dane na Heroes Profile?",
@@ -489,6 +493,10 @@
             "q": "Dlaczego Heroes Profile używa oceny HP zamiast samego MMR?",
             "a": "Czysty ranking MMR ma podstawową wadę: gdy gracz osiągnie wysoki MMR, ten prawie się nie zmienia. Oznacza to, że te same konta tkwiłyby na szczycie każdego rankingu w nieskończoność – zwłaszcza smurfy, które mogą sztucznie zawyżyć MMR, a potem przestać grać. Ocena HP rozwiązuje ten problem, uwzględniając aktywną grę w każdym sezonie. Jeśli przestaniesz grać, Twoja pozycja spadnie, nawet jeśli MMR pozostanie wysoki. Możesz konkretnie wpłynąć na swój awans: wygrywaj więcej meczów i graj regularnie przez cały sezon."
         },
+        "7a3fe35939a8c9dc": {
+            "q": "Co pokazują kolumny Poziom rangi i MMR w rankingu?",
+            "a": "Znaczenie MMR zależy od tego, który ranking przeglądasz:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Gracz</strong>: ogólna ocena każdego gracza w tym trybie gry, obliczona na podstawie wszystkich jego meczów.</li><li><strong>Bohater</strong>: ocena każdego gracza na tym jednym bohaterze w porównaniu ze wszystkimi innymi, którzy nim grają.</li><li><strong>Rola</strong>: ocena każdego gracza w tej roli, obliczona na podstawie jego meczów dowolnym bohaterem z tej roli.</li><li><strong>Mapa</strong>: ocena każdego gracza na tej jednej mapie, obliczona na podstawie jego meczów na niej dowolnym bohaterem.</li></ul>Poziom rangi to liga, do której należy dane MMR na tle wartości MMR w tym rankingu. Dlatego poziom w rankingu bohatera wyznacza się względem MMR bohatera wszystkich graczy. Kolejność w rankingu nadal wyznacza Ocena HP, a nie MMR."
+        },
         "28e7c0cc886d0117": {
             "q": "Dlaczego mogę filtrować rankingi według rozmiaru drużyny?",
             "a": "Zgrana piątka ma znaczną przewagę nad graczami solo, jeśli chodzi o koordynację. Gdyby trafiała do tego samego rankingu, graczom solo trudno byłoby rywalizować o czołowe miejsca. Filtrowanie według rozmiaru drużyny (Solo, Duet, Trio, Kwartet, Piątka lub Wszystkie) pozwala sprawdzić, jak wypadasz na tle graczy, którzy dołączali do kolejki w takich samych warunkach jak Ty. Sezony sprzed 20. sezonu nie są podzielone według rozmiaru drużyny."
@@ -504,10 +512,6 @@
         "66f572dac82ba51d": {
             "q": "Kiedy rankingi są aktualizowane?",
             "a": "Rankingi są przeliczane raz dziennie, począwszy od godziny 4:00 czasu wschodnioamerykańskiego (ET). Obliczenia dla wszystkich typów rankingów trwają około 16–20 godzin, więc zwykle kończą się wieczorem lub w nocy czasu wschodnioamerykańskiego. Jeśli rozegrałeś dziś mecze, mogą one pojawić się w niektórych rankingach jeszcze tego samego dnia, ale sprawdź ponownie następnego dnia, aby mieć pewność, że wszystkie rankingi zostały zaktualizowane."
-        },
-        "7a3fe35939a8c9dc": {
-            "q": "Co pokazują kolumny Poziom rangi i MMR w rankingu?",
-            "a": "Znaczenie MMR zależy od tego, który ranking przeglądasz:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Gracz</strong>: ogólna ocena każdego gracza w tym trybie gry, obliczona na podstawie wszystkich jego meczów.</li><li><strong>Bohater</strong>: ocena każdego gracza na tym jednym bohaterze w porównaniu ze wszystkimi innymi, którzy nim grają.</li><li><strong>Rola</strong>: ocena każdego gracza w tej roli, obliczona na podstawie jego meczów dowolnym bohaterem z tej roli.</li><li><strong>Mapa</strong>: ocena każdego gracza na tej jednej mapie, obliczona na podstawie jego meczów na niej dowolnym bohaterem.</li></ul>Poziom rangi to liga, do której należy dane MMR na tle wartości MMR w tym rankingu. Dlatego poziom w rankingu bohatera wyznacza się względem MMR bohatera wszystkich graczy. Kolejność w rankingu nadal wyznacza Ocena HP, a nie MMR."
         },
         "28d6307fd55e9446": {
             "q": "Jak mogę wesprzeć Heroes Profile?",

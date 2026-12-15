@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers\Global;
 
+use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
 use App\Models\HeroesDataTalent;
 use App\Models\Map;
 use App\Models\SeasonGameVersion;
+use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\HeroInputValidation;
+use App\Rules\HeroLevelInputValidation;
 use App\Rules\RegionInputValidation;
+use App\Rules\SlRankInputValidation;
+use App\Rules\StackSizeInputValidation;
+use App\Rules\TierInputByIDValidation;
 use App\Services\GlobalDataService;
 use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\AnalyticalDbSchema;
 use App\Support\BuildWinChance;
 use Illuminate\Http\Request;
@@ -19,12 +26,25 @@ use Illuminate\Support\Facades\Validator;
 /**
  * /Global/Hero/{hero}: one hero over every patch since launch, from analyticaldb's hero_patch tables (summed by
  * materialized views on hp.games, AnalyticalDbSchema::heroPatch()), read live. Old replays have no party size, bans or
- * draft order stored, so those rates divide by the games that have them.
+ * draft order stored, so those rates divide by the games that have them. With a filter those tables don't have (map,
+ * ranks, hero level, mirror, group size, rank source) it reads hp.games instead, through the async cached path.
  */
 class GlobalHeroOverviewController extends GlobalsInputValidationController
 {
+    use HandlesAsyncGlobalQueries;
+
+    public const ANALYTICALDB_PAGE = true;
+
     // The picked timeframe's patch ids (season_game_versions.id), or null for every patch; set per request in getData
     private ?array $versionIds = null;
+
+    // Set when a filter needs hp.games: each hero_patch table is then read as a query on hp.games
+    private ?AnalyticalDbGlobalFilters $filters = null;
+
+    // " AND stack_size IN (...)" for the picked group sizes, or ""
+    private string $groupSize = '';
+
+    private int $hero = 0;
 
     // The score stats summed per patch, averaged per game on the page
     private const STATS = AnalyticalDbSchema::HERO_PATCH_STATS;
@@ -47,6 +67,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
                 'filters' => $this->globalDataService->getFilterData(true, self::MINIMUM_PATCH),
                 'gametypedefault' => $this->globalDataService->getGameTypeDefault('multi'),
+                'advancedfiltering' => $this->globalDataService->getAdvancedFilterShowDefault(),
                 'heroes' => $this->globalDataService->getHeroes(),
                 'inputhero' => $this->globalDataService->getHeroModel($hero),
                 'urlparameters' => $request->all(),
@@ -70,6 +91,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
                 'filters' => $this->globalDataService->getFilterData(true, self::MINIMUM_PATCH),
                 'gametypedefault' => $this->globalDataService->getGameTypeDefault('multi'),
+                'advancedfiltering' => $this->globalDataService->getAdvancedFilterShowDefault(),
                 'heroes' => $this->globalDataService->getHeroes(),
                 'inputhero' => $hero,
                 'urlparameters' => $request->all(),
@@ -87,6 +109,16 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             'timeframe_type' => ['sometimes', 'nullable', 'in:major,major_grouped,minor'],
             'timeframe' => ['sometimes', 'nullable', 'array', 'max:500'],
             'timeframe.*' => ['string', 'regex:/^\d+(\.\d+){1,3}$/'],
+            // /Global/Hero's filters; any of them reads hp.games
+            'game_map' => ['sometimes', 'nullable', new GameMapInputValidation],
+            'hero_level' => ['sometimes', 'nullable', new HeroLevelInputValidation],
+            'league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
+            'hero_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
+            'role_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
+            'mirror' => 'sometimes|nullable|in:null,0,1',
+            'groupsize' => ['sometimes', 'nullable', new StackSizeInputValidation],
+            'rank_source' => 'sometimes|nullable|in:hp,sl',
+            'sl_rank' => ['sometimes', 'nullable', new SlRankInputValidation],
         ]);
 
         if ($validator->fails()) {
@@ -96,6 +128,38 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             ];
         }
 
+        if ($this->needsGames($request)) {
+            $versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe'])
+                ?? SeasonGameVersion::orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $gameVersion = SeasonGameVersion::whereIn('id', $versionIds)->pluck('game_version')->all();
+            $cacheKey = $this->globalCacheKey('GlobalHeroOverview', $versionIds, $request->all());
+
+            return $this->asyncGlobalResponse($request, $cacheKey, $gameVersion, 'executeFilteredOverview');
+        }
+
+        [$hero, $gameTypes, $regions] = $this->baseFilters($request);
+        $this->versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe']);
+
+        return $this->overview($hero, $gameTypes, $regions);
+    }
+
+    // The overview from hp.games, for the filters the hero_patch tables don't have; run by asyncGlobalResponse
+    public function executeFilteredOverview(Request $request): array
+    {
+        [$hero, $gameTypes, $regions] = $this->baseFilters($request);
+        if ($request['rank_source'] === 'sl') {
+            $gameTypes = [5];
+        }
+        $this->versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe']);
+        $allIds = $this->versionIds ?? SeasonGameVersion::orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $this->filters = $this->analyticalDbFilters($request, $allIds, $gameTypes);
+        $this->groupSize = $this->groupSizeWhere($request['groupsize']);
+
+        return $this->overview($hero, $gameTypes, $regions);
+    }
+
+    private function baseFilters(Request $request): array
+    {
         $hero = $this->globalDataService->getHeroModel($request['hero']);
         $gameTypes = (array) $this->globalDataService->getGameTypeFilterValues($request['game_type']);
         $regions = $request['region'] ? (array) $this->globalDataService->getRegionFilterValues($request['region']) : null;
@@ -104,13 +168,23 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             sort($regions);
         }
 
-        $this->versionIds = $this->timeframeVersionIds($request['timeframe_type'], $request['timeframe']);
+        return [$hero, $gameTypes, $regions];
+    }
 
-        return $this->overview($hero, $gameTypes, $regions);
+    // A filter the hero_patch tables can't answer
+    private function needsGames(Request $request): bool
+    {
+        $set = fn ($value) => ! is_null($value) && $value !== '' && $value !== [];
+
+        return $set($request['game_map']) || $set($request['hero_level']) || $set($request['league_tier'])
+            || $set($request['hero_league_tier']) || $set($request['role_league_tier'])
+            || (string) $request['mirror'] === '1' || $request['rank_source'] === 'sl'
+            || $this->groupSizeWhere($request['groupsize']) !== '';
     }
 
     private function overview($hero, array $gameTypes, ?array $regions): array
     {
+        $this->hero = (int) $hero->id;
         $patches = $this->patches($hero->id, $gameTypes, $regions);
         if ($patches->isEmpty()) {
             return ['patches' => [], 'draft' => [], 'party' => [], 'builds' => ['all' => []], 'maps' => [], 'matchups' => ['ally' => [], 'enemy' => []]];
@@ -155,6 +229,11 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             'game_version_id IN ('.AnalyticalDb::ints($rows->pluck('game_version_id')->all()).')', 'game_version_id')
             ->keyBy('game_version_id');
 
+        // From hp.games, bans are their own query; hero_patch_stats has them already
+        $bans = $this->filters && $rows->isNotEmpty()
+            ? $this->sum('hero_patch_bans', 'game_version_id, sum(ban_total) AS bans', $gameTypes, $regions, "hero = $hero", 'game_version_id')->keyBy('game_version_id')
+            : null;
+
         $patches = collect();
         foreach ($rows as $row) {
             $games = (int) $row->games;
@@ -170,10 +249,10 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'x_label' => implode('.', array_slice($row->parts, 0, 3)),
                 'games_played' => $games,
                 'wins' => $wins,
-                'bans' => (int) $row->bans,
-                'replays' => $total ? (int) $total->replays : 0,
-                'replays_with_bans' => $total ? (int) $total->replays_with_bans : 0,
-                'replays_with_draft' => $total ? (int) $total->replays_with_draft : 0,
+                'bans' => $bans ? (int) round($bans[$row->game_version_id]->bans ?? 0) : (int) $row->bans,
+                'replays' => $total ? (int) round($total->replays) : 0,
+                'replays_with_bans' => $total ? (int) round($total->replays_with_bans) : 0,
+                'replays_with_draft' => $total ? (int) round($total->replays_with_draft) : 0,
                 'game_time' => (int) $row->game_time,
                 // first_to_ten's divisor: games before it was tracked have none
                 'first_to_ten_games' => (int) $row->first_to_ten_games,
@@ -297,7 +376,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
         $draft = [];
         foreach (range(0, 15) as $pickNumber) {
             $ban = in_array($pickNumber, [0, 1, 2, 3, 9, 10]);
-            $draft[] = ['pick_number' => $pickNumber, 'all_time_rate' => round($random() * ($ban ? 12 : 6), 2), 'all_time' => round(44 + $random() * 12, 2)];
+            $draft[] = ['pick_number' => $pickNumber, 'all_time_rate' => round($random() * ($ban ? 12 : 6), 2), 'all_time' => round(44 + $random() * 12, 2), 'all_games' => (int) (20000 + $random() * 60000)];
         }
 
         $party = [];
@@ -358,8 +437,9 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
 
         return $rows->groupBy('pick_number')->map(function ($slot, $pickNumber) use ($latest, $latestDrafts, $allDrafts) {
             $now = $slot->firstWhere('game_version_id', $latest['game_version_id']);
-            $nowGames = $now ? (int) $now->games : 0;
-            $allGames = (int) $slot->sum('games');
+            // From hp.games a game counts as shares of its player rows, so these can be fractions
+            $nowGames = $now ? (float) $now->games : 0;
+            $allGames = (int) round($slot->sum('games'));
 
             return [
                 'pick_number' => (int) $pickNumber,
@@ -367,6 +447,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
                 'win_rate' => $nowGames > 0 ? round($now->wins / $nowGames * 100, 2) : null,
                 'all_time_rate' => $allDrafts > 0 ? round($allGames / $allDrafts * 100, 2) : 0,
                 'all_time' => $allGames > 0 ? round($slot->sum('wins') / $allGames * 100, 2) : null,
+                'all_games' => $allGames,
             ];
         })->sortBy('pick_number')->values()->all();
     }
@@ -517,8 +598,60 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             $filters[] = 'game_version_id IN ('.AnalyticalDb::ints($this->versionIds).')';
         }
 
-        return AnalyticalDb::rows("SELECT $select FROM hp.$table WHERE ".implode(' AND ', $filters)." GROUP BY $groupBy $tail
+        return AnalyticalDb::rows("SELECT $select FROM {$this->source($table)} WHERE ".implode(' AND ', $filters)." GROUP BY $groupBy $tail
             SETTINGS prefer_column_name_to_alias = 1");
+    }
+
+    /**
+     * The table to read: the hero_patch table, or with hp.games filters the same columns one row per player (per game,
+     * per ban or per draft slot), summed by sum() as the table's rows are. As on /Global/Hero, per-game counts read
+     * from player rows count 0.1 a row, and bans and draft read hp.global_bans / hp.global_draft when no filter is on
+     * a player's own rank or hero level. Group size narrows players' rows only.
+     */
+    private function source(string $table): string
+    {
+        if (! $this->filters) {
+            return "hp.$table";
+        }
+
+        $filters = $this->filters;
+        $hero = $this->hero;
+        $key = 'hero, game_version_id, game_type, region';
+        $players = $filters->where().$this->groupSize." AND hero = $hero";
+        $levels = implode(', ', array_map(fn ($level) => "ifNull($level, 0) AS $level", self::LEVELS));
+        $stats = implode(', ', array_map(fn ($stat) => "ifNull($stat, 0) AS $stat", self::STATS));
+        $slots = implode(', ', GlobalDraftController::FIRST_PICK_TEAM_SLOTS);
+        $mirror = $filters->mirror != 1 ? ' AND mirror = 0' : '';
+
+        $select = match ($table) {
+            'hero_patch_stats' => "SELECT $key, 1 AS games, winner AS wins, 0 AS bans, game_length AS game_time,
+                first_to_ten IS NOT NULL AS first_to_ten_games, $stats FROM hp.games WHERE $players",
+            'hero_patch_bans' => ($summary = $filters->summaryWhere(bans: true)) !== null
+                ? "SELECT $key, bans AS ban_total FROM hp.global_bans WHERE $summary AND hero = $hero"
+                : "SELECT ban.hero AS hero, game_version_id, game_type, region, 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban
+                    WHERE {$filters->where(mirror: false, bans: true)} AND ban.hero = $hero",
+            'hero_patch_totals' => "SELECT game_version_id, game_type, region, if(1$mirror{$this->groupSize}, 0.1, 0) AS replays,
+                if(length(bans) > 0 AND game_type NOT IN (1, 6), 0.1, 0) AS replays_with_bans,
+                if(length(draft_order) = 16, 0.1, 0) AS replays_with_draft FROM hp.games WHERE {$filters->where(mirror: false)}",
+            'hero_patch_draft_order' => match (true) {
+                ($summary = $filters->summaryWhere()) !== null => "SELECT $key, pick_number, games, wins FROM hp.global_draft WHERE $summary AND hero = $hero",
+                $filters->realTier === null => "SELECT d.hero AS hero, game_version_id, game_type, region, d.pick_number AS pick_number, 0.1 AS games,
+                    if(if(d.pick_number IN ($slots), ifNull(first_pick_team, 0), 1 - ifNull(first_pick_team, 0)) = team, winner, 1 - winner) * 0.1 AS wins
+                    FROM hp.games ARRAY JOIN draft_order AS d WHERE {$filters->where(mirror: false)} AND length(draft_order) = 16 AND d.hero = $hero",
+                // By real rank: only the drafting team's ranked players, 0.2 each, as the Draft page
+                default => 'SELECT d.hero AS hero, game_version_id, game_type, region, d.pick_number AS pick_number, 0.2 AS games, winner * 0.2 AS wins
+                    FROM hp.games ARRAY JOIN draft_order AS d WHERE '.GlobalDraftController::draftWhere($filters)." AND d.hero = $hero",
+            },
+            'hero_patch_party' => "SELECT $key, if(stack_size = 0, 1, assumeNotNull(stack_size)) AS party_size, 1 AS games, winner AS wins
+                FROM hp.games WHERE $players AND stack_size IS NOT NULL",
+            'hero_patch_maps' => "SELECT $key, game_map, 1 AS games, winner AS wins FROM hp.games WHERE $players",
+            'hero_patch_matchups' => "SELECT $key, o.1 AS other_hero, o.2 AS ally, 1 AS games, winner AS wins
+                FROM hp.games ARRAY JOIN arrayConcat(arrayMap(h -> (h, toUInt8(1)), allies), arrayMap(h -> (h, toUInt8(0)), enemies)) AS o
+                WHERE $players",
+            'hero_patch_builds' => "SELECT $key, $levels, 1 AS games, winner AS wins FROM hp.games WHERE $players",
+        };
+
+        return "($select)";
     }
 
     /**

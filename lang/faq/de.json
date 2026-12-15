@@ -69,6 +69,10 @@
             "q": "Wie mache ich mein Profil privat?",
             "a": "Melde dich mit deinem Battle.net-Account an, öffne die <a href=\"/Profile/Settings\" class=\"link-text\">Profileinstellungen</a> und stelle die Sichtbarkeit des Accounts auf „Privat“. Dein BattleTag erscheint weiterhin im Spielverlauf anderer Spieler, da er Teil der Replay-Datei ist. Deine eigene Profilseite ist dann aber nicht mehr öffentlich zugänglich."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Warum ist mein Profil nicht auf dem neuesten Stand mit meinen letzten Spielen?",
+            "a": "Dein Profil zeigt nur Spiele an, die hochgeladen wurden. Prüfe, ob der <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> läuft, während du spielst, denn er lädt jedes Replay nach Spielende hoch. Gib neuen Uploads dann 5–10 Minuten Zeit zur Verarbeitung. Falls der Uploader nicht lief, lade die fehlenden Replays manuell auf der <a href=\"/Upload\" class=\"link\">Seite „Hochladen“</a> hoch. Deine neuesten Spiele werden im Spielverlauf deines Profils zuerst angezeigt. Bereiche der Spieleranalysen wie Coaching werden einmal am Tag erstellt, daher erscheinen neue Spiele dort erst am Tag, nachdem sie verarbeitet wurden."
+        },
         "1e64e45e269cdb50": {
             "q": "Wo sucht der Uploader nach meinen Replays?",
             "a": "Im Replay-Ordner des Spiels, den er selbst für dich findet: unter Windows <code>Documents\\Heroes of the Storm\\Accounts</code>, unter macOS <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code>. Lass das Feld <strong>Replay-Ordner</strong> in den Einstellungen des Uploaders leer, um diesen Ordner zu verwenden. Fülle es nur aus, wenn der Ordner verschoben wurde oder du auf einen Accounts-Ordner an einem anderen Ort verweisen willst. Mit <strong>Durchsuchen...</strong> wählst du einen Ordner aus, mit <strong>Standard verwenden</strong> kehrst du zum Standard zurück. Die Zeile unter dem Feld zeigt an, ob der Ordner gefunden wurde.<br><br>Unter Linux läuft das Spiel mit Wine oder Proton. Gib dort deshalb das Präfix an, in dem das Spiel läuft (den Ordner, der <code>drive_c</code> enthält), einen Steam-Ordner <code>compatdata/&lt;appid&gt;</code> oder direkt den Accounts-Ordner."
@@ -137,14 +141,6 @@
             "q": "Warum ist meine MMR nach einem Sieg gesunken (oder nach einer Niederlage gestiegen)?",
             "a": "Die Heroes-Profile-MMR steigt nicht unbegrenzt. Sie misst dein Können im Verhältnis zu allen anderen. Wenn deine MMR nach einem Sieg gesunken ist, hat das System festgestellt, dass deine Gegner eine deutlich niedrigere MMR hatten als du. Gewinnt ein Spieler mit hoher MMR gegen Gegner mit niedriger MMR, wertet der Algorithmus das als Hinweis, dass deine aktuelle Wertung zu hoch sein könnte, und senkt sie leicht. Umgekehrt kann eine Niederlage gegen Spieler mit viel höherer MMR deine Wertung steigern. Das ist so gewollt: Das System versucht immer, den Bereich zu finden, in den du wirklich gehörst, statt dich nur für Siege zu belohnen."
         },
-        "d9046734a5b347eb": {
-            "q": "Was ist die Helden-MMR?",
-            "a": "Die Helden-MMR ist eine MMR pro Held. Statt einer einzigen Gesamtwertung hast du für jeden gespielten Helden eine eigene MMR. Sie vergleicht dich mit der Leistung anderer Spieler auf demselben Helden. Wer in der Sturmliga weit oben spielt, hat nicht automatisch eine hohe Helden-MMR auf einem Helden, den er selten spielt."
-        },
-        "9bc29fd8e5aec4ad": {
-            "q": "Was ist die Karten-MMR?",
-            "a": "Die Karten-MMR ist eine Wertung für jede Karte, die du spielst, getrennt nach Spielmodus – genauso wie die Helden-MMR eine Wertung für jeden Helden ist. Sie zeigt, wie du auf dieser Karte im Vergleich zu anderen Spielern abschneidest. Du findest sie auf deiner <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">MMR-Seite</a> (wähle „Karte“ und eine Karte aus), auf deinen Kartenseiten, in der HP-MMR-Änderung jedes Spiels und in den Karten-<a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">Bestenlisten</a>. In der Replay-Suche kannst du außerdem nach HP-Karten-MMR und Rang filtern."
-        },
         "676efd4401fe8e6a": {
             "q": "Was ist die Spieler-MMR?",
             "a": "Die Spieler-MMR ist deine Gesamtwertung in jedem Spielmodus und basiert auf allen Spielen, die du darin spielst. Sie ist die MMR, die in deinem Profil angezeigt und für die Spieler-<a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">Bestenlisten</a> verwendet wird. Helden-, Rollen- und Karten-MMR sind dieselbe Art von Wertung, nur auf einen Helden, eine Rolle oder eine Karte beschränkt."
@@ -152,6 +148,14 @@
         "48d88981fdbad153": {
             "q": "Was ist die Rollen-MMR?",
             "a": "Die Rollen-MMR ist eine Wertung für jede Rolle (Tank, Frontbrecher, Heiler, Unterstützer, Nahkampfassassine und Fernkampfassassine) in jedem Spielmodus. Sie basiert auf den Spielen, die du mit Helden dieser Rolle spielst. Sie zeigt also, wie du dich zum Beispiel als Tank im Vergleich zu anderen Spielern schlägst, egal welchen Tank du wählst. Du findest sie auf deiner <a href=\"/Player/Zemill/67280/1/MMR\" class=\"link-text\">MMR-Seite</a> (wähle „Rolle“ und eine Rolle), in der HP-MMR-Änderung jedes Spiels und in den Rollen-<a href=\"/Global/Leaderboard?type=Role\" class=\"link-text\">Bestenlisten</a>."
+        },
+        "d9046734a5b347eb": {
+            "q": "Was ist die Helden-MMR?",
+            "a": "Die Helden-MMR ist eine MMR pro Held. Statt einer einzigen Gesamtwertung hast du für jeden gespielten Helden eine eigene MMR. Sie vergleicht dich mit der Leistung anderer Spieler auf demselben Helden. Wer in der Sturmliga weit oben spielt, hat nicht automatisch eine hohe Helden-MMR auf einem Helden, den er selten spielt."
+        },
+        "9bc29fd8e5aec4ad": {
+            "q": "Was ist die Karten-MMR?",
+            "a": "Die Karten-MMR ist eine Wertung für jede Karte, die du spielst, getrennt nach Spielmodus – genauso wie die Helden-MMR eine Wertung für jeden Helden ist. Sie zeigt, wie du auf dieser Karte im Vergleich zu anderen Spielern abschneidest. Du findest sie auf deiner <a href=\"/Player/Zemill/67280/1/MMR?game_type=qm&map=Alterac+Pass\" class=\"link-text\">MMR-Seite</a> (wähle „Karte“ und eine Karte aus), auf deinen Kartenseiten, in der HP-MMR-Änderung jedes Spiels und in den Karten-<a href=\"/Global/Leaderboard?type=Map&map=Alterac+Pass\" class=\"link-text\">Bestenlisten</a>. In der Replay-Suche kannst du außerdem nach HP-Karten-MMR und Rang filtern."
         },
         "4f0391d0e1d4e289": {
             "q": "Wie genau sind die Daten auf Heroes Profile?",
@@ -489,6 +493,10 @@
             "q": "Warum nutzt Heroes Profile die HP-Wertung statt einfach die MMR anzuzeigen?",
             "a": "Eine reine MMR-Bestenliste hat einen grundlegenden Fehler: Hat ein Spieler einmal eine hohe MMR erreicht, ändert sie sich kaum noch. Dieselben Accounts würden also dauerhaft an der Spitze jeder Bestenliste stehen – vor allem Smurfs, die ihre MMR künstlich in die Höhe treiben und dann aufhören zu spielen. Die HP-Wertung löst das, indem sie aktives Spielen in jeder Saison berücksichtigt. Wenn du aufhörst zu spielen, fällt deine Platzierung, auch wenn deine MMR hoch bleibt. Es gibt konkrete Wege, aufzusteigen: mehr Spiele gewinnen und die ganze Saison über regelmäßig spielen."
         },
+        "7a3fe35939a8c9dc": {
+            "q": "Was zeigen die Spalten „Rangstufe“ und „MMR“ in der Bestenliste?",
+            "a": "Die MMR hängt von der Bestenliste ab, die du dir ansiehst:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Spieler</strong>: die Gesamtwertung jedes Spielers in diesem Spielmodus, basierend auf all seinen Spielen.</li><li><strong>Held</strong>: die Wertung jedes Spielers mit diesem einen Helden, verglichen mit allen anderen, die ihn spielen.</li><li><strong>Rolle</strong>: die Wertung jedes Spielers in dieser Rolle, basierend auf seinen Spielen mit beliebigen Helden dieser Rolle.</li><li><strong>Karte</strong>: die Wertung jedes Spielers auf dieser einen Karte, basierend auf seinen Spielen darauf mit beliebigen Helden.</li></ul>Die Rangstufe ist die Liga, in die diese MMR innerhalb der MMRs der jeweiligen Bestenliste fällt. Die Stufe in einer Helden-Bestenliste wird also an der Helden-MMR aller Spieler gemessen. Sortiert wird die Bestenliste trotzdem nach HP-Wertung, nicht nach MMR."
+        },
         "28e7c0cc886d0117": {
             "q": "Warum kann ich Bestenlisten nach Gruppengröße filtern?",
             "a": "Ein vorgefertigtes 5er-Stack-Team hat gegenüber Solospielern einen erheblichen Koordinationsvorteil. Wären sie in derselben Bestenliste, hätten es Solospieler schwer, an der Spitze mitzuhalten. Durch das Filtern nach Gruppengröße (Solo, Duo, Trio, Quad, 5er-Stack oder Alle) siehst du, wie du im Vergleich zu Spielern abschneidest, die unter denselben Bedingungen wie du in die Warteschlange gegangen sind. Saisons vor Saison 20 sind nicht nach Gruppengröße aufgeteilt."
@@ -504,10 +512,6 @@
         "66f572dac82ba51d": {
             "q": "Wann werden die Bestenlisten aktualisiert?",
             "a": "Die Bestenlisten werden einmal täglich neu berechnet, beginnend um 4 Uhr morgens Eastern Time (US-Ostküstenzeit). Die Berechnung dauert über alle Bestenlistentypen hinweg etwa 16 bis 20 Stunden. Sie ist daher in der Regel am Abend oder in der Nacht (Eastern Time) abgeschlossen. Wenn du heute Spiele gespielt hast, können sie bereits am selben Tag in einigen Bestenlisten erscheinen. Schau aber am nächsten Tag noch einmal nach, um sicherzugehen, dass alle Bestenlisten aktualisiert wurden."
-        },
-        "7a3fe35939a8c9dc": {
-            "q": "Was zeigen die Spalten „Rangstufe“ und „MMR“ in der Bestenliste?",
-            "a": "Die MMR hängt von der Bestenliste ab, die du dir ansiehst:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Spieler</strong>: die Gesamtwertung jedes Spielers in diesem Spielmodus, basierend auf all seinen Spielen.</li><li><strong>Held</strong>: die Wertung jedes Spielers mit diesem einen Helden, verglichen mit allen anderen, die ihn spielen.</li><li><strong>Rolle</strong>: die Wertung jedes Spielers in dieser Rolle, basierend auf seinen Spielen mit beliebigen Helden dieser Rolle.</li><li><strong>Karte</strong>: die Wertung jedes Spielers auf dieser einen Karte, basierend auf seinen Spielen darauf mit beliebigen Helden.</li></ul>Die Rangstufe ist die Liga, in die diese MMR innerhalb der MMRs der jeweiligen Bestenliste fällt. Die Stufe in einer Helden-Bestenliste wird also an der Helden-MMR aller Spieler gemessen. Sortiert wird die Bestenliste trotzdem nach HP-Wertung, nicht nach MMR."
         },
         "28d6307fd55e9446": {
             "q": "Wie kann ich Heroes Profile unterstützen?",

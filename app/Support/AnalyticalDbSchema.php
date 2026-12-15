@@ -60,6 +60,7 @@ class AnalyticalDbSchema
             league_tier UInt8,
             hero_league_tier UInt8,
             role_league_tier UInt8,
+            map_league_tier UInt8 DEFAULT 0,
             player_conservative_rating Nullable(Float64),
             player_mean Nullable(Float64),
             player_standard_deviation Nullable(Float64),
