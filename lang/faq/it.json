@@ -229,10 +229,6 @@
             "q": "Qual è la build migliore per un eroe?",
             "a": "Apri l'eroe nella pagina <a href=\"/Global/Talents\" class=\"link-text\">Talenti</a>, es. <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Per impostazione predefinita mostra la build più recente. La tabella delle build elenca le build complete dal livello 1 al 20, a partire da quella con la <strong>Probabilità di vittoria</strong> più alta. Controlla le partite giocate, perché una build con poche partite può sembrare migliore di quanto sia. Il menu a tendina <strong>Tipo di build</strong> sopra la tabella passa dalle build più giocate (Popolare) alle build dell'Algoritmo HP, fino alle build che scelgono ciascuna un talento diverso a un livello prestabilito (da Unico liv. 1 a 20). La tabella dei talenti sopra di essa mostra la percentuale di vittorie di ogni singolo talento, che non equivale a quella di una build completa. Per provare una tua combinazione, usa il <a href=\"/Global/Talents/Builder\" class=\"link-text\">Costruttore di talenti</a>."
         },
-        "16e3418c1b96b77e": {
-            "q": "Come funzionano i filtri?",
-            "a": "Modifica i filtri che vuoi, poi fai clic su <strong>Filtra</strong> per ricaricare la pagina con i filtri applicati. Nella maggior parte delle pagine delle statistiche globali, il pulsante con i cursori accanto a <strong>Filtra</strong> (Mostra filtri avanzati) apre altri filtri, come Filtro statistica, Livello eroe, Grado eroe HP, Grado ruolo HP e Scontri speculari. Statistiche degli eroi aggiunge Dimensione del gruppo e Tipo di build dei talenti, Gruppo aggiunge Gruppo squadra 1 e Gruppo squadra 2, e Composizioni aggiunge Partite minime. Classifiche, Talenti per scontro e Panoramica eroe non hanno filtri avanzati. Le pagine delle statistiche globali salvano i filtri nel link della pagina, così puoi condividere una pagina filtrata o aggiungerla ai preferiti. Su dispositivi mobili, tocca <strong>Mostra filtri</strong> per aprirli."
-        },
         "f75c551cce8ad403": {
             "q": "A cosa serve il filtro Periodi?",
             "a": "Periodi stabilisce da quali patch provengono i dati. Le build sono elencate sotto la rispettiva patch principale e sotto-patch: seleziona un'intestazione per includere l'intera patch oppure seleziona singole build. Per impostazione predefinita è selezionata la build più recente. Puoi scegliere build di massimo due patch principali alla volta, oppure di un numero qualsiasi dopo aver effettuato l'accesso con Battle.net. Consulta la <a href=\"/FAQ#patch-history\" class=\"link-text\">cronologia delle patch</a> per sapere cosa ha cambiato ogni patch."
@@ -256,10 +252,6 @@
         "047dc6186efc66a9": {
             "q": "A cosa servono i filtri Eroi e Ruolo?",
             "a": "Limitano i dati a un eroe o a un ruolo. In Cronologia partite puoi scegliere più eroi e più ruoli. In <a href=\"/Match/Search\" class=\"link-text\">Ricerca replay</a> puoi scegliere più eroi e selezionare <strong>O</strong> (partite con almeno uno di essi) oppure <strong>E</strong> (partite con tutti)."
-        },
-        "0675ef6a36f11b23": {
-            "q": "A cosa servono i filtri Grado giocatore HP, Grado eroe HP e Grado ruolo HP?",
-            "a": "Filtrano per livello di abilità usando l'MMR di Heroes Profile: l'MMR complessivo del giocatore, il suo MMR con quell'eroe specifico o il suo MMR nel ruolo di quell'eroe. Le fasce rispecchiano quelle in gioco ma usano la nostra formula, quindi non corrispondono ai gradi in gioco. La sezione MMR e classifiche spiega come funziona il nostro MMR. In Statistiche degli eroi, Talenti e Statistiche del draft il filtro relativo al giocatore si chiama <strong>Grado giocatore</strong> e si trova tra i filtri principali, con un selettore HP / In gioco."
         },
         "c8c8f28134e0e049": {
             "q": "Cos'è il selettore HP / In gioco di Grado giocatore?",
@@ -300,6 +292,14 @@
         "dd2e2fa841409455": {
             "q": "Quali filtri hanno le pagine esport?",
             "a": "Le pagine esport hanno invece filtri specifici per quella lega, come Stagione, Divisione, Squadra o Torneo, a seconda di ciò che la lega registra."
+        },
+        "62eb3de29887f000": {
+            "q": "Come funzionano i filtri?",
+            "a": "Modifica i filtri che desideri, poi fai clic su <strong>Filtra</strong> per ricaricare la pagina con i filtri applicati. Nella maggior parte delle pagine delle statistiche globali, il pulsante con i cursori accanto a <strong>Filtra</strong> (Mostra filtri avanzati) apre altre opzioni, come Filtro statistica, Livello eroe, Grado eroe HP, Grado ruolo HP, Grado mappa HP e Scontri speculari. Statistiche degli eroi aggiunge Dimensione del gruppo e Tipo di build dei talenti, Gruppo aggiunge Gruppo squadra 1 e Gruppo squadra 2, mentre Composizioni aggiunge Partite minime. Classifiche, Talenti per scontro e Panoramica eroe non hanno filtri avanzati. Le pagine delle statistiche globali salvano i filtri nel link della pagina, così puoi condividere una pagina filtrata o aggiungerla ai segnalibri. Da dispositivo mobile, tocca <strong>Mostra filtri</strong> per aprirli."
+        },
+        "3b5523214b245171": {
+            "q": "A cosa servono i filtri Grado giocatore HP, Grado eroe HP, Grado ruolo HP e Grado mappa HP?",
+            "a": "Filtrano in base all'abilità usando l'MMR di Heroes Profile. Si può usare l'MMR complessivo del giocatore, il suo MMR con quell'eroe specifico, il suo MMR nel ruolo di quell'eroe oppure il suo MMR sulla mappa in cui si è giocata la partita. Le fasce ricalcano quelle in gioco ma usano la nostra formula, quindi non corrisponderanno ai gradi in gioco. La sezione MMR &amp; classifiche spiega come funziona il nostro MMR. In Statistiche degli eroi, Talenti e Statistiche del draft, il filtro relativo al giocatore si chiama <strong>Grado giocatore</strong> e si trova tra i filtri principali, con un selettore HP / In gioco."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "Cos'è la funzione Pre-partita?",
@@ -477,9 +477,9 @@
             "q": "Cosa significano le statistiche nei riquadri dell'Assistente al draft?",
             "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Valore draft HP</strong>: il valore in base al quale vengono ordinati gli eroi. Si calcola in modo diverso per ban e scelte, come descritto sopra, ed è scalato in modo che il punteggio più alto in questo passaggio sia 100. Dalla scelta 3 in poi il punteggio più alto può appartenere a un eroe già scelto, quindi il migliore rimasto può avere un valore inferiore.</li><li><strong>Partite / Partite con ban</strong>: il numero di partite in cui l'eroe è stato giocato oppure, nei passaggi di ban, una stima delle partite in cui è stato bannato, ricavata dal suo tasso di ban.</li><li><strong>Influenza</strong>: un valore da -5000 a 5000 che indica la forza relativa di un eroe. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, dove il tasso di scelta corretto (Adjusted Pick Rate) è <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Tasso di ban</strong> (solo nei passaggi di ban): <code>Games Banned / Total Games * 100</code>.</li><li><strong>Percentuale di vittorie</strong>: <code>Wins / Games Played</code>.</li><li><strong>Affidabilità percentuale di vittorie</strong> (lo stesso ± mostrato in Statistiche degli eroi): aggiungi o sottrai questo valore alla percentuale di vittorie per ottenere un intervallo della reale percentuale di vittorie dell'eroe. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Tasso ordine di scelta</strong>: il Tasso di scelta per ordine del draft dell'eroe nella posizione attuale.</li></ul>"
         },
-        "4afd51655930ffc1": {
+        "ec28d485074ee46a": {
             "q": "A cosa servono i filtri dell'Assistente al draft?",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Periodi</strong>: quali delle ultime cinque patch includere.</li><li><strong>Regione</strong>: include solo le partite delle regioni selezionate.</li><li><strong>Livello eroe</strong>: include solo le partite in cui i giocatori avevano i livelli eroe selezionati, per esempio solo i draft in cui ogni giocatore era tra il livello eroe 40 e 60.</li><li><strong>Mappa</strong>: include solo le partite su una mappa.</li><li><strong>Grado giocatore, Grado eroe e Grado ruolo</strong>: filtrano per abilità in base all'MMR di Heroes Profile, calcolato sul giocatore in generale, sull'eroe specifico o sul ruolo. I livelli ricalcano quelli in gioco ma sono calcolati con la nostra formula, quindi non corrisponderanno ai gradi in gioco.</li></ul>"
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Periodi</strong>: quali delle ultime cinque patch includere.</li><li><strong>Regione</strong>: include solo le partite delle regioni selezionate.</li><li><strong>Livello eroe</strong>: include solo le partite in cui i giocatori avevano i livelli eroe selezionati, ad esempio solo i draft in cui ogni giocatore aveva un livello eroe compreso tra 40 e 60.</li><li><strong>Mappa</strong>: include solo le partite su una mappa.</li><li><strong>Grado giocatore, Grado eroe, Grado ruolo e Grado mappa</strong>: filtrano per abilità usando l'MMR di Heroes Profile, calcolato sul giocatore nel complesso, sull'eroe specifico, sul ruolo o sulla mappa. Le fasce rispecchiano quelle in gioco, ma sono calcolate con la nostra formula, quindi non corrisponderanno ai gradi in gioco.</li></ul>"
         },
         "9b3527cf5eeb3e5d": {
             "q": "Quali sono i requisiti per comparire in classifica?",

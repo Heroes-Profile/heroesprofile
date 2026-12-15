@@ -229,10 +229,6 @@
             "q": "Qual é a melhor build para um herói?",
             "a": "Abra o herói em <a href=\"/Global/Talents\" class=\"link-text\">Talentos</a>, ex.: <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Por padrão, a página mostra a build mais recente. A tabela de builds lista builds completas do nível 1 ao 20, da maior <strong>Chance de vitória</strong> para a menor. Confira as partidas jogadas, já que uma build com poucas partidas pode parecer melhor do que realmente é. O menu suspenso <strong>Tipo de build</strong> acima da tabela alterna entre as builds mais jogadas (Popular), as builds do Algoritmo HP e builds que escolhem talentos diferentes em um nível selecionado (Único nv. 1 a 20). A tabela de talentos acima dela mostra a taxa de vitória de cada talento isoladamente, o que não é o mesmo que uma build completa. Para testar uma combinação sua, use o <a href=\"/Global/Talents/Builder\" class=\"link-text\">Construtor de talentos</a>."
         },
-        "16e3418c1b96b77e": {
-            "q": "Como os filtros funcionam?",
-            "a": "Altere os filtros que quiser e clique em <strong>Filtrar</strong> para recarregar a página com eles. Na maioria das páginas de estatísticas globais, o botão de controles deslizantes ao lado de <strong>Filtrar</strong> (Mostrar filtros avançados) abre outras opções, como Filtro de estatística, Nível de herói, Ranque de herói HP, Ranque de função HP e Confrontos espelhados. Estatísticas de heróis acrescenta Tamanho do grupo e Tipo de build de talentos, Grupo acrescenta Grupo da equipe 1 e Grupo da equipe 2, e Composições acrescenta Partidas mínimas. Classificações, Talentos por confronto e Visão geral do herói não têm filtros avançados. As páginas de estatísticas globais salvam seus filtros no link da página, então você pode compartilhar ou salvar nos favoritos uma página já filtrada. No celular, toque em <strong>Mostrar filtros</strong> para abri-los."
-        },
         "f75c551cce8ad403": {
             "q": "O que o filtro Períodos faz?",
             "a": "Períodos define de quais patches vêm os dados. As builds são listadas sob o patch principal e o subpatch correspondentes: marque um título para incluir o patch inteiro ou marque builds individuais. Por padrão, é usada a build mais recente. Você pode escolher builds de até dois patches principais por vez, ou de quantos quiser depois de entrar com a Battle.net. Consulte o <a href=\"/FAQ#patch-history\" class=\"link-text\">histórico de patches</a> para ver o que mudou em cada patch."
@@ -256,10 +252,6 @@
         "047dc6186efc66a9": {
             "q": "O que os filtros Heróis e Função fazem?",
             "a": "Eles limitam os dados a um herói ou a uma função. No Histórico de partidas, você pode escolher vários heróis e várias funções. Na <a href=\"/Match/Search\" class=\"link-text\">Busca de replays</a>, você pode escolher vários heróis e selecionar <strong>OU</strong> (partidas com qualquer um deles) ou <strong>E</strong> (partidas com todos eles)."
-        },
-        "0675ef6a36f11b23": {
-            "q": "O que os filtros Ranque de jogador HP, Ranque de herói HP e Ranque de função HP fazem?",
-            "a": "Eles filtram por nível de habilidade usando o MMR próprio do Heroes Profile: o MMR geral do jogador, o MMR dele com aquele herói específico ou o MMR dele na função daquele herói. As faixas imitam as do jogo, mas usam a nossa fórmula, então não vão coincidir com os ranques do jogo. A seção MMR e ranques explica como o nosso MMR funciona. Em Estatísticas de heróis, Talentos e Estatísticas de draft, o filtro de jogador se chama <strong>Ranque de jogador</strong> e fica junto dos filtros principais, com uma chave HP / No jogo."
         },
         "c8c8f28134e0e049": {
             "q": "O que é a chave HP / No jogo em Ranque de jogador?",
@@ -300,6 +292,14 @@
         "dd2e2fa841409455": {
             "q": "Quais filtros as páginas de esports têm?",
             "a": "As páginas de esports têm filtros específicos daquela liga, como Temporada, Divisão, Equipe ou Torneio, dependendo do que a liga acompanha."
+        },
+        "62eb3de29887f000": {
+            "q": "Como funcionam os filtros?",
+            "a": "Altere os filtros que quiser e clique em <strong>Filtrar</strong> para recarregar a página com eles aplicados. Na maioria das páginas de estatísticas globais, o botão de controles deslizantes ao lado de <strong>Filtrar</strong> (Mostrar filtros avançados) abre mais opções, como Filtro de estatística, Nível de herói, Ranque de herói HP, Ranque de função HP, Ranque de mapa HP e Confrontos espelhados. Estatísticas de heróis também tem Tamanho do grupo e Tipo de build de talentos, Grupo tem Grupo da equipe 1 e Grupo da equipe 2, e Composições tem Partidas mínimas. Classificações, Talentos por confronto e Visão geral do herói não têm filtros avançados. As páginas de estatísticas globais salvam seus filtros no link da página, então você pode compartilhar ou salvar nos favoritos uma página já filtrada. No celular, toque em <strong>Mostrar filtros</strong> para abri-los."
+        },
+        "3b5523214b245171": {
+            "q": "O que fazem os filtros Ranque de jogador HP, Ranque de herói HP, Ranque de função HP e Ranque de mapa HP?",
+            "a": "Eles filtram por nível de habilidade usando o MMR próprio do Heroes Profile: o MMR geral do jogador, o MMR dele com aquele herói específico, o MMR na função daquele herói ou o MMR no mapa em que a partida foi jogada. As divisões imitam as do jogo, mas usam a nossa fórmula, então não vão corresponder aos ranques do jogo. A seção MMR &amp; Ranques explica como o nosso MMR funciona. Em Estatísticas de heróis, Talentos e Estatísticas de draft, o filtro de jogador se chama <strong>Ranque de jogador</strong> e fica junto dos filtros principais, com uma opção para alternar entre HP e No jogo."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "O que é o recurso Pré-partida?",
@@ -477,9 +477,9 @@
             "q": "O que significam as estatísticas nas janelas do Assistente de draft?",
             "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Valor de draft HP</strong>: o valor pelo qual os heróis são ordenados. Ele é calculado de forma diferente para banimentos e escolhas, conforme descrito acima, e ajustado para que a maior pontuação nesta etapa seja 100. A partir da escolha 3, um herói já escolhido pode ter a maior pontuação, então o melhor herói restante pode ter um valor menor.</li><li><strong>Partidas / Partidas banido</strong>: o número de partidas em que o herói foi jogado ou, nas etapas de banimento, uma estimativa das partidas em que ele foi banido, calculada a partir da taxa de banimento.</li><li><strong>Influência</strong>: um valor de -5000 a 5000 que mostra o poder relativo de um herói. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, em que a Taxa de escolha ajustada é <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Taxa de banimento</strong> (apenas nas etapas de banimento): <code>Games Banned / Total Games * 100</code>.</li><li><strong>Taxa de vitória</strong>: <code>Wins / Games Played</code>.</li><li><strong>Confiança da taxa de vitória</strong> (o mesmo ± exibido em Estatísticas de heróis): some ou subtraia este valor da taxa de vitória para obter um intervalo para a taxa de vitória real do herói. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Taxa de ordem de escolha</strong>: a Taxa de escolha na ordem do draft do herói na posição atual.</li></ul>"
         },
-        "4afd51655930ffc1": {
+        "ec28d485074ee46a": {
             "q": "O que fazem os filtros do Assistente de draft?",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Períodos</strong>: quais dos cinco patches mais recentes incluir.</li><li><strong>Região</strong>: inclui apenas partidas das regiões selecionadas.</li><li><strong>Nível de herói</strong>: inclui apenas partidas em que os jogadores tinham os níveis de herói selecionados, por exemplo, apenas drafts em que todos os jogadores estavam entre os níveis de herói 40 e 60.</li><li><strong>Mapa</strong>: inclui apenas partidas em um mapa.</li><li><strong>Ranque de jogador, Ranque de herói e Ranque de função</strong>: filtram por habilidade usando o MMR próprio do Heroes Profile, seja o geral do jogador, o do herói específico ou o da função. As divisões espelham as do jogo, mas são calculadas com a nossa fórmula, então não vão corresponder aos ranques do jogo.</li></ul>"
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Períodos</strong>: quais dos cinco patches mais recentes incluir.</li><li><strong>Região</strong>: inclui apenas partidas das regiões selecionadas.</li><li><strong>Nível de herói</strong>: inclui apenas partidas em que os jogadores estavam nos níveis de herói selecionados, por exemplo, apenas drafts em que todos os jogadores estavam entre o nível de herói 40 e 60.</li><li><strong>Mapa</strong>: inclui apenas partidas em um mapa.</li><li><strong>Ranque de jogador, Ranque de herói, Ranque de função e Ranque de mapa</strong>: filtra por habilidade usando o MMR próprio do Heroes Profile, seja o geral do jogador, o do herói específico, o da função ou o do mapa. As divisões espelham as do jogo, mas são calculadas com a nossa fórmula, então não vão corresponder aos ranques do jogo.</li></ul>"
         },
         "9b3527cf5eeb3e5d": {
             "q": "Quais são os requisitos para aparecer na classificação?",

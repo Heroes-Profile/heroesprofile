@@ -509,6 +509,7 @@
     "A team's matches, newest first and": "팀의 경기를 최신순으로,",
     "A team's party size is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team's largest party, and the party advantage: the enemy's largest party minus your team's, clamped to ±3.": "팀의 파티 규모는 팀 내 가장 큰 파티의 규모입니다(전원이 혼자 대기열에 참가하면 1). 각 경기마다 내 파티 규모, 상대 팀 최대 파티, 그리고 파티 우위(상대 팀 최대 파티에서 내 팀 최대 파티를 뺀 값, ±3으로 제한)를 기록합니다.",
     "A team's stack is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team's largest party, and the stack advantage: the enemy's largest party minus your team's, clamped to ±3.": "팀의 파티 규모는 가장 큰 파티의 규모입니다(모두 솔로면 1). 각 경기마다 내 파티 규모, 상대 팀 최대 파티, 파티 규모 우위(상대 최대 파티에서 우리 팀 최대 파티를 뺀 값, ±3으로 제한)를 기록합니다.",
+    "A tier id, not a name. All five parameters take the same set.": "이름이 아닌 티어 ID입니다. 다섯 매개변수 모두 같은 값 집합을 사용합니다.",
     "A tier id, not a name. All four parameters take the same set.": "이름이 아닌 티어 ID. 네 매개변수 모두 같은 값 집합을 받습니다.",
     "A valid API key is required.": "유효한 API 키가 필요합니다.",
     "A World of Warcraft veteran, Avadriel joined Zemill at the very start of Heroes Profile as its frontend developer, shaping the site's style, and today they consult on the frontend.": "World of Warcraft 베테랑인 Avadriel은 Heroes Profile 초창기부터 Zemill과 함께 프론트엔드 개발을 맡아 사이트의 스타일을 만들었고, 지금은 프론트엔드 자문을 맡고 있습니다.",

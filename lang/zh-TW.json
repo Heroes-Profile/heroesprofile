@@ -509,6 +509,7 @@
     "A team's matches, newest first and": "隊伍的比賽，由新到舊排列並",
     "A team's party size is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team's largest party, and the party advantage: the enemy's largest party minus your team's, clamped to ±3.": "隊伍組隊規模是指該隊最大組隊的人數（所有玩家皆單排時為 1）。我們會記錄你每場比賽的組隊人數、敵方隊伍的最大組隊，以及組隊優勢：敵方最大組隊減去我方最大組隊，上下限為 ±3。",
     "A team's stack is the size of its largest party (1 when every player queued alone). For each of your games we record your own party size, the enemy team's largest party, and the stack advantage: the enemy's largest party minus your team's, clamped to ±3.": "一支隊伍的扎堆是其最大組隊的人數（所有玩家都單排時為 1）。對你的每場比賽，我們記錄你自己的組隊人數、敵方最大組隊，以及扎堆優勢：敵方最大組隊減去我方最大組隊，截斷到 ±3。",
+    "A tier id, not a name. All five parameters take the same set.": "階級 ID，而非名稱。五個參數皆接受同一組值。",
     "A tier id, not a name. All four parameters take the same set.": "段位 ID，而非名稱。四個參數接受相同的值。",
     "A valid API key is required.": "需要有效的 API 金鑰。",
     "A World of Warcraft veteran, Avadriel joined Zemill at the very start of Heroes Profile as its frontend developer, shaping the site's style, and today they consult on the frontend.": "作為《魔獸世界》老玩家，Avadriel 從 Heroes Profile 創立之初就與 Zemill 一起負責前端開發，打造了網站的風格，如今擔任前端顧問。",
