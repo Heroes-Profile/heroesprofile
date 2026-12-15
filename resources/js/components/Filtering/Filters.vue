@@ -675,6 +675,8 @@
       includegamedate: Boolean,
       hideadvancedfilteringbutton: Boolean,
       advancedfiltersinfo: String,
+      // Filters (by name) that make the page's query slow whenever they're set, shown with the same warning as wide timeframes
+      slowfilterkeys: { type: Array, default: () => [] },
       includeseasonwithall: Boolean,
       includemultiseason: Boolean,
       includegamedaterange: Boolean,
@@ -977,7 +979,7 @@
       slowFilters(){
         const majors = new Set((this.selectedMultiFilters['Timeframes'] || []).map(timeframe => this.timeframeGroupOf(timeframe))).size;
         const quickMatch = (this.selectedMultiFilters['Game Type'] || []).includes('qm');
-        return majors > 2 || (majors === 2 && quickMatch);
+        return majors > 2 || (majors === 2 && quickMatch) || this.slowfilterkeys.some(key => this.filterIsSet(key));
       },
       disabledFilter(){
         if(this.isLoading){
@@ -1139,6 +1141,21 @@
       }
     },
     methods: {
+      // A filter picked away from its default; Mirror Matches and Rank Source always have a value, so only including
+      // mirrors and in-game rank count
+      filterIsSet(key) {
+        const value = this.selectedMultiFilters[key] ?? this.selectedSingleFilters[key];
+        if (key === 'Mirror Matches') {
+          return String(value) === '1';
+        }
+        if (key === 'Rank Source') {
+          return value === 'sl';
+        }
+        if (Array.isArray(value)) {
+          return value.length > 0 && !value.every(item => item === 'All');
+        }
+        return value !== null && value !== undefined && value !== '';
+      },
       // Lays the main and advanced rows out again whenever their size or their boxes change
       watchFilterRows() {
         const rows = () => ['mainrow', 'advancedrow'].map(name => this.$refs[name]).filter(Boolean);

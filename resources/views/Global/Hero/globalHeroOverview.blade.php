@@ -14,6 +14,7 @@
     :filters="{{ json_encode($filters) }}"
     :inputhero="{{ json_encode($inputhero) }}"
     :gametypedefault="{{ json_encode($gametypedefault) }}"
+    :advancedfiltering="{{ json_encode($advancedfiltering) }}"
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
     :urlparameters="{{ json_encode($urlparameters) }}"
     @isset($sample)

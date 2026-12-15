@@ -19,14 +19,35 @@
         :filters="filters"
         :isLoading="isLoading"
         :gametypeinput="gametype"
-        :gametypedefault="allGameTypes"
+        :gametypedefault="gametypedefault"
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
+        :regioninput="region"
+        :herolevelinput="herolevel"
+        :gamemapinput="gamemap"
+        :playerrankinput="playerrank"
+        :herorankinput="herorank"
+        :rolerankinput="rolerank"
+        :mirrormatchinput="mirrormatch"
+        :ranksourceinput="ranksource"
+        :slrankinput="slrank"
         :includetimeframe="true"
         :excludetimeframes="true"
         :includegametypefull="true"
         :includeregion="true"
-        :hideadvancedfilteringbutton="true"
+        :includeherolevel="true"
+        :includegamemap="true"
+        :includeplayerrank="true"
+        :includeherorank="true"
+        :includerolerank="true"
+        :includemirror="true"
+        :includegroupsize="true"
+        :groupsizeadvanced="true"
+        :groupsizemulti="true"
+        :groupSizeDefaultValue="groupsize"
+        :includeranksource="true"
+        :advancedfiltering="advancedfiltering"
+        :slowfilterkeys="slowFilterKeys"
       ></filters>
     </player-page-top>
 
@@ -447,6 +468,7 @@ export default {
     heroes: Array,
     filters: { type: Object, required: true },
     gametypedefault: Array,
+    advancedfiltering: Boolean,
     patreonUser: Boolean,
     urlparameters: Object,
     // Made-up numbers in the endpoint's shape (/Global/Hero/DataVisualization); shown instead of fetching
@@ -458,8 +480,21 @@ export default {
       // No timeframe is every patch since launch; one narrows every card to it
       timeframetype: 'major',
       timeframe: [],
-      // Every game type to start with, so the all-time numbers cover the whole history
-      gametype: (this.filters.game_types_full || []).map(gameType => gameType.code),
+      // The saved Multi-Select Game Type (Storm League for guests); the sample shows every game type
+      gametype: this.sample
+        ? (this.filters.game_types_full || []).map(gameType => gameType.code)
+        : (this.gametypedefault || []).filter(Boolean).length ? this.gametypedefault.filter(Boolean) : ['sl'],
+      // /Global/Hero's filters; any of them reads every game instead of the per-patch totals, so it's slower
+      herolevel: null,
+      gamemap: null,
+      playerrank: null,
+      herorank: null,
+      rolerank: null,
+      mirrormatch: 0,
+      groupsize: [],
+      ranksource: 'hp',
+      slrank: null,
+      slowFilterKeys: ['Map', 'HP Player Rank', 'HP Hero Rank', 'HP Role Rank', 'Hero Level', 'Group Size', 'Mirror Matches', 'Rank Source', 'SL Rank'],
       data: null,
       isLoading: false,
       loadError: null,
@@ -499,9 +534,6 @@ export default {
       const first = patches[0].x_label;
       const last = patches[patches.length - 1].x_label;
       return first === last ? first : `${first} – ${last}`;
-    },
-    allGameTypes() {
-      return (this.filters.game_types_full || []).map(gameType => gameType.code);
     },
     // Every patch the hero was played on, oldest first
     patches() {
@@ -789,12 +821,22 @@ export default {
       this.customWidth = null;
 
       try {
-        const response = await this.$axios.post('/api/v2/global/hero/overview', {
+        const isSLRank = this.ranksource === 'sl';
+        const response = await this.$globalAsyncPost('/api/v2/global/hero/overview', {
           hero: this.inputhero.name,
           game_type: this.gametype,
           region: this.region,
           timeframe_type: this.timeframe.length ? this.timeframetype : null,
           timeframe: this.timeframe.length ? this.timeframe : null,
+          hero_level: this.herolevel,
+          game_map: this.gamemap,
+          league_tier: this.playerrank,
+          hero_league_tier: this.herorank,
+          role_league_tier: this.rolerank,
+          mirror: this.mirrormatch,
+          groupsize: this.groupsize,
+          rank_source: isSLRank ? 'sl' : null,
+          sl_rank: isSLRank ? this.slrank : null,
         }, {
           cancelToken: source.token,
         });
@@ -826,6 +868,15 @@ export default {
       this.gametype = filteredData.multi['Game Type'] ? Array.from(filteredData.multi['Game Type']) : this.gametype;
       this.timeframetype = filteredData.single['Timeframe Type'] || this.timeframetype;
       this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes) : [];
+      this.herolevel = filteredData.multi['Hero Level'] ? Array.from(filteredData.multi['Hero Level']) : null;
+      this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
+      this.playerrank = filteredData.multi['HP Player Rank'] ? Array.from(filteredData.multi['HP Player Rank']) : null;
+      this.herorank = filteredData.multi['HP Hero Rank'] ? Array.from(filteredData.multi['HP Hero Rank']) : null;
+      this.rolerank = filteredData.multi['HP Role Rank'] ? Array.from(filteredData.multi['HP Role Rank']) : null;
+      this.mirrormatch = filteredData.single['Mirror Matches'] ? filteredData.single['Mirror Matches'] : this.mirrormatch;
+      this.groupsize = filteredData.multi['Group Size'] ? Array.from(filteredData.multi['Group Size']) : [];
+      this.ranksource = filteredData.single['Rank Source'] ? filteredData.single['Rank Source'] : 'hp';
+      this.slrank = this.ranksource === 'sl' && filteredData.multi['SL Rank'] ? Array.from(filteredData.multi['SL Rank']) : null;
       if (!this.sample) {
         this.getData();
       }
