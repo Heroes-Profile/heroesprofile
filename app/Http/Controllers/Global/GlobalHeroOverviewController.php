@@ -115,6 +115,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
             'league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'hero_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'role_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
+            'map_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'mirror' => 'sometimes|nullable|in:null,0,1',
             'groupsize' => ['sometimes', 'nullable', new StackSizeInputValidation],
             'rank_source' => 'sometimes|nullable|in:hp,sl',
@@ -177,7 +178,7 @@ class GlobalHeroOverviewController extends GlobalsInputValidationController
         $set = fn ($value) => ! is_null($value) && $value !== '' && $value !== [];
 
         return $set($request['game_map']) || $set($request['hero_level']) || $set($request['league_tier'])
-            || $set($request['hero_league_tier']) || $set($request['role_league_tier'])
+            || $set($request['hero_league_tier']) || $set($request['role_league_tier']) || $set($request['map_league_tier'])
             || (string) $request['mirror'] === '1' || $request['rank_source'] === 'sl'
             || $this->groupSizeWhere($request['groupsize']) !== '';
     }

@@ -69,9 +69,9 @@ class ApiVariables
             ],
             [
                 'name' => 'league_tier',
-                'also' => 'hero_league_tier, role_league_tier, tierrank',
+                'also' => 'hero_league_tier, role_league_tier, map_league_tier, tierrank',
                 'used_by' => 'Global statistics, leaderboards',
-                'summary' => 'A tier id, not a name. All four parameters take the same set.',
+                'summary' => 'A tier id, not a name. All five parameters take the same set.',
                 'pairs' => LeagueTier::orderBy('tier_id')->get()->mapWithKeys(
                     fn ($tier) => [(string) $tier->tier_id => ucfirst($tier->tier_name ?? $tier->name ?? (string) $tier->tier_id)]
                 )->all(),

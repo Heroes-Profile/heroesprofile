@@ -58,6 +58,7 @@ class GlobalsInputValidationController extends Controller
             'league_tier' => ['sometimes', 'nullable', new TierInputByNameValidation],
             'hero_league_tier' => ['sometimes', 'nullable', new TierInputByNameValidation],
             'role_league_tier' => ['sometimes', 'nullable', new TierInputByNameValidation],
+            'map_league_tier' => ['sometimes', 'nullable', new TierInputByNameValidation],
             'mirror' => 'sometimes|in:null,0,1',
             'minimum_games' => 'sometimes|nullable|integer',
             'group_size' => ['sometimes', 'nullable', new StackSizeInputValidation],
@@ -82,6 +83,7 @@ class GlobalsInputValidationController extends Controller
             'league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'hero_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'role_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
+            'map_league_tier' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'mirror' => 'sometimes|in:null,0,1',
             'groupsize' => ['sometimes', 'nullable', new StackSizeInputValidation],
             'rank_source' => 'sometimes|nullable|in:hp,sl',
@@ -106,7 +108,8 @@ class GlobalsInputValidationController extends Controller
         }
 
         return new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType ?? $this->globalDataService->getGameTypeFilterValues($request['game_type']),
-            $request['league_tier'], $request['hero_league_tier'], $request['role_league_tier'], $gameMap, $request['hero_level'], $request['mirror'], $region);
+            $request['league_tier'], $request['hero_league_tier'], $request['role_league_tier'], $gameMap, $request['hero_level'], $request['mirror'], $region,
+            mapLeagueTier: $request['map_league_tier']);
     }
 
     /**

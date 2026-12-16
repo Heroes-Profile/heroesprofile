@@ -53,6 +53,10 @@
             "q": "Dlaczego nie widzę wszystkich moich meczów?",
             "a": "Heroes Profile zawiera wyłącznie mecze, które zostały przesłane do naszego systemu. Jeśli nie przesyłasz swoich powtórek albo robisz to dopiero od niedawna, starsze mecze nie będą widoczne. Możesz <a href=\"/Upload\" class=\"link-text\">ręcznie przesłać wcześniejsze pliki powtórek</a> lub skorzystać z <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a>, aby od teraz przesyłać je automatycznie. Przesyłarka sama odnajdzie pliki Twoich powtórek. W systemie Windows Heroes of the Storm przechowuje je w folderze Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "Dlaczego mój profil nie pokazuje moich najnowszych meczów?",
+            "a": "Twój profil pokazuje tylko mecze, które zostały przesłane. Upewnij się, że <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> działa podczas gry, ponieważ przesyła każdą powtórkę po zakończeniu meczu. Następnie odczekaj 5–10 minut, aż nowo przesłane powtórki zostaną przetworzone. Jeśli program nie był uruchomiony, prześlij brakujące powtórki ręcznie na <a href=\"/Upload\" class=\"link\">stronie Prześlij</a>. Najnowsze mecze są wyświetlane jako pierwsze w Historii meczów w Twoim profilu. Sekcje Analityki gracza, takie jak Coaching, są aktualizowane raz dziennie, więc nowe mecze pojawiają się tam dzień po ich przetworzeniu."
+        },
         "9ea212dc517ae501": {
             "q": "Czy data i godzina meczu oznaczają jego początek, czy koniec?",
             "a": "Koniec. Czas meczu pochodzi z pliku powtórki, który Heroes of the Storm zapisuje po zakończeniu meczu, więc 25-minutowy mecz rozpoczęty o 8:00 będzie widoczny jako 8:25."
@@ -65,13 +69,13 @@
             "q": "Czy przesyłarka działa na macOS lub Linuksie?",
             "a": "Tak. Przesyłarka to jedna aplikacja dla Windows, macOS i Linuksa. Pliki do pobrania dla każdego systemu znajdziesz na <a href=\"/Upload\" class=\"link-text\">stronie przesyłania</a>, a <a href=\"/Upload/Uploader\" class=\"link-text\">strona przesyłarki</a> opisuje, co się zmieniło i jak przejść ze starej przesyłarki dla Windows."
         },
-        "2e4472bc0e93d119": {
-            "q": "Jak ustawić profil jako prywatny?",
-            "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link-text\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatne. Twój BattleTag nadal będzie widoczny w historii meczów innych graczy (ponieważ jest częścią pliku powtórki), ale Twoja strona profilu nie będzie publicznie dostępna."
+        "fb81731234e9463a": {
+            "q": "Jak ustawić mój profil jako prywatny?",
+            "a": "Zaloguj się kontem Battle.net, przejdź do <a href=\"/Profile/Settings\" class=\"link-text\">Ustawień profilu</a> i ustaw Widoczność konta na Prywatny. Twoja strona profilu będzie wtedy zamknięta dla wszystkich oprócz Ciebie. W meczach innych graczy Twój bohater i statystyki nadal będą widoczne, ale w miejscu Twojego BattleTagu będzie puste pole."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "Dlaczego mój profil nie pokazuje moich najnowszych meczów?",
-            "a": "Twój profil pokazuje tylko mecze, które zostały przesłane. Upewnij się, że <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> działa podczas gry, ponieważ przesyła każdą powtórkę po zakończeniu meczu. Następnie odczekaj 5–10 minut, aż nowo przesłane powtórki zostaną przetworzone. Jeśli program nie był uruchomiony, prześlij brakujące powtórki ręcznie na <a href=\"/Upload\" class=\"link\">stronie Prześlij</a>. Najnowsze mecze są wyświetlane jako pierwsze w Historii meczów w Twoim profilu. Sekcje Analityki gracza, takie jak Coaching, są aktualizowane raz dziennie, więc nowe mecze pojawiają się tam dzień po ich przetworzeniu."
+        "bf7cf723783f2e49": {
+            "q": "Dlaczego nazwa gracza jest pusta?",
+            "a": "Konto tego gracza jest ukryte w Heroes Profile z jednego z dwóch powodów:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Gracz ustawił swój profil jako prywatny w ustawieniach.</li><li>Konto zostało zbanowane w serwisie.</li></ul><p class=\"mt-2\">Mecze tego gracza nadal są liczone, a jego bohater i statystyki wciąż są widoczne. Jednak wszędzie tam, gdzie pojawiłby się jego BattleTag (strony meczów, historia meczów, Wyszukiwanie powtórek, lobby przed meczem), pole pozostaje puste, a jego nazwa nie prowadzi do profilu. Gracz jest również pomijany w rankingach i na listach Przyjaciele i wrogowie. Gracz z prywatnym profilem po zalogowaniu nadal widzi swoją nazwę.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "Gdzie przesyłarka szuka moich replayów?",
@@ -225,10 +229,6 @@
             "q": "Jaki jest najlepszy build dla bohatera?",
             "a": "Otwórz bohatera na stronie <a href=\"/Global/Talents\" class=\"link-text\">Talenty</a>, np. <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Domyślnie wyświetlany jest najnowszy build. Tabela buildów zawiera kompletne buildy od poziomu 1 do 20, posortowane od najwyższej <strong>Szansy na zwycięstwo</strong>. Sprawdź liczbę rozegranych meczów, bo build z małą liczbą meczów może wyglądać lepiej, niż jest w rzeczywistości. Lista rozwijana <strong>Typ buildu</strong> nad tabelą pozwala wybrać jeden z trzech widoków:<ul class=\"list-disc pl-6 my-2 flex flex-col gap-1\"><li>najczęściej grane buildy (Popularne),</li><li>buildy według Algorytmu HP,</li><li>buildy, z których każdy ma inny talent na wybranym poziomie (Unikalne poz. 1–20).</li></ul>Tabela talentów nad nią pokazuje odsetek zwycięstw każdego talentu osobno, co nie jest tym samym co pełny build. Aby przetestować własną kombinację, użyj <a href=\"/Global/Talents/Builder\" class=\"link-text\">Kreatora talentów</a>."
         },
-        "16e3418c1b96b77e": {
-            "q": "Jak działają filtry?",
-            "a": "Zmień wybrane filtry, a następnie kliknij <strong>Filtruj</strong>, aby przeładować stronę z ich uwzględnieniem. Na większości stron statystyk globalnych przycisk z suwakami obok <strong>Filtruj</strong> (Pokaż filtry zaawansowane) otwiera dodatkowe opcje, takie jak Filtr statystyk, Poziom bohatera, Ranga bohatera HP, Ranga roli HP i Mecze lustrzane. Statystyki bohaterów dodają Rozmiar drużyny i Typ buildu talentów, strona Drużyna dodaje Drużynę zespołu 1 i Drużynę zespołu 2, a Składy dodają Minimalną liczbę meczów. Rankingi, Talenty według pojedynków i Przegląd bohatera nie mają filtrów zaawansowanych. Strony statystyk globalnych zapisują filtry w linku do strony, więc możesz udostępnić przefiltrowaną stronę lub dodać ją do zakładek. Na urządzeniach mobilnych dotknij <strong>Pokaż filtry</strong>, aby je otworzyć."
-        },
         "f75c551cce8ad403": {
             "q": "Do czego służy filtr Okresy?",
             "a": "Filtr Okresy określa, z których aktualizacji pochodzą dane. Buildy są pogrupowane według głównej łatki i podłatki: zaznacz nagłówek, aby wybrać całą aktualizację, albo zaznacz pojedyncze buildy. Domyślnie wybrany jest najnowszy build. Jednocześnie możesz wybrać buildy z maksymalnie dwóch głównych łatek, a po zalogowaniu się przez Battle.net z dowolnej ich liczby. Informacje o tym, co zmieniła każda aktualizacja, znajdziesz w <a href=\"/FAQ#patch-history\" class=\"link-text\">historii aktualizacji</a>."
@@ -252,10 +252,6 @@
         "047dc6186efc66a9": {
             "q": "Do czego służą filtry Bohaterowie i Rola?",
             "a": "Ograniczają dane do wybranego bohatera lub roli. W Historii meczów możesz wybrać kilku bohaterów i kilka ról. W <a href=\"/Match/Search\" class=\"link-text\">Wyszukiwaniu powtórek</a> możesz wybrać kilku bohaterów i zaznaczyć <strong>LUB</strong> (mecze z dowolnym z nich) albo <strong>ORAZ</strong> (mecze ze wszystkimi z nich)."
-        },
-        "0675ef6a36f11b23": {
-            "q": "Do czego służą filtry Ranga gracza HP, Ranga bohatera HP i Ranga roli HP?",
-            "a": "Filtrują według poziomu umiejętności na podstawie własnego MMR Heroes Profile: ogólnego MMR gracza, jego MMR na danym bohaterze lub MMR w roli tego bohatera. Progi odpowiadają tym z gry, ale korzystają z naszej formuły, więc nie będą zgodne z rangami w grze. Działanie naszego MMR wyjaśnia sekcja MMR i rankingi. Na stronach Statystyki bohaterów, Talenty i Statystyki draftu filtr dotyczący gracza nazywa się <strong>Ranga gracza</strong>, znajduje się wśród głównych filtrów i ma przełącznik HP / W grze."
         },
         "c8c8f28134e0e049": {
             "q": "Czym jest przełącznik HP / W grze przy Randze gracza?",
@@ -296,6 +292,14 @@
         "dd2e2fa841409455": {
             "q": "Jakie filtry mają strony e-sportowe?",
             "a": "Strony e-sportowe mają zamiast tego filtry danej ligi, np. Sezon, Dywizja, Drużyna lub Turniej, zależnie od tego, co liga śledzi."
+        },
+        "62eb3de29887f000": {
+            "q": "Jak działają filtry?",
+            "a": "Zmień wybrane filtry, a następnie kliknij <strong>Filtruj</strong>, aby wczytać stronę ponownie z ich uwzględnieniem. Na większości stron ze statystykami globalnymi przycisk z suwakami obok przycisku <strong>Filtruj</strong> (Pokaż filtry zaawansowane) otwiera dodatkowe opcje, takie jak Filtr statystyk, Poziom bohatera, Ranga bohatera HP, Ranga roli HP, Ranga mapy HP i Mecze lustrzane. Statystyki bohaterów mają dodatkowo Rozmiar drużyny i Typ buildu talentów, strona Drużyna ma Drużynę zespołu 1 i Drużynę zespołu 2, a Składy mają Minimalną liczbę meczów. Rankingi, Talenty według pojedynków i Przegląd bohatera nie mają filtrów zaawansowanych. Strony ze statystykami globalnymi zapisują filtry w linku do strony, więc możesz udostępnić przefiltrowaną stronę lub dodać ją do zakładek. Na urządzeniach mobilnych dotknij <strong>Pokaż filtry</strong>, aby je otworzyć."
+        },
+        "3b5523214b245171": {
+            "q": "Do czego służą filtry Ranga gracza HP, Ranga bohatera HP, Ranga roli HP i Ranga mapy HP?",
+            "a": "Filtrują one według poziomu umiejętności na podstawie własnego MMR Heroes Profile. Uwzględniają ogólny MMR gracza, jego MMR na danym bohaterze, MMR w roli tego bohatera albo MMR na mapie, na której rozegrano mecz. Progi odpowiadają tym z gry, ale korzystają z naszego wzoru, więc nie będą się pokrywać z rangami w grze. Sposób działania naszego MMR wyjaśnia sekcja MMR i rankingi. W Statystykach bohaterów, Talentach i Statystykach draftu filtr dotyczący gracza nazywa się <strong>Ranga gracza</strong> i znajduje się wśród głównych filtrów, z przełącznikiem HP / W grze."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "Czym jest funkcja Przed meczem?",
@@ -473,9 +477,9 @@
             "q": "Co oznaczają statystyki w okienkach Asystenta draftu?",
             "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Wartość HP w drafcie</strong>: wartość, według której sortowani są bohaterowie. Dla banów i wyborów oblicza się ją inaczej, jak opisano powyżej. Jest skalowana tak, aby najwyższy wynik na danym kroku wynosił 100. Od wyboru 3 najwyższy wynik może należeć do już wybranego bohatera, więc najlepszy z pozostałych może mieć niższą wartość.</li><li><strong>Mecze / Mecze z banem</strong>: liczba meczów, w których bohater był grany. Na krokach banów jest to szacunkowa liczba meczów, w których był zbanowany, wyliczona na podstawie jego odsetka banów.</li><li><strong>Wpływ</strong>: wartość od -5000 do 5000 pokazująca względną siłę bohatera. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, gdzie Adjusted Pick Rate (skorygowany odsetek wyborów) wynosi <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Odsetek banów</strong> (tylko na krokach banów): <code>Games Banned / Total Games * 100</code>.</li><li><strong>Odsetek zwycięstw</strong>: <code>Wins / Games Played</code>.</li><li><strong>Pewność odsetka zwycięstw</strong> (ta sama wartość ±, którą widać w Statystykach bohaterów): dodaj ją do odsetka zwycięstw i odejmij od niego, aby otrzymać przedział, w którym mieści się rzeczywisty odsetek zwycięstw bohatera. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Odsetek w kolejności wyboru</strong>: odsetek wyborów bohatera w kolejności draftu na bieżącej pozycji.</li></ul>"
         },
-        "4afd51655930ffc1": {
+        "ec28d485074ee46a": {
             "q": "Do czego służą filtry Asystenta draftu?",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Okresy</strong>: które z pięciu najnowszych aktualizacji uwzględnić.</li><li><strong>Region</strong>: uwzględnia tylko mecze z wybranych regionów.</li><li><strong>Poziom bohatera</strong>: uwzględnia tylko mecze, w których gracze mieli wybrane poziomy bohatera, na przykład tylko drafty, w których każdy gracz miał bohatera na poziomie od 40 do 60.</li><li><strong>Mapa</strong>: uwzględnia tylko mecze na jednej mapie.</li><li><strong>Ranga gracza, Ranga bohatera i Ranga roli</strong>: filtrują według poziomu umiejętności na podstawie własnego MMR Heroes Profile: ogólnego MMR gracza, MMR na danym bohaterze lub w danej roli. Progi odpowiadają tym z gry, ale są liczone według naszej formuły, więc nie będą zgodne z rangami w grze.</li></ul>"
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Okresy</strong>: które z pięciu najnowszych aktualizacji uwzględnić.</li><li><strong>Region</strong>: uwzględnia tylko mecze z wybranych regionów.</li><li><strong>Poziom bohatera</strong>: uwzględnia tylko mecze, w których gracze mieli wybrane poziomy bohatera, na przykład tylko drafty, w których każdy gracz miał bohatera na poziomie od 40 do 60.</li><li><strong>Mapa</strong>: uwzględnia tylko mecze na jednej mapie.</li><li><strong>Ranga gracza, Ranga bohatera, Ranga roli oraz Ranga mapy</strong>: filtrują według umiejętności na podstawie MMR wyliczanego przez Heroes Profile – dla gracza ogółem, na konkretnym bohaterze, w danej roli lub na danej mapie. Progi odpowiadają tym z gry, ale są obliczane według naszej formuły, więc nie będą się pokrywać z rangami w grze.</li></ul>"
         },
         "9b3527cf5eeb3e5d": {
             "q": "Jakie są wymagania, aby pojawić się w rankingu?",

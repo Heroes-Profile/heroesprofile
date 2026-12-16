@@ -136,7 +136,7 @@
             <div v-for="(player, groupIndex) in group.players" :key="groupIndex" class="flex gap-1 h-4 items-center">
               <img v-if="player.hero" class="w-4 h-4 rounded-full object-cover bg-surface-3 text-[0rem]" :src="`/images/heroes/${player.hero.short_name}.png`" :alt="player.hero.name"/>
               <!-- The profile's own player comes first -->
-              <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">{{ $t('Hidden') }}</span>
+              <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">&nbsp;</span>
               <icon-with-hover v-else class="flex-1" popupsize="fit" :popup-hoverable="false">
                 <template #trigger>
                   <a class="link-row" :href="player.link || `/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="!player.link && $redirectToProfile(player.battletag, player.blizz_id, player.region, false)" :class="['min-w-0 inline-flex items-center text-sm font-medium after:ml-0.5 after:w-0 hover:after:w-[0.75em]', player.own ? 'text-white' : 'text-subtext']"><span class="truncate">{{ player.battletag }}</span></a>

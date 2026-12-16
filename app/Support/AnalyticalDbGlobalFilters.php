@@ -20,6 +20,7 @@ class AnalyticalDbGlobalFilters
         public mixed $region = null,
         // Real Storm League ranks (rank_source sl): the tiers, [] for any ranked player, null when not filtering by them
         public ?array $realTier = null,
+        public mixed $mapLeagueTier = null,
     ) {}
 
     /** When the uploader started sending real ranks; the calculator counted nothing before it */
@@ -44,7 +45,7 @@ class AnalyticalDbGlobalFilters
     /** No filter on a player's own rank or hero level: every row of a game passes or none does */
     private function perGame(): bool
     {
-        $perPlayer = array_filter([$this->leagueTier, $this->heroLeagueTier, $this->roleLeagueTier, $this->heroLevel],
+        $perPlayer = array_filter([$this->leagueTier, $this->heroLeagueTier, $this->roleLeagueTier, $this->mapLeagueTier, $this->heroLevel],
             fn ($values) => ! is_null($values) && $values !== [] && $values !== '');
 
         return $perPlayer === [] && $this->realTier === null;
@@ -108,6 +109,7 @@ class AnalyticalDbGlobalFilters
             'league_tier' => $this->leagueTier,
             'hero_league_tier' => $this->heroLeagueTier,
             'role_league_tier' => $this->roleLeagueTier,
+            'map_league_tier' => $this->mapLeagueTier,
             'game_map' => $this->gameMap,
             'hero_level_bucket' => $this->heroLevel,
             'region' => $this->region,

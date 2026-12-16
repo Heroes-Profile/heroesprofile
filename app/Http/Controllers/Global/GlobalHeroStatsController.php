@@ -120,7 +120,8 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
 
         $groupSize = $this->getGroupSizeFilterValues($request['groupsize']);
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
+        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region,
+            mapLeagueTier: $request['map_league_tier']);
         // The API still ignores its statfilter with a group size, as documented
         if ($groupSize && ! $statColumns) {
             $stats = [];

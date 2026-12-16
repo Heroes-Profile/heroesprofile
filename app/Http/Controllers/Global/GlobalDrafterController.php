@@ -74,6 +74,7 @@ class GlobalDrafterController extends GlobalsInputValidationController
             $request['hero_level'],
             null,
             $this->globalDataService->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
         // grouped on d.*, not the aliases: hero is also a column (prefer_column_name_to_alias)
         $summary = $filters->summaryWhere();
@@ -129,6 +130,7 @@ class GlobalDrafterController extends GlobalsInputValidationController
             $request['hero_level'],
             $request['mirror'],
             $this->globalDataService->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
         $compositionIDs = GlobalCompositionsController::compositionIDs();
         $rows = AnalyticalDb::rows(

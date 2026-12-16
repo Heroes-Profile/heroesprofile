@@ -214,7 +214,8 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         // By real Storm League rank: no HP tiers or hero level, as global_hero_talents_details_real_rank
         $filters = is_null($realLeagueTier)
-            ? new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region)
+            ? new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region,
+                mapLeagueTier: $request['map_league_tier'])
             : new AnalyticalDbGlobalFilters($gameVersionIds, [5], null, null, null, $gameMap, null, $mirror, $region, $realLeagueTier);
         $data = $this->analyticalDbTalentDetails($filters, $hero, $this->summedStats($statFilter, $stats), $groupSizeWhere);
 
@@ -602,6 +603,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             'heroLevel' => $request['hero_level'],
             'mirror' => $request['mirror'],
             'region' => $this->globalDataService->getRegionFilterValues($request['region']),
+            'mapLeagueTier' => $request['map_league_tier'],
         ];
     }
 

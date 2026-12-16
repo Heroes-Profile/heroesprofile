@@ -53,6 +53,10 @@
             "q": "¿Por qué no aparecen todas mis partidas?",
             "a": "Heroes Profile solo contiene las partidas que se han subido a nuestro sistema. Si no has subido tus repeticiones, o has empezado a subirlas hace poco, las partidas más antiguas no aparecerán. Puedes <a href=\"/Upload\" class=\"link-text\">subir manualmente archivos de repeticiones anteriores</a> o usar el <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Cargador de Heroes Profile</a> para subirlas automáticamente a partir de ahora. El cargador encuentra tus archivos de repeticiones por ti; en Windows, Heroes of the Storm los guarda en Documents\\Heroes of the Storm\\Accounts."
         },
+        "774bdf3d7ac7a9df": {
+            "q": "¿Por qué mi perfil no está actualizado con mis últimas partidas?",
+            "a": "Tu perfil solo muestra las partidas que se han subido. Comprueba que el <a href=\"/Upload\" class=\"link\">Cargador de Heroes Profile</a> esté en ejecución mientras juegas, ya que sube cada repetición cuando termina la partida, y después espera entre 5 y 10 minutos a que se procesen las nuevas subidas. Si el cargador no estaba en ejecución, sube manualmente las repeticiones que falten en la <a href=\"/Upload\" class=\"link\">página de subida</a>. Tus partidas más recientes aparecen en primer lugar en el Historial de partidas de tu perfil. Las secciones de Análisis de jugador, como Entrenamiento, se generan una vez al día, así que las nuevas partidas aparecerán ahí al día siguiente de que se procesen."
+        },
         "9ea212dc517ae501": {
             "q": "¿La fecha y hora de una partida corresponden a cuando empezó o a cuando terminó?",
             "a": "A cuando terminó. La hora que se muestra para una partida procede de su archivo de repetición, que Heroes of the Storm guarda al final de la partida, así que una partida de 25 minutos que empezó a las 8:00 aparece como 8:25."
@@ -65,13 +69,13 @@
             "q": "¿El cargador funciona en macOS o Linux?",
             "a": "Sí. El cargador es una sola aplicación para Windows, macOS y Linux. Las descargas para cada sistema están en la <a href=\"/Upload\" class=\"link-text\">página de subida</a>, y en <a href=\"/Upload/Uploader\" class=\"link-text\">la página del cargador</a> se explica qué ha cambiado y cómo pasar desde el antiguo cargador de Windows."
         },
-        "2e4472bc0e93d119": {
-            "q": "¿Cómo hago privado mi perfil?",
-            "a": "Inicia sesión con tu cuenta de Battle.net, ve a <a href=\"/Profile/Settings\" class=\"link-text\">Ajustes del perfil</a> y cambia la visibilidad de la cuenta a Privada. Tu BattleTag seguirá apareciendo en el historial de partidas de otros jugadores (ya que forma parte del archivo de repetición), pero tu página de perfil no será accesible públicamente."
+        "fb81731234e9463a": {
+            "q": "¿Cómo hago que mi perfil sea privado?",
+            "a": "Inicia sesión con tu cuenta de Battle.net, ve a <a href=\"/Profile/Settings\" class=\"link-text\">Ajustes del perfil</a> y cambia la Visibilidad de la cuenta a Privado. A partir de entonces, la página de tu perfil quedará cerrada para todos excepto para ti y, en las partidas de otros jugadores, tu héroe y tus estadísticas seguirán apareciendo, pero tu BattleTag se mostrará en blanco."
         },
-        "774bdf3d7ac7a9df": {
-            "q": "¿Por qué mi perfil no está actualizado con mis últimas partidas?",
-            "a": "Tu perfil solo muestra las partidas que se han subido. Comprueba que el <a href=\"/Upload\" class=\"link\">Cargador de Heroes Profile</a> esté en ejecución mientras juegas, ya que sube cada repetición cuando termina la partida, y después espera entre 5 y 10 minutos a que se procesen las nuevas subidas. Si el cargador no estaba en ejecución, sube manualmente las repeticiones que falten en la <a href=\"/Upload\" class=\"link\">página de subida</a>. Tus partidas más recientes aparecen en primer lugar en el Historial de partidas de tu perfil. Las secciones de Análisis de jugador, como Entrenamiento, se generan una vez al día, así que las nuevas partidas aparecerán ahí al día siguiente de que se procesen."
+        "bf7cf723783f2e49": {
+            "q": "¿Por qué el nombre de un jugador aparece en blanco?",
+            "a": "Su cuenta está oculta en Heroes Profile por uno de estos dos motivos:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Ha configurado su perfil como privado en sus ajustes.</li><li>La cuenta ha sido baneada del sitio.</li></ul><p class=\"mt-2\">Sus partidas siguen contando y su héroe y sus estadísticas siguen apareciendo, pero allí donde aparecería su BattleTag (páginas de partidas, historial de partidas, Búsqueda de repeticiones, sala antes de la partida) se muestra en blanco, y su nombre no enlaza a ningún perfil. Tampoco aparece en las clasificaciones ni en las listas de Amigos y enemigos. Un jugador con perfil privado sigue viendo su propio nombre cuando ha iniciado sesión.</p>"
         },
         "1e64e45e269cdb50": {
             "q": "¿Dónde busca el cargador mis repeticiones?",
@@ -225,10 +229,6 @@
             "q": "¿Cuál es la mejor build para un héroe?",
             "a": "Abre el héroe en <a href=\"/Global/Talents\" class=\"link-text\">Talentos</a>, p. ej. <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Por defecto muestra la build más reciente. La tabla de builds enumera builds completas del nivel 1 al 20, empezando por la de mayor <strong>Probabilidad de victoria</strong>; revisa las partidas jugadas, ya que una build con pocas partidas puede parecer mejor de lo que es. El desplegable <strong>Tipo de build</strong> situado sobre la tabla cambia entre las builds más jugadas (Popular), las builds del Algoritmo HP y builds que eligen cada una un talento distinto en un nivel concreto (Único nv. 1 a 20). La tabla de talentos que hay encima muestra la tasa de victorias de cada talento por separado, que no es lo mismo que una build completa. Para probar una combinación propia, usa el <a href=\"/Global/Talents/Builder\" class=\"link-text\">Creador de talentos</a>."
         },
-        "16e3418c1b96b77e": {
-            "q": "¿Cómo funcionan los filtros?",
-            "a": "Cambia los filtros que quieras y haz clic en <strong>Filtrar</strong> para recargar la página con ellos. En la mayoría de las páginas de estadísticas globales, el botón de controles deslizantes junto a <strong>Filtrar</strong> (Mostrar filtros avanzados) abre más opciones, como Filtro de estadística, Nivel de héroe, Rango de héroe HP, Rango de rol HP y Enfrentamientos espejo. Estadísticas de héroes añade Tamaño del grupo y Tipo de build de talentos, Grupo añade Grupo del equipo 1 y Grupo del equipo 2, y Composiciones añade Partidas mínimas. Clasificaciones, Talentos por enfrentamiento y Resumen del héroe no tienen filtros avanzados. Las páginas de estadísticas globales guardan los filtros en el enlace de la página, así que puedes compartir una página filtrada o guardarla en marcadores. En el móvil, toca <strong>Mostrar filtros</strong> para abrirlos."
-        },
         "f75c551cce8ad403": {
             "q": "¿Qué hace el filtro Periodos?",
             "a": "Periodos elige de qué parches proceden los datos. Las builds aparecen agrupadas por parche principal y subparche: marca un encabezado para incluir el parche entero o marca builds sueltas. Por defecto se usa la build más reciente. Puedes elegir builds de hasta dos parches principales a la vez, o de cualquier número de ellos si inicias sesión con Battle.net. Consulta el <a href=\"/FAQ#patch-history\" class=\"link-text\">historial de parches</a> para ver qué cambió en cada parche."
@@ -252,10 +252,6 @@
         "047dc6186efc66a9": {
             "q": "¿Para qué sirven los filtros Héroes y Rol?",
             "a": "Limitan los datos a un héroe o a un rol. En el Historial de partidas puedes elegir varios héroes y varios roles. En <a href=\"/Match/Search\" class=\"link-text\">Búsqueda de repeticiones</a> puedes elegir varios héroes y escoger <strong>O</strong> (partidas con cualquiera de ellos) o <strong>Y</strong> (partidas con todos ellos)."
-        },
-        "0675ef6a36f11b23": {
-            "q": "¿Para qué sirven los filtros Rango de jugador HP, Rango de héroe HP y Rango de rol HP?",
-            "a": "Filtran por nivel de habilidad con el MMR propio de Heroes Profile. Usan el MMR general del jugador, su MMR con ese héroe concreto o su MMR con el rol de ese héroe. Los niveles imitan a los del juego, pero se calculan con nuestra fórmula, así que no coincidirán con los rangos del juego. La sección MMR y clasificaciones explica cómo funciona nuestro MMR. En Estadísticas de héroes, Talentos y Estadísticas de draft, el filtro de jugador se llama <strong>Rango de jugador</strong>. Está junto a los filtros principales e incluye un selector HP / En el juego."
         },
         "c8c8f28134e0e049": {
             "q": "¿Qué es el selector HP / En el juego de Rango de jugador?",
@@ -296,6 +292,14 @@
         "dd2e2fa841409455": {
             "q": "¿Qué filtros tienen las páginas de esports?",
             "a": "Las páginas de esports tienen en su lugar filtros de esa liga, como Temporada, División, Equipo o Torneo, según lo que registre la liga."
+        },
+        "62eb3de29887f000": {
+            "q": "¿Cómo funcionan los filtros?",
+            "a": "Cambia los filtros que quieras y haz clic en <strong>Filtrar</strong> para recargar la página con ellos. En la mayoría de las páginas de estadísticas globales, el botón de controles deslizantes junto a <strong>Filtrar</strong> (Mostrar filtros avanzados) abre más opciones, como Filtro de estadística, Nivel de héroe, Rango de héroe HP, Rango de rol HP, Rango de mapa HP y Enfrentamientos espejo. Estadísticas de héroes añade Tamaño del grupo y Tipo de build de talentos, Grupo añade Grupo del equipo 1 y Grupo del equipo 2, y Composiciones añade Partidas mínimas. Clasificaciones, Talentos por enfrentamiento y Resumen del héroe no tienen filtros avanzados. Las páginas de estadísticas globales guardan tus filtros en el enlace de la página, así que puedes compartir una página filtrada o guardarla en marcadores. En el móvil, toca <strong>Mostrar filtros</strong> para abrirlos."
+        },
+        "3b5523214b245171": {
+            "q": "¿Para qué sirven los filtros Rango de jugador HP, Rango de héroe HP, Rango de rol HP y Rango de mapa HP?",
+            "a": "Filtran por nivel de habilidad usando el MMR propio de Heroes Profile: el MMR general del jugador, su MMR con ese héroe concreto, su MMR con el rol de ese héroe o su MMR en el mapa en el que se jugó la partida. Las divisiones imitan las del juego, pero usan nuestra fórmula, así que no coincidirán con los rangos del juego. La sección MMR y clasificaciones explica cómo funciona nuestro MMR. En Estadísticas de héroes, Talentos y Estadísticas de draft, el del jugador se llama <strong>Rango de jugador</strong> y está junto a los filtros principales, con un selector HP / En el juego."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "¿Qué es la función Antes de la partida?",
@@ -473,9 +477,9 @@
             "q": "¿Qué significan las estadísticas de las ventanas emergentes del Asistente de draft?",
             "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Valor de draft HP</strong>: el valor por el que se ordenan los héroes. Se calcula de forma distinta para baneos y selecciones, como se describe arriba, y se escala para que la puntuación más alta en este paso sea 100. A partir de la selección 3, un héroe ya elegido puede tener la puntuación más alta, así que el mejor que quede disponible puede tener una puntuación menor.</li><li><strong>Partidas / Partidas baneado</strong>: el número de partidas en las que se jugó el héroe o, en los pasos de baneo, una estimación de las partidas en las que se baneó, calculada a partir de su tasa de baneo.</li><li><strong>Influencia</strong>: un valor de -5000 a 5000 que indica el poder relativo de un héroe. <code>round((Wins / Games Played - 0.5) * Adjusted Pick Rate * 10000)</code>, donde la tasa de selección ajustada es <code>(Games Played / Total Games * 100) / (100 - Ban Rate)</code>.</li><li><strong>Tasa de baneo</strong> (solo en pasos de baneo): <code>Games Banned / Total Games * 100</code>.</li><li><strong>Tasa de victorias</strong>: <code>Wins / Games Played</code>.</li><li><strong>Confianza de la tasa de victorias</strong> (el mismo ± que aparece en Estadísticas de héroes): suma o resta este valor a la tasa de victorias para obtener un intervalo de la tasa de victorias real del héroe. <code>1.96 * sqrt((Win Rate * (1 - Win Rate)) / Games Played)</code>.</li><li><strong>Tasa de orden de selección</strong>: la tasa de selección por orden del draft del héroe en la posición actual.</li></ul>"
         },
-        "4afd51655930ffc1": {
+        "ec28d485074ee46a": {
             "q": "¿Qué hacen los filtros del Asistente de draft?",
-            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Periodos</strong>: qué parches de los cinco últimos incluir.</li><li><strong>Región</strong>: incluye solo partidas de las regiones seleccionadas.</li><li><strong>Nivel de héroe</strong>: incluye solo partidas en las que los jugadores tenían los niveles de héroe seleccionados; por ejemplo, solo drafts en los que todos los jugadores tenían el héroe entre el nivel 40 y el 60.</li><li><strong>Mapa</strong>: incluye solo partidas en un mapa.</li><li><strong>Rango de jugador, Rango de héroe y Rango de rol</strong>: filtra por nivel de habilidad usando el MMR propio de Heroes Profile del jugador en general, con el héroe concreto o con el rol. Los niveles imitan los del juego, pero se calculan con nuestra fórmula, así que no coincidirán con los rangos del juego.</li></ul>"
+            "a": "<ul class=\"list-disc pl-6 flex flex-col gap-2\"><li><strong>Periodos</strong>: cuáles de los cinco últimos parches se incluyen.</li><li><strong>Región</strong>: solo se incluyen partidas de las regiones seleccionadas.</li><li><strong>Nivel de héroe</strong>: solo se incluyen partidas en las que los jugadores tenían los niveles de héroe seleccionados; por ejemplo, solo drafts en los que todos los jugadores tenían un nivel de héroe de entre 40 y 60.</li><li><strong>Mapa</strong>: solo se incluyen partidas de un mapa.</li><li><strong>Rango de jugador, Rango de héroe, Rango de rol y Rango de mapa</strong>: filtran por habilidad usando el MMR propio de Heroes Profile del jugador en general, con el héroe concreto, en el rol o en el mapa. Las categorías imitan las del juego, pero se calculan con nuestra fórmula, así que no coincidirán con los rangos del juego.</li></ul>"
         },
         "9b3527cf5eeb3e5d": {
             "q": "¿Cuáles son los requisitos para aparecer en la clasificación?",

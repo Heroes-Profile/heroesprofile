@@ -28,6 +28,7 @@
         :playerrankinput="playerrank"
         :herorankinput="herorank"
         :rolerankinput="rolerank"
+        :maprankinput="maprank"
         :mirrormatchinput="mirrormatch"
         :ranksourceinput="ranksource"
         :slrankinput="slrank"
@@ -40,6 +41,7 @@
         :includeplayerrank="true"
         :includeherorank="true"
         :includerolerank="true"
+        :includemaprank="true"
         :includemirror="true"
         :includegroupsize="true"
         :groupsizeadvanced="true"
@@ -490,11 +492,12 @@ export default {
       playerrank: null,
       herorank: null,
       rolerank: null,
+      maprank: null,
       mirrormatch: 0,
       groupsize: [],
       ranksource: 'hp',
       slrank: null,
-      slowFilterKeys: ['Map', 'HP Player Rank', 'HP Hero Rank', 'HP Role Rank', 'Hero Level', 'Group Size', 'Mirror Matches', 'Rank Source', 'SL Rank'],
+      slowFilterKeys: ['Map', 'HP Player Rank', 'HP Hero Rank', 'HP Role Rank', 'HP Map Rank', 'Hero Level', 'Group Size', 'Mirror Matches', 'Rank Source', 'SL Rank'],
       data: null,
       isLoading: false,
       loadError: null,
@@ -833,6 +836,7 @@ export default {
           league_tier: this.playerrank,
           hero_league_tier: this.herorank,
           role_league_tier: this.rolerank,
+          map_league_tier: this.maprank,
           mirror: this.mirrormatch,
           groupsize: this.groupsize,
           rank_source: isSLRank ? 'sl' : null,
@@ -873,6 +877,7 @@ export default {
       this.playerrank = filteredData.multi['HP Player Rank'] ? Array.from(filteredData.multi['HP Player Rank']) : null;
       this.herorank = filteredData.multi['HP Hero Rank'] ? Array.from(filteredData.multi['HP Hero Rank']) : null;
       this.rolerank = filteredData.multi['HP Role Rank'] ? Array.from(filteredData.multi['HP Role Rank']) : null;
+      this.maprank = filteredData.multi['HP Map Rank'] ? Array.from(filteredData.multi['HP Map Rank']) : null;
       this.mirrormatch = filteredData.single['Mirror Matches'] ? filteredData.single['Mirror Matches'] : this.mirrormatch;
       this.groupsize = filteredData.multi['Group Size'] ? Array.from(filteredData.multi['Group Size']) : [];
       this.ranksource = filteredData.single['Rank Source'] ? filteredData.single['Rank Source'] : 'hp';

@@ -127,7 +127,8 @@ class GlobalDraftController extends GlobalsInputValidationController
         $filters = $request['rank_source'] === 'sl'
             ? new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, null, $region,
                 $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
-            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region);
+            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region,
+                mapLeagueTier: $request['map_league_tier']);
         $summary = $filters->summaryWhere();
         $data = AnalyticalDb::rows($summary !== null
             ? 'SELECT pick_number, win_loss, if(win_loss = 1, w, g - w) AS games_played FROM (

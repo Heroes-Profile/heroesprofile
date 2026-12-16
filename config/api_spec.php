@@ -106,6 +106,7 @@ return [
         'league_tier' => ['multi' => true, 'description' => 'Player league tier id. Every id must be recognised.'],
         'hero_league_tier' => ['multi' => true, 'description' => 'Hero league tier id. Every id must be recognised.'],
         'role_league_tier' => ['multi' => true, 'description' => 'Role league tier id. Every id must be recognised.'],
+        'map_league_tier' => ['multi' => true, 'description' => 'Map league tier id. Every id must be recognised.'],
         'mirror' => ['enum' => ['0', '1'], 'description' => 'Include mirror matches.'],
         'groupsize' => ['multi' => true, 'enum' => ['Solo', 'Duo', '3 Players', '4 Players', '5 Players'], 'description' => 'Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data.'],
         'statfilter' => [
@@ -733,7 +734,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'uses' => ['globals'],
             // Validated by the shared globals rules, read by nothing here. Leaving them
             // documented would advertise a filter that silently does nothing.
-            'except' => ['role', 'groupsize', 'statfilter', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'mirror'],
+            'except' => ['role', 'groupsize', 'statfilter', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'mirror'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -841,7 +842,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'page' => '/Global/Talents/Builder',
             'uses' => ['globals'],
             // The replay query filters only by version, game type, hero, map and region.
-            'except' => ['role', 'groupsize', 'statfilter', 'league_tier', 'hero_league_tier', 'role_league_tier', 'hero_level', 'mirror'],
+            'except' => ['role', 'groupsize', 'statfilter', 'league_tier', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'hero_level', 'mirror'],
             'async' => true,
             'parameters' => [
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],

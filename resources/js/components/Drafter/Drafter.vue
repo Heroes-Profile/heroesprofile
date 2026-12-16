@@ -23,6 +23,7 @@
         :playerrankinput="playerrank"
         :herorankinput="herorank"
         :rolerankinput="rolerank"
+        :maprankinput="maprank"
         :gametypedefault="gametypedefault"
         :includetimeframe="true"
         :includeregion="true"
@@ -31,6 +32,7 @@
         :includeplayerrank="true"
         :includeherorank="true"
         :includerolerank="true"
+        :includemaprank="true"
         :autoapply="true"
       ></filters>
       </div>
@@ -275,6 +277,7 @@ export default {
       playerrank: null,
       herorank: null,
       rolerank: null,
+      maprank: null,
     };
   },
   created() {
@@ -308,6 +311,7 @@ export default {
         ['league_tier', this.playerrank && rankNames(this.playerrank)],
         ['hero_league_tier', this.herorank && rankNames(this.herorank)],
         ['role_league_tier', this.rolerank && rankNames(this.rolerank)],
+        ['map_league_tier', this.maprank && rankNames(this.maprank)],
         ['first', this.firstPickTeam === 'team2' ? 'enemy' : null],
         ['nodata', this.mockDraft ? 1 : null],
         ['draft', this.picks.filter(pick => !pick.auto).map(pick => pick.heroId === null ? '-' : this.heroesById[pick.heroId]?.short_name)],
@@ -551,6 +555,7 @@ export default {
       this.playerrank = rankCodes('league_tier');
       this.herorank = rankCodes('hero_league_tier');
       this.rolerank = rankCodes('role_league_tier');
+      this.maprank = rankCodes('map_league_tier');
       if (this.urlparameters.first === 'enemy') this.firstPickTeam = 'team2';
       if (this.urlparameters.nodata) this.mockDraft = true;
 
@@ -604,6 +609,7 @@ export default {
       this.playerrank = filteredData.multi['HP Player Rank'] ? Array.from(filteredData.multi['HP Player Rank']) : null;
       this.herorank = filteredData.multi['HP Hero Rank'] ? Array.from(filteredData.multi['HP Hero Rank']) : null;
       this.rolerank = filteredData.multi['HP Role Rank'] ? Array.from(filteredData.multi['HP Role Rank']) : null;
+      this.maprank = filteredData.multi['HP Map Rank'] ? Array.from(filteredData.multi['HP Map Rank']) : null;
 
       if (!this.mockDraft) {
         this.loadBaseData();
@@ -620,6 +626,7 @@ export default {
         league_tier: this.playerrank,
         hero_league_tier: this.herorank,
         role_league_tier: this.rolerank,
+        map_league_tier: this.maprank,
       };
     },
     async loadBaseData() {
