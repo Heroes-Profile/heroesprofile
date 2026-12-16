@@ -11,8 +11,7 @@ use Illuminate\Support\Facades\Cache;
  * Analytics out of ClickHouse: hp_deep (every season game's deep rows, the per-game coaching tables refreshed every
  * minute and the nightly global tables) with hp.games and hp.experience for what they already hold. "Global" is a sample
  * of the season's games with deep rows, replay_id % 100 below {sample}: every game until the season has more than
- * analytics.global_sample_games, then a share that keeps it near that many. The queries answer with BigQueryAnalytics'
- * names and columns.
+ * analytics.global_sample_games, then a share that keeps it near that many.
  *
  * Parameters are written into the SQL as {name}: numbers and number lists as they are, the rest quoted.
  */
