@@ -141,7 +141,7 @@
               <div class="ml-auto self-end flex flex-wrap items-end gap-4 max-sm:w-full">
                 <talent-builds-column-info class="max-md:hidden" :hero-win-rate="heroWinRate" button-class="h-10"></talent-builds-column-info>
                 <div class="w-full sm:w-[11rem]">
-                  <single-select-filter :values="buildtypes" :text="'Build type'" :compact="true" :nosearch="true" :defaultValue="talentbuildtype" @input-changed="buildtypechange"></single-select-filter>
+                  <single-select-filter :values="buildtypes" :text="'Build type'" :compact="true" :nosearch="true" :disabledeselectfilters="true" :defaultValue="talentbuildtype" @input-changed="buildtypechange"></single-select-filter>
                 </div>
               </div>
             </template>
