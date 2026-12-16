@@ -69,10 +69,6 @@ class AnalyticalDbDeepSchema
 
             'disconnects' => $table('disconnects', "$game, blizz_id UInt32, t UInt16, kind LowCardinality(String)", 'replay_id, blizz_id, t'),
 
-            // Talent pick times of the season backfill's games, for one hp.games update when it's done (dropped after);
-            // the coaching views read them meanwhile
-            'talent_times_backfill' => $table('talent_times_backfill', 'replay_id UInt32, blizz_id UInt32, talent_times Array(UInt16)'),
-
             // Map data, built once (HeroesProfileDeepAnalytics README): lanes in minion walking order, the cells near
             // each lane, merc camp spots, bush cells, and where each team's heroes first appear
             'map_lanes' => $table('map_lanes', 'game_map UInt8, lane UInt8, lane_name LowCardinality(String), seq UInt16, x UInt8, y UInt8',

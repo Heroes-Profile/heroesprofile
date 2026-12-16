@@ -130,12 +130,9 @@ class AnalyticalDbCoachingSchema
           SELECT g.replay_id AS replay_id, g.blizz_id AS blizz_id, toInt32(g.team) AS team, toInt32(g.hero) AS hero_id, g.winner = 1 AS winner,
             g.game_date AS game_date, g.game_type AS game_type, g.game_map AS game_map, g.region AS region, toInt32(g.game_length) AS length_s,
             toInt64(ifNull(gv.build, 0)) AS build,
-            if(length(g.talent_times) > 0, g.talent_times, ifNull(tt.talent_times, [])) AS talent_times, b.added_at AS source_added_at
+            g.talent_times AS talent_times, b.added_at AS source_added_at
           FROM hp.games g JOIN b ON b.replay_id = g.replay_id
           LEFT JOIN hp_deep.game_versions gv ON gv.id = g.game_version_id
-          -- Backfilled games' pick times wait in the staging table until the one hp.games update at the end
-          LEFT JOIN (SELECT replay_id, blizz_id, talent_times FROM hp_deep.talent_times_backfill WHERE replay_id IN (SELECT replay_id FROM b)) tt
-            ON tt.replay_id = g.replay_id AND tt.blizz_id = g.blizz_id
           WHERE g.replay_id IN (SELECT replay_id FROM b)
         )
         SQL;

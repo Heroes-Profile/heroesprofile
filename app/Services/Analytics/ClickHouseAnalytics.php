@@ -334,14 +334,11 @@ class ClickHouseAnalytics implements AnalyticsSource
                     FROM pg JOIN per_minute a ON a.replay_id = pg.replay_id AND a.blizz_id = pg.blizz
                     GROUP BY who, minute ORDER BY who, minute",
 
-                // Pick times from hp.games; the season backfill's games wait in talent_times_backfill until hp.games has them
                 'talent_timing' => "{$ctes},
                     tt AS (
-                      SELECT g.replay_id AS replay_id, g.blizz_id AS blizz_id, if(length(g.talent_times) > 0, g.talent_times, b.talent_times) AS times
-                      FROM hp.games g
-                      LEFT JOIN (SELECT replay_id, blizz_id, talent_times FROM hp_deep.talent_times_backfill WHERE replay_id IN (SELECT replay_id FROM pg)) b
-                        ON b.replay_id = g.replay_id AND b.blizz_id = g.blizz_id
-                      WHERE g.replay_id IN (SELECT replay_id FROM pg)
+                      SELECT replay_id, blizz_id, talent_times AS times
+                      FROM hp.games
+                      WHERE replay_id IN (SELECT replay_id FROM pg)
                     )
                     SELECT who, n - 1 AS tier, avg(sec) AS avg_seconds, count() AS picks
                     FROM (SELECT pg.who AS who, tt.times AS times FROM pg JOIN tt ON tt.replay_id = pg.replay_id AND tt.blizz_id = pg.blizz)
