@@ -2832,6 +2832,7 @@
     "Map :id": "Карта :id",
     "Map Bans": "Баны полей боя",
     "Map half. Each team's base is estimated as the average position of its heroes' first recorded positions in the game (their spawn). A death is \"on the enemy half\" when it is closer to the enemy base than to the player's own. Overextension is the share of deaths on the enemy half, broken down by game phase.": "Половина карты. База каждой команды оценивается как среднее первых записанных позиций её героев в игре (точка появления). Смерть считается «на половине врага», если она ближе к вражеской базе, чем к своей. Чрезмерное продвижение — доля смертей на половине врага с разбивкой по фазам игры.",
+    "Map league tier id. Every id must be recognised.": "ID уровня лиги для поля боя. Каждый ID должен быть распознан.",
     "Map list: every map, in alphabetical order; the map with the most real-position data is selected first.": "Список карт: все карты в алфавитном порядке; первой выбирается карта с наибольшим объёмом данных о реальных позициях.",
     "Map list: with no single map in the filter, every map the player has data on, as tiles in alphabetical order; the player picks one to draw.": "Список полей боя: если в фильтре не выбрано одно поле боя, показываются все поля боя, по которым у игрока есть данные, в виде плиток в алфавитном порядке; игрок выбирает, какое отобразить.",
     "Map MMR": "MMR поля боя",

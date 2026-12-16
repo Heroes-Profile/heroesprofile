@@ -2832,6 +2832,7 @@
     "Map :id": "地圖 :id",
     "Map Bans": "地圖禁用",
     "Map half. Each team's base is estimated as the average position of its heroes' first recorded positions in the game (their spawn). A death is \"on the enemy half\" when it is closer to the enemy base than to the player's own. Overextension is the share of deaths on the enemy half, broken down by game phase.": "地圖半場。每支隊伍的基地位置估算為其英雄在比賽中首個記錄位置（出生點）的平均值。當陣亡離敵方基地比離玩家自己的基地更近時，就算「在敵方半場」。過度深入是指在敵方半場陣亡的比例，並按遊戲階段細分。",
+    "Map league tier id. Every id must be recognised.": "地圖聯賽階級 ID。每個 ID 都必須是可辨識的有效值。",
     "Map list: every map, in alphabetical order; the map with the most real-position data is selected first.": "地圖列表：所有地圖按字母順序排列；預設選取真實位置資料最多的地圖。",
     "Map list: with no single map in the filter, every map the player has data on, as tiles in alphabetical order; the player picks one to draw.": "地圖列表：若篩選中未指定單一地圖，會依字母順序以圖塊列出玩家有資料的所有地圖；玩家選擇一張即可繪製。",
     "Map MMR": "地圖 MMR",

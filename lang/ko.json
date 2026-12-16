@@ -2832,6 +2832,7 @@
     "Map :id": "전장 :id",
     "Map Bans": "전장 금지",
     "Map half. Each team's base is estimated as the average position of its heroes' first recorded positions in the game (their spawn). A death is \"on the enemy half\" when it is closer to the enemy base than to the player's own. Overextension is the share of deaths on the enemy half, broken down by game phase.": "전장 진영. 각 팀의 기지는 경기에서 해당 팀 영웅들이 처음 기록된 위치(시작 지점)의 평균으로 추정합니다. 죽음이 아군 기지보다 적 기지에 더 가까우면 \"적 진영\"에서의 죽음입니다. 무리한 전진은 적 진영에서의 죽음 비율로, 게임 단계별로 나누어 표시합니다.",
+    "Map league tier id. Every id must be recognised.": "전장 리그 등급 ID입니다. 모든 ID는 유효한 값이어야 합니다.",
     "Map list: every map, in alphabetical order; the map with the most real-position data is selected first.": "전장 목록: 모든 전장을 알파벳순으로 표시하며, 실제 위치 데이터가 가장 많은 전장이 먼저 선택됩니다.",
     "Map list: with no single map in the filter, every map the player has data on, as tiles in alphabetical order; the player picks one to draw.": "전장 목록: 필터에 단일 전장이 없으면 플레이어의 데이터가 있는 모든 전장이 이름순 타일로 표시됩니다. 하나를 선택하면 해당 전장이 그려집니다.",
     "Map MMR": "전장 MMR",

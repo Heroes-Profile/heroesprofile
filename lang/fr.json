@@ -2832,6 +2832,7 @@
     "Map :id": "Carte :id",
     "Map Bans": "Cartes bannies",
     "Map half. Each team's base is estimated as the average position of its heroes' first recorded positions in the game (their spawn). A death is \"on the enemy half\" when it is closer to the enemy base than to the player's own. Overextension is the share of deaths on the enemy half, broken down by game phase.": "Moitié de carte. La base de chaque équipe est estimée comme la position moyenne des premières positions enregistrées de ses héros dans la partie (leur point d'apparition). Une mort est « dans la moitié ennemie » lorsqu'elle est plus proche de la base ennemie que de celle du joueur. La surextension est la part des morts dans la moitié ennemie, répartie par phase de jeu.",
+    "Map league tier id. Every id must be recognised.": "Identifiant du palier de ligue par carte. Chaque identifiant doit être reconnu.",
     "Map list: every map, in alphabetical order; the map with the most real-position data is selected first.": "Liste des cartes : toutes les cartes, par ordre alphabétique ; la carte avec le plus de positions réelles est sélectionnée en premier.",
     "Map list: with no single map in the filter, every map the player has data on, as tiles in alphabetical order; the player picks one to draw.": "Liste des cartes : si le filtre ne cible pas une carte précise, toutes les cartes pour lesquelles le joueur a des données s'affichent sous forme de tuiles, par ordre alphabétique. Le joueur en choisit une à afficher.",
     "Map MMR": "MMR de carte",
