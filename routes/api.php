@@ -378,7 +378,6 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/find/max/stat/match', [PlayerHeroesMapsRolesController::class, 'findMatch'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/talents/', [PlayerTalentsController::class, 'getPlayerTalentData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/talents/build/heroes', [PlayerTalentsController::class, 'getPlayerTalentBuildHeroes'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/talents/build/hero', [PlayerTalentsController::class, 'getPlayerTalentBuildHero'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/mmr', [PlayerMMRController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/awards', [PlayerAwardsController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/awards/games', [PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);

@@ -3,13 +3,12 @@
 namespace App\Services\Analytics;
 
 /**
- * Where the Analytics pages read from (config analytics.source): BigQuery's deep_analytics dataset or ClickHouse's hp_deep.
- * Each gives the same queries by name with the same columns; AnalyticsQueryService runs and caches them.
+ * Where the Analytics pages read from (ClickHouse's hp_deep): the queries by name; AnalyticsQueryService runs and caches
+ * them.
  *
  * Parameters every query may use: blizz, region, game_types, maps, hero, replay, cutover, layer ('mine', 'global' or
  * 'all'), sample (see sample()), from_replay (the oldest of the player's games counted; 0 = all)
- * and only (replay IDs the player's games are limited to; empty = all). ClickHouse reads the last two; BigQuery has
- * only the games someone processed, so it doesn't need them.
+ * and only (replay IDs the player's games are limited to; empty = all).
  */
 interface AnalyticsSource
 {
@@ -40,7 +39,7 @@ interface AnalyticsSource
     /** Changes whenever the player's rows change, for the cache keys */
     public function playerVersion(int $blizzId, int $region): string;
 
-    /** The global sample's size, the `sample` parameter: per mille of games on BigQuery, percent on ClickHouse */
+    /** The global sample's size, the `sample` parameter: percent of games */
     public function sample(): int;
 
     /**

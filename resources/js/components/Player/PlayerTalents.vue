@@ -56,7 +56,7 @@
         <template #right>
           <tab-button :key="esport ? 'ngs-' + ngsRangeSide : 'range'" :tab1text="'All Time'" :tab2text="'Current Season'" :ignoreclick="true" @tab-click="setBuildsRange" :overridedefaultside="esport ? ngsRangeSide : (buildsCurrentSeason ? 'right' : 'left')"></tab-button>
         </template>
-        <loading-component v-if="isBuildsLoading" :compact="true" :textoverride="true" :overrideimage="league?.loaderImage">Loading talent builds{{ buildsTotal ? ` (${buildsLoaded} of ${buildsTotal} heroes)` : '' }}...</loading-component>
+        <loading-component v-if="isBuildsLoading" :compact="true" :textoverride="true" :overrideimage="league?.loaderImage">Loading talent builds...</loading-component>
         <global-talent-builds-all v-if="heroesWithBuilds.length" :key="buildsCurrentSeason ? 'season' : 'all'" :heroes="heroesWithBuilds" :talentbuilddataall="talentbuilddataall" :game-types="esport ? [{ key: 'ngs', label: league.name }] : undefined"></global-talent-builds-all>
         <table-skeleton v-else-if="isBuildsLoading" :bare="true" :rows="10" :columns="['avatar', 'talents', 'talents', 'talents']"></table-skeleton>
         <p v-else-if="talentbuilddataall && esport" class="text-sm text-subtext">{{ $t('No :league builds for these filters.', { league: league.name }) }}</p>
@@ -166,8 +166,6 @@ export default {
       heroRole: 'All',
       talentbuilddataall: null,
       isBuildsLoading: false,
-      buildsLoaded: 0,
-      buildsTotal: 0,
       buildsLoadError: null,
       buildsCurrentSeason: false,
       // Bumped when the toggle sets the season, so the Seasons dropdown shows it
@@ -312,7 +310,7 @@ export default {
         }
       }
     },
-    // The heroes the player has games on, then each hero's builds a few at a time, filling the table as they land
+    // Every hero the player has games on, with each one's builds
     async getBuildsAll(){
       // Kept off the reactive data: Vue would hand back a proxy and the run checks below would never match
       this.buildsCancel?.cancel('Request canceled');
@@ -322,8 +320,6 @@ export default {
       this.isBuildsLoading = true;
       this.buildsLoadError = null;
       this.talentbuilddataall = null;
-      this.buildsLoaded = 0;
-      this.buildsTotal = 0;
 
       const params = {
         battletag: this.battletag,
@@ -342,35 +338,8 @@ export default {
         if (!Array.isArray(response.data?.heroes)) {
           throw new Error("Failure to validate inputs");
         }
-        // Heroes already up to date in the cache come back with the list; only the rest are asked for one by one.
-        // Esports sends every hero's builds at once, so a hero missing there has none
-        const cached = response.data.builds || {};
-        const played = this.heroes.filter(hero => response.data.heroes.includes(hero.id));
-        const queue = this.esport ? [] : played.filter(hero => !(hero.name in cached));
-        this.buildsTotal = played.length;
-        this.buildsLoaded = played.length - queue.length;
-        this.talentbuilddataall = Object.fromEntries(Object.entries(cached).filter(([, builds]) => Object.keys(builds).length));
-
-        const worker = async () => {
-          while (queue.length && this.buildsRun === run) {
-            const hero = queue.shift();
-            try {
-              const builds = await this.$axios.post("/api/v2/player/talents/build/hero", { ...params, hero: hero.name }, { cancelToken: source.token });
-              if (this.buildsRun === run && builds.data && Object.keys(builds.data).length && !builds.data.status) {
-                this.talentbuilddataall = { ...this.talentbuilddataall, [hero.name]: builds.data };
-              }
-            } catch (error) {
-              if (this.$axios.isCancel(error)) {
-                return;
-              }
-              // One hero failing leaves its row out; the rest still load
-            }
-            if (this.buildsRun === run) {
-              this.buildsLoaded++;
-            }
-          }
-        };
-        await Promise.all(Array.from({ length: 4 }, worker));
+        // A played hero missing from builds has none
+        this.talentbuilddataall = Object.fromEntries(Object.entries(response.data.builds || {}).filter(([, builds]) => Object.keys(builds).length));
       }catch(error){
         if (this.buildsRun === run) {
           this.buildsLoadError = this.$loadError(error, () => this.getBuildsAll());

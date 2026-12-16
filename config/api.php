@@ -166,17 +166,11 @@ return [
         | A ceiling, not a floor: it beats the plan limit rather than raising it,
         | Developer's 120 included.
         |
-        | One of these requests is not one query. `group_by_map` is one per playable
-        | map, and `heroes/talents/builds/all` is one per hero — so the number that
-        | matters is this multiplied by `global.batch_max_in_flight`, which is how
-        | many heavy queries a single key can have running at once.
+        | One of these requests is not one query. `group_by_map` runs one per
+        | playable map, and `heroes/talents/builds/all` covers every hero.
         |
-        | Collection is unaffected. Polling happens on `/jobs/{id}`, a different
-        | route, so a batch already started is never slowed by this.
-        |
-        | Quota is untouched: a batch still costs one call however far it fans out.
-        | If that gets abused, charging by fan-out is the lever — `EnforceApiQuota`
-        | increments by one today and could increment by the child count instead.
+        | Quota is untouched: one still costs one call. If that gets abused,
+        | `EnforceApiQuota` could charge more for these instead.
         */
 
         'batch' => 1,

@@ -5,15 +5,14 @@ namespace App\Services;
 use App\Models\AbilityLink;
 use App\Models\Battletag;
 use App\Services\Analytics\AnalyticsSource;
-use App\Services\Analytics\BigQueryAnalytics;
 use App\Services\Analytics\ClickHouseAnalytics;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Reads analytics for one player from the source config analytics.source names (ClickHouse, or BigQuery until it's
- * retired). Every view compares "you" (the player's games under the page filters) with "global" (each player-game in the
- * global sample under the same filters), so global stats are never skewed toward the people who use the tool.
+ * Reads analytics for one player from ClickHouse. Every view compares "you" (the player's games under the page filters)
+ * with "global" (each player-game in the global sample under the same filters), so global stats are never skewed toward
+ * the people who use the tool.
  *
  * A tab's queries run twice: once for the player ("you", "usual"), cached per player, tab and filter set and keyed on
  * the source's player version, so it refreshes exactly when new games land; and once for "global", cached per tab and
@@ -39,19 +38,9 @@ class AnalyticsQueryService
 
     private ?AnalyticsSource $source = null;
 
-    /** The source config analytics.source names */
     public function source(): AnalyticsSource
     {
-        return $this->source ??= app(config('analytics.source') === 'bigquery' ? BigQueryAnalytics::class : ClickHouseAnalytics::class);
-    }
-
-    /** This service on another source (analytics:parity) */
-    public function usingSource(AnalyticsSource $source): static
-    {
-        $copy = clone $this;
-        $copy->source = $source;
-
-        return $copy;
+        return $this->source ??= app(ClickHouseAnalytics::class);
     }
 
     /**
@@ -157,19 +146,6 @@ class AnalyticsQueryService
             'replay' => 0,
             'layer' => 'global',
         ]));
-    }
-
-    /**
-     * The tab's player rows alone, uncached (analytics:parity). The player's run reads no global rows, so no sample
-     *
-     * @param  array<string, mixed>  $filters
-     * @return array<string, array<int, array<string, mixed>>>
-     */
-    public function playerRows(string $tab, int $blizzId, int $region, array $filters): array
-    {
-        $queries = array_diff_key($this->source()->queries($tab), array_flip(self::GLOBAL_ONLY));
-
-        return $this->run($queries, $this->playerParams($blizzId, $region, $filters, 0, 0) + ['layer' => 'mine']);
     }
 
     /** @return array<string, array<int, array<string, mixed>>> */

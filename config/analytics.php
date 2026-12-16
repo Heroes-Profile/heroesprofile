@@ -2,13 +2,9 @@
 
 return [
 
-    // Where the Analytics pages read from: clickhouse (hp_deep on the database VM) or bigquery (deep_analytics, until
-    // it's retired; analytics:parity compares the two).
-    'source' => env('ANALYTICS_SOURCE', 'clickhouse'),
-
     // The note on the Analytics page that older season games are still being added (the season backfill into hp_deep);
     // turn off once it has finished.
-    'backfill_notice' => true,
+    'backfill_notice' => false,
 
     // ClickHouse's global rows use every season game until there are more than this, then a sample of about this many
     // (replay_id % 100 below the share), so they stay quick as the season grows.
@@ -57,13 +53,4 @@ return [
         'battletag' => 'Zemill',
         'maps' => ['Battlefield of Eternity'],
     ],
-
-    // BigQuery's dataset (source bigquery), filled by the analytics loader.
-    'bigquery_project' => env('DEEP_ANALYTICS_BIGQUERY_PROJECT', 'heroesprofile-244413'),
-    'bigquery_dataset' => env('DEEP_ANALYTICS_BIGQUERY_DATASET', 'deep_analytics'),
-    'bigquery_location' => 'us-east1',
-
-    // BigQuery's global stats use replays with replayID % 1000 below the sampler's sample_rate * 10, read from
-    // processing_check (DeepAnalyticsGlobal). This is only the fallback when that row can't be read.
-    'global_threshold' => env('DEEP_ANALYTICS_GLOBAL_THRESHOLD', 50),
 ];

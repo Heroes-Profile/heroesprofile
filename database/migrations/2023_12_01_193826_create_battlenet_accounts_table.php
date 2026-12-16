@@ -42,9 +42,6 @@ class CreateBattlenetAccountsTable extends Migration
             // (config analytics.trial_stage). Each new stage gets a new trial; null = never started.
             $table->timestamp('analytics_trial_started_at')->nullable();
             $table->string('analytics_trial_stage', 20)->nullable();
-            // Games processed without a subscription, for analytics_free_stage (config analytics.free_games)
-            $table->unsignedSmallInteger('analytics_free_games')->default(0);
-            $table->string('analytics_free_stage', 20)->nullable();
 
             $table->index(['blizz_id', 'region'], 'battlenet_accounts_blizz_id_region');
             $table->index('private', 'battlenet_accounts_private');
