@@ -247,6 +247,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "mirror",
                         "in": "query",
                         "required": false,
@@ -709,6 +723,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -1528,6 +1556,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "group_by_map",
                         "in": "query",
                         "required": false,
@@ -2068,6 +2110,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "mirror",
                         "in": "query",
                         "required": false,
@@ -2458,6 +2514,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -4298,6 +4368,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "mirror",
                         "in": "query",
                         "required": false,
@@ -5008,6 +5092,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -6643,6 +6741,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "mirror",
                         "in": "query",
                         "required": false,
@@ -7618,6 +7730,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -60297,6 +60423,20 @@
                         "description": "Role league tier id. Every id must be recognised."
                     },
                     {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
                         "name": "mirror",
                         "in": "query",
                         "required": false,
@@ -79272,6 +79412,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
