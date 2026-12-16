@@ -231,9 +231,10 @@ class AnalyticsTest extends FeatureTestCase
         $this->bigQuery->rows = [
             'hero_games' => [['who' => 'you', 'hero_id' => 80, 'games' => 4]],
             'ability_usage' => [
-                // A newer build than any mapped one uses the newest mapping before it
-                ['who' => 'you', 'hero_id' => 80, 'build' => 94786, 'abil_link' => 17, 'games_used' => 3, 'uses' => 30, 'casts' => 28, 'casts_games' => 3, 'avg_first_use' => 40.0],
-                ['who' => 'you', 'hero_id' => 80, 'build' => 94786, 'abil_link' => 999, 'games_used' => 1, 'uses' => 1, 'casts' => 1, 'casts_games' => 1, 'avg_first_use' => 5.0],
+                ['who' => 'you', 'hero_id' => 80, 'build' => 90000, 'abil_link' => 17, 'games_used' => 3, 'uses' => 30, 'casts' => 28, 'casts_games' => 3, 'avg_first_use' => 40.0],
+                ['who' => 'you', 'hero_id' => 80, 'build' => 90000, 'abil_link' => 999, 'games_used' => 1, 'uses' => 1, 'casts' => 1, 'casts_games' => 1, 'avg_first_use' => 5.0],
+                // A build with no mapping of its own shows nothing: links move between patches
+                ['who' => 'you', 'hero_id' => 80, 'build' => 94786, 'abil_link' => 17, 'games_used' => 2, 'uses' => 20, 'casts' => 19, 'casts_games' => 2, 'avg_first_use' => 30.0],
             ],
         ];
 
@@ -243,7 +244,7 @@ class AnalyticsTest extends FeatureTestCase
             'who' => 'you', 'hero_id' => 80, 'ability_id' => 'DeckardHealingPotion', 'name' => 'Healing Potion', 'hdp_link_id' => null, 'slot' => 'Q',
             'icon' => 'potion.png', 'confidence' => 'high', 'generic' => false, 'games' => 4, 'games_used' => 3, 'uses' => 30,
             'casts' => 28, 'casts_games' => 3, 'avg_first_use' => 40,
-        ]], $usage, 'unmapped links are dropped');
+        ]], $usage, 'unmapped links and unmapped builds are dropped');
     }
 
     public function test_bad_filters_and_unknown_tabs_are_refused(): void

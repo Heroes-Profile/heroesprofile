@@ -711,18 +711,14 @@ class ClickHouseAnalytics implements AnalyticsSource
               FROM pg LEFT JOIN hp_deep.game_versions gv ON gv.id = pg.game_version_id
               WHERE pg.hero_id = {ability_hero}
             ),
-            mapped AS (
-              -- Each game reads the mapping of its build, or the newest mapped build before it
-              SELECT *, if(arrayExists(mb -> mb <= build, [{builds}]), arrayMax(arrayFilter(mb -> mb <= build, [{builds}])), arrayMin([{builds}])) AS mapped_build
-              FROM hero_pg
-            ),
             per_game AS (
               -- Some abilities send two command indexes per press; the busiest one stands for the ability
               SELECT h.who AS who, h.replay_id AS rid, argMax(u.presses_per_min, u.uses) AS presses, argMax(u.casts_per_min, u.uses) AS casts
-              FROM mapped h
+              FROM hero_pg h
               JOIN (SELECT replay_id, blizz_id, abil_link, uses, presses_per_min, casts_per_min FROM hp_deep.ability_usage
                 WHERE replay_id IN (SELECT replay_id FROM hero_pg)) u ON u.replay_id = h.replay_id AND u.blizz_id = h.blizz
-              WHERE has([{keys}], concat(toString(h.mapped_build), ':', toString(u.abil_link)))
+              -- Only games on a mapped build: links move between patches
+              WHERE has([{keys}], concat(toString(h.build), ':', toString(u.abil_link)))
               GROUP BY who, rid
             ),
             ability_minutes AS (

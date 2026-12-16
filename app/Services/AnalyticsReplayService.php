@@ -416,33 +416,15 @@ class AnalyticsReplayService
         return $out;
     }
 
-    /** The build's ability links mapping, from the newest mapped build at or before it. */
-    private function mappedBuild(?int $build): ?int
-    {
-        $builds = AbilityLink::query()->distinct()->orderBy('build')->pluck('build')->all();
-        if ($builds === []) {
-            return null;
-        }
-        $mapped = $builds[0];
-        foreach ($builds as $candidate) {
-            if ($build !== null && $candidate <= $build) {
-                $mapped = $candidate;
-            }
-        }
-
-        return $mapped;
-    }
-
     /** Mount ability links for a build. Travel abilities in the Mount slot (Deep Tunnel, Flight...) aren't mounts. */
     private function mountLinks(?int $build): array
     {
-        return Cache::remember('analytics:mount_links:v2:'.($build ?? 0), now()->addDay(), function () use ($build) {
-            $mapped = $this->mappedBuild($build);
-            if ($mapped === null) {
-                return [];
-            }
+        if ($build === null) {
+            return [];
+        }
 
-            return AbilityLink::where('build', $mapped)
+        return Cache::remember('analytics:mount_links:v3:'.$build, now()->addDay(), function () use ($build) {
+            return AbilityLink::where('build', $build)
                 ->where(fn ($q) => $q->where('slot', 'Mount')->orWhere('ability_id', 'Mount'))
                 ->whereNotIn('ability_id', array_keys(self::TRAVEL))
                 ->pluck('abil_link')->map(fn ($link) => (int) $link)->all();
@@ -452,13 +434,12 @@ class AnalyticsReplayService
     /** abil_link => ability_id for the TRAVEL abilities in a build. */
     private function travelLinks(?int $build): array
     {
-        return Cache::remember('analytics:travel_links:'.($build ?? 0), now()->addDay(), function () use ($build) {
-            $mapped = $this->mappedBuild($build);
-            if ($mapped === null) {
-                return [];
-            }
+        if ($build === null) {
+            return [];
+        }
 
-            return AbilityLink::where('build', $mapped)
+        return Cache::remember('analytics:travel_links:v2:'.$build, now()->addDay(), function () use ($build) {
+            return AbilityLink::where('build', $build)
                 ->whereIn('ability_id', array_keys(self::TRAVEL))
                 ->pluck('ability_id', 'abil_link')->mapWithKeys(fn ($id, $link) => [(int) $link => $id])->all();
         });

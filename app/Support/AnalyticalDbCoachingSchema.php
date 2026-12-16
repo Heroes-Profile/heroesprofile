@@ -272,14 +272,9 @@ class AnalyticalDbCoachingSchema
         )
         SQL;
 
-    // Each game's ability_links build: its own, or the newest mapped build before it, or the oldest
+    // Each game's ability_links build: its own only, as links move between patches; an unmapped build joins no links
     private const MAPPED_BUILD = <<<'SQL'
-        builds AS (SELECT DISTINCT toInt64(build) AS build FROM hp_deep.ability_links),
-        mapped AS (
-          SELECT g.replay_id AS replay_id, ifNull(maxIfOrNull(bl.build, bl.build <= g.build), min(bl.build)) AS mbuild
-          FROM (SELECT DISTINCT replay_id, build FROM pm) g CROSS JOIN builds bl
-          GROUP BY g.replay_id, g.build
-        )
+        mapped AS (SELECT DISTINCT replay_id, build AS mbuild FROM pm)
         SQL;
 
     // Heroic timing: the level-10 pick (talent_times[4]) to the first cast of a Heroic ability

@@ -239,13 +239,12 @@ class AnalyticsQueryService
 
         $source = $this->source();
         $sample = $source->sample();
-        $key = 'analytics:ability:'.$source->name().':v'.config('analytics.latest_extract_v').'.4:'.$region.':'.$blizzId.':'.$source->playerVersion($blizzId, $region).':'.$fromReplay.':'.$sample.':'.$heroId.':'.$abilityId.':'.md5(json_encode($filters));
+        $key = 'analytics:ability:'.$source->name().':v'.config('analytics.latest_extract_v').'.5:'.$region.':'.$blizzId.':'.$source->playerVersion($blizzId, $region).':'.$fromReplay.':'.$sample.':'.$heroId.':'.$abilityId.':'.md5(json_encode($filters));
 
         return Cache::remember($key, now()->addDays(7), function () use ($blizzId, $region, $filters, $heroId, $links, $sample, $fromReplay, $source) {
             return $this->run(['timeline' => $source->abilityTimeline()], $this->playerParams($blizzId, $region, $filters, $sample, $fromReplay) + [
                 'layer' => 'all',
                 'ability_hero' => $heroId,
-                'builds' => $links->pluck('build')->unique()->map(fn ($b) => (int) $b)->values()->all(),
                 'keys' => $links->map(fn ($link) => $link->build.':'.$link->abil_link)->values()->all(),
             ])['timeline'];
         });
@@ -266,8 +265,8 @@ class AnalyticsQueryService
 
     /**
      * Turns per-build ability link counts into named abilities via ability_links. A game
-     * uses the mapping of its own build, or the newest mapped build before it (links rarely
-     * move between patches). Links with no name (move orders, internal helpers) are dropped.
+     * uses only its own build's mapping: links move between patches, so a game on an unmapped
+     * build shows no abilities. Links with no name (move orders, internal helpers) are dropped.
      *
      * @param  array<int, array<string, mixed>>  $rows
      * @param  array<int, array<string, mixed>>  $heroGames
@@ -275,14 +274,11 @@ class AnalyticsQueryService
      */
     private function namedAbilities(array $rows, array $heroGames): array
     {
-        $builds = AbilityLink::query()->distinct()->orderBy('build')->pluck('build')->all();
-        if ($builds === [] || $rows === []) {
+        if ($rows === []) {
             return [];
         }
 
-        $mappedBuild = fn (?int $build) => $this->mappedBuild($builds, $build);
-
-        $needed = array_unique(array_map(fn ($row) => $mappedBuild($row['build'] === null ? null : (int) $row['build']), $rows));
+        $needed = array_values(array_unique(array_filter(array_map(fn ($row) => $row['build'] === null ? null : (int) $row['build'], $rows))));
         $links = AbilityLink::whereIn('build', $needed)
             ->whereNotNull('name')
             ->get(['build', 'abil_link', 'ability_id', 'hero_id', 'slot', 'name', 'icon', 'confidence', 'hdp_link_id'])
@@ -295,7 +291,7 @@ class AnalyticsQueryService
 
         $named = [];
         foreach ($rows as $row) {
-            $link = $links[$mappedBuild($row['build'] === null ? null : (int) $row['build']).':'.$row['abil_link']] ?? null;
+            $link = $row['build'] === null ? null : ($links[(int) $row['build'].':'.$row['abil_link']] ?? null);
             if (! $link || in_array($link->ability_id, self::COSMETIC_ABILITIES, true)) {
                 continue;
             }
@@ -336,37 +332,19 @@ class AnalyticsQueryService
     }
 
     /**
-     * The ability_links mapping a game uses: its own build's, or the newest mapped build before it.
-     *
-     * @param  array<int, int>  $builds  mapped builds, ascending
-     */
-    private function mappedBuild(array $builds, ?int $build): int
-    {
-        $match = $builds[0];
-        foreach ($builds as $candidate) {
-            if ($build !== null && $candidate <= $build) {
-                $match = $candidate;
-            }
-        }
-
-        return $match;
-    }
-
-    /**
      * Names for one game's ability links, by link, from its build's mapping. Links with no name
-     * are left out.
+     * are left out, and so is every link when the build isn't mapped.
      *
      * @param  array<int, int>  $links
      * @return array<int, array{ability_id: string, name: string, slot: ?string, icon: ?string}>
      */
     public function abilityNames(?int $build, array $links): array
     {
-        $builds = AbilityLink::query()->distinct()->orderBy('build')->pluck('build')->all();
-        if ($builds === [] || $links === []) {
+        if ($build === null || $links === []) {
             return [];
         }
 
-        return AbilityLink::where('build', $this->mappedBuild($builds, $build))
+        return AbilityLink::where('build', $build)
             ->whereIn('abil_link', $links)
             ->whereNotNull('name')
             ->get(['abil_link', 'ability_id', 'name', 'slot', 'icon'])
