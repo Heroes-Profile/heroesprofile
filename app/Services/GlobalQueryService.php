@@ -7,11 +7,8 @@ use App\Http\Middleware\TrackSlowRequests;
 use App\Models\Api\ApiUsage;
 use App\Services\Api\ApiActiveJobLimiter;
 use App\Support\AnalyticalDb;
-use App\Support\DatabaseCacheReader;
 use App\Support\DatabaseTimer;
 use App\Support\GlobalCacheFreshness;
-use App\Support\GlobalCacheWindow;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\QueryException;
@@ -31,9 +28,8 @@ class GlobalQueryService
     public const STATUS_TTL_SECONDS = 7200;
 
     /**
-     * What the `global-queries` queue is configured to retry. A child that failed
-     * is not finished until the queue has spent these, so a batch must not report
-     * an error while an attempt is still coming.
+     * What the `global-queries` queue is configured to retry. A failed job is not
+     * finished until the queue has spent these.
      */
     private const MAX_ATTEMPTS = 3;
 
@@ -43,9 +39,6 @@ class GlobalQueryService
      * routes can't be made to fan one request out into a query per map.
      */
     public const GROUP_BY_MAP_ALLOWED = 'global.group_by_map_allowed';
-
-    /** How long a batch result holding a failed child is kept, so it is retried soon. */
-    private const PARTIAL_RESULT_TTL_SECONDS = 300;
 
     /** Worker jobs past this are reported to Flare as a warning. */
     private const SLOW_JOB_SECONDS = 600;
@@ -62,12 +55,6 @@ class GlobalQueryService
     /** Cloud Tasks' `maxRetryDuration`: a retry that hasn't come by then won't. */
     private const RETRY_WINDOW_SECONDS = 3600;
 
-    /** Held while one call tops a batch up. Outlasts a top-up that starts ten children. */
-    private const TOP_UP_LOCK_SECONDS = 60;
-
-    /** How long a top-up waits for the one ahead of it before leaving it to the next trigger. */
-    private const TOP_UP_LOCK_WAIT_SECONDS = 10;
-
     /** Slack before a job past its deadline is taken for dead. */
     private const DEAD_GRACE_SECONDS = 120;
 
@@ -83,12 +70,6 @@ class GlobalQueryService
 
     /** Set while an API job runs, so connections opened mid-job get the limit too. */
     private static ?int $queryLimitMs = null;
-
-    /** Children of one batch running at once. See `config/global.php`. */
-    private function batchMaxInFlight(): int
-    {
-        return max(1, (int) config('global.batch_max_in_flight', 10));
-    }
 
     public function handle(
         string $cacheKey,
@@ -267,287 +248,6 @@ class GlobalQueryService
         return $jobId;
     }
 
-    /**
-     * One job id over many independent queries.
-     *
-     * Each child is an ordinary job under its own cache key, so anything already
-     * computed under that key costs the batch nothing. The parent runs no query of
-     * its own: it is the record that lets one caller poll one id, and it completes
-     * when every child has resolved.
-     *
-     * Children are dispatched a few at a time rather than all at once. See
-     * `topUp()`.
-     *
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>}>  $children
-     *                                                                                            Keyed by the label each answers under in the assembled result.
-     */
-    public function dispatchBatch(
-        string $parentCacheKey,
-        array $children,
-        string $handlerClass,
-        string $handlerMethod,
-        GlobalCacheWindow $window
-    ): JsonResponse {
-        $cache = Cache::store('database');
-        $bypassCache = app(GlobalDataService::class)->shouldBypassGlobalCache();
-        $asyncEnabled = app(GlobalDataService::class)->isGlobalAsyncEnabled();
-        $parentIndexKey = $this->cacheIndexKey($parentCacheKey);
-
-        if ($bypassCache) {
-            $cache->forget($parentCacheKey);
-            $cache->forget($parentIndexKey);
-        }
-
-        if (! $bypassCache) {
-            $cached = $cache->get($parentCacheKey);
-            if ($cached !== null) {
-                $status = 'fresh';
-
-                if ($asyncEnabled && GlobalCacheFreshness::isStale($parentCacheKey, $window)) {
-                    $status = 'stale';
-                    $this->refreshBatch($parentCacheKey, $children, $handlerClass, $handlerMethod, $window);
-                }
-
-                return response()->json($cached)
-                    ->header('X-Global-Cache-Status', $status)
-                    ->header('X-Global-Async-Mode', 'cache-hit');
-            }
-
-            $existing = $cache->get($parentIndexKey);
-            if ($existing && in_array($existing['status'], ['pending', 'processing'], true)) {
-                $this->topUp($existing['job_id']);
-
-                return $this->batchAccepted($existing['job_id']);
-            }
-        }
-
-        // Cloud Tasks is configured on the deployed service only. Without this a
-        // batch run anywhere else dispatches nothing and reports 0 of 90 forever.
-        // The single-query path makes the same choice — see HandlesAsyncGlobalQueries.
-        if (! $asyncEnabled) {
-            return $this->runBatchInline($parentCacheKey, $children, $handlerClass, $handlerMethod, $window->ttl, $bypassCache);
-        }
-
-        // The batch takes one slot, not one per child.
-        return app(ApiActiveJobLimiter::class)->guard(function () use ($parentCacheKey, $children, $handlerClass, $handlerMethod, $window, $bypassCache) {
-            $jobId = $this->startBatch($parentCacheKey, $children, $handlerClass, $handlerMethod, $window->ttl, null);
-
-            return [$jobId, $this->withBypassHeader($this->batchAccepted($jobId), $bypassCache)];
-        });
-    }
-
-    /**
-     * Rerun a stale batch's stale children behind the result being served.
-     *
-     * Nobody polls a refresh, so `topUp()` assembles it once the last child
-     * resolves. Never allowed to fail the request serving the stale result.
-     *
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>}>  $children
-     */
-    private function refreshBatch(
-        string $parentCacheKey,
-        array $children,
-        string $handlerClass,
-        string $handlerMethod,
-        GlobalCacheWindow $window
-    ): void {
-        try {
-            $existing = Cache::store('database')->get($this->cacheIndexKey($parentCacheKey));
-
-            if ($existing && in_array($existing['status'], ['pending', 'processing'], true)) {
-                $this->topUp($existing['job_id']);
-
-                return;
-            }
-
-            $this->startBatch($parentCacheKey, $children, $handlerClass, $handlerMethod, $window->ttl, time() - $window->fresh);
-        } catch (\Throwable $exception) {
-            Log::warning('Stale batch refresh failed', [
-                'cache_key' => $parentCacheKey,
-                'error' => $exception->getMessage(),
-            ]);
-        }
-    }
-
-    /**
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>}>  $children
-     * @param  ?int  $refreshBefore  Children computed before this time are rerun. Null for a new batch.
-     */
-    private function startBatch(
-        string $parentCacheKey,
-        array $children,
-        string $handlerClass,
-        string $handlerMethod,
-        int $cacheTtlSeconds,
-        ?int $refreshBefore
-    ): string {
-        $cache = Cache::store('database');
-        $jobId = (string) Str::uuid();
-        $seeded = [];
-
-        foreach ($children as $label => $child) {
-            $seeded[$label] = $child + ['job_id' => null];
-        }
-
-        $cache->put($this->jobKey($jobId), [
-            'type' => 'batch',
-            'status' => 'pending',
-            'cache_key' => $parentCacheKey,
-            'handler_class' => $handlerClass,
-            'handler_method' => $handlerMethod,
-            'children' => $seeded,
-            'origin' => $this->origin(),
-            'requester' => $refreshBefore === null ? $this->requester() : null,
-            'cache_ttl_seconds' => $cacheTtlSeconds,
-            'refresh_before' => $refreshBefore,
-            // A background refresh is nobody's to pay for.
-            'billed_to' => $refreshBefore === null ? EnforceApiQuota::meteredAs(request()) : null,
-            'error' => null,
-        ], self::STATUS_TTL_SECONDS);
-
-        $cache->put($this->cacheIndexKey($parentCacheKey), [
-            'job_id' => $jobId,
-            'status' => 'pending',
-        ], self::STATUS_TTL_SECONDS);
-
-        $this->topUp($jobId);
-
-        return $jobId;
-    }
-
-    /**
-     * Every child in turn, inside the request itself.
-     *
-     * Not a serious way to answer a ninety-hero question — it is the only way to
-     * exercise one at all where Cloud Tasks is not configured, which is everywhere
-     * but the deployed service. Results are written to the same per-child keys the
-     * queued path uses, so nothing is wasted.
-     *
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>}>  $children
-     */
-    private function runBatchInline(
-        string $parentCacheKey,
-        array $children,
-        string $handlerClass,
-        string $handlerMethod,
-        int $cacheTtlSeconds,
-        bool $bypassCache
-    ): JsonResponse {
-        ignore_user_abort(true);
-        ini_set('max_execution_time', '900');
-
-        $cache = Cache::store('database');
-        $handler = app($handlerClass);
-        $ttl = max(60, $cacheTtlSeconds);
-        $results = [];
-        $failed = false;
-
-        foreach ($children as $label => $child) {
-            $cached = $bypassCache ? null : $cache->get($child['cache_key']);
-
-            if ($cached !== null) {
-                $results[$label] = $cached;
-
-                continue;
-            }
-
-            try {
-                $data = $handler->{$handlerMethod}(new Request($child['request']));
-                $cache->put($child['cache_key'], $data, $ttl);
-                GlobalCacheFreshness::stamp($child['cache_key'], $ttl);
-                $results[$label] = $data;
-            } catch (\Throwable $exception) {
-                Log::error('Inline batch child failed', [
-                    'label' => $label,
-                    'error' => $exception->getMessage(),
-                ]);
-
-                $results[$label] = ['error' => self::FAILED_MESSAGE];
-                $failed = true;
-            }
-        }
-
-        // Not cached with a failed map in it, or the failure is served to everyone until it ages out
-        if (! $failed) {
-            $cache->put($parentCacheKey, $results, $ttl);
-            GlobalCacheFreshness::stamp($parentCacheKey, $ttl);
-        }
-
-        return response()->json($results)
-            ->header('X-Global-Async-Mode', 'sync');
-    }
-
-    /**
-     * Start as many of a batch's outstanding children as the in-flight ceiling
-     * allows.
-     *
-     * Recomputed from the children's own state every time rather than tracked with
-     * a cursor, so calling it twice is harmless and calling it late repairs the
-     * batch. That matters on Cloud Run: a worker evicted mid-request never hands
-     * off to the next child, and without a second trigger the batch would sit at
-     * whatever was in flight forever. A completing child calls this, and so does
-     * every poll.
-     */
-    public function topUp(string $parentJobId): void
-    {
-        // Polls and finishing children call this at the same time. Unserialised, two
-        // calls read the same parent, both start the same children, and the parent
-        // keeps only one set of job ids: the rest run untracked, past the in-flight cap.
-        try {
-            Cache::store('database')
-                ->lock('global_batch_topup:'.$parentJobId, self::TOP_UP_LOCK_SECONDS)
-                ->block(self::TOP_UP_LOCK_WAIT_SECONDS, fn () => $this->topUpLocked($parentJobId));
-        } catch (LockTimeoutException) {
-            // Another call is topping up and the next poll or finishing child runs it again.
-        }
-    }
-
-    private function topUpLocked(string $parentJobId): void
-    {
-        $cache = Cache::store('database');
-        $job = $cache->get($this->jobKey($parentJobId));
-
-        if (! is_array($job) || ($job['type'] ?? null) !== 'batch' || $job['status'] === 'complete') {
-            return;
-        }
-
-        $queued = [];
-        $inFlight = 0;
-        $states = $this->childStates($job['children'], $job['refresh_before'] ?? null);
-
-        foreach ($states as $label => $state) {
-            if ($state['status'] === 'running') {
-                $inFlight++;
-            } elseif ($state['status'] === 'queued') {
-                $queued[] = $label;
-            }
-        }
-
-        // Every child resolved: assemble here rather than waiting on a poll, which a
-        // background refresh never gets.
-        if ($queued === [] && $inFlight === 0) {
-            $this->assembleBatch($parentJobId, $job, $states);
-
-            return;
-        }
-
-        $slots = $this->batchMaxInFlight() - $inFlight;
-
-        if ($slots <= 0 || $queued === []) {
-            return;
-        }
-
-        foreach (array_slice($queued, 0, $slots) as $label) {
-            $childJobId = $this->dispatchChild($parentJobId, $label, $job['children'][$label], $job);
-
-            if ($childJobId !== null) {
-                $job['children'][$label]['job_id'] = $childJobId;
-            }
-        }
-
-        $cache->put($this->jobKey($parentJobId), $job, self::STATUS_TTL_SECONDS);
-    }
-
     public function poll(string $jobId): JsonResponse
     {
         $cache = Cache::store('database');
@@ -559,10 +259,6 @@ class GlobalQueryService
                 'status' => 'not_found',
                 'job_id' => $jobId,
             ], 404);
-        }
-
-        if (($job['type'] ?? null) === 'batch') {
-            return $this->pollBatch($jobId, $job);
         }
 
         if ($job['status'] === 'complete') {
@@ -619,7 +315,7 @@ class GlobalQueryService
 
     /**
      * @param  int  $attempt  Which of the queue's attempts this is, counting from 1.
-     *                        A child is only terminally failed once these run out.
+     *                        A job is only terminally failed once these run out.
      */
     public function runJob(string $jobId, int $attempt = 1): void
     {
@@ -631,12 +327,6 @@ class GlobalQueryService
 
         if (! is_array($job)) {
             throw new \RuntimeException("Job {$jobId} not found.");
-        }
-
-        // Parents carry no query and are never enqueued. One reaching here means a
-        // task was created against the wrong id.
-        if (($job['type'] ?? null) === 'batch') {
-            throw new \RuntimeException("Job {$jobId} is a batch parent and has nothing to run.");
         }
 
         if ($job['status'] === 'complete') {
@@ -720,12 +410,6 @@ class GlobalQueryService
 
             $this->chargeJob($job, $start, $dbMark);
 
-            // A kill doesn't hand its slot to the next child either. A poll still tops
-            // the batch up; deleting the parent record stops it.
-            if (! $killed) {
-                $this->topUpParent($job);
-            }
-
             if ($tooLarge) {
                 foreach (array_keys(DB::getConnections()) as $name) {
                     DB::purge($name);
@@ -749,7 +433,6 @@ class GlobalQueryService
         }
 
         $this->chargeJob($job, $start, $dbMark);
-        $this->topUpParent($job);
 
         // Outside the try: the job is already complete, and a reporting failure must
         // not mark it failed.
@@ -968,16 +651,12 @@ class GlobalQueryService
 
     /**
      * Whether a job is still queued or running. A failed job with an attempt still
-     * coming counts, and so does a batch until it has been assembled.
+     * coming counts.
      */
     public function isOpen(mixed $job): bool
     {
         if (! is_array($job)) {
             return false;
-        }
-
-        if (($job['type'] ?? null) === 'batch') {
-            return $job['status'] !== 'complete';
         }
 
         if ($this->isDead($job)) {
@@ -1055,355 +734,6 @@ class GlobalQueryService
         }
 
         $cache->forget($this->cacheIndexKey($job['cache_key']));
-    }
-
-    /**
-     * Hand off to the next child in the batch this job belongs to, if any.
-     *
-     * Never allowed to fail the job: a child that has already done its work should
-     * not be retried because the hand-off did not land, and a poll will top the
-     * batch up regardless.
-     */
-    private function topUpParent(array $job): void
-    {
-        $parentJobId = $job['parent_job_id'] ?? null;
-
-        if ($parentJobId === null) {
-            return;
-        }
-
-        try {
-            $this->topUp($parentJobId);
-        } catch (\Throwable $exception) {
-            Log::warning('Batch top-up from child job failed', [
-                'parent_job_id' => $parentJobId,
-                'error' => $exception->getMessage(),
-            ]);
-        }
-    }
-
-    /**
-     * Where every child of a batch stands, without reading any of their results.
-     *
-     * This runs on every poll and again each time a child finishes, so it is kept
-     * deliberately thin: one query asking which result keys exist, and a second for
-     * the job records of only those children that have no result yet. The results
-     * themselves are whole query outputs and are read once, at assembly, by
-     * `batchResults()`.
-     *
-     * A refresh adds one query for the stamps of the children that have a result: a
-     * result computed before `$refreshBefore` is not complete, it is due a rerun.
-     *
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>, job_id: ?string}>  $children
-     * @return array<string, array{status: string, error?: string}>
-     */
-    private function childStates(array $children, ?int $refreshBefore = null): array
-    {
-        $resultKeys = [];
-
-        foreach ($children as $child) {
-            $resultKeys[$child['cache_key']] = true;
-        }
-
-        $complete = DatabaseCacheReader::existing(array_keys($resultKeys));
-
-        if ($refreshBefore !== null) {
-            $stampKeys = [];
-
-            foreach ($complete as $key => $exists) {
-                if ($exists) {
-                    $stampKeys[GlobalCacheFreshness::key($key)] = true;
-                }
-            }
-
-            $stamps = DatabaseCacheReader::many(array_keys($stampKeys));
-
-            foreach ($complete as $key => $exists) {
-                $complete[$key] = $exists && (int) ($stamps[GlobalCacheFreshness::key($key)] ?? 0) >= $refreshBefore;
-            }
-        }
-
-        $jobKeys = [];
-
-        foreach ($children as $child) {
-            if (! ($complete[$child['cache_key']] ?? false) && ($child['job_id'] ?? null) !== null) {
-                $jobKeys[$this->jobKey($child['job_id'])] = true;
-            }
-        }
-
-        $jobs = DatabaseCacheReader::many(array_keys($jobKeys));
-
-        $states = [];
-
-        foreach ($children as $label => $child) {
-            $states[$label] = $this->childState($child, $complete, $jobs);
-        }
-
-        return $states;
-    }
-
-    /**
-     * A finished batch's payload, reading each child's result once.
-     *
-     * A refresh that failed keeps the result it was refreshing rather than
-     * swapping good data for an error.
-     *
-     * @param  array<string, array{cache_key: string, request: array<string, mixed>, job_id: ?string}>  $children
-     * @param  array<string, array{status: string, error?: string}>  $states
-     * @return array{0: array<string, mixed>, 1: bool} The payload, and whether any label is an error.
-     */
-    private function batchResults(array $children, array $states): array
-    {
-        $keys = [];
-
-        foreach ($children as $child) {
-            $keys[$child['cache_key']] = true;
-        }
-
-        $results = DatabaseCacheReader::many(array_keys($keys));
-        $payload = [];
-        $hasErrors = false;
-
-        foreach ($children as $label => $child) {
-            $result = $results[$child['cache_key']] ?? null;
-
-            if ($states[$label]['status'] === 'complete' || $result !== null) {
-                $payload[$label] = $result;
-
-                continue;
-            }
-
-            $payload[$label] = ['error' => $states[$label]['error'] ?? 'Query failed.'];
-            $hasErrors = true;
-        }
-
-        return [$payload, $hasErrors];
-    }
-
-    /**
-     * Where one child stands, from whether its result exists and what its own job
-     * record says.
-     *
-     * `queued` covers both never-started and started-but-lost — a job record that
-     * has aged out, or one that completed and whose result has since expired.
-     * Either way the answer is the same: run it.
-     *
-     * @param  array{cache_key: string, request: array<string, mixed>, job_id: ?string}  $child
-     * @param  array<string, bool>  $complete
-     * @param  array<string, mixed>  $jobs
-     * @return array{status: string, error?: string}
-     */
-    private function childState(array $child, array $complete, array $jobs): array
-    {
-        if ($complete[$child['cache_key']] ?? false) {
-            return ['status' => 'complete'];
-        }
-
-        $childJobId = $child['job_id'] ?? null;
-        $childJob = $childJobId === null ? null : ($jobs[$this->jobKey($childJobId)] ?? null);
-
-        if (! is_array($childJob) || $childJob['status'] === 'complete') {
-            return ['status' => 'queued'];
-        }
-
-        if ($this->isDead($childJob)) {
-            return ['status' => 'failed', 'error' => 'The query stopped without finishing.'];
-        }
-
-        if ($childJob['status'] === 'failed') {
-            return ($childJob['attempts'] ?? 0) >= self::MAX_ATTEMPTS
-                ? ['status' => 'failed', 'error' => $childJob['error'] ?? 'Query failed.']
-                : ['status' => 'running'];
-        }
-
-        return ['status' => 'running'];
-    }
-
-    /**
-     * Enqueue one child, unless its cache key already has a job in flight — which
-     * is what keeps two simultaneous top-ups from starting the same query twice.
-     *
-     * @param  array{cache_key: string, request: array<string, mixed>, job_id: ?string}  $child
-     * @param  array<string, mixed>  $parent
-     */
-    private function dispatchChild(string $parentJobId, string $label, array $child, array $parent): ?string
-    {
-        $cache = Cache::store('database');
-        $cacheIndexKey = $this->cacheIndexKey($child['cache_key']);
-
-        $existing = $cache->get($cacheIndexKey);
-        if ($this->stillRunning($existing)) {
-            return $existing['job_id'];
-        }
-
-        $jobId = (string) Str::uuid();
-
-        // Already stopped as too large: record the child as failed rather than run it.
-        if (($parent['origin'] ?? null) === 'api' && $cache->has($this->tooLargeKey($child['cache_key']))) {
-            $cache->put($this->jobKey($jobId), [
-                'status' => 'failed',
-                'cache_key' => $child['cache_key'],
-                'parent_job_id' => $parentJobId,
-                'label' => $label,
-                'attempts' => self::MAX_ATTEMPTS,
-                'error' => self::TOO_LARGE_MESSAGE,
-                'error_code' => 'query_too_large',
-            ], self::STATUS_TTL_SECONDS);
-
-            return $jobId;
-        }
-
-        // Claimed before the job record is written: a claim whose job record isn't
-        // there yet reads as still running, so nobody starts a second copy meanwhile.
-        // With no index yet, `add` lets exactly one caller in. Another batch asking
-        // the same question can be claiming it right now.
-        $claim = ['job_id' => $jobId, 'status' => 'pending'];
-
-        if ($existing === null) {
-            if (! $cache->add($cacheIndexKey, $claim, self::STATUS_TTL_SECONDS)) {
-                $winner = $cache->get($cacheIndexKey);
-
-                return is_array($winner) ? $winner['job_id'] : null;
-            }
-        } else {
-            $cache->put($cacheIndexKey, $claim, self::STATUS_TTL_SECONDS);
-        }
-
-        $cache->put($this->jobKey($jobId), [
-            'status' => 'pending',
-            'cache_key' => $child['cache_key'],
-            'handler_class' => $parent['handler_class'],
-            'handler_method' => $parent['handler_method'],
-            'request' => $child['request'],
-            'cache_ttl_seconds' => $parent['cache_ttl_seconds'],
-            'origin' => $parent['origin'] ?? null,
-            'requester' => $parent['requester'] ?? null,
-            'parent_job_id' => $parentJobId,
-            'billed_to' => $parent['billed_to'] ?? null,
-            'label' => $label,
-            'attempts' => 0,
-            'error' => null,
-        ], self::STATUS_TTL_SECONDS);
-
-        try {
-            app(CloudTasksDispatcher::class)->dispatch($jobId);
-        } catch (\Throwable $exception) {
-            $cache->forget($this->jobKey($jobId));
-            $cache->forget($cacheIndexKey);
-            Log::error('Failed to enqueue Cloud Task (batch child)', [
-                'parent_job_id' => $parentJobId,
-                'label' => $label,
-                'error' => $exception->getMessage(),
-            ]);
-
-            return null;
-        }
-
-        return $jobId;
-    }
-
-    /**
-     * A batch's result, or how far along it is.
-     *
-     * A child that has exhausted the queue's attempts answers under its own label
-     * with an `error` rather than sinking the whole batch, so one bad hero costs
-     * that hero and nothing else.
-     *
-     * @param  array<string, mixed>  $job
-     */
-    private function pollBatch(string $jobId, array $job): JsonResponse
-    {
-        $cache = Cache::store('database');
-
-        if ($job['status'] === 'complete') {
-            $data = $cache->get($job['cache_key']);
-
-            if ($data !== null) {
-                return response()->json($data)
-                    ->header('X-Global-Cache-Status', 'fresh');
-            }
-
-            // Assembled once, but the result has since aged out. Reopen the batch,
-            // or `topUp()` would decline to restart anything and this would answer
-            // 202 forever.
-            $job['status'] = 'pending';
-            $cache->put($this->jobKey($jobId), $job, self::STATUS_TTL_SECONDS);
-        }
-
-        $this->topUp($jobId);
-
-        $job = $cache->get($this->jobKey($jobId));
-
-        if (! is_array($job)) {
-            return response()->json([
-                'async' => true,
-                'status' => 'not_found',
-                'job_id' => $jobId,
-            ], 404);
-        }
-
-        // `topUp()` assembles the batch once every child has resolved.
-        if ($job['status'] === 'complete') {
-            $data = $cache->get($job['cache_key']);
-
-            if ($data !== null) {
-                return response()->json($data)
-                    ->header('X-Global-Cache-Status', 'fresh');
-            }
-        }
-
-        $states = $this->childStates($job['children'], $job['refresh_before'] ?? null);
-        $resolved = count(array_filter(
-            $states,
-            static fn ($state) => in_array($state['status'], ['complete', 'failed'], true)
-        ));
-
-        return $this->batchAccepted($jobId, $resolved, count($job['children']));
-    }
-
-    /**
-     * @param  array<string, mixed>  $job
-     * @param  array<string, array{status: string, error?: string}>  $states
-     */
-    private function assembleBatch(string $jobId, array $job, array $states): void
-    {
-        $cache = Cache::store('database');
-
-        [$results, $hasErrors] = $this->batchResults($job['children'], $states);
-
-        // A failed child is usually transient; keeping its error for the data TTL would
-        // show it to everyone for weeks. Briefly, so a later request retries just that one.
-        $ttl = $hasErrors
-            ? self::PARTIAL_RESULT_TTL_SECONDS
-            : max(60, (int) ($job['cache_ttl_seconds'] ?? 3600));
-        $cache->put($job['cache_key'], $results, $ttl);
-        GlobalCacheFreshness::stamp($job['cache_key'], $ttl);
-
-        $job['status'] = 'complete';
-        $job['error'] = null;
-        $cache->put($this->jobKey($jobId), $job, self::STATUS_TTL_SECONDS);
-        $cache->put($this->cacheIndexKey($job['cache_key']), [
-            'job_id' => $jobId,
-            'status' => 'complete',
-        ], self::STATUS_TTL_SECONDS);
-    }
-
-    private function batchAccepted(string $jobId, ?int $completed = null, ?int $total = null): JsonResponse
-    {
-        $payload = [
-            'async' => true,
-            'status' => 'pending',
-            'job_id' => $jobId,
-        ];
-
-        if ($total !== null) {
-            $payload['completed'] = $completed;
-            $payload['total'] = $total;
-        }
-
-        return response()->json($payload, 202)
-            ->header('X-Global-Async-Mode', 'accepted')
-            ->header('X-Global-Job-Id', $jobId);
     }
 
     private function acceptedResponse(string $jobId, string $status): JsonResponse

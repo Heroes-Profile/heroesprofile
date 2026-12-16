@@ -17,9 +17,8 @@ class GlobalQueryWorkerController extends Controller
             return response()->json(['error' => 'Missing job_id'], 400);
         }
 
-        // Cloud Tasks counts retries from zero. A batch reports a child as failed
-        // only once the queue has spent its attempts, so it needs to know which
-        // one this is.
+        // Cloud Tasks counts retries from zero. A job is only reported failed once the
+        // queue has spent its attempts, so it needs to know which one this is.
         $attempt = ((int) $request->header('X-CloudTasks-TaskRetryCount', '0')) + 1;
 
         $globalQueryService->runJob($jobId, $attempt);

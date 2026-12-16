@@ -281,7 +281,7 @@ class PlayerTalentsController extends Controller
 
     /**
      * Ids of the heroes the player has QM, SL or ARAM games on, all time or in the given season, with every one's
-     * builds from one query. The page only asks per hero for heroes missing from builds, so it asks for none.
+     * builds from one query.
      */
     public function getPlayerTalentBuildHeroes(Request $request)
     {
@@ -321,13 +321,7 @@ class PlayerTalentsController extends Controller
         ];
     }
 
-    /**
-     * One hero's most played build per game type, for the Talents hero picker.
-     *
-     * The cache keeps every build's [games, wins] rather than the answer, so a new game
-     * only adds its replays to the counts instead of rescanning the hero. Uploaded
-     * replays never change, so counted games never need recounting.
-     */
+    /** One hero's most played build per game type. Only /api/v1 routes here; the site gets every hero's from build/heroes */
     public function getPlayerTalentBuildHero(Request $request)
     {
         $validator = Validator::make($request->all(), $this->buildsValidationRules() + [
