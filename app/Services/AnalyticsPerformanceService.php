@@ -44,7 +44,7 @@ class AnalyticsPerformanceService
             return null;
         }
 
-        $key = 'analytics:performance:'.$this->queries->source()->name().':v1:'.config('analytics.latest_extract_v').':'.$replayId.':'.$this->baselineVersion();
+        $key = 'analytics:performance:'.$this->queries->source()->name().':v2:'.config('analytics.latest_extract_v').':'.$replayId.':'.$this->baselineVersion();
 
         return Cache::remember($key, now()->addDays(7), fn () => $this->build($replayId));
     }
