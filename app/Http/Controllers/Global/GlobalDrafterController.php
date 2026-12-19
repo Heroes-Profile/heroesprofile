@@ -8,6 +8,7 @@ use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
+use App\Support\DraftHeroStrength;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -20,6 +21,8 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const DRAFT_ORDER_CACHE_VERSION = 1;
+
+    private const HERO_STRENGTH_CACHE_VERSION = 1;
 
     private const COMPOSITION_CACHE_VERSION = 2;
 
@@ -40,6 +43,11 @@ class GlobalDrafterController extends GlobalsInputValidationController
     public function getDraftOrderData(Request $request)
     {
         return $this->draftResponse($request, 'DrafterDraftOrder', self::DRAFT_ORDER_CACHE_VERSION, 'executeDraftOrderData');
+    }
+
+    public function getHeroStrength(Request $request)
+    {
+        return $this->draftResponse($request, 'DrafterHeroStrength', self::HERO_STRENGTH_CACHE_VERSION, 'executeHeroStrength');
     }
 
     public function getCompositionData(Request $request)
@@ -82,6 +90,23 @@ class GlobalDrafterController extends GlobalsInputValidationController
             $this->globalDataService->getRegionFilterValues($request['region']),
             mapLeagueTier: $request['map_league_tier'],
         );
+    }
+
+    public function executeHeroStrength(Request $request): array
+    {
+        // Apply player filters to each hero's own games, as Global Hero Stats does.
+        // Count everyone they encountered in those games, including players outside the filter.
+        $where = $this->draftFilters($request)->where();
+        $rows = AnalyticalDb::rows(
+            "WITH arrayConcat(allies, enemies) AS others
+             SELECT hero, count() AS games, sum(winner) AS wins,
+                    sumMap(mapFromArrays(allies, arrayWithConstant(length(allies), 1))) AS ally_games,
+                    sumMap(mapFromArrays(enemies, arrayWithConstant(length(enemies), 1))) AS enemy_games,
+                    sumMap(mapFromArrays(others, arrayWithConstant(length(others), winner))) AS shared_wins
+             FROM hp.games WHERE $where GROUP BY hero ORDER BY hero"
+        );
+
+        return DraftHeroStrength::rates($rows->keyBy('hero')->all());
     }
 
     /**
