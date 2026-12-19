@@ -19,8 +19,6 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
     // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
     public const ANALYTICALDB_PAGE = true;
 
-    public const MINIMUM_PATCH = '2.47.0.75589';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const BUILDER_CACHE_VERSION = 2;
 
@@ -32,7 +30,13 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -146,14 +150,6 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
 
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
-        $leagueTier = $request['league_tier'];
-        $heroLeagueTier = $request['hero_league_tier'];
-        $roleLeagueTier = $request['role_league_tier'];
-        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
-        $heroLevel = $request['hero_level'];
-        $mirror = $request['mirror'];
-        $region = $this->globalDataService->getRegionFilterValues($request['region']);
         // Every status: older patches' builds still use talents that were since reworked or removed.
         $talentData = HeroesDataTalent::withAllStatuses()
             ->where('hero_name', $hero_name)
@@ -183,8 +179,8 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             ] + ($request->boolean('build_paths') ? ['paths' => []] : []);
         }
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region);
-        $data = $this->analyticalDbTalentData($filters, $hero, array_combine(self::PATH_COLUMNS, [$level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty]));
+        $filters = $this->analyticalDbFilters($request, $gameVersionIds);
+        $data = $this->analyticalDbTalentData($filters, $this->builderGroupSizeWhere($request), $hero, array_combine(self::PATH_COLUMNS, [$level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty]));
 
         $transformedData = [
             'level_one' => [],
@@ -291,7 +287,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
      * global_hero_talents from hp.games: a row per player, talents cut off after the first empty level the way the
      * calculator built talent_combinations (NULL as 0), grouped by result and path.
      */
-    private function analyticalDbTalentData(AnalyticalDbGlobalFilters $filters, $hero, array $picked)
+    private function analyticalDbTalentData(AnalyticalDbGlobalFilters $filters, string $groupSizeWhere, $hero, array $picked)
     {
         $paths = [];
         $previous = null;
@@ -300,7 +296,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             $previous = "t$i";
         }
 
-        $where = $filters->where().' AND hero = '.(int) $hero;
+        $where = $filters->where().$groupSizeWhere.' AND hero = '.(int) $hero;
         foreach (self::PATH_COLUMNS as $i => $column) {
             if (! is_null($picked[$column])) {
                 $where .= " AND t$i = ".(int) $picked[$column];
@@ -412,7 +408,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
 
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
+        $gameType = $request['rank_source'] === 'sl' ? [5] : $this->globalDataService->getGameTypeFilterValues($request['game_type']);
         $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
@@ -423,6 +419,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
             $gameType,
             $gameMap,
             $region,
+            $this->builderGroupSizeWhere($request),
             $selectedtalents[1] ?? null,
             $selectedtalents[4] ?? null,
             $selectedtalents[7] ?? null,
@@ -434,7 +431,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
     }
 
     /** The replays behind a talent-builder result: the newest 50 of every matching game, one row per player on the hero. */
-    private function replayData($hero, $hero_name, $gameVersion, $gameType, $gameMap, $region, $level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty)
+    private function replayData($hero, $hero_name, $gameVersion, $gameType, $gameMap, $region, string $groupSizeWhere, $level_one, $level_four, $level_seven, $level_ten, $level_thirteen, $level_sixteen, $level_twenty)
     {
         // Every status: older patches' builds still use talents that were since reworked or removed.
         $talentData = HeroesDataTalent::withAllStatuses()
@@ -448,7 +445,7 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
         }
 
         $where = 'game_version_id IN ('.AnalyticalDb::ints($gameVersionIds).') AND game_type IN ('.AnalyticalDb::ints($gameType).') AND hero = '.(int) $hero
-            .' AND is_duplicate = 0 AND has_talents = 1';
+            .' AND is_duplicate = 0 AND has_talents = 1'.$groupSizeWhere;
         if (! is_null($gameMap)) {
             $where .= ' AND game_map IN ('.AnalyticalDb::ints($gameMap).')';
         }
@@ -490,6 +487,12 @@ class GlobalTalentBuilderController extends GlobalsInputValidationController
 
         // Plain arrays, so the cached value is the JSON shape rather than serialized models.
         return $replayTalents->values()->toArray();
+    }
+
+    /** The in-game rank view has no group size */
+    private function builderGroupSizeWhere(Request $request): string
+    {
+        return $request['rank_source'] === 'sl' ? '' : $this->groupSizeWhere($request['groupsize']);
     }
 
     private function formatTalentData($talents, $transformedData)

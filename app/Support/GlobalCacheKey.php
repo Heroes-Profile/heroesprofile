@@ -35,7 +35,20 @@ class GlobalCacheKey
      */
     public static function for(string $prefix, array $gameVersionIds, array $parameters, int $version = 1): string
     {
-        return self::prefix($prefix, $version).'|'.implode(',', $gameVersionIds).'|'.hash('sha256', json_encode(self::normalize($parameters)));
+        return self::prefix($prefix, $version).'|'.self::versions($gameVersionIds).'|'.hash('sha256', json_encode(self::normalize($parameters)));
+    }
+
+    // cache.key is 750 characters; every build listed runs past it, so a long list is hashed (short ones keep their keys)
+    private const MAX_VERSION_LIST = 200;
+
+    /**
+     * @param  array<int, int|string>  $gameVersionIds
+     */
+    private static function versions(array $gameVersionIds): string
+    {
+        $list = implode(',', $gameVersionIds);
+
+        return strlen($list) > self::MAX_VERSION_LIST ? 'h'.hash('sha256', $list) : $list;
     }
 
     /**

@@ -405,11 +405,11 @@
         "map_games": [],
         "layout": []
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "heatmap": "7660c8bba52659d55c648dff020073267cfd944a",
-                "map_games": "a3474ce85efc09849a74d56c57669e6c3b68188e"
+                "heatmap": "0164390007e453d9c70e92487260a70a26dff184",
+                "map_games": "257f262a66303fe5ff8ddae4f057ef95c634a1d1"
             },
             "params": {
                 "blizz": 900010,
@@ -422,14 +422,16 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         },
         {
             "queries": {
-                "layout": "25e4aa8254c79b7f4d1b56d9109410cc57626174"
+                "layout": "ecc8ce02ade5de8389a510c6525cb0b0f03e8d58"
             },
             "params": {
                 "cutover": "2026-10-02 16:00:01"

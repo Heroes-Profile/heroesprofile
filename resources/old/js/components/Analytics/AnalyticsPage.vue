@@ -34,41 +34,19 @@
         </template>
       </p>
 
-      <!-- Processing status: one line, so the tab's own numbers come first -->
-      <div v-if="!sample" class="text-center mb-6">
-        <div v-if="processing" class="max-w-[600px] mx-auto">
-          <p class="text-sm">Processing your games: {{ upToDate }} of {{ status.total }} up to date. You can leave this page; it carries on.</p>
-          <stat-bar-box class="w-full" size="full" :title="'Progress'" :value="upToDatePercent" :displaytext="upToDate + ' of ' + status.total"></stat-bar-box>
-        </div>
-        <div v-else class="flex flex-wrap items-center justify-center gap-3 text-sm">
-          <span>{{ status.done.toLocaleString('en-US') }} of {{ status.total.toLocaleString('en-US') }} season games processed ({{ percent }}%)</span>
-          <custom-button
-            v-if="!locked && ((status.done < status.total && (!status.free || status.free.left > 0)) || status.outdated > 0)"
-            @click="request"
-            :text="processText"
-            :alt="processText"
-            size="small"
-            :loading="requesting"
-            :disabled="requesting"
-            :ignoreclick="true"
-          ></custom-button>
-        </div>
-        <!-- Games processed before a newer version: what they're missing; the button above updates them -->
-        <p v-if="!processing && status.outdated > 0 && !locked" class="text-sm mt-2">
-          {{ status.outdated.toLocaleString('en-US') }} of your games were processed before Analytics added
-          {{ (status.whats_new || []).join('; ') }}. Rebuilding them is free.
-        </p>
-        <!-- Without a subscription: a set number of games per stage -->
-        <p v-if="status.free && !locked" class="text-sm mt-2">
-          Your {{ trialStage }} free processing covers {{ status.free.limit }} games, newest first, including games processed in the replay viewer:
-          {{ status.free.left }} left.
-          <template v-if="status.free.left < status.total - status.done">
-            To process the rest, <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">subscribe on Patreon</a>
-            or link a paid <a class="link" href="/Api">API plan</a>.
-          </template>
-        </p>
-        <p v-if="error" class="mt-4 text-red">{{ error }}</p>
-      </div>
+      <!-- The season backfill: older games are still being added -->
+      <p v-if="!sample && backfillNotice" class="text-sm bg-darken rounded p-3 mb-4 border-l-4 border-yellow">
+        We're moving Analytics to a new backend. Your most recent games are complete; older games from this season are still being added, so some may be missing or unavailable for now.
+      </p>
+
+      <!-- Without a subscription: the newest games Analytics covers -->
+      <p v-if="!sample && status.limit && !locked" class="text-center text-sm mb-6">
+        Without a subscription, Analytics covers your newest {{ status.limit }} games.
+        <template v-if="status.total > status.limit">
+          To see the rest, <a class="link" href="https://www.patreon.com/heroesprofile" target="_blank">subscribe on Patreon</a>
+          or link a paid <a class="link" href="/Api">API plan</a>.
+        </template>
+      </p>
 
       <!-- Trial used up: the ways to keep Analytics; the page below stays greyed out -->
       <div v-if="locked" class="bg-darken rounded p-4 mb-6">
@@ -79,7 +57,7 @@
         ></analytics-subscribe>
       </div>
 
-      <!-- Nothing processed yet: what Analytics is, while the first games process -->
+      <!-- No games with analytics yet: what Analytics is -->
       <analytics-summary v-if="status.done === 0 && !sample" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
     </div>
 
@@ -209,6 +187,8 @@ export default {
     // Trial used up and no Patreon: the page greyed out with the ways to keep Analytics, no data loaded
     locked: Boolean,
     patreonLinked: Boolean,
+    // Older season games are still being added (config analytics.backfill_notice)
+    backfillNotice: Boolean,
     // The section and match from the page's path
     initialTab: { type: String, default: null },
     initialMatch: { type: Number, default: null },
@@ -218,10 +198,6 @@ export default {
       // The pre-alpha notice, until it has been acknowledged in this browser
       showDisclaimer: !this.sample && (() => { try { return !localStorage.getItem(ANALYTICS_DISCLAIMER_KEY); } catch (e) { return true; } })(),
       status: { ...this.initialStatus },
-      requesting: false,
-      processing: Boolean(this.initialStatus.processing),
-      pollTimer: null,
-      error: '',
       tabs: [
         { key: 'deaths', label: 'Deaths' },
         { key: 'map', label: 'Map & Positions' },
@@ -277,17 +253,6 @@ export default {
     if (this.status.done > 0) {
       this.loadTab();
     }
-    // A request still running from an earlier visit
-    if (this.processing && !this.sample) {
-      this.startPolling();
-    }
-    document.addEventListener('visibilitychange', this.onVisible);
-    window.addEventListener('focus', this.onVisible);
-  },
-  beforeUnmount() {
-    clearInterval(this.pollTimer);
-    document.removeEventListener('visibilitychange', this.onVisible);
-    window.removeEventListener('focus', this.onVisible);
   },
   computed: {
     // The sample match that Analyze can open (older samples have none)
@@ -297,24 +262,6 @@ export default {
     trialDaysLeft() {
       if (!this.trialEndsAt) return null;
       return Math.max(1, Math.ceil((new Date(this.trialEndsAt) - Date.now()) / 86400000));
-    },
-    processText() {
-      const left = this.status.free ? this.status.free.left : null;
-      const pending = this.status.total - this.status.done;
-      if (this.status.outdated > 0) {
-        return 'Rebuild all games to latest analytics';
-      }
-      return left !== null && left < pending ? 'Process my latest ' + left + ' games' : 'Process my games';
-    },
-    percent() {
-      return this.status.total > 0 ? Math.floor((this.status.done / this.status.total) * 100) : 0;
-    },
-    // Processed at the latest version
-    upToDate() {
-      return this.status.done - (this.status.outdated || 0);
-    },
-    upToDatePercent() {
-      return this.status.total > 0 ? Math.floor((this.upToDate / this.status.total) * 100) : 0;
     },
     filterParams() {
       const params = { game_type: this.gametype, game_map: this.gamemap, hero: this.getHeroID() };
@@ -455,54 +402,6 @@ export default {
         this.tabError = 'Could not load this tab. Please try again in a minute.';
       } finally {
         this.isLoading = false;
-      }
-    },
-    async request() {
-      this.requesting = true;
-      this.error = '';
-      try {
-        const response = await this.$axios.post('/Analytics/Request');
-        if (response.data.limit_reached) {
-          this.error = 'You have used your free processing for this stage. Subscribe on Patreon or link a paid API plan to process the rest.';
-        } else if (response.data.already_requested) {
-          this.error = 'Your games were already requested in the last 10 minutes. Try again in a few minutes if they are not processing.';
-        } else if (response.data.queued === 0 && response.data.updated === 0) {
-          this.error = 'There are no games to process or update.';
-        } else {
-          this.startPolling();
-        }
-      } catch (e) {
-        this.error = 'Could not start processing. Please try again in a minute.';
-      } finally {
-        this.requesting = false;
-      }
-    },
-    startPolling() {
-      if (this.pollTimer) {
-        return;
-      }
-      this.processing = true;
-      this.pollTimer = setInterval(this.refresh, 5000);
-      this.refresh();
-    },
-    // Browsers slow or pause timers in background tabs; catch up as soon as the page is looked at
-    onVisible() {
-      if (this.processing && document.visibilityState === 'visible') {
-        this.refresh();
-      }
-    },
-    async refresh() {
-      try {
-        const response = await this.$axios.get('/Analytics/Status');
-        this.status = response.data;
-        if (!this.status.processing) {
-          clearInterval(this.pollTimer);
-          this.pollTimer = null;
-          this.processing = false;
-          this.loadTab();
-        }
-      } catch (e) {
-        // A missed poll is retried on the next tick.
       }
     },
   },

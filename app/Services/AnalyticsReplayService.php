@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Storage;
 use League\Flysystem\UnableToReadFile;
 
 /**
- * The replay viewer's data: the player's processed season games, and one game's extract doc
- * trimmed to what the viewer draws, with site heroes, battletags and talents attached.
+ * The replay viewer's data: the player's season games, and one game's extract doc (written by the parse, with its rows
+ * in hp_deep) trimmed to what the viewer draws, with site heroes, battletags and talents attached.
  */
 class AnalyticsReplayService
 {
@@ -42,10 +42,7 @@ class AnalyticsReplayService
         'IllidanTheHunt' => ['flight', 0.25, 30],
     ];
 
-    public function __construct(
-        private GlobalDataService $globalDataService,
-        private AnalyticsService $analytics,
-    ) {}
+    public function __construct(private GlobalDataService $globalDataService) {}
 
     /**
      * A season game: the only ones archived and processed. Custom games only for whoever the match
@@ -63,58 +60,20 @@ class AnalyticsReplayService
         return "'".Carbon::parse(config('analytics.cutover'))->toDateTimeString()."'";
     }
 
-    /** Processed at the current extract version and loaded into BigQuery. */
+    /** Its deep rows are in hp_deep, at an extract version the site can use. */
     public function isReady(int $replayId): bool
     {
-        return DB::connection('heroesprofile')->table('replay_deep')
-            ->where('replayID', $replayId)
-            ->where('extract_v', '>=', config('analytics.extract_v'))
-            ->exists();
+        return ($this->version($replayId) ?? 0) >= (int) config('analytics.extract_v');
     }
 
-    /** The version a game was processed at, or null if it hasn't been. */
+    /** The extract version of the game's deep rows, or null if it has none. */
     public function version(int $replayId): ?int
     {
-        $version = DB::connection('heroesprofile')->table('replay_deep')->where('replayID', $replayId)->value('extract_v');
+        $version = AnalyticalDb::rows("SELECT max(extract_v) AS v FROM hp_deep.games WHERE replay_id = $replayId HAVING count() > 0")->first()?->v;
 
         return $version === null ? null : (int) $version;
     }
 
-    /**
-     * Reprocesses a game processed at an older version, so it gets what later versions added. Same
-     * lock as process(); free, so the caller doesn't count it.
-     */
-    public function update(int $replayId): bool
-    {
-        $version = $this->version($replayId);
-        if ($version === null || $version >= (int) config('analytics.latest_extract_v')
-            || ! Cache::add('analytics:replay_request:'.$replayId, 1, config('analytics.request_lock_seconds'))) {
-            return false;
-        }
-
-        return $this->analytics->fanOut([$replayId]) > 0;
-    }
-
-    /**
-     * Queues one game's analytics parse, for the viewer opened on a game nobody has processed yet. A
-     * second request inside the lock window queues nothing, so refreshing costs nothing.
-     */
-    public function process(int $replayId): bool
-    {
-        if ($this->isReady($replayId) || ! Cache::add('analytics:replay_request:'.$replayId, 1, config('analytics.request_lock_seconds'))) {
-            return false;
-        }
-
-        return $this->analytics->fanOut([$replayId]) > 0;
-    }
-
-    /**
-     * The player's processed season games, shaped like Player Match History rows so the same
-     * game-summary-box cards and table render them.
-     *
-     * @param  array{game_types: array<int>, maps: array<int>, hero: int}  $filters
-     * @return array<int, array<string, mixed>>
-     */
     /**
      * One of the player's processed season games, for Analytics' one-game view: its hero, map and game
      * type (which become the comparison filters) and what the page's banner shows. Null if it isn't theirs
@@ -143,8 +102,15 @@ class AnalyticsReplayService
         ];
     }
 
-    /** @param  array<int, true>  $nightly  The player's games in the nightly coaching tables (AnalyticsQueryService::nightlyReplays) */
-    public function games(int $blizzId, int $region, array $filters, array $nightly = []): array
+    /**
+     * The player's season games, shaped like Player Match History rows so the same game-summary-box cards and table render
+     * them. processed: it has analytics (and is within the free cap, from $fromReplay on).
+     *
+     * @param  array{game_types: array<int>, maps: array<int>, hero: int}  $filters
+     * @param  array<int, true>  $coached  The player's games in the coaching tables (AnalyticsQueryService::coachingReplays)
+     * @return array<int, array<string, mixed>>
+     */
+    public function games(int $blizzId, int $region, array $filters, array $coached = [], int $fromReplay = 0): array
     {
         $heroes = $this->globalDataService->getHeroes()->keyBy('id');
         $maps = $this->globalDataService->getAllMapsKeyed();
@@ -152,7 +118,7 @@ class AnalyticsReplayService
         $talentData = $this->globalDataService->getAllTalentsKeyed();
         $levels = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
 
-        // Every season game, processed or not, so the Games tab can offer to process the rest
+        // Every season game, so the Games tab shows the ones without analytics too
         $where = "blizz_id = $blizzId AND region = $region AND is_duplicate = 0 AND game_date >= ".self::cutover();
         if ($filters['game_types'] !== []) {
             $where .= ' AND game_type IN ('.AnalyticalDb::ints($filters['game_types']).')';
@@ -168,17 +134,13 @@ class AnalyticsReplayService
                 map_conservative_rating, map_change, '.implode(', ', $levels)."
             FROM hp.games WHERE $where ORDER BY game_date DESC");
 
-        // Processed at the current extract version (replay_deep is MySQL's)
-        $processed = $rows->pluck('replayID')->chunk(5000)
-            ->flatMap(fn ($ids) => DB::connection('heroesprofile')->table('replay_deep')
-                ->whereIn('replayID', $ids->values()->all())
-                ->where('extract_v', '>=', config('analytics.extract_v'))
-                ->pluck('replayID'))
-            ->map(fn ($id) => (int) $id)
+        $processed = AnalyticalDb::rows("SELECT DISTINCT replay_id FROM hp_deep.games WHERE replay_id IN (SELECT replay_id FROM hp.games WHERE $where)
+                AND replay_id >= $fromReplay AND extract_v >= ".(int) config('analytics.extract_v'))
+            ->map(fn ($row) => (int) $row->replay_id)
             ->flip();
 
         return $rows
-            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $nightly, $processed) {
+            ->map(function ($row) use ($heroes, $maps, $gameTypes, $talentData, $levels, $coached, $processed) {
                 $game = [
                     'replayID' => (int) $row->replayID,
                     'game_date' => $row->game_date,
@@ -198,9 +160,9 @@ class AnalyticsReplayService
                     'map_change' => $row->map_conservative_rating === null ? null : $row->map_change,
                     'mmr_status' => MmrStatus::of($row->mmr_ran),
                     'processed' => isset($processed[(int) $row->replayID]),
-                    // Null until processed; false until a nightly run has taken it in (Coaching, Sessions,
+                    // Null without analytics; false until the coaching tables have taken it in (Coaching, Sessions,
                     // Positioning and Objectives leave it out until then)
-                    'in_nightly' => isset($processed[(int) $row->replayID]) ? isset($nightly[(int) $row->replayID]) : null,
+                    'in_nightly' => isset($processed[(int) $row->replayID]) ? isset($coached[(int) $row->replayID]) : null,
                 ];
                 foreach ($levels as $level) {
                     $game[$level] = $row->{$level} ? ($talentData[$row->{$level}] ?? null) : null;
@@ -211,7 +173,7 @@ class AnalyticsReplayService
             ->all();
     }
 
-    /** Any season game; null until it has been processed and loaded. */
+    /** Any season game; null when it has no analytics. */
     public function replay(int $replayId, int $blizzId): ?array
     {
         if (! $this->isReady($replayId)) {
@@ -262,9 +224,9 @@ class AnalyticsReplayService
     private function trimmed(int $replayId): ?array
     {
         // Keyed on the game's own version, so an updated game is read again
-        return Cache::remember('analytics:replay:v'.$this->version($replayId).'.6:'.$replayId, now()->addDay(), function () use ($replayId) {
+        return Cache::remember('analytics:replay:v'.$this->version($replayId).'.7:'.$replayId, now()->addDay(), function () use ($replayId) {
             try {
-                $raw = Storage::disk(self::DISK)->get('doc/'.$replayId.'.json.gz');
+                $raw = Storage::disk(self::DISK)->get('game/'.$replayId.'.json.gz');
             } catch (UnableToReadFile) {
                 return null;
             }
@@ -454,33 +416,15 @@ class AnalyticsReplayService
         return $out;
     }
 
-    /** The build's ability links mapping, from the newest mapped build at or before it. */
-    private function mappedBuild(?int $build): ?int
-    {
-        $builds = AbilityLink::query()->distinct()->orderBy('build')->pluck('build')->all();
-        if ($builds === []) {
-            return null;
-        }
-        $mapped = $builds[0];
-        foreach ($builds as $candidate) {
-            if ($build !== null && $candidate <= $build) {
-                $mapped = $candidate;
-            }
-        }
-
-        return $mapped;
-    }
-
     /** Mount ability links for a build. Travel abilities in the Mount slot (Deep Tunnel, Flight...) aren't mounts. */
     private function mountLinks(?int $build): array
     {
-        return Cache::remember('analytics:mount_links:v2:'.($build ?? 0), now()->addDay(), function () use ($build) {
-            $mapped = $this->mappedBuild($build);
-            if ($mapped === null) {
-                return [];
-            }
+        if ($build === null) {
+            return [];
+        }
 
-            return AbilityLink::where('build', $mapped)
+        return Cache::remember('analytics:mount_links:v3:'.$build, now()->addDay(), function () use ($build) {
+            return AbilityLink::where('build', $build)
                 ->where(fn ($q) => $q->where('slot', 'Mount')->orWhere('ability_id', 'Mount'))
                 ->whereNotIn('ability_id', array_keys(self::TRAVEL))
                 ->pluck('abil_link')->map(fn ($link) => (int) $link)->all();
@@ -490,13 +434,12 @@ class AnalyticsReplayService
     /** abil_link => ability_id for the TRAVEL abilities in a build. */
     private function travelLinks(?int $build): array
     {
-        return Cache::remember('analytics:travel_links:'.($build ?? 0), now()->addDay(), function () use ($build) {
-            $mapped = $this->mappedBuild($build);
-            if ($mapped === null) {
-                return [];
-            }
+        if ($build === null) {
+            return [];
+        }
 
-            return AbilityLink::where('build', $mapped)
+        return Cache::remember('analytics:travel_links:v2:'.$build, now()->addDay(), function () use ($build) {
+            return AbilityLink::where('build', $build)
                 ->whereIn('ability_id', array_keys(self::TRAVEL))
                 ->pluck('ability_id', 'abil_link')->mapWithKeys(fn ($id, $link) => [(int) $link => $id])->all();
         });

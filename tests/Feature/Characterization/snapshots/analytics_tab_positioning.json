@@ -190,20 +190,20 @@
         ],
         "weights": []
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "v": "cc6888d2389f8cf3a196d934c74982618b53bdc2"
+                "v": "f5cc9176f399a44b33c9c462327b3385673c3762"
             },
             "params": []
         },
         {
             "queries": {
-                "laning": "411b04dfeddd49b261ce340075d0257215112957",
-                "main_lanes": "1a4a6f488d6677c09a49b12014d3d465c6f2420c",
-                "fights": "8cb431208061e020a7d8056bbbbbc3e8dc13f4eb",
-                "objectives": "46e42a503308f878774805f0d96c74a8425b4454",
-                "weights": "c4426655a193bf7d55a61d7d6f9f64fa04b68f9a"
+                "laning": "13173d3ca3ac9fb22afd92bdb7021d8168bf3745",
+                "main_lanes": "ce7331efa8885d1d5d5913468dc26f1459dde727",
+                "fights": "c6178903e8b5ba493e6b9ea8c663da4a5c1c7ccb",
+                "objectives": "2af2b9c359fcd129e0a87982838f471614750166",
+                "weights": "20f487fe43dcd6e07952bce368f5edf53fec2a73"
             },
             "params": {
                 "game_types": [
@@ -216,17 +216,17 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "laning": "411b04dfeddd49b261ce340075d0257215112957",
-                "main_lanes": "1a4a6f488d6677c09a49b12014d3d465c6f2420c",
-                "fights": "8cb431208061e020a7d8056bbbbbc3e8dc13f4eb",
-                "objectives": "46e42a503308f878774805f0d96c74a8425b4454"
+                "laning": "13173d3ca3ac9fb22afd92bdb7021d8168bf3745",
+                "main_lanes": "ce7331efa8885d1d5d5913468dc26f1459dde727",
+                "fights": "c6178903e8b5ba493e6b9ea8c663da4a5c1c7ccb",
+                "objectives": "2af2b9c359fcd129e0a87982838f471614750166"
             },
             "params": {
                 "blizz": 900010,
@@ -239,8 +239,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

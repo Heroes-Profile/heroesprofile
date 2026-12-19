@@ -69,9 +69,9 @@ class ApiVariables
             ],
             [
                 'name' => 'league_tier',
-                'also' => 'hero_league_tier, role_league_tier, tierrank',
+                'also' => 'hero_league_tier, role_league_tier, map_league_tier, tierrank',
                 'used_by' => 'Global statistics, leaderboards',
-                'summary' => 'A tier id, not a name. All four parameters take the same set.',
+                'summary' => 'A tier id, not a name. All five parameters take the same set.',
                 'pairs' => LeagueTier::orderBy('tier_id')->get()->mapWithKeys(
                     fn ($tier) => [(string) $tier->tier_id => ucfirst($tier->tier_name ?? $tier->name ?? (string) $tier->tier_id)]
                 )->all(),
@@ -85,13 +85,13 @@ class ApiVariables
             [
                 'name' => 'timeframe',
                 'used_by' => 'Every global statistics endpoint',
-                'summary' => 'A build (`2.55.17.97771`) when `timeframe_type` is `minor`, a sub patch (`2.55.17`) when it is `major_grouped`, or a patch (`2.55`) when it is `major`. One request covers at most two major patches. This is every build some endpoint accepts; each endpoint starts at its own oldest patch, listed next.',
+                'summary' => 'A build (`2.55.17.97771`) when `timeframe_type` is `minor`, a sub patch (`2.55.17`) when it is `major_grouped`, or a patch (`2.55`) when it is `major`. One request covers at most two major patches. API keys reach the last two major patches; the oldest build for each endpoint is listed next.',
                 'values' => app(GlobalDataService::class)->queryableGameVersions(GlobalDataService::MINIMUM_GLOBALS_PATCH_OLDEST),
             ],
             [
                 'name' => 'timeframe (oldest per endpoint)',
                 'used_by' => 'Every global statistics endpoint',
-                'summary' => 'The oldest patch each endpoint accepts, which is where its data starts. Anything older answers `timeframe_unavailable`.',
+                'summary' => 'The oldest build each endpoint accepts: the first build of the previous major patch. Anything older answers `timeframe_unavailable`.',
                 'pairs' => GlobalStatsController::oldestPatchesByPath(),
             ],
             [

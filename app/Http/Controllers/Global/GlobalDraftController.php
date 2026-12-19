@@ -27,8 +27,6 @@ class GlobalDraftController extends GlobalsInputValidationController
      */
     public const FIRST_PICK_TEAM_SLOTS = [0, 2, 4, 7, 8, 10, 13, 14];
 
-    public const MINIMUM_PATCH = '2.52.0.81700';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const DRAFT_STATS_CACHE_VERSION = 2;
 
@@ -129,9 +127,14 @@ class GlobalDraftController extends GlobalsInputValidationController
         $filters = $request['rank_source'] === 'sl'
             ? new AnalyticalDbGlobalFilters($gameVersionIDs, [5], null, null, null, $gameMap, null, null, $region,
                 $this->globalDataService->getRealLeagueTierFilterValues($request['sl_rank']))
-            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region);
-        $data = AnalyticalDb::rows(
-            'SELECT d.pick_number AS pick_number, winner AS win_loss, count() * 0.2 AS games_played FROM hp.games ARRAY JOIN draft_order AS d
+            : new AnalyticalDbGlobalFilters($gameVersionIDs, self::draftGameTypes($gameType), $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, null, $region,
+                mapLeagueTier: $request['map_league_tier']);
+        $summary = $filters->summaryWhere();
+        $data = AnalyticalDb::rows($summary !== null
+            ? 'SELECT pick_number, win_loss, if(win_loss = 1, w, g - w) AS games_played FROM (
+                SELECT pick_number, sum(wins) AS w, sum(games) AS g FROM hp.global_draft WHERE '.$summary.' AND hero = '.(int) $hero.' GROUP BY pick_number
+               ) ARRAY JOIN [0, 1] AS win_loss ORDER BY pick_number, win_loss'
+            : 'SELECT d.pick_number AS pick_number, winner AS win_loss, count() * 0.2 AS games_played FROM hp.games ARRAY JOIN draft_order AS d
              WHERE '.self::draftWhere($filters).' AND d.hero = '.(int) $hero.'
              GROUP BY pick_number, win_loss ORDER BY pick_number, win_loss'
         );
@@ -144,8 +147,10 @@ class GlobalDraftController extends GlobalsInputValidationController
         if ($previousIds !== null) {
             $previous = clone $filters;
             $previous->gameVersionIDs = $previousIds;
-            $changeData = AnalyticalDb::rows(
-                'SELECT d.pick_number AS pick_number, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games ARRAY JOIN draft_order AS d
+            $previousSummary = $previous->summaryWhere();
+            $changeData = AnalyticalDb::rows($previousSummary !== null
+                ? 'SELECT pick_number, sum(wins) / sum(games) * 100 AS win_rate FROM hp.global_draft WHERE '.$previousSummary.' AND hero = '.(int) $hero.' GROUP BY pick_number'
+                : 'SELECT d.pick_number AS pick_number, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games ARRAY JOIN draft_order AS d
                  WHERE '.self::draftWhere($previous).' AND d.hero = '.(int) $hero.' GROUP BY pick_number'
             )->keyBy('pick_number');
         }

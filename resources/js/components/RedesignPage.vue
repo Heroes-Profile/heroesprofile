@@ -667,7 +667,7 @@ export default {
         { key: 'heropages', title: 'Hero pages', text: 'Every hero\'s abilities and talents with a level slider, stats and lore.', href: '/Heroes' },
         { key: 'help', title: 'Help chat', text: 'Ask a question about the site from the help button at the bottom right and get an answer straight away.' },
         { key: 'languages', title: 'In your language', text: 'The whole site, hero, talent and map names included, in :count languages. Pick one from the globe in the nav.' },
-        { key: 'timeframes', title: 'Two major patches at once', text: 'Global stats can span any two major patches, by major patch, sub patch or each build.', href: '/Global/Hero' },
+        { key: 'timeframes', title: 'Any patches at once', text: 'Global stats can span any patches, by major patch, sub patch or each build. Log in with Battle.net for more than two major patches.', href: '/Global/Hero' },
         { key: 'prediction', title: 'Match Prediction streaks', text: 'Your record by season, a streak for each visit, and practice rounds you can skip.', href: '/Match/Prediction/Game' },
         { key: 'esports', title: 'Esports', text: 'CCL, Masters Clash, Heroes International and the other series now have the player, team and match pages NGS has, with standings and recent matches.', href: '/Esports' },
         { key: 'timeofday', title: 'Week day and time of day win rates', text: 'Your win rate on each day of the week and at each hour of the day, on your profile. Show them to everyone from your settings.', href: '/Player/Zemill/67280/1' },

@@ -14,16 +14,34 @@
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
         :gametypeinput="gametype"
+        :regioninput="region"
+        :herolevelinput="herolevel"
         :gamemapinput="gamemap"
         :playerrankinput="playerrank"
+        :herorankinput="herorank"
+        :rolerankinput="rolerank"
+        :maprankinput="maprank"
+        :mirrormatchinput="mirrormatch"
+        :ranksourceinput="ranksource"
+        :slrankinput="slrank"
 
         :gametypedefault="gametypedefault"
         :includetimeframe="true"
+        :includeregion="true"
+        :includeherolevel="true"
         :includegametype="true"
         :includegamemap="true"
         :includeplayerrank="true"
+        :includeherorank="true"
+        :includerolerank="true"
+        :includemaprank="true"
+        :includemirror="true"
+        :includegroupsize="true"
+        :groupsizeadvanced="true"
+        :groupsizemulti="true"
+        :groupSizeDefaultValue="groupsize"
+        :includeranksource="true"
         :advancedfiltering="advancedfiltering"
-        :hideadvancedfilteringbutton="true"
         :disablefilter="!this.shouldFilterData"
         >
       </filters>
@@ -142,7 +160,16 @@ import { toRaw } from 'vue';
         timeframe: null,
         gametype: null,
         gamemap: null,
+        region: null,
+        herolevel: null,
         playerrank: null,
+        herorank: null,
+        rolerank: null,
+        maprank: null,
+        mirrormatch: 0,
+        groupsize: [],
+        ranksource: 'hp',
+        slrank: null,
         vsorwith: "VS",
         talentheroselected: "left",
         talentview: "hero",
@@ -236,6 +263,15 @@ import { toRaw } from 'vue';
       canSwap() {
         return this.heroPicked && !this.isLoading;
       },
+      isSLRank() {
+        return this.ranksource === 'sl';
+      },
+      groupSizeActive(){
+        // `All`, or every size picked, is the unfiltered table rather than a stack size.
+        const selected = Array.isArray(this.groupsize) ? this.groupsize : (this.groupsize ? [this.groupsize] : []);
+        const allSizes = ["Solo", "Duo", "3 Players", "4 Players", "5 Players"];
+        return selected.length > 0 && !selected.includes("All") && !allSizes.every(size => selected.includes(size));
+      },
       shouldFilterData(){
         if((this.hero && this.hero.name != "Auto Select") && (this.enemyally && this.enemyally.name != "Auto Select")){
           return true;
@@ -265,8 +301,17 @@ import { toRaw } from 'vue';
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
             game_type: this.gametype,
+            region: this.region,
+            hero_level: this.herolevel,
             game_map: this.gamemap,
             league_tier: this.playerrank,
+            hero_league_tier: this.herorank,
+            role_league_tier: this.rolerank,
+            map_league_tier: this.maprank,
+            mirror: this.mirrormatch,
+            groupsize: this.groupsize,
+            rank_source: this.isSLRank ? 'sl' : null,
+            sl_rank: this.isSLRank ? this.slrank : null,
           },
           {
             cancelToken: this.cancelTokenSource.token,
@@ -325,12 +370,29 @@ import { toRaw } from 'vue';
         this.gametype = filteredData.multi["Game Type"] ? Array.from(filteredData.multi["Game Type"]) : null;
         this.gamemap = filteredData.multi.Map ? Array.from(filteredData.multi.Map) : null;
         this.playerrank = filteredData.multi["HP Player Rank"] ? Array.from(filteredData.multi["HP Player Rank"]) : null;
+        this.region = filteredData.multi.Regions ? [...Array.from(filteredData.multi.Regions)] : null;
+        this.herolevel = filteredData.multi["Hero Level"] ? Array.from(filteredData.multi["Hero Level"]) : null;
+        this.herorank = filteredData.multi["HP Hero Rank"] ? Array.from(filteredData.multi["HP Hero Rank"]) : null;
+        this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
+        this.maprank = filteredData.multi["HP Map Rank"] ? Array.from(filteredData.multi["HP Map Rank"]) : null;
+        this.mirrormatch = filteredData.single["Mirror Matches"] ? filteredData.single["Mirror Matches"] : this.mirrormatch;
+        this.groupsize = filteredData.multi["Group Size"] ? Array.from(filteredData.multi["Group Size"]) : [];
+        this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
+        this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
 
         let queryString = `?timeframe_type=${this.timeframetype}`;
         queryString += `&timeframe=${this.timeframe}`;
         queryString += `&game_type=${this.gametype}`;
-      
+
+        if(this.region){
+          queryString += `&region=${this.region}`;
+        }
+
+        if(this.herolevel){
+          queryString += `&hero_level=${this.herolevel}`;
+        }
+
         if(this.gamemap){
           queryString += `&game_map=${this.gamemap}`;
         }
@@ -338,6 +400,32 @@ import { toRaw } from 'vue';
         if(this.playerrank){
           queryString += `&league_tier=${this.convertRankIDtoName(this.playerrank)}`;
         }
+
+        if(this.herorank){
+          queryString += `&hero_league_tier=${this.convertRankIDtoName(this.herorank)}`;
+        }
+
+        if(this.rolerank){
+          queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
+        }
+
+        if(this.maprank){
+          queryString += `&map_league_tier=${this.convertRankIDtoName(this.maprank)}`;
+        }
+
+        if(this.isSLRank){
+          queryString += `&rank_source=sl`;
+
+          if(this.slrank){
+            queryString += `&sl_rank=${this.slrank}`;
+          }
+        }
+
+        if(this.groupSizeActive){
+          queryString += `&group_size=${this.groupsize.join(',')}`;
+        }
+
+        queryString += `&mirror=${this.mirrormatch}`;
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
@@ -408,6 +496,63 @@ import { toRaw } from 'vue';
             });
         }
 
+        if(this.urlparameters["region"]){
+          this.region = this.urlparameters["region"].split(',');
+        }
+
+        if(this.urlparameters["hero_level"]){
+          this.herolevel = this.urlparameters["hero_level"].split(',');
+        }
+
+        if (this.urlparameters["hero_league_tier"]) {
+          this.herorank = this.urlparameters["hero_league_tier"]
+          .split(',')
+          .map(tierName => {
+              const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+              const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+              return tier?.code;
+          });
+        }
+
+        if (this.urlparameters["role_league_tier"]) {
+          this.rolerank = this.urlparameters["role_league_tier"]
+          .split(',')
+          .map(tierName => {
+              const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+              const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+              return tier?.code;
+          });
+        }
+
+        if (this.urlparameters["map_league_tier"]) {
+          this.maprank = this.urlparameters["map_league_tier"]
+          .split(',')
+          .map(tierName => {
+              const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+              const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+              return tier?.code;
+          });
+        }
+
+        if (this.urlparameters["mirror"]) {
+          this.mirrormatch = this.urlparameters["mirror"];
+        }
+
+        if (this.urlparameters["group_size"]) {
+          this.groupsize = this.urlparameters["group_size"].split(',');
+        }
+
+        if (this.urlparameters["rank_source"]) {
+          this.ranksource = this.urlparameters["rank_source"];
+        }
+
+        if (this.isSLRank) {
+          this.gametype = ['sl'];
+        }
+
+        if (this.urlparameters["sl_rank"] && this.isSLRank) {
+          this.slrank = this.urlparameters["sl_rank"].split(',');
+        }
       },
     }
   }

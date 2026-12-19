@@ -10,7 +10,7 @@ on:
   push:
     branches: [develop]
   pull_request:
-    branches: [develop, master]
+    branches: [develop]
 
 concurrency:
   group: old-design-contract-${{ github.ref }}

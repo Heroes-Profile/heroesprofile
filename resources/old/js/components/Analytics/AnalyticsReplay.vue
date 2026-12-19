@@ -7,24 +7,14 @@
     ></page-heading>
 
     <!-- Page level, like the Talent Builder, so it fills the screen width -->
-    <loading-component v-if="loading" :textoverride="preparing">Preparing replay, usually under a minute...</loading-component>
+    <loading-component v-if="loading"></loading-component>
 
     <div v-else class="max-w-[1500px] mx-auto px-4 mt-4">
       <p v-if="error" class="text-center text-red">{{ error }}</p>
       <template v-else>
-      <!-- Processed at an older version: what it's missing, and the way to update it -->
+      <!-- Processed at an older version: what it's missing -->
       <p v-if="!sample && data && missing.length" class="text-center text-sm mb-2">
         This game was processed before Analytics added {{ missing.join('; ') }}.
-        <custom-button
-          class="ml-2"
-          @click="updateGame"
-          :text="updating ? 'Updating' : 'Update this game'"
-          :alt="'Process this game again with the newest version'"
-          size="small"
-          :loading="updating"
-          :disabled="updating"
-          :ignoreclick="true"
-        ></custom-button>
       </p>
       <infobox class="mb-4" :input="'Watch the game play out on the minimap, with the in-game top bar, each team\'s win chance and a feed of events. Replays only record exact hero positions now and then, so hero positions between those moments are estimates.'"></infobox>
       <div class="flex flex-wrap gap-4">
@@ -379,11 +369,6 @@ export default {
       playing: false,
       speed: 4,
       selected: null,
-      preparing: false,
-      // Set when the free processing allowance is used up
-      freeLimit: null,
-      updating: false,
-      stopWaiting: false,
       eventTypes: EVENT_TYPES.map(({ code, name }) => ({ code, name })),
       // The filter copies defaultValue whenever it changes and emits on every copy, so it gets a fixed
       // starting list; binding shownTypes there makes the two update each other forever
@@ -410,13 +395,9 @@ export default {
         this.t = Math.max(0, Math.min(start - 5, this.data.length_s));
       }
     } catch (e) {
-      this.error = e.message === 'free limit'
-        ? 'Nobody has processed this replay yet, and you have used the ' + this.freeLimit + ' free games for this stage. Subscribe on Patreon or link a paid API plan to process more.'
-        : e.message === 'could not start'
-        ? 'Could not start preparing this replay. Please try again in a minute.'
-        : this.preparing
-          ? 'This replay is taking longer than usual to prepare. Please try again in a few minutes.'
-          : 'Could not load this game. Please try again in a minute.';
+      this.error = e.message === 'not ready'
+        ? 'This game\'s replay isn\'t ready yet. Please try again later.'
+        : 'Could not load this game. Please try again in a minute.';
     } finally {
       this.loading = false;
     }
@@ -426,7 +407,6 @@ export default {
     }
   },
   beforeUnmount() {
-    this.stopWaiting = true;
     window.removeEventListener('keydown', this.onKey);
     cancelAnimationFrame(this.frame);
   },
@@ -512,59 +492,10 @@ export default {
   },
   methods: {
     teamColor,
-    // A game nobody has processed yet: start it, then wait until it's parsed and loaded
-    // Reprocess at the newest version, wait for it, then load the game again
-    async updateGame() {
-      const url = '/Analytics/Match/Single/' + this.replayId;
-      this.updating = true;
-      try {
-        await this.$axios.post(url + '/Update');
-        const giveUp = Date.now() + 5 * 60 * 1000;
-        while (!this.stopWaiting && Date.now() < giveUp) {
-          await new Promise(resolve => setTimeout(resolve, 3000));
-          try {
-            if ((await this.$axios.get(url + '/Status')).data.current) {
-              this.data = (await this.$axios.get(url + '/Data')).data;
-              this.rebuild();
-              return;
-            }
-          } catch (e) {
-            // Retried on the next check
-          }
-        }
-        this.error = 'Updating this game is taking longer than usual. Please try again in a few minutes.';
-      } catch (e) {
-        this.error = 'Could not start updating this game. Please try again in a minute.';
-      } finally {
-        this.updating = false;
-      }
-    },
+    // Every season game gets its replay when it's parsed; one that hasn't yet can't be shown
     async ensureReady() {
-      const url = '/Analytics/Match/Single/' + this.replayId;
-      if ((await this.$axios.get(url + '/Status')).data.ready) return;
-      this.preparing = true;
-      let response;
-      try {
-        response = await this.$axios.post(url + '/Process');
-      } catch (e) {
-        throw new Error('could not start');
-      }
-      if (response.data.limit_reached) {
-        this.freeLimit = response.data.limit;
-        throw new Error('free limit');
-      }
-      const giveUp = Date.now() + 5 * 60 * 1000;
-      while (!this.stopWaiting) {
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        try {
-          if ((await this.$axios.get(url + '/Status')).data.ready) {
-            this.preparing = false;
-            return;
-          }
-        } catch (e) {
-          // A failed check (a blip, a server restart) is retried on the next one
-        }
-        if (Date.now() > giveUp) throw new Error('timed out');
+      if (!(await this.$axios.get('/Analytics/Match/Single/' + this.replayId + '/Status')).data.ready) {
+        throw new Error('not ready');
       }
     },
     rebuild() {

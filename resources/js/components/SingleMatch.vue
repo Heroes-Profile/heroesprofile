@@ -62,7 +62,7 @@
                     :paragraph-seven="$t('Hero Level') + ': ' + player.hero_level"
                   ></image-hover-box>
                 </hero-image-wrapper>
-                <span class="relative max-w-full text-sm font-semibold"><span class="block truncate group-hover/bt:underline">{{ player.check ? $t('Hidden') : player.battletag }}</span><span v-if="!player.check" class="absolute left-full top-1/2 -translate-y-1/2 pl-1.5 opacity-0 group-hover/bt:opacity-100 transition-opacity"><basil-icon name="arrow-small" class="text-xs"></basil-icon></span></span>
+                <span class="relative max-w-full text-sm font-semibold"><span class="block truncate group-hover/bt:underline">{{ player.check ? '\u00a0' : player.battletag }}</span><span v-if="!player.check" class="absolute left-full top-1/2 -translate-y-1/2 pl-1.5 opacity-0 group-hover/bt:opacity-100 transition-opacity"><basil-icon name="arrow-small" class="text-xs"></basil-icon></span></span>
                 </a>
                 <a :href="getPlayerProfileLink(player, true)" class="group/bt relative max-w-full text-xs text-subtext"><span class="block truncate group-hover/bt:underline">{{ $heroName(player.hero) }}</span><span v-if="!player.check" class="absolute left-full top-1/2 -translate-y-1/2 pl-1.5 opacity-0 group-hover/bt:opacity-100 transition-opacity"><basil-icon name="arrow-small" class="text-xs"></basil-icon></span></a>
               </div>
@@ -142,7 +142,7 @@
                       <span class="inline-flex items-center gap-2.5 min-w-0">
                         <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                         <span class="flex flex-col items-start min-w-0">
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? '\u00a0' : player.battletag }}</span></a>
                           <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="whitespace-nowrap">{{ $heroName(player.hero) }}</span></a>
                         </span>
                       </span>
@@ -185,7 +185,7 @@
                 <span class="flex items-center gap-4 min-w-0 flex-1">
                   <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                   <span class="flex flex-col items-start gap-0.5 min-w-0">
-                    <a :href="getPlayerProfileLink(player, false)" :class="['inline-flex items-center max-w-full font-bold', player.check ? 'text-subtext hover:underline' : 'link-row']"><span class="truncate">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                    <a :href="getPlayerProfileLink(player, false)" :class="['inline-flex items-center max-w-full font-bold', player.check ? 'text-subtext hover:underline' : 'link-row']"><span class="truncate">{{ player.check ? '\u00a0' : player.battletag }}</span></a>
                     <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-[max(0.8125rem,12px)]"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
                   </span>
                 </span>
@@ -223,7 +223,7 @@
                       <span class="inline-flex items-center gap-2.5 min-w-0">
                         <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                         <span class="flex flex-col items-start min-w-0">
-                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                          <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, false)" class="inline-flex items-center max-w-full font-semibold"><span class="whitespace-nowrap">{{ player.check ? '\u00a0' : player.battletag }}</span></a>
                           <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs"><span class="whitespace-nowrap">{{ $heroName(player.hero) }}</span></a>
                         </span>
                       </span>
@@ -231,7 +231,7 @@
                     <template v-for="kind in ['player', 'hero', 'role', 'map']" :key="kind">
                     <!-- No divider between the value and its chevron -->
                     <td class="!border-r-0">
-                      <span v-if="player.check" class="text-subtext">{{ $t('Hidden') }}</span>
+                      <span v-if="player.check"></span>
                       <span v-else-if="player[kind + '_mmr'] == null && mmrPending(kind == 'map')" class="text-subtext italic">{{ $t('Pending') }}</span>
                       <!-- No map MMR for brawls -->
                       <span v-else-if="player[kind + '_mmr'] == null" class="text-subtext">—</span>
@@ -279,7 +279,7 @@
                     <span class="inline-flex items-center gap-2 max-w-full text-left">
                       <a :href="getPlayerProfileLink(player, false)" class="shrink-0"><hero-image-wrapper :hero="player.hero" size="small" :excludehover="true"></hero-image-wrapper></a>
                       <span class="flex flex-col items-start gap-0.5 min-w-0">
-                        <a :href="getPlayerProfileLink(player, false)" :class="['inline-flex items-center max-w-full', player.check ? 'text-subtext hover:underline' : 'link-row']"><span class="truncate">{{ player.check ? $t('Hidden') : player.battletag }}</span></a>
+                        <a :href="getPlayerProfileLink(player, false)" :class="['inline-flex items-center max-w-full', player.check ? 'text-subtext hover:underline' : 'link-row']"><span class="truncate">{{ player.check ? '\u00a0' : player.battletag }}</span></a>
                         <a :class="player.check ? 'hover:underline' : 'link-row'" :href="getPlayerProfileLink(player, true)" class="inline-flex items-center max-w-full text-subtext text-xs font-normal"><span class="truncate">{{ $heroName(player.hero) }}</span></a>
                       </span>
                     </span>

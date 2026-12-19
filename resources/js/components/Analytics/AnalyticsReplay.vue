@@ -15,7 +15,7 @@
           <!-- Win chance and the commentary, then the map with its controls. The loading message sits on a tab of it, as on
                the other pages' skeletons; the tab overlaps the card's top 1rem, so on desktop the grey bars start below it -->
           <div class="relative bg-surface rounded-panel md:!rounded-tl-none p-4 md:pt-[1.375rem]">
-            <loading-component :compact="true" :tab="true" :textoverride="preparing">{{ $t('Preparing replay, usually under a minute...') }}</loading-component>
+            <loading-component :compact="true" :tab="true"></loading-component>
             <div class="h-[2.875rem] md:h-[2.5rem] mb-4 flex flex-col justify-between">
               <div class="flex justify-between"><skeleton-box class="w-14 h-3"></skeleton-box><skeleton-box class="w-14 h-3"></skeleton-box></div>
               <skeleton-box class="w-full h-2"></skeleton-box>
@@ -94,19 +94,9 @@
     <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8 mt-4">
       <p v-if="error" class="text-center text-red">{{ error }}</p>
       <template v-else>
-      <!-- Processed at an older version: what it's missing, and the way to update it -->
+      <!-- Processed at an older version: what it's missing -->
       <p v-if="!sample && data && missing.length" class="text-center text-sm mb-2">
         {{ $t('This game was processed before Analytics added :missing.', { missing: missing.join('; ') }) }}
-        <custom-button
-          class="ml-2"
-          @click="updateGame"
-          :text="updating ? $t('Updating') : $t('Update this game')"
-          :alt="'Process this game again with the newest version'"
-          size="small"
-          :loading="updating"
-          :disabled="updating"
-          :ignoreclick="true"
-        ></custom-button>
       </p>
       <infobox class="mb-4" :input="'Watch the game play out on the minimap, with the in-game top bar, each team\'s win chance and a feed of events. Replays only record exact hero positions now and then, so hero positions between those moments are estimates.'"></infobox>
       <div class="flex flex-wrap gap-6 md:gap-8">
@@ -543,11 +533,6 @@ export default {
       playing: false,
       speed: 4,
       selected: null,
-      preparing: false,
-      // Set when the free processing allowance is used up
-      freeLimit: null,
-      updating: false,
-      stopWaiting: false,
       eventTypes: EVENT_TYPES.map(({ code, name }) => ({ code, name })),
       // The filter copies defaultValue whenever it changes and emits on every copy, so it gets a fixed
       // starting list; binding shownTypes there makes the two update each other forever
@@ -574,13 +559,9 @@ export default {
         this.t = Math.max(0, Math.min(start - 5, this.data.length_s));
       }
     } catch (e) {
-      this.error = e.message === 'free limit'
-        ? this.$t('Nobody has processed this replay yet, and you have used the :limit free games for this stage. Subscribe on Patreon or link a paid API plan to process more.', { limit: this.freeLimit })
-        : e.message === 'could not start'
-        ? this.$t('Could not start preparing this replay. Please try again in a minute.')
-        : this.preparing
-          ? this.$t('This replay is taking longer than usual to prepare. Please try again in a few minutes.')
-          : this.$t('Could not load this game. Please try again in a minute.');
+      this.error = e.message === 'not ready'
+        ? this.$t('This game\'s replay isn\'t ready yet. Please try again later.')
+        : this.$t('Could not load this game. Please try again in a minute.');
     } finally {
       this.loading = false;
     }
@@ -590,7 +571,6 @@ export default {
     }
   },
   beforeUnmount() {
-    this.stopWaiting = true;
     window.removeEventListener('keydown', this.onKey);
     cancelAnimationFrame(this.frame);
   },
@@ -676,59 +656,10 @@ export default {
   },
   methods: {
     teamColor,
-    // A game nobody has processed yet: start it, then wait until it's parsed and loaded
-    // Reprocess at the newest version, wait for it, then load the game again
-    async updateGame() {
-      const url = '/Analytics/Match/Single/' + this.replayId;
-      this.updating = true;
-      try {
-        await this.$axios.post(url + '/Update');
-        const giveUp = Date.now() + 5 * 60 * 1000;
-        while (!this.stopWaiting && Date.now() < giveUp) {
-          await new Promise(resolve => setTimeout(resolve, 3000));
-          try {
-            if ((await this.$axios.get(url + '/Status')).data.current) {
-              this.data = (await this.$axios.get(url + '/Data')).data;
-              this.rebuild();
-              return;
-            }
-          } catch (e) {
-            // Retried on the next check
-          }
-        }
-        this.error = this.$t('Updating this game is taking longer than usual. Please try again in a few minutes.');
-      } catch (e) {
-        this.error = this.$t('Could not start updating this game. Please try again in a minute.');
-      } finally {
-        this.updating = false;
-      }
-    },
+    // Every season game gets its replay when it's parsed; one that hasn't yet can't be shown
     async ensureReady() {
-      const url = '/Analytics/Match/Single/' + this.replayId;
-      if ((await this.$axios.get(url + '/Status')).data.ready) return;
-      this.preparing = true;
-      let response;
-      try {
-        response = await this.$axios.post(url + '/Process');
-      } catch (e) {
-        throw new Error('could not start');
-      }
-      if (response.data.limit_reached) {
-        this.freeLimit = response.data.limit;
-        throw new Error('free limit');
-      }
-      const giveUp = Date.now() + 5 * 60 * 1000;
-      while (!this.stopWaiting) {
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        try {
-          if ((await this.$axios.get(url + '/Status')).data.ready) {
-            this.preparing = false;
-            return;
-          }
-        } catch (e) {
-          // A failed check (a blip, a server restart) is retried on the next one
-        }
-        if (Date.now() > giveUp) throw new Error('timed out');
+      if (!(await this.$axios.get('/Analytics/Match/Single/' + this.replayId + '/Status')).data.ready) {
+        throw new Error('not ready');
       }
     },
     rebuild() {

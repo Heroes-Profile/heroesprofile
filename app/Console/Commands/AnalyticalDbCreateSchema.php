@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbCoachingSchema;
 use App\Support\AnalyticalDbDeepSchema;
 use App\Support\AnalyticalDbSchema;
 use ClickHouseDB\Client;
@@ -67,6 +68,13 @@ class AnalyticalDbCreateSchema extends Command
         }
         $client->write(AnalyticalDb::isLocal() ? AnalyticalDbDeepSchema::ABILITY_LINKS_TABLE : AnalyticalDbDeepSchema::ABILITY_LINKS_DICTIONARY);
         $client->write(AnalyticalDb::isLocal() ? AnalyticalDbDeepSchema::GAME_VERSIONS_TABLE : AnalyticalDbDeepSchema::GAME_VERSIONS_DICTIONARY);
+        // Coaching: each table, then the view that keeps it up to date (performance_metrics' reads the others')
+        foreach (AnalyticalDbCoachingSchema::tables() as $statement) {
+            $client->write($statement);
+        }
+        foreach (AnalyticalDbCoachingSchema::views() as $statement) {
+            $client->write($statement);
+        }
 
         $this->info('analyticaldb schema ready on '.$config['host'].': '.AnalyticalDbSchema::DATABASE.'.games, '.AnalyticalDbSchema::DATABASE.'.experience, the Hero Overview tables, '.AnalyticalDbDeepSchema::DATABASE);
 

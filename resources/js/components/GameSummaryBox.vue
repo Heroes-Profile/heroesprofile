@@ -21,7 +21,7 @@
         </div>
       </div>
     </div>
-    <span class="relative w-[10rem] shrink-0 px-4 font-medium text-header">{{ esport ? $t('Game :game · Round :round', { game: data.game, round: data.round }) : $t(data.game_type.name) }}</span>
+    <span class="relative w-[10rem] shrink-0 px-4 text-center font-medium text-header">{{ esport ? $t('Game :game · Round :round', { game: data.game, round: data.round }) : $t(data.game_type.name) }}</span>
     <span class="relative z-[2] w-[8.75rem] shrink-0 px-4"><a class="inline-flex items-center link-row" :href="getHref()">{{ data.replayID }}</a></span>
     <!-- Esports games: their team against the other, where a ranked game shows MMR -->
     <div v-if="esport" class="relative w-[16.875rem] shrink-0 px-4 flex flex-col min-w-0">
@@ -42,8 +42,8 @@
         <span class="text-sm font-medium text-subtext">{{ $t(':kda KDA', { kda: kda }) }}</span>
       </template>
     </div>
-    <!-- The right 6rem is kept for the Download / Watch / Analyze icons, which sit over the end of this column -->
-    <div class="relative z-[2] w-[26.625rem] flex gap-1.5 items-center pl-0 pr-24 shrink-0">
+    <!-- The right 3.5rem is kept for the stacked Download / Watch / Analyze icons, which sit over the end of this column -->
+    <div class="relative z-[2] w-[24.125rem] flex gap-1.5 items-center pl-0 pr-14 shrink-0">
       <template v-for="level in talentLevels" :key="level">
         <talent-image-wrapper v-if="data[level]" :talent="data[level]" size="talent" :popup-hoverable="false"></talent-image-wrapper>
         <div v-else class="w-[2.625rem] h-[2.625rem] shrink-0 rounded bg-surface-3"></div>
@@ -136,7 +136,7 @@
             <div v-for="(player, groupIndex) in group.players" :key="groupIndex" class="flex gap-1 h-4 items-center">
               <img v-if="player.hero" class="w-4 h-4 rounded-full object-cover bg-surface-3 text-[0rem]" :src="`/images/heroes/${player.hero.short_name}.png`" :alt="player.hero.name"/>
               <!-- The profile's own player comes first -->
-              <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">{{ $t('Hidden') }}</span>
+              <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">&nbsp;</span>
               <icon-with-hover v-else class="flex-1" popupsize="fit" :popup-hoverable="false">
                 <template #trigger>
                   <a class="link-row" :href="player.link || `/Player/${player.battletag}/${player.blizz_id}/${player.region}`" @click="!player.link && $redirectToProfile(player.battletag, player.blizz_id, player.region, false)" :class="['min-w-0 inline-flex items-center text-sm font-medium after:ml-0.5 after:w-0 hover:after:w-[0.75em]', player.own ? 'text-white' : 'text-subtext']"><span class="truncate">{{ player.battletag }}</span></a>
@@ -163,7 +163,7 @@
     </div>
   </div>
 
-  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-3 max-md:top-auto max-md:bottom-2 max-md:translate-y-0' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
+  <div v-if="data.downloadable || isWatchableGame" :class="['absolute z-[3] flex transition-opacity', compact ? 'right-4 top-1/2 -translate-y-1/2 flex-row-reverse gap-3 md:flex-col md:gap-0 md:text-sm md:leading-none max-md:top-auto max-md:bottom-2 max-md:translate-y-0' : 'right-2 top-2 flex-col gap-2']" class="md:opacity-0 md:group-hover/replay:opacity-100 md:focus-within:opacity-100 max-md:text-xl">
     <replay-action-button v-if="data.downloadable && replayViewerAllowed && !replayDownloadBlocked" class="max-md:hidden" :href="'/Match/Single/' + data.replayID + '/Download'" label="Download Replay" description="Download the replay file, to watch it in the game."><basil-icon name="download"></basil-icon></replay-action-button>
     <login-required-hover v-else-if="data.downloadable && !replayViewerAllowed" class="max-md:hidden" message="You need to be logged in to download replays."><span class="opacity-60 cursor-pointer"><basil-icon name="download"></basil-icon></span></login-required-hover>
     <!-- Watch opens the replay viewer; Analyze, only on the logged-in player's own games, the game's Analytics page -->

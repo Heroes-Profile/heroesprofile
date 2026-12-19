@@ -67,31 +67,20 @@ class GlobalDataService
     // Past this many replays added site-wide since a cache's cutoff, the check for newer games walks the player's own games
     private const NEWER_REPLAY_WINDOW = 250000;
 
-    /**
-     * Oldest patch the globals filters offer. Older data exists but is not
-     * offered: it predates changes that make it not worth comparing against.
-     *
-     * Was a literal inside `getFilterData()`, where only the dropdowns saw it —
-     * so nothing rejected an older patch, it was just never offered. The public
-     * API is the first caller that can ask for one directly.
-     */
-    public const MINIMUM_GLOBALS_PATCH = '2.53.0.83004';
+    /** Oldest patch the globals offer: every build with games in hp.games. */
+    public const MINIMUM_GLOBALS_PATCH = '0.0.0.0';
 
     /** First patch with in-game (real) rank globals; the In-Game rank view offers nothing older. */
     public const REAL_RANK_MINIMUM_PATCH = '2.57.0.98348';
 
-    /** The floor for site flair holders and the owner, who see further back. */
-    public const MINIMUM_GLOBALS_PATCH_PRIVILEGED = '2.52.0.81700';
-
-    /** The furthest back any page reaches. Each page sets its own `MINIMUM_PATCH`. */
-    public const MINIMUM_GLOBALS_PATCH_OLDEST = '2.47.0.75589';
+    public const MINIMUM_GLOBALS_PATCH_OLDEST = self::MINIMUM_GLOBALS_PATCH;
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     // 3: analyticaldb's answers, never MySQL-era rows cached as 2
     private const HERO_WIN_RATES_ALL_CACHE_VERSION = 3;
 
     // Also bump when a filter list gains an option: the live sites share this cache with their own lists
-    private const FILTER_DATA_CACHE_VERSION = 5;
+    private const FILTER_DATA_CACHE_VERSION = 7;
 
     /**
      * Hour (America/New_York) at/after which the leaderboard "weeks since season start" value
@@ -1720,16 +1709,37 @@ class GlobalDataService
      * @return array<int, string>
      */
     /**
-     * season_game_versions ids of the builds with games in hp.games (custom games aside). Takes ClickHouse ~0.4 s, so
-     * kept 10 minutes: a new build shows up in the filters within 10 minutes of its first game.
+     * season_game_versions ids of the builds with games in hp.games (custom games aside), from the Hero Overview's
+     * per-patch totals (milliseconds; hp.games itself takes seconds). Kept 10 minutes: a new build shows up in the
+     * filters within 10 minutes of its first game.
      *
      * @return array<int>
      */
     public function playedGameVersionIds(): array
     {
         return Cache::memo()->remember('played_game_version_ids', 600, fn () => AnalyticalDb::rows(
-            'SELECT DISTINCT game_version_id FROM hp.games WHERE game_type != 0'
+            'SELECT DISTINCT game_version_id FROM hp.hero_patch_totals'
         )->map(fn ($row) => (int) $row->game_version_id)->all());
+    }
+
+    /**
+     * The public API's floor: the first build of the previous major patch, so API keys reach the last two major
+     * patches only. Moves on by itself when a new major patch ships.
+     */
+    public function apiMinimumPatch(): string
+    {
+        return Cache::memo()->remember('api_minimum_patch', 600, function () {
+            $byMajor = [];
+            foreach ($this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST) as $version) {
+                $parts = explode('.', self::displayVersion($version));
+                $byMajor[$parts[0].'.'.$parts[1]][] = $version;
+            }
+            uksort($byMajor, fn ($a, $b) => version_compare($b, $a));
+            $previous = array_values($byMajor)[1] ?? array_values($byMajor)[0] ?? [self::MINIMUM_GLOBALS_PATCH];
+            usort($previous, 'version_compare');
+
+            return $previous[0];
+        });
     }
 
     public function queryableGameVersions(?string $minimum = null): array
@@ -1795,13 +1805,6 @@ class GlobalDataService
     public function getFilterData($overrideDefaultPatchVersion = false, $defaultPatchVersion = null)
     {
         $filtersMinimumPatch = self::MINIMUM_GLOBALS_PATCH;
-        if (Auth::check()) {
-            $user = Auth::user();
-
-            if ($this->checkIfSiteFlair($user->blizz_id, $user->region) || $this->isOwner($user->blizz_id, $user->region)) {
-                $filtersMinimumPatch = self::MINIMUM_GLOBALS_PATCH_PRIVILEGED;
-            }
-        }
 
         if ($overrideDefaultPatchVersion) {
             $filtersMinimumPatch = $defaultPatchVersion;
@@ -1881,78 +1884,30 @@ class GlobalDataService
             ['code' => 'minor', 'name' => 'Minor Patch'],
         ];
 
-        $timeframesQuery = SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')
-            ->played();
-
-        $filterData->timeframes = $this->applyVersionFilter($timeframesQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
-            ->get()
+        // Codes are the corrected versions (displayVersion), newest first; getTimeframeFilterValues turns them back
+        $versions = $this->applyVersionFilter(
+            SeasonGameVersion::select('game_version', 'patch_notes_url', 'patch_release_date')->played(), $filtersMinimumPatch
+        )->get()
             ->map(function ($item) {
-                return [
-                    'code' => $item->game_version,
-                    'name' => $item->game_version,
-                    'patch_notes_url' => $item->patch_notes_url,
-                    // The release date, under the name both designs' filters read
-                    'date_added' => $item->patch_release_date?->toIso8601String(),
-                ];
-            });
+                $item->display = self::displayVersion($item->game_version);
 
-        $timeframesGroupedQuery = SeasonGameVersion::select('game_version')
-            ->played();
+                return $item;
+            })
+            ->sortByDesc(fn ($item) => array_map('intval', explode('.', $item->display)))
+            ->values();
+        $prefix = fn (string $version, int $parts) => implode('.', array_slice(explode('.', $version), 0, $parts));
 
-        $filterData->timeframes_grouped = $this->applyVersionFilter($timeframesGroupedQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
-            ->get()
-            ->groupBy(function ($date) {
-                return substr($date->game_version, 0, 4);  // group by years (first 4 characters)
-            })
-            ->map(function ($grouped) {
-                return $grouped->first();  // pick the first item from each group
-            })
-            ->sortByDesc(function ($item) {
-                // Sort by numeric version components to ensure correct ordering
-                return [$item->major, $item->minor, $item->patch, $item->build];
-            })
-            ->values()  // reset the array keys
-            ->map(function ($item) {
-                return ['code' => substr($item->game_version, 0, 4), 'name' => substr($item->game_version, 0, 4)];  // use the first 4 characters
-            });
-
-        $timeframesSubGroupedQuery = SeasonGameVersion::select('game_version')
-            ->played();
-
-        $filterData->timeframes_sub_grouped = $this->applyVersionFilter($timeframesSubGroupedQuery, $filtersMinimumPatch)
-            ->orderBy('major', 'DESC')
-            ->orderBy('minor', 'DESC')
-            ->orderBy('patch', 'DESC')
-            ->orderBy('build', 'DESC')
-            ->get()
-            ->groupBy(function ($date) {
-                // Group by major.minor.patch (first three segments)
-                $segments = explode('.', $date->game_version);
-
-                return isset($segments[2]) ? "{$segments[0]}.{$segments[1]}.{$segments[2]}" : "{$segments[0]}.{$segments[1]}";
-            })
-            ->map(function ($grouped) {
-                return $grouped->first(); // Pick the first item from each group
-            })
-            ->sortByDesc(function ($item) {
-                // Sort by numeric version components to ensure correct ordering
-                return [$item->major, $item->minor, $item->patch, $item->build];
-            })
-            ->values()  // Reset the array keys
-            ->map(function ($item) {
-                $segments = explode('.', $item->game_version);
-                $code = isset($segments[2]) ? "{$segments[0]}.{$segments[1]}.{$segments[2]}" : "{$segments[0]}.{$segments[1]}";
-
-                return ['code' => $code, 'name' => $code];  // Use the first three segments
-            });
+        $filterData->timeframes = $versions->map(fn ($item) => [
+            'code' => $item->display,
+            'name' => $item->display,
+            'patch_notes_url' => $item->patch_notes_url,
+            // The release date, under the name both designs' filters read
+            'date_added' => $item->patch_release_date?->toIso8601String(),
+        ]);
+        $filterData->timeframes_grouped = $versions->map(fn ($item) => $prefix($item->display, 2))->unique()->values()
+            ->map(fn ($major) => ['code' => $major, 'name' => $major]);
+        $filterData->timeframes_sub_grouped = $versions->map(fn ($item) => $prefix($item->display, 3))->unique()->values()
+            ->map(fn ($sub) => ['code' => $sub, 'name' => $sub]);
 
         $filterData->combinable_major_patches = $this->resolveCombinableMajorPatches($filterData->timeframes);
 
@@ -2439,16 +2394,18 @@ class GlobalDataService
         return ($blizz_id == 67280 and $region == 1) ? true : false;
     }
 
+    /** The stored game_version strings for timeframes picked by their corrected versions (displayVersion) */
     public function getTimeframeFilterValues($timeframeType, $timeframes)
     {
-        if ($timeframeType == 'major' || $timeframeType == 'major_grouped') {
-            // Lowest floor: the validator has already held each user to theirs, and a
-            // queued job runs with no user to ask.
-            $queryable = $this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST);
+        $timeframes = (array) $timeframes;
+        // Lowest floor: the validator has already held each user to theirs, and a queued job runs with no user to ask.
+        $queryable = $this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST);
 
+        if ($timeframeType == 'major' || $timeframeType == 'major_grouped') {
             return array_values(array_filter($queryable, function ($version) use ($timeframes) {
+                $display = self::displayVersion($version);
                 foreach ($timeframes as $timeframe) {
-                    if (str_starts_with($version, $timeframe.'.')) {
+                    if (str_starts_with($display, $timeframe.'.')) {
                         return true;
                     }
                 }
@@ -2457,7 +2414,40 @@ class GlobalDataService
             }));
         }
 
-        return $timeframes;
+        // A build only differs from its stored name when it was stored wrong
+        $stored = [];
+        foreach ($queryable as $version) {
+            $stored[self::displayVersion($version)] = $version;
+        }
+
+        return array_values(array_map(fn ($timeframe) => $stored[$timeframe] ?? $timeframe, $timeframes));
+    }
+
+    /**
+     * A version as [major, minor, patch, build], the way it sorts and is shown. Pre-2.0 versions are stored as
+     * 0.minor.patch.build, but a few lost the leading 0 (13.1.0.37274 is 0.13.1.37274), and two season 11 rows are
+     * shifted one place with no build (1.2.41.2 reads as 2.41.2)
+     *
+     * @return array{0: int, 1: int, 2: int, 3: int}
+     */
+    public static function versionParts(int $major, int $minor, int $patch, int $build): array
+    {
+        if ($major >= 3) {
+            return [0, $major, $minor, $build];
+        }
+        if ($major === 1) {
+            return [$minor, $patch, $build, 0];
+        }
+
+        return [$major, $minor, $patch, $build];
+    }
+
+    /** A stored game_version as it's shown and grouped: 13.1.0.37274 becomes 0.13.1.37274 (versionParts) */
+    public static function displayVersion(string $version): string
+    {
+        $parts = array_map('intval', explode('.', $version)) + [0, 0, 0, 0];
+
+        return implode('.', self::versionParts($parts[0], $parts[1], $parts[2], $parts[3]));
     }
 
     public function getRegionFilterValues($regions)
@@ -2565,6 +2555,7 @@ class GlobalDataService
             $request['hero_level'],
             $request['mirror'],
             $this->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
 
         $heroes = $this->getHeroes()->keyBy('id');

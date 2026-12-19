@@ -118,7 +118,7 @@
                     <div class="flex flex-col gap-1.5 flex-1 min-w-0 ml-0.5">
                       <div v-for="(player, groupIndex) in group.players" :key="groupIndex" class="flex gap-1 h-4 items-center">
                         <img v-if="player.hero" class="w-4 h-4 rounded-full object-cover bg-surface-3 text-[0rem]" :src="`/images/heroes/${player.hero.short_name}.png`" :alt="player.hero.name"/>
-                        <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">{{ $t('Hidden') }}</span>
+                        <span v-if="player.check" class="flex-1 min-w-0 truncate text-sm font-medium text-subtext">&nbsp;</span>
                         <icon-with-hover v-else class="flex-1" popupsize="fit" :popup-hoverable="false">
                           <template #trigger>
                             <a v-if="player.url" :href="player.url" class="min-w-0 inline-flex items-center text-sm font-medium text-subtext link-row"><span class="truncate">{{ player.battletag }}</span></a>
@@ -487,7 +487,7 @@ import { toRaw } from 'vue';
         this.expanded = side === 'right';
         Cookies.set('playerhistorytable', this.expanded ? '1' : '0', { expires: 365, path: '/' });
         if (this.authenticated) {
-          this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.expanded }).catch(() => {});
+          this.$saveSettings({ playerhistorytable: this.expanded });
         }
       },
       // Same rules as the match history's Watch Replay icon; esports games have no replay viewer

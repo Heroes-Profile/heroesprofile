@@ -280,7 +280,7 @@ export default {
     setStyle(side) {
       this.expanded = side === 'right';
       Cookies.set('playerhistorytable', this.expanded ? '1' : '0', { expires: 365, path: '/' });
-      this.$axios.post('/api/v1/profile/save/settings', { playerhistorytable: this.expanded }).catch(() => {});
+      this.$saveSettings({ playerhistorytable: this.expanded });
     },
     matchUrl(row) {
       const base = `/Esports/${this.getUrlValue(this.esport, row)}/Match/Single/${row.replayID}`;

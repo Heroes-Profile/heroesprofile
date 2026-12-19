@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\BattlenetAccount;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
@@ -68,6 +70,11 @@ class BattleNetController extends Controller
             $user = Socialite::driver('battlenet')->setConfig($config)->user();
         } catch (InvalidStateException $e) {
             // Redirect the user to a custom login failed page
+            return redirect('/Authenticate/Battlenet/Failed');
+        } catch (RequestException|ConnectException $e) {
+            // Battle.net's token endpoint errored or timed out
+            report($e);
+
             return redirect('/Authenticate/Battlenet/Failed');
         }
 

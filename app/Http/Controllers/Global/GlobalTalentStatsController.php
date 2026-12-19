@@ -38,8 +38,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         20 => 'level_twenty',
     ];
 
-    public const MINIMUM_PATCH = '2.50.0.79155';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const TALENT_STATS_CACHE_VERSION = 2;
 
@@ -49,7 +47,13 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -194,8 +198,11 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         $heroLevel = $request['hero_level'];
         $region = $this->globalDataService->getRegionFilterValues($request['region']);
         $statFilter = $this->normalizeStatFilter($request['statfilter'] ?? null);
+        $stats = $this->statColumns($request);
+        $statFields = $this->statFields($request, $stats);
         $mirror = $request['mirror'];
         $realLeagueTier = $this->realLeagueTierFor($request);
+        $groupSizeWhere = $this->groupSizeWhere($request['groupsize']);
 
         $gameVersionIds = SeasonGameVersion::whereIn('game_version', $gameVersion)
             ->pluck('id')
@@ -207,9 +214,10 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         // By real Storm League rank: no HP tiers or hero level, as global_hero_talents_details_real_rank
         $filters = is_null($realLeagueTier)
-            ? new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region)
+            ? new AnalyticalDbGlobalFilters($gameVersionIds, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, $gameMap, $heroLevel, $mirror, $region,
+                mapLeagueTier: $request['map_league_tier'])
             : new AnalyticalDbGlobalFilters($gameVersionIds, [5], null, null, null, $gameMap, null, $mirror, $region, $realLeagueTier);
-        $data = $this->analyticalDbTalentDetails($filters, $hero, $statFilter);
+        $data = $this->analyticalDbTalentDetails($filters, $hero, $this->summedStats($statFilter, $stats), $groupSizeWhere);
 
         // Each talent's win rate over the previous period, with the same filters, keyed level|talent
         $changeData = null;
@@ -221,11 +229,11 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             $changeData = AnalyticalDb::rows(
                 'SELECT t.1 AS talent_level, t.2 AS talent, countIf(winner = 1) / count() * 100 AS win_rate
                  FROM hp.games ARRAY JOIN ['.$tiers.'] AS t
-                 WHERE '.$previous->where().' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0 GROUP BY talent_level, talent'
+                 WHERE '.$previous->where().$groupSizeWhere.' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0 GROUP BY talent_level, talent'
             )->keyBy(fn ($row) => $row->talent_level.'|'.$row->talent);
         }
 
-        $data = collect($data)->groupBy('level')->map(function ($levelGroup) use ($changeData) {
+        $data = collect($data)->groupBy('level')->map(function ($levelGroup) use ($changeData, $statFilter, $statFields) {
 
             // Exclude talent 0 when calculating total games at this level
             $validTalents = $levelGroup->groupBy('talent')->filter(function ($talentGroup) {
@@ -242,7 +250,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 return $wins + $losses;
             })->sum();
 
-            return $levelGroup->groupBy('talent')->map(function ($talentGroup) use ($totalGamesPlayed, $changeData) {
+            return $levelGroup->groupBy('talent')->map(function ($talentGroup) use ($totalGamesPlayed, $changeData, $statFilter, $statFields) {
                 $firstItem = $talentGroup->first();
 
                 $wins = $talentGroup->where('win_loss', 1)->sum('games_played');
@@ -254,7 +262,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 $winRate = $gamesPlayed > 0 ? round(($wins / $gamesPlayed) * 100, 2) : 0;
                 $popularity = $totalGamesPlayed > 0 ? round(($gamesPlayed / $totalGamesPlayed) * 100, 2) : 0;
 
-                $statFilterTotal = $talentGroup->sum('total_filter_type');
+                $statAverage = fn ($code) => $gamesPlayed > 0 ? round($talentGroup->sum(fn ($row) => $row['stats'][$code] ?? 0) / $gamesPlayed, 2) : 0;
 
                 $change = $changeData ? $changeData->get($firstItem['level'].'|'.$firstItem['talent']) : null;
 
@@ -271,8 +279,8 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                         'level' => $firstItem['level'],
                         'sort' => isset($talentInfo['sort']) ? $talentInfo['sort'] : null,
                         'talentInfo' => $talentInfo,
-                        'total_filter_type' => $gamesPlayed > 0 ? round($statFilterTotal / $gamesPlayed, 2) : 0,
-                    ];
+                        'total_filter_type' => $statAverage($statFilter),
+                    ] + array_map($statAverage, $statFields);
                 }
 
             })->sortBy('sort')->filter()->values()->toArray();
@@ -285,16 +293,16 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
      * global_hero_talents_details from hp.games: one row per player per talent tier, no-talent tiers left out
      * (the model's excludeNoTalent scope). Rows carry the columns the real-rank query returns.
      */
-    private function analyticalDbTalentDetails(AnalyticalDbGlobalFilters $filters, $hero, string $statFilter)
+    private function analyticalDbTalentDetails(AnalyticalDbGlobalFilters $filters, $hero, array $stats, string $groupSizeWhere = '')
     {
         $tiers = implode(', ', array_map(fn ($level, $col) => "($level, ifNull($col, 0))", array_keys(self::TALENT_LEVELS), self::TALENT_LEVELS));
-        $stat = $statFilter === 'win_rate' ? '' : ', '.$this->analyticalDbStatSql($statFilter).' AS total_filter_type';
+        $stat = $this->analyticalDbStatsSql($stats);
 
         // talent_level, not level: level is a scores column
         $rows = AnalyticalDb::rows(
             "SELECT winner AS win_loss, t.1 AS talent_level, t.2 AS talent, count() AS games_played$stat
              FROM hp.games ARRAY JOIN [$tiers] AS t
-             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0
+             WHERE ".$filters->where().$groupSizeWhere.' AND hero = '.AnalyticalDb::ints($hero).' AND t.2 != 0
              GROUP BY win_loss, talent_level, talent ORDER BY talent_level, talent, win_loss'
         );
 
@@ -308,9 +316,51 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             'talent' => $row->talent,
             'level' => $row->talent_level,
             'games_played' => $row->games_played,
-        ] + ($statFilter === 'win_rate' ? [] : ['total_filter_type' => $row->total_filter_type]) + [
+            'stats' => $this->rowStats($row, $stats),
             'talentInfo' => $talents->get($row->talent)?->toArray(),
         ]);
+    }
+
+    /**
+     * The stats to sum: the site's picked columns, plus the API's single `statfilter` behind total_filter_type.
+     *
+     * @return array<int, string>
+     */
+    private function summedStats(string $statFilter, array $stats): array
+    {
+        return $statFilter === 'win_rate' || in_array($statFilter, $stats, true) ? $stats : [...$stats, $statFilter];
+    }
+
+    /**
+     * The site's stat columns as response fields (stat_<code> => code). Only for `statfilters`, so the API's
+     * single-stat answer keeps its shape.
+     *
+     * @return array<string, string>
+     */
+    private function statFields(Request $request, array $stats): array
+    {
+        if (! $request->has('statfilters')) {
+            return [];
+        }
+
+        return array_combine(array_map(fn ($code) => 'stat_'.$code, $stats), $stats);
+    }
+
+    /** ", <sum> AS stat_0, ..." for the stats, in order. */
+    private function analyticalDbStatsSql(array $stats): string
+    {
+        return implode('', array_map(fn ($code, $i) => ', '.$this->analyticalDbStatSql($code)." AS stat_$i", $stats, array_keys($stats)));
+    }
+
+    /** A row's stat sums keyed by code. */
+    private function rowStats($row, array $stats): array
+    {
+        $values = [];
+        foreach (array_values($stats) as $i => $code) {
+            $values[$code] = $row->{"stat_$i"} ?? 0;
+        }
+
+        return $values;
     }
 
     /** The calculator's stat sums: NULL scores counted as 0, game time less the pre-game period */
@@ -483,7 +533,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
     }
 
     /** Win rates, talents and the hero on each picked build, best first. */
-    private function presentBuilds($topBuilds, array $allBuildData, $heroModel, $talentData, string $statFilter)
+    private function presentBuilds($topBuilds, array $allBuildData, $heroModel, $talentData, string $statFilter, array $statTotals = [])
     {
         // Map the data back to each build
         foreach ($topBuilds as $build) {
@@ -495,6 +545,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'losses' => 0,
                 'total_filter_type' => 0,
             ];
+            $build->statTotals = array_map(fn ($totals) => $totals[$buildKey]['total_filter_type'] ?? 0, $statTotals);
         }
 
         $sortBy = $statFilter == 'win_rate' ? 'win_rate' : 'total_filter_type';
@@ -518,6 +569,10 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 $item->{$column} = $talentData[$item->{$column}] ?? null;
             }
             $item->total_filter_type = ($gamesPlayed > 0 ? round(($buildData['total_filter_type'] ?? 0) / $gamesPlayed, 2) : 0);
+            foreach ($item->statTotals as $field => $total) {
+                $item->{$field} = $gamesPlayed > 0 ? round($total / $gamesPlayed, 2) : 0;
+            }
+            unset($item->statTotals);
 
             return $item;
         });
@@ -548,6 +603,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             'heroLevel' => $request['hero_level'],
             'mirror' => $request['mirror'],
             'region' => $this->globalDataService->getRegionFilterValues($request['region']),
+            'mapLeagueTier' => $request['map_league_tier'],
         ];
     }
 
@@ -558,8 +614,11 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
     private function analyticalDbBuilds(Request $request, $heroes, bool $byGameType, ?AnalyticalDbGlobalFilters $filters = null): array
     {
         $statFilter = $this->normalizeStatFilter($request['statfilter'] ?? null);
+        $stats = $this->statColumns($request);
+        $statFields = $this->statFields($request, $stats);
         $talentbuildType = $request['talentbuildtype'];
         $filters ??= new AnalyticalDbGlobalFilters(...$this->buildFilters($request));
+        $groupSizeWhere = $this->groupSizeWhere($request['groupsize']);
         $keys = $byGameType ? ['game_type', 'hero'] : ['hero'];
         $key = fn ($row) => implode('|', array_map(fn ($column) => $row->{$column}, $keys));
 
@@ -575,19 +634,24 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         // The build objects carry only what the single-hero rows did; the group key holds the game type
         $levels = ['hero', ...self::TALENT_LEVELS, 'games_played'];
-        $topBuilds = $this->analyticalDbFullBuilds($filters, $heroes->pluck('id')->all(), $keys, $distinct)
+        $topBuilds = $this->analyticalDbFullBuilds($filters, $groupSizeWhere, $heroes->pluck('id')->all(), $keys, $distinct)
             ->groupBy(fn ($row) => implode('|', array_map(fn ($column) => $row[$column], $keys)))
             ->map(fn ($rows) => $this->selectBuilds($rows->map(fn ($row) => (object) array_intersect_key($row, array_flip($levels))), $talentbuildType));
 
-        $paths = $this->analyticalDbBuildPaths($filters, $topBuilds, $keys, $statFilter)->groupBy($key);
+        $paths = $this->analyticalDbBuildPaths($filters, $groupSizeWhere, $topBuilds, $keys, $statFilter, $this->summedStats($statFilter, $stats))->groupBy($key);
         $heroModels = $heroes->keyBy('id');
         $talents = $this->heroTalents($heroes);
 
-        return $topBuilds->map(function ($builds, $group) use ($paths, $heroModels, $talents, $statFilter) {
+        return $topBuilds->map(function ($builds, $group) use ($paths, $heroModels, $talents, $statFilter, $statFields) {
             $heroModel = $heroModels[$builds->first()->hero];
-            $buildData = BuildWinChance::compute($builds, $paths->get($group, collect()), $statFilter !== 'win_rate');
+            $groupPaths = $paths->get($group, collect());
+            $buildData = BuildWinChance::compute($builds, $groupPaths, $statFilter !== 'win_rate');
 
-            return $this->presentBuilds($builds, $buildData, $heroModel, $talents->get($heroModel->name, collect()), $statFilter);
+            // Each picked stat's weighted total, run through the same weighting as total_filter_type
+            $statTotals = array_map(fn ($code) => BuildWinChance::compute($builds,
+                $groupPaths->map(fn ($row) => (object) (['total_filter_type' => $row->stats[$code] ?? 0] + (array) $row)), true), $statFields);
+
+            return $this->presentBuilds($builds, $buildData, $heroModel, $talents->get($heroModel->name, collect()), $statFilter, $statTotals);
         })->all();
     }
 
@@ -596,7 +660,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
      * talent_combinations rows with level_twenty != 0, per $keys group. $distinct: keep only the most played build
      * per value of these columns. Cut to buildsToReturn per group here so a whole patch's builds don't come back.
      */
-    private function analyticalDbFullBuilds(AnalyticalDbGlobalFilters $filters, array $heroIds, array $keys, array $distinct)
+    private function analyticalDbFullBuilds(AnalyticalDbGlobalFilters $filters, string $groupSizeWhere, array $heroIds, array $keys, array $distinct)
     {
         $levels = implode(', ', self::TALENT_LEVELS);
         $groups = implode(', ', $keys);
@@ -606,7 +670,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         return AnalyticalDb::rows(
             "SELECT $groups, $levels, games_played FROM (
                 SELECT $groups, $levels, count() AS games_played FROM hp.games
-                WHERE ".$filters->where().' AND hero IN ('.AnalyticalDb::ints($heroIds ?: [-1]).") AND $full
+                WHERE ".$filters->where().$groupSizeWhere.' AND hero IN ('.AnalyticalDb::ints($heroIds ?: [-1]).") AND $full
                 GROUP BY $groups, $levels ORDER BY games_played DESC, $levels $limitBy
              ) ORDER BY games_played DESC, $levels LIMIT ".(int) $this->buildsToReturn." BY $groups"
         )->map(fn ($row) => array_map('intval', $row->toArray()));
@@ -616,7 +680,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
      * Every game on the builds' level 1-10 paths, by result and later talents, per $keys group. The calculator cut
      * a player's talents at the first tier with none, so a tier after an empty one counts as 0.
      */
-    private function analyticalDbBuildPaths(AnalyticalDbGlobalFilters $filters, $topBuilds, array $keys, string $statFilter)
+    private function analyticalDbBuildPaths(AnalyticalDbGlobalFilters $filters, string $groupSizeWhere, $topBuilds, array $keys, string $statFilter, array $stats)
     {
         $builds = $topBuilds->flatMap(fn ($builds, $group) => $builds->map(fn ($build) => [...explode('|', (string) $group), $build->level_one, $build->level_four, $build->level_seven, $build->level_ten]));
         if ($builds->isEmpty()) {
@@ -627,7 +691,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         $pathColumns = [...$keys, 'level_one', 'level_four', 'level_seven', 'level_ten'];
         $paths = $builds->map(fn ($path) => '('.AnalyticalDb::ints($path).')')->unique()->implode(', ');
         $heroes = AnalyticalDb::ints($topBuilds->map(fn ($builds) => $builds->first()->hero)->unique()->values()->all());
-        $stat = $statFilter === 'win_rate' ? '' : ', '.$this->analyticalDbStatSql($statFilter).' AS total_filter_type';
+        $stat = $this->analyticalDbStatsSql($stats);
 
         // t13/t16/t20, not the column names: the column would be read in GROUP BY instead of the alias
         return AnalyticalDb::rows(
@@ -635,21 +699,26 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 ifNull(level_thirteen, 0) AS t13, if(t13 = 0, 0, ifNull(level_sixteen, 0)) AS t16, if(t16 = 0, 0, ifNull(level_twenty, 0)) AS t20,
                 count() AS games_played$stat
              FROM hp.games
-             WHERE ".$filters->where()." AND hero IN ($heroes) AND (".implode(', ', $pathColumns).") IN ($paths)
+             WHERE ".$filters->where().$groupSizeWhere." AND hero IN ($heroes) AND (".implode(', ', $pathColumns).") IN ($paths)
              GROUP BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20
              ORDER BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20"
-        )->map(fn ($row) => (object) (array_intersect_key($row->toArray(), array_flip($keys)) + [
-            'win_loss' => $row->win_loss,
-            'level_one' => $row->level_one,
-            'level_four' => $row->level_four,
-            'level_seven' => $row->level_seven,
-            'level_ten' => $row->level_ten,
-            'level_thirteen' => $row->t13,
-            'level_sixteen' => $row->t16,
-            'level_twenty' => $row->t20,
-            'games_played' => $row->games_played,
-            'total_filter_type' => $row->total_filter_type ?? null,
-        ]));
+        )->map(function ($row) use ($keys, $statFilter, $stats) {
+            $rowStats = $this->rowStats($row, $stats);
+
+            return (object) (array_intersect_key($row->toArray(), array_flip($keys)) + [
+                'win_loss' => $row->win_loss,
+                'level_one' => $row->level_one,
+                'level_four' => $row->level_four,
+                'level_seven' => $row->level_seven,
+                'level_ten' => $row->level_ten,
+                'level_thirteen' => $row->t13,
+                'level_sixteen' => $row->t16,
+                'level_twenty' => $row->t20,
+                'games_played' => $row->games_played,
+                'total_filter_type' => $statFilter === 'win_rate' ? null : $rowStats[$statFilter],
+                'stats' => $rowStats,
+            ]);
+        });
     }
 
     /** Real SL tiers when the SL rank source is picked (empty for every tier), null for HP ranks. */

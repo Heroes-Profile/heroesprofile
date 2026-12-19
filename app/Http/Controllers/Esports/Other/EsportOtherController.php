@@ -1063,14 +1063,18 @@ class EsportOtherController extends Controller
         $mapBanReturn = [];
         $counter = 0;
 
-        $seasons = $seasons = DB::table('heroesprofile_ml.replay')
-            ->select('season')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
+        // The team's or the player's seasons, from this league's own replay and player tables
+        $seasons = DB::table($this->schema.'.replay')
+            ->select($this->schema.'.replay.season')
+            ->join($this->schema.'.player', $this->schema.'.player.replayID', '=', $this->schema.'.replay.replayID')
             ->when($this->team, function ($query) {
                 return $query->where(function ($query) {
-                    $query->where('team_0_name', $this->team_name)
-                        ->orWhere('team_1_name', $this->team_name);
+                    $query->where($this->schema.'.replay.team_0_name', $this->team_name)
+                        ->orWhere($this->schema.'.replay.team_1_name', $this->team_name);
                 });
+            })
+            ->when(! is_null($this->blizz_id), function ($query) {
+                return $query->where($this->schema.'.player.blizz_id', $this->blizz_id);
             })
             ->distinct()
             ->orderBy('season', 'desc')

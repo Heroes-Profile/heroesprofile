@@ -26,6 +26,14 @@ class GlobalCacheFreshness
         Cache::store('database')->put(self::key($cacheKey), time(), $ttl);
     }
 
+    /** Computed more than $seconds ago; no stamp counts as old. */
+    public static function olderThan(string $cacheKey, int $seconds): bool
+    {
+        $computedAt = Cache::store('database')->get(self::key($cacheKey));
+
+        return $computedAt === null || time() - (int) $computedAt >= $seconds;
+    }
+
     /** No stamp counts as stale: anything cached before stamps existed. */
     public static function isStale(string $cacheKey, GlobalCacheWindow $window): bool
     {

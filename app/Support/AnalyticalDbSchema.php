@@ -60,6 +60,7 @@ class AnalyticalDbSchema
             league_tier UInt8,
             hero_league_tier UInt8,
             role_league_tier UInt8,
+            map_league_tier UInt8 DEFAULT 0,
             player_conservative_rating Nullable(Float64),
             player_mean Nullable(Float64),
             player_standard_deviation Nullable(Float64),
@@ -301,6 +302,29 @@ class AnalyticalDbSchema
                     'hero_patch_matchups_mv' => "SELECT $keyColumns, o.1 AS other_hero, o.2 AS ally, count() AS games, sum(winner) AS wins
                         FROM hp.games ARRAY JOIN arrayConcat(arrayMap(h -> (h, toUInt8(1)), allies), arrayMap(h -> (h, toUInt8(0)), enemies)) AS o
                         WHERE $where AND mirror = 0 GROUP BY $keyColumns, other_hero, ally",
+                ],
+            ],
+            // The global pages' bans and draft by map (Hero Stats, Hero Maps, Draft, Drafter), read in place of
+            // hp.games when no filter is on a player's own rank or hero level
+            'global_bans' => [
+                'table' => $table('global_bans', 'game_version_id UInt16, game_type UInt8, region UInt8, game_map UInt8, hero UInt8, bans UInt64',
+                    'game_version_id, game_type, region, game_map, hero'),
+                'views' => [
+                    'global_bans_mv' => "SELECT game_version_id, game_type, region, game_map, ban.hero AS hero, count() AS bans
+                        FROM hp.games ARRAY JOIN bans AS ban WHERE $where AND player_order = 0 AND ban.hero != 0
+                        GROUP BY game_version_id, game_type, region, game_map, ban.hero",
+                ],
+            ],
+            // Each slot of a full draft, won when the team that made it won; no first pick team counts as team 0, as the Draft page always has
+            'global_draft' => [
+                'table' => $table('global_draft', 'game_version_id UInt16, game_type UInt8, region UInt8, game_map UInt8, pick_number UInt8, hero UInt8, games UInt64, wins UInt64',
+                    'game_version_id, game_type, region, game_map, pick_number, hero'),
+                'views' => [
+                    'global_draft_mv' => "SELECT game_version_id, game_type, region, game_map, d.pick_number AS pick_number, d.hero AS hero, count() AS games,
+                        sum(if(if(d.pick_number IN ($slots), ifNull(first_pick_team, 0), 1 - ifNull(first_pick_team, 0)) = team, winner, 1 - winner)) AS wins
+                        FROM hp.games ARRAY JOIN draft_order AS d
+                        WHERE $where AND player_order = 0 AND length(draft_order) = 16 AND d.hero != 0
+                        GROUP BY game_version_id, game_type, region, game_map, d.pick_number, d.hero",
                 ],
             ],
         ];

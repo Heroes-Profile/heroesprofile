@@ -7,7 +7,7 @@
       <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 text-sm">
         <div class="bg-surface-1 rounded-control p-5">
           <h3 class="font-semibold mb-2">{{ $t('You vs global') }}</h3>
-          <p class="text-subtext">{{ $t("Each section compares your games with a fixed 10% sample of all games under the same filters. Every game in that sample is processed, whoever played it, so the comparison isn't tilted towards people who use Analytics.") }}</p>
+          <p class="text-subtext">{{ $t("Each section compares your games with every game under the same filters, or a fixed sample of about 150,000 once the season has more. Every game is analysed, whoever played it, so the comparison isn't tilted towards people who use Analytics.") }}</p>
         </div>
         <div class="bg-surface-1 rounded-control p-5">
           <h3 class="font-semibold mb-2">{{ $t('One match at a time') }}</h3>

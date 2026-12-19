@@ -1,6 +1,6 @@
 <template>
   <div :class="['border-t border-surface-3', { 'bg-surface-1': expanded }]">
-    <div v-if="player.hidden" class="px-6 py-3.5 text-left text-subtext italic">{{ $t('Hidden') }}</div>
+    <div v-if="player.hidden" class="px-6 py-3.5">&nbsp;</div>
 
     <template v-else>
       <div :class="['flex items-center gap-3 md:gap-4 px-4 md:px-6 py-3.5 cursor-pointer hover:bg-surface-1', { 'opacity-50': lowSample && !expanded }]" role="button" @click="$emit('toggle')">

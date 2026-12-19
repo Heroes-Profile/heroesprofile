@@ -68,7 +68,7 @@
             <h2 v-if="showGroupHeadings" class="text-2xl font-bold">
               {{ group.name ?? groupName(group.group) }}<span v-if="group.minGamesRequired !== null"> - {{ $t('At least :count games played', { count: group.minGamesRequired.toLocaleString('en-US') }) }}</span>
             </h2>
-            <!-- What the HP Rating and Storm League Rank columns mean, first of the buttons on the right, next to the rest -->
+            <!-- What the HP Rating, MMR and Storm League Rank columns mean, first of the buttons on the right, next to the rest -->
             <column-info v-if="groupIndex == 0 && leaderboardtype != 'Match Prediction'" class="md:ml-auto" button-class="h-12">
               <div v-if="leaderboardtype == 'SL Rank'">
                 <p class="font-bold">{{ $t('Storm League Rank') }}</p>
@@ -81,10 +81,18 @@
                   <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
                 </p>
               </div>
+              <div v-if="leaderboardtype != 'SL Rank'">
+                <p class="font-bold">{{ $t('HP :leaderboardtype Rank Tier', { leaderboardtype: $t(leaderboardtype) }) }} / {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}</p>
+                <p v-if="leaderboardtype == 'Player'">{{ $t("Player MMR is each player's overall rating in this game type, from all their games.") }}</p>
+                <p v-else-if="leaderboardtype == 'Hero'">{{ $t("Hero MMR is each player's rating on this one hero, compared with everyone else who plays it.") }}</p>
+                <p v-else-if="leaderboardtype == 'Role'">{{ $t("Role MMR is each player's rating in this role, from their games on any hero of that role.") }}</p>
+                <p v-else-if="leaderboardtype == 'Map'">{{ $t("Map MMR is each player's rating on this one map, from their games on it with any hero.") }}</p>
+                <p>{{ $t('The tier is the league that MMR falls into within the :leaderboardtype MMRs.', { leaderboardtype: $t(leaderboardtype) }) }}</p>
+              </div>
             </column-info>
             <!-- On the right beside Your HP Rating, its panel opening under it over the table. On phones it follows the group
                  heading and opens in place, pushing Your HP Rating down -->
-            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" :class="['max-md:w-full relative z-40', { 'ml-auto': leaderboardtype == 'Match Prediction', 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
+            <div v-if="groupIndex == 0 && leaderboardtype != 'SL Rank'" ref="requirementsDropdown" :class="['max-md:w-full relative z-40', { 'ml-auto': leaderboardtype == 'Match Prediction', 'md:w-[40rem] md:max-w-[calc(100vw-2rem)]': showLeaderboardRequirements }]">
               <button type="button" :class="['dropdown-head w-full h-12 bg-surface rounded px-4 text-sm font-bold flex items-center justify-between gap-3 transition-colors', showLeaderboardRequirements ? 'is-open' : 'hover:bg-surface-1']" :aria-expanded="showLeaderboardRequirements" @click="showLeaderboardRequirements = !showLeaderboardRequirements">
                 {{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" :class="['text-xs transition-transform', showLeaderboardRequirements ? '-rotate-90' : 'rotate-90']"></basil-icon>
               </button>
@@ -118,7 +126,7 @@
             <!-- Your HP Rating: a small card with the rating, games and how far from Group A; before that, the button.
                  Starts collapsed to its title; Show opens the rest over the table, like Leaderboard Requirements, so the
                  page doesn't move -->
-            <div v-if="groupIndex == 0 && showRating" class="relative w-full sm:w-[22rem]">
+            <div v-if="groupIndex == 0 && showRating" ref="ratingDropdown" class="relative w-full sm:w-[22rem]">
               <!-- The same height as the Leaderboard Requirements button beside it -->
               <div :class="['bg-surface px-5 h-12 flex items-center', ratingCardOpen ? 'rounded-t shadow-lg' : 'rounded']">
               <div class="flex flex-1 items-center justify-between gap-3">
@@ -200,12 +208,15 @@
                   <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('rating')" tabindex="0" @keydown.enter.prevent="sortTable('rating')" @keydown.space.prevent="sortTable('rating')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'rating'}]">
                     {{ $t('HP Rating') }}<sort-indicator :column="'rating'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>      
-                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
-                    {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
-                  </th> 
-                  <th v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
-                    {{ $t('HP Tier') }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
-                  </th>    
+                  <!-- Tier and MMR headers, as on the profile's MMR card; both sort by MMR. Sized to their content, so spare width goes to other columns -->
+                  <template v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">
+                    <th @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['w-[14.75rem] py-2 pl-6 pr-3 text-left text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
+                      {{ $t('HP :leaderboardtype Rank Tier', { leaderboardtype: $t(leaderboardtype) }) }}
+                    </th>
+                    <th @click="sortTable('mmr')" tabindex="0" @keydown.enter.prevent="sortTable('mmr')" @keydown.space.prevent="sortTable('mmr')" :class="['w-0 whitespace-nowrap py-2 pl-3 pr-6 text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'mmr'}]">
+                      {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}<sort-indicator :column="'mmr'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
+                    </th>
+                  </template>
                   <th @click="sortTable('games_played')" tabindex="0" @keydown.enter.prevent="sortTable('games_played')" @keydown.space.prevent="sortTable('games_played')" :class="['py-2 px-3  text-center text-sm leading-4 cursor-pointer',{ 'bg-teal text-white': sortKey === 'games_played'}]">
                     {{ $t('Games') }}<sort-indicator :column="'games_played'" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator>
                   </th>     
@@ -262,8 +273,11 @@
                     </td>
                     <td>{{ row.win_rate === null ? '-' : row.win_rate.toFixed(2) + '%' }}</td>
                     <td v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">{{ row.rating.toFixed(2) }}</td>
-                    <td v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">{{ row.mmr.toLocaleString('en-US') }}</td>
-                    <td v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'" class="px-6"><rank-tier-pill :tier="row.tier"></rank-tier-pill></td>
+                    <!-- Tier and MMR: two cells under one header, with no line between them -->
+                    <template v-if="leaderboardtype != 'Match Prediction' && leaderboardtype != 'SL Rank'">
+                      <td class="!border-r-0 pl-6"><rank-tier-pill align="left" :tier="row.tier"></rank-tier-pill></td>
+                      <td class="pr-6 font-semibold tabular-nums">{{ row.mmr.toLocaleString('en-US') }}</td>
+                    </template>
                     <td>{{ row.games_played.toLocaleString('en-US') }}</td>
 
                     <td class="py-2 px-3" v-if="(leaderboardtype === 'Player' || leaderboardtype === 'Role' || leaderboardtype === 'Map')">
@@ -424,6 +438,10 @@ export default {
     this.getData();
   },
   mounted() {
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this.handleClickOutside);
   },
   computed: {
     // leaderboard_rating_calculation.png in English; leaderboard_rating_calculation.ko.png and so on in other languages
@@ -554,6 +572,16 @@ export default {
     },
   },
   methods: {
+    // Leaderboard Requirements and Your HP Rating close on a click anywhere else
+    handleClickOutside(event) {
+      const outside = ref => ![].concat(this.$refs[ref] || []).some(el => el.contains(event.target));
+      if (this.showLeaderboardRequirements && outside('requirementsDropdown')) {
+        this.showLeaderboardRequirements = false;
+      }
+      if (this.ratingCardOpen && outside('ratingDropdown')) {
+        this.ratingCardOpen = false;
+      }
+    },
     fitTables() {
       [].concat(this.$refs.responsivetable || []).forEach(table => scaleTableToFit(table, table.parentElement));
     },

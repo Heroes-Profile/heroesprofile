@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\GameType;
 use App\Models\Map;
-use App\Models\PlayerStatsCache;
 use App\Rules\DateInputValidation;
 use App\Rules\GameMapInputValidation;
 use App\Rules\GameTypeInputValidation;
@@ -14,21 +12,11 @@ use App\Rules\HeroInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
-use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerTalentsController extends Controller
 {
-    use IncrementalPlayerCache;
-
-    // In the params hashes: a new version is a new row, built in full
-    private const TALENTS_CACHE_VERSION = 1;
-
-    private const BUILDS_CACHE_VERSION = 2;
-
     private const LEVELS = ['level_one' => 1, 'level_four' => 4, 'level_seven' => 7, 'level_ten' => 10, 'level_thirteen' => 13, 'level_sixteen' => 16, 'level_twenty' => 20];
 
     // The game types the hero picker's build list has a column for, as on /Global/Talents
@@ -36,7 +24,6 @@ class PlayerTalentsController extends Controller
 
     public function show(Request $request, $battletag, $blizz_id, $region)
     {
-
         $validationRules = [
             'battletag' => 'required|string',
             'blizz_id' => 'required|integer',
@@ -113,29 +100,6 @@ class PlayerTalentsController extends Controller
         $startDate = $request['start_date'];
         $endDate = $request['end_date'];
 
-        $filters = function ($query) use ($hero, $gameType, $season, $game_map, $startDate, $endDate) {
-            $query->where('player.hero', $hero)
-                ->whereIn('replay.game_type', $gameType)
-                ->when(! is_null($game_map), fn ($query) => $query->whereIn('replay.game_map', $game_map));
-            $this->globalDataService->applySeasonsOrDateRange($query, $season, $startDate, $endDate, 'replay.game_date');
-        };
-        $fetch = fn (?string $since, string $until) => $this->talentRows($blizz_id, $region, $filters, $since, $until);
-        $merge = fn (?array $state, $rows) => $this->addTalentCounts($state, $rows);
-
-        $paramsHash = hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'player_talents',
-            'version' => self::TALENTS_CACHE_VERSION,
-            'blizz_id' => $blizz_id,
-            'region' => $region,
-            'game_type' => $gameType,
-            'hero' => $hero,
-            'season' => $season,
-            'season_dates' => $this->seasonFilterKey($season),
-            'game_map' => $game_map,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ])));
-
         $state = $this->addTalentCounts(null, $this->analyticalDbTalentRows(
             AnalyticalDbPlayerFilters::where($blizz_id, $region, $gameType, $season, $startDate, $endDate)
             .' AND hero = '.(int) $hero
@@ -163,35 +127,6 @@ class PlayerTalentsController extends Controller
             FROM hp.games WHERE '.$where.' AND has_talents = 1
             GROUP BY game_type, '.implode(', ', array_keys(self::LEVELS)).'
             ORDER BY min(replay_id)');
-    }
-
-    /** One row per game: game type, result and the seven talents, for replays added in (since, until]. */
-    private function talentRows(int $blizz_id, int $region, callable $filters, ?string $since, string $until)
-    {
-        return DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('talents', function ($join) {
-                $join->on('talents.replayID', '=', 'replay.replayID')
-                    ->on('talents.battletag', '=', 'player.battletag');
-            })
-            ->select([
-                'replay.game_type AS game_type',
-                'player.winner AS winner',
-                'talents.level_one AS level_one',
-                'talents.level_four AS level_four',
-                'talents.level_seven AS level_seven',
-                'talents.level_ten AS level_ten',
-                'talents.level_thirteen AS level_thirteen',
-                'talents.level_sixteen AS level_sixteen',
-                'talents.level_twenty AS level_twenty',
-            ])
-            ->where('player.blizz_id', $blizz_id)
-            ->where('replay.region', $region)
-            ->tap($filters)
-            ->when(! is_null($since), fn ($query) => $query->where('replay.date_added', '>', $since))
-            ->where('replay.date_added', '<=', $until)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->get();
     }
 
     /**
@@ -346,7 +281,7 @@ class PlayerTalentsController extends Controller
 
     /**
      * Ids of the heroes the player has QM, SL or ARAM games on, all time or in the given season, with every one's
-     * builds from one query. The page only asks per hero for heroes missing from builds, so it asks for none.
+     * builds from one query.
      */
     public function getPlayerTalentBuildHeroes(Request $request)
     {
@@ -386,57 +321,7 @@ class PlayerTalentsController extends Controller
         ];
     }
 
-    /**
-     * Builds for every hero whose stored counts already include the player's latest game,
-     * read in one query, so a repeat visit only asks for the heroes with something new.
-     */
-    private function upToDateHeroBuilds(Request $request, $heroIds): array
-    {
-        if (! $this->globalDataService->usesProductionCaching() || $heroIds->isEmpty()) {
-            return [];
-        }
-
-        $heroes = $this->globalDataService->getHeroes()->keyBy('id');
-        $hashes = $heroIds->filter(fn ($heroId) => $heroes->has($heroId))
-            ->mapWithKeys(fn ($heroId) => [$this->heroBuildsParamsHash($request, $heroId) => $heroId]);
-
-        $rows = PlayerStatsCache::whereIn('params_hash', $hashes->keys())
-            ->whereNotNull('counted_until')
-            ->get();
-
-        $until = $this->globalDataService->countCutoff();
-        $oldest = $rows->min('counted_until');
-
-        if ($until && $oldest && $oldest < $until) {
-            if ($this->globalDataService->hasGamesAddedBetween((int) $request['blizz_id'], (int) $request['region'], $oldest, $until, $this->heroBuildsFilters($request))) {
-                // Only the rows already counted up to the cutoff; the page asks for the rest one by one
-                $rows = $rows->filter(fn ($row) => $row->counted_until >= $until);
-            } else {
-                // Nothing new on any hero: move old cutoffs up, as currentState() does, so the next check looks at fewer replays
-                PlayerStatsCache::whereIn('params_hash', $rows->pluck('params_hash'))
-                    ->where('counted_until', '<=', Carbon::parse($until)->subSeconds($this->cutoffRefreshSeconds)->toDateTimeString())
-                    ->update(['counted_until' => $until]);
-            }
-        }
-
-        $builds = [];
-
-        foreach ($rows as $row) {
-            $hero = $heroes[$hashes[$row->params_hash]];
-            // Heroes with no complete build still count as done: an empty entry, not a re-request
-            $builds[$hero->name] = $this->topBuilds(json_decode($row->data, true) ?? [], $hero) ?: new \stdClass;
-        }
-
-        return $builds;
-    }
-
-    /**
-     * One hero's most played build per game type, for the Talents hero picker.
-     *
-     * The cache keeps every build's [games, wins] rather than the answer, so a new game
-     * only adds its replays to the counts instead of rescanning the hero. Uploaded
-     * replays never change, so counted games never need recounting.
-     */
+    /** One hero's most played build per game type. Only /api/v1 routes here; the site gets every hero's from build/heroes */
     public function getPlayerTalentBuildHero(Request $request)
     {
         $validator = Validator::make($request->all(), $this->buildsValidationRules() + [
@@ -457,29 +342,6 @@ class PlayerTalentsController extends Controller
             AnalyticalDbPlayerFilters::where((int) $request['blizz_id'], (int) $request['region'], $this->buildsGameTypes()->keys()->all(), $request['season'])
             .' AND hero = '.(int) $hero->id
         )), $hero));
-
-        $blizz_id = (int) $request['blizz_id'];
-        $region = (int) $request['region'];
-        $paramsHash = $this->heroBuildsParamsHash($request, $hero->id);
-        $filters = $this->heroBuildsFilters($request, $hero->id);
-        $merge = fn (?array $counts, $rows) => $this->addBuildCounts($counts ?? [], $rows);
-
-        // X-Player-Cache says which path ran: miss (full count), update (new games added) or hit
-        $cacheState = 'hit';
-        $fetch = function (?string $since, string $until) use ($blizz_id, $region, $filters, &$cacheState) {
-            $cacheState = $since === null ? 'miss' : 'update';
-
-            return $this->talentRows($blizz_id, $region, $filters, $since, $until);
-        };
-
-        if (! $this->globalDataService->usesProductionCaching()) {
-            return $this->topBuilds($this->buildState($paramsHash, $blizz_id, $region, $fetch, $merge, false), $hero);
-        }
-
-        $counts = $this->currentState($paramsHash, $blizz_id, $region, $filters, $fetch, $merge)
-            ?? $this->buildState($paramsHash, $blizz_id, $region, $fetch, $merge);
-
-        return response()->json($this->topBuilds($counts, $hero))->header('X-Player-Cache', $cacheState);
     }
 
     private function buildsValidationRules(): array
@@ -496,19 +358,6 @@ class PlayerTalentsController extends Controller
     private function buildsGameTypes()
     {
         return GameType::whereIn('short_name', self::BUILDS_ALL_GAME_TYPES)->pluck('short_name', 'type_id');
-    }
-
-    /** The builds picker's game types and season, and the hero when given, on a replay ⨝ player query. */
-    private function heroBuildsFilters(Request $request, ?int $heroId = null): callable
-    {
-        $season = $request['season'];
-        $gameTypes = $this->buildsGameTypes()->keys();
-
-        return function ($query) use ($season, $gameTypes, $heroId) {
-            $query->whereIn('replay.game_type', $gameTypes)
-                ->when(! is_null($heroId), fn ($query) => $query->where('player.hero', $heroId));
-            $this->globalDataService->applySeasonsOrDateRange($query, $season, null, null, 'replay.game_date');
-        };
     }
 
     /**
@@ -584,18 +433,5 @@ class PlayerTalentsController extends Controller
         }
 
         return $returnData;
-    }
-
-    private function heroBuildsParamsHash(Request $request, int $heroId): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'talent_build_counts_hero',
-            'version' => self::BUILDS_CACHE_VERSION,
-            'blizz_id' => $request['blizz_id'],
-            'region' => $request['region'],
-            'season' => $request['season'],
-            'season_dates' => $this->seasonFilterKey($request['season']),
-            'hero' => $heroId,
-        ])));
     }
 }

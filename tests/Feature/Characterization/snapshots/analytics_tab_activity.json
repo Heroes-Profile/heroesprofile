@@ -1065,13 +1065,13 @@
             }
         ]
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "apm": "f03b1f6edfd929675abcbf0b9514f48ec1f2edf6",
-                "talent_timing": "af924803b892248ad2d181ce351b271c2c6c92d3",
-                "hero_games": "bfbbce6dce9b4b82f9b3660f797450a2bfa02573",
-                "ability_usage": "e385dd4927285d4cd7ea34ab3be00b9ab78fba39"
+                "apm": "11ba4c0de8b2975e6325349d424035cbf11b887d",
+                "talent_timing": "5d467be33000f700d411adb1682f21b3da471fd9",
+                "hero_games": "80c4d5b08d11227648a06251bbd2cc6f6c1a9cb6",
+                "ability_usage": "654a6fbf527403008279e8b9e933c25d68a00b6c"
             },
             "params": {
                 "game_types": [
@@ -1084,17 +1084,17 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "apm": "f03b1f6edfd929675abcbf0b9514f48ec1f2edf6",
-                "talent_timing": "af924803b892248ad2d181ce351b271c2c6c92d3",
-                "hero_games": "bfbbce6dce9b4b82f9b3660f797450a2bfa02573",
-                "ability_usage": "e385dd4927285d4cd7ea34ab3be00b9ab78fba39"
+                "apm": "11ba4c0de8b2975e6325349d424035cbf11b887d",
+                "talent_timing": "5d467be33000f700d411adb1682f21b3da471fd9",
+                "hero_games": "80c4d5b08d11227648a06251bbd2cc6f6c1a9cb6",
+                "ability_usage": "654a6fbf527403008279e8b9e933c25d68a00b6c"
             },
             "params": {
                 "blizz": 900010,
@@ -1107,8 +1107,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

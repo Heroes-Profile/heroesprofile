@@ -20,8 +20,6 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
     // reads analyticaldb, uncached (HandlesAsyncGlobalQueries)
     public const ANALYTICALDB_PAGE = true;
 
-    public const MINIMUM_PATCH = '2.47.0.75589';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const MAP_STATS_CACHE_VERSION = 2;
 
@@ -29,7 +27,13 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -108,34 +112,38 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
         $gameVersionIDs = SeasonGameVersion::whereIn('game_version', $gameVersion)->pluck('id')->toArray();
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
-        $leagueTier = $request['league_tier'];
-        $heroLeagueTier = $request['hero_league_tier'];
-        $roleLeagueTier = $request['role_league_tier'];
-        $heroLevel = $request['hero_level'];
-        $mirror = $request['mirror'];
-        $region = $this->globalDataService->getRegionFilterValues($request['region']);
 
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, $heroLeagueTier, $roleLeagueTier, null, $heroLevel, $mirror, $region);
+        $filters = $this->analyticalDbFilters($request, $gameVersionIDs);
+        // One row per map already
+        $filters->gameMap = null;
+        $gameType = $filters->gameType;
+        // None by in-game rank, as Hero Stats
+        $groupSizeWhere = $request['rank_source'] === 'sl' ? '' : $this->groupSizeWhere($request['groupsize']);
         $heroWhere = $hero ? ' AND hero = '.(int) $hero : '';
 
         $data = $this->withNames(AnalyticalDb::rows(
-            'SELECT hero AS hero_id, winner AS win_loss, game_map AS map_id, count() AS games_played FROM hp.games WHERE '.$filters->where().$heroWhere.' GROUP BY hero, game_map, winner'
+            'SELECT hero AS hero_id, winner AS win_loss, game_map AS map_id, count() AS games_played FROM hp.games WHERE '.$filters->where().$groupSizeWhere.$heroWhere.' GROUP BY hero, game_map, winner'
         ));
 
-        $gamesPlayedPerMap = AnalyticalDb::rows(
-            'SELECT game_map, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY game_map'
-        );
+        // Bans are per game, so a group size gets none, as Hero Stats
+        $gamesPlayedPerMap = collect();
+        $banData = collect();
+        if ($groupSizeWhere === '') {
+            $gamesPlayedPerMap = AnalyticalDb::rows(
+                'SELECT game_map, count() AS games_played FROM hp.games WHERE '.$filters->where().' GROUP BY game_map'
+            );
 
-        // the calculator gave every player of the game 0.1 of each ban; ban_total, not bans: that alias would replace the column in ARRAY JOIN
-        $banHeroWhere = $hero ? ' AND ban.hero = '.(int) $hero : '';
-        $banData = $this->withNames(AnalyticalDb::rows(
-            'SELECT ban.hero AS hero_id, game_map AS map_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' AND ban.hero != 0'.$banHeroWhere.' GROUP BY hero_id, map_id'
-        ))->map(function ($row) {
-            $row->bans = $row->ban_total;
+            // the calculator gave every player of the game 0.1 of each ban; ban_total, not bans: that alias would replace the column in ARRAY JOIN
+            $banSummary = $filters->summaryWhere(bans: true);
+            $banData = $this->withNames(AnalyticalDb::rows($banSummary !== null
+                ? "SELECT hero AS hero_id, game_map AS map_id, sum(bans) AS ban_total FROM hp.global_bans WHERE $banSummary".($hero ? ' AND hero = '.(int) $hero : '').' GROUP BY hero, game_map'
+                : 'SELECT ban.hero AS hero_id, game_map AS map_id, count() * 0.1 AS ban_total FROM hp.games ARRAY JOIN bans AS ban WHERE '.$filters->where(mirror: false, bans: true).' AND ban.hero != 0'.($hero ? ' AND ban.hero = '.(int) $hero : '').' GROUP BY hero_id, map_id'
+            ))->map(function ($row) {
+                $row->bans = $row->ban_total;
 
-            return $row;
-        });
+                return $row;
+            });
+        }
 
         // The hero's win rate on each map over the previous period, with the same filters
         $changeData = null;
@@ -144,7 +152,7 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
             $previous = clone $filters;
             $previous->gameVersionIDs = $previousIds;
             $changeData = AnalyticalDb::rows(
-                'SELECT game_map, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games WHERE '.$previous->where().$heroWhere.' GROUP BY game_map'
+                'SELECT game_map, countIf(winner = 1) / count() * 100 AS win_rate FROM hp.games WHERE '.$previous->where().$groupSizeWhere.$heroWhere.' GROUP BY game_map'
             )->keyBy('game_map');
         }
 
@@ -188,6 +196,7 @@ class GlobalHeroMapStatsController extends GlobalsInputValidationController
             $request['hero_level'],
             $request['mirror'],
             $this->globalDataService->getRegionFilterValues($request['region']),
+            mapLeagueTier: $request['map_league_tier'],
         );
 
         $data = AnalyticalDb::rows(

@@ -7,7 +7,6 @@ use App\Models\Hero;
 use App\Models\Map;
 use App\Services\AnalyticsQueryService;
 use App\Services\AnalyticsSampleService;
-use App\Services\AnalyticsService;
 use App\Services\Twitch\TwitchExtensionManifest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\FeatureTestCase;
 use Tests\Support\CopiesGamesToAnalyticalDb;
-use Tests\Support\FakeBigQuery;
+use Tests\Support\FakeAnalyticsQueries;
 
 /**
  * The app's own artisan commands. Each one that writes is pointed at a temp directory, so a run
@@ -131,13 +130,13 @@ class ArtisanCommandsTest extends FeatureTestCase
         (fn () => self::$manifest = null)->bindTo(null, TwitchExtensionManifest::class)();
     }
 
-    public function test_the_analytics_sample_is_captured_from_bigquery_and_the_replay_viewer(): void
+    public function test_the_analytics_sample_is_captured_from_the_tabs_and_the_replay_viewer(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
         config(['analytics.sample.blizz_id' => 67280, 'analytics.sample.region' => 1, 'analytics.sample.maps' => ['Battlefield of Eternity']]);
 
         // Every tab answered with its real rows
-        $bigQuery = new FakeBigQuery(app(AnalyticsService::class));
+        $bigQuery = new FakeAnalyticsQueries;
         foreach (File::files(__DIR__.'/../../Fixtures/analytics-bigquery') as $file) {
             $bigQuery->rows += json_decode(File::get($file->getPathname()), true);
         }
@@ -145,7 +144,7 @@ class ArtisanCommandsTest extends FeatureTestCase
 
         // The sample game's document, and the game as the site stores it
         $doc = File::get(__DIR__.'/../../Fixtures/analytics-replay/66135342.json.gz');
-        Storage::fake('gcs-analytics')->put('doc/66135342.json.gz', $doc);
+        Storage::fake('gcs-analytics')->put('game/66135342.json.gz', $doc);
         $parsed = json_decode(gzdecode($doc), true);
         $db = DB::connection('heroesprofile');
         $db->table('replay')->insert(['replayID' => 66135342, 'game_type' => 5, 'game_date' => '2026-10-18 21:35:23', 'game_length' => $parsed['length_s'],
@@ -156,8 +155,8 @@ class ArtisanCommandsTest extends FeatureTestCase
             $db->table('player')->insert(['replayID' => 66135342, 'blizz_id' => $player['blizz_id'], 'battletag' => 0, 'hero' => $hero->id,
                 'hero_level' => 20, 'team' => $player['team'], 'winner' => $player['team'] === 0 ? 1 : 0]);
         }
-        $db->table('replay_deep')->insert(['replayID' => 66135342, 'extract_v' => $parsed['extract_v'], 'loaded_at' => '2026-11-06 00:00:00']);
         $this->copyGamesToAnalyticalDb([66135342]);
+        $this->giveGamesAnalytics([66135342], $parsed['extract_v']);
 
         // Writes to a temp directory instead of resources/analytics-sample, and only clears that
         $directory = $this->temp;

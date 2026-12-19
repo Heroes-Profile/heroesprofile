@@ -30,8 +30,6 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
         20 => 'level_twenty',
     ];
 
-    public const MINIMUM_PATCH = '2.55.12.94786';
-
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const MATCHUP_TALENTS_CACHE_VERSION = 2;
 
@@ -39,7 +37,13 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
     {
         $validationRules = $this->globalValidationRulesURLParam($request['timeframe_type'], $request['timeframe']);
 
-        $validator = Validator::make($request->all(), $validationRules);
+        // The URL carries group sizes comma-joined.
+        $input = $request->all();
+        if (isset($input['group_size']) && is_string($input['group_size'])) {
+            $input['group_size'] = explode(',', $input['group_size']);
+        }
+
+        $validator = Validator::make($input, $validationRules);
 
         if ($validator->fails()) {
             if (config('app.env') === 'production') {
@@ -156,9 +160,6 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
     {
         $hero = $this->globalDataService->getHeroFilterValue($request['hero']);
         $allyEnemy = $this->globalDataService->getHeroes()->keyBy('name')[$request['ally_enemy']]->id;
-        $gameType = $this->globalDataService->getGameTypeFilterValues($request['game_type']);
-        $leagueTier = $request['league_tier'];
-        $gameMap = $this->globalDataService->getGameMapFilterValues($request['game_map']);
         $type = $request['type'];
         $talentView = $request['talent_view'];
         $gameVersion = $this->globalDataService->getTimeframeFilterValues($request['timeframe_type'], $request['timeframe']);
@@ -170,15 +171,17 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
             $allyEnemy = $temp;
         }
 
-        // The calculator kept only non-mirror players for the talent rows; hero level, region and the other tiers were never stored
-        $filters = new AnalyticalDbGlobalFilters($gameVersionIDs, $gameType, $leagueTier, gameMap: $gameMap, mirror: 0);
+        // No mirror picked means non-mirror only, as the calculator kept
+        $filters = $this->analyticalDbFilters($request, $gameVersionIDs);
+        // The listed hero's player rows
+        $groupSize = $this->groupSizeWhere($request['groupsize']);
         $column = $type === 'Ally' ? 'allies' : 'enemies';
 
-        [$firstHeroWinRateData, $matchupGames] = $this->calculateWinRateData($filters, $hero, $allyEnemy, $column);
+        [$firstHeroWinRateData, $matchupGames] = $this->calculateWinRateData($filters, $groupSize, $hero, $allyEnemy, $column);
         $secondHeroWinRate = $type == 'Ally' ? round($firstHeroWinRateData, 2) : round(100 - $firstHeroWinRateData, 2);
         $firstHeroWinRateData = round($firstHeroWinRateData, 2);
 
-        $allData = $this->analyticalDbTalents($filters, $hero, $allyEnemy, $column);
+        $allData = $this->analyticalDbTalents($filters, $groupSize, $hero, $allyEnemy, $column);
 
         $data = $allData->filter(function ($item) {
             return is_array($item) && isset($item['win_loss']) && isset($item['level']) && isset($item['talent']);
@@ -221,7 +224,7 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
      * The hero's picks per talent tier with the other hero on its team (allies) or the other team (enemies),
      * counted once per pair like the calculator's rows; tiers with no talent were skipped.
      */
-    private function analyticalDbTalents(AnalyticalDbGlobalFilters $filters, $hero, $allyEnemy, string $column)
+    private function analyticalDbTalents(AnalyticalDbGlobalFilters $filters, string $groupSize, $hero, $allyEnemy, string $column)
     {
         $tiers = implode(', ', array_map(fn ($level, $col) => "($level, ifNull($col, 0))", array_keys(self::TALENT_LEVELS), self::TALENT_LEVELS));
         $other = AnalyticalDb::ints($allyEnemy);
@@ -230,7 +233,7 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
         $rows = AnalyticalDb::rows(
             "SELECT winner AS win_loss, t.1 AS talent_level, t.2 AS talent, sum(countEqual($column, $other)) AS games_played
              FROM hp.games ARRAY JOIN [$tiers] AS t
-             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." AND has($column, $other) AND t.2 != 0
+             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero).$groupSize." AND has($column, $other) AND t.2 != 0
              GROUP BY win_loss, talent_level, talent ORDER BY talent_level, talent, win_loss"
         );
 
@@ -246,13 +249,13 @@ class GlobalHeroMatchupsTalentsController extends GlobalsInputValidationControll
     }
 
     // [win rate, games] for the hero in this matchup
-    private function calculateWinRateData(AnalyticalDbGlobalFilters $filters, $hero, $allyEnemy, string $column)
+    private function calculateWinRateData(AnalyticalDbGlobalFilters $filters, string $groupSize, $hero, $allyEnemy, string $column)
     {
         $other = AnalyticalDb::ints($allyEnemy);
 
         $data = AnalyticalDb::rows(
             "SELECT winner AS win_loss, sum(countEqual($column, $other)) AS games_played FROM hp.games
-             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero)." AND has($column, $other) GROUP BY win_loss"
+             WHERE ".$filters->where().' AND hero = '.AnalyticalDb::ints($hero).$groupSize." AND has($column, $other) GROUP BY win_loss"
         );
 
         $wins = 0;

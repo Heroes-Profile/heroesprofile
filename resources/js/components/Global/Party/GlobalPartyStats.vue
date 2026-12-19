@@ -5,7 +5,16 @@
     <!-- As Hero Stats: the heading with the filters beside it -->
     <player-page-top>
       <template #heading>
-        <page-heading scope="Global" heading="Party Statistics" subheading="Win rates by party size"></page-heading>
+        <page-heading scope="Global" heading="Party Statistics" subheading="Win rates by party size">
+          <template v-if="isSLRank" #headingInfo>
+            <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+              <p class="font-normal">
+                {{ $t("In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.") }}
+                <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">How rank reading works</a>
+              </p>
+            </round-image>
+          </template>
+        </page-heading>
       </template>
       <filters 
         :onFilter="filterData" 
@@ -22,8 +31,12 @@
         :playerrankinput="playerrank"
         :herorankinput="herorank"
         :rolerankinput="rolerank"
+        :maprankinput="maprank"
         :teamonepartyinput="teamoneparty"      
-        :teamtwopartyinput="teamtwoparty"      
+        :teamtwopartyinput="teamtwoparty"
+        :mirrormatchinput="mirrormatch"
+        :ranksourceinput="ranksource"
+        :slrankinput="slrank"
 
         :gametypedefault="gametypedefault"
         :includetimeframe="true"
@@ -35,8 +48,11 @@
         :includeplayerrank="true"
         :includeherorank="true"
         :includerolerank="true"
+        :includemaprank="true"
         :includeteamoneparty="true"
         :includeteamtwoparty="true"
+        :includemirror="true"
+        :includeranksource="true"
         :advancedfiltering="advancedfiltering"
         >
       </filters>
@@ -108,7 +124,10 @@ import { toRaw } from 'vue';
       playerrank: null,
       herorank: null,
       rolerank: null,
+      maprank: null,
       mirrormatch: 0,
+      ranksource: 'hp',
+      slrank: null,
       heropartysize: null,
       teamoneparty: null,
       teamtwoparty: null,
@@ -128,6 +147,9 @@ import { toRaw } from 'vue';
   mounted() {
   },
   computed: {
+    isSLRank() {
+      return this.ranksource === 'sl';
+    },
     patchNotesUrl() {
       if (this.timeframetype !== 'minor' || !this.timeframe || this.timeframe.length !== 1) {
         return null;
@@ -162,7 +184,10 @@ import { toRaw } from 'vue';
           league_tier: this.playerrank,
           hero_league_tier: this.herorank,
           role_league_tier: this.rolerank,
+          map_league_tier: this.maprank,
           mirror: this.mirrormatch,
+          rank_source: this.isSLRank ? 'sl' : null,
+          sl_rank: this.isSLRank ? this.slrank : null,
           teamoneparty: this.teamoneparty,
           teamtwoparty: this.teamtwoparty,
         },
@@ -202,8 +227,11 @@ import { toRaw } from 'vue';
       this.playerrank = filteredData.multi["HP Player Rank"] ? Array.from(filteredData.multi["HP Player Rank"]) : null;
       this.herorank = filteredData.multi["HP Hero Rank"] ? Array.from(filteredData.multi["HP Hero Rank"]) : null;
       this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
+      this.maprank = filteredData.multi["HP Map Rank"] ? Array.from(filteredData.multi["HP Map Rank"]) : null;
       this.mirrormatch = filteredData.single["Mirror Matches"] ? filteredData.single["Mirror Matches"] : this.mirrormatch;
-      
+      this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
+      this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
+
       //this.heropartysize = filteredData.single["Hero Party Size"] ? filteredData.single["Hero Party Size"] : null;
       
       this.teamoneparty = filteredData.single["Team One Party"] ? filteredData.single["Team One Party"] : null;
@@ -242,6 +270,10 @@ import { toRaw } from 'vue';
         queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
       }
 
+      if(this.maprank){
+        queryString += `&map_league_tier=${this.convertRankIDtoName(this.maprank)}`;
+      }
+
       if(this.teamoneparty){
         queryString += `&teamoneparty=${this.teamoneparty}`;
       }
@@ -249,6 +281,16 @@ import { toRaw } from 'vue';
       if(this.teamtwoparty){
         queryString += `&teamtwoparty=${this.teamtwoparty}`;
       }
+
+      if(this.isSLRank){
+        queryString += `&rank_source=sl`;
+
+        if(this.slrank){
+          queryString += `&sl_rank=${this.slrank}`;
+        }
+      }
+
+      queryString += `&mirror=${this.mirrormatch}`;
 
       const currentUrl = window.location.href;
       let currentPath = window.location.pathname;
@@ -329,12 +371,38 @@ import { toRaw } from 'vue';
         });
       }
 
+      if (this.urlparameters["map_league_tier"]) {
+        this.maprank = this.urlparameters["map_league_tier"]
+        .split(',')
+        .map(tierName => {
+            const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+            const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+            return tier?.code;
+        });
+      }
+
       if(this.urlparameters["teamoneparty"]){
         this.teamoneparty = this.urlparameters["teamoneparty"];
       }
 
       if(this.urlparameters["teamtwoparty"]){
         this.teamtwoparty = this.urlparameters["teamtwoparty"];
+      }
+
+      if (this.urlparameters["mirror"]) {
+        this.mirrormatch = this.urlparameters["mirror"];
+      }
+
+      if (this.urlparameters["rank_source"]) {
+        this.ranksource = this.urlparameters["rank_source"];
+      }
+
+      if (this.isSLRank) {
+        this.gametype = ['sl'];
+      }
+
+      if (this.urlparameters["sl_rank"] && this.isSLRank) {
+        this.slrank = this.urlparameters["sl_rank"].split(',');
       }
 
     },

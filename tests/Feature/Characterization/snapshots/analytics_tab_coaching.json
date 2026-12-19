@@ -6500,17 +6500,17 @@
             }
         ]
     },
-    "bigquery": [
+    "queries": [
         {
             "queries": {
-                "v": "cc6888d2389f8cf3a196d934c74982618b53bdc2"
+                "v": "f5cc9176f399a44b33c9c462327b3385673c3762"
             },
             "params": []
         },
         {
             "queries": {
-                "signals": "bf8375a31dbd3ddcf82de0ff9f736df423e21fb4",
-                "compare": "f520e6729e658802afa7acaf0de8eb1f504a6129"
+                "signals": "e6d5c32ed6561979e506a343841a48779ee81d82",
+                "compare": "09a908ed671dca7a3a0cd6b4e47c36e4b4edf0e9"
             },
             "params": {
                 "game_types": [
@@ -6523,18 +6523,18 @@
                 "blizz": 0,
                 "region": 0,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
                 "layer": "global"
             }
         },
         {
             "queries": {
-                "not_yet": "7fd63d45386584135fa6a74543d2101b1fbec5de",
-                "mine": "9d8647027bf08e8b2f026475193dd540d91122bb",
-                "recent": "125f6775ccc3a6a1feaefd41fb09c75792bb8b44",
-                "events": "0fcae694130831ffd7d90253629d34c42e8a4aec",
-                "last_events": "d3905f915bdb6c08103600dfb0169f9ed8c5e6ee"
+                "not_yet": "d6598400611f17b23913fa00ec5fdda62e22d9a4",
+                "mine": "00abec57280b833fe5499c84245df00436e35bcb",
+                "recent": "010071007e215af19877c946ca997012f2af3400",
+                "events": "2ba4d0bb5f83467744d8ec2b8dbcee6cdb4fe9a7",
+                "last_events": "17001639a5cc45101e63c51ac8422c890e180862"
             },
             "params": {
                 "blizz": 900010,
@@ -6547,8 +6547,10 @@
                 ],
                 "hero": 80,
                 "cutover": "2026-10-02 16:00:01",
-                "sample": 50,
+                "sample": 100,
                 "replay": 0,
+                "from_replay": 0,
+                "only": [],
                 "layer": "mine"
             }
         }

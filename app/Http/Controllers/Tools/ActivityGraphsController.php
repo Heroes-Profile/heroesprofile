@@ -7,6 +7,7 @@ use App\Rules\GameTypeInputValidation;
 use App\Rules\RegionInputValidation;
 use App\Support\AnalyticalDb;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
@@ -24,6 +25,12 @@ class ActivityGraphsController extends GlobalsInputValidationController
 
     // How many previous months the current-month projection is based on.
     private const PROJECTION_MONTHS = 3;
+
+    // Months per backfill query, so each stays inside the site's per-query time limit.
+    private const BACKFILL_CHUNK_MONTHS = 12;
+
+    // A request finding the same filter already being backfilled waits this long for it.
+    private const BACKFILL_LOCK_SECONDS = 300;
 
     public function show(Request $request)
     {
@@ -70,14 +77,7 @@ class ActivityGraphsController extends GlobalsInputValidationController
         $now = Carbon::now();
         $firstUnsettled = $now->copy()->subDays(self::SETTLE_DAYS)->startOfMonth();
 
-        $cached = $cache->get($allCacheKey, []);
-        $settled = $this->appendSettledMonths($cache, $cached, $firstUnsettled, $gameType, $region, $filterHash);
-
-        if (count($settled) !== count($cached)) {
-            $cache->forever($allCacheKey, $settled);
-        }
-
-        $result = $settled;
+        $result = $this->settledMonths($cache, $allCacheKey, $firstUnsettled, $gameType, $region, $filterHash);
 
         $month = $firstUnsettled->copy();
         while ($month->lessThanOrEqualTo($now)) {
@@ -133,32 +133,95 @@ class ActivityGraphsController extends GlobalsInputValidationController
         return $ids;
     }
 
-    private function appendSettledMonths($cache, array $settled, Carbon $firstUnsettled, ?array $gameType, ?array $region, string $filterHash): array
+    private function settledMonths($cache, string $allCacheKey, Carbon $firstUnsettled, ?array $gameType, ?array $region, string $filterHash): array
     {
         $cutoff = $firstUnsettled->format('Y-m');
-        $settled = array_values(array_filter($settled, fn ($row) => $row['x_label'] < $cutoff));
+        $read = fn () => array_values(array_filter($cache->get($allCacheKey, []), fn ($row) => $row['x_label'] < $cutoff));
 
-        $month = empty($settled)
+        $settled = $read();
+        if (! $this->firstMissingMonth($settled)->lessThan($firstUnsettled)) {
+            return $settled;
+        }
+
+        $backfill = function (array $settled) use ($cache, $allCacheKey, $firstUnsettled, $gameType, $region, $filterHash) {
+            $filled = $this->appendSettledMonths($cache, $settled, $firstUnsettled, $gameType, $region, $filterHash);
+            if (count($filled) !== count($settled)) {
+                $cache->forever($allCacheKey, $filled);
+            }
+
+            return $filled;
+        };
+
+        // A second request for the same filter waits for the first one's backfill instead of running it again.
+        try {
+            return $cache->lock($allCacheKey.'|backfill', self::BACKFILL_LOCK_SECONDS)
+                ->block(self::BACKFILL_LOCK_SECONDS, fn () => $backfill($read()));
+        } catch (LockTimeoutException) {
+            return $backfill($settled);
+        }
+    }
+
+    private function firstMissingMonth(array $settled): Carbon
+    {
+        return empty($settled)
             ? Carbon::parse(self::START_DATE)->startOfMonth()
             : Carbon::parse(end($settled)['x_label'].'-01')->startOfMonth()->addMonth();
+    }
 
-        while ($month->lessThan($firstUnsettled)) {
-            $monthKey = $month->format('Y-m');
-            $cacheKey = 'ActivityGraph|UniquePlayersByMonth|'.$monthKey.'|'.$filterHash;
+    private function appendSettledMonths($cache, array $settled, Carbon $firstUnsettled, ?array $gameType, ?array $region, string $filterHash): array
+    {
+        $keys = [];
+        for ($month = $this->firstMissingMonth($settled); $month->lessThan($firstUnsettled); $month->addMonth()) {
+            $keys[$month->format('Y-m')] = 'ActivityGraph|UniquePlayersByMonth|'.$month->format('Y-m').'|'.$filterHash;
+        }
 
-            $count = $cache->rememberForever($cacheKey, function () use ($month, $gameType, $region) {
-                return $this->queryUniquePlayersForMonth($month, $gameType, $region);
-            });
+        if (empty($keys)) {
+            return $settled;
+        }
 
+        $cachedCounts = $cache->many(array_values($keys));
+        $counts = [];
+        foreach ($keys as $monthKey => $cacheKey) {
+            if ($cachedCounts[$cacheKey] !== null) {
+                $counts[$monthKey] = (int) $cachedCounts[$cacheKey];
+            }
+        }
+
+        $missing = array_keys(array_diff_key($keys, $counts));
+        foreach (array_chunk($missing, self::BACKFILL_CHUNK_MONTHS) as $chunk) {
+            $fetched = $this->queryUniquePlayersByMonth($chunk, $gameType, $region);
+
+            foreach ($chunk as $monthKey) {
+                $counts[$monthKey] = $fetched[$monthKey] ?? 0;
+                $cache->forever($keys[$monthKey], $counts[$monthKey]);
+            }
+        }
+
+        foreach (array_keys($keys) as $monthKey) {
             $settled[] = [
                 'x_label' => $monthKey,
-                'unique_players' => $count,
+                'unique_players' => $counts[$monthKey],
             ];
-
-            $month->addMonth();
         }
 
         return $settled;
+    }
+
+    /**
+     * Unique players for each of $months ('Y-m', ascending) in one query over their range.
+     *
+     * @return array<string, int>
+     */
+    private function queryUniquePlayersByMonth(array $months, ?array $gameType, ?array $region): array
+    {
+        $start = Carbon::parse($months[0].'-01')->startOfMonth();
+        $end = Carbon::parse(end($months).'-01')->endOfMonth();
+
+        return AnalyticalDb::rows(
+            "SELECT formatDateTime(toStartOfMonth(game_date), '%Y-%m') AS month, uniqExact(battletag) AS players"
+            .' FROM hp.games WHERE '.$this->filterWhere($start, $end, $gameType, $region)
+            .' GROUP BY month'
+        )->pluck('players', 'month')->map(fn ($players) => (int) $players)->all();
     }
 
     private function queryUniquePlayersForMonth(Carbon $month, ?array $gameType, ?array $region): int
@@ -168,6 +231,11 @@ class ActivityGraphsController extends GlobalsInputValidationController
 
     private function queryUniquePlayers(Carbon $start, Carbon $end, ?array $gameType, ?array $region): int
     {
+        return (int) AnalyticalDb::rows('SELECT uniqExact(battletag) AS players FROM hp.games WHERE '.$this->filterWhere($start, $end, $gameType, $region))->first()->players;
+    }
+
+    private function filterWhere(Carbon $start, Carbon $end, ?array $gameType, ?array $region): string
+    {
         $where = "game_date BETWEEN '".$start->toDateTimeString()."' AND '".$end->toDateTimeString()."'";
         if (! is_null($gameType)) {
             $where .= $gameType ? ' AND game_type IN ('.AnalyticalDb::ints($gameType).')' : ' AND 0';
@@ -176,6 +244,6 @@ class ActivityGraphsController extends GlobalsInputValidationController
             $where .= $region ? ' AND region IN ('.AnalyticalDb::ints($region).')' : ' AND 0';
         }
 
-        return (int) AnalyticalDb::rows('SELECT uniqExact(battletag) AS players FROM hp.games WHERE '.$where)->first()->players;
+        return $where;
     }
 }

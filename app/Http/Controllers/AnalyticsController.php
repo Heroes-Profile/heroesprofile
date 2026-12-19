@@ -115,7 +115,7 @@ class AnalyticsController extends Controller
         return view('Analytics.analytics')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'battletag' => explode('#', (string) $user->battletag)[0],
-            'status' => $this->analytics->status((int) $user->blizz_id, (int) $user->region) + ['free' => $this->analytics->freeGames($user, $access)],
+            'status' => $this->analytics->status((int) $user->blizz_id, (int) $user->region, $this->analytics->gameLimit($user, $access)),
             'filters' => $this->globalDataService->getFilterData(),
             // Full hero rows (portraits, roles) for the Ability usage hero picker
             'heroes' => $this->globalDataService->getHeroes(),
@@ -130,6 +130,7 @@ class AnalyticsController extends Controller
             'trialStage' => $access['trial_stage'],
             'locked' => $locked,
             'patreonLinked' => (bool) $user->patreonAccount,
+            'backfillNotice' => (bool) config('analytics.backfill_notice'),
         ]);
     }
 
@@ -141,43 +142,21 @@ class AnalyticsController extends Controller
         return response()->json(['started' => $this->analytics->startTrial($user)]);
     }
 
-    public function status(): JsonResponse
-    {
-        $user = $this->allowedUser();
-
-        return response()->json($this->analytics->status((int) $user->blizz_id, (int) $user->region) + ['free' => $this->analytics->freeGames($user)]);
-    }
-
-    public function request(): JsonResponse
-    {
-        $user = $this->allowedUser();
-        $free = $this->analytics->freeGames($user);
-
-        // Out of free games still updates older-version games
-        $result = $this->analytics->request((int) $user->blizz_id, (int) $user->region, $free['left'] ?? null);
-        if ($free) {
-            $this->analytics->useFreeGames($user, $result['queued']);
-        }
-        if ($free && $free['left'] === 0 && $result['updated'] === 0 && ! $result['already_requested']) {
-            $result['limit_reached'] = true;
-        }
-
-        return response()->json($result);
-    }
-
     public function data(Request $request, string $tab): JsonResponse
     {
         $user = $this->allowedUser();
         abort_unless($tab === 'games' || $tab === 'ability' || in_array($tab, AnalyticsQueryService::TABS, true), 404);
+        // Without a subscription, the newest analytics.free_games games
+        $fromReplay = $this->analytics->fromReplay((int) $user->blizz_id, (int) $user->region, $this->analytics->gameLimit($user));
 
         // One game: every tab for that game alone, against the same hero, map and mode
         $game = null;
         if ($request->filled('game') && $tab !== 'games') {
             $replayId = (int) $request->validate(['game' => ['integer', 'min:1']])['game'];
             $game = $this->replays->game((int) $user->blizz_id, (int) $user->region, $replayId);
-            abort_unless($game, 404);
-            // Coaching, Sessions, Positioning and Objectives only have it after the nightly job
-            $game['in_nightly'] = isset($this->queries->nightlyReplays((int) $user->blizz_id, (int) $user->region)[$replayId]);
+            abort_unless($game && $replayId >= $fromReplay, 404);
+            // Coaching, Sessions, Positioning and Objectives have it once the coaching tables take it in
+            $game['in_nightly'] = isset($this->queries->coachingReplays((int) $user->blizz_id, (int) $user->region)[$replayId]);
         }
 
         // No selection arrives as an empty list; that means "all", not an invalid value
@@ -216,15 +195,16 @@ class AnalyticsController extends Controller
             ]);
 
             return response()->json(['timeline' => $this->queries->abilityTimeline(
-                (int) $user->blizz_id, (int) $user->region, $filters, (int) $ability['ability_hero'], $ability['ability_id']
+                (int) $user->blizz_id, (int) $user->region, $filters, (int) $ability['ability_hero'], $ability['ability_id'], $fromReplay
             )]);
         }
 
         if ($tab === 'games') {
-            return response()->json(['games' => $this->replays->games((int) $user->blizz_id, (int) $user->region, $filters, $this->queries->nightlyReplays((int) $user->blizz_id, (int) $user->region))]);
+            return response()->json(['games' => $this->replays->games((int) $user->blizz_id, (int) $user->region, $filters,
+                $this->queries->coachingReplays((int) $user->blizz_id, (int) $user->region), $fromReplay)]);
         }
 
-        $data = $this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters);
+        $data = $this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters, $fromReplay);
         if (isset($data['ability_usage'])) {
             $data['ability_usage'] = app(LocalizedGameStrings::class)->localizeAnalyticsAbilities($data['ability_usage'], App::getLocale());
         }
@@ -232,9 +212,7 @@ class AnalyticsController extends Controller
         return response()->json($game ? $data + ['game' => $game] : $data);
     }
 
-    // The replay viewer: any season game for any Battle.net login (no allowlist), processed on demand.
-    // The page opens straight away and the viewer waits for the game to be ready, starting its
-    // processing if nobody has yet
+    // The replay viewer: any season game with analytics, for any Battle.net login (no allowlist)
     public function replay(Request $request, int $replayID): View
     {
         $user = $this->loggedInUser();
@@ -267,34 +245,6 @@ class AnalyticsController extends Controller
             'ready' => $this->replays->isReady($replayID),
             'current' => $version !== null && $version >= (int) config('analytics.latest_extract_v'),
         ]);
-    }
-
-    // Counts against the free allowance for anyone without a subscription; a game that's already ready doesn't
-    public function replayProcess(int $replayID): JsonResponse
-    {
-        $user = $this->loggedInUser();
-        abort_unless($this->replays->isSeasonGame($replayID), 404);
-
-        $free = $this->analytics->freeGames($user);
-        if ($free && $free['left'] === 0 && ! $this->replays->isReady($replayID)) {
-            return response()->json(['queued' => false, 'limit_reached' => true, 'limit' => $free['limit']]);
-        }
-
-        $queued = $this->replays->process($replayID);
-        if ($queued && $free) {
-            $this->analytics->useFreeGames($user, 1);
-        }
-
-        return response()->json(['queued' => $queued]);
-    }
-
-    // A game from an older version, reprocessed for what later versions added; free
-    public function replayUpdate(int $replayID): JsonResponse
-    {
-        $this->loggedInUser();
-        abort_unless($this->replays->isSeasonGame($replayID), 404);
-
-        return response()->json(['queued' => $this->replays->update($replayID)]);
     }
 
     public function replayData(int $replayID): JsonResponse

@@ -64,7 +64,6 @@ use App\Http\Controllers\Tools\RandomizeMeController;
 use App\Http\Controllers\TwitchPageController;
 use App\Http\Controllers\UploadController;
 use App\Http\Controllers\XalatathRecapController;
-use App\Support\ClassicDesign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -203,17 +202,13 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('Analytics/Sample/Match/Single/Data', [AnalyticsController::class, 'sampleReplayData'])->middleware(['throttle:30,1', 'localizeGameStrings']);
     Route::get('Analytics/Sample/Match/Single/Performance', [AnalyticsController::class, 'sampleReplayPerformance'])->middleware('throttle:30,1');
     Route::middleware('ensureBattlenetAuth')->group(function () {
-        Route::get('Analytics/Status', [AnalyticsController::class, 'status'])->middleware('throttle:60,1');
         Route::post('Analytics/Trial', [AnalyticsController::class, 'startTrial'])->middleware('throttle:10,1');
-        Route::post('Analytics/Request', [AnalyticsController::class, 'request'])->middleware('throttle:10,1');
         Route::post('Analytics/Data/{tab}', [AnalyticsController::class, 'data'])->whereAlpha('tab')->middleware(['throttle:60,1', 'localizeGameStrings']);
         Route::get('Analytics/Match/Single/{replayID}/Replay', [AnalyticsController::class, 'replay'])->whereNumber('replayID');
         Route::get('Analytics/Match/Single/{replayID}/{section?}', [AnalyticsController::class, 'showMatch'])->whereNumber('replayID')->where('section', AnalyticsController::MATCH_SECTION_PATTERN);
         Route::get('Analytics/Match/Single/{replayID}/Data', [AnalyticsController::class, 'replayData'])->whereNumber('replayID')->middleware(['throttle:30,1', 'localizeGameStrings']);
         Route::get('Analytics/Match/Single/{replayID}/Performance', [AnalyticsController::class, 'replayPerformance'])->whereNumber('replayID')->middleware('throttle:30,1');
         Route::get('Analytics/Match/Single/{replayID}/Status', [AnalyticsController::class, 'replayStatus'])->whereNumber('replayID')->middleware('throttle:60,1');
-        Route::post('Analytics/Match/Single/{replayID}/Process', [AnalyticsController::class, 'replayProcess'])->whereNumber('replayID')->middleware('throttle:10,1');
-        Route::post('Analytics/Match/Single/{replayID}/Update', [AnalyticsController::class, 'replayUpdate'])->whereNumber('replayID')->middleware('throttle:10,1');
     });
 
     // The old addresses, from before the rename
@@ -221,13 +216,11 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('DeepAnalytics/Replay/{replayID}', fn (string $replayID) => redirect('/Analytics/Match/Single/'.$replayID.'/Replay', 301))->whereNumber('replayID');
 
     // Player data
-    // Player pages: the classic design (old.* hosts) on the V1 controllers, the redesign on V2. Picked when the routes
-    // load, so this needs the routes uncached (no route:cache). A page whose controller didn't change has no V2 copy and
-    // uses the V1 one on both
+    // Player pages on V2 for both designs. A page whose controller has no V2 copy uses the V1 one
     $player = function (string $controller) {
         $v2 = 'App\\Http\\Controllers\\V2\\Player\\'.$controller;
 
-        return ! ClassicDesign::active() && class_exists($v2) ? $v2 : 'App\\Http\\Controllers\\V1\\Player\\'.$controller;
+        return class_exists($v2) ? $v2 : 'App\\Http\\Controllers\\V1\\Player\\'.$controller;
     };
 
     Route::get('Player/{battletag}/{blizz_id}/{region}', [$player('PlayerController'), 'show'])->middleware('checkIfPrivateProfilePage');

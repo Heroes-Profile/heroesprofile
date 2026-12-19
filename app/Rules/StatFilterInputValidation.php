@@ -74,7 +74,8 @@ class StatFilterInputValidation implements Rule
             return false;
         }
 
-        if ($value != 'win_rate' && ($this->timeframeType == 'major' || count($this->timeframe) > 5)) {
+        // The API's documented rule, from the MySQL tables; the site has none
+        if ($value != 'win_rate' && request()->routeIs('api.external.*') && ($this->timeframeType == 'major' || count($this->timeframe) > 5)) {
             return false;
         }
 

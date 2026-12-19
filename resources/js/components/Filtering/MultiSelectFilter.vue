@@ -54,17 +54,23 @@
           ></tab-button>
         </div>
         <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
-        <!-- Heading checkboxes stand in for Select All -->
-        <label v-if="!headings && !groupbyyear" :for="idPrefix + 'select-all'" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
-          <input 
-          type="checkbox" 
-          :id="idPrefix + 'select-all'"
-          :checked="selectAllChecked"
-          @click="toggleAll"
-          class="form-checkbox"
-          >
-          <span :class="['text-sm transition-colors', selectAllChecked ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
-        </label>
+        <!-- Heading checkboxes stand in for Select All, unless selectall asks for both; with headings, Expand / Collapse all beside it -->
+        <div v-if="((!headings || selectall) && !groupbyyear) || headingRows.length" class="flex items-center gap-2">
+          <label v-if="(!headings || selectall) && !groupbyyear" :for="idPrefix + 'select-all'" class="flex-1 select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer">
+            <input 
+            type="checkbox" 
+            :id="idPrefix + 'select-all'"
+            :checked="selectAllChecked"
+            @click="toggleAll"
+            class="form-checkbox"
+            >
+            <span :class="['text-sm transition-colors', selectAllChecked ? 'text-white' : 'text-subtext group-hover:text-white']">{{ $t('Select All') }}</span>
+          </label>
+          <button v-if="headingRows.length" type="button" class="ml-auto h-7 px-3 flex items-center gap-2 text-xs text-subtext hover:text-white transition-colors whitespace-nowrap" @click.stop="setAllCollapsed(!anyCollapsed)">
+            {{ anyCollapsed ? $t('Expand all') : $t('Collapse all') }}
+            <basil-icon name="arrow-small" :class="['text-xs transition-transform', anyCollapsed ? 'rotate-90' : '-rotate-90']"></basil-icon>
+          </button>
+        </div>
         <!-- pr-3 keeps the longest option clear of the scrollbar -->
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
         <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
@@ -123,13 +129,14 @@
       </div>
     </div>
 
-    <!-- Asked before a pick reaches a second group, or swaps out the first group picked -->
+    <!-- Asked before a pick swaps out the first group picked -->
     <modal-box v-if="pendingSelection" :title="pendingSelection.title" width="max-w-[34rem]" @close="pendingSelection = null">
       <p class="text-center">{{ pendingSelection.text }}</p>
       <template #footer>
         <div class="flex flex-wrap justify-center gap-3">
           <custom-button :ignoreclick="true" :alt="'Cancel'" @click="pendingSelection = null">{{ $t('Cancel') }}</custom-button>
           <custom-button class="font-semibold" :ignoreclick="true" :alt="'Continue'" @click="confirmSelection">{{ $t('Continue') }}</custom-button>
+          <custom-button v-if="pendingSelection.login" :href="'/Authenticate/Battlenet'" :text="'Log in with Battle.net'" :alt="'Log in with Battle.net'" :color="'teal'"></custom-button>
         </div>
       </template>
     </modal-box>
@@ -167,12 +174,14 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       // Returns an option's group from its code. Once maxgroups are picked, the other groups grey out.
       groupby: Function,
       maxgroups: { type: Number, default: 1 },
+      selectall: Boolean,
       // Hover text on a greyed-out option
       grouplimittext: String,
       // Confirmation text when a greyed-out pick deselects the first group picked; given that group
       groupswaptext: Function,
+      // Shown when Select All stops at maxgroups
+      selectalllimittext: String,
       // When set, picking into a second group asks for confirmation with this text
-      groupwarningtext: String,
       // Returns an option's headings, outermost first: [{ key, name }]. Options are listed indented under them.
       headings: Function,
       // Lists "2026 Season 3"-style options under a heading per year
@@ -332,6 +341,12 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       hasPatchDates() {
         return (this.values || []).some(value => value.date_added || value.start_date);
       },
+      headingRows() {
+        return this.rows.filter(row => row.heading);
+      },
+      anyCollapsed() {
+        return this.headingRows.some(row => this.isCollapsed(row.key));
+      },
       // Every option ticked reads All, not "6 of 6 selected"
       allSelected() {
         return (this.values || []).length > 1 && this.selectedOptions.length === this.values.length;
@@ -417,6 +432,9 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       toggleCollapsed(key) {
         this.collapsed = { ...this.collapsed, [key]: !this.isCollapsed(key) };
       },
+      setAllCollapsed(collapse) {
+        this.collapsed = Object.fromEntries(this.headingRows.map(row => [row.key, collapse]));
+      },
       // "2026 Season 3" under its year's heading: "Season 3", in the page's language
       seasonLabel(name) {
         const rest = String(name).split(' ').slice(1).join(' ');
@@ -442,9 +460,6 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         this.selectedOptions = [];
         this.$emit('toggle-click', side);
       },
-      valuesInGroup(group) {
-        return this.values.filter(value => this.groupby(value.code) === group);
-      },
       isSelectable(code) {
         return this.selectableValues.some(value => value.code === code);
       },
@@ -459,8 +474,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       groupsOf(codes) {
         return [...new Set(codes.map(code => this.groupby(code)))];
       },
-      // Holds a pick that reaches a second group, or one past maxgroups (which deselects the
-      // first group picked), until it's confirmed; the clicked checkbox goes back until then
+      // Holds a pick past maxgroups (which deselects the first group picked) until it's confirmed;
+      // the clicked checkbox goes back until then
       setSelection(next, event) {
         let pending = null;
         if(this.groupby && this.groupsOf(next).length > this.maxgroups){
@@ -469,9 +484,9 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
             title: this.$t('Too many major patches'),
             text: this.groupswaptext ? this.groupswaptext(first) : this.grouplimittext,
             selection: next.filter(code => this.groupby(code) !== first),
+            // Logging in lifts the limit
+            login: !window.loggedIn,
           };
-        } else if(this.groupwarningtext && this.groupby && this.groupsOf(next).length > 1 && this.groupsOf(this.selectedOptions).length <= 1){
-          pending = { title: this.$t('Lots of data'), text: this.groupwarningtext, selection: next };
         }
 
         if(pending){
@@ -532,15 +547,28 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
 
         let selectable = this.selectableValues;
 
-        // Nothing picked yet, so Select All takes the first option's group
-        if(this.groupby && this.selectedOptions.length === 0 && this.values.length > 0){
-          selectable = this.valuesInGroup(this.groupby(this.values[0].code));
+        // The groups already picked, topped up in list order to maxgroups
+        if(this.groupby){
+          const groups = this.groupsOf(this.selectedOptions);
+          for(const value of this.values){
+            if(groups.length >= this.maxgroups) break;
+            const group = this.groupby(value.code);
+            if(!groups.includes(group)) groups.push(group);
+          }
+          selectable = this.values.filter(value => groups.includes(this.groupby(value.code)));
         }
 
         if (this.selectedOptions.length === selectable.length) {
           this.selectedOptions = [];
+        } else if (this.groupby && this.selectalllimittext && this.groupsOf(this.values.map(value => value.code)).length > this.maxgroups) {
+          this.pendingSelection = {
+            title: this.$t('Too many major patches'),
+            text: this.selectalllimittext,
+            selection: selectable.map(value => value.code),
+            login: !window.loggedIn,
+          };
         } else {
-          this.selectedOptions = selectable.map(value => value.code);
+          this.setSelection(selectable.map(value => value.code));
         }
       },
     }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\V2\Player;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\V2\Player\Concerns\IncrementalPlayerCache;
 use App\Models\Award;
 use App\Models\GameType;
 use App\Models\Map;
@@ -15,21 +14,13 @@ use App\Rules\RoleInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbPlayerFilters;
-use App\Support\GlobalCacheKey;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PlayerAwardsController extends Controller
 {
-    use IncrementalPlayerCache;
-
-    private const CACHE_TTL_SECONDS = 1200;
-
-    private const CACHE_VERSION = 2;
-
     // Replays before this have no match awards recorded
     private const AWARD_TRACKING_REPLAY_ID = 10355545;
 
@@ -189,70 +180,6 @@ class PlayerAwardsController extends Controller
         ];
     }
 
-    public function executeGetData(Request $request)
-    {
-        $state = $this->buildState(
-            $this->paramsHash($request),
-            (int) $request['blizz_id'],
-            (int) $request['region'],
-            $this->fetchAwards($request),
-            $this->mergeAwards(...)
-        );
-
-        return $this->awardsResponse($state);
-    }
-
-    // Games, award counts and the newest 5 award games among the player's games added after $since up to $until
-    private function fetchAwards(Request $request): callable
-    {
-        return function (?string $since, string $until) use ($request) {
-            $awardIds = Award::pluck('award_id')->all();
-            $added = fn () => $this->baseQuery($request)
-                ->when($since, fn ($query) => $query->where('replay.date_added', '>', $since))
-                ->where('replay.date_added', '<=', $until);
-
-            return [
-                'total_games' => $added()->count(),
-                'counts' => $added()
-                    ->whereIn('scores.match_award', $awardIds)
-                    ->groupBy('scores.match_award')
-                    ->select('scores.match_award', DB::raw('COUNT(*) AS total'))
-                    ->pluck('total', 'match_award')
-                    ->map(fn ($total) => (int) $total)
-                    ->all(),
-                'recent' => $added()
-                    ->whereIn('scores.match_award', $awardIds)
-                    ->select('replay.replayID', 'replay.game_date', 'replay.game_type', 'replay.game_map', 'player.hero', 'player.winner', 'scores.match_award')
-                    ->orderByDesc('replay.replayID')
-                    ->limit(5)
-                    ->get()
-                    ->map(fn ($row) => (array) $row)
-                    ->all(),
-            ];
-        };
-    }
-
-    private function mergeAwards(?array $state, array $added): array
-    {
-        $state ??= ['total_games' => 0, 'counts' => [], 'recent' => []];
-
-        $state['total_games'] += $added['total_games'];
-
-        foreach ($added['counts'] as $awardId => $count) {
-            $state['counts'][$awardId] = ($state['counts'][$awardId] ?? 0) + $count;
-        }
-
-        // Late games can carry lower replayIDs, so sort the union rather than prepend
-        $state['recent'] = collect($state['recent'])
-            ->concat($added['recent'])
-            ->sortByDesc('replayID')
-            ->take(5)
-            ->values()
-            ->all();
-
-        return $state;
-    }
-
     private function awardsResponse(array $state): array
     {
         $lookups = $this->rowLookups();
@@ -302,75 +229,5 @@ class PlayerAwardsController extends Controller
             'winner' => $row->winner,
             'award' => $lookups['awards'][$row->match_award],
         ];
-    }
-
-    private function baseQuery(Request $request)
-    {
-        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        $gameMap = $request['game_map'] ? Map::whereIn('name', (array) $request['game_map'])->pluck('map_id')->toArray() : null;
-        $hero = $request['hero'];
-        $role = $request['role'];
-
-        return DB::table('replay')
-            ->join('player', 'player.replayID', '=', 'replay.replayID')
-            ->join('scores', function ($join) {
-                $join->on('scores.replayID', '=', 'replay.replayID')
-                    ->on('scores.battletag', '=', 'player.battletag');
-            })
-            ->join('heroes', 'heroes.id', '=', 'player.hero')
-            ->where('player.blizz_id', $request['blizz_id'])
-            ->where('replay.region', $request['region'])
-            ->where('replay.replayID', '>', self::AWARD_TRACKING_REPLAY_ID)
-            ->tap(fn ($query) => $this->globalDataService->excludeDuplicateReplays($query))
-            ->whereIn('replay.game_type', $gameType)
-            ->when(! is_null($hero), function ($query) use ($hero) {
-                return $query->where('player.hero', $hero);
-            })
-            ->when(! is_null($role), function ($query) use ($role) {
-                return $query->where('heroes.new_role', $role);
-            })
-            ->when(! is_null($gameMap), function ($query) use ($gameMap) {
-                return $query->whereIn('replay.game_map', $gameMap);
-            })
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            });
-    }
-
-    private function paramsHash(Request $request): string
-    {
-        return hash('sha256', json_encode(GlobalCacheKey::normalize([
-            'page' => 'awards',
-            'version' => self::CACHE_VERSION,
-            'season_dates' => $this->seasonFilterKey($request['season']),
-            'blizz_id' => $request['blizz_id'],
-            'region' => $request['region'],
-            'game_type' => $request['game_type'],
-            'hero' => $request['hero'],
-            'role' => $request['role'],
-            'game_map' => $request['game_map'],
-            'season' => $request['season'],
-            'start_date' => $request['start_date'],
-            'end_date' => $request['end_date'],
-        ])));
-    }
-
-    // The page's filters on the replay ⨝ player check for newer games
-    private function applyFilters($query, Request $request)
-    {
-        $gameType = GameType::whereIn('short_name', (array) $request['game_type'])->pluck('type_id')->toArray();
-        $gameMap = $request['game_map'] ? Map::whereIn('name', (array) $request['game_map'])->pluck('map_id')->toArray() : null;
-        $hero = $request['hero'];
-        $role = $request['role'];
-
-        return $query
-            ->where('replay.replayID', '>', self::AWARD_TRACKING_REPLAY_ID)
-            ->whereIn('replay.game_type', $gameType)
-            ->when(! is_null($hero), fn ($query) => $query->where('player.hero', $hero))
-            ->when(! is_null($role), fn ($query) => $query->whereIn('player.hero', DB::table('heroes')->where('new_role', $role)->select('id')))
-            ->when(! is_null($gameMap), fn ($query) => $query->whereIn('replay.game_map', $gameMap))
-            ->tap(function ($query) use ($request) {
-                $this->globalDataService->applySeasonsOrDateRange($query, $request['season'], $request['start_date'], $request['end_date']);
-            });
     }
 }

@@ -128,7 +128,7 @@
                 <stat-bar v-if="m.rating !== null" :value="m.rating" :display-text="num(m.rating)" color="teal"></stat-bar>
                 <span v-else class="text-subtext">-</span>
               </td>
-              <td>{{ m.winners ? $t(':low to :high', { low: format(m, m.winners.p25), high: format(m, m.winners.p75) }) : '-' }}</td>
+              <td>{{ winnersRange(m) }}</td>
               <td>{{ m.better === 'higher' ? $t('More') : m.better === 'lower' ? $t('Less') : '-' }}</td>
             </tr>
           </tbody>
@@ -345,6 +345,12 @@ export default {
       if (kind === 'share') return this.pct(value * 100);
       if (kind === 'seconds') return this.clock(value);
       return this.num(value);
+    },
+    winnersRange(m) {
+      if (!m.winners) return '-';
+      const low = this.format(m, m.winners.p25);
+      const high = this.format(m, m.winners.p75);
+      return low === high ? low : this.$t(':low to :high', { low, high });
     },
   },
 };

@@ -123,7 +123,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -245,6 +245,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -597,7 +611,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -709,6 +723,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -1404,7 +1432,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.52.0.81700`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -1526,6 +1554,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "group_by_map",
@@ -1959,7 +2001,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -2066,6 +2108,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -2326,7 +2382,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -2458,6 +2514,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -3040,7 +3110,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.55.12.94786`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -4164,7 +4234,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -4296,6 +4366,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -4886,7 +4970,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -5008,6 +5092,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -5842,7 +5940,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.47.0.75589`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -6519,7 +6617,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -6641,6 +6739,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -7506,7 +7618,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated, within at most two major patches. Defaults to the current patch. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated, within at most two major patches. Defaults to the current patch. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -7618,6 +7730,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -60173,7 +60299,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.50.0.79155`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -60295,6 +60421,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",
@@ -79150,7 +79290,7 @@
                         },
                         "style": "form",
                         "explode": false,
-                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. The oldest patch this endpoint accepts is `2.53.0.83004`; `patches` lists the rest.",
+                        "description": "One patch or build, or several comma-separated. One request covers at most two major patches: up to two `major` timeframes, or builds and sub patches that belong to no more than two. Only the last two major patches: the oldest build this endpoint accepts is the first build of the previous major patch. `patches` lists them, and `oldest_patch` the current floor.",
                         "example": "2.55.17.97771"
                     },
                     {
@@ -79272,6 +79412,20 @@
                         "style": "form",
                         "explode": false,
                         "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
                     },
                     {
                         "name": "mirror",

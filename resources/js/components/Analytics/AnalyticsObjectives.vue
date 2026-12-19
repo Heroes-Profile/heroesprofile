@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-6">
     <p v-if="!takes('you').length" class="text-center text-gray-light mb-8">
-      {{ $t('Objectives and bosses are worked out overnight, so :appear here the day after :are processed. Only maps with a boss camp have boss takes.', { appear: game ? $t('this match appears') : $t('your newest games appear'), are: game ? $t('it is') : $t('they are') }) }}
+      {{ $t('Objectives and bosses are worked out a minute or two after the rest of Analytics, so :appear here shortly after. Only maps with a boss camp have boss takes.', { appear: game ? $t('this match appears') : $t('your newest games appear') }) }}
     </p>
 
     <template v-else>

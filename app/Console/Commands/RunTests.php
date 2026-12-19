@@ -24,7 +24,7 @@ class RunTests extends Command
     private const SUITES = [
         'full' => 'Everything below',
         'user' => 'What a visitor or API client sees: every page, data endpoint, public API call and esports page, compared to the recorded snapshots',
-        'backend' => 'Background machinery and writes with external services simulated: global stats through Cloud Tasks, Deep Analytics on BigQuery, API portal and admin, billing on Stripe, help chat on Claude',
+        'backend' => 'Background machinery and writes with external services simulated: global stats through Cloud Tasks, Deep Analytics, API portal and admin, billing on Stripe, help chat on Claude',
         'unit' => 'Pure logic (support classes, input rules). No database needed',
         'schema' => 'Every model\'s table exists in the migrated database',
         'old' => 'The user suite\'s requests, checked against what the old design reads: the same status and view, and every view variable and JSON key in its baseline still there (--update-snapshots records the baseline, on develop)',

@@ -17,6 +17,14 @@
             <template #headingText>
               <hero-heading-select :heroes="heroes" :value="selectedHero.id" textclass="" @hero-changed="handleInputChange({ value: $event })"></hero-heading-select>
             </template>
+            <template v-if="isSLRank" #headingInfo>
+              <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+                <p class="font-normal">
+                  {{ $t("In-game rank uses Storm League ranks read off loading screens by the uploader's opt-in rank reader. Only games with a rank read for a player count, so sample sizes are much smaller than HP rank.") }}
+                  <a href="/Upload/Uploader#rank-reading" class="inline-flex items-center link-more">How rank reading works</a>
+                </p>
+              </round-image>
+            </template>
           </page-heading>
         </template>
         <filters
@@ -34,7 +42,10 @@
           :playerrankinput="playerrank"
           :herorankinput="herorank"
           :rolerankinput="rolerank"
+          :maprankinput="maprank"
           :mirrormatchinput="mirrormatch"
+          :ranksourceinput="ranksource"
+          :slrankinput="slrank"
 
           :gametypedefault="gametypedefault"
           :includetimeframe="true"
@@ -46,7 +57,13 @@
           :includeplayerrank="true"
           :includeherorank="true"
           :includerolerank="true"
+          :includemaprank="true"
           :includemirror="true"
+          :includegroupsize="true"
+          :groupsizeadvanced="true"
+          :groupsizemulti="true"
+          :groupSizeDefaultValue="groupsize"
+          :includeranksource="true"
           :advancedfiltering="advancedfiltering"
           >
         </filters>
@@ -280,7 +297,11 @@ const MIN_TOP_GAMES = 40;
         playerrank: null,
         herorank: null,
         rolerank: null,
+        maprank: null,
         mirrormatch: 0,
+        groupsize: [],
+        ranksource: 'hp',
+        slrank: null,
       }
     },
     created(){
@@ -305,6 +326,15 @@ const MIN_TOP_GAMES = 40;
       window.removeEventListener('resize', this.onResize);
     },
     computed: {
+      isSLRank() {
+        return this.ranksource === 'sl';
+      },
+      groupSizeActive() {
+        // `All`, or every size picked, is no group size filter
+        const selected = Array.isArray(this.groupsize) ? this.groupsize : (this.groupsize ? [this.groupsize] : []);
+        const allSizes = ["Solo", "Duo", "3 Players", "4 Players", "5 Players"];
+        return selected.length > 0 && !selected.includes("All") && !allSizes.every(size => selected.includes(size));
+      },
       // What the columns mean (column-info by the title)
       columnInfo() {
         const hero = this.$heroName(this.selectedHero);
@@ -431,8 +461,12 @@ const MIN_TOP_GAMES = 40;
             league_tier: this.playerrank,
             hero_league_tier: this.herorank,
             role_league_tier: this.rolerank,
+            map_league_tier: this.maprank,
             mirror: this.mirrormatch,
             role: this.role,
+            groupsize: this.groupsize,
+            rank_source: this.isSLRank ? 'sl' : null,
+            sl_rank: this.isSLRank ? this.slrank : null,
           },
           {
             cancelToken: this.cancelTokenSource.token,
@@ -472,8 +506,12 @@ const MIN_TOP_GAMES = 40;
         this.playerrank = filteredData.multi["HP Player Rank"] ? Array.from(filteredData.multi["HP Player Rank"]) : null;
         this.herorank = filteredData.multi["HP Hero Rank"] ? Array.from(filteredData.multi["HP Hero Rank"]) :null;
         this.rolerank = filteredData.multi["HP Role Rank"] ? Array.from(filteredData.multi["HP Role Rank"]) : null;
+        this.maprank = filteredData.multi["HP Map Rank"] ? Array.from(filteredData.multi["HP Map Rank"]) : null;
         this.mirrormatch = filteredData.single["Mirror Matches"] ? filteredData.single["Mirror Matches"] : this.mirrormatch;
         this.role = filteredData.single["Role"] ? filteredData.single["Role"] : null;
+        this.groupsize = filteredData.multi["Group Size"] ? Array.from(filteredData.multi["Group Size"]) : [];
+        this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
+        this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
 
 
@@ -513,6 +551,22 @@ const MIN_TOP_GAMES = 40;
 
         if(this.rolerank){
           queryString += `&role_league_tier=${this.convertRankIDtoName(this.rolerank)}`;
+        }
+
+        if(this.maprank){
+          queryString += `&map_league_tier=${this.convertRankIDtoName(this.maprank)}`;
+        }
+
+        if(this.groupSizeActive){
+          queryString += `&group_size=${this.groupsize.join(',')}`;
+        }
+
+        if(this.isSLRank){
+          queryString += `&rank_source=sl`;
+
+          if(this.slrank){
+            queryString += `&sl_rank=${this.slrank}`;
+          }
         }
 
         queryString += `&mirror=${this.mirrormatch}`;
@@ -598,8 +652,34 @@ const MIN_TOP_GAMES = 40;
           });
         }
 
+        if (this.urlparameters["map_league_tier"]) {
+          this.maprank = this.urlparameters["map_league_tier"]
+          .split(',')
+          .map(tierName => {
+              const capitalizedTierName = tierName.charAt(0).toUpperCase() + tierName.slice(1);
+              const tier = this.filters.rank_tiers.find(tier => tier.name === capitalizedTierName);
+              return tier?.code;
+          });
+        }
+
         if (this.urlparameters["mirror"]) {
           this.mirrormatch = this.urlparameters["mirror"];
+        }
+
+        if (this.urlparameters["rank_source"]) {
+          this.ranksource = this.urlparameters["rank_source"];
+        }
+
+        if (this.isSLRank) {
+          this.gametype = ['sl'];
+        }
+
+        if (this.urlparameters["sl_rank"] && this.isSLRank) {
+          this.slrank = this.urlparameters["sl_rank"].split(',');
+        }
+
+        if (this.urlparameters["group_size"] && !this.isSLRank) {
+          this.groupsize = this.urlparameters["group_size"].split(',');
         }
       },
       handleInputChange(eventPayload){

@@ -401,7 +401,8 @@ class SingleMatchController extends Controller
                 'players' => [],
                 'replay_bans' => $this->globalDataService->getReplayBans($replayID, $this->schema),
                 'draft_order' => $this->esport != 'CCL' && $this->esport != 'MastersClash' && $this->esport != 'HeroesInternational' ? $this->getDraftOrder($replayID, $heroData) : null,
-                'experience_breakdown' => $this->getExperienceBreakdown($replayID),
+                // Esports replay IDs are their own; hp.experience only has main-site games
+                'experience_breakdown' => $this->esport ? null : $this->getExperienceBreakdown($replayID),
                 'team_names' => $team_names,
                 'map_bans' => ($this->esport && $this->esport != 'Other') ? $this->getMapBans($replayID, $maps, $team_names, $result) : null,
                 'first_pick' => $this->esport ? $replayGroup[0]->first_pick : null,
