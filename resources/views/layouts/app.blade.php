@@ -41,6 +41,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/logo/heroesprofilelogo.png') }}">
     <meta name="msapplication-TileImage" content="{{ asset('images/logo/heroesprofilelogo.png') }}">
     <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="/manifest.webmanifest">
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1,  user-scalable=yes">
