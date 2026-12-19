@@ -210,6 +210,7 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
 
     Route::post('global/draft', [GlobalDraftController::class, 'getDraftData']);
     Route::post('drafter/draft-order', [GlobalDrafterController::class, 'getDraftOrderData']);
+    Route::post('drafter/hero-strength', [GlobalDrafterController::class, 'getHeroStrength']);
     Route::post('drafter/composition', [GlobalDrafterController::class, 'getCompositionData']);
 
     Route::post('global/party', [GlobalPartyStatsController::class, 'getPartyStats']);

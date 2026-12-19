@@ -50,15 +50,17 @@ const draftStats = JSON.parse(readFileSync(new URL(
     '../Feature/Characterization/snapshots/post_global_hero.json', import.meta.url,
 ), 'utf8')).json;
 const draftEndpoints = ['/api/v1/global/hero', '/api/v1/drafter/draft-order', '/api/v1/drafter/composition'];
+const strengthPath = '/api/v1/drafter/hero-strength';
 
-async function mockDraftStats(page, failingMap) {
+async function mockDraftStats(page, failingMap, stats = draftStats) {
+    await page.route('**' + strengthPath, route => route.fulfill({ json: [] }));
     await page.route(url => draftEndpoints.includes(url.pathname), async route => {
         const path = new URL(route.request().url()).pathname;
         const map = route.request().postDataJSON().game_map?.[0];
         if (failingMap && map === failingMap && path.endsWith('/draft-order')) {
             await route.fulfill({ status: 503, json: {} });
         } else {
-            await route.fulfill({ json: path.endsWith('/hero') ? draftStats : {} });
+            await route.fulfill({ json: path.endsWith('/hero') ? stats : {} });
         }
     });
 }
@@ -71,6 +73,114 @@ function availableDraftHeroes(page) {
     });
 }
 
+function takeDraftHero(page, name) {
+    return availableDraftHeroes(page).filter({ has: page.locator(`span[title="${name}"]`) }).click();
+}
+
+test('Drafter: team win rates follow the picks through side swaps, undo, completion and reset', async ({ page }) => {
+    // Keep the heroes' different game counts. Each pick counts equally, including Ana at 0%.
+    const rates = { Raynor: 50, Valla: 50, Diablo: 60.01, Ana: 0, Jaina: 40, Uther: 70, Rehgar: 60, Johanna: 50, Thrall: 50, Anduin: 40 };
+    const data = draftStats.data.map(row => ({ ...row, win_rate: rates[row.name] ?? row.win_rate }));
+    await mockDraftStats(page, null, { ...draftStats, data });
+    const watch = await open(page, '/Drafter');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    const percentages = panel.getByText(/^\d+\.\d+%$/);
+    const skip = () => page.getByRole('button', { name: 'No Ban', exact: true }).click();
+
+    await takeDraftHero(page, 'Kerrigan');
+    for (let i = 0; i < 3; i++) await skip();
+    await expect(percentages).toHaveCount(0);
+    expect(watch.requests.some(r => r.path === strengthPath)).toBe(false);
+    await takeDraftHero(page, 'Raynor');
+    await expect(percentages).toHaveText(['50.00%']);
+    await expect(panel).not.toContainText('pts');
+    await takeDraftHero(page, 'Valla');
+    await expect(panel).toContainText('Even');
+    await takeDraftHero(page, 'Diablo');
+    await expect(percentages).toHaveText(['50.00%', '55.01%']);
+    await expect(panel).toContainText('Enemy team +5.01 pts');
+
+    await page.getByRole('button', { name: 'Swap sides' }).click();
+    await expect(percentages).toHaveText(['55.01%', '50.00%']);
+    await expect(panel).toContainText('Your team +5.01 pts');
+    await page.getByRole('button', { name: 'Go back to Your team · Pick 2' }).click();
+    await expect(panel).toContainText('Even');
+    for (const name of ['Diablo', 'Ana', 'Jaina']) await takeDraftHero(page, name);
+    await skip();
+    await skip();
+    for (const name of ['Uther', 'Rehgar', 'Johanna', 'Thrall', 'Anduin']) await takeDraftHero(page, name);
+    await expect(page.getByText('Draft complete', { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(percentages).toHaveText(['56.00%', '38.00%']);
+    await expect(panel).toContainText('Your team +18.00 pts');
+    expect(watch.requests.filter(r => draftEndpoints.includes(r.path))).toHaveLength(3);
+    expect(watch.requests.filter(r => r.path === strengthPath)).toHaveLength(1);
+
+    await page.getByRole('button', { name: 'Reset draft' }).click();
+    await expect(percentages).toHaveCount(0);
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: only picks with games contribute to a team average when data is enabled', async ({ page }) => {
+    const data = draftStats.data.filter(row => row.name !== 'Ana').map(row =>
+        row.name === 'Diablo' ? { ...row, games_played: 0 } : { ...row, win_rate: 50 },
+    );
+    await mockDraftStats(page, null, { ...draftStats, data });
+    const watch = await open(page, '/Drafter');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    const noData = page.getByRole('checkbox', { name: 'No data', exact: true });
+    await noData.check();
+    await expect(panel).toHaveCount(0);
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'No Ban', exact: true }).click();
+    for (const name of ['Ana', 'Valla', 'Diablo']) await takeDraftHero(page, name);
+    expect(watch.requests.some(r => r.path === strengthPath)).toBe(false);
+    await noData.uncheck();
+    await expect(panel.getByTitle('Picks with data')).toHaveText(['0/1', '1/2']);
+    await expect(panel.getByText('50.00%', { exact: true })).toHaveCount(1);
+    await expect(panel).not.toContainText('pts');
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: compare both teams on the same basis through swaps, reload and undo', async ({ page }) => {
+    await mockDraftStats(page);
+    // Raynor, Valla and Diablo have adjusted rates. Jaina has only a raw rate.
+    await page.route('**' + strengthPath, route => route.fulfill({ json: { 45: 51, 64: 52, 15: 54 } }));
+    const watch = await open(page, '/Drafter?draft=-,-,-,-,raynor,valla,diablo');
+    const adjusted = page.getByRole('status', { name: 'Average adjusted hero win rate' });
+    const percentages = adjusted.getByText(/^\d+\.\d+%$/);
+    await expect(percentages).toHaveText(['51.00%', '53.00%']);
+    await expect(adjusted).toContainText('Enemy team +2.00 pts');
+    await expect(adjusted.getByText('These stats do not predict the winner.')).toBeVisible();
+    await page.getByRole('button', { name: 'Swap sides' }).click();
+    await expect(percentages).toHaveText(['53.00%', '51.00%']);
+    await page.reload();
+    await waitForLoaders(page, watch.problems, 'restoring the team comparison');
+    await expect(adjusted).toContainText('Your team +2.00 pts');
+
+    await takeDraftHero(page, 'Jaina');
+    const plain = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    await expect(plain.getByText(/^\d+\.\d+%$/)).toHaveText(['54.45%', '53.47%']);
+    await expect(plain.getByText('These stats do not predict the winner.')).toBeVisible();
+    await page.getByRole('button', { name: 'Go back to Enemy team · Pick 2' }).click();
+    await expect(percentages).toHaveText(['53.00%', '51.00%']);
+    expect(watch.requests.filter(r => r.path === strengthPath)).toHaveLength(2);
+    expect(watch.problems).toEqual([]);
+});
+
+test('Drafter: a failed strength request keeps the filtered averages and picks usable', async ({ page }) => {
+    await mockDraftStats(page);
+    await page.route('**' + strengthPath, route => route.fulfill({ status: 503, json: {} }));
+    const watch = await open(page, '/Drafter');
+    await pickOption(page, 'Map', 'Dragon Shire');
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'No Ban', exact: true }).click();
+    await takeDraftHero(page, 'Raynor');
+    await expect.poll(() => watch.requests.find(r => r.path === strengthPath)?.body.game_map).toEqual(['Dragon Shire']);
+    await takeDraftHero(page, 'Valla');
+    const panel = page.getByRole('status', { name: 'Average win rate of picked heroes' });
+    await expect(panel.getByText(/^\d+\.\d+%$/)).toHaveText(['55.88%', '54.95%']);
+    expect(watch.requests.filter(r => r.path === strengthPath)).toHaveLength(1);
+    expect(watch.problems).toEqual([expect.stringContaining('HTTP 503 from POST ' + strengthPath)]);
+});
+
 test('Drafter: repeated battleground changes between drafts and recovery from a failed load', async ({ page }) => {
     const failingMap = 'Towers of Doom';
     await mockDraftStats(page, failingMap);
@@ -79,7 +189,8 @@ test('Drafter: repeated battleground changes between drafts and recovery from a 
     const hero = availableDraftHeroes(page).first();
     const mapFilter = page.locator('[data-filter="Map"]');
 
-    for (const map of ['Cursed Hollow', 'Dragon Shire', 'Tomb of the Spider Queen']) {
+    const maps = ['Cursed Hollow', 'Dragon Shire', 'Tomb of the Spider Queen'];
+    for (const map of maps) {
         await pickOption(page, 'Map', map);
         await expect(mapFilter).toHaveAttribute('data-value', map);
         await expect(noBan).toBeVisible();
@@ -90,6 +201,7 @@ test('Drafter: repeated battleground changes between drafts and recovery from a 
         await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
     }
 
+    await expect.poll(() => watch.requests.filter(r => r.path === strengthPath).map(r => r.body.game_map[0])).toEqual(maps);
     await pickOption(page, 'Map', failingMap);
     const error = page.getByRole('alert').filter({ hasText: 'Something broke in the Nexus' });
     await expect(error.getByRole('button', { name: 'Try again' })).toBeVisible();
