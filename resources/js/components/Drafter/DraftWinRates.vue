@@ -1,13 +1,15 @@
 <template>
   <div class="[@media(min-height:36rem)]:sticky top-0 max-md:top-[3.75rem] z-20 grid grid-cols-2 md:grid-cols-[1fr_fit-content(40%)_1fr] items-end md:items-center gap-x-4 gap-y-1 rounded bg-surface-1 px-3 py-2 md:px-4 md:py-3 tabular-nums"
-    role="status" aria-atomic="true" :aria-label="$t('Average win rate of picked heroes')">
+    role="status" aria-atomic="true" :aria-label="heading">
     <div class="col-span-2 md:col-span-1 md:col-start-2 text-center text-sm font-semibold">
       <div class="flex items-center justify-center gap-1.5 text-balance">
-        {{ $t('Average win rate of picked heroes') }}
+        {{ heading }}
         <round-image size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
-          <p class="font-normal">{{ $t('Each picked hero with games matching the filters counts equally. These averages do not predict the outcome of this match.') }}</p>
+          <p v-if="adjusted" class="font-normal">{{ $t('Each pick counts equally. We adjust each hero’s win rate for the strength of their usual allies and opponents.') }}</p>
+          <p v-else class="font-normal">{{ $t('Each pick with recorded games counts equally. Both teams use unadjusted rates until all picks have enough data.') }}</p>
         </round-image>
       </div>
+      <p class="text-xs font-normal text-subtext text-balance">{{ $t('These stats do not predict the winner.') }}</p>
       <span v-if="difference === null" class="text-subtext">—</span>
       <span v-else-if="difference === 0" class="text-subtext">{{ $t('Even') }}</span>
       <span v-else :class="difference > 0 ? 'text-lteal' : 'text-lred'">
@@ -39,24 +41,34 @@ export default {
   props: {
     takenHeroes: { type: Object, required: true },
     heroStats: { type: Object, required: true },
+    adjustedRates: Object,
   },
   computed: {
     picks() {
       return Object.entries(this.takenHeroes).filter(([, slot]) => !slot.ban);
     },
+    adjusted() {
+      // Always compare like with like, including when just one pick has too few games.
+      return this.picks.length > 0 && this.picks.every(([id]) =>
+        this.heroStats[id]?.games_played > 0 && Number.isFinite(this.adjustedRates?.[id]));
+    },
+    heading() {
+      return this.adjusted ? this.$t('Average adjusted hero win rate') : this.$t('Average win rate of picked heroes');
+    },
     teams() {
       return [true, false].map(ours => {
         const heroes = this.picks.filter(([, slot]) => slot.ours === ours);
-        const stats = heroes.map(([id]) => this.heroStats[id])
-          .filter(row => row?.games_played > 0 && Number.isFinite(row.win_rate));
+        const rates = heroes.filter(([id]) => this.heroStats[id]?.games_played > 0)
+          .map(([id]) => this.adjusted ? this.adjustedRates[id] : this.heroStats[id].win_rate)
+          .filter(Number.isFinite);
         // Sum in hundredths so the difference agrees with the two displayed averages.
-        const total = stats.reduce((sum, row) => sum + Math.round(row.win_rate * 100), 0);
+        const total = rates.reduce((sum, rate) => sum + Math.round(rate * 100), 0);
         return {
           ours,
           name: ours ? this.$t('Your team') : this.$t('Enemy team'),
           picks: heroes.length,
-          count: stats.length,
-          rate: stats.length ? Math.round(total / stats.length) / 100 : null,
+          count: rates.length,
+          rate: rates.length ? Math.round(total / rates.length) / 100 : null,
         };
       });
     },
