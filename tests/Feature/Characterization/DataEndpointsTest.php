@@ -72,7 +72,6 @@ class DataEndpointsTest extends FeatureTestCase
             'global compositions heroes' => ['global/compositions/heroes', $global(['minimum_games' => 0, 'composition_id' => 1])],
             'global draft' => ['global/draft', $global(['hero' => self::HERO])],
             'drafter draft order' => ['drafter/draft-order', $global()],
-            'drafter win model' => ['drafter/win-model', $global()],
             'drafter composition' => ['drafter/composition', $global()],
             'global party' => ['global/party', $global(['teamoneparty' => '00005', 'teamtwoparty' => '00005'])],
             'global leaderboard player' => ['global/leaderboard', ['season' => 26, 'game_type' => 'sl', 'type' => 'player', 'groupsize' => 'All']],

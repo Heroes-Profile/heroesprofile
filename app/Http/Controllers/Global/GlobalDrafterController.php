@@ -8,9 +8,7 @@ use App\Models\MMRTypeID;
 use App\Models\SeasonGameVersion;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
-use App\Support\DraftWinModel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class GlobalDrafterController extends GlobalsInputValidationController
@@ -22,8 +20,6 @@ class GlobalDrafterController extends GlobalsInputValidationController
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     private const DRAFT_ORDER_CACHE_VERSION = 1;
-
-    private const WIN_MODEL_CACHE_VERSION = 1;
 
     private const COMPOSITION_CACHE_VERSION = 2;
 
@@ -44,11 +40,6 @@ class GlobalDrafterController extends GlobalsInputValidationController
     public function getDraftOrderData(Request $request)
     {
         return $this->draftResponse($request, 'DrafterDraftOrder', self::DRAFT_ORDER_CACHE_VERSION, 'executeDraftOrderData');
-    }
-
-    public function getWinModel(Request $request)
-    {
-        return $this->draftResponse($request, 'DrafterWinModel', self::WIN_MODEL_CACHE_VERSION, 'executeWinModel');
     }
 
     public function getCompositionData(Request $request)
@@ -91,29 +82,6 @@ class GlobalDrafterController extends GlobalsInputValidationController
             $this->globalDataService->getRegionFilterValues($request['region']),
             mapLeagueTier: $request['map_league_tier'],
         );
-    }
-
-    public function executeWinModel(Request $request): array
-    {
-        $filters = $this->draftFilters($request);
-        $where = $filters->where();
-
-        // Use one row per game. Player filters must cover all ten players in a draft.
-        if ($filters->leagueTier || $filters->heroLeagueTier || $filters->roleLeagueTier || $filters->heroLevel) {
-            $where .= " AND replay_id IN (SELECT replay_id FROM hp.games WHERE $where GROUP BY replay_id HAVING count() = 10)";
-        }
-
-        $sql = "WITH arraySort(d -> d.pick_number, arrayFilter(d -> d.type = 1, draft_order)) AS picks_in_order
-                SELECT arrayMap(d -> d.hero, picks_in_order) AS picks, if(team = first_pick_team, winner, 1 - winner) AS won
-                FROM hp.games WHERE $where AND player_order = 0 AND first_pick_team IS NOT NULL
-                    AND length(draft_order) = 16 AND arrayMap(d -> d.pick_number, picks_in_order) = [4,5,6,7,8,11,12,13,14,15]
-                    AND NOT has(picks, 0) AND length(arrayDistinct(picks)) = 10
-                ORDER BY game_date DESC, replay_id DESC LIMIT ".DraftWinModel::MAX_GAMES;
-
-        // Reuse the fitted coefficients across drafts with the same filters, including a failed validation.
-        $key = 'draft-win-model-v'.self::WIN_MODEL_CACHE_VERSION.':'.sha1($sql);
-
-        return Cache::remember($key, 1800, static fn () => DraftWinModel::train(AnalyticalDb::rows($sql)->all()));
     }
 
     /**
