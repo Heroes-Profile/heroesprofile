@@ -138,6 +138,9 @@
         <!-- The draft is in the address, so a retry or a reload carries on from it -->
         <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="$t('Something went wrong loading the draft data. Your draft is saved in the page address, so Try again or reload the page to carry on where you left off.')" @retry="boardError.retry"></error-card>
         <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
+          <template #header>
+            <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats" :adjusted-rates="adjustedRates"></draft-win-rates>
+          </template>
           <template #controls>
             <tab-button v-if="!mockDraft" :small="true" :tabs="sortTabs" :ignoreclick="true" :overridedefaultside="sortMode" @tab-click="sortMode = $event"></tab-button>
             <tab-button v-if="!mockDraft" :small="true" :tabs="suggestTabs" :ignoreclick="true" :overridedefaultside="suggestBy" @tab-click="suggestBy = $event"></tab-button>
@@ -258,6 +261,7 @@ export default {
       isLoading: false,
       loadError: null,
       heroStats: {},
+      adjustedRates: null,
       totalGames: 0,
       draftOrder: {},
       compositions: {},
@@ -295,8 +299,24 @@ export default {
     queryString(query) {
       history.replaceState(null, null, location.pathname + query);
     },
+    async needsHeroStrength(needed) {
+      if (!needed) return;
+      const loadId = this.loadId;
+      // One optional request per filter load, including a draft restored from the URL.
+      this.adjustedRates = {};
+      try {
+        const { data } = await this.$globalAsyncPost('/api/v1/drafter/hero-strength', this.filterParameters());
+        if (this.loadId === loadId) this.adjustedRates = { ...data };
+      } catch {
+        // Keep both teams on the historical averages if the adjustment is unavailable.
+      }
+    },
   },
   computed: {
+    needsHeroStrength() {
+      return !this.mockDraft && !this.isLoading && !this.loadError && !this.adjustedRates
+        && this.totalGames > 0 && Object.values(this.takenHeroes).some(slot => !slot.ban);
+    },
     // The filters and the draft in the address: a reload, Back or a shared link opens the same draft. A Cho'gall half filled
     // in automatically isn't written; it comes back with the half that brought it
     queryString() {
@@ -632,6 +652,7 @@ export default {
     async loadBaseData() {
       // Filters apply as they change, so an older load can finish after a newer one
       const loadId = ++this.loadId;
+      this.adjustedRates = null;
       this.isLoading = true;
       this.loadError = null;
       this.compositions = {};

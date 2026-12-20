@@ -80,6 +80,7 @@ class FilterOptionsValidateTest extends FeatureTestCase
             'global draft' => ['global/draft', $global(['hero' => self::HERO]), self::GLOBAL_FIELDS],
             'global party' => ['global/party', $global(['teamoneparty' => '00005', 'teamtwoparty' => '00005']), [...self::GLOBAL_FIELDS, 'hero', 'teamoneparty', 'teamtwoparty']],
             'drafter draft order' => ['drafter/draft-order', $global(), self::GLOBAL_FIELDS],
+            'drafter hero strength' => ['drafter/hero-strength', $global(), self::GLOBAL_FIELDS],
             'drafter composition' => ['drafter/composition', $global(), self::GLOBAL_FIELDS],
         ];
     }
