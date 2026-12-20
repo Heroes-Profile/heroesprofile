@@ -903,6 +903,17 @@ thead input{
 button, .btn, [role="button"]{
   user-select: none;
 }
+/* Buttons shrink a little while pressed; not dropdown and menu triggers (aria-haspopup). `scale`, not transform, so a
+   button placed with a translate stays where it is. The transition is in :where(), so a button's own transition-colors
+   etc. still wins */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .btn, [role="button"]){
+    transition: scale 0.1s;
+  }
+  :is(button, .btn, [role="button"]):not(:disabled, [aria-haspopup]):active{
+    scale: 0.96;
+  }
+}
 
 /* Info icons sit raised just after what they explain, like a superscript. Only the glyph moves, so the label beside it
    stays put; page titles already raise theirs (PageHeading's .page-title-info) */

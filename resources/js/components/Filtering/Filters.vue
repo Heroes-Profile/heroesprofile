@@ -586,13 +586,13 @@
                     type="text"
                     v-model="ffBattletag"
                     :placeholder="$t('Enter BattleTag')"
-                    :class="['w-full h-[2.5rem] rounded-l-control !bg-surface-3 pl-9 text-white placeholder:text-subtext focus:outline-none', ffBlizzid ? 'pr-8' : 'pr-2']"
+                    :class="['w-full h-[2.5rem] rounded-l !bg-surface-3 pl-9 text-white placeholder:text-subtext focus:outline-none', ffBlizzid ? 'pr-8' : 'pr-2']"
                     @input="ffBlizzid = null; ffSearchError = null"
                     @keydown.enter.prevent="findFfPlayer"
                   />
                   <basil-icon v-if="ffBlizzid" name="check" class="absolute right-3 top-1/2 -translate-y-1/2 text-lteal" :title="$t('Player chosen')"></basil-icon>
                 </div>
-                <button type="button" class="h-[2.5rem] shrink-0 rounded-r-control bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="findFfPlayer">{{ $t('Find Player') }}</button>
+                <button type="button" class="h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="findFfPlayer">{{ $t('Find Player') }}</button>
               </div>
               <!-- Under the box without adding to its height, so the row's boxes stay level -->
               <p v-if="ffSearchError" class="absolute left-2 top-full -mt-1 text-red text-xs whitespace-nowrap">{{ $t(ffSearchError) }}</p>

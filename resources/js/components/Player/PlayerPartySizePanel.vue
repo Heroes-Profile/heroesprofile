@@ -5,9 +5,9 @@
       <div v-for="stack in partySizes" :key="stack.label" class="flex flex-col gap-1.5">
         <div class="flex justify-between leading-[1.2]">
           <span :class="['text-header', { 'skeleton-text': skeleton }]">{{ $t(stack.label) }}</span>
-          <span v-if="stack.games" class="text-subtext">{{ $t('Games: :games', { games: stack.games.toLocaleString('en-US') }) }}</span>
+          <span v-if="!skeleton" class="text-subtext">{{ $t('Games: :games', { games: stack.games.toLocaleString('en-US') }) }}</span>
         </div>
-        <!-- No games at this party size: the empty bar without its 0.00% -->
+        <!-- No games at this party size: Games: 0 and the empty bar, without its 0.00% -->
         <stat-bar :value="stack.winRate.toFixed(2)" suffix="%" :color="$winRateColor(stack.winRate)" :hide-value="!stack.games"></stat-bar>
       </div>
     </div>

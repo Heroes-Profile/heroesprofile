@@ -11,12 +11,12 @@
             type="text"
             v-model="search"
             :placeholder="$t('Enter BattleTag')"
-            class="w-full h-[2.5rem] rounded-l-control !bg-surface-3 pl-9 pr-2 text-white placeholder:text-subtext focus:outline-none"
+            class="w-full h-[2.5rem] rounded-l !bg-surface-3 pl-9 pr-2 text-white placeholder:text-subtext focus:outline-none"
             @input="error = null"
             @keydown.enter.prevent="lookup"
           />
         </div>
-        <button type="button" class="h-[2.5rem] shrink-0 rounded-r-control bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="lookup">{{ $t('Find Player') }}</button>
+        <button type="button" class="h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="lookup">{{ $t('Find Player') }}</button>
       </div>
       <!-- Under the box without adding to its height, so the row's boxes stay level -->
       <p v-if="error" class="absolute left-2 top-full -mt-1 text-red text-xs whitespace-nowrap">{{ $t(error) }}</p>

@@ -2,11 +2,15 @@
   <!-- select-none: clicking tabs quickly mustn't highlight their labels -->
   <!-- Wraps onto more rows when the tabs don't fit (a page's section nav on a phone) -->
   <!-- dark: a dark bar with the picked tab in teal, as in the redesign (role chips); stretch: that bar across the page as a section nav, two even columns on phones -->
-  <div :class="['flex-wrap justify-center rounded p-1 gap-1 select-none', stretch ? 'w-full max-md:grid max-md:grid-cols-2 md:flex' : 'inline-flex', stretch ? 'bg-surface' : dark ? 'bg-surface-1' : 'bg-teal']">
+  <!-- The picked tab's background is one block (highlight) that slides to the tab picked next -->
+  <div ref="bar" :class="['relative flex-wrap justify-center rounded p-1 gap-1 select-none', stretch ? 'w-full max-md:grid max-md:grid-cols-2 md:flex' : 'inline-flex', stretch ? 'bg-surface' : dark ? 'bg-surface-1' : 'bg-teal']">
+    <span v-if="highlight" aria-hidden="true" :class="['absolute rounded-lg pointer-events-none', stretch || dark ? 'bg-teal' : 'bg-surface-1', { 'motion-safe:transition-[left,top,width,height] motion-safe:duration-200 motion-safe:ease-out': slide }]" :style="highlight"></span>
+    <!-- of-type, not last/odd: the highlight is a child of the bar too -->
     <a
       v-for="side in sides"
       :key="side"
-      :class="[staticClasses, 'rounded-lg', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:last:odd:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? (stretch || dark ? 'bg-teal' : 'bg-surface-1') : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
+      :ref="el => setTabRef(side, el)"
+      :class="[staticClasses, 'relative rounded-lg', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:[&:last-of-type:nth-of-type(odd)]:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? '' : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
       :alt="tabs ? labels[side] : { left: tab1alt, right: tab2alt, third: tab3alt }[side]"
       role="button"
       :tabindex="(disabled || off[side] !== undefined) && selectedSide !== side ? -1 : 0"
@@ -59,10 +63,15 @@
     },
     data(){
       return {
-        selectedSide: 'left'
+        selectedSide: 'left',
+        // The highlight's left, top, width and height, from the picked tab
+        highlight: null,
+        // Off for the first placement, so it doesn't slide in from the corner
+        slide: false,
       }
     },
     created(){
+      this.tabEls = {};
       if(this.overridedefaultside){
         this.selectedSide = this.overridedefaultside;
       } else if (this.noDefault) {
@@ -72,6 +81,14 @@
       }
     },
     mounted() {
+      // Tabs change size with the window, the language and labels, and are 0 wide while a hidden section holds them
+      this.resizeObserver = new ResizeObserver(() => this.placeHighlight());
+      this.resizeObserver.observe(this.$refs.bar);
+      Object.values(this.tabEls).forEach(el => this.resizeObserver.observe(el));
+      this.placeHighlight();
+    },
+    beforeUnmount() {
+      this.resizeObserver?.disconnect();
     },
     computed: {
       sides() {
@@ -95,6 +112,12 @@
       },
     },
     watch: {
+      selectedSide() {
+        this.$nextTick(() => this.placeHighlight());
+      },
+      sides() {
+        this.$nextTick(() => this.placeHighlight());
+      },
       // The page can pick the tab itself too (the esports section cards)
       overridedefaultside(side) {
         if (side || this.noDefault) {
@@ -103,6 +126,26 @@
       },
     },
     methods: {
+      setTabRef(side, el) {
+        if (el) {
+          this.tabEls[side] = el;
+          this.resizeObserver?.observe(el);
+        } else {
+          delete this.tabEls[side];
+        }
+      },
+      placeHighlight() {
+        const el = this.tabEls[this.selectedSide];
+        if (!el || !el.offsetWidth) {
+          this.highlight = null;
+          this.slide = false;
+          return;
+        }
+        this.highlight = { left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px` };
+        if (!this.slide) {
+          requestAnimationFrame(() => { this.slide = true; });
+        }
+      },
       handleClick(side) {
         if ((this.disabled || this.off[side] !== undefined) && side !== this.selectedSide) {
           return;
