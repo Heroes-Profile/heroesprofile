@@ -37,7 +37,7 @@ class AutoBattlerController extends GlobalsInputValidationController
 
         $heroName = $request['hero'];
 
-        $talents = Cache::remember('auto_battler_talents_'.$heroName, 3600, function () use ($heroName) {
+        $talents = Cache::store('lookups')->remember('auto_battler_talents_'.$heroName, 3600, function () use ($heroName) {
             return HeroesDataTalent::where('hero_name', $heroName)
                 ->orderBy('level', 'ASC')
                 ->orderBy('sort', 'ASC')

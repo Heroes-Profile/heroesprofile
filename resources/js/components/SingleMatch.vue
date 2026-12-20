@@ -55,10 +55,10 @@
                     :title="$heroName(player.hero)"
                     :played-by="player.battletag"
                     :paragraph-two="$t('Account Level') + ': ' + player.account_level"
-                    :paragraph-three="mmrLine('HP Player MMR', player.player_mmr)"
-                    :paragraph-four="mmrLine('HP Hero MMR', player.hero_mmr)"
-                    :paragraph-five="mmrLine('HP Role MMR', player.role_mmr)"
-                    :paragraph-six="mmrLine('HP Map MMR', player.map_mmr, true)"
+                    :paragraph-three="mmrLine('HP Player MMR', player.player_mmr, false, player.player_rank)"
+                    :paragraph-four="mmrLine('HP Hero MMR', player.hero_mmr, false, player.hero_rank)"
+                    :paragraph-five="mmrLine('HP Role MMR', player.role_mmr, false, player.role_rank)"
+                    :paragraph-six="mmrLine('HP Map MMR', player.map_mmr, true, player.map_rank)"
                     :paragraph-seven="$t('Hero Level') + ': ' + player.hero_level"
                   ></image-hover-box>
                 </hero-image-wrapper>
@@ -581,10 +581,10 @@
       mmrPending(isMap = false) {
         return this.data.mmr_status === 'pending' && !(isMap && this.data.game_map?.type === 'brawl');
       },
-      // A hover line: the MMR, Pending until it's calculated, or nothing
-      mmrLine(label, value, isMap = false) {
+      // A hover line: the MMR with its rank tier pill, Pending until it's calculated, or nothing
+      mmrLine(label, value, isMap = false, rank = null) {
         if (value != null) {
-          return this.$t(label) + ': ' + value;
+          return { text: this.$t(label) + ': ' + value, tier: rank };
         }
         return this.mmrPending(isMap) ? this.$t(label) + ': ' + this.$t('Pending') : null;
       },

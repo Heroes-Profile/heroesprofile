@@ -6,6 +6,7 @@ use App\Models\Award;
 use App\Models\BattlenetAccount;
 use App\Models\Battletag;
 use App\Models\BattletagNotAllowedDownloadReplay;
+use App\Models\MMRTypeID;
 use App\Rules\ReplayIDValidation;
 use App\Services\GlobalDataService;
 use App\Support\AnalyticalDb;
@@ -58,6 +59,17 @@ class SingleMatchController extends Controller
     private function mmr($rating): ?float
     {
         return $rating === null ? null : round(1800 + 40 * $rating);
+    }
+
+    /** The rank tier an MMR falls in, for its game type and MMR type; null without a breakdown */
+    private function rankTier($gameType, $mmrType, ?float $mmr): ?string
+    {
+        if ($mmr === null || $mmrType === null) {
+            return null;
+        }
+        $tiers = $this->globalDataService->getRankTiers($gameType, $mmrType);
+
+        return isset($tiers['bronze']) ? ($this->globalDataService->calculateSubTier($tiers, $mmr) ?: null) : null;
     }
 
     private function mmrChange($rating, $change): ?float
@@ -419,8 +431,13 @@ class SingleMatchController extends Controller
                 ->flip()
                 ->all();
 
-            $replayDetails['players'] = $replayGroup->groupBy('team')->map(function ($teamGroup) use ($heroData, $talentData, $region, $awards, $siteFlairIds) {
-                return $teamGroup->map(function ($row) use ($heroData, $talentData, $region, $awards, $siteFlairIds) {
+            // Hero, role and map MMR types are looked up by name
+            $gameType = $this->esport ? null : $replayGroup[0]->game_type;
+            $mmrTypes = $this->esport ? collect() : MMRTypeID::pluck('mmr_type_id', 'name');
+            $mapMmrType = $this->esport ? null : $mmrTypes->get($maps[$replayGroup[0]->game_map]->name ?? null);
+
+            $replayDetails['players'] = $replayGroup->groupBy('team')->map(function ($teamGroup) use ($heroData, $talentData, $region, $awards, $siteFlairIds, $gameType, $mmrTypes, $mapMmrType) {
+                return $teamGroup->map(function ($row) use ($heroData, $talentData, $region, $awards, $siteFlairIds, $gameType, $mmrTypes, $mapMmrType) {
                     $hero_level_calculated = $row->hero_level;
                     $avg_hero_level = $row->hero_level;
 
@@ -522,6 +539,10 @@ class SingleMatchController extends Controller
                         // Null for brawls and games the map MMR hasn't reached
                         'map_mmr' => ($this->esport || $containsAccount) ? null : $this->mmr($row->map_conservative_rating),
                         'map_change' => ($this->esport || $containsAccount) ? null : $this->mmrChange($row->map_conservative_rating, $row->map_change),
+                        'player_rank' => ($this->esport || $containsAccount) ? null : $this->rankTier($gameType, 10000, $this->mmr($row->player_conservative_rating)),
+                        'hero_rank' => ($this->esport || $containsAccount) ? null : $this->rankTier($gameType, $mmrTypes->get($heroData[$row->hero]->name), $this->mmr($row->hero_conservative_rating)),
+                        'role_rank' => ($this->esport || $containsAccount) ? null : $this->rankTier($gameType, $mmrTypes->get($heroData[$row->hero]->new_role), $this->mmr($row->role_conservative_rating)),
+                        'map_rank' => ($this->esport || $containsAccount) ? null : $this->rankTier($gameType, $mapMmrType, $this->mmr($row->map_conservative_rating)),
                         'score' => [
                             'level' => $row->level,
                             'takedowns' => $row->takedowns,

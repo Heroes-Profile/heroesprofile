@@ -109,7 +109,7 @@ class ApiParameters
      */
     private static function gameTypeLookup(): array
     {
-        return Cache::remember('api_game_type_lookup', self::CACHE_SECONDS, function () {
+        return Cache::store('lookups')->remember('api_game_type_lookup', self::CACHE_SECONDS, function () {
             $lookup = [];
 
             foreach (GameType::whereIn('short_name', self::GAME_TYPES)->get() as $type) {
@@ -132,7 +132,7 @@ class ApiParameters
      */
     public static function mapIds(string|array $input): array
     {
-        $lookup = Cache::remember('api_map_lookup', self::CACHE_SECONDS, function () {
+        $lookup = Cache::store('lookups')->remember('api_map_lookup', self::CACHE_SECONDS, function () {
             return Map::pluck('map_id', 'name')
                 ->mapWithKeys(fn ($id, $name) => [mb_strtolower($name) => (int) $id])
                 ->all();
@@ -162,7 +162,7 @@ class ApiParameters
      */
     public static function playableMapNames(string|array $input): array
     {
-        $lookup = Cache::remember('api_playable_map_lookup', self::CACHE_SECONDS, function () {
+        $lookup = Cache::store('lookups')->remember('api_playable_map_lookup', self::CACHE_SECONDS, function () {
             return Map::where('playable', '<>', 0)->pluck('name')
                 ->mapWithKeys(fn ($name) => [mb_strtolower($name) => $name])
                 ->all();
