@@ -432,9 +432,9 @@ class SingleMatchController extends Controller
                 ->all();
 
             // Hero, role and map MMR types are looked up by name
-            $gameType = $replayGroup[0]->game_type;
+            $gameType = $this->esport ? null : $replayGroup[0]->game_type;
             $mmrTypes = $this->esport ? collect() : MMRTypeID::pluck('mmr_type_id', 'name');
-            $mapMmrType = $mmrTypes->get($maps[$replayGroup[0]->game_map]->name ?? null);
+            $mapMmrType = $this->esport ? null : $mmrTypes->get($maps[$replayGroup[0]->game_map]->name ?? null);
 
             $replayDetails['players'] = $replayGroup->groupBy('team')->map(function ($teamGroup) use ($heroData, $talentData, $region, $awards, $siteFlairIds, $gameType, $mmrTypes, $mapMmrType) {
                 return $teamGroup->map(function ($row) use ($heroData, $talentData, $region, $awards, $siteFlairIds, $gameType, $mmrTypes, $mapMmrType) {
