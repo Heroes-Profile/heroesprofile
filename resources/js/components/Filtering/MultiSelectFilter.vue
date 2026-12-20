@@ -25,9 +25,10 @@
       
       <span :class="['h-[2.5rem] overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white p-2 flex items-center gap-2 relative min-w-0 w-full', missingRequired ? 'ring-1 ring-red' : { 'ring-1 ring-teal': showOptions }]">
         <span class="flex min-w-0 gap-1">
-          <span v-if="toggletabs" class="whitespace-nowrap font-bold px-1 shrink-0">{{ $t(toggleside === 'right' ? toggletabs[1] : toggletabs[0]) }}</span>
+          <!-- 1px down: Roboto sits its capitals 1px above centre -->
+          <span v-if="toggletabs" class="whitespace-nowrap font-bold px-1 shrink-0 relative top-[0.0625em]">{{ $t(toggleside === 'right' ? toggletabs[1] : toggletabs[0]) }}</span>
           <!-- fit: the options and the "6 of 6 selected" summary sit invisibly in the same cell, so the box is as wide as the longest -->
-          <span class="grid min-w-0">
+          <span class="grid min-w-0 relative top-[0.0625em]">
             <span v-if="selectedOptions.length" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ selectedlabel || (allSelected ? $t('All') : selectedOptions.length <= 3 ? selectedOptionsName.join(', ') : $t(':selected of :total selected', { selected: selectedOptions.length, total: values.length })) }}</span>
             <!-- Nothing picked in a filter that needs a pick is none, not all -->
             <span v-else-if="placeholder || missingRequired" class="font-bold px-1 truncate min-w-0 [grid-area:1/1]">{{ $t(missingRequired ? 'None' : placeholder) }}</span>

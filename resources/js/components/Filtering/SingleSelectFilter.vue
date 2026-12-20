@@ -16,7 +16,8 @@
       </span> 
       <span :class="['overflow-hidden rounded bg-surface-3 hover:bg-surface-4 text-white flex items-center gap-2 min-w-0 w-full', large ? 'h-[3.125rem] px-3 text-xl' : 'h-[2.5rem] p-2', { 'ring-1 ring-teal': showOptions }]">
         <!-- fit: every option sits invisibly in the same cell, so the box is as wide as the longest one -->
-        <span class="grid min-w-0">
+        <!-- 1px down: Roboto sits its capitals 1px above centre -->
+        <span class="grid min-w-0 relative top-[0.0625em]">
           <span class="font-bold px-1 text-nowrap truncate min-w-0 [grid-area:1/1]" v-if="selectedOptionsName !== ''">{{ selectedOptionsName }}</span>
           <span v-else-if="placeholder" class="px-1 text-nowrap truncate min-w-0 text-subtext [grid-area:1/1]">{{ $t(placeholder) }}</span>
           <template v-if="fit && !compact">

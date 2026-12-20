@@ -12,7 +12,7 @@
         @php($navBorder = $navBorderSetting === 'none' || in_array($navBorderSetting, $navBorders, true) ? $navBorderSetting : ($navBorders[0] ?? 'none'))
         {{-- A link to the player's profile; hovering opens the menu (desktop), a tap opens it on phones (MobileNavHack) --}}
         <a href="/Player/{{ $mainSearchAccount['battletag'] }}/{{ $mainSearchAccount['blizz_id'] }}/{{ $mainSearchAccount['region'] }}" data-battletag="{{ $menuId }}" class="mobile-secondary-nav-open nav-menu-trigger relative flex items-center cursor-pointer" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Profile') }}">
-            <span class="group/avatar relative block w-11 h-11 rounded overflow-hidden transition-shadow {{ ['owner' => 'border-2 owner-glow', 'patreon' => 'border-2 border-gold patreon-glow', 'void_eye' => 'border-2 border-[#a77bf3] void-glow'][$navBorder] ?? '' }}">
+            <span class="group/avatar relative block w-12 h-12 rounded overflow-hidden transition-shadow {{ ['owner' => 'border-2 owner-glow', 'patreon' => 'border-2 border-gold patreon-glow', 'void_eye' => 'border-2 border-[#a77bf3] void-glow'][$navBorder] ?? '' }}">
                 <img
                 class="w-full h-full object-cover"
                 {{-- An 88px copy written into the page, like the nav logo, so Firefox doesn't flash it in --}}
