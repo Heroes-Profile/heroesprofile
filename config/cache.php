@@ -55,6 +55,14 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
+        // Static game lookups (heroes, talents, maps, patches...), kept on each instance's own disk.
+        // On the database store every request pulled them back over the network from the DB VM.
+        'lookups' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/lookups'),
+            'lock_path' => storage_path('framework/cache/lookups'),
+        ],
+
         'memcached' => [
             'driver' => 'memcached',
             'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),

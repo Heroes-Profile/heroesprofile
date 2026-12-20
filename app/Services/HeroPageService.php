@@ -17,7 +17,7 @@ class HeroPageService
 
     public function getIndex(): array
     {
-        return Cache::remember('hero_pages_index', self::CACHE_SECONDS, function () {
+        return Cache::store('lookups')->remember('hero_pages_index', self::CACHE_SECONDS, function () {
             $metadata = HeroesMetadata::get(['hero_id', 'title', 'franchise', 'difficulty'])->keyBy('hero_id');
 
             return Hero::orderBy('name')
@@ -34,7 +34,7 @@ class HeroPageService
 
     public function getHero(Hero $hero): array
     {
-        return Cache::remember('hero_page|'.$hero->id, self::CACHE_SECONDS, function () use ($hero) {
+        return Cache::store('lookups')->remember('hero_page|'.$hero->id, self::CACHE_SECONDS, function () use ($hero) {
             return [
                 'hero' => $hero->only(['id', 'name', 'short_name', 'new_role', 'type', 'release_date', 'rework_date']),
                 'metadata' => HeroesMetadata::find($hero->id),

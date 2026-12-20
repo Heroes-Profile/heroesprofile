@@ -63,6 +63,8 @@ class AnalyticalDb
             // WHERE / GROUP BY / ORDER BY read the column even when the SELECT reuses its name for an alias
             // (toString(game_date) AS game_date would otherwise turn date filters into string comparisons)
             $client->settings()->set('prefer_column_name_to_alias', 1);
+            // gzip responses: Cloud Run sits in other zones than the DB VM, and inter-zone bytes are billed
+            $client->enableHttpCompression();
 
             self::$clients[$connection] = $client;
         }

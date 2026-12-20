@@ -135,13 +135,13 @@ class TwitchGameData
     /** @return array<string, string> translated name => English name */
     private function mapTranslations(): array
     {
-        return Cache::remember('twitch_map_translations', 3600, fn () => MapTranslation::englishNamesByLocalized());
+        return Cache::store('lookups')->remember('twitch_map_translations', 3600, fn () => MapTranslation::englishNamesByLocalized());
     }
 
     /** @return array<string, string> translated name => English name */
     private function heroTranslations(): array
     {
-        return Cache::remember('twitch_hero_translations', 3600, fn () => HeroTranslation::englishNamesByLocalized());
+        return Cache::store('lookups')->remember('twitch_hero_translations', 3600, fn () => HeroTranslation::englishNamesByLocalized());
     }
 
     /** @return array<string, int> */

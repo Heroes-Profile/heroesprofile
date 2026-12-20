@@ -111,8 +111,8 @@ class GlobalDataService
 
     public function __construct() {}
 
-    // Lookups below read through Cache::memo(): one cache-table read per key per request, however many
-    // GlobalDataService instances ask
+    // Lookups below read through Cache::memo(): one cache read per key per request, however many
+    // GlobalDataService instances ask. Static game data uses the per-instance 'lookups' file store.
 
     public function getHeaderAlert()
     {
@@ -1042,7 +1042,7 @@ class GlobalDataService
     public function getGameTypes()
     {
         if ($this->cachedGameTypes === null) {
-            $this->cachedGameTypes = Cache::memo()->remember('global_game_types', 3600, function () {
+            $this->cachedGameTypes = Cache::memo('lookups')->remember('global_game_types', 3600, function () {
                 return GameType::orderBy('type_id', 'ASC')->get();
             });
         }
@@ -1053,7 +1053,7 @@ class GlobalDataService
     public function getHeroes()
     {
         if ($this->cachedHeroes === null) {
-            $this->cachedHeroes = Cache::memo()->remember('global_heroes', 3600, function () {
+            $this->cachedHeroes = Cache::memo('lookups')->remember('global_heroes', 3600, function () {
                 return Hero::orderBy('name', 'ASC')->get();
             });
         }
@@ -1064,7 +1064,7 @@ class GlobalDataService
     /** Every talent, playable or not, keyed by talent_id. Old builds reference retired talents. */
     public function getAllTalentsKeyed()
     {
-        return Cache::memo()->remember('heroes_data_talents_all_statuses_keyed', 3600, fn () => HeroesDataTalent::withAllStatuses()->get()->keyBy('talent_id'));
+        return Cache::memo('lookups')->remember('heroes_data_talents_all_statuses_keyed', 3600, fn () => HeroesDataTalent::withAllStatuses()->get()->keyBy('talent_id'));
     }
 
     /** Esports leagues with player pages, for the nav's recent-player menus. Row colours are in nav.blade.php. */
@@ -1140,7 +1140,7 @@ class GlobalDataService
     /** Other's series names => icon file. */
     private function getEsportOtherSeriesIcons(): array
     {
-        return Cache::memo()->remember('esport_other_series_icons', 3600, fn () => DB::table('heroesprofile_ml.series')->whereNotNull('name')->pluck('icon', 'name')->all());
+        return Cache::memo('lookups')->remember('esport_other_series_icons', 3600, fn () => DB::table('heroesprofile_ml.series')->whereNotNull('name')->pluck('icon', 'name')->all());
     }
 
     private function esportNavDescriptor(string $key, $battletag, $blizz_id, $series = null): ?array
@@ -1183,13 +1183,13 @@ class GlobalDataService
     /** Every map, playable or not, keyed by map_id. */
     public function getAllMapsKeyed()
     {
-        return Cache::memo()->remember('maps_all_keyed', 3600, fn () => Map::all()->keyBy('map_id'));
+        return Cache::memo('lookups')->remember('maps_all_keyed', 3600, fn () => Map::all()->keyBy('map_id'));
     }
 
     public function getMaps()
     {
         if ($this->cachedMaps === null) {
-            $this->cachedMaps = Cache::memo()->remember('global_maps', 3600, function () {
+            $this->cachedMaps = Cache::memo('lookups')->remember('global_maps', 3600, function () {
                 return Map::where('playable', 1)->orderBy('name', 'ASC')->get();
             });
         }
@@ -1208,7 +1208,7 @@ class GlobalDataService
     {
         $cacheKey = 'global_playable_heroes_talents|'.($heroName ?? 'all');
 
-        return Cache::memo()->remember($cacheKey, 3600, function () use ($heroName) {
+        return Cache::memo('lookups')->remember($cacheKey, 3600, function () use ($heroName) {
             return HeroesDataTalent::where('level', '!=', 0)
                 ->when($heroName, fn ($query) => $query->where('hero_name', $heroName))
                 ->orderBy('hero_name')
@@ -1226,7 +1226,7 @@ class GlobalDataService
      */
     public function getPatches()
     {
-        return Cache::memo()->remember('global_patches', 600, function () {
+        return Cache::memo('lookups')->remember('global_patches', 600, function () {
             return SeasonGameVersion::orderBy('major', 'DESC')
                 ->orderBy('minor', 'DESC')
                 ->orderBy('patch', 'DESC')
@@ -1309,7 +1309,7 @@ class GlobalDataService
     public function getSeasonsData()
     {
         if ($this->cachedSeasonsData === null) {
-            $this->cachedSeasonsData = Cache::memo()->remember('global_seasons_data', 600, function () {
+            $this->cachedSeasonsData = Cache::memo('lookups')->remember('global_seasons_data', 600, function () {
                 return SeasonDate::orderBy('id', 'desc')->get();
             });
         }
@@ -1717,7 +1717,7 @@ class GlobalDataService
      */
     public function playedGameVersionIds(): array
     {
-        return Cache::memo()->remember('played_game_version_ids', 600, fn () => AnalyticalDb::rows(
+        return Cache::memo('lookups')->remember('played_game_version_ids', 600, fn () => AnalyticalDb::rows(
             'SELECT DISTINCT game_version_id FROM hp.hero_patch_totals'
         )->map(fn ($row) => (int) $row->game_version_id)->all());
     }
@@ -1728,7 +1728,7 @@ class GlobalDataService
      */
     public function apiMinimumPatch(): string
     {
-        return Cache::memo()->remember('api_minimum_patch', 600, function () {
+        return Cache::memo('lookups')->remember('api_minimum_patch', 600, function () {
             $byMajor = [];
             foreach ($this->queryableGameVersions(self::MINIMUM_GLOBALS_PATCH_OLDEST) as $version) {
                 $parts = explode('.', self::displayVersion($version));
@@ -1765,7 +1765,7 @@ class GlobalDataService
      */
     public function getQueryablePatches()
     {
-        return Cache::memo()->remember('global_patches_queryable_oldest', 600, function () {
+        return Cache::memo('lookups')->remember('global_patches_queryable_oldest', 600, function () {
             return $this->applyVersionFilter(
                 SeasonGameVersion::played(),
                 self::MINIMUM_GLOBALS_PATCH_OLDEST
@@ -1817,7 +1817,7 @@ class GlobalDataService
 
         $cacheKey = GlobalCacheKey::prefix('filter_data', self::FILTER_DATA_CACHE_VERSION).'|'.$filtersMinimumPatch;
 
-        return $this->localizeFilterLabels(Cache::memo()->remember($cacheKey, 600, function () use ($filtersMinimumPatch) {
+        return $this->localizeFilterLabels(Cache::memo('lookups')->remember($cacheKey, 600, function () use ($filtersMinimumPatch) {
             return $this->buildFilterData($filtersMinimumPatch);
         }));
     }
@@ -2171,7 +2171,7 @@ class GlobalDataService
 
     public function getRankTiers($game_type, $type)
     {
-        return Cache::memo()->remember("rank_tiers|{$game_type}|{$type}", 3600, function () use ($game_type, $type) {
+        return Cache::memo('lookups')->remember("rank_tiers|{$game_type}|{$type}", 3600, function () use ($game_type, $type) {
             return $this->buildRankTiers($game_type, $type);
         });
     }

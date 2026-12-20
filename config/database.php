@@ -9,6 +9,11 @@ $sslVerify = env('MYSQL_ATTR_SSL_CA') && extension_loaded('pdo_mysql')
     ? [PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => true]
     : [];
 
+// Cloud Run sits in other zones than the DB VM, and inter-zone bytes are billed
+$compress = extension_loaded('pdo_mysql') && env('MYSQL_COMPRESS', true)
+    ? [PDO::MYSQL_ATTR_COMPRESS => true]
+    : [];
+
 return [
 
     /*
@@ -56,7 +61,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
         /*
          * The API site's own schema: accounts, API keys, subscriptions, and the
@@ -81,7 +86,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         /*
@@ -103,7 +108,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         /*
@@ -124,7 +129,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         /*
@@ -145,7 +150,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_globals' => [
@@ -163,7 +168,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_ngs' => [
@@ -181,7 +186,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         /*
@@ -203,7 +208,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_ccl' => [
@@ -221,7 +226,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_mcl' => [
@@ -239,7 +244,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_hi' => [
@@ -257,7 +262,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_hi_nc' => [
@@ -275,7 +280,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_esports_other' => [
@@ -293,7 +298,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         'heroesprofile_cache' => [
@@ -311,7 +316,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
         'heroesprofile_logs' => [
             'driver' => 'mysql',
@@ -328,7 +333,7 @@ return [
             'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) + $sslVerify : [],
+            ]) + $sslVerify + $compress : [],
         ],
 
         // analyticaldb: game data (ClickHouse on the database VM). Read with App\Support\AnalyticalDb, not DB::connection()

@@ -174,7 +174,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
             $rankTiers = $this->globalDataService->getRankTiers($gameType, $typeNumber);
 
-            $talentData = Cache::remember('heroes_data_talents_keyed', 3600, function () {
+            $talentData = Cache::store('lookups')->remember('heroes_data_talents_keyed', 3600, function () {
                 return HeroesDataTalent::all()->keyBy('talent_id');
             });
 
