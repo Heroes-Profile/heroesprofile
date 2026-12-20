@@ -581,10 +581,10 @@
       mmrPending(isMap = false) {
         return this.data.mmr_status === 'pending' && !(isMap && this.data.game_map?.type === 'brawl');
       },
-      // A hover line: the MMR and its rank tier, Pending until it's calculated, or nothing
+      // A hover line: the MMR with its rank tier pill, Pending until it's calculated, or nothing
       mmrLine(label, value, isMap = false, rank = null) {
         if (value != null) {
-          return this.$t(label) + ': ' + value + (rank ? ' · ' + rank : '');
+          return { text: this.$t(label) + ': ' + value, tier: rank };
         }
         return this.mmrPending(isMap) ? this.$t(label) + ': ' + this.$t('Pending') : null;
       },

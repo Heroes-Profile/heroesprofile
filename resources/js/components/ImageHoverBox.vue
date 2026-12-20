@@ -35,7 +35,18 @@
         </div>
       </template>
     </div>
-    <div v-if="rows.length" :class="['flex flex-col gap-1', { 'border-t border-gray-dark pt-3': title || playedBy || (card && card.badges.length) }]">
+    <div v-if="rows.length && hasTiers" :class="['grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-1', { 'border-t border-gray-dark pt-3': title || playedBy || (card && card.badges.length) }]">
+      <!-- Label, value and rank pill as columns, so the values and pills line up -->
+      <template v-for="(row, index) in rows" :key="index">
+        <p v-if="row.value === null" class="col-span-3">{{ row.label }}</p>
+        <template v-else>
+          <span class="text-subtext pr-1">{{ row.label }}</span>
+          <span class="font-semibold text-white text-right">{{ row.value }}</span>
+          <span><rank-tier-pill v-if="row.tier" :small="true" :tier="row.tier" class="w-full text-center"></rank-tier-pill></span>
+        </template>
+      </template>
+    </div>
+    <div v-else-if="rows.length" :class="['flex flex-col gap-1', { 'border-t border-gray-dark pt-3': title || playedBy || (card && card.badges.length) }]">
       <p v-for="(row, index) in rows" :key="index" :class="row.value === null ? '' : 'flex justify-between gap-4'">
         <template v-if="row.value === null">{{ row.label }}</template>
         <template v-else><span class="text-subtext">{{ row.label }}</span><span class="font-semibold text-white text-right">{{ row.value }}</span></template>
@@ -54,13 +65,13 @@ export default {
   props: {
     title: String,
     playedBy: String,
-    paragraphOne: String,
-    paragraphTwo: String,
-    paragraphThree: String,
-    paragraphFour: String,
-    paragraphFive: String,
-    paragraphSix: String,
-    paragraphSeven: String,
+    paragraphOne: [String, Object],
+    paragraphTwo: [String, Object],
+    paragraphThree: [String, Object],
+    paragraphFour: [String, Object],
+    paragraphFive: [String, Object],
+    paragraphSix: [String, Object],
+    paragraphSeven: [String, Object],
     hpOwner: String,
   },
   created() {
@@ -68,14 +79,20 @@ export default {
     this.claimPopupCard?.();
   },
   computed: {
-    // "Label: value" lines become a label and a value; anything else stays a line of its own
+    // "Label: value" lines become a label and a value; anything else stays a line of its own.
+    // A line can also be { text, tier } to put a rank pill after the value.
     rows() {
       return [this.paragraphOne, this.hpOwner, this.paragraphTwo, this.paragraphThree, this.paragraphFour, this.paragraphFive, this.paragraphSix, this.paragraphSeven]
         .filter(Boolean)
-        .map(text => {
-          const split = String(text).indexOf(': ');
-          return split > 0 ? { label: text.slice(0, split), value: text.slice(split + 2) } : { label: text, value: null };
+        .map(line => {
+          const text = String(typeof line === 'object' ? line.text : line);
+          const tier = typeof line === 'object' ? line.tier || null : null;
+          const split = text.indexOf(': ');
+          return split > 0 ? { label: text.slice(0, split), value: text.slice(split + 2), tier } : { label: text, value: null, tier: null };
         });
+    },
+    hasTiers() {
+      return this.rows.some(row => row.tier);
     },
   },
 }
