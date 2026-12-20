@@ -82,7 +82,7 @@ class SingleMatchController extends Controller
             return $this->denyUnauthorizedCustomMatch();
         }
 
-        $mmrRan = AnalyticalDb::rows('SELECT mmr_status FROM hp.games WHERE replay_id = '.$replayID.' LIMIT 1')->first()?->mmr_status;
+        $mmrRan = AnalyticalDb::rows('SELECT mmr_status FROM hp.games WHERE '.$this->analyticalDbReplayWhere($replayID).' LIMIT 1')->first()?->mmr_status;
 
         return ['mmr_status' => MmrStatus::of($mmrRan)];
     }
@@ -814,7 +814,7 @@ class SingleMatchController extends Controller
                 game_type, toString(date_added) AS date_added, mmr_status AS mmr_ran, player_conservative_rating, player_change,
                 hero_conservative_rating, hero_change, role_conservative_rating, role_change, map_conservative_rating, map_change,
                 mastery_taunt, match_award, time_on_fire, party
-            FROM hp.games WHERE replay_id = '.$replayID.' AND has_scores = 1 AND has_talents = 1 ORDER BY team, battletag, hero');
+            FROM hp.games WHERE '.$this->analyticalDbReplayWhere($replayID).' AND has_scores = 1 AND has_talents = 1 ORDER BY team, battletag, hero');
 
         $battletags = Battletag::whereIn('player_id', $rows->pluck('player_id')->unique()->all())
             ->get(['player_id', 'battletag', 'account_level'])->keyBy('player_id');
@@ -828,10 +828,29 @@ class SingleMatchController extends Controller
         })->values();
     }
 
+    /**
+     * WHERE for one replay's rows on hp.games. replay_id is last in the sort key, so a column outside the by_replay
+     * projection read on replay_id alone scans the table; the key's other columns come from that projection first.
+     */
+    private function analyticalDbReplayWhere(int $replayID): string
+    {
+        $key = AnalyticalDb::rows('SELECT any(game_type) AS game_type, any(game_version_id) AS game_version_id,
+                any(game_map) AS game_map, groupUniqArray(hero) AS heroes
+            FROM hp.games WHERE replay_id = '.$replayID)->first();
+
+        if (! $key || empty($key->heroes)) {
+            return '0';
+        }
+
+        return 'game_type = '.(int) $key->game_type.' AND game_version_id = '.(int) $key->game_version_id
+            .' AND game_map = '.(int) $key->game_map.' AND hero IN ('.implode(', ', array_map('intval', $key->heroes)).')'
+            .' AND replay_id = '.$replayID;
+    }
+
     /** Draft rows as replay_draft_order has them, from hp.games */
     private function analyticalDbDraftOrder(int $replayID)
     {
-        $draft = AnalyticalDb::rows('SELECT draft_order FROM hp.games WHERE replay_id = '.$replayID.' LIMIT 1')->first()?->draft_order ?? [];
+        $draft = AnalyticalDb::rows('SELECT draft_order FROM hp.games WHERE '.$this->analyticalDbReplayWhere($replayID).' LIMIT 1')->first()?->draft_order ?? [];
 
         return collect($draft)->map(fn ($pick) => (object) [
             'replayID' => $replayID,

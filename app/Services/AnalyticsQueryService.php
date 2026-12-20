@@ -245,6 +245,7 @@ class AnalyticsQueryService
             return $this->run(['timeline' => $source->abilityTimeline()], $this->playerParams($blizzId, $region, $filters, $sample, $fromReplay) + [
                 'layer' => 'all',
                 'ability_hero' => $heroId,
+                'builds' => $links->pluck('build')->unique()->map(fn ($b) => (int) $b)->values()->all(),
                 'keys' => $links->map(fn ($link) => $link->build.':'.$link->abil_link)->values()->all(),
             ])['timeline'];
         });
