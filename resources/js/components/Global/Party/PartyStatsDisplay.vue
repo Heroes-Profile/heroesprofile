@@ -5,8 +5,7 @@
     <panel-box :class="{ 'relative md:!rounded-tl-none': $slots.default }">
       <slot></slot>
       <div class="grid xl:grid-cols-[3fr_2fr] gap-6">
-        <!-- Built from team setups, so a size is the largest party on the team, not necessarily the player's own -->
-        <player-party-size-panel :data="partySizeData" :skeleton="skeleton" :title="mode === 'global' ? 'Win Rate by Largest Party on the Team' : 'Team Party Size'"></player-party-size-panel>
+        <player-party-size-panel :data="partySizeData" :skeleton="skeleton" :title="mode === 'global' ? 'Win Rate by Party Size' : 'Your Party Size'"></player-party-size-panel>
 
         <panel-box :inner="true" :title="$t('Summary')">
           <div class="grid sm:grid-cols-2 gap-4">
@@ -23,7 +22,7 @@
       </div>
     </panel-box>
 
-    <panel-box :title="$t('Party Matchups')" :subtitle="mode === 'global' ? 'Win rate of each party composition against every enemy composition, across all players.' : 'Your win rate for every combination of your party against the enemy party.'" :divider="false">
+    <panel-box :title="$t('Party Matchups')" :subtitle="mode === 'global' ? 'Win rate by a player\'s own party, the parties of the rest of their team and the enemy party, across all players.' : 'Your win rate by your own party, your teammates\' parties and the enemy party.'" :divider="false">
       <!-- On the description's line, as the Figma -->
       <template #right>
         <div class="self-end flex flex-wrap items-center gap-x-6 gap-y-1 text-subtext">
@@ -38,9 +37,9 @@
       <!-- snap: on phones a swipe or arrow moves one column at a time -->
       <scroll-hint-container class="mt-2" :snap="true">
         <!-- Padded so the scroll box doesn't clip a focused row's or column's ring -->
-        <div class="grid grid-cols-[minmax(13rem,1.4fr)_repeat(7,minmax(7.5rem,1fr))] gap-2 min-w-[70rem] p-1">
+        <div class="grid grid-cols-[auto_minmax(13rem,1.4fr)_repeat(7,minmax(7.5rem,1fr))] gap-2 min-w-[70rem] p-1">
           <!-- Which side is which -->
-          <div class="snap-start mr-2 flex items-center gap-2 py-2 text-sm font-bold uppercase tracking-wide">
+          <div class="col-span-2 snap-start mr-2 flex items-center gap-2 py-2 text-sm font-bold uppercase tracking-wide">
             <span class="w-2.5 h-2.5 rounded-full bg-teal shrink-0"></span>
             <span :class="{ 'skeleton-text': skeleton }">{{ $t('Your Team') }}</span>
             <span class="flex-1 h-px bg-gray-dark"></span>
@@ -53,7 +52,7 @@
           </div>
 
           <!-- The enemy parties across the top -->
-          <div></div>
+          <div class="col-span-2"></div>
           <!-- Clicking an enemy party (or one of yours, down the side) fades every other column (row); click it again, or
                anywhere that isn't a row or column, to clear. A row and a column together ring their crossing tile -->
           <component :is="skeleton ? 'div' : 'button'" v-for="column in compositions" :key="column.code" :type="skeleton ? null : 'button'" :title="skeleton ? null : $t('Focus this column')" data-party-focus
@@ -67,37 +66,53 @@
             <span :class="{ 'skeleton-text': skeleton }">{{ $t(column.label) }}</span>
           </component>
 
-          <!-- Your party down the side (16px from the tiles, as the Figma; mr-2 on top of the grid gap), then a tile per enemy party -->
-          <template v-for="row in compositions" :key="row.code">
-            <component :is="skeleton ? 'div' : 'button'" :type="skeleton ? null : 'button'" :title="skeleton ? null : $t('Focus this row')" data-party-focus
-              :class="['mr-2 bg-surface-1 rounded-control px-4 py-3 flex items-center gap-4 min-w-0 text-left transition-[box-shadow,opacity]', { 'hover:bg-surface-3': !skeleton }, focusRow === row.code ? 'ring-2 ring-teal' : { 'opacity-40': focusRow }]"
-              @click="!skeleton && toggleFocus('row', row.code)">
-              <span :class="['inline-flex items-center gap-1 shrink-0', { 'skeleton-text': skeleton }]">
-                <span v-for="(size, index) in row.groups" :key="index" :class="['inline-flex gap-0.5 p-[0.1875rem] rounded-full', { 'bg-teal': size > 1 }, { invisible: skeleton }]">
-                  <span v-for="dot in size" :key="dot" :class="['w-2 h-2 rounded-full', size > 1 ? 'bg-white' : 'bg-subtext']"></span>
-                </span>
+          <!-- A section per party size you played as; down its side, the rest of your team's parties, then a tile per enemy party -->
+          <template v-for="section in sections" :key="section.field">
+            <div class="col-span-9 flex items-center gap-2 pt-3 text-sm font-bold uppercase tracking-wide">
+              <span :class="['inline-flex gap-0.5 p-[0.1875rem] rounded-full', { 'bg-teal': section.size > 1 }, { invisible: skeleton }]">
+                <span v-for="dot in section.size" :key="dot" :class="['w-2 h-2 rounded-full', section.size > 1 ? 'bg-white' : 'bg-subtext']"></span>
               </span>
-              <span :class="['font-medium truncate', { 'skeleton-text': skeleton }]">{{ $t(row.label) }}</span>
-            </component>
-            <div v-for="column in compositions" :key="column.code" :class="['rounded-lg px-2 py-3 flex flex-col items-center justify-center text-center transition-[opacity,transform]', skeleton ? 'bg-surface-3 animate-pulse' : cellClass(cell(row, column)), { 'opacity-25': isFaded(row, column), 'ring-2 ring-teal scale-105 relative z-[1]': isCombo(row, column) }]">
-              <template v-if="skeleton">
-                <span class="invisible text-lg font-semibold leading-tight">00.00%</span>
-                <span class="invisible text-xs">000 W – 000 L</span>
-              </template>
-              <template v-else-if="cell(row, column)">
-                <span class="text-lg font-semibold leading-tight">{{ cell(row, column).win_rate.toFixed(2) }}%</span>
-                <span class="text-xs text-subtext">{{ cell(row, column).wins.toLocaleString('en-US') }} W – {{ cell(row, column).losses.toLocaleString('en-US') }} L</span>
-                <span v-if="cell(row, column).win_rate_change !== null && cell(row, column).win_rate_change !== undefined" :class="['text-xs tabular-nums', cell(row, column).win_rate_change > 0 ? 'text-win' : cell(row, column).win_rate_change < 0 ? 'text-loss' : 'text-subtext']">
-                  <template v-if="cell(row, column).win_rate_change > 0">&#9650; +{{ cell(row, column).win_rate_change.toFixed(2) }}</template>
-                  <template v-else-if="cell(row, column).win_rate_change < 0">&#9660; {{ cell(row, column).win_rate_change.toFixed(2) }}</template>
-                  <template v-else>0.00</template>
-                </span>
-              </template>
-              <template v-else>
-                <span class="text-lg font-semibold leading-tight text-subtext">–</span>
-                <span class="text-xs text-subtext invisible">0 W – 0 L</span>
-              </template>
+              <span :class="{ 'skeleton-text': skeleton }">{{ $t(mode === 'global' ? 'Playing :party' : 'You :party', { party: $t(section.label) }) }}</span>
             </div>
+            <!-- Down the side of the section's rows, as the Your Team line across the top; the word only where two or more
+                 rows give it room -->
+            <div class="flex flex-col items-center gap-2 text-sm font-bold uppercase tracking-wide" :style="{ gridRow: `span ${section.rows.length}` }">
+              <span class="flex-1 w-px bg-gray-dark"></span>
+              <span v-if="section.rows.length > 1" :class="['[writing-mode:vertical-rl] rotate-180 text-subtext', { 'skeleton-text': skeleton }]">{{ $t('Teammates') }}</span>
+              <span v-if="section.rows.length > 1" class="flex-1 w-px bg-gray-dark"></span>
+            </div>
+            <!-- 16px from the tiles, as the Figma; mr-2 on top of the grid gap -->
+            <template v-for="row in section.rows" :key="row.focus">
+              <component :is="skeleton ? 'div' : 'button'" :type="skeleton ? null : 'button'" :title="skeleton ? null : $t('Focus this row')" data-party-focus
+                :class="['mr-2 bg-surface-1 rounded-control px-4 py-3 flex items-center gap-4 min-w-0 text-left transition-[box-shadow,opacity]', { 'hover:bg-surface-3': !skeleton }, focusRow === row.focus ? 'ring-2 ring-teal' : { 'opacity-40': focusRow }]"
+                @click="!skeleton && toggleFocus('row', row.focus)">
+                <span v-if="row.groups.length" :class="['inline-flex items-center gap-1 shrink-0', { 'skeleton-text': skeleton }]">
+                  <span v-for="(size, index) in row.groups" :key="index" :class="['inline-flex gap-0.5 p-[0.1875rem] rounded-full', { 'bg-teal': size > 1 }, { invisible: skeleton }]">
+                    <span v-for="dot in size" :key="dot" :class="['w-2 h-2 rounded-full', size > 1 ? 'bg-white' : 'bg-subtext']"></span>
+                  </span>
+                </span>
+                <span :class="['font-medium truncate', { 'skeleton-text': skeleton }]">{{ $t(row.label) }}</span>
+              </component>
+              <div v-for="column in compositions" :key="column.code" :class="['rounded-lg px-2 py-3 flex flex-col items-center justify-center text-center transition-[opacity,transform]', skeleton ? 'bg-surface-3 animate-pulse' : cellClass(cell(row, column)), { 'opacity-25': isFaded(row, column), 'ring-2 ring-teal scale-105 relative z-[1]': isCombo(row, column) }]">
+                <template v-if="skeleton">
+                  <span class="invisible text-lg font-semibold leading-tight">00.00%</span>
+                  <span class="invisible text-xs">000 W – 000 L</span>
+                </template>
+                <template v-else-if="cell(row, column)">
+                  <span class="text-lg font-semibold leading-tight">{{ cell(row, column).win_rate.toFixed(2) }}%</span>
+                  <span class="text-xs text-subtext">{{ cell(row, column).wins.toLocaleString('en-US') }} W – {{ cell(row, column).losses.toLocaleString('en-US') }} L</span>
+                  <span v-if="cell(row, column).win_rate_change !== null && cell(row, column).win_rate_change !== undefined" :class="['text-xs tabular-nums', cell(row, column).win_rate_change > 0 ? 'text-win' : cell(row, column).win_rate_change < 0 ? 'text-loss' : 'text-subtext']">
+                    <template v-if="cell(row, column).win_rate_change > 0">&#9650; +{{ cell(row, column).win_rate_change.toFixed(2) }}</template>
+                    <template v-else-if="cell(row, column).win_rate_change < 0">&#9660; {{ cell(row, column).win_rate_change.toFixed(2) }}</template>
+                    <template v-else>0.00</template>
+                  </span>
+                </template>
+                <template v-else>
+                  <span class="text-lg font-semibold leading-tight text-subtext">–</span>
+                  <span class="text-xs text-subtext invisible">0 W – 0 L</span>
+                </template>
+              </div>
+            </template>
           </template>
         </div>
       </scroll-hint-container>
@@ -107,25 +122,41 @@
 
 <script>
 // Every party a team of five can be, in the order the grid shows them. code is the API's combo: players in a five-stack,
-// quad, triple, double and solo, one digit each. key is where partydata keeps that party's matchups.
+// quad, triple, double and solo, one digit each.
 const COMPOSITIONS = [
-  { key: 'solo', code: '00005', label: '5 Solo', groups: [1, 1, 1, 1, 1] },
-  { key: 'double', code: '00023', label: '1 Duo, 3 Solo', groups: [2, 1, 1, 1] },
-  { key: 'double_double', code: '00041', label: '2 Duo, 1 Solo', groups: [2, 2, 1] },
-  { key: 'triple', code: '00302', label: '1 Trio, 2 Solo', groups: [3, 1, 1] },
-  { key: 'triple_double', code: '00320', label: '1 Trio, 1 Duo', groups: [3, 2] },
-  { key: 'quadruple', code: '04001', label: '1 Quad, 1 Solo', groups: [4, 1] },
-  { key: 'quintuple', code: '50000', label: '5-Stack', groups: [5] },
+  { code: '00005', label: '5 Solo', groups: [1, 1, 1, 1, 1] },
+  { code: '00023', label: '1 Duo, 3 Solo', groups: [2, 1, 1, 1] },
+  { code: '00041', label: '2 Duo, 1 Solo', groups: [2, 2, 1] },
+  { code: '00302', label: '1 Trio, 2 Solo', groups: [3, 1, 1] },
+  { code: '00320', label: '1 Trio, 1 Duo', groups: [3, 2] },
+  { code: '04001', label: '1 Quad, 1 Solo', groups: [4, 1] },
+  { code: '50000', label: '5-Stack', groups: [5] },
 ];
 
-// The party size bars: the size of the party you're in, whatever the rest of your team is
+// The party sizes a player can be in, as the API's own_party keys them
 const PARTY_SIZES = [
-  { field: 'one', label: 'Solo', keys: ['solo'] },
-  { field: 'two', label: 'Duo', keys: ['double', 'double_double'] },
-  { field: 'three', label: 'Trio', keys: ['triple', 'triple_double'] },
-  { field: 'four', label: 'Quad', keys: ['quadruple'] },
-  { field: 'five', label: '5-Stack', keys: ['quintuple'] },
+  { field: 'one', size: 1, label: 'Solo' },
+  { field: 'two', size: 2, label: 'Duo' },
+  { field: 'three', size: 3, label: 'Trio' },
+  { field: 'four', size: 4, label: 'Quad' },
+  { field: 'five', size: 5, label: '5-Stack' },
 ];
+
+// The rest of a team once your own party is taken out, by its groups
+const TEAMMATES = {
+  '1,1,1,1': '4 Solo',
+  '2,1,1': '1 Duo, 2 Solo',
+  '2,2': '2 Duo',
+  '3,1': '1 Trio, 1 Solo',
+  '4': '1 Quad',
+  '1,1,1': '3 Solo',
+  '2,1': '1 Duo, 1 Solo',
+  '3': '1 Trio',
+  '1,1': '2 Solo',
+  '2': '1 Duo',
+  '1': '1 Solo',
+  '': 'Your party is the whole team',
+};
 
 export default {
   name: 'PartyStatsDisplay',
@@ -167,14 +198,27 @@ export default {
       }
       return items;
     },
-    // Each party's row of matchups, keyed by the enemy party's code
+    // Each party size you played as, with a row for every team your party can be part of; the skeleton shows them all
+    sections() {
+      return PARTY_SIZES.map(size => ({
+        ...size,
+        rows: COMPOSITIONS.filter(team => team.groups.includes(size.size)).map(team => {
+          const groups = [...team.groups];
+          groups.splice(groups.indexOf(size.size), 1);
+          return { ...team, size: size.field, focus: `${size.field}|${team.code}`, groups, label: TEAMMATES[groups.join(',')] };
+        }),
+      })).map(section => ({
+        ...section,
+        rows: this.skeleton ? section.rows : section.rows.filter(row => Object.keys(this.matchups[row.focus] || {}).length),
+      })).filter(section => section.rows.length);
+    },
+    // Each row's matchups, keyed by the enemy party's code
     matchups() {
       const byRow = {};
-      COMPOSITIONS.forEach(row => {
-        const rows = this.partydata?.[row.key];
-        byRow[row.code] = {};
-        (Array.isArray(rows) ? rows : Object.values(rows || {})).forEach(item => {
-          byRow[row.code][item.enemy_combo] = item;
+      PARTY_SIZES.forEach(size => {
+        Object.values(this.partydata?.[size.field] || {}).forEach(item => {
+          const focus = `${size.field}|${item.ally_combo}`;
+          (byRow[focus] ||= {})[item.enemy_combo] = item;
         });
       });
       return byRow;
@@ -185,12 +229,9 @@ export default {
       PARTY_SIZES.forEach(size => {
         let wins = 0;
         let losses = 0;
-        size.keys.forEach(key => {
-          const row = COMPOSITIONS.find(composition => composition.key === key);
-          Object.values(this.matchups[row.code] || {}).forEach(item => {
-            wins += item.wins;
-            losses += item.losses;
-          });
+        Object.values(this.partydata?.[size.field] || {}).forEach(item => {
+          wins += item.wins;
+          losses += item.losses;
         });
         data[`stack_${size.field}_wins`] = wins;
         data[`stack_${size.field}_losses`] = losses;
@@ -210,12 +251,14 @@ export default {
     // The matchups with enough games, best and worst first
     rankedMatchups() {
       const list = [];
-      COMPOSITIONS.forEach(row => {
-        COMPOSITIONS.forEach(column => {
-          const item = this.matchups[row.code]?.[column.code];
-          if (item && item.wins + item.losses >= this.summaryMinGames) {
-            list.push({ row, column, item, games: item.wins + item.losses });
-          }
+      this.sections.forEach(section => {
+        section.rows.forEach(row => {
+          COMPOSITIONS.forEach(column => {
+            const item = this.matchups[row.focus]?.[column.code];
+            if (item && item.wins + item.losses >= this.summaryMinGames) {
+              list.push({ section, row, column, item, games: item.wins + item.losses });
+            }
+          });
         });
       });
       return list.sort((a, b) => b.item.win_rate - a.item.win_rate);
@@ -223,7 +266,7 @@ export default {
     summaryTiles() {
       const number = value => value.toLocaleString('en-US');
       const matchupTile = (label, entry, colour) => entry
-        ? { label, value: entry.item.win_rate.toFixed(2) + '%', class: colour, caption: `${this.$t(entry.row.label)} vs ${this.$t(entry.column.label)} · ${this.$t(':count games', { count: number(entry.games) })}` }
+        ? { label, value: entry.item.win_rate.toFixed(2) + '%', class: colour, caption: `${this.$t(entry.section.label)} · ${this.$t(entry.row.label)} vs ${this.$t(entry.column.label)} · ${this.$t(':count games', { count: number(entry.games) })}` }
         : { label, value: '–', caption: this.$t('No matchup with :count+ games', { count: this.summaryMinGames }) };
 
       const tiles = [{
@@ -273,13 +316,13 @@ export default {
     },
     // A row and a column both picked: their crossing tile is ringed
     isCombo(row, column) {
-      return this.focusRow === row.code && this.focusColumn === column.code;
+      return this.focusRow === row.focus && this.focusColumn === column.code;
     },
     isFaded(row, column) {
-      return (this.focusRow && this.focusRow !== row.code) || (this.focusColumn && this.focusColumn !== column.code);
+      return (this.focusRow && this.focusRow !== row.focus) || (this.focusColumn && this.focusColumn !== column.code);
     },
     cell(row, column) {
-      return this.matchups[row.code]?.[column.code] || null;
+      return this.matchups[row.focus]?.[column.code] || null;
     },
     // Teal at the high band and up, red at the low band and down, faded under the player's game count
     cellClass(item) {

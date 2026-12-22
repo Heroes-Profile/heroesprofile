@@ -127,6 +127,7 @@ export default {
             end_date: this.enddate,
             hero: this.hero,
             game_map: this.gamemap,
+            own_party: 1,
           },
           {
             cancelToken: this.cancelTokenSource.token,
