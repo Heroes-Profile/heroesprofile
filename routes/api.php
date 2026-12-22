@@ -370,6 +370,8 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/matchups', [PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('global/hero/overview', [GlobalHeroOverviewController::class, 'getData']);
+    // Games by each player's own party size, not the team's makeup
+    Route::post('global/party', [V2\Global\GlobalPartyStatsController::class, 'getPartyStats']);
     Route::post('player/heroes/all', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/heroes/single', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/roles/all/', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);

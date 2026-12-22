@@ -46,6 +46,15 @@ class PartyCombinations
         '50000' => 'quintuple',
     ];
 
+    /** A player's own party size (hp.games stack_size, 0 read as 1) and its key in the own_party responses. */
+    public const OWN_SIZES = [1 => 'one', 2 => 'two', 3 => 'three', 4 => 'four', 5 => 'five'];
+
+    /** Players in groups of $size in $code: 2 for a duo in `00023`, 3 for its solos. */
+    public static function playersInGroupsOf(string $code, int $size): int
+    {
+        return (int) ($code[5 - $size] ?? 0);
+    }
+
     /** Unrecognised codes read as five solos, which is what the controller did. */
     public const FALLBACK = '5 Solo';
 

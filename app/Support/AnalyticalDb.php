@@ -18,6 +18,13 @@ class AnalyticalDb
     /** A site query that takes longer than this is reported to Flare */
     public const SLOW_SECONDS = 5;
 
+    /** TOO_MANY_SIMULTANEOUS_QUERIES: a query is tried up to this many times, a random 1-3s apart */
+    private const TOO_MANY_AT_ONCE = 202;
+
+    private const TOO_MANY_AT_ONCE_TRIES = 5;
+
+    private const TOO_MANY_AT_ONCE_WAIT_MS = [1000, 3000];
+
     /** @var array<string, Client> */
     private static array $clients = [];
 
@@ -115,28 +122,47 @@ class AnalyticalDb
         DataSourceDebug::analyticalDbQueried();
 
         $start = microtime(true);
+        $waited = 0.0;
         try {
-            self::applyDeadline();
-            $statement = self::client()->select($sql);
-            $rows = $statement->rows();
+            for ($try = 1; ; $try++) {
+                try {
+                    $tryStart = microtime(true);
+                    self::applyDeadline();
+                    $statement = self::client()->select($sql);
+                    $rows = $statement->rows();
+                    break;
+                } catch (DatabaseException $e) {
+                    // The user is at its limit of queries at once; one usually finishes within seconds.
+                    // Random wait, so a refused burst doesn't retry in lockstep
+                    if ($e->getCode() !== self::TOO_MANY_AT_ONCE || $try >= self::TOO_MANY_AT_ONCE_TRIES) {
+                        throw $e;
+                    }
+                    $wait = microtime(true);
+                    usleep(random_int(...self::TOO_MANY_AT_ONCE_WAIT_MS) * 1000);
+                    $waited += microtime(true) - $wait;
+                }
+            }
         } catch (\Throwable $e) {
             // A timeout the caller expected (a global page handing the query to the queue) is a warning: the page still gets its answer
             if (self::isTimeout($e)) {
                 self::report(self::$timeoutExpected ? 'handed to the queue after '.self::$timeLimit.'s' : 'stopped at the '.self::$timeLimit.'s limit',
                     $sql, microtime(true) - $start, self::$timeoutExpected ? 'warning' : 'error', [
                         'clickhouse_error' => mb_substr($e->getMessage(), 0, 1000),
+                        ...self::retryContext($try, $waited),
                     ]);
             }
             throw $e;
         }
 
-        $seconds = microtime(true) - $start;
+        // The try that answered, not the time spent waiting for a slot
+        $seconds = microtime(true) - $tryStart;
         if ($seconds > self::SLOW_SECONDS) {
             $readRows = rescue(fn () => $statement->statistics('rows_read'), null, false);
             self::report('slow', $sql, $seconds, 'warning', [
                 'rows_read' => $readRows,
                 'bytes_read' => rescue(fn () => $statement->statistics('bytes_read'), null, false),
                 'rows_returned' => count($rows),
+                ...self::retryContext($try, $waited),
             ], $readRows !== null ? number_format($readRows).' rows read' : null);
         }
 
@@ -188,6 +214,12 @@ class AnalyticalDb
         $detail = $detail ? ", {$detail}" : '';
         $queue = $queueRun ? ' [queue]' : '';
         Flare::reportMessage("analyticaldb{$queue} query {$what} ({$seconds}s{$detail}) in {$caller} ({$location})", $level);
+    }
+
+    /** For an alert on a query that was refused as too many at once before it ran */
+    private static function retryContext(int $try, float $waited): array
+    {
+        return $try > 1 ? ['too_many_at_once_retries' => $try - 1, 'waited_seconds' => round($waited, 2)] : [];
     }
 
     /** One value of a game from hp.games (any of its rows), null when the game isn't there */

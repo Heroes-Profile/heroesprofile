@@ -16,6 +16,10 @@ return [
                     'a' => 'Use the search bar at the top of the site and type in your BattleTag (e.g. <code>Zemill#1940</code>). Once found, you can view your match history, hero stats, MMR, maps, matchups, and more. Make sure you\'ve uploaded your replays first so your data appears.',
                 ],
                 [
+                    'q' => 'Why are my games split across regions, and where are my NA (or EU) games?',
+                    'a' => 'Each region has its own profile: NA, EU, KR and CN are separate Battle.net accounts, so games you play in each are counted on that region\'s profile. The last number in a profile link is the region: 1 is NA, 2 is EU, 3 is KR and 5 is CN, e.g. <a href="/Player/Zemill/67280/1" class="link-text">/Player/Zemill/67280/1</a> is NA. When you search your BattleTag and it is found in more than one region, the results list each one with its Region, games and latest game; pick the one you want. Only uploaded games appear, so if a region\'s games are missing, check the uploader is running when you play there.',
+                ],
+                [
                     'q' => 'How many games have I played this season?',
                     'a' => 'Open your profile and set the <strong>Season</strong> filter to the current season. The overview then shows your games, wins and win rate for that season, and <a href="/Player/Zemill/67280/1/Match/History" class="link-text">Match History</a> lists every one of those games. Only uploaded games are counted, so the total can be lower than what you played in game.',
                 ],
@@ -54,7 +58,7 @@ return [
                 ],
                 [
                     'q' => 'Why isn\'t my profile up to date with my latest games?',
-                    'a' => 'Your profile only shows games that have been uploaded. Check that the <a href="/Upload" class="link">Heroes Profile Uploader</a> is running while you play, since it uploads each replay after the game ends, then give new uploads 5–10 minutes to process. If the uploader wasn\'t running, upload the missing replays by hand on the <a href="/Upload" class="link">Upload page</a>. Your newest games are listed first in your profile\'s Match History. Player Analytics sections such as Coaching are built once a day, so new games show up there the day after they are processed.',
+                    'a' => 'Your profile only shows games that have been uploaded. Check that the <a href="/Upload" class="link-text">Heroes Profile Uploader</a> is running while you play, since it uploads each replay after the game ends, then give new uploads 5–10 minutes to process. If the uploader wasn\'t running, upload the missing replays by hand on the <a href="/Upload" class="link-text">Upload page</a>. Your newest games are listed first in your profile\'s Match History. Player Analytics sections such as Coaching are built once a day, so new games show up there the day after they are processed.',
                 ],
                 [
                     'q' => 'Is a game\'s date and time when it started or when it ended?',
@@ -246,6 +250,10 @@ return [
                 [
                     'q' => 'What is the Talent Builder?',
                     'a' => 'The <a href="/Global/Talents/Builder" class="link-text">Talent Builder</a> lets you pick talents level by level and see the games played and win rate for exactly that combination, the most played next talents, and replays that used the build. It shows one build at a time, and its win rate is plain win rate, not Win Chance.',
+                ],
+                [
+                    'q' => 'Why does a build show a different number of games on Talents and in the Talent Builder?',
+                    'a' => 'They count games differently. The builds table on <a href="/Global/Talents" class="link-text">Talents</a> uses the Win Chance count: games that reached level 20 on exactly that build, plus a share of games with the same level 1–10 talents that ended before level 20, based on how often players on that path went on to take the build\'s later talents. The <a href="/Global/Talents/Builder" class="link-text">Talent Builder</a> counts only games where the player took every talent you picked, so with a full build it counts only games that reached level 20 on it. That\'s why Talents usually shows more games. Make sure the filters (timeframe, game type, rank and party size) match on both pages too.',
                 ],
                 [
                     'q' => 'Can I see how a hero has done over every patch?',

@@ -173,7 +173,7 @@ import { toRaw } from 'vue';
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$globalAsyncPost("/api/v1/global/party", {
+        const response = await this.$globalAsyncPost("/api/v2/global/party", {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,

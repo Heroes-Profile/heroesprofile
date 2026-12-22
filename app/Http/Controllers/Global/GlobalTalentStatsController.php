@@ -96,7 +96,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
 
         $initialTalentData = null;
         $initialBuildData = null;
-        $majorBuildData = null;
         $heroGames = 0;
         $majorPatch = implode('.', array_slice(explode('.', $defaultTimeframe), 0, 2));
 
@@ -115,10 +114,9 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             $initialTalentData = $this->executeGlobalHeroTalentData(new Request($parameters));
             $initialBuildData = $this->executeGlobalHeroTalentBuildData(new Request($buildParameters));
 
-            // Search snippet's numbers come from the whole major patch, not the newest build
+            // Search snippet's game count comes from the whole major patch, not the newest build
             $major = ['timeframe_type' => 'major', 'timeframe' => [$majorPatch]];
             $majorTalentData = $this->executeGlobalHeroTalentData(new Request(array_merge($parameters, $major)));
-            $majorBuildData = $this->executeGlobalHeroTalentBuildData(new Request(array_merge($buildParameters, $major)));
             // Every game picks a level 1 talent
             $heroGames = $majorTalentData ? (int) collect(data_get($majorTalentData, 1))->sum('games_played') : 0;
 
@@ -152,7 +150,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
                 'urlparameters' => $request->all(),
                 'initialtalentdata' => $initialTalentData,
                 'initialbuilddata' => $initialBuildData,
-                'topbuild' => $majorBuildData ? collect($majorBuildData)->first() : null,
                 'majorpatch' => $majorPatch,
                 'herogames' => $heroGames,
             ]);

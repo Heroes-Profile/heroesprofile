@@ -7,9 +7,6 @@
         ? $userinput["name"] . ' builds from ' . number_format($herogames) . ' games on patch ' . $majorpatch
         : 'Best ' . $userinput["name"] . ' builds for Heroes of the Storm on patch ' . $majorpatch)
       . ', from the largest Heroes of the Storm replay database.'
-      . ($topbuild && data_get($topbuild, 'games_played')
-        ? ' The top build wins ' . data_get($topbuild, 'win_rate') . '% over ' . number_format(data_get($topbuild, 'games_played')) . ' games.'
-        : '')
       . ' Talent win rates at every level.';
   @endphp
   @section('meta_description', $metaDescription)
