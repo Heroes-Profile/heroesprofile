@@ -41,6 +41,10 @@
             "q": "Was kann ich in meinen Einstellungen ändern?",
             "a": "Melde dich mit Battle.net an und öffne die <a href=\"/Profile/Settings\" class=\"link-text\">Einstellungen</a>:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Allgemein</strong>: ob dein Profil öffentlich oder privat ist, wer deine Siegesraten nach Wochentag und Tageszeit sieht, die Sprache der Seite und das Design (neu oder klassisch).</li><li><strong>Globale Seiten</strong>: Standard-Spielmodi, Build-Typ und ob die erweiterten Filter geöffnet starten.</li><li><strong>Spielerseiten</strong>: Darstellung des Spielverlaufs, Standard-Spielmodus, wie Seiten zuerst geladen werden und ob benutzerdefinierte Spiele angezeigt werden.</li><li><strong>Talente</strong>: die Layouts von Talent-Planer und Talentstatistiken sowie wie der Planer lädt.</li><li>Patreon-Unterstützer können einen Avatarrahmen und ein Abzeichen auswählen.</li><li><strong>Verbindungen</strong>: deinen Patreon-Account verknüpfen oder entfernen.</li></ul>"
         },
+        "4b52212f7147e348": {
+            "q": "Warum sind meine Spiele auf Regionen aufgeteilt, und wo sind meine NA- (oder EU-)Spiele?",
+            "a": "Jede Region hat ihr eigenes Profil: NA, EU, KR und CN sind separate Battle.net-Accounts, daher werden Spiele, die du in einer Region spielst, im Profil dieser Region gezählt. Die letzte Zahl in einem Profil-Link ist die Region: 1 ist NA, 2 ist EU, 3 ist KR und 5 ist CN. So ist z. B. <a href=\"/Player/Zemill/67280/1\" class=\"link-text\">/Player/Zemill/67280/1</a> NA. Wenn du nach deinem BattleTag suchst und er in mehr als einer Region gefunden wird, führen die Ergebnisse jede Region mit Region, Spielen und letztem Spiel auf. Wähle die gewünschte aus. Es werden nur hochgeladene Spiele angezeigt. Wenn also die Spiele einer Region fehlen, prüfe, ob der Uploader läuft, wenn du dort spielst."
+        },
         "b50d54f241d34f62": {
             "q": "Wie kommen meine Statistiken auf Heroes Profile?",
             "a": "Du musst deine Replay-Dateien hochladen. Am einfachsten lädst du den <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a> herunter. Er läuft im Hintergrund und lädt Replays nach jedem Spiel automatisch hoch. Du kannst <a href=\"/Upload\" class=\"link-text\">Replays auch manuell hochladen</a>. Nach dem Hochladen dauert die Verarbeitung 5–10 Minuten."
@@ -52,10 +56,6 @@
         "62ed37e386359b14": {
             "q": "Warum werden nicht alle meine Spiele angezeigt?",
             "a": "Heroes Profile enthält nur Spiele, die in unser System hochgeladen wurden. Wenn du deine Replays nicht hochgeladen hast oder erst vor Kurzem mit dem Hochladen begonnen hast, werden ältere Spiele nicht angezeigt. Du kannst <a href=\"/Upload\" class=\"link-text\">frühere Replay-Dateien manuell hochladen</a> oder den <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a> verwenden, um künftige Spiele automatisch hochzuladen. Der Uploader findet deine Replay-Dateien für dich; unter Windows speichert Heroes of the Storm sie in Documents\\Heroes of the Storm\\Accounts."
-        },
-        "774bdf3d7ac7a9df": {
-            "q": "Warum ist mein Profil nicht auf dem neuesten Stand mit meinen letzten Spielen?",
-            "a": "Dein Profil zeigt nur Spiele an, die hochgeladen wurden. Prüfe, ob der <a href=\"/Upload\" class=\"link\">Heroes Profile Uploader</a> läuft, während du spielst, denn er lädt jedes Replay nach Spielende hoch. Gib neuen Uploads dann 5–10 Minuten Zeit zur Verarbeitung. Falls der Uploader nicht lief, lade die fehlenden Replays manuell auf der <a href=\"/Upload\" class=\"link\">Seite „Hochladen“</a> hoch. Deine neuesten Spiele werden im Spielverlauf deines Profils zuerst angezeigt. Bereiche der Spieleranalysen wie Coaching werden einmal am Tag erstellt, daher erscheinen neue Spiele dort erst am Tag, nachdem sie verarbeitet wurden."
         },
         "9ea212dc517ae501": {
             "q": "Zeigen Datum und Uhrzeit eines Spiels den Beginn oder das Ende?",
@@ -76,6 +76,10 @@
         "bf7cf723783f2e49": {
             "q": "Warum ist der Name eines Spielers leer?",
             "a": "Der Account dieses Spielers ist auf Heroes Profile aus einem von zwei Gründen ausgeblendet:<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Der Spieler hat sein Profil in seinen Einstellungen auf privat gestellt.</li><li>Der Account wurde von der Seite gebannt.</li></ul><p class=\"mt-2\">Seine Spiele zählen weiterhin, und sein Held und seine Statistiken werden weiterhin angezeigt. Überall dort, wo sein BattleTag erscheinen würde (Spielseiten, Spielverlauf, Replay-Suche, Lobby vor dem Spiel), bleibt dieser jedoch leer, und sein Name verlinkt nicht auf ein Profil. Außerdem taucht er nicht in den Bestenlisten und in den Listen „Freunde und Feinde“ auf. Ein privater Spieler sieht seinen eigenen Namen weiterhin, wenn er angemeldet ist.</p>"
+        },
+        "1eeb1ce345c6a9bb": {
+            "q": "Warum zeigt mein Profil meine neuesten Spiele nicht an?",
+            "a": "Dein Profil zeigt nur Spiele an, die hochgeladen wurden. Stelle sicher, dass der <a href=\"/Upload\" class=\"link-text\">Heroes Profile Uploader</a> läuft, während du spielst, denn er lädt jedes Replay nach Spielende hoch. Gib neuen Uploads anschließend 5–10 Minuten Zeit für die Verarbeitung. Falls der Uploader nicht lief, lade die fehlenden Replays manuell auf der <a href=\"/Upload\" class=\"link-text\">Hochladen-Seite</a> hoch. Deine neuesten Spiele werden im Spielverlauf deines Profils ganz oben aufgelistet. Bereiche der Spieleranalysen wie Coaching werden einmal täglich erstellt, daher erscheinen neue Spiele dort erst am Tag, nachdem sie verarbeitet wurden."
         },
         "1e64e45e269cdb50": {
             "q": "Wo sucht der Uploader nach meinen Replays?",
@@ -229,6 +233,14 @@
             "q": "Was ist der beste Build für einen Helden?",
             "a": "Öffne den Helden unter <a href=\"/Global/Talents\" class=\"link-text\">Talente</a>, z. B. <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Standardmäßig wird der neueste Build angezeigt. Die Build-Tabelle listet vollständige Builds von Stufe 1 bis 20, mit der höchsten <strong>Siegeschance</strong> zuerst. Achte auf die gespielten Spiele, denn ein Build mit wenigen Spielen kann besser aussehen, als er ist. Mit dem Dropdown <strong>Build-Typ</strong> über der Tabelle wechselst du zwischen drei Ansichten: den meistgespielten Builds (Beliebt), den Builds des HP-Algorithmus und Builds, die auf einer gewählten Stufe jeweils ein anderes Talent nehmen (Einzigartig Stufe 1 bis 20). Die Talenttabelle darüber zeigt die Siegesrate jedes einzelnen Talents für sich. Das ist nicht dasselbe wie ein vollständiger Build. Eine eigene Kombination kannst du im <a href=\"/Global/Talents/Builder\" class=\"link-text\">Talent-Planer</a> testen."
         },
+        "204d1689a6fd6510": {
+            "q": "Warum zeigt ein Build unter „Talente“ und im Talent-Planer eine unterschiedliche Anzahl an Spielen an?",
+            "a": "Die beiden Seiten zählen Spiele unterschiedlich. Die Build-Tabelle unter <a href=\"/Global/Talents\" class=\"link-text\">Talente</a> verwendet die Anzahl für die Siegeschance. Dazu gehören Spiele, die mit genau diesem Build Stufe 20 erreicht haben. Hinzu kommt ein Anteil der Spiele mit denselben Talenten der Stufen 1–10, die vor Stufe 20 endeten. Dieser Anteil richtet sich danach, wie oft Spieler auf diesem Pfad anschließend die späteren Talente des Builds gewählt haben. Der <a href=\"/Global/Talents/Builder\" class=\"link-text\">Talent-Planer</a> zählt nur Spiele, in denen der Spieler jedes von dir gewählte Talent genommen hat. Bei einem vollständigen Build zählt er also nur Spiele, die damit Stufe 20 erreicht haben. Deshalb zeigt „Talente“ meist mehr Spiele an. Achte außerdem darauf, dass die Filter (Zeitraum, Spielmodus, Rang und Gruppengröße) auf beiden Seiten übereinstimmen."
+        },
+        "62eb3de29887f000": {
+            "q": "Wie funktionieren die Filter?",
+            "a": "Ändere beliebige Filter und klicke dann auf <strong>Filtern</strong>, um die Seite mit diesen Filtern neu zu laden. Auf den meisten globalen Statistikseiten öffnet die Schieberegler-Schaltfläche neben <strong>Filtern</strong> (Erweiterte Filter anzeigen) weitere Filter, etwa Statistikfilter, Heldenstufe, HP-Heldenrang, HP-Rollenrang, HP-Kartenrang und Spiegelmatches. Heldenstatistiken bietet zusätzlich Gruppengröße und Talent-Build-Typ, Gruppe bietet Gruppe Team 1 und Gruppe Team 2, und Aufstellungen bietet Mindestanzahl Spiele. Bestenlisten, Duell-Talente und Heldenübersicht haben keine erweiterten Filter. Globale Statistikseiten speichern deine Filter im Seitenlink, sodass du eine gefilterte Seite teilen oder als Lesezeichen speichern kannst. Tippe auf Mobilgeräten auf <strong>Filter anzeigen</strong>, um sie zu öffnen."
+        },
         "f75c551cce8ad403": {
             "q": "Was macht der Filter „Zeiträume“?",
             "a": "Mit „Zeiträume“ legst du fest, aus welchen Patches die Daten stammen. Builds werden unter ihrem Hauptpatch und Unterpatch aufgeführt: Setze bei einer Überschrift einen Haken, um den ganzen Patch zu übernehmen, oder wähle einzelne Builds aus. Standardmäßig ist der neueste Build ausgewählt. Du kannst Builds aus bis zu zwei Hauptpatches gleichzeitig auswählen oder beliebig viele, sobald du dich mit Battle.net anmeldest. Unter <a href=\"/FAQ#patch-history\" class=\"link-text\">Patchverlauf</a> findest du, was sich mit jedem Patch geändert hat."
@@ -252,6 +264,10 @@
         "047dc6186efc66a9": {
             "q": "Was bewirken die Filter „Helden“ und „Rolle“?",
             "a": "Sie beschränken die Daten auf einen Helden oder eine Rolle. Im Spielverlauf kannst du mehrere Helden und mehrere Rollen auswählen. In der <a href=\"/Match/Search\" class=\"link-text\">Replay-Suche</a> kannst du mehrere Helden auswählen und <strong>ODER</strong> (Spiele mit einem beliebigen davon) oder <strong>UND</strong> (Spiele mit allen davon) wählen."
+        },
+        "3b5523214b245171": {
+            "q": "Was bewirken die Filter HP-Spielerrang, HP-Heldenrang, HP-Rollenrang und HP-Kartenrang?",
+            "a": "Sie filtern nach Spielstärke anhand der eigenen MMR von Heroes Profile: der Gesamt-MMR des Spielers, seiner MMR mit genau diesem Helden, seiner MMR in der Rolle dieses Helden oder seiner MMR auf der Karte, auf der das Spiel gespielt wurde. Die Stufen orientieren sich an denen im Spiel, verwenden aber unsere Formel und stimmen daher nicht mit den Rängen im Spiel überein. Im Abschnitt „MMR &amp; Ranglisten“ wird erklärt, wie unsere MMR funktioniert. Bei Heldenstatistiken, Talente und Draft-Statistiken heißt der Spielerfilter <strong>Spielerrang</strong>. Er befindet sich bei den Hauptfiltern und lässt sich zwischen HP und Im Spiel umschalten."
         },
         "c8c8f28134e0e049": {
             "q": "Was ist der HP-/Im-Spiel-Schalter beim Spielerrang?",
@@ -292,14 +308,6 @@
         "dd2e2fa841409455": {
             "q": "Welche Filter haben die E-Sport-Seiten?",
             "a": "E-Sport-Seiten haben stattdessen Filter für die jeweilige Liga, etwa Saison, Division, Team oder Turnier. Welche es gibt, hängt davon ab, was die Liga erfasst."
-        },
-        "62eb3de29887f000": {
-            "q": "Wie funktionieren die Filter?",
-            "a": "Ändere beliebige Filter und klicke dann auf <strong>Filtern</strong>, um die Seite mit diesen Filtern neu zu laden. Auf den meisten globalen Statistikseiten öffnet die Schieberegler-Schaltfläche neben <strong>Filtern</strong> (Erweiterte Filter anzeigen) weitere Filter, etwa Statistikfilter, Heldenstufe, HP-Heldenrang, HP-Rollenrang, HP-Kartenrang und Spiegelmatches. Heldenstatistiken bietet zusätzlich Gruppengröße und Talent-Build-Typ, Gruppe bietet Gruppe Team 1 und Gruppe Team 2, und Aufstellungen bietet Mindestanzahl Spiele. Bestenlisten, Duell-Talente und Heldenübersicht haben keine erweiterten Filter. Globale Statistikseiten speichern deine Filter im Seitenlink, sodass du eine gefilterte Seite teilen oder als Lesezeichen speichern kannst. Tippe auf Mobilgeräten auf <strong>Filter anzeigen</strong>, um sie zu öffnen."
-        },
-        "3b5523214b245171": {
-            "q": "Was bewirken die Filter HP-Spielerrang, HP-Heldenrang, HP-Rollenrang und HP-Kartenrang?",
-            "a": "Sie filtern nach Spielstärke anhand der eigenen MMR von Heroes Profile: der Gesamt-MMR des Spielers, seiner MMR mit genau diesem Helden, seiner MMR in der Rolle dieses Helden oder seiner MMR auf der Karte, auf der das Spiel gespielt wurde. Die Stufen orientieren sich an denen im Spiel, verwenden aber unsere Formel und stimmen daher nicht mit den Rängen im Spiel überein. Im Abschnitt „MMR &amp; Ranglisten“ wird erklärt, wie unsere MMR funktioniert. Bei Heldenstatistiken, Talente und Draft-Statistiken heißt der Spielerfilter <strong>Spielerrang</strong>. Er befindet sich bei den Hauptfiltern und lässt sich zwischen HP und Im Spiel umschalten."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "Was ist die Funktion „Vor dem Spiel“?",

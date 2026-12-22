@@ -41,6 +41,10 @@
             "q": "Que puis-je modifier dans mes paramètres ?",
             "a": "Connectez-vous avec Battle.net et ouvrez les <a href=\"/Profile/Settings\" class=\"link-text\">Paramètres</a> :<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>Général</strong> : si votre profil est public ou privé, qui peut voir vos taux de victoire par jour de la semaine et heure de la journée, la langue du site et le design (nouveau ou classique).</li><li><strong>Pages globales</strong> : les modes de jeu par défaut, le type de build et l'ouverture par défaut des filtres avancés.</li><li><strong>Pages joueur</strong> : le style de l'historique des parties, le mode de jeu par défaut, le chargement initial des pages et l'affichage des parties personnalisées.</li><li><strong>Talents</strong> : la disposition du Créateur de talents et des statistiques des talents, ainsi que le mode de chargement du créateur.</li><li>Les soutiens Patreon peuvent choisir une bordure d'avatar et des badges.</li><li><strong>Connexions</strong> : associez ou retirez votre compte Patreon.</li></ul>"
         },
+        "4b52212f7147e348": {
+            "q": "Pourquoi mes parties sont-elles réparties entre plusieurs régions, et où sont mes parties NA (ou EU) ?",
+            "a": "Chaque région possède son propre profil : NA, EU, KR et CN sont des comptes Battle.net distincts, donc les parties que vous jouez dans chacune d'elles sont comptabilisées sur le profil de cette région. Le dernier nombre d'un lien de profil désigne la région : 1 correspond à NA, 2 à EU, 3 à KR et 5 à CN, ex. <a href=\"/Player/Zemill/67280/1\" class=\"link-text\">/Player/Zemill/67280/1</a> correspond à NA. Lorsque vous recherchez votre BattleTag et qu'il est trouvé dans plusieurs régions, les résultats affichent chacune d'elles avec sa Région, ses parties et sa dernière partie ; sélectionnez celle qui vous intéresse. Seules les parties envoyées apparaissent : si les parties d'une région sont manquantes, vérifiez que l'outil d'envoi est en cours d'exécution quand vous jouez dans cette région."
+        },
         "b50d54f241d34f62": {
             "q": "Comment faire apparaître mes statistiques sur Heroes Profile ?",
             "a": "Vous devez envoyer vos fichiers de replay. Le plus simple est de télécharger le <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile Uploader</a>, qui tourne en arrière-plan et envoie automatiquement les replays après chaque partie. Vous pouvez aussi <a href=\"/Upload\" class=\"link-text\">envoyer des replays manuellement</a>. Après l'envoi, comptez 5 à 10 minutes pour le traitement."
@@ -52,10 +56,6 @@
         "62ed37e386359b14": {
             "q": "Pourquoi toutes mes parties n'apparaissent-elles pas ?",
             "a": "Heroes Profile ne contient que les parties qui ont été envoyées sur notre système. Si vous n'avez pas envoyé vos replays, ou si vous n'avez commencé à les envoyer que récemment, vos anciennes parties n'apparaîtront pas. Vous pouvez <a href=\"/Upload\" class=\"link-text\">envoyer manuellement vos anciens fichiers de replay</a>, ou utiliser l'<a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Outil d'envoi Heroes Profile</a> pour les envoyer automatiquement à l'avenir. L'outil d'envoi trouve vos fichiers de replay pour vous ; sous Windows, Heroes of the Storm les enregistre dans Documents\\Heroes of the Storm\\Accounts."
-        },
-        "774bdf3d7ac7a9df": {
-            "q": "Pourquoi mon profil n'affiche-t-il pas mes dernières parties ?",
-            "a": "Votre profil n'affiche que les parties qui ont été envoyées. Vérifiez que l'<a href=\"/Upload\" class=\"link\">Outil d'envoi Heroes Profile</a> est en cours d'exécution pendant que vous jouez, car il envoie chaque replay à la fin de la partie. Laissez ensuite 5 à 10 minutes aux nouveaux envois pour être traités. Si l'outil d'envoi n'était pas lancé, envoyez manuellement les replays manquants depuis la <a href=\"/Upload\" class=\"link\">page Envoi</a>. Vos parties les plus récentes apparaissent en premier dans l'Historique des parties de votre profil. Les sections des Analyses du joueur, comme Coaching, sont générées une fois par jour. Les nouvelles parties y apparaissent donc le lendemain de leur traitement."
         },
         "9ea212dc517ae501": {
             "q": "La date et l'heure d'une partie correspondent-elles à son début ou à sa fin ?",
@@ -76,6 +76,10 @@
         "bf7cf723783f2e49": {
             "q": "Pourquoi le nom d'un joueur est-il vide ?",
             "a": "Son compte est masqué sur Heroes Profile, pour l'une de ces deux raisons :<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>Le joueur a rendu son profil privé dans ses paramètres.</li><li>Le compte a été banni du site.</li></ul><p class=\"mt-2\">Ses parties sont toujours prises en compte et son héros et ses statistiques restent affichés. En revanche, son BattleTag n'apparaît pas aux endroits où il devrait figurer (pages des parties, historique des parties, Recherche de replays, salon d'avant-partie), et son nom ne renvoie vers aucun profil. Il est également exclu des classements et des listes Amis et ennemis. Un joueur au profil privé voit toujours son propre nom lorsqu'il est connecté.</p>"
+        },
+        "1eeb1ce345c6a9bb": {
+            "q": "Pourquoi mon profil n'affiche-t-il pas mes dernières parties ?",
+            "a": "Votre profil n'affiche que les parties qui ont été envoyées. Vérifiez que l'<a href=\"/Upload\" class=\"link-text\">Outil d'envoi Heroes Profile</a> est en cours d'exécution pendant que vous jouez, car il envoie chaque replay à la fin de la partie. Comptez ensuite 5 à 10 minutes pour le traitement des nouveaux envois. Si l'outil d'envoi n'était pas lancé, envoyez manuellement les replays manquants depuis la <a href=\"/Upload\" class=\"link-text\">page d'envoi</a>. Vos parties les plus récentes apparaissent en premier dans l'Historique des parties de votre profil. Les sections des Analyses du joueur, comme Coaching, sont générées une fois par jour. Les nouvelles parties y apparaissent donc le lendemain de leur traitement."
         },
         "1e64e45e269cdb50": {
             "q": "Où l'outil d'envoi cherche-t-il mes replays ?",
@@ -229,6 +233,14 @@
             "q": "Quel est le meilleur build pour un héros ?",
             "a": "Ouvrez le héros dans <a href=\"/Global/Talents\" class=\"link-text\">Talents</a>, ex. <a href=\"/Global/Talents/Valla\" class=\"link-text\">/Global/Talents/Valla</a>. Le build de jeu le plus récent est sélectionné par défaut. Le tableau des builds liste les builds complets du niveau 1 au niveau 20, avec la <strong>Chance de victoire</strong> la plus élevée en premier ; vérifiez le nombre de parties jouées, car un build avec peu de parties peut sembler meilleur qu'il ne l'est. Le menu déroulant <strong>Type de build</strong> au-dessus du tableau permet de basculer entre les builds les plus joués (Populaire), les builds de l'Algorithme HP et les builds qui prennent chacun un talent différent à un niveau donné (Unique niv. 1 à 20). Le tableau des talents au-dessus indique le taux de victoire de chaque talent pris isolément, ce qui n'équivaut pas à un build complet. Pour tester votre propre combinaison, utilisez le <a href=\"/Global/Talents/Builder\" class=\"link-text\">Créateur de talents</a>."
         },
+        "204d1689a6fd6510": {
+            "q": "Pourquoi un build n'affiche-t-il pas le même nombre de parties dans Talents et dans le Créateur de talents ?",
+            "a": "Ils ne comptent pas les parties de la même façon. Le tableau des builds de la page <a href=\"/Global/Talents\" class=\"link-text\">Talents</a> utilise le décompte de la Chance de victoire : les parties qui ont atteint le niveau 20 avec exactement ce build, plus une partie des parties avec les mêmes talents des niveaux 1 à 10 qui se sont terminées avant le niveau 20. Cette part dépend de la fréquence à laquelle les joueurs ayant suivi ce chemin ont ensuite pris les talents suivants du build. Le <a href=\"/Global/Talents/Builder\" class=\"link-text\">Créateur de talents</a> compte uniquement les parties où le joueur a pris tous les talents que vous avez sélectionnés. Avec un build complet, il ne compte donc que les parties qui ont atteint le niveau 20 avec ce build. C'est pourquoi Talents affiche généralement plus de parties. Vérifiez aussi que les filtres (période, mode de jeu, rang et taille du groupe) sont identiques sur les deux pages."
+        },
+        "62eb3de29887f000": {
+            "q": "Comment fonctionnent les filtres ?",
+            "a": "Modifiez les filtres de votre choix, puis cliquez sur <strong>Filtrer</strong> pour recharger la page avec ces filtres. Sur la plupart des pages de statistiques globales, le bouton à curseurs à côté de <strong>Filtrer</strong> (Afficher les filtres avancés) en propose d'autres, comme Filtre de statistique, Niveau de héros, Rang de héros HP, Rang de rôle HP, Rang de carte HP et Affrontements miroirs. Statistiques des héros ajoute Taille du groupe et Type de build de talents, Groupe ajoute Groupe de l'équipe 1 et Groupe de l'équipe 2, et Compositions ajoute Parties minimum. Classements, Talents par affrontement et Aperçu du héros n'ont pas de filtres avancés. Les pages de statistiques globales enregistrent vos filtres dans le lien de la page : vous pouvez ainsi partager une page filtrée ou l'ajouter à vos favoris. Sur mobile, appuyez sur <strong>Afficher les filtres</strong> pour les ouvrir."
+        },
         "f75c551cce8ad403": {
             "q": "À quoi sert le filtre Périodes ?",
             "a": "Le filtre Périodes détermine de quels patchs proviennent les données. Les builds sont répertoriées sous leur patch majeur et leur sous-patch : cochez un intitulé pour inclure le patch entier, ou cochez des builds individuelles. Par défaut, la build la plus récente est sélectionnée. Vous pouvez choisir des builds issues de deux patchs majeurs au maximum à la fois, ou d'un nombre illimité de patchs une fois que vous êtes connecté avec Battle.net. Consultez l'<a href=\"/FAQ#patch-history\" class=\"link-text\">historique des patchs</a> pour connaître les changements apportés par chaque patch."
@@ -252,6 +264,10 @@
         "047dc6186efc66a9": {
             "q": "À quoi servent les filtres Héros et Rôle ?",
             "a": "Ils limitent les données à un héros ou à un rôle. Dans l'Historique des parties, vous pouvez sélectionner plusieurs héros et plusieurs rôles. Dans <a href=\"/Match/Search\" class=\"link-text\">Recherche de replays</a>, vous pouvez sélectionner plusieurs héros et choisir <strong>OU</strong> (parties avec au moins l'un d'eux) ou <strong>ET</strong> (parties avec tous ces héros)."
+        },
+        "3b5523214b245171": {
+            "q": "À quoi servent les filtres Rang de joueur HP, Rang de héros HP, Rang de rôle HP et Rang de carte HP ?",
+            "a": "Ils filtrent par niveau de compétence à l'aide du MMR propre à Heroes Profile. Ils utilisent le MMR global du joueur, son MMR sur ce héros précis, son MMR dans le rôle de ce héros ou son MMR sur la carte où la partie a été jouée. Les paliers reprennent ceux du jeu, mais ils reposent sur notre formule et ne correspondent donc pas aux rangs en jeu. La section MMR &amp; classements explique le fonctionnement de notre MMR. Sur Statistiques des héros, Talents et Statistiques de draft, le filtre basé sur le joueur s'appelle <strong>Rang de joueur</strong>. Il se trouve parmi les filtres principaux, avec un sélecteur HP / En jeu."
         },
         "c8c8f28134e0e049": {
             "q": "Qu'est-ce que le sélecteur HP / En jeu du Rang de joueur ?",
@@ -292,14 +308,6 @@
         "dd2e2fa841409455": {
             "q": "Quels filtres proposent les pages e-sport ?",
             "a": "Les pages e-sport proposent à la place des filtres propres à la ligue concernée, comme Saison, Division, Équipe ou Tournoi, selon ce que la ligue suit."
-        },
-        "62eb3de29887f000": {
-            "q": "Comment fonctionnent les filtres ?",
-            "a": "Modifiez les filtres de votre choix, puis cliquez sur <strong>Filtrer</strong> pour recharger la page avec ces filtres. Sur la plupart des pages de statistiques globales, le bouton à curseurs à côté de <strong>Filtrer</strong> (Afficher les filtres avancés) en propose d'autres, comme Filtre de statistique, Niveau de héros, Rang de héros HP, Rang de rôle HP, Rang de carte HP et Affrontements miroirs. Statistiques des héros ajoute Taille du groupe et Type de build de talents, Groupe ajoute Groupe de l'équipe 1 et Groupe de l'équipe 2, et Compositions ajoute Parties minimum. Classements, Talents par affrontement et Aperçu du héros n'ont pas de filtres avancés. Les pages de statistiques globales enregistrent vos filtres dans le lien de la page : vous pouvez ainsi partager une page filtrée ou l'ajouter à vos favoris. Sur mobile, appuyez sur <strong>Afficher les filtres</strong> pour les ouvrir."
-        },
-        "3b5523214b245171": {
-            "q": "À quoi servent les filtres Rang de joueur HP, Rang de héros HP, Rang de rôle HP et Rang de carte HP ?",
-            "a": "Ils filtrent par niveau de compétence à l'aide du MMR propre à Heroes Profile. Ils utilisent le MMR global du joueur, son MMR sur ce héros précis, son MMR dans le rôle de ce héros ou son MMR sur la carte où la partie a été jouée. Les paliers reprennent ceux du jeu, mais ils reposent sur notre formule et ne correspondent donc pas aux rangs en jeu. La section MMR &amp; classements explique le fonctionnement de notre MMR. Sur Statistiques des héros, Talents et Statistiques de draft, le filtre basé sur le joueur s'appelle <strong>Rang de joueur</strong>. Il se trouve parmi les filtres principaux, avec un sélecteur HP / En jeu."
         },
         "cdc1cf77a6c5f1d6": {
             "q": "Qu'est-ce que la fonctionnalité Avant la partie ?",
