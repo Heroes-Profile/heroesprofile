@@ -19,7 +19,6 @@ class EncryptCookies extends Middleware
         'battlenet_region',
         'header_alert_dismissed',
         'site_notice_dismissed',
-        'classic_banner_dismissed',
         'darkmode',
         'darkmode_pending',
         'talentbuilderstyle',

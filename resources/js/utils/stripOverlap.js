@@ -1,4 +1,4 @@
-// The site notice and classic banner float centred over the strip under the nav (nav.blade.php). Calls back with true
+// The site notice floats centred over the strip under the nav (nav.blade.php). Calls back with true
 // when the box, centred there, would reach the strip's own buttons (saved players, the search), so it can drop to a
 // row of its own instead. Measured from the box's width and the strip's centre, so it reads the same in either place.
 // Returns a function that stops watching.
