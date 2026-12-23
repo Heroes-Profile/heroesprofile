@@ -210,14 +210,15 @@
           <table class="w-full rounded-table">
             <thead>
               <tr>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Email') }}</th>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Project') }}</th>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Status') }}</th>
+                <th v-for="column in pendingColumns" :key="column.key" @click="sortPending(column.key)" tabindex="0" @keydown.enter.prevent="sortPending(column.key)" @keydown.space.prevent="sortPending(column.key)" class="py-2 px-3 text-left text-sm cursor-pointer" :class="{ 'bg-teal text-white': pendingSortKey === column.key }">
+                  {{ column.label }}
+                  <sort-indicator :column="column.key" :sort-key="pendingSortKey" :sort-dir="pendingSortDir"></sort-indicator>
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr
-                v-for="row in pending"
+                v-for="row in sortedPending"
                 :key="row.id"
                 @click="load(row.id, 'pending')"
                 class="cursor-pointer"
@@ -230,6 +231,9 @@
                     {{ $t('Description changed :project_updated_at, last approved :approved_at', { project_updated_at: $formatDate(row.project_updated_at, { dateStyle: 'medium', timeStyle: 'short' }), approved_at: $formatDate(row.approved_at, { dateStyle: 'medium', timeStyle: 'short' }) }) }}
                   </template>
                   <template v-else>{{ $t('Never approved') }}</template>
+                </td>
+                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.last_used_at }">
+                  {{ row.last_used_at ? $formatDate(row.last_used_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('Never') }}
                 </td>
               </tr>
             </tbody>
@@ -710,6 +714,15 @@ export default {
       ],
       usageSortKey: 'cost_usd',
       usageSortDir: 'desc',
+      pendingColumns: [
+        { key: 'email', label: this.$t('Email') },
+        { key: 'project_name', label: this.$t('Project') },
+        { key: 'approved_at', label: this.$t('Status') },
+        { key: 'last_used_at', label: this.$t('Last Used') },
+      ],
+      // Null keeps the server's order: never approved first, then longest waiting.
+      pendingSortKey: null,
+      pendingSortDir: 'desc',
       loadingId: null,
       detailFrom: null,
       metrics: null,
@@ -776,6 +789,26 @@ export default {
         return valA < valB ? -direction : valA > valB ? direction : 0;
       });
     },
+    sortedPending(){
+      const key = this.pendingSortKey;
+
+      if(!key){
+        return this.pending;
+      }
+
+      const direction = this.pendingSortDir === 'asc' ? 1 : -1;
+
+      // Never used and never approved sort as oldest.
+      const value = (row) => key === 'email' || key === 'project_name' ? (row[key] || '').toLowerCase()
+        : (row[key] || '');
+
+      return this.pending.slice().sort((a, b) => {
+        const valA = value(a);
+        const valB = value(b);
+
+        return valA < valB ? -direction : valA > valB ? direction : 0;
+      });
+    },
   },
   mounted(){
     this.loadMetrics();
@@ -813,6 +846,15 @@ export default {
       }
 
       this.usageSortKey = key;
+    },
+    sortPending(key){
+      if(key === this.pendingSortKey){
+        this.pendingSortDir = this.pendingSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.pendingSortDir = key === 'email' || key === 'project_name' || key === 'approved_at' ? 'asc' : 'desc';
+      }
+
+      this.pendingSortKey = key;
     },
     async loadMetrics(){
       try {

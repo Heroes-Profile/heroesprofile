@@ -702,8 +702,13 @@ class AdminConsoleController extends Controller
             ->selectRaw('api_account_id, max(created_at) as approved_at')
             ->pluck('approved_at', 'api_account_id');
 
+        $lastUsed = ApiKey::whereIn('api_account_id', $ids)
+            ->groupBy('api_account_id')
+            ->selectRaw('api_account_id, max(last_used_at) as last_used_at')
+            ->pluck('last_used_at', 'api_account_id');
+
         $pending = ApiAccount::whereIn('id', $ids)->get()
-            ->map(function (ApiAccount $account) use ($approved) {
+            ->map(function (ApiAccount $account) use ($approved, $lastUsed) {
                 $approvedAt = isset($approved[$account->id]) ? Carbon::parse($approved[$account->id]) : null;
 
                 if ($approvedAt !== null && ($account->project_updated_at === null || $account->project_updated_at->lte($approvedAt))) {
@@ -716,6 +721,9 @@ class AdminConsoleController extends Controller
                     'project_name' => $account->project_name,
                     'project_updated_at' => $account->project_updated_at?->toDateString(),
                     'approved_at' => $approvedAt?->toDateString(),
+                    'last_used_at' => isset($lastUsed[$account->id])
+                        ? Carbon::parse($lastUsed[$account->id])->toIso8601String()
+                        : null,
                 ];
             })
             ->filter()
