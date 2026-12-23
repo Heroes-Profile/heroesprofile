@@ -232,8 +232,11 @@
                   </template>
                   <template v-else>{{ $t('Never approved') }}</template>
                 </td>
-                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.last_used_at }">
-                  {{ row.last_used_at ? $formatDate(row.last_used_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('Never') }}
+                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.last_activity_at }">
+                  {{ row.last_activity_at ? $formatDate(row.last_activity_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('Never') }}
+                </td>
+                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.subscribed_at }">
+                  {{ row.subscribed_at ? $formatDate(row.subscribed_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('None') }}
                 </td>
               </tr>
             </tbody>
@@ -718,7 +721,8 @@ export default {
         { key: 'email', label: this.$t('Email') },
         { key: 'project_name', label: this.$t('Project') },
         { key: 'approved_at', label: this.$t('Status') },
-        { key: 'last_used_at', label: this.$t('Last Used') },
+        { key: 'last_activity_at', label: this.$t('Last Activity') },
+        { key: 'subscribed_at', label: this.$t('Subscribed') },
       ],
       // Null keeps the server's order: never approved first, then longest waiting.
       pendingSortKey: null,
@@ -798,7 +802,7 @@ export default {
 
       const direction = this.pendingSortDir === 'asc' ? 1 : -1;
 
-      // Never used and never approved sort as oldest.
+      // No activity and never approved sort as oldest.
       const value = (row) => key === 'email' || key === 'project_name' ? (row[key] || '').toLowerCase()
         : (row[key] || '');
 

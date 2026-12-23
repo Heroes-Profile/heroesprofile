@@ -702,18 +702,35 @@ class AdminConsoleController extends Controller
             ->selectRaw('api_account_id, max(created_at) as approved_at')
             ->pluck('approved_at', 'api_account_id');
 
-        $lastUsed = ApiKey::whereIn('api_account_id', $ids)
+        // Latest of anything done with the account: its own row, its keys, its subscriptions.
+        $keys = ApiKey::whereIn('api_account_id', $ids)
             ->groupBy('api_account_id')
-            ->selectRaw('api_account_id, max(last_used_at) as last_used_at')
-            ->pluck('last_used_at', 'api_account_id');
+            ->selectRaw('api_account_id, max(last_used_at) as used, max(created_at) as created, max(updated_at) as updated')
+            ->get()
+            ->keyBy('api_account_id');
+
+        $subscriptions = CashierSubscription::whereIn('user_id', $ids)
+            ->groupBy('user_id')
+            ->selectRaw('user_id, max(created_at) as created, max(updated_at) as updated')
+            ->get()
+            ->keyBy('user_id');
 
         $pending = ApiAccount::whereIn('id', $ids)->get()
-            ->map(function (ApiAccount $account) use ($approved, $lastUsed) {
+            ->map(function (ApiAccount $account) use ($approved, $keys, $subscriptions) {
                 $approvedAt = isset($approved[$account->id]) ? Carbon::parse($approved[$account->id]) : null;
 
                 if ($approvedAt !== null && ($account->project_updated_at === null || $account->project_updated_at->lte($approvedAt))) {
                     return null;
                 }
+
+                $key = $keys->get($account->id);
+                $subscription = $subscriptions->get($account->id);
+
+                $activity = collect([
+                    $account->created_at, $account->updated_at, $account->project_updated_at,
+                    $key?->used, $key?->created, $key?->updated,
+                    $subscription?->created, $subscription?->updated,
+                ])->filter()->map(fn ($at) => Carbon::parse($at))->max();
 
                 return [
                     'id' => $account->id,
@@ -721,9 +738,8 @@ class AdminConsoleController extends Controller
                     'project_name' => $account->project_name,
                     'project_updated_at' => $account->project_updated_at?->toDateString(),
                     'approved_at' => $approvedAt?->toDateString(),
-                    'last_used_at' => isset($lastUsed[$account->id])
-                        ? Carbon::parse($lastUsed[$account->id])->toIso8601String()
-                        : null,
+                    'last_activity_at' => $activity?->toIso8601String(),
+                    'subscribed_at' => $subscription?->created ? Carbon::parse($subscription->created)->toIso8601String() : null,
                 ];
             })
             ->filter()
