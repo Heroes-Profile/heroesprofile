@@ -153,6 +153,22 @@ class AdminConsoleController extends Controller
 
         $totals = $logs()->selectRaw("count(*) as calls, {$errors} as errors")->first();
 
+        $endpoints = $logs()
+            ->selectRaw("page, count(*) as calls, {$errors} as errors")
+            ->groupBy('page')
+            ->orderByDesc('calls')
+            ->limit(10)
+            ->get();
+
+        $errorStatuses = $logs()
+            ->whereIn('page', $endpoints->pluck('page'))
+            ->where('status', '>=', 400)
+            ->selectRaw('page, status, count(*) as calls')
+            ->groupBy('page', 'status')
+            ->orderByDesc('calls')
+            ->get()
+            ->groupBy('page');
+
         return response()->json([
             'days' => self::REQUEST_LOG_DAYS,
             'calls' => (int) $totals->calls,
@@ -164,13 +180,14 @@ class AdminConsoleController extends Controller
                 ->orderByDesc('day')
                 ->get()
                 ->map(fn ($row) => ['day' => $row->day, 'calls' => (int) $row->calls, 'errors' => (int) $row->errors]),
-            'endpoints' => $logs()
-                ->selectRaw("page, count(*) as calls, {$errors} as errors")
-                ->groupBy('page')
-                ->orderByDesc('calls')
-                ->limit(10)
-                ->get()
-                ->map(fn ($row) => ['page' => $row->page, 'calls' => (int) $row->calls, 'errors' => (int) $row->errors]),
+            'endpoints' => $endpoints->map(fn ($row) => [
+                'page' => $row->page,
+                'calls' => (int) $row->calls,
+                'errors' => (int) $row->errors,
+                'error_statuses' => ($errorStatuses[$row->page] ?? collect())
+                    ->map(fn ($status) => ['status' => (int) $status->status, 'calls' => (int) $status->calls])
+                    ->values(),
+            ]),
             'ip_count' => (int) $logs()->distinct()->count('ip'),
             'ips' => $this->topBy($logs(), 'ip'),
             'user_agent_count' => (int) $logs()->distinct()->count('user_agent'),

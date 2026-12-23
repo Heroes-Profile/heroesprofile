@@ -388,7 +388,12 @@
                     <tr v-for="row in accountActivity.endpoints" :key="row.page">
                       <td class="py-2 px-3">{{ row.page }}</td>
                       <td class="py-2 px-3">{{ formatNumber(row.calls) }}</td>
-                      <td class="py-2 px-3">{{ formatNumber(row.errors) }}</td>
+                      <td class="py-2 px-3">
+                        {{ formatNumber(row.errors) }}
+                        <div v-if="row.error_statuses.length" class="text-xs text-gray-medium">
+                          {{ row.error_statuses.map(s => s.status + ' × ' + formatNumber(s.calls)).join(' · ') }}
+                        </div>
+                      </td>
                     </tr>
                   </tbody>
                 </table>
