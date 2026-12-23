@@ -5,6 +5,7 @@
       class="relative h-[2.5rem] w-full rounded bg-surface-3 hover:bg-surface-4 text-white px-3 flex items-center gap-2 cursor-pointer"
       tabindex="0"
       role="button"
+      aria-haspopup="dialog"
       :aria-label="$t(label)"
       :aria-expanded="open"
       @click="toggle"
