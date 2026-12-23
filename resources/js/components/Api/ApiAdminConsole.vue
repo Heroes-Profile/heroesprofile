@@ -210,14 +210,15 @@
           <table class="w-full rounded-table">
             <thead>
               <tr>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Email') }}</th>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Project') }}</th>
-                <th class="py-2 px-3 text-left text-sm">{{ $t('Status') }}</th>
+                <th v-for="column in pendingColumns" :key="column.key" @click="sortPending(column.key)" tabindex="0" @keydown.enter.prevent="sortPending(column.key)" @keydown.space.prevent="sortPending(column.key)" class="py-2 px-3 text-left text-sm cursor-pointer" :class="{ 'bg-teal text-white': pendingSortKey === column.key }">
+                  {{ column.label }}
+                  <sort-indicator :column="column.key" :sort-key="pendingSortKey" :sort-dir="pendingSortDir"></sort-indicator>
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr
-                v-for="row in pending"
+                v-for="row in sortedPending"
                 :key="row.id"
                 @click="load(row.id, 'pending')"
                 class="cursor-pointer"
@@ -230,6 +231,12 @@
                     {{ $t('Description changed :project_updated_at, last approved :approved_at', { project_updated_at: $formatDate(row.project_updated_at, { dateStyle: 'medium', timeStyle: 'short' }), approved_at: $formatDate(row.approved_at, { dateStyle: 'medium', timeStyle: 'short' }) }) }}
                   </template>
                   <template v-else>{{ $t('Never approved') }}</template>
+                </td>
+                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.last_activity_at }">
+                  {{ row.last_activity_at ? $formatDate(row.last_activity_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('Never') }}
+                </td>
+                <td class="py-2 px-3" :class="{ 'text-gray-medium': !row.subscribed_at }">
+                  {{ row.subscribed_at ? $formatDate(row.subscribed_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('None') }}
                 </td>
               </tr>
             </tbody>
@@ -330,6 +337,142 @@
               </tr>
             </tbody>
           </table>
+        </api-admin-card>
+
+        <api-admin-card :title="$t('Activity')" storage-key="account-activity" tight start-collapsed @open="openAccountActivity">
+          <img
+            v-if="!accountActivity"
+            src="/images/logo/heroesprofilelogo.png"
+            :alt="$t('Loading')"
+            class="w-5 h-5 animate-spin"
+          />
+
+          <template v-else>
+            <p class="text-sm text-gray-medium mb-4">
+              {{ $t('From the request log: :calls calls in the last :days days, :errors of them errors. Last call :last_call_at.', { calls: formatNumber(accountActivity.calls), days: accountActivity.days, errors: formatNumber(accountActivity.errors), last_call_at: accountActivity.last_call_at || $t('never') }) }}
+            </p>
+
+            <h3 class="text-base mt-2 mb-2">{{ $t('Keys') }}</h3>
+            <p v-if="!detail.keys.length" class="text-sm text-gray-medium mb-4">{{ $t('No active keys.') }}</p>
+            <div v-else class="overflow-x-auto mb-4">
+              <table class="w-full rounded-table">
+                <thead>
+                  <tr>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Name') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Created') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Last Used') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="key in detail.keys" :key="key.id">
+                    <td class="py-2 px-3">{{ key.name }}</td>
+                    <td class="py-2 px-3">{{ key.created_at }}</td>
+                    <td class="py-2 px-3" :class="{ 'text-gray-medium': !key.last_used_at }">{{ key.last_used_at || $t('Never') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <template v-if="accountActivity.calls">
+              <h3 class="text-base mt-2 mb-2">{{ $t('Top Endpoints') }}</h3>
+              <div class="overflow-x-auto mb-4">
+                <table class="w-full rounded-table">
+                  <thead>
+                    <tr>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Endpoint') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Calls') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Errors') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in accountActivity.endpoints" :key="row.page">
+                      <td class="py-2 px-3">{{ row.page }}</td>
+                      <td class="py-2 px-3">{{ formatNumber(row.calls) }}</td>
+                      <td class="py-2 px-3">
+                        {{ formatNumber(row.errors) }}
+                        <div v-if="row.error_statuses.length" class="text-xs text-gray-medium">
+                          {{ row.error_statuses.map(s => s.status + ' × ' + formatNumber(s.calls)).join(' · ') }}
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="text-base mt-2 mb-2">{{ $t('Where Calls Come From') }}</h3>
+              <p class="text-sm text-gray-medium mb-3">
+                {{ $t(':ip_count IP addresses and :user_agent_count user agents. The most used:', { ip_count: formatNumber(accountActivity.ip_count), user_agent_count: formatNumber(accountActivity.user_agent_count) }) }}
+              </p>
+              <div class="overflow-x-auto mb-4">
+                <table class="w-full rounded-table">
+                  <thead>
+                    <tr>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('IP / User agent') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Calls') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Last Call') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in accountActivity.ips" :key="'ip-' + row.value">
+                      <td class="py-2 px-3">{{ row.value || $t('Unknown') }}</td>
+                      <td class="py-2 px-3">{{ formatNumber(row.calls) }}</td>
+                      <td class="py-2 px-3">{{ row.last_at }}</td>
+                    </tr>
+                    <tr v-for="row in accountActivity.user_agents" :key="'ua-' + row.value">
+                      <td class="py-2 px-3 text-sm break-all">{{ row.value || $t('Unknown') }}</td>
+                      <td class="py-2 px-3">{{ formatNumber(row.calls) }}</td>
+                      <td class="py-2 px-3">{{ row.last_at }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="text-base mt-2 mb-2">{{ $t('Calls Per Day') }}</h3>
+              <div class="overflow-x-auto mb-4">
+                <table class="w-full rounded-table">
+                  <thead>
+                    <tr>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Day') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Calls') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Errors') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in accountActivity.per_day" :key="row.day">
+                      <td class="py-2 px-3">{{ row.day }}</td>
+                      <td class="py-2 px-3">{{ formatNumber(row.calls) }}</td>
+                      <td class="py-2 px-3">{{ formatNumber(row.errors) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <template v-if="accountActivity.recent.length">
+              <h3 class="text-base mt-2 mb-2">{{ $t('Latest Requests') }}</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full rounded-table">
+                  <thead>
+                    <tr>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Time') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Endpoint') }}</th>
+                      <th class="py-2 px-3 text-left text-sm">{{ $t('Status') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in accountActivity.recent" :key="row.id">
+                      <td class="py-2 px-3 whitespace-nowrap">{{ row.at }}</td>
+                      <td class="py-2 px-3">
+                        {{ row.method }} {{ row.page }}
+                        <div class="text-xs text-gray-medium break-all">{{ formatParams(row.params) }}</div>
+                      </td>
+                      <td class="py-2 px-3" :class="{ 'text-red': row.status >= 400 }">{{ row.status }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+          </template>
         </api-admin-card>
 
         <api-admin-card :title="$t('Approval')" storage-key="approval" tight>
@@ -710,6 +853,16 @@ export default {
       ],
       usageSortKey: 'cost_usd',
       usageSortDir: 'desc',
+      pendingColumns: [
+        { key: 'email', label: this.$t('Email') },
+        { key: 'project_name', label: this.$t('Project') },
+        { key: 'approved_at', label: this.$t('Status') },
+        { key: 'last_activity_at', label: this.$t('Last Activity') },
+        { key: 'subscribed_at', label: this.$t('Subscribed') },
+      ],
+      // Null keeps the server's order: never approved first, then longest waiting.
+      pendingSortKey: null,
+      pendingSortDir: 'desc',
       loadingId: null,
       detailFrom: null,
       metrics: null,
@@ -729,7 +882,21 @@ export default {
       traceRows: [],
       traceTruncated: false,
       traced: false,
+      accountActivity: null,
+      accountActivityOpen: false,
     }
+  },
+  watch: {
+    // Another account opened under an open Activity card.
+    'detail.account.id'(id, oldId){
+      if(id !== oldId){
+        this.accountActivity = null;
+
+        if(id && this.accountActivityOpen){
+          this.loadAccountActivity();
+        }
+      }
+    },
   },
   computed: {
     linkableWebsite(){
@@ -776,6 +943,26 @@ export default {
         return valA < valB ? -direction : valA > valB ? direction : 0;
       });
     },
+    sortedPending(){
+      const key = this.pendingSortKey;
+
+      if(!key){
+        return this.pending;
+      }
+
+      const direction = this.pendingSortDir === 'asc' ? 1 : -1;
+
+      // No activity and never approved sort as oldest.
+      const value = (row) => key === 'email' || key === 'project_name' ? (row[key] || '').toLowerCase()
+        : (row[key] || '');
+
+      return this.pending.slice().sort((a, b) => {
+        const valA = value(a);
+        const valB = value(b);
+
+        return valA < valB ? -direction : valA > valB ? direction : 0;
+      });
+    },
   },
   mounted(){
     this.loadMetrics();
@@ -813,6 +1000,15 @@ export default {
       }
 
       this.usageSortKey = key;
+    },
+    sortPending(key){
+      if(key === this.pendingSortKey){
+        this.pendingSortDir = this.pendingSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.pendingSortDir = key === 'email' || key === 'project_name' || key === 'approved_at' ? 'asc' : 'desc';
+      }
+
+      this.pendingSortKey = key;
     },
     async loadMetrics(){
       try {
@@ -954,6 +1150,32 @@ export default {
         this.traceRows = response.data.rows;
         this.traceTruncated = response.data.truncated;
         this.traced = true;
+      } catch (error) {
+        this.error = this.messageFrom(error);
+      }
+    },
+    // Only queried once the card is open: the request log is big.
+    openAccountActivity(){
+      this.accountActivityOpen = true;
+
+      if(!this.accountActivity){
+        this.loadAccountActivity();
+      }
+    },
+    async loadAccountActivity(){
+      const id = this.detail?.account?.id;
+
+      if(!id){
+        return;
+      }
+
+      try {
+        const response = await this.$axios.get('/api/v1/admin/accounts/' + id + '/activity');
+
+        // A slower earlier account must not land on a later one.
+        if(this.detail?.account?.id === id){
+          this.accountActivity = response.data;
+        }
       } catch (error) {
         this.error = this.messageFrom(error);
       }

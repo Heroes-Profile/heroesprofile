@@ -31,22 +31,37 @@ export default {
     },
     // Heading sits close to a description line rather than straight content.
     tight: Boolean,
+    // Closed until this browser has opened it once.
+    startCollapsed: Boolean,
   },
+  emits: ['open'],
   data(){
     return {
-      collapsed: false,
+      collapsed: this.startCollapsed,
     }
   },
   created(){
     try {
-      this.collapsed = localStorage.getItem(STORAGE_PREFIX + this.storageKey) === '1';
+      const stored = localStorage.getItem(STORAGE_PREFIX + this.storageKey);
+
+      if(stored !== null){
+        this.collapsed = stored === '1';
+      }
     } catch (error) {
-      // Storage blocked; every card starts open.
+      // Storage blocked; cards start as their default.
+    }
+
+    if(!this.collapsed){
+      this.$emit('open');
     }
   },
   methods: {
     toggle(){
       this.collapsed = !this.collapsed;
+
+      if(!this.collapsed){
+        this.$emit('open');
+      }
 
       try {
         localStorage.setItem(STORAGE_PREFIX + this.storageKey, this.collapsed ? '1' : '0');
