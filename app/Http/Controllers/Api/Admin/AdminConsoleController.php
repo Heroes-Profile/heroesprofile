@@ -9,6 +9,7 @@ use App\Models\Api\ApiAccountAction;
 use App\Models\Api\ApiAccountApproval;
 use App\Models\Api\ApiKey;
 use App\Models\Api\ApiPoisonLog;
+use App\Models\Api\ApiRequestLogging;
 use App\Models\Api\ApiUsage;
 use App\Models\Api\CashierSubscription;
 use App\Models\PatreonAccount;
@@ -34,6 +35,8 @@ class AdminConsoleController extends Controller
     private const ACTIVITY_LIMIT = 50;
 
     private const HISTORY_LIMIT = 50;
+
+    private const REQUEST_LOG_DAYS = 30;
 
     private const POISON_LOG_LIMIT = 200;
 
@@ -139,6 +142,63 @@ class AdminConsoleController extends Controller
             'subscription_issue' => $context?->unresolvedMessage(),
             'poison' => $this->poisonFor($account),
         ] + $this->standing($account));
+    }
+
+    /** What their keys have been calling, from the request log. */
+    public function accountActivity(int $id)
+    {
+        $since = now()->subDays(self::REQUEST_LOG_DAYS);
+        $logs = fn () => ApiRequestLogging::where('api_account_id', $id)->where('date_time', '>=', $since);
+        $errors = 'sum(case when status >= 400 then 1 else 0 end)';
+
+        $totals = $logs()->selectRaw("count(*) as calls, {$errors} as errors")->first();
+
+        return response()->json([
+            'days' => self::REQUEST_LOG_DAYS,
+            'calls' => (int) $totals->calls,
+            'errors' => (int) $totals->errors,
+            'last_call_at' => ApiRequestLogging::where('api_account_id', $id)->max('date_time'),
+            'per_day' => $logs()
+                ->selectRaw("date(date_time) as day, count(*) as calls, {$errors} as errors")
+                ->groupBy('day')
+                ->orderByDesc('day')
+                ->get()
+                ->map(fn ($row) => ['day' => $row->day, 'calls' => (int) $row->calls, 'errors' => (int) $row->errors]),
+            'endpoints' => $logs()
+                ->selectRaw("page, count(*) as calls, {$errors} as errors")
+                ->groupBy('page')
+                ->orderByDesc('calls')
+                ->limit(10)
+                ->get()
+                ->map(fn ($row) => ['page' => $row->page, 'calls' => (int) $row->calls, 'errors' => (int) $row->errors]),
+            'ip_count' => (int) $logs()->distinct()->count('ip'),
+            'ips' => $this->topBy($logs(), 'ip'),
+            'user_agent_count' => (int) $logs()->distinct()->count('user_agent'),
+            'user_agents' => $this->topBy($logs(), 'user_agent'),
+            'recent' => ApiRequestLogging::where('api_account_id', $id)
+                ->orderByDesc('date_time')
+                ->limit(20)
+                ->get()
+                ->map(fn (ApiRequestLogging $row) => [
+                    'id' => $row->api_request_logging_id,
+                    'at' => (string) $row->date_time,
+                    'method' => $row->method,
+                    'page' => $row->page,
+                    'params' => $row->parameters ? json_decode($row->parameters, true) : null,
+                    'status' => $row->status,
+                ]),
+        ]);
+    }
+
+    private function topBy($query, string $column): array
+    {
+        return $query->selectRaw("{$column} as value, count(*) as calls, max(date_time) as last_at")
+            ->groupBy($column)
+            ->orderByDesc('calls')
+            ->limit(5)
+            ->get()
+            ->map(fn ($row) => ['value' => $row->value, 'calls' => (int) $row->calls, 'last_at' => $row->last_at])
+            ->all();
     }
 
     /**

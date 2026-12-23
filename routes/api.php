@@ -115,6 +115,7 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
     Route::middleware('ensureApiAdmin')->prefix('admin')->group(function () {
         Route::post('accounts/search', [AdminConsoleController::class, 'search']);
         Route::get('accounts/{id}', [AdminConsoleController::class, 'account']);
+        Route::get('accounts/{id}/activity', [AdminConsoleController::class, 'accountActivity'])->whereNumber('id');
         Route::post('accounts/{id}/flag', [AdminConsoleController::class, 'setFlag']);
         Route::post('accounts/{id}/poison', [AdminConsoleController::class, 'setPoison']);
         Route::get('poison/trace', [AdminConsoleController::class, 'poisonTrace']);
