@@ -30,7 +30,7 @@
           <div class="flex flex-col gap-3 pt-2">
             <span class="px-2 font-semibold">{{ $t("Can't find an answer?") }}</span>
             <!-- Opens the help assistant, as the nav's Help Assistant link does -->
-            <button type="button" class="btn bg-teal hover:bg-lteal font-semibold text-center" @click="openHelpChat">{{ $t('Ask a question') }}</button>
+            <button type="button" class="btn bg-teal hover:bg-lteal font-semibold text-center" @click="openHelpChat"><span class="btn-label">{{ $t('Ask a question') }}</span></button>
           </div>
         </div>
       </aside>
@@ -63,11 +63,14 @@
 
         <!-- Site Pages: config/faq.php, shared with the help chat -->
         <panel-box id="site-pages" title="Site Pages" subtitle="Every page on the site and its address. Examples use Zemill." :divider="false" class="scroll-mt-4" data-faq-topic>
-          <div class="flex flex-wrap items-center gap-4">
-            <tab-button :small="true" :tabs="faqPages.map(section => ({ key: section.name, text: section.name }))" :ignoreclick="true" :overridedefaultside="sitePagesSection.name" @tab-click="sitePagesTab = $event; sitePagesPage = 1"></tab-button>
-            <span v-if="sitePagesSection.note && !sitePagesSearch" class="text-sm text-subtext">{{ sitePagesSection.note }}</span>
-            <!-- Searching looks through every tab -->
-            <search-input v-model="sitePagesSearch" :placeholder="$t('Search pages')" class="w-full sm:w-[16rem] ml-auto" @update:model-value="sitePagesPage = 1"></search-input>
+          <!-- The tabs and search on one line; the open tab's note on its own line under them -->
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <tab-button :small="true" :tabs="faqPages.map(section => ({ key: section.name, text: section.name }))" :ignoreclick="true" :overridedefaultside="sitePagesSection.name" @tab-click="sitePagesTab = $event; sitePagesPage = 1"></tab-button>
+              <!-- Searching looks through every tab -->
+              <search-input v-model="sitePagesSearch" :placeholder="$t('Search pages')" class="w-full sm:w-[16rem] ml-auto" @update:model-value="sitePagesPage = 1"></search-input>
+            </div>
+            <p v-if="sitePagesSection.note && !sitePagesSearch" class="text-sm text-subtext">{{ sitePagesSection.note }}</p>
           </div>
           <div class="min-w-0 overflow-x-auto">
             <table class="w-full rounded-table">
@@ -103,7 +106,7 @@
               <thead>
                 <tr>
                   <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Season') }}</th>
-                  <th class="py-2 px-4 text-center text-sm leading-4">{{ $t('Patch') }}</th>
+                  <th class="py-2 px-4 text-left text-sm leading-4">{{ $t('Patch') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('Start Date') }}</th>
                   <th class="py-2 px-4 text-center text-sm leading-4 whitespace-nowrap">{{ $t('End Date') }}</th>
                 </tr>
@@ -111,7 +114,8 @@
               <tbody>
                 <tr v-for="(row, i) in pageOf(patchHistory, patchPage)" :key="i">
                   <td class="py-3 px-4 text-center">{{ row.season }}</td>
-                  <td class="py-3 px-4 text-center">
+                  <!-- Left-aligned: a linked patch keeps room for its hover chevron, which pushed centred ones off line -->
+                  <td class="py-3 px-4 text-left">
                     <a v-if="row.patch_notes_url" :href="row.patch_notes_url" target="_blank" class="inline-flex items-center text-header link-row">{{ row.game_version }}</a>
                     <span v-else>{{ row.game_version }}</span>
                   </td>
@@ -162,7 +166,7 @@
             </div>
           </div>
           <button v-if="awards.length > 9" type="button" class="btn bg-blue hover:bg-lblue font-semibold w-full" @click="showAllAwards = !showAllAwards">
-            {{ showAllAwards ? $t('Show fewer awards') : $t('Show all :count awards', { count: awards.length }) }}
+            <span class="btn-label">{{ showAllAwards ? $t('Show fewer awards') : $t('Show all :count awards', { count: awards.length }) }}</span>
           </button>
         </panel-box>
 
@@ -190,7 +194,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
               <span v-if="emailSent" class="text-lteal">{{ $t("Message sent! We'll be in touch.") }}</span>
               <span v-else></span>
-              <button :disabled="isLoading" type="submit" class="btn bg-teal hover:bg-lteal font-semibold disabled:opacity-60">{{ isLoading ? $t('Sending...') : $t('Send question') }}</button>
+              <button :disabled="isLoading" type="submit" class="btn bg-teal hover:bg-lteal font-semibold disabled:opacity-60"><span class="btn-label">{{ isLoading ? $t('Sending...') : $t('Send question') }}</span></button>
             </div>
             <p v-if="sendError" class="bg-red/20 text-white rounded px-4 py-3">{{ sendError }}</p>
           </form>

@@ -24,7 +24,8 @@
         </div>
       </panel-box>
 
-      <div class="grid xl:grid-cols-[1288fr_600fr] gap-6 items-start">
+      <!-- Both cards as tall as the row, so Problems? reaches the bottom beside the longer card -->
+      <div class="grid xl:grid-cols-[1288fr_600fr] gap-6">
         <panel-box title="Moving from the old uploader" subtitle="The old uploader won't update itself to the new one, so this is a one-time install." :divider="false">
           <ol class="flex flex-col gap-3.5">
             <li v-for="(step, index) in movingSteps" :key="step" class="flex gap-3">

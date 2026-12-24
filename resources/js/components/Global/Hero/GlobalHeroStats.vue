@@ -77,7 +77,8 @@
       <!-- With the Tier List open, Patch Notes' bar shrinks to its title, so the Tier List's tabs have room -->
       <div :class="['grid gap-6 max-md:contents', patchNotesUrl ? (!tierTabOpen ? 'md:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_auto]') : '']">
         <!-- Open, what the tiers are grouped by sits under the title, like the patch date under Patch Notes -->
-        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
+        <!-- select-none: the whole bar toggles, so a quick double click mustn't select the tier list -->
+        <panel-box title="Tier List" :subtitle="!tierTabOpen ? null : $t('Heroes grouped by :stat', { stat: $t(tierStatLabel).toLowerCase() })" :note="tierTabOpen && tierStat === 'influence' ? $t('Influence is an integer scaled from -5000 to 5000 that combines Win Rate, Pick Rate, and Ban Rate to determine the impact a hero will have on a particular team.') : null" :divider="false" :class="['relative md:!py-4 cursor-pointer select-none max-md:order-1', { 'tab-open': tierTabOpen, 'tab-open-left': tierTabOpen && patchNotesUrl, 'md:mb-6': patchTabOpen }]" @click="toggleTierList">
           <template #right>
             <!-- Open, the role and stat tabs on the title's line, left of Hide (wrapping under the title when the bar is narrow) -->
             <div v-if="tierTabOpen" class="ml-auto self-center flex flex-wrap items-center justify-end gap-4" @click.stop>
@@ -102,7 +103,7 @@
 
       <!-- The bar stays a tab until the card has finished closing. Influence's note line takes the card's top padding, so
            switching to it doesn't change the card's height -->
-      <transition name="drop" @after-leave="tierTabOpen = false">
+      <transition name="roll" @after-leave="tierTabOpen = false">
       <panel-box v-if="!tierListCollapsed" :class="['-mt-6 max-md:order-2 max-md:!rounded-t-none', patchNotesUrl ? 'md:!rounded-tl-none max-md:!pt-0' : 'md:!rounded-t-none !pt-0', { 'md:!pt-0': tierStat === 'influence' }]">
         <div class="flex flex-col gap-2">
           <div v-for="tier in tiers" :key="tier.letter" class="flex rounded-control bg-surface-1 overflow-hidden min-w-0">

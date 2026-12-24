@@ -48,7 +48,7 @@
               @click="saveCard"
               class="btn bg-blue hover:bg-lblue disabled:opacity-60"
             >
-              {{ savingCard ? $t('Saving…') : $t('Save Card') }}
+              <span class="btn-label">{{ savingCard ? $t('Saving…') : $t('Save Card') }}</span>
             </button>
             <custom-button v-if="card" @click="showCardForm = false" :text="'Cancel'" :alt="'Cancel'" :size="'small'" :ignoreclick="true"></custom-button>
           </div>
@@ -126,7 +126,7 @@
                 @click="subscribe(plan)"
                 class="btn bg-blue hover:bg-lblue w-full disabled:opacity-60"
               >
-                {{ active ? $t('Switch') : $t('Subscribe') }}
+                <span class="btn-label">{{ active ? $t('Switch') : $t('Subscribe') }}</span>
               </button>
             </div>
           </div>

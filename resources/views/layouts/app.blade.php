@@ -269,7 +269,7 @@
             {{-- This page on the classic design, saving the choice first --}}
             <a href="/Design/classic?to={{ urlencode(request()->getRequestUri()) }}" class="link">{{ __('Classic design') }}</a>
           </div>
-          <div class="md:justify-self-end">Skill Tree Development, LLC<span class="mx-3">|</span><a href="/">Heroes Profile</a><span class="mx-3">|</span><a href="/Team" class="link">{{ __('Team') }}</a></div>
+          <div class="md:justify-self-end">Skill Tree Development, LLC<span class="mx-3">|</span>Heroes Profile<span class="mx-3">|</span><a href="/Team" class="link">{{ __('Team') }}</a></div>
         </div>
       </div>
       </div>

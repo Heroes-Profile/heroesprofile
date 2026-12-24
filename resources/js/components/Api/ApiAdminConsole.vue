@@ -502,7 +502,7 @@
             :disabled="busy"
             class="btn bg-blue hover:bg-lblue py-1 px-3 text-sm mb-4 disabled:bg-gray-medium"
           >
-            {{ $t('Approve') }}
+            <span class="btn-label">{{ $t('Approve') }}</span>
           </button>
 
           <h3 class="text-base mt-2 mb-2">{{ $t('Approval History') }}</h3>
@@ -691,7 +691,7 @@
             :disabled="busy || !actionNotes.trim()"
             class="btn bg-blue hover:bg-lblue py-1 px-3 text-sm mb-4 disabled:bg-gray-medium"
           >
-            {{ $t('Save note only') }}
+            <span class="btn-label">{{ $t('Save note only') }}</span>
           </button>
 
           <label class="block text-sm mb-1">
@@ -710,14 +710,14 @@
               :disabled="busy"
               class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
             >
-              {{ $t('Request info') }}
+              <span class="btn-label">{{ $t('Request info') }}</span>
             </button>
             <button
               @click="act('warn')"
               :disabled="busy"
               class="btn bg-yellow hover:bg-lyellow disabled:bg-gray-medium"
             >
-              {{ $t('Warn') }}
+              <span class="btn-label">{{ $t('Warn') }}</span>
             </button>
             <button
               v-if="!detail.enforcement.terminated"
@@ -725,14 +725,14 @@
               :disabled="busy"
               class="btn bg-red hover:bg-lred disabled:bg-gray-medium"
             >
-              {{ $t('Suspend') }}
+              <span class="btn-label">{{ $t('Suspend') }}</span>
             </button>
             <button
               @click="act('terminate')"
               :disabled="busy"
               class="btn bg-red hover:bg-lred disabled:bg-gray-medium"
             >
-              {{ $t('Close account') }}
+              <span class="btn-label">{{ $t('Close account') }}</span>
             </button>
             <button
               v-if="detail.enforcement.suspended"
@@ -740,7 +740,7 @@
               :disabled="busy"
               class="btn bg-teal hover:bg-lteal disabled:bg-gray-medium"
             >
-              {{ $t('Reinstate') }}
+              <span class="btn-label">{{ $t('Reinstate') }}</span>
             </button>
           </div>
 

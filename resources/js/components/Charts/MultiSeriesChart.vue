@@ -61,6 +61,8 @@ const COLORS = {
 const PHONE = '(max-width: 767px)';
 // The axis values and axis titles, white on the dark chart cards
 const TICK_COLOR = '#ffffff';
+// Grid lines and axis lines as LineChart draws them; Chart.js's own default is black, lost on the dark cards
+const GRID_COLOR = 'rgba(255, 255, 255, 0.08)';
 
 export function formatValue(value, format) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
@@ -169,7 +171,8 @@ export default {
     const scales = {
       [categoryAxis]: {
         stacked: this.stacked,
-        grid: { display: true },
+        grid: { display: true, color: GRID_COLOR },
+        border: { color: GRID_COLOR },
         ticks: { display: true, color: TICK_COLOR, ...(phone && !this.horizontal ? { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } : {}) },
         title: { display: !!this.xLabel, text: this.xLabel, color: TICK_COLOR },
       },
@@ -179,7 +182,8 @@ export default {
         beginAtZero: true,
         ...(this.min !== null ? { min: this.min } : {}),
         ...(this.max !== null ? { max: this.max } : {}),
-        grid: { display: true },
+        grid: { display: true, color: GRID_COLOR },
+        border: { color: GRID_COLOR },
         ticks: { display: true, color: TICK_COLOR, callback: value => formatTick(value, format) },
         title: { display: !!this.yLabel, text: this.$t(this.yLabel || ''), color: TICK_COLOR },
       },
@@ -243,6 +247,18 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    // The first and last segment showing in this stack (switched-off and empty ones left out) get the round corners
+    stackRadius(context) {
+      const { chart, dataIndex, datasetIndex } = context;
+      const shown = chart.data.datasets
+        .map((dataset, index) => index)
+        .filter(index => !chart.data.datasets[index].reference && chart.isDatasetVisible(index) && Number(chart.data.datasets[index].data[dataIndex]) > 0);
+      const start = shown[0] === datasetIndex ? 4 : 0;
+      const end = shown[shown.length - 1] === datasetIndex ? 4 : 0;
+      return this.horizontal
+        ? { topLeft: start, bottomLeft: start, topRight: end, bottomRight: end }
+        : { bottomLeft: start, bottomRight: start, topLeft: end, topRight: end };
+    },
     toggle(index) {
       const visible = this.hidden.includes(index);
       this.hidden = visible ? this.hidden.filter(i => i !== index) : [...this.hidden, index];
@@ -261,6 +277,8 @@ export default {
           backgroundColor: `rgba(${rgb}, ${this.type === 'bar' ? 1 : 0.2})`,
           borderColor: `rgba(${rgb}, 1)`,
           borderWidth: this.type === 'bar' ? 0 : 2,
+          // Bars round their outer end by 4px; a stack rounds only its two outer ends, not the joins inside it
+          ...(this.type === 'bar' ? (this.stacked ? { borderRadius: this.stackRadius, borderSkipped: false } : { borderRadius: 4, borderSkipped: 'start' }) : {}),
           pointRadius: s.points || dots ? 4 : 0,
           pointHoverRadius: s.points || dots ? 5 : 3,
           pointBackgroundColor: `rgba(${rgb}, 1)`,

@@ -77,7 +77,7 @@
               </select>
             </div>
             <button type="submit" class="btn bg-blue hover:bg-lblue">
-              {{ channel.battletag ? $t('Reconnect Battle.net') : $t('Connect Battle.net') }}
+              <span class="btn-label">{{ channel.battletag ? $t('Reconnect Battle.net') : $t('Connect Battle.net') }}</span>
             </button>
           </form>
         </div>
@@ -124,7 +124,7 @@
             :disabled="rotating"
             class="btn bg-blue hover:bg-lblue disabled:opacity-60"
           >
-            {{ channel.has_key ? $t('Replace Key') : $t('Create Key') }}
+            <span class="btn-label">{{ channel.has_key ? $t('Replace Key') : $t('Create Key') }}</span>
           </button>
           <p v-if="channel.has_key" class="text-xs text-subtext mt-2">
             {{ $t('Replacing it stops the old key working immediately.') }}
@@ -180,7 +180,7 @@
             :disabled="savingSettings || !delayValid"
             class="btn bg-teal hover:bg-lteal disabled:opacity-60"
           >
-            {{ savingSettings ? $t('Saving…') : $t('Save Settings') }}
+            <span class="btn-label">{{ savingSettings ? $t('Saving…') : $t('Save Settings') }}</span>
           </button>
           <p v-if="settingsSaved" class="text-sm text-lteal mt-2">{{ $t('Saved. Applies from the next update.') }}</p>
         </div>
@@ -222,7 +222,7 @@
             :disabled="savingListing || (listingOptIn && !acceptTerms)"
             class="btn bg-teal hover:bg-lteal disabled:opacity-60"
           >
-            {{ savingListing ? $t('Saving…') : $t('Save') }}
+            <span class="btn-label">{{ savingListing ? $t('Saving…') : $t('Save') }}</span>
           </button>
         </div>
 

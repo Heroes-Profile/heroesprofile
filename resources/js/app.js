@@ -106,6 +106,28 @@ window.addEventListener('pageshow', () => {
   clearTimeout(pageProgressTimer);
   document.querySelectorAll('.page-progress').forEach(bar => bar.remove());
 });
+// A page brought back by Back or Forward has the saved players it was first rendered with. If they've changed since
+// (another player viewed), it loads again so the header shows the current ones; same key as nav.blade.php
+function savedPlayersKey() {
+  return [1, 2, 3].map(slot => {
+    let account = null;
+    try {
+      account = JSON.parse(Cookies.get('alt_search_account' + slot) || 'null');
+    } catch {
+      // Unreadable: the server reads it as empty too
+    }
+    return account && typeof account === 'object'
+      ? [String(account.battletag ?? '').toLowerCase(), String(account.blizz_id ?? ''), account.league ?? '', account.tournament ?? '', account.series ?? ''].join('|')
+      : '';
+  }).join(',');
+}
+window.addEventListener('pageshow', (event) => {
+  const nav = document.getElementById('alt-account-nav');
+  const fromHistory = event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (nav && fromHistory && nav.dataset.savedPlayers !== savedPlayersKey()) {
+    window.location.reload();
+  }
+});
 
 // The next page starts loading when a link is hovered for a moment or touched, so it is often there by the time
 // the click lands. Each page at most once

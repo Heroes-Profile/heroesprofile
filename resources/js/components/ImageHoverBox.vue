@@ -14,9 +14,10 @@
         <!-- What the award is for shows on hovering the whole bar -->
         <icon-with-hover v-if="badge.description" class="w-full" popupsize="large">
           <template #trigger>
+            <!-- An award runs past its slot, so the bar keeps its height -->
             <div :class="['w-full flex items-center gap-2.5 rounded-[0.375rem] px-3 py-2 font-medium text-white cursor-default', badge.class]">
               <span class="w-6 h-6 shrink-0 flex items-center justify-center text-lg leading-none">
-                <img v-if="badge.icon" :src="badge.icon" class="w-5 h-5 object-contain" alt="" />
+                <img v-if="badge.icon" :src="badge.icon" class="w-7 h-7 max-w-none shrink-0 object-contain" alt="" />
               </span>
               {{ badge.label }}
             </div>
@@ -24,12 +25,12 @@
           <p class="text-sm p-2 font-normal">{{ badge.description }}</p>
         </icon-with-hover>
         <div v-else :class="['flex items-center gap-2.5 rounded-[0.375rem] px-3 py-2 font-medium text-white', badge.class]">
-          <!-- The same flair as on the portrait -->
+          <!-- The same flair as on the portrait; an award runs past its slot, so the bar keeps its height -->
           <span class="w-6 h-6 shrink-0 flex items-center justify-center text-lg leading-none">
             <i v-if="badge.key === 'owner'" class="fas fa-crown owner-crown"></i>
             <i v-else-if="badge.key === 'patreon'" class="fas fa-star text-gold"></i>
             <void-eye-flair v-else-if="badge.key === 'void'" :force="true" :tooltip="false"></void-eye-flair>
-            <img v-else-if="badge.key === 'award' && badge.icon" :src="badge.icon" class="w-5 h-5 object-contain" alt="" />
+            <img v-else-if="badge.key === 'award' && badge.icon" :src="badge.icon" class="w-7 h-7 max-w-none shrink-0 object-contain" alt="" />
           </span>
           {{ badge.label }}
         </div>

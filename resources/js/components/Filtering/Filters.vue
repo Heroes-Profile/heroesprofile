@@ -403,10 +403,10 @@
             <button :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] font-semibold h-10 w-full disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
               <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
               <span class="grid">
-                <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+                <span class="btn-label invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
                 <transition name="drop" mode="out-in">
-                  <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-                  <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+                  <span v-if="isLoading" key="loading" class="btn-label [grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+                  <span v-else key="filter" class="btn-label [grid-area:1/1]">{{ $t('Filter') }}</span>
                 </transition>
               </span>
             </button>
@@ -423,10 +423,10 @@
         <button v-else-if="!autoapply" :disabled="disabledFilter" :aria-busy="isLoading" @click="applyFilter" :class="['btn bg-blue enabled:hover:bg-[#425a8e] px-5 h-10 disabled:bg-[#223562] disabled:text-[#b7b7bb]']">
           <!-- Always as wide as Filtering...., so the button doesn't change size when it starts loading -->
           <span class="grid">
-            <span class="invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
+            <span class="btn-label invisible [grid-area:1/1]" aria-hidden="true">{{ $t('Filtering') }}....</span>
             <transition name="drop" mode="out-in">
-              <span v-if="isLoading" key="loading" class="[grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
-              <span v-else key="filter" class="[grid-area:1/1]">{{ $t('Filter') }}</span>
+              <span v-if="isLoading" key="loading" class="btn-label [grid-area:1/1]">{{ $t('Filtering') }}<span v-for="dot in 4" :key="dot" :class="['transition-opacity duration-200 ease-out', dot <= loadingDots ? 'opacity-100' : 'opacity-0']">.</span></span>
+              <span v-else key="filter" class="btn-label [grid-area:1/1]">{{ $t('Filter') }}</span>
             </transition>
           </span>
         </button>
@@ -592,7 +592,7 @@
                   />
                   <basil-icon v-if="ffBlizzid" name="check" class="absolute right-3 top-1/2 -translate-y-1/2 text-lteal" :title="$t('Player chosen')"></basil-icon>
                 </div>
-                <button type="button" class="h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="findFfPlayer">{{ $t('Find Player') }}</button>
+                <button type="button" class="no-press-scale h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="findFfPlayer">{{ $t('Find Player') }}</button>
               </div>
               <!-- Under the box without adding to its height, so the row's boxes stay level -->
               <p v-if="ffSearchError" class="absolute left-2 top-full -mt-1 text-red text-xs whitespace-nowrap">{{ $t(ffSearchError) }}</p>

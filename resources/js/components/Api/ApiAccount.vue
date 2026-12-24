@@ -40,7 +40,7 @@
           :disabled="dismissing"
           class="btn mt-4 bg-teal hover:bg-lteal disabled:opacity-60"
         >
-          {{ dismissing ? $t('Saving…') : $t('Got it') }}
+          <span class="btn-label">{{ dismissing ? $t('Saving…') : $t('Got it') }}</span>
         </button>
       </div>
 
@@ -116,7 +116,7 @@
           @click="activate"
           class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
-          {{ activating ? $t('Activating…') : activateHeading }}
+          <span class="btn-label">{{ activating ? $t('Activating…') : activateHeading }}</span>
         </button>
 
         <p v-if="!keys.length" class="text-sm text-subtext mt-2">
@@ -181,7 +181,7 @@
           :disabled="savingName"
           class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
-          {{ savingName ? $t('Saving…') : $t('Save') }}
+          <span class="btn-label">{{ savingName ? $t('Saving…') : $t('Save') }}</span>
         </button>
 
         <p v-if="nameError" class="text-sm text-red mt-2">{{ nameError }}</p>
@@ -240,7 +240,7 @@
           :disabled="changingPassword"
           class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
-          {{ changingPassword ? $t('Saving…') : $t('Change password') }}
+          <span class="btn-label">{{ changingPassword ? $t('Saving…') : $t('Change password') }}</span>
         </button>
 
         <p v-if="passwordError" class="text-sm text-red mt-2">{{ passwordError }}</p>
@@ -295,7 +295,7 @@
           :disabled="savingProject"
           class="btn bg-teal hover:bg-lteal disabled:opacity-60"
         >
-          {{ savingProject ? $t('Saving…') : $t('Save') }}
+          <span class="btn-label">{{ savingProject ? $t('Saving…') : $t('Save') }}</span>
         </button>
 
         <p v-if="projectError" class="text-sm text-red mt-2">{{ projectError }}</p>
@@ -403,7 +403,7 @@
             type="submit"
             class="btn bg-blue hover:bg-lblue my-2 disabled:opacity-60"
           >
-            {{ $t('Create Key') }}
+            <span class="btn-label">{{ $t('Create Key') }}</span>
           </button>
         </form>
 

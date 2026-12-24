@@ -8,11 +8,11 @@
       </div>
       <button
         v-if="buttonText"
-        :class="['btn bg-blue hover:bg-lblue rounded-none font-semibold', { 'rounded-r': !square }]"
+        :class="['btn no-press-scale bg-blue hover:bg-lblue rounded-none font-semibold', { 'rounded-r': !square }]"
         type="button"
         @click="clickedButton"
       >
-        {{ $t(buttonText) }}
+        <span class="btn-label">{{ $t(buttonText) }}</span>
       </button>
     </div>
     <p v-if="errorMessage" class="text-red text-sm mt-1">{{ errorMessage }}</p>

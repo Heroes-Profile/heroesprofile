@@ -19,7 +19,7 @@
 
       <div class="flex flex-wrap gap-3 justify-center">
         <label class="btn bg-teal hover:bg-lteal">
-          <span>{{ $t('Select replays') }}</span>
+          <span class="btn-label">{{ $t('Select replays') }}</span>
           <input type="file" class="hidden" multiple accept=".StormReplay" @change="onSelect" />
         </label>
 
@@ -27,7 +27,7 @@
           v-if="directorySupported"
           class="btn bg-blue hover:bg-lblue"
         >
-          <span>{{ $t('Select a folder') }}</span>
+          <span class="btn-label">{{ $t('Select a folder') }}</span>
           <input type="file" class="hidden" multiple webkitdirectory directory @change="onSelect" />
         </label>
       </div>

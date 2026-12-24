@@ -19,7 +19,7 @@
         {{ $t('Remember me') }}
       </label>
 
-      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold mt-2">{{ $t('Sign in') }}</button>
+      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold mt-2"><span class="btn-label">{{ $t('Sign in') }}</span></button>
     </form>
 
     <template #footer>

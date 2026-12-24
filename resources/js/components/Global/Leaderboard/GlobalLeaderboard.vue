@@ -160,7 +160,7 @@
               <template v-else>
                 <p class="text-sm text-subtext">{{ $t("See where you'd place on this leaderboard.") }}</p>
                 <custom-button v-if="user" class="h-10 font-semibold" color="teal" @click="calculateHPRating(user)" text="Calculate" alt="Calculate My HP Rating" :ignoreclick="true" :loading="ratingLoading"></custom-button>
-                <login-required-hover v-else message="You need to be logged in with Battle.net to calculate your rating."><span class="btn bg-teal font-semibold opacity-60 cursor-pointer w-full">{{ $t('Calculate') }}</span></login-required-hover>
+                <login-required-hover v-else message="You need to be logged in with Battle.net to calculate your rating."><span class="btn bg-teal font-semibold opacity-60 cursor-pointer w-full"><span class="btn-label">{{ $t('Calculate') }}</span></span></login-required-hover>
               </template>
               </div>
               </transition>

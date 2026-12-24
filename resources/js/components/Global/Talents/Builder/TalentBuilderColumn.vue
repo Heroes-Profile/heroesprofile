@@ -14,9 +14,11 @@
     <div :class="['rounded-control flex flex-col items-center justify-center py-2', picked ? 'bg-teal/20' : 'bg-surface-1']">
       <span :class="['text-2xs font-bold uppercase tracking-wider', picked ? 'text-lteal' : 'text-subtext']">{{ $t('Level') }}</span>
       <span class="text-2xl font-bold leading-tight">{{ level }}</span>
-      <button v-if="picked" type="button" class="text-xs text-white hover:underline" @click="removeAnySelections">{{ $t('Clear') }}</button>
+      <!-- Always there, hidden until a talent is picked, so picking one doesn't make the row taller -->
+      <button type="button" :class="['link-text text-xs text-lteal', { invisible: !picked }]" :tabindex="picked ? null : -1" :aria-hidden="picked ? null : 'true'" @click="removeAnySelections">{{ $t('Clear') }}</button>
     </div>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2.5 content-start min-w-0">
+    <!-- The cards stretch to the level tile's height (shared between them when they wrap onto more rows) -->
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2.5 min-w-0">
       <talent-builder-click-box v-for="(talent, index) in data" :key="talent.title"
         :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played" :reserve-stats="reserveStats" :loading-dots="loadingDots"
         @click="talentClicked(talent, index, level)"></talent-builder-click-box>

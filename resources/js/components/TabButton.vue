@@ -1,16 +1,17 @@
 <template>
   <!-- select-none: clicking tabs quickly mustn't highlight their labels -->
   <!-- Wraps onto more rows when the tabs don't fit (a page's section nav on a phone) -->
-  <!-- dark: a dark bar with the picked tab in teal, as in the redesign (role chips); stretch: that bar across the page as a section nav, two even columns on phones -->
+  <!-- dark: a dark bar with the picked tab in teal, as in the redesign (role chips); stretch: that bar across the page as a section nav, two even columns on phones; full: the usual teal bar across its container -->
   <!-- The picked tab's background is one block (highlight) that slides to the tab picked next -->
-  <div ref="bar" :class="['relative flex-wrap justify-center rounded p-1 gap-1 select-none', stretch ? 'w-full max-md:grid max-md:grid-cols-2 md:flex' : 'inline-flex', stretch ? 'bg-surface' : dark ? 'bg-surface-1' : 'bg-teal']">
+  <div ref="bar" :class="['relative flex-wrap justify-center rounded p-1 gap-1 select-none', stretch ? 'w-full max-md:grid max-md:grid-cols-2 md:flex' : full ? 'flex w-full' : 'inline-flex', stretch ? 'bg-surface' : dark ? 'bg-surface-1' : 'bg-teal']">
     <span v-if="highlight" aria-hidden="true" :class="['absolute rounded-lg pointer-events-none', stretch || dark ? 'bg-teal' : 'bg-surface-1', { 'motion-safe:transition-[left,top,width,height] motion-safe:duration-200 motion-safe:ease-out': slide }]" :style="highlight"></span>
     <!-- of-type, not last/odd: the highlight is a child of the bar too -->
+    <!-- A tab drops its hover background at once when picked: fading out, it covered the highlight sliding in under it -->
     <a
       v-for="side in sides"
       :key="side"
       :ref="el => setTabRef(side, el)"
-      :class="[staticClasses, 'relative rounded-lg', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:[&:last-of-type:nth-of-type(odd)]:col-span-2': stretch }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? '' : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
+      :class="[staticClasses, 'relative rounded-lg', { 'md:flex-auto md:whitespace-nowrap max-md:[word-break:keep-all] max-md:[&:last-of-type:nth-of-type(odd)]:col-span-2': stretch, 'flex-1': full }, (stretch || dark) && selectedSide !== side ? 'text-subtext' : 'text-white', selectedSide === side ? '![transition-property:color]' : disabled || off[side] !== undefined ? 'opacity-50 cursor-not-allowed' : (stretch || dark ? 'hover:text-white hover:bg-surface-2' : 'hover:bg-lteal')]"
       :alt="tabs ? labels[side] : { left: tab1alt, right: tab2alt, third: tab3alt }[side]"
       role="button"
       :tabindex="(disabled || off[side] !== undefined) && selectedSide !== side ? -1 : 0"
@@ -60,6 +61,8 @@
       stretch: Boolean,
       // The same dark bar and teal pick at its own width (role chips)
       dark: Boolean,
+      // The usual teal bar across its container, tabs sharing the width (a filter dropdown's switch)
+      full: Boolean,
     },
     data(){
       return {

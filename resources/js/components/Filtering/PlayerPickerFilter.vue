@@ -16,7 +16,7 @@
             @keydown.enter.prevent="lookup"
           />
         </div>
-        <button type="button" class="h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="lookup">{{ $t('Find Player') }}</button>
+        <button type="button" class="no-press-scale h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="lookup">{{ $t('Find Player') }}</button>
       </div>
       <!-- Under the box without adding to its height, so the row's boxes stay level -->
       <p v-if="error" class="absolute left-2 top-full -mt-1 text-red text-xs whitespace-nowrap">{{ $t(error) }}</p>

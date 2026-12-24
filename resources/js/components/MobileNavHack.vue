@@ -30,7 +30,8 @@ export default {
         }
 
         // A frame later, once the panel has been shown and can be measured
-        if(target.classList.contains('nav-item')){
+        // A saved player's menu opens rightward like the top menus, so it flips the same way near the edge
+        if(target.classList.contains('nav-item') || (target.classList.contains('group') && target.id.startsWith('alt-account-'))){
           requestAnimationFrame(() => keepOnScreen(target.querySelector('.nav-dropdown'), 'nav-dropdown-flip'));
         }else if(target.classList.contains('nav-flyout-wrapper')){
           requestAnimationFrame(() => keepOnScreen(target.querySelector('.nav-flyout'), 'nav-flyout-flip'));

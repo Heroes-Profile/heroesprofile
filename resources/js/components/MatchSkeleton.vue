@@ -8,8 +8,8 @@
         <p class="text-base md:text-2xl uppercase"><span class="skeleton-text">Storm League · 20:00 · 00/00/00 · Match 00000000</span></p>
       </div>
       <div class="flex flex-wrap gap-3">
-        <span class="btn font-semibold skeleton-text">{{ $t('Watch Replay') }}</span>
-        <span class="btn font-semibold skeleton-text max-md:hidden">{{ $t('Download Replay') }}</span>
+        <span class="btn font-semibold skeleton-text"><span class="btn-label">{{ $t('Watch Replay') }}</span></span>
+        <span class="btn font-semibold skeleton-text max-md:hidden"><span class="btn-label">{{ $t('Download Replay') }}</span></span>
       </div>
     </div>
 

@@ -66,7 +66,8 @@
           </div>
 
           <div v-if="!directory.live.length" class="flex-1 flex flex-col items-center justify-center gap-2.5 text-center rounded bg-surface-1 border border-dashed border-gray-dark px-4 py-10">
-            <span class="w-16 h-16 rounded-full bg-[#9145ff]/20 text-[#9145ff] flex items-center justify-center text-2xl"><i class="fas fa-play"></i></span>
+            <!-- The triangle's weight sits left of its box, so it's nudged right to look centred in the circle -->
+            <span class="w-16 h-16 rounded-full bg-[#9145ff]/20 text-[#9145ff] flex items-center justify-center text-2xl"><i class="fas fa-play translate-x-[0.1em]"></i></span>
             <p class="text-lg font-semibold">{{ $t('Nobody using the extension is live right now') }}</p>
             <p class="text-sm text-subtext">{{ $t('Check back later. The list refreshes every few minutes') }}<template v-if="updatedAt"> · {{ $t('Updated :updatedat', { updatedat: updatedAt }) }}</template></p>
           </div>

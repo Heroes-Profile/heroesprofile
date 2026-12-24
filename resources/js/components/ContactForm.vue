@@ -26,7 +26,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-4">
             <span class="flex items-center gap-2 text-sm text-subtext"><basil-icon name="info"></basil-icon>{{ $t('All fields are required.') }}</span>
-            <button :disabled="isLoading" type="submit" class="btn bg-teal hover:bg-lteal font-semibold disabled:opacity-60">{{ $t('Send message') }}</button>
+            <button :disabled="isLoading" type="submit" class="btn bg-teal hover:bg-lteal font-semibold disabled:opacity-60"><span class="btn-label">{{ $t('Send message') }}</span></button>
           </div>
 
           <p v-if="emailSent" class="bg-teal/20 text-white rounded px-4 py-3">{{ $t('Email Sent Successfully!') }}</p>

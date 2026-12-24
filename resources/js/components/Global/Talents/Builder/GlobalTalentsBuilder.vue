@@ -141,7 +141,7 @@
               <span class="text-xs w-fit skeleton-text">{{ $t('Copy build to game') }}</span>
               <span class="text-sm w-fit skeleton-text">{{ $t('Pick all 7 talents to get a build code') }}</span>
             </div>
-            <span class="btn w-full text-center font-semibold skeleton-text">{{ $t('Find matching replays') }}</span>
+            <span class="btn w-full text-center font-semibold skeleton-text"><span class="btn-label">{{ $t('Find matching replays') }}</span></span>
           </panel-box>
         </div>
 
@@ -195,9 +195,9 @@
             </div>
 
             <custom-button v-if="pickedCount" class="w-full font-semibold" color="teal" :text="'Find matching replays'" :alt="'Find matching replays'" :ignoreclick="true" @click="findReplays"></custom-button>
-            <span v-else class="btn bg-teal w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')">{{ $t('Find matching replays') }}</span>
+            <span v-else class="btn bg-teal w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')"><span class="btn-label">{{ $t('Find matching replays') }}</span></span>
             <custom-button v-if="pickedCount" class="w-full font-semibold" :text="'Show build combinations'" :alt="'Show build combinations'" :ignoreclick="true" @click="showBuildCombinations"></custom-button>
-            <span v-else class="btn w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')">{{ $t('Show build combinations') }}</span>
+            <span v-else class="btn w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')"><span class="btn-label">{{ $t('Show build combinations') }}</span></span>
 
             <!-- The talent most games took on each open level -->
             <div v-if="suggestions.length" class="flex flex-col gap-2 pt-4 border-t border-surface-3">

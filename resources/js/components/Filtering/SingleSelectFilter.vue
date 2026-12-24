@@ -31,7 +31,8 @@
     <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
     <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50 flex flex-col gap-2" :class="[compact ? 'left-0 mt-1.5' : 'left-2 -mt-0.5', { '!min-w-0': !nosearch }]">
       <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
-      <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+      <!-- The list scrolls under the dropdown's bottom padding, so options are cut at its edge -->
+      <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] last:-mb-2 last:pb-2">
         <div class="flex flex-col gap-1" :class="{ 'pr-4 whitespace-nowrap': text === 'Stat Filter' }">
           <!-- The whole row picks its option: the label is tied to the radio -->
           <label v-for="value in filteredValues" :key="value.code" :for="idPrefix + value.code" class="select-none group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="{ 'whitespace-nowrap': hasPatchDates }">
