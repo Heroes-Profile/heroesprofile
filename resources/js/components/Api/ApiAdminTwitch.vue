@@ -6,7 +6,7 @@
 
     <form @submit.prevent="load" class="flex flex-wrap gap-2 mb-4">
       <input v-model="query" type="text" :placeholder="$t('Twitch name or BattleTag')" class="text-black p-2 rounded grow" />
-      <button type="submit" class="btn bg-teal hover:bg-lteal">{{ $t('Search') }}</button>
+      <button type="submit" class="btn bg-teal hover:bg-lteal"><span class="btn-label">{{ $t('Search') }}</span></button>
     </form>
 
     <div v-if="error" class="bg-red p-3 mb-4 text-sm">{{ error }}</div>

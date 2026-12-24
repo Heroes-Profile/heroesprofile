@@ -93,7 +93,7 @@
 
         <form method="POST" action="/Api/Logout" class="inline">
           @csrf
-          <button type="submit" class="btn bg-blue hover:bg-lblue font-semibold">{{ __('Logout') }}</button>
+          <button type="submit" class="btn bg-blue hover:bg-lblue font-semibold"><span class="btn-label">{{ __('Logout') }}</span></button>
         </form>
       @else
         <custom-button class="font-semibold" :href="'/Api/Login'" :text="'Login'" :alt="'Login'" :color="'teal'"></custom-button>

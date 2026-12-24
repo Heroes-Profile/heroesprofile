@@ -1,26 +1,24 @@
 <template>
   <div class="flex flex-col gap-4">
-    <!-- One card per platform: its downloads, then the rank reading builds as links -->
+    <!-- One card per platform: its downloads, then the rank reading builds as links. Side by side (md up) the cards
+         share the grid's rows (subgrid), so the title, downloads, rank reading and signing note each start on the same
+         line in every card -->
     <div class="grid md:grid-cols-3 gap-4">
-      <div v-for="platform in platforms" :key="platform.name" class="bg-surface-1 rounded-control p-6 flex flex-col gap-4 min-w-0">
+      <div v-for="platform in platforms" :key="platform.name" :class="['bg-surface-1 rounded-control p-6 flex flex-col gap-4 min-w-0 md:grid md:grid-rows-subgrid', showRanks ? 'md:row-span-4' : 'md:row-span-3']">
         <h4 class="flex items-center gap-3 text-xl font-bold"><i :class="[platform.icon, 'text-[1.75rem] w-7 text-center']"></i>{{ $t(platform.name) }}</h4>
         <div class="flex flex-col gap-2.5">
           <custom-button v-for="file in platform.files" :key="file.file" :href="link(file.file)" :text="file.text" :alt="file.alt" color="teal" :targetblank="true"></custom-button>
-          <!-- Unseen buttons up to the card with the most, so With rank reading starts on the same line in every card (side by side, md up) -->
-          <span v-for="n in maxFiles - platform.files.length" :key="'pad' + n" class="btn invisible max-md:hidden" aria-hidden="true">&nbsp;</span>
         </div>
         <div v-if="showRanks" class="flex flex-col gap-1.5 text-sm">
           <span class="text-xs uppercase text-subtext">{{ $t('With rank reading') }}</span>
           <a v-for="file in platform.ranks" :key="file.file" class="inline-flex items-center w-fit link-more" :href="link(file.file)" target="_blank" rel="noopener" :title="file.alt">{{ $t(file.text) }}</a>
         </div>
         <!-- How this platform's downloads are signed, at the bottom of the card -->
-        <div class="mt-auto pt-3 border-t border-surface-3 flex items-start gap-2.5 text-xs text-subtext">
+        <div class="mt-auto md:mt-0 pt-3 border-t border-surface-3 flex items-start gap-2.5 text-xs text-subtext">
           <i class="fas fa-shield-halved text-sm text-lteal mt-px"></i>
           <span class="flex flex-col gap-1">
             <span>{{ $t(platform.signed) }}</span>
             <a v-if="platform.verify" class="inline-flex items-center w-fit text-lteal link-more" :href="repository + platform.verify" target="_blank" rel="noopener">{{ $t('How to check your download') }}</a>
-            <!-- The link's line kept on the other cards, so every card's footer is the same height and their lines meet -->
-            <span v-else class="invisible" aria-hidden="true">{{ $t('How to check your download') }}</span>
           </span>
         </div>
       </div>
@@ -91,11 +89,6 @@ export default {
         },
       ],
     }
-  },
-  computed: {
-    maxFiles() {
-      return Math.max(...this.platforms.map(platform => platform.files.length));
-    },
   },
   methods: {
     link(file) {

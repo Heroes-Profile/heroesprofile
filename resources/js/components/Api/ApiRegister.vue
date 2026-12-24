@@ -31,7 +31,7 @@
         </span>
       </label>
 
-      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal mt-2" :disabled="!agreed">{{ $t('Create account') }}</button>
+      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal mt-2" :disabled="!agreed"><span class="btn-label">{{ $t('Create account') }}</span></button>
     </form>
 
     <template #footer>

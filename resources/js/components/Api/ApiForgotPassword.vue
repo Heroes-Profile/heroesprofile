@@ -10,7 +10,7 @@
       <form method="POST" action="/Api/Password/Forgot" class="flex flex-col items-center gap-2" @submit="rememberEmail">
         <input type="hidden" name="_token" :value="csrf">
         <input type="hidden" name="email" :value="sentTo">
-        <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal" :disabled="!sentTo || resendIn > 0">{{ $t('Resend link') }}</button>
+        <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal" :disabled="!sentTo || resendIn > 0"><span class="btn-label">{{ $t('Resend link') }}</span></button>
         <span v-if="sentTo && resendIn > 0" class="text-xs text-subtext">{{ $t('You can resend in :time', { time: resendClock }) }}</span>
       </form>
     </div>
@@ -29,7 +29,7 @@
         <input class="h-[3.125rem] rounded bg-surface-3 hover:bg-surface-4 focus:outline-none focus:ring-1 focus:ring-teal text-white px-4 w-full min-w-0 placeholder:text-subtext/70" type="email" name="email" v-model="email" placeholder="name@example.com" required autofocus>
       </label>
 
-      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal mt-2">{{ $t('Send reset link') }}</button>
+      <button type="submit" class="btn bg-teal hover:bg-lteal w-full text-lg font-semibold disabled:opacity-50 disabled:hover:bg-teal mt-2"><span class="btn-label">{{ $t('Send reset link') }}</span></button>
     </form>
 
     <template #footer>

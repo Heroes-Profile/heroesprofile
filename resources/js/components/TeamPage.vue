@@ -52,8 +52,9 @@
                     <p class="max-sm:text-xs whitespace-nowrap">{{ $t('Significant contributor') }}</p>
                   </icon-with-hover>
                 </h3>
-                <!-- The chevron belongs to the last word, so it never wraps onto a line of its own -->
-                <a v-if="contributor.link" :href="contributor.link" target="_blank" rel="noopener" class="text-sm text-lteal hover:underline">{{ leadWords($t(contributor.contribution)) }}<span class="whitespace-nowrap link-more">{{ lastWord($t(contributor.contribution)) }}</span></a>
+                <!-- The chevron belongs to the last word, so it never wraps onto a line of its own. That word is its own
+                     inline-flex box, which the link's underline doesn't reach, so it underlines on the link's hover itself -->
+                <a v-if="contributor.link" :href="contributor.link" target="_blank" rel="noopener" class="group text-sm text-lteal hover:underline">{{ leadWords($t(contributor.contribution)) }}<span class="whitespace-nowrap link-more group-hover:underline">{{ lastWord($t(contributor.contribution)) }}</span></a>
                 <span v-else class="text-sm text-lteal">{{ $t(contributor.contribution) }}</span>
               </div>
             </div>

@@ -63,7 +63,8 @@
           <div class="flex gap-8 max-sm:flex-col max-sm:items-center">
             <div class="flex flex-col items-center justify-between gap-1 shrink-0">
               <hero-image-wrapper :rectangle="true" :hero="inputHero" :title="inputHero.name" :excludehover="inputHero.name == 'Auto Select'" size="large"></hero-image-wrapper>
-              <div class="text-xl font-semibold leading-[1.2] text-subtext">{{ $t('Level:') }} <span class="text-header">{{ data.account_level.toLocaleString('en-US') }}</span></div>
+              <!-- Lined up with the portrait's left edge -->
+              <div class="self-start text-xl font-semibold leading-[1.2] text-subtext">{{ $t('Level:') }} <span class="text-header">{{ data.account_level.toLocaleString('en-US') }}</span></div>
             </div>
 
             <overview-stats class="flex-1 min-w-0 w-full" :win-rate="data.win_rate" :stats="overviewStats"></overview-stats>
@@ -79,7 +80,9 @@
             </div>
           </div>
 
-          <p class="flex flex-wrap gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ formatDurationText(data.total_time_played) }}</span></p>
+          <!-- At the card's bottom and as tall as an HP MMR row (its rank pill's py-2 and 1.17 leading), so it lines up
+               with ARAM in the card beside it -->
+          <p class="mt-auto min-h-[calc(1.17em+1rem)] flex flex-wrap items-center gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ formatDurationText(data.total_time_played) }}</span></p>
         </panel-box>
 
         <div class="flex-1 flex flex-col gap-6 min-w-0">
@@ -186,7 +189,7 @@
                 </div>
               </div>
             </div>
-            <p class="flex flex-wrap items-center gap-2"><span class="skeleton-text">{{ $t('Total Time Played:') }}</span><skeleton-box class="h-4 w-36"></skeleton-box></p>
+            <p class="mt-auto min-h-[calc(1.17em+1rem)] flex flex-wrap items-center gap-2"><span class="skeleton-text">{{ $t('Total Time Played:') }}</span><skeleton-box class="h-4 w-36"></skeleton-box></p>
           </panel-box>
 
           <div class="flex-1 flex flex-col gap-6 min-w-0">

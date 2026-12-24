@@ -169,14 +169,14 @@
                 If you already have a Battle.net account, click the button below to log in.
                 Once authenticated, you will have full access to all site features.
                 <br>
-                <a href="/Authenticate/Battlenet" class="btn btn-blue">Log in with Battle.net</a>
+                <a href="/Authenticate/Battlenet" class="btn btn-blue"><span class="btn-label">Log in with Battle.net</span></a>
             </div>
             <div class="divider-v"></div>
             <div class="column">
                 Please consider supporting the site by donating on Patreon.
                 Your support helps us cover server costs and keep the site running for the community.
                 <br>
-                <a href="https://www.patreon.com/heroesprofile" class="btn btn-red" target="_blank">Donate on Patreon</a>
+                <a href="https://www.patreon.com/heroesprofile" class="btn btn-red" target="_blank"><span class="btn-label">Donate on Patreon</span></a>
             </div>
         </div>
 
@@ -195,7 +195,7 @@
             <img src="/images/logo/heroesprofilelogo.png" alt="Heroes Profile Logo">
             Profile
         </a>
-        <div class="copyright">Skill Tree Development, LLC | <a href="/">Heroes Profile</a></div>
+        <div class="copyright">Skill Tree Development, LLC | Heroes Profile</div>
     </div>
 </body>
 </html>

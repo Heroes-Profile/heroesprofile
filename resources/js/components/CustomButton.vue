@@ -21,12 +21,13 @@
       @keydown.enter="handleKey"
       @keydown.space="handleKey"
       >
-     <span v-if="!showsLoading"><slot>{{ $t(text) }}</slot></span>
+     <!-- btn-label: the text centred on its capitals (app.css) -->
+     <span v-if="!showsLoading" class="btn-label"><slot>{{ $t(text) }}</slot></span>
       <!-- The label and the loading text share one spot, the unseen one still taking its room, so the button is the
            same size in both. The word stays put; the dots fill in one at a time and start over -->
       <span v-else class="grid">
-        <span :class="['[grid-area:1/1]', { invisible: loading }]"><slot>{{ $t(text) }}</slot></span>
-        <span :class="['[grid-area:1/1]', { invisible: !loading }]">{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="loading && index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
+        <span :class="['btn-label [grid-area:1/1]', { invisible: loading }]"><slot>{{ $t(text) }}</slot></span>
+        <span :class="['btn-label [grid-area:1/1]', { invisible: !loading }]">{{ $t(loadingLabel) }}<span v-for="index in maxDots" :key="index" :class="loading && index <= dots ? 'loading-dot' : 'invisible'">.</span></span>
       </span>
     </a>
 </template>

@@ -14,10 +14,10 @@
           <div class="flex flex-wrap gap-3">
             <!-- Replay viewer: season games; needs a Battle.net login, like Download Replay -->
             <custom-button v-if="isWatchableGame && replayViewerAllowed" class="font-semibold" color="teal" :href="'/Analytics/Match/Single/' + replayid + '/Replay'" text="Watch Replay" alt="Watch Replay"></custom-button>
-            <login-required-hover v-else-if="isWatchableGame" message="You need to be logged in with Battle.net to watch replays."><span class="btn bg-teal font-semibold opacity-60 cursor-pointer">{{ $t('Watch Replay') }}</span></login-required-hover>
+            <login-required-hover v-else-if="isWatchableGame" message="You need to be logged in with Battle.net to watch replays."><span class="btn bg-teal font-semibold opacity-60 cursor-pointer"><span class="btn-label">{{ $t('Watch Replay') }}</span></span></login-required-hover>
             <!-- Download requires login for all (esport and non-esport); blocked battletags get no control -->
             <custom-button v-if="canDownload && user && !data.replay_download_blocked" class="font-semibold max-md:hidden" color="blue" text="Download Replay" alt="Download Replay" :ignoreclick="true" @click="downloadReplay(data, replayid)"></custom-button>
-            <login-required-hover v-else-if="canDownload && !user" class="max-md:hidden" message="You need to be logged in to download replays."><span class="btn bg-blue font-semibold opacity-60 cursor-pointer">{{ $t('Download Replay') }}</span></login-required-hover>
+            <login-required-hover v-else-if="canDownload && !user" class="max-md:hidden" message="You need to be logged in to download replays."><span class="btn bg-blue font-semibold opacity-60 cursor-pointer"><span class="btn-label">{{ $t('Download Replay') }}</span></span></login-required-hover>
           </div>
         </div>
 

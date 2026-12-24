@@ -12,7 +12,7 @@
         <form method="POST" action="/Api/Terms/Accept">
           <input type="hidden" name="_token" :value="csrf">
           <button type="submit" class="btn bg-blue hover:bg-lblue">
-            {{ $t('I Accept These Terms') }}
+            <span class="btn-label">{{ $t('I Accept These Terms') }}</span>
           </button>
         </form>
       </div>

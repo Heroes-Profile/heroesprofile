@@ -1,7 +1,7 @@
 <template>
   <!-- Collapsed until opened; the notes load the first time it opens -->
   <!-- With bodyTarget the notes open in their own card there, below a row of bars (Global Hero Stats) -->
-  <panel-box :class="['w-full max-w-[93.75rem] mx-auto mb-4', { 'md:!py-4 cursor-pointer': !open || bodyTarget }]" @click="!open && toggle()">
+  <panel-box :class="['w-full max-w-[93.75rem] mx-auto mb-4', { 'md:!py-4 cursor-pointer select-none': !open || bodyTarget }]" @click="!open && toggle()">
     <!-- The bar, as in the redesign: title and patch chip, the patch date under them, the legend, then Show/Hide -->
     <!-- Open, a click on the bar's empty space closes it; closed, the whole card opens it -->
     <div class="flex flex-wrap items-center gap-4" @click.stop="barClicked">
@@ -25,7 +25,7 @@
     </div>
 
     <Teleport defer :to="bodyTarget" :disabled="!bodyTarget">
-    <transition name="drop" @after-leave="$emit('closed')">
+    <transition name="roll" @after-leave="$emit('closed')">
     <component :is="bodyTarget ? 'panel-box' : 'div'" v-if="open" class="text-gray-light">
     <div v-if="loading" class="text-center py-4">{{ $t('Loading patch notes...') }}</div>
 

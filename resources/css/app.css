@@ -126,6 +126,21 @@ html{background-color:#141725; font-family: 'Roboto', 'Roboto Fallback', var(--l
   .drop-leave-active {
     transition: none;
   }
+  /* <transition name="roll">: a card joined to its bar is uncovered from the top down, like a pane pulled down over
+     it, with no fade. Timing as a <details> slide (utils/animateDetails.js) */
+  .roll-enter-active {
+    transition: clip-path 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .roll-enter-from {
+    clip-path: inset(0 0 100% 0);
+  }
+  /* An inset to animate to: inset to none would jump */
+  .roll-enter-to {
+    clip-path: inset(0 0 0 0);
+  }
+  .roll-leave-active {
+    transition: none;
+  }
 }
 /* A <details> sliding shut is still [open] until it finishes (utils/animateDetails.js), so turn its chevron back now */
 details.group.is-closing[open] .group-open\:-rotate-90 {
@@ -162,6 +177,18 @@ details.group.is-closing[open] .group-open\:-rotate-90 {
     /* The text's px floors make it taller than its rem size, so the padding gives that back and a button stays 3rem tall */
     padding-top: max(0.25rem, calc((3rem - 1lh) / 2));
     padding-bottom: max(0.25rem, calc((3rem - 1lh) / 2));
+  }
+  /* A button's text, centred on its capitals rather than on the font's full height (which sits them a little high):
+     trimmed to cap height and baseline, then padded back to its line height so the button keeps its size. Browsers
+     without text-box (Firefox) keep the line as it was */
+  .btn-label{
+    display: block;
+  }
+  @supports (text-box: trim-both cap alphabetic){
+    .btn-label{
+      text-box: trim-both cap alphabetic;
+      padding-block: calc((1lh - 1cap) / 2);
+    }
   }
   /* A dropdown that opens text under its header, as the UI Kit's Dropdown - secondary: open, the header turns level 4
      and its body hangs from it as one piece (header's bottom corners and body's top corners square, no gap) */
@@ -498,6 +525,10 @@ body{
 
 .alt-acct-nav .nav-dropdown-inner-wrapper{
   @apply rounded ;
+}
+/* The same gap under the button as the top-level menus leave under their pill (pt-3 less the pill's py-1.5) */
+.alt-acct-nav .nav-dropdown{
+  @apply pt-1.5;
 }
 
 
@@ -903,14 +934,15 @@ thead input{
 button, .btn, [role="button"]{
   user-select: none;
 }
-/* Buttons shrink a little while pressed; not dropdown and menu triggers (aria-haspopup). `scale`, not transform, so a
+/* Buttons shrink a little while pressed; not triggers that open or expand something (aria-haspopup, aria-expanded),
+   nor buttons joined to a field (.no-press-scale), which would pull away from it. `scale`, not transform, so a
    button placed with a translate stays where it is. The transition is in :where(), so a button's own transition-colors
    etc. still wins */
 @media (prefers-reduced-motion: no-preference) {
   :where(button, .btn, [role="button"]){
     transition: scale 0.1s;
   }
-  :is(button, .btn, [role="button"]):not(:disabled, [aria-haspopup]):active{
+  :is(button, .btn, [role="button"]):not(:disabled, [aria-haspopup], [aria-expanded], .no-press-scale):active{
     scale: 0.96;
   }
 }

@@ -356,6 +356,8 @@ export default {
             tooltip: {
               backgroundColor: '#393e4d',
               padding: 12,
+              // The arrow stops short of the hovered dot (pointHoverRadius 6) instead of covering it
+              caretPadding: 10,
               titleFont: { size: 14 },
               bodyFont: { size: 14 },
               displayColors: false,

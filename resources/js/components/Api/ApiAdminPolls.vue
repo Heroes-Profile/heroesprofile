@@ -8,7 +8,7 @@
     <div v-if="notice" class="bg-teal p-3 mb-4 text-sm">{{ notice }}</div>
 
     <div class="mb-4">
-      <button type="button" class="btn bg-teal hover:bg-lteal" @click="startNew">{{ $t('New poll') }}</button>
+      <button type="button" class="btn bg-teal hover:bg-lteal" @click="startNew"><span class="btn-label">{{ $t('New poll') }}</span></button>
     </div>
 
     <p v-if="!loading && !polls.length" class="text-sm text-gray-medium">{{ $t('No polls yet.') }}</p>
@@ -86,7 +86,7 @@
 
       <div class="flex gap-2">
         <button type="button" class="btn bg-blue hover:bg-lblue" :disabled="saving" @click="save">
-          {{ saving ? $t('Saving') : $t('Save') }}
+          <span class="btn-label">{{ saving ? $t('Saving') : $t('Save') }}</span>
         </button>
         <button type="button" class="link text-sm" @click="form = null">{{ $t('Cancel') }}</button>
       </div>

@@ -72,6 +72,7 @@
                 :aria-label="timelineTitle(index)"
                 :class="['relative w-full h-full flex items-center justify-center text-xs font-bold disabled:cursor-default', stepClass(index)]"
                 @click="goBackTo(index)">
+                <dashed-outline v-if="stepDashed(index)" :class="pickOrder[index].startsWith('team1') ? 'text-teal' : 'text-lred'"></dashed-outline>
                 <template v-if="index < currentPick && slotHero(pickOrder[index])">
                   <span v-if="phase.ban" class="relative w-10 h-10">
                     <span class="absolute inset-0 rounded-full bg-cover bg-center opacity-60" :style="slotStyle(pickOrder[index])"></span>
@@ -107,8 +108,9 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-subtext">{{ $t('Bans') }}</span>
             <div class="grid grid-cols-3 gap-2">
               <div v-for="ban in [1, 2, 3]" :key="ban"
-                :class="['h-[4.75rem] rounded-lg flex flex-col items-center justify-center gap-1 px-1 min-w-0 border-2', slotTaken(team + '-ban' + ban) ? 'bg-surface-1 border-surface-1'
-                  : ['!border-[1.5px] border-dashed', team === 'team1' ? 'border-teal' : 'border-lred', isActive(team + '-ban' + ban) ? (team === 'team1' ? 'bg-teal/15' : 'bg-red/15') : 'bg-surface-1']]">
+                :class="['relative h-[4.75rem] rounded-lg flex flex-col items-center justify-center gap-1 px-1 min-w-0 border-2', slotTaken(team + '-ban' + ban) ? 'bg-surface-1 border-surface-1'
+                  : ['border-transparent', isActive(team + '-ban' + ban) ? (team === 'team1' ? 'bg-teal/15' : 'bg-red/15') : 'bg-surface-1']]">
+                <dashed-outline v-if="!slotTaken(team + '-ban' + ban)" :class="team === 'team1' ? 'text-teal' : 'text-lred'"></dashed-outline>
                 <template v-if="slotHero(team + '-ban' + ban)">
                   <span class="relative w-10 h-10 shrink-0">
                     <span class="absolute inset-0 rounded-full bg-cover bg-center opacity-60" :style="slotStyle(team + '-ban' + ban)"></span>
@@ -121,10 +123,11 @@
               </div>
             </div>
           </div>
-          <div class="flex flex-col gap-3 flex-1">
+          <!-- The slots keep their own height: stretched to the board, they grew whenever the board did (No data off) -->
+          <div class="flex flex-col gap-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-subtext">{{ $t('Picks') }}</span>
-            <div class="flex flex-col gap-2 flex-1">
-              <team-slot v-for="pick in [1, 2, 3, 4, 5]" :key="pick" class="flex-1"
+            <div class="flex flex-col gap-2">
+              <team-slot v-for="pick in [1, 2, 3, 4, 5]" :key="pick"
                 :color="team === 'team1' ? 'teal' : 'red'"
                 :hero="slotHero(team + '-pick' + pick)"
                 :active="isActive(team + '-pick' + pick)"
@@ -523,9 +526,13 @@ export default {
       const current = index === this.currentPick && !this.draftComplete;
       const pulse = ours ? 'border-2 border-lteal draft-pulse-teal' : 'border-2 border-lred draft-pulse-red';
       if (slotId.includes('ban')) {
-        return ['rounded-lg bg-surface-1', ours ? 'text-lteal' : 'text-lred', current ? pulse : ['border-[1.5px] border-dashed', ours ? 'border-teal' : 'border-lred']];
+        return ['rounded-lg bg-surface-1', ours ? 'text-lteal' : 'text-lred', current ? pulse : ''];
       }
       return ['rounded-lg text-white', ours ? 'bg-teal' : 'bg-red', current ? pulse : ''];
+    },
+    // A ban still to come, other than the current step, gets a dashed outline
+    stepDashed(index) {
+      return this.pickOrder[index].includes('ban') && index >= this.currentPick && !(index === this.currentPick && !this.draftComplete);
     },
     swapSides() {
       this.firstPickTeam = this.firstPickTeam === 'team1' ? 'team2' : 'team1';

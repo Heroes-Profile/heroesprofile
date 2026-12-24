@@ -48,8 +48,9 @@
     <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
     <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="compact ? 'left-0 mt-1.5 !min-w-0' : 'left-2 -mt-0.5 !min-w-0'">
       <div class="flex flex-col gap-1">
-        <div v-if="toggletabs" class="flex justify-center">
-          <tab-button :tab1text="$t(toggletabs[0])" :tab2text="$t(toggletabs[1])" :ignoreclick="true" :small="true"
+        <!-- Across the dropdown, with a little more room before the search under it -->
+        <div v-if="toggletabs" class="mb-1">
+          <tab-button :tab1text="$t(toggletabs[0])" :tab2text="$t(toggletabs[1])" :ignoreclick="true" :small="true" :full="true"
             :overridedefaultside="toggleside"
             @tab-click="handleToggle"
           ></tab-button>
@@ -73,8 +74,9 @@
           </button>
         </div>
         <!-- pr-3 keeps the longest option clear of the scrollbar -->
+        <!-- Last in the dropdown, the list scrolls under its bottom padding, so options are cut at the dropdown's edge -->
         <!-- With dates: rows share the list's columns (name, date, fold button), so the dates line up after the longest name -->
-        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
+        <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] pr-1 last:-mb-2 last:pb-2 flex flex-col gap-1" :class="{ 'grid grid-cols-[auto_auto_auto]': datesShown }">
           <template v-for="row in visibleRows" :key="row.key">
           <label v-if="row.heading" :for="idPrefix + row.key" class="select-none whitespace-nowrap group flex items-center gap-3 px-3 py-2 rounded-[0.25rem] hover:bg-surface-3 transition-colors cursor-pointer" :class="[indentClass(row.depth), rowColumnsClass, { 'opacity-40': !row.codes.some(code => isSelectable(code)) }]" :title="!row.codes.some(code => isSelectable(code)) ? grouplimittext : null">
             <!-- mr-8 widens the dropdown, leaving room between the names and the fold buttons -->

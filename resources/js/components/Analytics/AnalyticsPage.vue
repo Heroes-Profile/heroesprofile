@@ -30,7 +30,7 @@
       >
         <!-- Match: opens the match list under the filters; picking one shows every tab for that match -->
         <div v-if="!sample" class="relative filter-fill max-md:w-full md:w-[12.5rem]">
-          <button type="button" class="w-full flex flex-col gap-1.5 p-2 text-sm font-medium text-subtext text-left disabled:cursor-default" :disabled="!pickerGames.length" @click="pickerOpen = !pickerOpen">
+          <button type="button" class="w-full flex flex-col gap-1.5 p-2 text-sm font-medium text-subtext text-left disabled:cursor-default" :disabled="!pickerGames.length" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">
             <span>{{ $t('Match') }}</span>
             <span :class="['h-[2.5rem] overflow-hidden rounded bg-surface-3 text-white p-2 flex items-center gap-2 min-w-0 w-full', pickerGames.length ? 'hover:bg-surface-4' : 'opacity-60', { 'ring-1 ring-teal': pickerOpen }]">
               <span class="font-bold px-1 text-nowrap truncate min-w-0">{{ $t('All processed games') }}</span>
