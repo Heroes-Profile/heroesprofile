@@ -34,7 +34,7 @@ export default {
     // Hero level for tooltips that scale; only used when the talent has raw_description
     level: {
       type: Number,
-      default: 1,
+      default: 0,
     },
   },
   data(){

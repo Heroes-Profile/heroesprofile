@@ -176,7 +176,7 @@ export default {
   data() {
     return {
       activeTab: 'about',
-      level: 1,
+      level: 0,
       selectedTier: null,
       tabs: [
         { key: 'about', text: 'About' },
