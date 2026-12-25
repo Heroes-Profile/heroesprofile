@@ -1,5 +1,5 @@
 <template>
-  <!-- Level and its value, then the slider in a field between 1 and 30 -->
+  <!-- Level and its value, then the slider in a field between 0 and 30 -->
   <div class="flex flex-col gap-2">
     <span class="flex items-baseline justify-between gap-2"><span class="text-subtext">{{ $t('Level') }}</span><span class="text-xl font-bold text-white">{{ modelValue }}</span></span>
     <span class="h-[3.125rem] rounded bg-surface-3 px-4 flex items-center gap-4 text-sm font-medium text-subtext">
@@ -28,11 +28,11 @@ export default {
   props: {
     modelValue: {
       type: Number,
-      default: 1,
+      default: 0,
     },
     min: {
       type: Number,
-      default: 1,
+      default: 0,
     },
     max: {
       type: Number,

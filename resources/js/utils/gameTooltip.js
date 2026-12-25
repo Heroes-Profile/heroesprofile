@@ -100,7 +100,7 @@ function applyRates(segments, level){
   return result;
 }
 
-export function parseGameTooltip(raw, level = 1){
+export function parseGameTooltip(raw, level = 0){
   if(!raw){
     return [];
   }

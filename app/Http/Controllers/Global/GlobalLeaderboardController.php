@@ -90,12 +90,12 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
         $validationRules = [
             'season' => ['required', new SeasonInputValidation],
-            'game_type' => ['required', new GameTypeInputValidation],
+            'game_type' => ['required', 'string', new GameTypeInputValidation],
             'type' => 'required|in:match prediction,player,hero,role,map,sl rank',
             'groupsize' => ['required', new StackSizeInputValidation],
             'hero' => ['sometimes', 'nullable', new HeroInputByIDValidation],
             'map' => ['required_if:type,map', 'nullable', 'string', new GameMapInputValidation],
-            'region' => ['sometimes', 'nullable', new RegionInputValidation],
+            'region' => ['sometimes', 'nullable', 'string', new RegionInputValidation],
             'role' => ['sometimes', 'nullable', new RoleInputValidation],
             'tierrank' => ['sometimes', 'nullable', new TierInputByIDValidation],
             'league' => 'sometimes|nullable|in:grandmaster,master,diamond,platinum,gold,silver,bronze',
@@ -529,7 +529,7 @@ class GlobalLeaderboardController extends GlobalsInputValidationController
 
         $validationRules = [
             'season' => ['required', new SeasonInputValidation],
-            'game_type' => ['required', new GameTypeInputValidation],
+            'game_type' => ['required', 'string', new GameTypeInputValidation],
             'type' => 'required|in:player,hero,role,map',
             'groupsize' => ['required', new StackSizeInputValidation],
             'hero' => ['sometimes', 'nullable', new HeroInputByIDValidation],
