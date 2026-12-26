@@ -117,7 +117,7 @@
                 <div v-if="splitByRank" class="flex flex-col gap-2">
                   <h4 class="font-bold">{{ $t('Player Rank groups') }}</h4>
                   <p>{{ $t("Everyone who qualifies for this leaderboard is grouped by their HP Player Rank when the leaderboard was last calculated: Master first, then Diamond, down to Bronze. Within each rank, players are ranked by Heroes Profile Rating. Each rank shows its top 500.") }}</p>
-                  <p>{{ $t('Group by Games Played shows the leaderboard groups instead.') }}</p>
+                  <p>{{ $t('Group by All Ranks shows the leaderboard groups instead.') }}</p>
                 </div>
                 <div v-else class="flex flex-col gap-2">
                   <h4 class="font-bold">{{ $t('Leaderboard groups') }}</h4>
@@ -423,7 +423,7 @@ export default {
       isfiltered: false,
       showPopup: true,
       groupBy: this.leaderboardgroupby || Cookies.get('leaderboardgroupby') || 'rank',
-      groupByTabs: [{ key: 'rank', text: 'Player Rank' }, { key: 'games', text: 'Games Played' }],
+      groupByTabs: [{ key: 'rank', text: 'Player Rank' }, { key: 'games', text: 'All Ranks' }],
     }
   },
   created(){   
