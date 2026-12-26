@@ -4831,6 +4831,7 @@
     "The 2026 Redesign": "Das Redesign 2026",
     "The 50 largest on disk. More than 300 parts in one partition slows inserts down.": "Die 50 größten auf der Festplatte. Mehr als 300 Parts in einer Partition verlangsamen Inserts.",
     "The 50 largest on disk. Row counts are InnoDB estimates.": "Die 50 größten auf der Festplatte. Zeilenzahlen sind InnoDB-Schätzungen.",
+    "The :attribute may not contain \"Heroes Profile\".": ":attribute darf nicht „Heroes Profile“ enthalten.",
     "The :link works on Windows, macOS and Linux.": "Der :link läuft unter Windows, macOS und Linux.",
     "The `job_id` from a 202 response.": "Die `job_id` aus einer 202-Antwort.",
     "The API speaks them too: add ?lang= to a request for names in that language.": "Die API spricht sie auch: Hänge ?lang= an eine Anfrage, um Namen in dieser Sprache zu bekommen.",

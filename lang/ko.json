@@ -4830,6 +4830,7 @@
     "The 2026 Redesign": "2026 리디자인",
     "The 50 largest on disk. More than 300 parts in one partition slows inserts down.": "디스크 용량이 가장 큰 50개입니다. 한 파티션에 파트가 300개를 넘으면 삽입이 느려집니다.",
     "The 50 largest on disk. Row counts are InnoDB estimates.": "디스크 용량 기준 상위 50개입니다. 행 수는 InnoDB 추정치입니다.",
+    "The :attribute may not contain \"Heroes Profile\".": ":attribute에는 \"Heroes Profile\"을(를) 포함할 수 없습니다.",
     "The :link works on Windows, macOS and Linux.": ":link는 Windows, macOS, Linux에서 작동합니다.",
     "The `job_id` from a 202 response.": "202 응답의 `job_id`.",
     "The API speaks them too: add ?lang= to a request for names in that language.": "API도 지원합니다. 요청에 ?lang=을 붙이면 해당 언어로 이름을 받습니다.",

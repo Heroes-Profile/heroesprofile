@@ -4833,6 +4833,7 @@
     "The 2026 Redesign": "Обновление 2026 года",
     "The 50 largest on disk. More than 300 parts in one partition slows inserts down.": "50 самых больших на диске. Более 300 частей в одной партиции замедляют вставку.",
     "The 50 largest on disk. Row counts are InnoDB estimates.": "50 самых больших на диске. Число строк — оценка InnoDB.",
+    "The :attribute may not contain \"Heroes Profile\".": "Поле :attribute не может содержать «Heroes Profile».",
     "The :link works on Windows, macOS and Linux.": ":link работает в Windows, macOS и Linux.",
     "The `job_id` from a 202 response.": "`job_id` из ответа 202.",
     "The API speaks them too: add ?lang= to a request for names in that language.": "API тоже их поддерживает: добавьте ?lang= к запросу, чтобы получить названия на этом языке.",

@@ -4830,6 +4830,7 @@
     "The 2026 Redesign": "2026 年改版",
     "The 50 largest on disk. More than 300 parts in one partition slows inserts down.": "磁碟上最大的 50 個資料表。單一分割區超過 300 個資料片段會拖慢寫入速度。",
     "The 50 largest on disk. Row counts are InnoDB estimates.": "磁碟上最大的 50 個資料表。列數為 InnoDB 估計值。",
+    "The :attribute may not contain \"Heroes Profile\".": ":attribute 不得包含「Heroes Profile」。",
     "The :link works on Windows, macOS and Linux.": ":link 支援 Windows、macOS 和 Linux。",
     "The `job_id` from a 202 response.": "202 回應中的 `job_id`。",
     "The API speaks them too: add ?lang= to a request for names in that language.": "API 也支援這些語言：在請求中加上 ?lang= 即可取得該語言的名稱。",
