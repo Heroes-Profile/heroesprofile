@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Account;
 use App\Http\Controllers\Controller;
 use App\Models\Api\ApiAccount;
 use App\Models\Api\ApiKey;
+use App\Rules\NoHeroesProfileName;
 use App\Services\Api\AccountEnforcementService;
 use App\Services\Api\PlanService;
 use App\Services\Api\UsageService;
@@ -115,7 +116,7 @@ class AccountController extends Controller
     public function setName(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new NoHeroesProfileName],
         ]);
 
         $account = Auth::guard('api_web')->user();

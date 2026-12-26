@@ -15,6 +15,7 @@
     :weekssincestart="{{ json_encode($weekssincestart) }}"
     :matchpredictionweekssincestart="{{ json_encode($matchpredictionweekssincestart) }}"
     :urlparameters="{{ json_encode($urlparameters) }}"
+    :leaderboardgroupby="{{ json_encode($leaderboardgroupby ?? 'rank') }}"
   >
   </global-leaderboard>
 @endsection

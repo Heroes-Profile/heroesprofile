@@ -55,6 +55,7 @@ class ProfileController extends Controller
             'talentbuilderwinrates' => 'nullable|boolean',
             'herostatsbanphases' => 'nullable|boolean',
             'talentStatsLayout' => 'nullable|in:table,compact',
+            'leaderboardgroupby' => 'nullable|in:rank,games',
             'locale' => ['nullable', Rule::in(array_keys(config('app.supported_locales')))],
             // The classic design's light/dark toggle; the redesign is always dark
             'darkmode' => 'nullable|boolean',
@@ -195,6 +196,13 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'talentbuilderwinrates'],
                 ['value' => $request->boolean('talentbuilderwinrates') ? '1' : '0']
+            );
+        }
+
+        if (! is_null($request['leaderboardgroupby'])) {
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'leaderboardgroupby'],
+                ['value' => $request['leaderboardgroupby']]
             );
         }
 

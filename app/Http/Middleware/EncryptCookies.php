@@ -28,6 +28,7 @@ class EncryptCookies extends Middleware
         'herostatsbanphases',
         'playerhistorytable',
         'talentStatsLayout',
+        'leaderboardgroupby',
         'advancedfiltering',
         'locale',
     ];

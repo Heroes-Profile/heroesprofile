@@ -1567,6 +1567,18 @@ class GlobalDataService
         return in_array($value, ['vertical', 'horizontal'], true) ? $value : 'table';
     }
 
+    // The leaderboard's Hero, Role and Map grouping, Player Rank or games played, saved like talentstatsstyle; Player Rank until one is picked
+    public function getLeaderboardGroupBy(): string
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'leaderboardgroupby')?->value
+            : null;
+
+        $value ??= request()->cookie('leaderboardgroupby');
+
+        return $value === 'games' ? 'games' : 'rank';
+    }
+
     // The talent stats grid's Vertical/Horizontal/Table layout, saved like talentbuilderstyle; Table until one is picked
     public function getTalentStatsStyle(): string
     {
