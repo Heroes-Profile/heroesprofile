@@ -71,7 +71,7 @@
           <template v-for="(group, groupIndex) in groupedData" :key="group.group">
           <div v-if="showGroupHeadings || (groupIndex == 0 && (showRating || leaderboardtype != 'Match Prediction'))" class="relative flex flex-wrap items-center gap-4">
             <h2 v-if="showGroupHeadings" class="text-2xl font-bold">
-              {{ group.name ?? groupName(group.group) }}<span v-if="group.minGamesRequired !== null"> - {{ $t('At least :count games played', { count: group.minGamesRequired.toLocaleString('en-US') }) }}</span>
+              {{ splitByRank && group.name ? $t('HP Player Rank :tier', { tier: $t(group.name) }) : (group.name ?? groupName(group.group)) }}<span v-if="group.minGamesRequired !== null"> - {{ $t('At least :count games played', { count: group.minGamesRequired.toLocaleString('en-US') }) }}</span>
             </h2>
             <!-- What the HP Rating, MMR and Storm League Rank columns mean, first of the buttons on the right, next to the rest -->
             <column-info v-if="groupIndex == 0 && leaderboardtype != 'Match Prediction'" class="md:ml-auto" button-class="h-12">
@@ -338,7 +338,7 @@
       </div>
       <!-- The first group's heading, with the rating button where it loads, so nothing moves when the data arrives -->
       <div class="relative flex flex-wrap items-center gap-4">
-        <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : splitByRank ? 'Master - At least 35 games played' : 'Group A - At least 35 games played' }}</h2>
+        <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : splitByRank ? 'HP Player Rank Master - At least 35 games played' : 'Group A - At least 35 games played' }}</h2>
         <column-info v-if="leaderboardtype != 'Match Prediction'" :skeleton="true" class="max-md:w-full md:ml-auto" button-class="h-12"></column-info>
         <!-- The requirements button's place -->
         <span v-if="leaderboardtype != 'SL Rank'" :class="{ 'ml-auto': leaderboardtype == 'Match Prediction' }" class="max-md:w-full h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
