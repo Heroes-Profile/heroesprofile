@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Api\ApiAccount;
+use App\Rules\NoHeroesProfileName;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,8 +25,8 @@ class RegisterController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:heroesprofile_api.users,email'],
+            'name' => ['required', 'string', 'max:255', new NoHeroesProfileName],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:heroesprofile_api.users,email', new NoHeroesProfileName],
             'password' => ['required', 'confirmed', Password::min(8)],
             'terms' => ['accepted'],
         ]);
