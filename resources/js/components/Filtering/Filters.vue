@@ -170,7 +170,7 @@
           ></single-select-filter>
           
           <!-- Regions Multiselect-->
-          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeregion"
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeregion && !regionadvanced"
             :values="filters.regions" 
             :text="'Regions'" :nosearch="true" 
             :defaultValue="region"
@@ -321,7 +321,7 @@
 
 
           <!-- Tier Single -->
-          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludetier && !tierFilterHidden"
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludetier && !tieradvanced"
             :values="filters.rank_tiers" 
             :text="'HP Rank'" 
             :label="tierFilterLabel"
@@ -576,6 +576,23 @@
           ></multi-select-filter>
           <!-- Friend/Foe Battletag Search -->
           <!-- Wide enough for the box and Find Player side by side; on a narrow row it takes a row of its own -->
+          <!-- Regions and HP Rank (advanced, the leaderboard) -->
+          <multi-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeregion && regionadvanced && toggleExtraFilters"
+            :values="filters.regions" 
+            :text="'Regions'" :nosearch="true" 
+            :defaultValue="region"
+            @input-changed="handleInputChange"
+          ></multi-select-filter>
+
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludetier && tieradvanced && toggleExtraFilters"
+            :values="filters.rank_tiers" 
+            :text="'HP Rank'" 
+            :label="tierFilterLabel"
+            :showrankinfo="true"
+            :defaultValue="tierrank"
+            @input-changed="handleInputChange"
+          ></single-select-filter>
+
           <div v-if="matchhistorybattletagsearch && toggleExtraFilters" id="filter-label" class="filter-fill relative max-md:w-full !min-w-[min(100%,18rem)]">
             <div class="flex flex-col gap-1.5 text-sm font-medium text-subtext p-2">
               <span>{{ $t('Friend or Foe Player') }}</span>
@@ -654,6 +671,8 @@
       leaderboardfiltertype: Boolean,
       includegroupsize: Boolean,
       groupsizeadvanced: Boolean,
+      regionadvanced: Boolean,
+      tieradvanced: Boolean,
       includecharttype: Boolean,
       includetimeframe: Boolean,
       includeseason: Boolean,
@@ -704,7 +723,6 @@
       overrideGroupSizeRemoval: Boolean,
       includetier: Boolean,
       // The leaderboard groups Hero, Role and Map boards by Player Rank: no HP Rank filter there
-      playerranksplit: Boolean,
       includeranksource: Boolean,
       filters: {
         type: Object,
@@ -984,9 +1002,6 @@
         const type = this.selectedSingleFilters['Leaderboard Type'];
         return ['Player', 'Hero', 'Role', 'Map'].includes(type) ? `HP ${type} Rank` : 'HP Rank';
       },
-      tierFilterHidden() {
-        return this.playerranksplit && ['Hero', 'Role', 'Map'].includes(this.selectedSingleFilters['Leaderboard Type']);
-      },
       // Battle.net login lifts the two-major-patch limit (checked again by the server)
       timeframeMaxGroups() {
         return window.loggedIn ? Infinity : 2;
@@ -1069,12 +1084,15 @@
           || (this.includemirror && set(this.mirrormatchinput) && this.filters.mirror && String(this.mirrormatchinput) !== String(this.filters.mirror[0].code))
           || (this.includeresult && set(this.resultinput))
           || (this.includetalentbuildtype && set(this.talentbuildtypeinput) && this.talentbuildtypeinput !== 'Popular')
-          || (this.modifiedincludegroupsize && this.groupsizeadvanced && set(groupSize) && ![].concat(groupSize).every(value => value === 'All')));
+          || (this.modifiedincludegroupsize && this.groupsizeadvanced && set(groupSize) && ![].concat(groupSize).every(value => value === 'All'))
+          || (this.includeregion && this.regionadvanced && set(this.regioninput))
+          || (this.modifiedincludetier && this.tieradvanced && set(this.tierrankinput)));
       },
       // Whether this page has any filter that lives in the advanced row
       hasAdvancedFilters(){
         return !!(this.includestatfilter || this.includeteamoneparty || this.includeteamtwoparty || (this.includeminimumgames && !this.hideadvancedfilteringbutton) || this.includeherolevel || this.includemmrranges || this.includeherorank || this.includerolerank || this.includemaprank
           || this.includetalentbuildtype || this.includemirror || this.includeresult || (this.modifiedincludegroupsize && this.groupsizeadvanced)
+          || (this.includeregion && this.regionadvanced) || (this.modifiedincludetier && this.tieradvanced)
           || this.matchhistorybattletagsearch || !!this.$slots.advanced);
       },
       toggleButtonText(){
@@ -1136,6 +1154,12 @@
           if(this.groupsizeadvanced){
             delete this.selectedSingleFilters['Group Size'];
             delete this.selectedMultiFilters['Group Size'];
+          }
+          if(this.regionadvanced){
+            delete this.selectedMultiFilters['Regions'];
+          }
+          if(this.tieradvanced){
+            delete this.selectedSingleFilters['HP Rank'];
           }
           if(this.matchhistorybattletagsearch){
             this.ffBattletag = null;
@@ -1289,16 +1313,16 @@
       leaderboardOrder(name) {
         if (!this.leaderboardfiltertype) return '';
         return {
-          'Leaderboard Type': 'order-1',
-          'Heroes': 'order-1',
-          'Role': 'order-1',
-          'Map': 'order-1',
-          'Game Type': 'order-2',
-          'HP Rank': 'order-3',
-          'League': 'order-3',
-          'Season': 'order-4',
-          'Match Prediction Season': 'order-4',
-          'Group Size': 'order-5',
+          'Season': 'order-1',
+          'Match Prediction Season': 'order-1',
+          'Leaderboard Type': 'order-2',
+          'Heroes': 'order-3',
+          'Role': 'order-3',
+          'Map': 'order-3',
+          'Group Size': 'order-4',
+          'Game Type': 'order-5',
+          'League': 'order-6',
+          'HP Rank': 'order-6',
           'Region': 'order-6',
           'Filter': 'order-7',
         }[name];

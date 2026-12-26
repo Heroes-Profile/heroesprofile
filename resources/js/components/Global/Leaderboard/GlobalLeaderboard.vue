@@ -48,14 +48,14 @@
         :includesinglegametypeleaderboard="true"
         :includeseason="true"
         :includesingleleaguetier="true"
-        :includesingleregion="true"
+        :includeregion="true"
+        :regionadvanced="true"
         :minimumseason="13"
-        :hideadvancedfilteringbutton="true"
         :advancedfiltering="advancedfiltering"
         :excludetimeframes="true"
         :includetier="true"
+        :tieradvanced="true"
         :tierrankinput="tierrank"
-        :playerranksplit="groupBy == 'rank'"
         :leagueinput="league"
         :disabledeselectfilters="true"
       >
@@ -63,10 +63,6 @@
     </player-page-top>
       <div v-if="data">
         <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-          <!-- Hero, Role and Map boards: grouped by Player Rank (Master first) or by games played (Group A, B...), saved like the talent layouts -->
-          <div v-if="splittable" class="flex flex-wrap justify-end items-center gap-x-6 gap-y-2 text-sm">
-            <span class="flex items-center gap-2">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
-          </div>
           <!-- One table per group, each under its own heading; the rating sits beside the first heading -->
           <template v-for="(group, groupIndex) in groupedData" :key="group.group">
           <div v-if="showGroupHeadings || (groupIndex == 0 && (showRating || leaderboardtype != 'Match Prediction'))" class="relative flex flex-wrap items-center gap-4">
@@ -175,6 +171,8 @@
               </div>
               </transition>
             </div>
+            <!-- Hero, Role and Map boards: grouped by Player Rank (Master first) or by games played (Group A, B...), saved like the talent layouts -->
+            <span v-if="groupIndex == 0 && splittable" class="flex items-center gap-2 text-sm">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
           </div>
 
           <panel-box>
@@ -332,10 +330,6 @@
     </div>
     <!-- The page's layout with grey blocks while it loads, like the profile -->
     <div v-else-if="isLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
-      <!-- The grouping switch stays put while the other grouping loads -->
-      <div v-if="splittable" class="flex flex-wrap justify-end items-center gap-x-6 gap-y-2 text-sm">
-        <span class="flex items-center gap-2">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
-      </div>
       <!-- The first group's heading, with the rating button where it loads, so nothing moves when the data arrives -->
       <div class="relative flex flex-wrap items-center gap-4">
         <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : splitByRank ? 'HP Player Rank Master - At least 35 games played' : 'Group A - At least 35 games played' }}</h2>
@@ -343,6 +337,8 @@
         <!-- The requirements button's place -->
         <span v-if="leaderboardtype != 'SL Rank'" :class="{ 'ml-auto': leaderboardtype == 'Match Prediction' }" class="max-md:w-full h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
         <skeleton-box v-if="showRating" class="h-12 w-full sm:w-[22rem] rounded"></skeleton-box>
+        <!-- The grouping switch stays put while the other grouping loads -->
+        <span v-if="splittable" class="flex items-center gap-2 text-sm">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
       </div>
       <!-- Shaped like the table for this leaderboard type; the message sits on a tab of its panel, as on the profile -->
       <div class="relative">
@@ -588,7 +584,7 @@ export default {
         queryString += `&group_by=games`;
       }
 
-      if(this.tierrank && !this.splitByRank){
+      if(this.tierrank){
         queryString += `&tier_rank=${this.convertRankIDtoName(this.tierrank)}`;
       }
 
@@ -629,8 +625,7 @@ export default {
           role: this.role,
           map: this.map,
           region: this.region,
-          // Grouped by Player Rank there's no HP Rank filter
-          tierrank: this.splitByRank ? null : this.tierrank,
+          tierrank: this.tierrank,
           group_by: this.groupBy,
           league: this.leaderboardtype == 'SL Rank' ? this.league : null,
         }, 
@@ -670,7 +665,7 @@ export default {
         this.season = filteredData.single["Season"] ? filteredData.single["Season"] : fallbackseason;
       }
 
-      this.region = filteredData.single["Region"] ? filteredData.single["Region"] : null;
+      this.region = filteredData.multi.Regions?.length ? [...Array.from(filteredData.multi.Regions)] : null;
       this.tierrank = filteredData.single["HP Rank"] ? filteredData.single["HP Rank"]  : null;
       this.league = filteredData.single["League"] ? filteredData.single["League"] : null;
       this.sortKey = '';
@@ -779,7 +774,7 @@ export default {
       }
 
       if(this.urlparameters["region"]){
-        this.region = this.urlparameters["region"];
+        this.region = this.urlparameters["region"].split(',');
       }
 
       if(this.urlparameters["league"]){
