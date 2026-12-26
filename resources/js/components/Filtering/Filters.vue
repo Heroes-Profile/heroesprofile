@@ -321,9 +321,10 @@
 
 
           <!-- Tier Single -->
-          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludetier"
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludetier && !tierFilterHidden"
             :values="filters.rank_tiers" 
             :text="'HP Rank'" 
+            :label="tierFilterLabel"
             :class="leaderboardOrder('HP Rank')"
             :showrankinfo="true"
             :defaultValue="tierrank"
@@ -702,6 +703,8 @@
       defaultseasons: Array,
       overrideGroupSizeRemoval: Boolean,
       includetier: Boolean,
+      // The leaderboard groups Hero, Role and Map boards by Player Rank: no HP Rank filter there
+      playerranksplit: Boolean,
       includeranksource: Boolean,
       filters: {
         type: Object,
@@ -976,6 +979,14 @@
       }
     },
     computed: {
+      // The leaderboard's HP Rank filter is the chosen board's own rank
+      tierFilterLabel() {
+        const type = this.selectedSingleFilters['Leaderboard Type'];
+        return ['Player', 'Hero', 'Role', 'Map'].includes(type) ? `HP ${type} Rank` : 'HP Rank';
+      },
+      tierFilterHidden() {
+        return this.playerranksplit && ['Hero', 'Role', 'Map'].includes(this.selectedSingleFilters['Leaderboard Type']);
+      },
       // Battle.net login lifts the two-major-patch limit (checked again by the server)
       timeframeMaxGroups() {
         return window.loggedIn ? Infinity : 2;

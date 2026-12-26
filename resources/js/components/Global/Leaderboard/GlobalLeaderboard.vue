@@ -55,6 +55,7 @@
         :excludetimeframes="true"
         :includetier="true"
         :tierrankinput="tierrank"
+        :playerranksplit="groupBy == 'rank'"
         :leagueinput="league"
         :disabledeselectfilters="true"
       >
@@ -62,6 +63,10 @@
     </player-page-top>
       <div v-if="data">
         <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+          <!-- Hero, Role and Map boards: grouped by Player Rank (Master first) or by games played (Group A, B...), saved like the talent layouts -->
+          <div v-if="splittable" class="flex flex-wrap justify-end items-center gap-x-6 gap-y-2 text-sm">
+            <span class="flex items-center gap-2">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
+          </div>
           <!-- One table per group, each under its own heading; the rating sits beside the first heading -->
           <template v-for="(group, groupIndex) in groupedData" :key="group.group">
           <div v-if="showGroupHeadings || (groupIndex == 0 && (showRating || leaderboardtype != 'Match Prediction'))" class="relative flex flex-wrap items-center gap-4">
@@ -109,7 +114,12 @@
                   <!--<li> {{ $t('Must have predicted at least :matchpredictionweekssincestartscalar times the number of weeks since the season started. (Currently that is :matchpredictionweekssincestartscalar2 games)', { matchpredictionweekssincestartscalar: matchPredictionWeeksSinceStartScalar, matchpredictionweekssincestartscalar2: weekssincestart * matchPredictionWeeksSinceStartScalar }) }}</li>-->
                   <li>{{ $t('Must have predicted 20 games in the game type and season') }}</li>
                 </ol>
-                <div class="flex flex-col gap-2">
+                <div v-if="splitByRank" class="flex flex-col gap-2">
+                  <h4 class="font-bold">{{ $t('Player Rank groups') }}</h4>
+                  <p>{{ $t("Everyone who qualifies for this leaderboard is grouped by their HP Player Rank when the leaderboard was last calculated: Master first, then Diamond, down to Bronze. Within each rank, players are ranked by Heroes Profile Rating. Each rank shows its top 500.") }}</p>
+                  <p>{{ $t('Group by Games Played shows the leaderboard groups instead.') }}</p>
+                </div>
+                <div v-else class="flex flex-col gap-2">
                   <h4 class="font-bold">{{ $t('Leaderboard groups') }}</h4>
                   <p>{{ leaderboardtype == 'Match Prediction' ? $t('If fewer than 50 players meet the predictions requirement, it is lowered by one game per week at a time until at least 50 players qualify, down to a minimum of 5 games. Each step down is a new group: Group A met the full requirement, Group B met the next step down, and so on. Each group shows the games it required.') : $t('If fewer than 50 players meet the games played requirement, it is lowered by one game per week at a time until at least 50 players qualify, down to a minimum of 5 games. Each step down is a new group: Group A met the full requirement, Group B met the next step down, and so on. Each group shows the games it required.') }}</p>
                   <p>{{ leaderboardtype == 'Match Prediction' ? $t('Everyone in Group A ranks above everyone in Group B, even with a lower prediction rate, so players who met the full requirement are never passed by players who have played fewer games. Within a group, players are ranked by prediction rate.') : $t('Everyone in Group A ranks above everyone in Group B, even with a lower Heroes Profile Rating, so players who met the full requirement are never passed by players who have played fewer games. Within a group, players are ranked by Heroes Profile Rating.') }}</p>
@@ -322,9 +332,13 @@
     </div>
     <!-- The page's layout with grey blocks while it loads, like the profile -->
     <div v-else-if="isLoading" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <!-- The grouping switch stays put while the other grouping loads -->
+      <div v-if="splittable" class="flex flex-wrap justify-end items-center gap-x-6 gap-y-2 text-sm">
+        <span class="flex items-center gap-2">{{ $t('Group by') }}<tab-button :small="true" :dark="true" :tabs="groupByTabs" :overridedefaultside="groupBy" :ignoreclick="true" @tab-click="groupBySelected"></tab-button></span>
+      </div>
       <!-- The first group's heading, with the rating button where it loads, so nothing moves when the data arrives -->
       <div class="relative flex flex-wrap items-center gap-4">
-        <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : 'Group A - At least 35 games played' }}</h2>
+        <h2 class="text-2xl font-bold skeleton-text">{{ leaderboardtype == 'SL Rank' ? 'Grand Master' : splitByRank ? 'Master - At least 35 games played' : 'Group A - At least 35 games played' }}</h2>
         <column-info v-if="leaderboardtype != 'Match Prediction'" :skeleton="true" class="max-md:w-full md:ml-auto" button-class="h-12"></column-info>
         <!-- The requirements button's place -->
         <span v-if="leaderboardtype != 'SL Rank'" :class="{ 'ml-auto': leaderboardtype == 'Match Prediction' }" class="max-md:w-full h-12 rounded px-4 text-sm font-bold flex items-center justify-between gap-3 skeleton-text">{{ $t('Leaderboard Requirements') }}<basil-icon name="arrow" class="text-xs rotate-90"></basil-icon></span>
@@ -343,6 +357,7 @@
 import { scaleTableToFit } from '../../../utils/scaleTable';
 import { siteLocale } from '../../../utils/translate';
 import { timeAgo } from '../../../utils/formatGameDate';
+import Cookies from 'js-cookie';
 export default {
   name: 'GlobalLeaderboard',
   components: {
@@ -360,6 +375,8 @@ export default {
     weekssincestart: Number,
     matchpredictionweekssincestart: Number,
     urlparameters: Object,
+    // The saved grouping for Hero, Role and Map boards (account setting or cookie): rank or games
+    leaderboardgroupby: { type: String, default: null },
   },
   data(){
     return {
@@ -405,6 +422,8 @@ export default {
       rankchange: false,
       isfiltered: false,
       showPopup: true,
+      groupBy: this.leaderboardgroupby || Cookies.get('leaderboardgroupby') || 'rank',
+      groupByTabs: [{ key: 'rank', text: 'Player Rank' }, { key: 'games', text: 'Games Played' }],
     }
   },
   created(){   
@@ -515,6 +534,13 @@ export default {
     groupARequirement() {
       return this.weekssincestart * this.weeksSinceStartScalar;
     },
+    // Hero, Role and Map boards can be grouped by Player Rank
+    splittable() {
+      return ['Hero', 'Role', 'Map'].includes(this.leaderboardtype);
+    },
+    splitByRank() {
+      return this.splittable && this.groupBy == 'rank';
+    },
     showRating() {
       return this.season == this.defaultseason && this.leaderboardtype != 'SL Rank';
     },
@@ -558,7 +584,11 @@ export default {
       }
 
     
-      if(this.tierrank){
+      if(this.splittable && this.groupBy == 'games'){
+        queryString += `&group_by=games`;
+      }
+
+      if(this.tierrank && !this.splitByRank){
         queryString += `&tier_rank=${this.convertRankIDtoName(this.tierrank)}`;
       }
 
@@ -589,7 +619,7 @@ export default {
       this.loadError = null;
       this.isLoading = true;
       try{
-        const response = await this.$axios.post("/api/v1/global/leaderboard", {
+        const response = await this.$axios.post("/api/v2/global/leaderboard", {
 
           season: this.season, 
           game_type: this.gametype,
@@ -599,7 +629,9 @@ export default {
           role: this.role,
           map: this.map,
           region: this.region,
-          tierrank: this.tierrank,
+          // Grouped by Player Rank there's no HP Rank filter
+          tierrank: this.splitByRank ? null : this.tierrank,
+          group_by: this.groupBy,
           league: this.leaderboardtype == 'SL Rank' ? this.league : null,
         }, 
         {
@@ -655,6 +687,18 @@ export default {
       this.getData();
     },
     timeAgo,
+    groupBySelected(key) {
+      if (key === this.groupBy) return;
+      this.groupBy = key;
+      Cookies.set('leaderboardgroupby', key, { expires: 365, path: '/' });
+      this.$saveSettings({ leaderboardgroupby: key });
+      history.replaceState(null, null, `${window.location.pathname}${this.queryString}`);
+      this.sortKey = '';
+      this.sortDir = 'desc';
+      this.rankchange = false;
+      this.data = null;
+      this.getData();
+    },
     // The SL Rank board's Grandmasters only, whose ladder positions move: last read more than 7 days ago
     // (last_seen is the game's UTC end time)
     rankIsOld(row) {
@@ -754,6 +798,10 @@ export default {
         this.map = this.urlparameters["map"];
       }
 
+
+      if(this.urlparameters["group_by"] == 'games' || this.urlparameters["group_by"] == 'rank'){
+        this.groupBy = this.urlparameters["group_by"];
+      }
 
       if (this.urlparameters["tier_rank"]) {
         const tierName = this.urlparameters["tier_rank"];
