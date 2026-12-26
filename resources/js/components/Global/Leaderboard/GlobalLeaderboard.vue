@@ -81,6 +81,7 @@
                 <p>{{ $t("Heroes Profile Rating ranks players by combining their MMR, win rate and games played this season. Games played is measured against the most active players on this leaderboard and capped, so playing lots of games alone can't carry someone to the top.") }}
                   <template v-for="(part, index) in $t('The exact formula is under Leaderboard Requirements, and the :link explains why it is used instead of MMR.').split(':link')" :key="index">{{ part }}<template v-if="index === 0"><a href="/FAQ" class="link-text">{{ $t('FAQ') }}</a></template></template>
                 </p>
+                <p v-if="boardScopeNote">{{ boardScopeNote }}</p>
               </div>
               <div v-if="leaderboardtype != 'SL Rank'">
                 <p class="font-bold">{{ $t('HP :leaderboardtype Rank Tier', { leaderboardtype: $t(leaderboardtype) }) }} / {{ $t('HP :leaderboardtype MMR', { leaderboardtype: $t(leaderboardtype) }) }}</p>
@@ -105,6 +106,7 @@
                   <li>{{ $t('Account level must be greater than or equal to 250.') }}</li>
                   <li>{{ $t('Must have played at least :weekssincestartscalar times the number of weeks since the season started. (Currently that is :weekssincestartscalar2 games).', { weekssincestartscalar: weeksSinceStartScalar, weekssincestartscalar2: weekssincestart * weeksSinceStartScalar }) }}</li>
                   <li>{{ $t('Must have a win rate greater than or equal to 50%.') }}</li>
+                  <li v-if="boardScopeNote">{{ boardScopeNote }}</li>
                 </ol>
                 <ol v-else class="list-disc ml-5">
                   <!--<li> {{ $t('Must have predicted at least :matchpredictionweekssincestartscalar times the number of weeks since the season started. (Currently that is :matchpredictionweekssincestartscalar2 games)', { matchpredictionweekssincestartscalar: matchPredictionWeeksSinceStartScalar, matchpredictionweekssincestartscalar2: weekssincestart * matchPredictionWeeksSinceStartScalar }) }}</li>-->
@@ -459,11 +461,26 @@ export default {
     document.removeEventListener('click', this.handleClickOutside);
   },
   computed: {
-    // leaderboard_rating_calculation.png in English; leaderboard_rating_calculation.ko.png and so on in other languages
+    // leaderboard_rating_calculation.png in English; leaderboard_rating_calculation.ko.png and so on in other languages.
+    // Hero, Role and Map boards have their own (leaderboard_rating_calculation_hero.png...)
     formulaImage() {
-      const base = '/images/miscellaneous/leaderboard_rating_calculation';
+      const type = ['Hero', 'Role', 'Map'].includes(this.leaderboardtype) ? '_' + this.leaderboardtype.toLowerCase() : '';
+      const base = '/images/miscellaneous/leaderboard_rating_calculation' + type;
       const lang = siteLocale();
       return lang && !this.formulaImageFailed ? `${base}.${lang}.png` : `${base}.png`;
+    },
+    // Hero, Role and Map boards count only that hero's, role's or map's games
+    boardScopeNote() {
+      switch (this.leaderboardtype) {
+        case 'Hero':
+          return this.$t('On Hero leaderboards, MMR, win rate and games played count only games on that hero.');
+        case 'Role':
+          return this.$t('On Role leaderboards, MMR, win rate and games played count only games on heroes of that role.');
+        case 'Map':
+          return this.$t('On Map leaderboards, MMR, win rate and games played count only games on that map.');
+        default:
+          return null;
+      }
     },
     skeletonColumns() {
       const lead = ['stat', 'stat', 'stat'];
@@ -483,11 +500,9 @@ export default {
       return this.data.slice().sort((a, b) => {
         const valA = a[this.sortKey];
         const valB = b[this.sortKey];
-        if (this.sortDir === 'asc') {
-          return valA < valB ? -1 : 1;
-        } else {
-          return valA > valB ? -1 : 1;
-        }
+        // Ties keep leaderboard order (reversed when ascending)
+        const order = valA === valB ? b.rank - a.rank : (valA > valB ? 1 : -1);
+        return this.sortDir === 'asc' ? order : -order;
       });
     },
     weeksSinceStartScalar(){
@@ -670,6 +685,9 @@ export default {
       this.league = filteredData.single["League"] ? filteredData.single["League"] : null;
       this.sortKey = '';
       this.sortDir = 'desc';
+      // As on page load: a region or HP Rank filter leaves gaps in the ranks, so rows also show their position
+      this.isfiltered = this.region != null || this.tierrank != null;
+      this.rankchange = this.isfiltered;
       this.playerRating = null;
       this.playerRatingGamesPlayed = null;
 
