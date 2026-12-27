@@ -19,6 +19,8 @@ return [
     */
     'github' => [
         'repo' => 'Heroes-Profile/heroesprofile',
+        // Its latest release drives the new-uploader site notice
+        'uploader_repo' => 'Heroes-Profile/HeroesProfile.Uploader',
     ],
 
     'mailgun' => [

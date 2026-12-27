@@ -62,7 +62,6 @@
           <li>When it's on, it captures the game window for the first ~15 seconds of the loading screen.</li>
           <li>In Storm League games it reads each player's rank off the loading screen. Once the game's replay is uploaded, those ranks are sent to Heroes Profile, stored, and shown on each player's profile. Every other mode is thrown away and never sent.</li>
           <li>A rank is only kept for a player who is in that game's replay, and only when the reader is confident the rank card is theirs.</li>
-          <li>Beta builds also send a few loading-screen card strips so we can keep improving the reader. When we have enough, the site tells them to stop.</li>
           <li>Windows: Windows 10 (2004) or later. Windows may draw a yellow outline around the game while it captures. On Windows 11 you can hide it in Settings. Windows 10 always shows it.</li>
           <li>macOS: macOS 14 (Sonoma) or later. The first time it captures, macOS asks whether the uploader may record the screen: allow it under System Settings → Privacy &amp; Security → Screen Recording, then restart the uploader.</li>
           <li>Linux: the game under Wine or Proton, on X11 or a Wayland desktop with XWayland (the usual setup).</li>
