@@ -203,7 +203,13 @@
       </details>
     @endif
 
-    @php($siteNoticeShowing = isset($sitenotice) && $sitenotice !== null && request()->cookie('site_notice_dismissed') !== md5($sitenotice))
+    {{-- The notices under the nav: the admin one (site_notice), and a new uploader release's for UPLOADER_NOTICE_DAYS.
+         Each is closed on its own, by its own cookie. The uploader's is in the classic design banner's colours, not the admin red --}}
+    @php($siteNotices = collect([
+      isset($sitenotice) && $sitenotice !== null ? ['alert' => $sitenotice, 'dismissKey' => md5($sitenotice), 'cookie' => 'site_notice_dismissed', 'background' => 'bg-red'] : null,
+      isset($uploadernotice) && $uploadernotice !== null ? ['alert' => e(__('Uploader :version is out.', ['version' => $uploadernotice['version']])).' <a href="/Upload" class="link-text">'.e(__('Download it')).'</a> '.e(__('or update directly in the uploader.')), 'dismissKey' => $uploadernotice['version'], 'cookie' => 'uploader_notice_dismissed', 'background' => 'bg-surface-3'] : null,
+    ])->filter(fn ($notice) => $notice !== null && request()->cookie($notice['cookie']) !== $notice['dismissKey'])->values())
+    @php($siteNoticeShowing = $siteNotices->isNotEmpty())
     @include('nav', [
     'isAuthenticated' => Auth::check(),
     'mainSearchAccount' => $main_search_account,
@@ -215,7 +221,7 @@
     {{-- Phones: the site notice (site_notice) floats over the page under the header.
          Desktop shows it centred in the strip under the nav (nav.blade.php) --}}
     @if($siteNoticeShowing)
-      <site-notice class="md:hidden" :alert="{{ json_encode($sitenotice) }}" :dismiss-key="{{ json_encode(md5($sitenotice)) }}"></site-notice>
+      <site-notice class="md:hidden" :notices="{{ json_encode($siteNotices) }}"></site-notice>
     @endif
 
     

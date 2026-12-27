@@ -108,7 +108,6 @@ export default {
         "When it's on, it captures the game window for the first ~15 seconds of the loading screen.",
         "In Storm League games it reads each player's rank off the loading screen. Once the game's replay is uploaded, those ranks are sent to Heroes Profile, stored, and shown on each player's profile. Every other mode is thrown away and never sent.",
         "A rank is only kept for a player who is in that game's replay, and only when the reader is confident the rank card is theirs.",
-        'Beta builds also send a few loading-screen card strips so we can keep improving the reader. When we have enough, the site tells them to stop.',
         "It updates on its own channel, so a normal install is never moved onto it, and the normal download doesn't include any of the capture code.",
       ],
       requirements: [

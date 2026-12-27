@@ -40,6 +40,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class GlobalDataService
 {
@@ -74,6 +77,9 @@ class GlobalDataService
     public const REAL_RANK_MINIMUM_PATCH = '2.57.0.98348';
 
     public const MINIMUM_GLOBALS_PATCH_OLDEST = self::MINIMUM_GLOBALS_PATCH;
+
+    // How long after an uploader release its site notice shows
+    private const UPLOADER_NOTICE_DAYS = 14;
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
     // 3: analyticaldb's answers, never MySQL-era rows cached as 2
@@ -129,6 +135,45 @@ class GlobalDataService
         return Cache::memo()->remember('global_site_notice', 60, function () {
             return SiteNotice::where('valid', 1)->value('text');
         });
+    }
+
+    // The uploader's latest GitHub release while it's under UPLOADER_NOTICE_DAYS old, for its own site notice
+    public function getUploaderNotice(): ?array
+    {
+        $release = Cache::memo()->get('global_uploader_release');
+
+        if ($release === null) {
+            $release = $this->fetchUploaderRelease();
+            // A failure is cached as false for a minute, so an outage isn't asked on every page
+            Cache::memo()->put('global_uploader_release', $release ?? false, $release === null ? 60 : 600);
+        }
+
+        if (! $release || Carbon::parse($release['published_at'])->addDays(self::UPLOADER_NOTICE_DAYS)->isPast()) {
+            return null;
+        }
+
+        return $release;
+    }
+
+    private function fetchUploaderRelease(): ?array
+    {
+        $repo = config('services.github.uploader_repo');
+
+        try {
+            $response = Http::acceptJson()->timeout(3)->get("https://api.github.com/repos/{$repo}/releases/latest");
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
+
+        if (! $response->successful() || ! isset($response['tag_name'], $response['published_at'])) {
+            Log::warning('GitHub uploader release fetch failed', ['status' => $response->status()]);
+
+            return null;
+        }
+
+        return ['version' => $response['tag_name'], 'published_at' => $response['published_at']];
     }
 
     public function getXalatathEventEndsAt(): ?Carbon
@@ -733,6 +778,7 @@ class GlobalDataService
             'isBackendOff' => $isBackendOff,
             'headeralert' => $this->getHeaderAlert(),
             'sitenotice' => $this->getSiteNotice(),
+            'uploadernotice' => $this->getUploaderNotice(),
             'heroes' => $this->getHeroes()->sortBy('name')->values(),
             'maps' => $this->getMaps(),
             'xalatathRecapAvailable' => $this->isXalatathRecapAvailable(),
