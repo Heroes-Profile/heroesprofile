@@ -4,7 +4,7 @@
        The level turns teal once a talent is picked; Clear unpicks it -->
   <div v-if="horizontal" class="flex flex-col gap-2 min-w-0">
     <button type="button" :class="['rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center', picked ? 'bg-teal text-white hover:bg-lteal' : 'bg-surface-1 text-subtext']"
-      :title="picked ? $t('Clear') : ''" @click="picked && removeAnySelections()">{{ $t('Level :level', { level: level }) }}</button>
+      :title="picked ? $t('Clear') : ''" @click="picked && removeAnySelections()">{{ $t('Level :level', { level: shownLevel }) }}</button>
     <talent-builder-click-box v-for="(talent, index) in data" :key="talent.title"
       :talent="talent" :isClicked="isSelected(talent)" :dimmed="picked && !isSelected(talent)" :no-games="hasStats && !talent.games_played" :reserve-stats="reserveStats" :loading-dots="loadingDots" :horizontal="true"
       @click="talentClicked(talent, index, level)"></talent-builder-click-box>
@@ -13,7 +13,7 @@
   <div v-else class="grid grid-cols-[4.25rem_minmax(0,1fr)] md:grid-cols-[5rem_minmax(0,1fr)] gap-2.5">
     <div :class="['rounded-control flex flex-col items-center justify-center py-2', picked ? 'bg-teal/20' : 'bg-surface-1']">
       <span :class="['text-2xs font-bold uppercase tracking-wider', picked ? 'text-lteal' : 'text-subtext']">{{ $t('Level') }}</span>
-      <span class="text-2xl font-bold leading-tight">{{ level }}</span>
+      <span class="text-2xl font-bold leading-tight">{{ shownLevel }}</span>
       <!-- Always there, hidden until a talent is picked, so picking one doesn't make the row taller -->
       <button type="button" :class="['link-text text-xs text-lteal', { invisible: !picked }]" :tabindex="picked ? null : -1" :aria-hidden="picked ? null : 'true'" @click="removeAnySelections">{{ $t('Clear') }}</button>
     </div>
@@ -27,10 +27,14 @@
 </template>
 
 <script>
+import { talentLevel } from '../../../../utils/talentLevels';
+
 export default {
   name: 'TalentBuilderColumn',
   props: {
     level: Number,
+    // A hero object or name, for heroes whose talents unlock at other levels
+    hero: [Object, String],
     data: [Object, Array],
     clickedData: Object,
     horizontal: { type: Boolean, default: false },
@@ -41,6 +45,9 @@ export default {
   },
   emits: ['talent-clicked', 'clear'],
   computed: {
+    shownLevel() {
+      return talentLevel(this.hero, this.level);
+    },
     // Some talent on this level has games, so one without any has none in this build
     hasStats() {
       return Object.values(this.data || {}).some(talent => talent.games_played);

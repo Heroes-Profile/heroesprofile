@@ -294,6 +294,7 @@
 import { markRaw } from 'vue';
 import analytics from '../../utils/analyticsFormat.js';
 import { translate } from '../../utils/translate';
+import { TALENT_TIERS, talentLevel } from '../../utils/talentLevels';
 import { buildTracks, positionAt } from '../../utils/replayTracks.js';
 import { loadWalkable, minimapFor, teamColor, MAP_SHORTCUT_EXITS, MAP_REGIONS } from '../../utils/mapAssets.js';
 import { loadWalkGrid } from '../../utils/replayPathing.js';
@@ -441,7 +442,7 @@ function buildEvents(data, clock) {
   });
 
   data.talents.forEach(pick => {
-    const level = pick.talent?.level ?? [1, 4, 7, 10, 13, 16, 20][pick.tier];
+    const level = talentLevel(data.players[pick.p]?.hero, pick.talent?.level ?? TALENT_TIERS[pick.tier]);
     const talent = pick.talent ? (pick.talent.localized_name || pick.talent.title) : translate('a talent');
     add(pick.t, 'talents', teamColor(team(pick.p)), translate(':hero took :talent (level :level)', { hero: hero(pick.p), talent, level }), team(pick.p));
   });

@@ -22,7 +22,7 @@
           </path>
         </svg>
         <template v-for="(level, column) in levels" :key="level">
-          <div class="absolute -translate-x-1/2 text-xs uppercase" :style="{ left: percent(x(column), width), top: 0 }">{{ $t('Level :level', { level: level }) }}</div>
+          <div class="absolute -translate-x-1/2 text-xs uppercase" :style="{ left: percent(x(column), width), top: 0 }">{{ $t('Level :level', { level: talentLevel(hero, level) }) }}</div>
           <div v-for="(talent, row) in data[level]" :key="talent.talent_id" class="absolute -translate-x-1/2 -translate-y-1/2" :style="{ left: percent(x(column), width), top: percent(y(row), height) }">
             <talent-image-wrapper :talent="talent" size="small"></talent-image-wrapper>
           </div>
@@ -34,15 +34,18 @@
 </template>
 
 <script>
+import { TALENT_TIERS, talentLevel } from '../../../../utils/talentLevels';
+
 export default {
   name: 'TalentBuildPaths',
   props: {
     data: Object,
     paths: Array,
+    hero: Object,
   },
   data() {
     return {
-      levels: [1, 4, 7, 10, 13, 16, 20],
+      levels: TALENT_TIERS,
       columnWidth: 160,
       rowHeight: 80,
       headerHeight: 30,
@@ -135,6 +138,7 @@ export default {
     },
   },
   methods: {
+    talentLevel,
     x(column) {
       return (column + 0.5) * this.columnWidth;
     },

@@ -106,10 +106,10 @@
             <template #right>
               <div class="ml-auto flex flex-wrap items-center gap-6">
                 <column-info :items="talentColumnInfo"></column-info>
-                <button v-if="talentbuilddata" type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+                <custom-button v-if="talentbuilddata" color="teal" class="h-9 !py-0 text-sm font-semibold whitespace-nowrap" :alt="'Scroll To Builds'" :ignoreclick="true" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}<basil-icon name="arrow" class="ml-2 rotate-90"></basil-icon></custom-button>
               </div>
             </template>
-            <compact-talent-grid :talent-data="talentdetaildata" :stat-columns="statColumns" :layout-style="talentstatsstyle"></compact-talent-grid>
+            <compact-talent-grid :talent-data="talentdetaildata" :hero="selectedHero" :stat-columns="statColumns" :layout-style="talentstatsstyle"></compact-talent-grid>
           </panel-box>
         </div>
         <div v-else-if="isTalentsLoading" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
@@ -180,6 +180,7 @@
 <script>
   import CompactTalentGrid from './CompactTalentGrid.vue';
   import { scaleTableToFit } from '../../../utils/scaleTable';
+  import { TALENT_TIERS, talentLevels } from '../../../utils/talentLevels';
 
   export default {
     name: 'GlobalTalentsStats',
@@ -217,17 +218,6 @@
        talentbuilddataall: null,
        heroSearchQuery: "",
        heroRole: 'All',
-       buildtypes: [
-        { code: 'Popular', name: 'Popular' },
-        { code: 'HP Algorithm', name: 'HP Algorithm' },
-        { code: 'Unique Lvl 1', name: 'Unique Lvl 1' },
-        { code: 'Unique Lvl 4', name: 'Unique Lvl 4' },
-        { code: 'Unique Lvl 7', name: 'Unique Lvl 7' },
-        { code: 'Unique Lvl 10', name: 'Unique Lvl 10' },
-        { code: 'Unique Lvl 13', name: 'Unique Lvl 13' },
-        { code: 'Unique Lvl 16', name: 'Unique Lvl 16' },
-        { code: 'Unique Lvl 20', name: 'Unique Lvl 20' }
-        ],
 
       //Sending to filter
        timeframetype: null,
@@ -298,6 +288,15 @@
       window.handlesHistory = false;
     },
     computed: {
+      // Unique Lvl N is named by the level the hero gets that tier at (Chromie's are earlier); the codes stay the same
+      buildtypes() {
+        const levels = talentLevels(this.selectedHero);
+        return [
+          { code: 'Popular', name: 'Popular' },
+          { code: 'HP Algorithm', name: 'HP Algorithm' },
+          ...TALENT_TIERS.map((tier, index) => ({ code: 'Unique Lvl ' + tier, name: 'Unique Lvl ' + tier, label: this.$t('Unique Lvl :level', { level: levels[index] }) })),
+        ];
+      },
       // What the talent table's columns mean (column-info by the Talent stats title)
       talentColumnInfo() {
         return [
