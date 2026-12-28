@@ -65,7 +65,7 @@
           <p class="text-sm text-subtext">{{ $t('Upload replay files right from your browser.') }}</p>
         </div>
 
-        <replay-upload-dropzone :upload-url="uploadUrl" :max-bytes="maxBytes"></replay-upload-dropzone>
+        <replay-upload-dropzone :upload-url="uploadUrl" :date-url="dateUrl" :max-bytes="maxBytes"></replay-upload-dropzone>
 
         <a class="inline-flex items-center text-sm w-fit link-more" href="/Upload/Widget">{{ $t('Embed this uploader') }}</a>
       </div>
@@ -78,6 +78,7 @@ export default {
   name: 'ReplayUploader',
   props: {
     uploadUrl: String,
+    dateUrl: String,
     maxBytes: Number,
   },
   data() {

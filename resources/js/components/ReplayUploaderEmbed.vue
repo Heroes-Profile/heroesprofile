@@ -12,6 +12,7 @@
 
       <replay-upload-dropzone
         :upload-url="uploadUrl"
+        :date-url="dateUrl"
         :max-bytes="maxBytes"
         :new-tab="true"
         @uploaded="onUploaded"
@@ -36,6 +37,7 @@ export default {
   name: 'ReplayUploaderEmbed',
   props: {
     uploadUrl: String,
+    dateUrl: String,
     maxBytes: Number,
   },
   mounted() {

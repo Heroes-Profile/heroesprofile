@@ -398,6 +398,11 @@ $uploaderRoutes = function (string $name): void {
         ->middleware('throttle:replay-fingerprints')
         ->name($name.'replays.fingerprint');
 
+    // The web uploader's order for files with no date in their name. Its own ceiling, not the upload one.
+    Route::post('replays/date', [UploadController::class, 'gameDate'])
+        ->middleware('throttle:replay-date')
+        ->name($name.'replays.date');
+
     Route::get('replays/parsed', [UploadController::class, 'parsed'])
         ->middleware('throttle:replay-parsed')
         ->name($name.'replays.parsed');

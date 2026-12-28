@@ -70,6 +70,21 @@ class UploadController extends Controller
     }
 
     /**
+     * When a replay's game ended, for the web uploader to order files with no date in their name.
+     * The date alone, so it's no use as a parser. `game_date` is null when it can't be read.
+     */
+    public function gameDate(Request $request, ReplayUploadService $uploads): Response
+    {
+        $file = $request->file('file');
+
+        if ($file === null || ! $file->isValid() || $file->getSize() > ReplayUploadService::MAX_BYTES) {
+            return response()->json(['game_date' => null]);
+        }
+
+        return response()->json(['game_date' => $uploads->gameDateOf($file)]);
+    }
+
+    /**
      * Whether a replay with this fingerprint is already stored, and its replayID.
      *
      * The client parses this as JSON and reads `exists` as a bool, so this one
