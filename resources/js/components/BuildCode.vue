@@ -6,7 +6,7 @@
       <span v-for="(level, index) in LEVELS" :key="level" class="flex flex-col items-center gap-1">
         <talent-image-wrapper v-if="build[level] || !emptySlots" :talent="build[level]" :size="size" :popup-hoverable="popupHoverable"></talent-image-wrapper>
         <span v-else :class="['block rounded bg-surface-3', size === 'tile' ? 'w-16 h-16' : 'w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]']"></span>
-        <span v-if="levels" class="text-sm font-semibold text-subtext">{{ LEVEL_NUMBERS[index] }}</span>
+        <span v-if="levels" class="text-sm font-semibold text-subtext">{{ talentLevels(hero)[index] }}</span>
       </span>
     </div>
     <div v-if="show !== 'talents' && code" :class="['flex', alignClass]">
@@ -20,7 +20,8 @@
 
 <script>
 const LEVELS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
-const LEVEL_NUMBERS = [1, 4, 7, 10, 13, 16, 20];
+import { talentLevels } from '../utils/talentLevels';
+
 
 export default {
   name: 'BuildCode',
@@ -65,7 +66,6 @@ export default {
   data() {
     return {
       LEVELS,
-      LEVEL_NUMBERS,
       copied: false,
       timer: null,
     };
@@ -86,6 +86,7 @@ export default {
     clearTimeout(this.timer);
   },
   methods: {
+    talentLevels,
     async copy() {
       try {
         await navigator.clipboard.writeText(this.code);

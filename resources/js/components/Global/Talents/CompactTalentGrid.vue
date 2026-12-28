@@ -38,7 +38,7 @@
         <thead>
           <!-- The level as a band across the top, then the column headers, as on the old design -->
           <tr>
-            <th :colspan="tableColumns.length" class="py-2 px-4 text-center text-base font-bold leading-5 border-b border-white/20">{{ $t('Level :level', { level: tier.level }) }}</th>
+            <th :colspan="tableColumns.length" class="py-2 px-4 text-center text-base font-bold leading-5 border-b border-white/20">{{ $t('Level :level', { level: tier.shown }) }}</th>
           </tr>
           <tr>
             <!-- Sortable as the site's other tables: a click (or Enter/Space) sorts every level's table by that column;
@@ -90,17 +90,17 @@
         <!-- A click on a level highlights it and fades the others, as on the Party page; a second click, or a click
              anywhere outside that level, undoes it -->
         <div v-for="tier in shownTiers" :key="tier.level" :data-tier-level="tier.level" :class="horizontal ? 'flex flex-col gap-2 min-w-0' : 'grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2'">
-          <div v-if="skeleton && horizontal" class="rounded-control bg-surface-1 py-1.5 text-2xs font-bold uppercase tracking-wider text-center text-subtext">{{ $t('Level :level', { level: tier.level }) }}</div>
+          <div v-if="skeleton && horizontal" class="rounded-control bg-surface-1 py-1.5 text-2xs font-bold uppercase tracking-wider text-center text-subtext">{{ $t('Level :level', { level: tier.shown }) }}</div>
           <div v-else-if="skeleton" class="rounded-control bg-surface-1 flex flex-col items-center justify-center py-3">
             <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
-            <span class="text-2xl font-bold leading-none mt-1">{{ tier.level }}</span>
+            <span class="text-2xl font-bold leading-none mt-1">{{ tier.shown }}</span>
           </div>
           <button v-else-if="horizontal" type="button" :class="['relative rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center transition-[colors,opacity]', focusedLevel === tier.level ? 'bg-teal/20 ring-2 ring-teal text-white' : ['bg-surface-1 text-subtext hover:bg-surface-3', { 'opacity-40': focusedLevel }]]" :aria-pressed="focusedLevel === tier.level" :title="levelTitle(tier)" @click="toggleLevel(tier)">
-            {{ $t('Level :level', { level: tier.level }) }}
+            {{ $t('Level :level', { level: tier.shown }) }}
           </button>
           <button v-else type="button" :class="['relative rounded flex flex-col items-center justify-center py-3 transition-[colors,opacity]', focusedLevel === tier.level ? 'bg-teal/20 ring-2 ring-teal' : ['bg-surface-1 hover:bg-surface-3', { 'opacity-40': focusedLevel }]]" :aria-pressed="focusedLevel === tier.level" :title="levelTitle(tier)" @click="toggleLevel(tier)">
             <span class="text-2xs font-bold uppercase tracking-wider text-subtext">{{ $t('Level') }}</span>
-            <span class="text-2xl font-bold leading-none mt-1">{{ tier.level }}</span>
+            <span class="text-2xl font-bold leading-none mt-1">{{ tier.shown }}</span>
           </button>
 
           <div :class="horizontal ? 'flex flex-col gap-2 min-w-0' : 'grid sm:grid-cols-2 xl:grid-cols-4 gap-2 min-w-0'">
@@ -164,11 +164,14 @@
 import Cookies from 'js-cookie';
 import { statFilterLabel } from '../../../utils/statFilterLabel';
 import { formatStat } from '../../../utils/translate';
+import { TALENT_TIERS, talentLevel } from '../../../utils/talentLevels';
 
 export default {
   name: 'CompactTalentGrid',
   props: {
     talentData: { type: Object, default: () => ({}) },
+    // A hero object or name, for heroes whose talents unlock at other levels
+    hero: { type: [Object, String], default: null },
     statFilter: { type: String, default: 'win_rate' },
     // Several stat columns, [{ key, label }]; used instead of statFilter when given
     statColumns: { type: Array, default: () => [] },
@@ -179,7 +182,7 @@ export default {
   },
   data() {
     return {
-      skeletonTiers: [1, 4, 7, 10, 13, 16, 20].map(level => ({ level, count: level === 10 ? 2 : 3 })),
+      skeletonTiers: TALENT_TIERS.map(level => ({ level, shown: level, count: level === 10 ? 2 : 3 })),
       focusedLevel: null,
       // The stat that picks each level's Best (and its teal bar)
       bestBy: 'win_rate',
@@ -245,13 +248,14 @@ export default {
       return this.tiers;
     },
     tiers() {
-      return [1, 4, 7, 10, 13, 16, 20].map(level => {
+      return TALENT_TIERS.map(level => {
         const talents = [...(this.talentData?.[level] || [])].sort((a, b) => a.sort - b.sort);
         // Only current talents compete for the level's best; an old one (no longer in the game, or picked at a tier
         // it has left) is shown greyed but never marked best
         const current = talents.filter(talent => talent.talentInfo?.status !== 'removed');
         return {
           level,
+          shown: talentLevel(this.hero, level),
           talents,
           contenders: current.length,
           highestWinRate: Math.max(...current.map(talent => talent.win_rate)),

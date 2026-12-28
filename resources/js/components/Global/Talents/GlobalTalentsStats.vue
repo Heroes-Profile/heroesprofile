@@ -109,7 +109,7 @@
                 <button v-if="talentbuilddata" type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
               </div>
             </template>
-            <compact-talent-grid :talent-data="talentdetaildata" :stat-columns="statColumns" :layout-style="talentstatsstyle"></compact-talent-grid>
+            <compact-talent-grid :talent-data="talentdetaildata" :hero="selectedHero" :stat-columns="statColumns" :layout-style="talentstatsstyle"></compact-talent-grid>
           </panel-box>
         </div>
         <div v-else-if="isTalentsLoading" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
@@ -217,17 +217,6 @@
        talentbuilddataall: null,
        heroSearchQuery: "",
        heroRole: 'All',
-       buildtypes: [
-        { code: 'Popular', name: 'Popular' },
-        { code: 'HP Algorithm', name: 'HP Algorithm' },
-        { code: 'Unique Lvl 1', name: 'Unique Lvl 1' },
-        { code: 'Unique Lvl 4', name: 'Unique Lvl 4' },
-        { code: 'Unique Lvl 7', name: 'Unique Lvl 7' },
-        { code: 'Unique Lvl 10', name: 'Unique Lvl 10' },
-        { code: 'Unique Lvl 13', name: 'Unique Lvl 13' },
-        { code: 'Unique Lvl 16', name: 'Unique Lvl 16' },
-        { code: 'Unique Lvl 20', name: 'Unique Lvl 20' }
-        ],
 
       //Sending to filter
        timeframetype: null,
@@ -298,6 +287,21 @@
       window.handlesHistory = false;
     },
     computed: {
+      // Chromie's tiers are named by the levels she gets them at; the codes stay the same
+      buildtypes() {
+        const chromie = this.selectedHero?.name === 'Chromie';
+        return [
+          { code: 'Popular', name: 'Popular' },
+          { code: 'HP Algorithm', name: 'HP Algorithm' },
+          { code: 'Unique Lvl 1', name: 'Unique Lvl 1' },
+          { code: 'Unique Lvl 4', name: chromie ? 'Unique Lvl 2' : 'Unique Lvl 4' },
+          { code: 'Unique Lvl 7', name: chromie ? 'Unique Lvl 5' : 'Unique Lvl 7' },
+          { code: 'Unique Lvl 10', name: chromie ? 'Unique Lvl 8' : 'Unique Lvl 10' },
+          { code: 'Unique Lvl 13', name: chromie ? 'Unique Lvl 11' : 'Unique Lvl 13' },
+          { code: 'Unique Lvl 16', name: chromie ? 'Unique Lvl 14' : 'Unique Lvl 16' },
+          { code: 'Unique Lvl 20', name: chromie ? 'Unique Lvl 18' : 'Unique Lvl 20' },
+        ];
+      },
       // What the talent table's columns mean (column-info by the Talent stats title)
       talentColumnInfo() {
         return [

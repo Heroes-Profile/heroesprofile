@@ -78,7 +78,7 @@
               <custom-button @click="redirectChangeHero" :text="'Change Hero'" :alt="'Change Hero'" size="small" :ignoreclick="true"></custom-button>
             </div>
           </template>
-          <compact-talent-grid :talent-data="shownTalentDetailData"></compact-talent-grid>
+          <compact-talent-grid :talent-data="shownTalentDetailData" :hero="selectedHero"></compact-talent-grid>
         </panel-box>
       </div>
       <!-- The load failed: the error page's card in place of the data -->

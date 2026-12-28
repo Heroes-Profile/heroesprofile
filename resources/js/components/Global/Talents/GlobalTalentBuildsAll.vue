@@ -19,7 +19,7 @@
           <th class="pb-2 px-4 text-left font-normal"><div class="relative"><search-input v-model="heroSearch" :placeholder="$t('Search hero')" :collapsible="true" class="w-40"></search-input></div></th>
           <th v-for="gt in gameTypes" :key="gt.key" :class="['pb-2 px-4 font-normal text-xs', mobileHidden(gt)]">
             <div class="flex gap-1.5">
-              <span v-for="level in levels" :key="level" class="w-[2.625rem] text-center">{{ level }}</span>
+              <span v-for="level in headerLevels" :key="level" class="w-[2.625rem] text-center">{{ level }}</span>
             </div>
           </th>
         </tr>
@@ -51,6 +51,7 @@
 
 <script>
 import { scaleTableToFit } from '../../../utils/scaleTable';
+import { TALENT_TIERS, talentLevels } from '../../../utils/talentLevels';
 
 export default {
   name: 'GlobalTalentBuildsAll',
@@ -71,13 +72,17 @@ export default {
   },
   data() {
     return {
-      levels: [1, 4, 7, 10, 13, 16, 20],
+      levels: TALENT_TIERS,
       heroSearch: '',
       // The game mode shown on phones
       mobileGameType: this.gameTypes[0]?.key,
     };
   },
   computed: {
+    // A single hero's own levels, e.g. Chromie found by the search
+    headerLevels() {
+      return talentLevels(this.shownHeroes.length === 1 ? this.shownHeroes[0] : null);
+    },
     shownHeroes() {
       // Letters in any script, so translated names (Cyrillic, Hangul, CJK) match too
       const strip = text => (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '');

@@ -153,6 +153,7 @@
 
 <script>
 import analytics from '../../utils/analyticsFormat.js';
+import { talentLevels } from '../../utils/talentLevels';
 
 // Fewest of your games still running for a minute to be drawn on the per-ability graph
 const MIN_TIMELINE_GAMES = 5;
@@ -173,7 +174,6 @@ export default {
   },
   data() {
     return {
-      tierLabels: [1, 4, 7, 10, 13, 16, 20].map(level => this.$t('Level :level', { level })),
       slotOrder: ['Basic', 'Trait', 'Heroic', 'Activable', 'Mount', 'Hearth'],
       // The hero Ability usage shows; null: the hero grid to pick one from
       abilityHero: null,
@@ -185,6 +185,11 @@ export default {
     };
   },
   computed: {
+    // The filtered hero's own levels, e.g. Chromie's
+    tierLabels() {
+      const hero = this.heroList.find(h => h.id == this.filterParams?.hero);
+      return talentLevels(hero).map(level => this.$t('Level :level', { level }));
+    },
     minutes() {
       return [...new Set(this.data.apm.map(r => r.minute))].sort((a, b) => a - b);
     },

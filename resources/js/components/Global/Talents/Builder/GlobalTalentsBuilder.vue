@@ -84,7 +84,7 @@
           </div>
         </div>
 
-        <talent-build-paths v-if="pathsOpen && data && paths && paths.length" :data="data" :paths="paths"></talent-build-paths>
+        <talent-build-paths v-if="pathsOpen && data && paths && paths.length" :data="data" :paths="paths" :hero="selectedHero"></talent-build-paths>
 
         <error-card v-if="loadError && !isLoading" :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
 
@@ -96,7 +96,7 @@
             <div v-if="effectiveStyle === 'horizontal'" class="overflow-x-auto">
               <div class="grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start">
                 <div v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col gap-2 min-w-0">
-                  <span class="rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: level }) }}</span>
+                  <span class="rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: talentLevel(selectedHero, level) }) }}</span>
                   <div v-for="talent in 3" :key="talent" class="flex flex-col items-center gap-1.5 px-2 py-3 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
                     <span class="block w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
                     <span class="text-xs leading-tight min-h-[2.5em]">&nbsp;</span>
@@ -126,9 +126,9 @@
             </template>
             <!-- The card's own blocks, grey: the seven slots with their levels, unseen stat boxes under grey ones, the copy row and button -->
             <div class="grid grid-cols-7 gap-2">
-              <span v-for="level in [1, 4, 7, 10, 13, 16, 20]" :key="level" class="flex flex-col items-center gap-2">
+              <span v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col items-center gap-2">
                 <skeleton-box class="w-[2.625rem] h-[2.625rem] !rounded-full"></skeleton-box>
-                <span class="text-xs skeleton-text">{{ level }}</span>
+                <span class="text-xs skeleton-text">{{ talentLevel(selectedHero, level) }}</span>
               </span>
             </div>
             <div class="grid grid-cols-3 gap-3">
@@ -158,7 +158,7 @@
             </template>
             <div :class="['transition-opacity', effectiveStyle === 'horizontal' ? 'overflow-x-auto' : '', { 'opacity-60 pointer-events-none': isLoading }]">
               <div :class="effectiveStyle === 'horizontal' ? 'grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start' : 'flex flex-col gap-2.5'">
-                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" :reserve-stats="true" :loading-dots="isLoading ? loadingDots : 0" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
+                <talent-builder-column v-for="level in LEVEL_NUMBERS" :key="level" :data="data[String(level)]" :level="level" :hero="selectedHero" :clickedData="clickedData" :horizontal="effectiveStyle === 'horizontal'" :reserve-stats="true" :loading-dots="isLoading ? loadingDots : 0" @talent-clicked="talentClicked" @clear="removeLevelSelections"></talent-builder-column>
               </div>
             </div>
           </panel-box>
@@ -175,7 +175,7 @@
               <span v-for="(level, index) in LEVEL_NUMBERS" :key="level" class="flex flex-col items-center gap-2">
                 <talent-image-wrapper v-if="builddata && builddata[LEVEL_KEYS[index]]" :talent="builddata[LEVEL_KEYS[index]]" size="row"></talent-image-wrapper>
                 <span v-else class="block w-[2.625rem] h-[2.625rem] rounded-full bg-surface-3"></span>
-                <span :class="['text-xs', clickedData[level] ? 'text-lteal' : 'text-subtext']">{{ level }}</span>
+                <span :class="['text-xs', clickedData[level] ? 'text-lteal' : 'text-subtext']">{{ talentLevel(selectedHero, level) }}</span>
               </span>
             </div>
 
@@ -289,8 +289,7 @@
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
   import Cookies from 'js-cookie';
-
-  const LEVEL_NUMBERS = [1, 4, 7, 10, 13, 16, 20];
+  import { TALENT_TIERS as LEVEL_NUMBERS, talentLevel } from '../../../../utils/talentLevels';
   const LEVEL_KEYS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
 
   export default {
@@ -478,6 +477,7 @@ import { toRaw } from 'vue';
       }    
     },
     methods: {
+      talentLevel,
       // Opens the replay list, or reloads it for the current picks, and scrolls to it
       findReplays() {
         if (this.showReplayList) {

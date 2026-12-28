@@ -117,7 +117,7 @@
               <tab-button :small="true" tab1text="Enemy" tab2text="Ally" :ignoreclick="true" :overridedefaultside="enemyorallyselected" @tab-click="heroOrEnemySideSelected"></tab-button>
             </div>
           </template>
-          <compact-talent-grid :talent-data="talentdetaildata"></compact-talent-grid>
+          <compact-talent-grid :talent-data="talentdetaildata" :hero="hero"></compact-talent-grid>
         </panel-box>
       </template>
     </div>
