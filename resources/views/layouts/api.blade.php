@@ -29,6 +29,7 @@
     <meta name="theme-color" content="#000000">
 
     <link rel="canonical" href="@yield('canonical', config('app.canonical_url').request()->getPathInfo())">
+    @stack('head')
 
     {{-- What this page is, from its own title and description, as on the main site --}}
     @php

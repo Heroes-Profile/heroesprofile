@@ -704,9 +704,8 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'summary' => 'How one hero performs with and against every other.',
             'page' => '/Global/Matchups',
             'uses' => ['globals'],
-            // `role` narrows the matchup table; the controller reads no party-size or
-            // stat filter.
-            'except' => ['groupsize', 'statfilter'],
+            // `role` narrows the matchup table; the controller reads no stat filter.
+            'except' => ['statfilter'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -721,7 +720,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             // Validated by the shared globals rules, read by nothing here. Leaving them
             // documented would advertise a filter that silently does nothing.
             // `game_map` is refused outright: the answer is already one row per map.
-            'except' => ['role', 'groupsize', 'statfilter', 'game_map'],
+            'except' => ['role', 'statfilter', 'game_map'],
             'async' => true,
             'parameters' => [
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
@@ -734,7 +733,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'uses' => ['globals'],
             // Validated by the shared globals rules, read by nothing here. Leaving them
             // documented would advertise a filter that silently does nothing.
-            'except' => ['role', 'groupsize', 'statfilter', 'region', 'hero_level', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'mirror'],
+            'except' => ['role', 'statfilter'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -749,8 +748,8 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'summary' => 'Win rate and popularity for every talent.',
             'page' => '/Global/Talents',
             'uses' => ['globals'],
-            // `statfilter` chooses the statistic ranked; role and party size are not read.
-            'except' => ['role', 'groupsize'],
+            // `statfilter` chooses the statistic ranked; role is not read.
+            'except' => ['role'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -764,7 +763,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'uses' => ['globals'],
             // Validated by the shared globals rules, read by nothing here. Leaving them
             // documented would advertise a filter that silently does nothing.
-            'except' => ['role', 'groupsize'],
+            'except' => ['role'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -783,9 +782,8 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'page' => '/Global/Talents',
             'uses' => ['globals'],
             // `hero` is the parameter this endpoint exists in order not to need.
-            // Role and party size are validated by the shared rules and read by
-            // nothing here.
-            'except' => ['hero', 'role', 'groupsize'],
+            // Role is validated by the shared rules and read by nothing here.
+            'except' => ['hero', 'role'],
             'async' => true,
             'parameters' => [
                 // Redeclared rather than inherited from the set, which marks these
@@ -821,9 +819,9 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'summary' => 'Win rates for a partially chosen build, to evaluate the next talent. Call it with no talents selected and it returns the full talent list for that hero instead, which is how you get the `talent_id` values to send back.',
             'page' => '/Global/Talents/Builder',
             'uses' => ['globals'],
-            // The builder page offers no role, party-size or stat filter, and the
-            // controller reads none of them.
-            'except' => ['role', 'groupsize', 'statfilter'],
+            // The builder page offers no role or stat filter, and the controller
+            // reads neither.
+            'except' => ['role', 'statfilter'],
             'async' => true,
             'parameters' => [
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
@@ -841,8 +839,8 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'summary' => 'The replays behind a talent-builder result. Send at least one selected talent — with none, it returns the full talent list for that hero rather than replays.',
             'page' => '/Global/Talents/Builder',
             'uses' => ['globals'],
-            // The replay query filters only by version, game type, hero, map and region.
-            'except' => ['role', 'groupsize', 'statfilter', 'league_tier', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'hero_level', 'mirror'],
+            // The replay query filters only by version, game type, hero, map, region and party size.
+            'except' => ['role', 'statfilter', 'league_tier', 'hero_league_tier', 'role_league_tier', 'map_league_tier', 'hero_level', 'mirror'],
             'async' => true,
             'parameters' => [
                 'hero' => ['required' => true, 'description' => 'Hero name.', 'example' => 'Anduin'],
@@ -861,7 +859,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'page' => '/Global/Compositions',
             'uses' => ['globals'],
             // A composition is already five roles, so there is nothing to filter one by.
-            'except' => ['role', 'groupsize', 'statfilter'],
+            'except' => ['role', 'statfilter'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],
@@ -875,7 +873,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
             'uses' => ['globals'],
             // Validated by the shared globals rules, read by nothing here. Leaving them
             // documented would advertise a filter that silently does nothing.
-            'except' => ['role', 'groupsize', 'statfilter', 'hero'],
+            'except' => ['role', 'statfilter', 'hero'],
             'async' => true,
             'parameters' => [
                 'group_by_map' => ['enum' => ['true', 'false'], 'description' => 'Report one result set per playable map rather than one across all of them, keyed by map name. Only covers the last 6 months: every build in `timeframe` must have been released within that window, or the call is refused with `group_by_map_timeframe_too_old`. Answered directly, never with a job id, and counts as one call however many maps it covers — a multiplier may be applied later if that turns out to be abused.'],

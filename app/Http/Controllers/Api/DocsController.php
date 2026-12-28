@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\ApiChangelog;
 use App\Support\ApiVariables;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class DocsController extends Controller
 {
@@ -29,6 +32,7 @@ class DocsController extends Controller
             // parameter accepts are wanted while reading the endpoint that takes it.
             // Heroes, maps and patches change with a release, not between page loads.
             'variables' => Cache::remember('api_docs_variables', 3600, fn () => ApiVariables::all()),
+            'changelog' => config('api_changelog.entries'),
             // Admins get the data switch and the admin toggle inline, so checking
             // an endpoint against live data does not mean a trip to the account
             // page and back.
@@ -39,6 +43,25 @@ class DocsController extends Controller
                 'receives_test_data' => $account->receivesTestData(),
             ],
         ]);
+    }
+
+    /** The change log as an Atom feed, for feed readers and chat bots. */
+    public function changelogFeed()
+    {
+        $entries = ApiChangelog::entries();
+
+        return response()
+            ->view('api.changelog-feed', [
+                'entries' => array_map(fn (array $entry) => [
+                    ...$entry,
+                    'title' => Str::limit(str_replace('`', '', $entry['text']), 90),
+                    'html' => collect(explode('`', $entry['text']))
+                        ->map(fn (string $piece, int $index) => $index % 2 === 1 ? '<code>'.e($piece).'</code>' : e($piece))
+                        ->implode(''),
+                ], $entries),
+                'updated' => $entries === [] ? now()->toAtomString() : Carbon::parse($entries[0]['date'])->toAtomString(),
+            ])
+            ->header('Content-Type', 'application/atom+xml; charset=UTF-8');
     }
 
     /**

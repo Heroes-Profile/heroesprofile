@@ -53,7 +53,7 @@ class AccountController extends Controller
                 'has_legacy_token' => $this->hasLegacyToken($account),
                 'website' => $account->website,
                 'project_name' => $account->project_name,
-                'project_description' => $account->project_description,
+                'project_description' => StandingText::html($account->project_description),
                 // Held here until it is filled in, once they hold a plan.
                 'project_required' => ! $account->hasProjectDetails() && $usage->planIdsFor($account) !== [],
                 // The same grace date as the terms. Null once it has passed.
@@ -74,6 +74,7 @@ class AccountController extends Controller
             // Null while the extension is ours alone: the section does not render.
             'twitch' => TwitchAccess::visible() ? TwitchController::section($account, $twitchEntitlements) : null,
             'analytics' => AnalyticsLinkController::section($account),
+            'changeEmails' => ChangeEmailsController::section($account),
         ]);
     }
 
@@ -88,28 +89,46 @@ class AccountController extends Controller
      */
     public function setProject(Request $request)
     {
+        $account = Auth::guard('api_web')->user();
+        // Asked once, with the first project description; the account page's Change emails section changes it after
+        $firstProject = ! $account->hasProjectDetails();
+
         $validated = $request->validate([
             'project_name' => ['required', 'string', 'max:100'],
-            'project_description' => ['required', 'string', 'min:50', 'max:2000'],
+            // Written in the rich text editor: the length rule counts the text, not the markup
+            'project_description' => ['bail', 'required', 'string', 'max:20000', function (string $attribute, mixed $value, \Closure $fail) {
+                $length = mb_strlen(StandingText::plain(StandingText::clean($value)));
+
+                if ($length < 50) {
+                    $fail(__('Tell us a little more: at least 50 characters on what it does and who uses it.'));
+                } elseif ($length > 2000) {
+                    $fail(__('Keep the description to 2000 characters or fewer.'));
+                }
+            }],
             'website' => ['nullable', 'string', 'max:255'],
+            'change_emails' => [$firstProject ? 'required' : 'nullable', 'boolean'],
         ], [
-            'project_description.min' => __('Tell us a little more: at least 50 characters on what it does and who uses it.'),
+            'change_emails.required' => __('Choose whether to get emails about API changes.'),
         ]);
 
-        $account = Auth::guard('api_web')->user();
         $website = trim((string) ($validated['website'] ?? ''));
 
         $account->forceFill([
             'project_name' => trim($validated['project_name']),
-            'project_description' => trim($validated['project_description']),
+            'project_description' => StandingText::clean($validated['project_description']),
             'website' => $website === '' ? null : $website,
             'project_updated_at' => now(),
         ])->save();
 
+        if ($firstProject) {
+            $validated['change_emails'] ? ChangeEmailsController::subscribe($account) : ChangeEmailsController::unsubscribe($account);
+        }
+
         return response()->json([
             'project_name' => $account->project_name,
-            'project_description' => $account->project_description,
+            'project_description' => StandingText::html($account->project_description),
             'website' => $account->website,
+            'change_emails' => ChangeEmailsController::section($account),
         ]);
     }
 

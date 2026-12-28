@@ -286,17 +286,8 @@
           class="w-full p-2 bg-darken mb-4"
         />
 
-        <label class="block text-sm mb-1" for="project-description">
-          What it does, who uses it, and how it uses our data
-        </label>
-        <textarea
-          id="project-description"
-          v-model="projectDescription"
-          rows="5"
-          maxlength="2000"
-          placeholder="For example: a Discord bot for our team's server that posts each member's recent Storm League matches after they play. Around 15 users, no ads, no paid features."
-          class="w-full p-2 bg-darken mb-4"
-        ></textarea>
+        <p class="block text-sm mb-1">What it does, who uses it, and how it uses our data</p>
+        <standing-editor v-model="projectDescription"></standing-editor>
 
         <label class="block text-sm mb-1" for="project-website">Website (optional)</label>
         <input
@@ -487,9 +478,12 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue';
+
 export default {
   name: 'ApiAccount',
   components: {
+    StandingEditor: defineAsyncComponent(() => import('../../admin/StandingEditor.vue')),
   },
   props: {
     account: {

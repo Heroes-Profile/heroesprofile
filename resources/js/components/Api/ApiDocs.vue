@@ -33,6 +33,7 @@
         <!-- The section being read is marked (activeId, kept by the observer in mounted) -->
         <div v-if="!search" class="flex flex-col gap-0.5">
           <a href="#getting-started" :class="navRowClass('getting-started')" @click="pickSection('getting-started')">{{ $t('Getting started') }}</a>
+          <a v-if="changelog.length" href="#changelog" :class="navRowClass('changelog')" @click="pickSection('changelog'); $refs.changelog.show()">{{ $t('Change log') }}</a>
           <a v-if="variables.length" href="#variables" :class="navRowClass('variables')" @click="pickSection('variables')">{{ $t('Variables') }}</a>
         </div>
 
@@ -121,6 +122,13 @@
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
           <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
         </section>
+
+        <api-changelog
+          v-if="changelog.length && !search"
+          ref="changelog"
+          :entries="changelog"
+          :operations="operations"
+        ></api-changelog>
 
         <api-variables
           v-if="variables.length && !search"
@@ -302,6 +310,18 @@
               <p class="text-sm">{{ $t(response.description) }}</p>
               <api-schema-tree v-if="response.schema" :schema="response.schema"></api-schema-tree>
             </div>
+
+            <!-- This endpoint's entries from the change log, closed like its rows -->
+            <div v-if="changesByPath[op.path]" class="mt-5 pt-4 border-t border-gray-dark">
+              <button type="button" :aria-expanded="!!openChanges[op.id]" class="w-full text-left flex items-center gap-4 font-medium hover:text-lteal transition-colors" @click="openChanges = { ...openChanges, [op.id]: !openChanges[op.id] }">
+                <span class="flex-1 min-w-0 text-xl font-bold">{{ $t('Changes') }}</span>
+                <span class="text-sm font-normal text-subtext whitespace-nowrap">{{ $t(':count changes, latest :date', { count: changesByPath[op.path].length, date: $formatDate(changesByPath[op.path][0].date) }) }}</span>
+                <basil-icon name="arrow-small" :class="['text-sm shrink-0 transition-transform', openChanges[op.id] ? '-rotate-90' : 'rotate-90']"></basil-icon>
+              </button>
+              <transition name="drop">
+                <api-change-list v-show="openChanges[op.id]" :entries="changesByPath[op.path]" class="mt-4"></api-change-list>
+              </transition>
+            </div>
           </article>
         </section>
       </div>
@@ -334,6 +354,11 @@ export default {
       type: Array,
       default: () => [],
     },
+    // config/api_changelog.php, newest first
+    changelog: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -342,6 +367,7 @@ export default {
       results: {},
       running: null,
       copied: null,
+      openChanges: {},
       // Local copy: the switches below change it without a page reload.
       state: this.account,
       // The section or endpoint at the top of the screen, marked in the sidebar
@@ -389,6 +415,12 @@ export default {
     });
   },
   computed: {
+    changesByPath() {
+      const byPath = {};
+      this.changelog.forEach(entry => (entry.endpoints || []).forEach(path => (byPath[path] = byPath[path] || []).push(entry)));
+      return byPath;
+    },
+
     // Endpoints that link to each variable, so Variables can link back to all of them.
     linkedFrom() {
       const linked = {};
@@ -506,7 +538,7 @@ export default {
         this.updateActive();
       }, { rootMargin: '0px 0px -70% 0px' });
 
-      this.$el.querySelectorAll('#getting-started, #variables, article[id]:not([id^="variable-"])')
+      this.$el.querySelectorAll('#getting-started, #changelog, #variables, article[id]:not([id^="variable-"])')
         .forEach(element => this.sectionObserver.observe(element));
     },
 
