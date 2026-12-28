@@ -5,6 +5,7 @@ namespace App\Services\Api;
 use App\Models\Api\ApiAccount;
 use App\Models\Api\ApiEndpoint;
 use App\Models\Api\ApiUsage;
+use App\Models\Api\CashierSubscription;
 use App\Support\ApiCost;
 
 /**
@@ -65,6 +66,64 @@ class UsageService
      *
      * @return array<int, int>
      */
+    /**
+     * Every account with plan access right now. Narrowed first to accounts that could hold a plan (a live
+     * subscription, a Patreon link or a comped flag), then checked with planIdsFor, as the API checks them.
+     *
+     * @return array<int, ApiAccount>
+     */
+    public function accountsWithPlanAccess(): array
+    {
+        $subscribed = CashierSubscription::query()
+            ->where('type', ApiAccount::SUBSCRIPTION)
+            ->whereIn('stripe_status', ['active', 'trialing'])
+            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+            ->select('user_id');
+
+        return ApiAccount::query()
+            ->where(function ($query) use ($subscribed) {
+                $query->whereIn('id', $subscribed)->orWhereNotNull('patreon_accounts_id');
+
+                foreach (array_keys(config('api_plans.comped_flags', [])) as $flag) {
+                    $query->orWhere($flag, true);
+                }
+            })
+            ->get()
+            ->filter(fn (ApiAccount $account) => $this->planIdsFor($account) !== [])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Where each account with plan access gets it from. An account can count under more than one.
+     *
+     * @return array{total: int, stripe: int, patreon: int, comped: int}
+     */
+    public function planAccessSources(): array
+    {
+        $counts = ['total' => 0, 'stripe' => 0, 'patreon' => 0, 'comped' => 0];
+        $compedFlags = array_keys(config('api_plans.comped_flags', []));
+
+        foreach ($this->accountsWithPlanAccess() as $account) {
+            $counts['total']++;
+
+            $subscription = $account->subscription(ApiAccount::SUBSCRIPTION);
+            if ($subscription !== null && $subscription->valid()) {
+                $counts['stripe']++;
+            }
+
+            if ($this->plans->planIdForPatreonCents($account->patreonPledgeCents()) !== null) {
+                $counts['patreon']++;
+            }
+
+            if (collect($compedFlags)->contains(fn (string $flag) => (bool) $account->{$flag})) {
+                $counts['comped']++;
+            }
+        }
+
+        return $counts;
+    }
+
     public function planIdsFor(ApiAccount $account): array
     {
         $planIds = array_keys($this->plans->grantedTo($account));

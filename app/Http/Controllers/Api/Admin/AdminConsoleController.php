@@ -843,6 +843,8 @@ class AdminConsoleController extends Controller
             'subscriptions_by_status' => $byStatus,
             'active_keys' => ApiKey::whereNull('revoked_at')->count(),
             'active_subscribers' => $this->activeSubscribers(),
+            // Everyone the API serves live data to: Stripe, a Patreon pledge with API access, or comped access
+            'plan_access' => app(UsageService::class)->planAccessSources(),
             'mrr' => $this->monthlyRevenue($plans),
         ]);
     }
