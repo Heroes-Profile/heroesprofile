@@ -154,9 +154,9 @@ class PlayerLobbyStatsService
                 hero, winner, party
             FROM hp.games
             WHERE (blizz_id, region) IN ('.$pairs.') AND game_type IN (1, 5, 6) AND replay_id >= '.$startReplayID.' AND is_duplicate = 0
-            ORDER BY replay_id DESC
+            ORDER BY game_date DESC, replay_id DESC
             LIMIT '.self::RECENT_GAMES_PER_MODE.' BY blizz_id, region, game_type')
-            ->sortByDesc('replayID')
+            ->sortByDesc('game_date')
             ->values()
             ->groupBy(function ($row) {
                 return $row->blizz_id.'|'.$row->region;
