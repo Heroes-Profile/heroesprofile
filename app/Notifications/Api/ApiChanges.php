@@ -19,11 +19,14 @@ class ApiChanges extends Notification
     /**
      * @param  array<int, array{id: int, date: string, endpoints: array<int, string>, text: string}>  $entries
      * @param  array<int, string>|null  $adminInfo  Lines under the email in the admin's test copy
+     * @param  string|null  $copyFor  The admin's copy of the email sent to this address: no unsubscribe link or headers,
+     *                                so a click in the admin's inbox can't unsubscribe that person
      */
     public function __construct(
         private readonly array $entries,
         private readonly bool $announcement = false,
         private readonly ?array $adminInfo = null,
+        private readonly ?string $copyFor = null,
     ) {}
 
     public function via($notifiable): array
@@ -33,10 +36,11 @@ class ApiChanges extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        $unsubscribe = self::unsubscribeUrl($notifiable->id);
+        $subject = $this->announcement ? 'Heroes Profile API: get an email when the API changes' : 'Heroes Profile API: what changed';
+        $unsubscribe = $this->copyFor === null ? self::unsubscribeUrl($notifiable->id) : null;
 
-        return (new MailMessage)
-            ->subject($this->announcement ? 'Heroes Profile API: get an email when the API changes' : 'Heroes Profile API: what changed')
+        $message = (new MailMessage)
+            ->subject($this->copyFor === null ? $subject : '[Copy for '.$this->copyFor.'] '.$subject)
             ->view('emails.api.changes', [
                 'announcement' => $this->announcement,
                 'entries' => array_map(fn (array $entry) => [
@@ -48,11 +52,17 @@ class ApiChanges extends Notification
                 ], $this->entries),
                 'unsubscribeUrl' => $unsubscribe,
                 'adminInfo' => $this->adminInfo,
-            ])
-            ->withSymfonyMessage(function (Email $message) use ($unsubscribe) {
-                $message->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$unsubscribe.'>');
-                $message->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
-            });
+                'copyFor' => $this->copyFor,
+            ]);
+
+        if ($unsubscribe === null) {
+            return $message;
+        }
+
+        return $message->withSymfonyMessage(function (Email $email) use ($unsubscribe) {
+            $email->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$unsubscribe.'>');
+            $email->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        });
     }
 
     /** No expiry: an old email's link still has to work. */

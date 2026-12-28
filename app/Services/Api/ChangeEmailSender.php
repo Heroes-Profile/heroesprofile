@@ -9,6 +9,7 @@ use App\Notifications\Api\ApiChanges;
 use App\Services\CloudTasksDispatcher;
 use App\Support\ApiChangelog;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 /** Who gets the change email and with which entries; the admin test copy; the send itself. */
@@ -197,6 +198,7 @@ class ChangeEmailSender
         }
 
         $announcement = $send->kind === ApiChangelogSend::ANNOUNCEMENT;
+        $admin = config('mail.admin_address');
         $sent = 0;
 
         foreach ($recipients as $recipient) {
@@ -205,6 +207,17 @@ class ChangeEmailSender
                 $sent++;
             } catch (Throwable $e) {
                 Log::error('API change email failed', ['send_id' => $send->id, 'account_id' => $recipient['account']->id, 'error' => $e->getMessage()]);
+
+                continue;
+            }
+
+            // The admin's own copy of what this account got, without its unsubscribe link; not for the admin's own account
+            if ($admin && strcasecmp($admin, (string) $recipient['account']->email) !== 0) {
+                try {
+                    Notification::route('mail', $admin)->notify(new ApiChanges($recipient['entries'], announcement: $announcement, copyFor: $recipient['account']->email));
+                } catch (Throwable $e) {
+                    Log::warning('API change email admin copy failed', ['send_id' => $send->id, 'account_id' => $recipient['account']->id, 'error' => $e->getMessage()]);
+                }
             }
         }
 

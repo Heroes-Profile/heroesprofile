@@ -51,7 +51,9 @@
               </p>
 
               <p style="margin:32px 0 0;font-size:12px;color:#5f6368;">
-                @if ($announcement)
+                @if ($copyFor)
+                  Your copy of the email sent to {{ $copyFor }}. Its unsubscribe link is left out here, so nothing in this copy changes their emails.
+                @elseif ($announcement)
                   You're getting this because you have a Heroes Profile API plan.
                 @else
                   You're getting this because you turned on change emails for your Heroes Profile API account.
