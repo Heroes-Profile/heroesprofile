@@ -281,7 +281,7 @@
                   <template v-if="detail.account.project_name">
                     <strong>{{ detail.account.project_name }}</strong>
                     <span class="text-sm text-gray-medium">— updated {{ detail.account.project_updated_at }}</span>
-                    <p class="text-sm whitespace-pre-line mt-1">{{ detail.account.project_description }}</p>
+                    <div class="text-sm mt-1 standing-text" v-html="detail.account.project_description"></div>
                   </template>
                   <template v-else>Not described</template>
                 </td>
@@ -395,7 +395,7 @@
                 <td class="py-2 px-3">
                   <template v-if="row.project_name || row.project_description">
                     <strong v-if="row.project_name">{{ row.project_name }}</strong>
-                    <div class="whitespace-pre-line">{{ row.project_description }}</div>
+                    <div class="standing-text" v-html="row.project_description"></div>
                     <div v-if="row.project_updated_at" class="text-sm text-gray-medium">Description last edited {{ row.project_updated_at }}</div>
                   </template>
                   <span v-else class="text-gray-medium">No description</span>

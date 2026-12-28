@@ -3,11 +3,14 @@
 use App\Http\Controllers\Api\Account\AccountController as ApiAccountController;
 use App\Http\Controllers\Api\Account\ApiKeyController;
 use App\Http\Controllers\Api\Account\BillingController;
+use App\Http\Controllers\Api\Account\ChangeEmailsController;
 use App\Http\Controllers\Api\Account\TwitchController;
 use App\Http\Controllers\Api\Admin\AdminConsoleController;
+use App\Http\Controllers\Api\Admin\ChangeEmailsAdminController;
 use App\Http\Controllers\Api\Admin\DatabaseVmController;
 use App\Http\Controllers\Api\Admin\PollAdminController;
 use App\Http\Controllers\Api\Admin\TwitchAdminController;
+use App\Http\Controllers\ApiChangelogWorkerController;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Esports\CCL\CCLController;
@@ -71,6 +74,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->middleware(['api', 'cloud.tasks'])->group(function () {
     Route::post('internal/global/process', [GlobalQueryWorkerController::class, 'process']);
     Route::post('internal/help-digest/build', [HelpDigestWorkerController::class, 'build']);
+    Route::post('internal/api-changelog/send', [ApiChangelogWorkerController::class, 'send']);
+    Route::post('internal/api-changelog/ready', [ApiChangelogWorkerController::class, 'ready']);
 });
 
 Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function () {
@@ -93,6 +98,7 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
     Route::post('account/project', [ApiAccountController::class, 'setProject']);
 
     Route::post('account/name', [ApiAccountController::class, 'setName']);
+    Route::post('account/change-emails', [ChangeEmailsController::class, 'save']);
     Route::post('account/header-display', [ApiAccountController::class, 'setHeaderDisplay']);
     Route::post('account/password', [ApiAccountController::class, 'changePassword'])->middleware('throttle:contact');
     Route::post('account/email/resend', [ApiAccountController::class, 'resendVerification'])->middleware('throttle:contact');
@@ -136,6 +142,13 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
         Route::get('metrics', [AdminConsoleController::class, 'metrics']);
         Route::get('usage', [AdminConsoleController::class, 'usage']);
         Route::get('approvals/pending', [AdminConsoleController::class, 'pendingApprovals']);
+
+        // Change emails: the test copy goes to the admin only; send mails every subscriber
+        Route::get('change-emails', [ChangeEmailsAdminController::class, 'index']);
+        Route::post('change-emails/test', [ChangeEmailsAdminController::class, 'test'])->middleware('throttle:contact');
+        Route::post('change-emails/send', [ChangeEmailsAdminController::class, 'send']);
+        Route::post('change-emails/announcement/test', [ChangeEmailsAdminController::class, 'announcementTest'])->middleware('throttle:contact');
+        Route::post('change-emails/announcement/send', [ChangeEmailsAdminController::class, 'announcementSend']);
 
         // Twitch extension channels: listing moderation, suspension and comps.
         Route::get('twitch', [TwitchAdminController::class, 'index']);

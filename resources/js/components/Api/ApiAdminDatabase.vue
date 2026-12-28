@@ -1,8 +1,11 @@
 <template>
   <div>
-    <page-heading :infoText1="infoText" heading="Database"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[100rem] mx-auto">
+      <page-heading :subheading="infoText" heading="Database"></page-heading>
+    </div>
 
-    <div class="mx-auto max-w-[100rem] p-4">
+    <div class="mx-auto max-w-[100rem] p-4 md:px-8">
       <a href="/Api/Admin" class="link-back mb-4 inline-block">{{ $t('Admin') }}</a>
 
       <div class="flex flex-wrap items-center gap-3 mb-6 text-sm">

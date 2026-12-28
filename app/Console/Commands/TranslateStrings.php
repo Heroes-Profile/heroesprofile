@@ -205,6 +205,11 @@ class TranslateStrings extends Command
             }
         });
 
+        // API Docs change log
+        foreach (config('api_changelog.entries') as $entry) {
+            $keys[$entry['text']] = true;
+        }
+
         // API Docs Variables: what each one is for, and the meanings that are words rather than codes
         $variables = (string) file_get_contents(app_path('Support/ApiVariables.php'));
         preg_match_all("/'(?:used_by|summary)' => '((?:[^'\\\\]|\\\\.)*)'/", $variables, $texts);
@@ -222,8 +227,8 @@ class TranslateStrings extends Command
             $keys[stripslashes($text)] = true;
         }
 
-        // Built at runtime: GlobalDataService::localizeFilterLabels()
-        foreach ([':year Season :season', 'Season :season', 'Preseason'] as $key) {
+        // Built at runtime: GlobalDataService::localizeFilterLabels(), and the change types (ApiChangeFilter's TYPE_LABELS)
+        foreach ([':year Season :season', 'Season :season', 'Preseason', 'Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'] as $key) {
             $keys[$key] = true;
         }
 

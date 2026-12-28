@@ -1379,8 +1379,9 @@ div.phpdebugbar * {
   margin-bottom: 0.75rem;
 }
 
-/* What an API account is told on a warning or suspension: the console editor,
-   and the same HTML shown back in the console and on their account page. */
+/* What an API account is told on a warning or suspension, and its project
+   description: the editor, and the same HTML shown back in the console and on
+   their account page. */
 .standing-text p { margin-bottom: 0.5rem; }
 .standing-text p:last-child { margin-bottom: 0; }
 .standing-text ul { list-style: disc; margin: 0 0 0.5rem 1.5rem; }
@@ -1388,6 +1389,9 @@ div.phpdebugbar * {
 .standing-text a { text-decoration: underline; }
 .standing-editor .ProseMirror { min-height: 5rem; outline: none; }
 .standing-editor-expanded .ProseMirror { min-height: 100%; }
+.standing-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: #aaa; }
+/* The API account's project description: room for a few paragraphs */
+.project-description .standing-editor:not(.standing-editor-expanded) .ProseMirror { min-height: 12rem; }
 
 /* A ban's portrait struck through in the banning team's colour (Drafter, Match Prediction) */
 .ban-strike-teal {

@@ -1,8 +1,11 @@
 <template>
   <div>
-    <page-heading heading="API Privacy Policy" :infoText1="infoText"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[62.5rem] mx-auto">
+      <page-heading heading="API Privacy Policy" :subheading="infoText"></page-heading>
+    </div>
 
-    <div class="mx-auto max-w-[62.5rem] px-4 mt-6 pb-16">
+    <div class="mx-auto max-w-[62.5rem] px-4 md:px-8 mt-6 pb-16">
       <legal-translation-notice></legal-translation-notice>
       <p class="text-sm text-gray-medium mb-6">{{ $t('Last updated: October 2026') }}</p>
 

@@ -15,12 +15,12 @@
         </button>
         <button
           type="button"
-          :title="expanded ? 'Back to the console (Esc)' : 'Write in a larger window'"
+          :title="expanded ? $t('Back to the page (Esc)') : $t('Write in a larger window')"
           @click="toggleExpanded"
           class="text-sm rounded px-2 py-1 ml-auto transition-colors"
           :class="expanded ? 'bg-teal text-white hover:bg-lteal' : 'hover:bg-lighten'"
         >
-          {{ expanded ? 'Done' : 'Expand' }}
+          {{ expanded ? $t('Done') : $t('Expand') }}
         </button>
       </div>
       <editor-content
@@ -36,6 +36,7 @@
 import { Editor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
+import { Placeholder } from '@tiptap/extensions';
 
 const MARKDOWN = /(^|\n)\s*([-*+] |\d+\. |#{1,6} |> )|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\n]+\)/;
 
@@ -47,6 +48,10 @@ export default {
   },
   props: {
     modelValue: {
+      type: String,
+      default: '',
+    },
+    placeholder: {
       type: String,
       default: '',
     },
@@ -63,12 +68,12 @@ export default {
       const chain = () => this.editor.chain().focus();
 
       return [
-        { label: 'B', title: 'Bold', style: 'font-bold', run: () => chain().toggleBold().run(), active: () => this.editor.isActive('bold') },
-        { label: 'I', title: 'Italic', style: 'italic', run: () => chain().toggleItalic().run(), active: () => this.editor.isActive('italic') },
-        { label: 'U', title: 'Underline', style: 'underline', run: () => chain().toggleUnderline().run(), active: () => this.editor.isActive('underline') },
-        { label: 'Link', title: 'Add or remove a link', run: () => this.setLink(), active: () => this.editor.isActive('link') },
-        { label: '• List', title: 'Bulleted list', run: () => chain().toggleBulletList().run(), active: () => this.editor.isActive('bulletList') },
-        { label: '1. List', title: 'Numbered list', run: () => chain().toggleOrderedList().run(), active: () => this.editor.isActive('orderedList') },
+        { label: 'B', title: this.$t('Bold'), style: 'font-bold', run: () => chain().toggleBold().run(), active: () => this.editor.isActive('bold') },
+        { label: 'I', title: this.$t('Italic'), style: 'italic', run: () => chain().toggleItalic().run(), active: () => this.editor.isActive('italic') },
+        { label: 'U', title: this.$t('Underline'), style: 'underline', run: () => chain().toggleUnderline().run(), active: () => this.editor.isActive('underline') },
+        { label: this.$t('Link'), title: this.$t('Add or remove a link'), run: () => this.setLink(), active: () => this.editor.isActive('link') },
+        { label: '• ' + this.$t('List'), title: this.$t('Bulleted list'), run: () => chain().toggleBulletList().run(), active: () => this.editor.isActive('bulletList') },
+        { label: '1. ' + this.$t('List'), title: this.$t('Numbered list'), run: () => chain().toggleOrderedList().run(), active: () => this.editor.isActive('orderedList') },
       ];
     },
   },
@@ -98,6 +103,7 @@ export default {
           },
         }),
         Markdown,
+        Placeholder.configure({ placeholder: () => this.placeholder }),
       ],
       editorProps: {
         handlePaste: (view, event) => this.pasteMarkdown(event),
@@ -158,7 +164,7 @@ export default {
     },
     setLink(){
       const previous = this.editor.getAttributes('link').href || '';
-      const url = window.prompt('Link address', previous);
+      const url = window.prompt(this.$t('Link address'), previous);
 
       if(url === null){
         return;

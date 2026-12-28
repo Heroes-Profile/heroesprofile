@@ -1,7 +1,10 @@
 <template>
   <!-- As the Account page: 60px under the nav, then the cards in one column -->
   <div class="md:pt-[3.75rem] pb-16">
-    <page-heading :infoText1="infoText" heading="Billing"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[75rem] mx-auto">
+      <page-heading :subheading="infoText" heading="Billing"></page-heading>
+    </div>
 
     <div class="max-w-[75rem] mx-auto mt-2 px-4 md:px-8 flex flex-col gap-6">
       <div v-if="error" class="bg-red/20 text-white rounded px-4 py-3">{{ error }}</div>
@@ -219,7 +222,7 @@ export default {
   },
   data(){
     return {
-      infoText: "Manage your card, plan and invoices. Cancelling leaves your access active until the end of the period you have already paid for.",
+      infoText: "Manage your card, plan and invoices",
       stripe: null,
       elements: null,
       card: this.paymentmethod,

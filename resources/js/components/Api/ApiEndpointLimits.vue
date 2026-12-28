@@ -1,7 +1,7 @@
 <template>
   <!-- As the API Migrating guide: 60px under the nav, the notes in the quest-edged callout, a card per endpoint group -->
   <div class="md:pt-[3.75rem] pb-16">
-    <page-heading heading="Endpoint Limits" :infoText1="infoText"></page-heading>
+    <page-heading heading="Endpoint Limits" :subheading="infoText"></page-heading>
 
     <div class="api-guide max-w-[120rem] mx-auto mt-2 px-4 md:px-8 flex flex-col gap-8">
       <div class="bg-surface-1 border-l-4 border-quest rounded-control px-6 py-[1.125rem] flex flex-col gap-2 text-base leading-[1.55] text-subtext">
@@ -34,7 +34,12 @@
       <section v-for="group in groups" :key="group.title" class="bg-surface rounded-panel p-4 md:p-8 flex flex-col gap-[1.125rem]">
         <h2 class="text-3xl font-bold leading-[1.17] text-white">{{ $t(group.title) }}</h2>
         <div class="overflow-x-auto">
-          <table class="w-full rounded-table">
+          <!-- Fixed columns so every group's table lines up, whatever its endpoint names -->
+          <table class="w-full rounded-table table-fixed">
+            <colgroup>
+              <col class="w-[40%]">
+              <col v-for="plan in plans" :key="plan.key">
+            </colgroup>
             <thead>
               <tr>
                 <th class="text-left">{{ $t('Endpoint') }}</th>

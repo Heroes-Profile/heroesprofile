@@ -21,6 +21,7 @@
     :analytics="{{ json_encode($analytics) }}"
     :analyticsnotice="{{ json_encode(session('analytics_status')) }}"
     :analyticserror="{{ json_encode($errors->first('analytics')) }}"
+    :change-emails="{{ json_encode($changeEmails) }}"
   >
   </api-account>
 @endsection

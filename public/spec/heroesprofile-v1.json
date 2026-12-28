@@ -274,6 +274,27 @@
                         "description": "Include mirror matches."
                     },
                     {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
+                    },
+                    {
                         "name": "group_by_map",
                         "in": "query",
                         "required": false,
@@ -750,6 +771,27 @@
                             ]
                         },
                         "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "group_by_map",
@@ -2137,6 +2179,27 @@
                         "description": "Include mirror matches."
                     },
                     {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
+                    },
+                    {
                         "name": "mode",
                         "in": "query",
                         "required": false,
@@ -2541,6 +2604,27 @@
                             ]
                         },
                         "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "group_by_map",
@@ -3137,6 +3221,21 @@
                         "example": "Storm League"
                     },
                     {
+                        "name": "region",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Region, by name or id — `NA` and `1` both work. NA/1, EU/2, KR/3, CN/5.",
+                        "example": "NA"
+                    },
+                    {
                         "name": "hero",
                         "in": "query",
                         "required": true,
@@ -3162,6 +3261,21 @@
                         "example": "Alterac Pass"
                     },
                     {
+                        "name": "hero_level",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Hero level band, not a level. One of the band codes — see Variables. Every code must be recognised.",
+                        "example": "25"
+                    },
+                    {
                         "name": "league_tier",
                         "in": "query",
                         "required": false,
@@ -3174,6 +3288,82 @@
                         "style": "form",
                         "explode": false,
                         "description": "Player league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "hero_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Hero league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "role_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Role league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "map_league_tier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Map league tier id. Every id must be recognised."
+                    },
+                    {
+                        "name": "mirror",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "0",
+                                "1"
+                            ]
+                        },
+                        "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "group_by_map",
@@ -5121,6 +5311,27 @@
                         "description": "Include mirror matches."
                     },
                     {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
+                    },
+                    {
                         "name": "selectedtalents[1]",
                         "in": "query",
                         "required": false,
@@ -6007,6 +6218,27 @@
                         "example": "Alterac Pass"
                     },
                     {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
+                    },
+                    {
                         "name": "selectedtalents[1]",
                         "in": "query",
                         "required": false,
@@ -6766,6 +6998,27 @@
                             ]
                         },
                         "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "statfilter",
@@ -7757,6 +8010,27 @@
                             ]
                         },
                         "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "statfilter",
@@ -60448,6 +60722,27 @@
                             ]
                         },
                         "description": "Include mirror matches."
+                    },
+                    {
+                        "name": "groupsize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "Solo",
+                                    "Duo",
+                                    "3 Players",
+                                    "4 Players",
+                                    "5 Players"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Party sizes to report on, comma-separated for several. Omit for every game regardless of party size, which is also the only form carrying ban and win rate change data."
                     },
                     {
                         "name": "statfilter",

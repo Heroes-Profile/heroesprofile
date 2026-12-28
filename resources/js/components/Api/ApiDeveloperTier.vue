@@ -1,8 +1,11 @@
 <template>
   <div>
-    <page-heading :infoText1="infoText" heading="Developer Tier Request"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[62.5rem] mx-auto">
+      <page-heading :subheading="infoText" heading="Developer Tier Request"></page-heading>
+    </div>
 
-    <div class="mx-auto max-w-[62.5rem] p-4">
+    <div class="mx-auto max-w-[62.5rem] p-4 md:px-8">
       <div class="bg-lighten p-6 mb-8">
         <p class="mb-4">
           {{ $t('Thanks for your interest in the Developer Tier. Email us at') }}

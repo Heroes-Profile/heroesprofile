@@ -110,7 +110,7 @@ class AdminConsoleController extends Controller
                 // like an http(s) address, and shows it as text otherwise.
                 'website' => $account->website,
                 'project_name' => $account->project_name,
-                'project_description' => $account->project_description,
+                'project_description' => StandingText::html($account->project_description),
                 'project_updated_at' => $account->project_updated_at?->toDateTimeString(),
                 'migrated' => $account->hasMigrated(),
                 'test_mode' => $account->inTestMode(),
@@ -943,7 +943,7 @@ class AdminConsoleController extends Controller
             'flag' => $row->flag,
             'granted' => $row->granted,
             'project_name' => $row->project_name,
-            'project_description' => $row->project_description,
+            'project_description' => StandingText::html($row->project_description),
             'project_updated_at' => $row->project_updated_at?->toDateTimeString(),
             'notes' => $row->notes,
             'by' => $actors[$row->performed_by] ?? null,

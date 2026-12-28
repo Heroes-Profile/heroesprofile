@@ -1,8 +1,11 @@
 <template>
   <div>
-    <page-heading :infoText1="infoText" heading="Admin"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[100rem] mx-auto">
+      <page-heading :subheading="infoText" heading="Admin"></page-heading>
+    </div>
 
-    <div class="mx-auto max-w-[100rem] p-4">
+    <div class="mx-auto max-w-[100rem] p-4 md:px-8">
       <a href="/Api/Admin/Database" class="link-more mb-4">{{ $t('Database VM') }}</a>
       <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
       <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
@@ -246,6 +249,72 @@
 
       <div id="admin-detail-pending"></div>
 
+      <!-- Change log entries not emailed yet: a test copy to you, then Send to everyone opted in -->
+      <api-admin-card :title="$t('Change Emails')" storage-key="change-emails" tight>
+        <template v-if="changeEmails">
+          <p class="text-sm text-gray-medium mb-4">
+            {{ $t('Changes in config/api_changelog.php that have not been emailed yet. Send test email mails you the email with all of them, and who gets what at the bottom; nothing is recorded as sent. Send mails everyone opted in who has a plan, each only the changes for their endpoints.') }}
+          </p>
+
+          <!-- Once only: every account with plan access hears about the opt-in, with the changes that may need work on their side -->
+          <div v-if="!changeEmails.announcement.sent" class="bg-surface-1 rounded-control px-5 py-4 mb-6">
+            <h3 class="text-lg font-bold mb-2">{{ $t('Launch announcement') }}</h3>
+            <p class="text-sm text-gray-medium mb-3">
+              {{ $t('Tells every account with a plan (:count) about the change emails, with these changes. Sending it records changes 1–:covers as sent, so they never go out in a change email.', { count: changeEmails.announcement.recipients, covers: changeEmails.announcement.covers }) }}
+            </p>
+            <api-change-list :entries="changeEmails.announcement.entries" class="mb-4"></api-change-list>
+            <div class="flex flex-wrap items-center gap-3">
+              <custom-button @click="testAnnouncement" :text="changeEmailBusy === 'announcement-test' ? 'Sending…' : 'Send test announcement'" :alt="'Email yourself the announcement'" :size="'small'" :ignoreclick="true" :disabled="!!changeEmailBusy"></custom-button>
+              <custom-button @click="sendAnnouncement" :text="changeEmailBusy === 'announcement' ? 'Starting…' : 'Send announcement'" :alt="'Email every account with a plan'" :size="'small'" color="teal" :ignoreclick="true" :disabled="!!changeEmailBusy || !changeEmails.announcement.recipients"></custom-button>
+            </div>
+          </div>
+
+          <p v-if="!changeEmails.unsent.length" class="text-sm text-gray-medium mb-4">{{ $t('Nothing to send: every change has been emailed.') }}</p>
+
+          <template v-else>
+            <p class="text-sm mb-4">
+              {{ $t(':recipients accounts would get it. :nothing opted in but none of their endpoints changed; :noplan opted in but have no plan.', { recipients: changeEmails.recipients, nothing: changeEmails.nothing_matching, noplan: changeEmails.no_plan }) }}
+            </p>
+            <div class="bg-surface-1 rounded-control px-5 py-4 mb-4">
+              <api-change-list :entries="changeEmails.unsent"></api-change-list>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mb-2">
+              <custom-button @click="testChangeEmail" :text="changeEmailBusy === 'test' ? 'Sending…' : 'Send test email'" :alt="'Email yourself a test copy'" :size="'small'" :ignoreclick="true" :disabled="!!changeEmailBusy"></custom-button>
+              <custom-button @click="sendChangeEmail" :text="changeEmailBusy === 'send' ? 'Starting…' : 'Send'" :alt="'Email everyone opted in'" :size="'small'" color="teal" :ignoreclick="true" :disabled="!!changeEmailBusy || !changeEmails.recipients"></custom-button>
+            </div>
+          </template>
+
+          <p v-if="changeEmailMessage" class="text-sm text-lteal mb-2">{{ changeEmailMessage }}</p>
+          <p v-if="changeEmailError" class="text-sm text-red mb-2">{{ changeEmailError }}</p>
+
+          <template v-if="changeEmails.sends.length">
+            <h3 class="text-lg font-bold mt-4 mb-2">{{ $t('Recent sends') }}</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full rounded-table">
+                <thead>
+                  <tr>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Started') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Kind') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Changes') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('Sent to') }}</th>
+                    <th class="py-2 px-3 text-left text-sm">{{ $t('By') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in changeEmails.sends" :key="row.id">
+                    <td class="py-2 px-3">{{ $formatDate(row.created_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</td>
+                    <td class="py-2 px-3">{{ row.kind }}</td>
+                    <td class="py-2 px-3">{{ row.entries }}</td>
+                    <td class="py-2 px-3">{{ row.sent_at ? row.recipients : $t('Sending…') }}</td>
+                    <td class="py-2 px-3">{{ row.by || '' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
+      </api-admin-card>
+
       <!-- Opens under the card it was clicked from; falls back here if that row is gone. -->
       <Teleport v-if="detail" :to="detailTarget" :disabled="!detailTarget" defer>
         <api-admin-card ref="detail" :title="detail.account.email" storage-key="account" tight>
@@ -287,7 +356,7 @@
                   <template v-if="detail.account.project_name">
                     <strong>{{ detail.account.project_name }}</strong>
                     <span class="text-sm text-gray-medium">{{ $t('— updated :project_updated_at', { project_updated_at: $formatDate(detail.account.project_updated_at, { dateStyle: 'medium', timeStyle: 'short' }) }) }}</span>
-                    <p class="text-sm whitespace-pre-line mt-1">{{ detail.account.project_description }}</p>
+                    <div class="text-sm mt-1 standing-text" v-html="detail.account.project_description"></div>
                   </template>
                   <template v-else>{{ $t('Not described') }}</template>
                 </td>
@@ -535,7 +604,7 @@
                 <td class="py-2 px-3">
                   <template v-if="row.project_name || row.project_description">
                     <strong v-if="row.project_name">{{ row.project_name }}</strong>
-                    <div class="whitespace-pre-line">{{ row.project_description }}</div>
+                    <div class="standing-text" v-html="row.project_description"></div>
                     <div v-if="row.project_updated_at" class="text-sm text-gray-medium">{{ $t('Description last edited :project_updated_at', { project_updated_at: $formatDate(row.project_updated_at, { dateStyle: 'medium', timeStyle: 'short' }) }) }}</div>
                   </template>
                   <span v-else class="text-gray-medium">{{ $t('No description') }}</span>
@@ -832,6 +901,10 @@ export default {
   },
   data(){
     return {
+      changeEmails: null,
+      changeEmailBusy: null,
+      changeEmailMessage: null,
+      changeEmailError: null,
       infoText: "Look up an account, grant comped access, and see what subscriptions have moved recently.",
       term: '',
       results: [],
@@ -969,6 +1042,7 @@ export default {
     this.loadUsage();
     this.loadPending();
     this.loadActivity();
+    this.loadChangeEmails();
   },
   methods: {
     formatNumber,
@@ -981,6 +1055,79 @@ export default {
         this.usage = response.data.usage;
       } catch (error) {
         // As with metrics.
+      }
+    },
+    async loadChangeEmails(){
+      try {
+        const response = await this.$axios.get('/api/v1/admin/change-emails');
+        this.changeEmails = response.data;
+      } catch (error) {
+        // As with metrics.
+      }
+    },
+    async testChangeEmail(){
+      // custom-button passes clicks through while disabled
+      if(this.changeEmailBusy) return;
+      this.changeEmailBusy = 'test';
+      this.changeEmailMessage = null;
+      this.changeEmailError = null;
+      try {
+        const response = await this.$axios.post('/api/v1/admin/change-emails/test');
+        this.changeEmailMessage = this.$t('Test email sent to :email.', { email: response.data.sent_to });
+      } catch (error) {
+        this.changeEmailError = error.response?.data?.error || this.$t('Could not send the test email.');
+      } finally {
+        this.changeEmailBusy = null;
+      }
+    },
+    async sendChangeEmail(){
+      if(this.changeEmailBusy || !this.changeEmails.recipients) return;
+      if(!confirm(this.$t('Email :count accounts about :changes changes? This cannot be undone.', { count: this.changeEmails.recipients, changes: this.changeEmails.unsent.length }))){
+        return;
+      }
+      this.changeEmailBusy = 'send';
+      this.changeEmailMessage = null;
+      this.changeEmailError = null;
+      try {
+        const response = await this.$axios.post('/api/v1/admin/change-emails/send');
+        this.changeEmails = response.data;
+        this.changeEmailMessage = this.$t('Sending. It shows under Recent sends once done.');
+      } catch (error) {
+        this.changeEmailError = error.response?.data?.error || this.$t('Could not start the send. Nothing was sent.');
+      } finally {
+        this.changeEmailBusy = null;
+      }
+    },
+    async testAnnouncement(){
+      if(this.changeEmailBusy) return;
+      this.changeEmailBusy = 'announcement-test';
+      this.changeEmailMessage = null;
+      this.changeEmailError = null;
+      try {
+        const response = await this.$axios.post('/api/v1/admin/change-emails/announcement/test');
+        this.changeEmailMessage = this.$t('Test email sent to :email.', { email: response.data.sent_to });
+      } catch (error) {
+        this.changeEmailError = error.response?.data?.error || this.$t('Could not send the test email.');
+      } finally {
+        this.changeEmailBusy = null;
+      }
+    },
+    async sendAnnouncement(){
+      if(this.changeEmailBusy || !this.changeEmails.announcement.recipients) return;
+      if(!confirm(this.$t('Email the launch announcement to :count accounts? It can only be sent once.', { count: this.changeEmails.announcement.recipients }))){
+        return;
+      }
+      this.changeEmailBusy = 'announcement';
+      this.changeEmailMessage = null;
+      this.changeEmailError = null;
+      try {
+        const response = await this.$axios.post('/api/v1/admin/change-emails/announcement/send');
+        this.changeEmails = response.data;
+        this.changeEmailMessage = this.$t('Sending. It shows under Recent sends once done.');
+      } catch (error) {
+        this.changeEmailError = error.response?.data?.error || this.$t('Could not start the send. Nothing was sent.');
+      } finally {
+        this.changeEmailBusy = null;
       }
     },
     async loadPending(){

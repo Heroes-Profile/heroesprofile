@@ -5,9 +5,11 @@ use App\Http\Controllers\AnimationsController;
 use App\Http\Controllers\Api\Account\AccountController as ApiAccountController;
 use App\Http\Controllers\Api\Account\AnalyticsLinkController as ApiAnalyticsLinkController;
 use App\Http\Controllers\Api\Account\BillingController as ApiBillingController;
+use App\Http\Controllers\Api\Account\ChangeEmailsController as ApiChangeEmailsController;
 use App\Http\Controllers\Api\Account\PatreonLinkController as ApiPatreonLinkController;
 use App\Http\Controllers\Api\Account\TwitchController as ApiTwitchController;
 use App\Http\Controllers\Api\Admin\AdminConsoleController as ApiAdminConsoleController;
+use App\Http\Controllers\Api\Admin\ChangeEmailsAdminController as ApiChangeEmailsAdminController;
 use App\Http\Controllers\Api\Admin\DatabaseVmController as ApiDatabaseVmController;
 use App\Http\Controllers\Api\Admin\ImpersonationController as ApiImpersonationController;
 use App\Http\Controllers\Api\ApiHomeController;
@@ -337,6 +339,7 @@ Route::middleware(['logIpAndUserAgent'])->prefix('Api')->group(function () {
     Route::get('/Endpoint/Limits', fn () => redirect('/Api/EndpointLimits', 301));
 
     Route::get('/Docs', [ApiDocsController::class, 'index']);
+    Route::get('/Docs/changelog.atom', [ApiDocsController::class, 'changelogFeed']);
     Route::get('/Migrating', [ApiMigratingController::class, 'index']);
 
     // Outside the terms guard — an account being held for re-acceptance has to be
@@ -358,6 +361,15 @@ Route::middleware(['logIpAndUserAgent'])->prefix('Api')->group(function () {
     // the session.
     Route::get('/Email/Verify/{id}/{hash}', [ApiEmailVerificationController::class, 'verify'])
         ->name('api.verification.verify');
+
+    // From the change emails. Signed (checked in the controller) and outside the auth group, like email verification
+    Route::match(['get', 'post'], '/ChangeEmails/Unsubscribe/{account}', [ApiChangeEmailsController::class, 'unsubscribeLink'])
+        ->whereNumber('account')
+        ->name('api.change-emails.unsubscribe');
+
+    // Send now, from the admin's ready email. Signed (checked in the controller), no login
+    Route::match(['get', 'post'], '/ChangeEmails/Send', [ApiChangeEmailsAdminController::class, 'sendFromEmail'])
+        ->name('api.change-emails.send');
 
     Route::get('/Password/Forgot', [ApiPasswordResetController::class, 'showRequestForm']);
     Route::post('/Password/Forgot', [ApiPasswordResetController::class, 'sendResetLink'])->middleware('throttle:contact');

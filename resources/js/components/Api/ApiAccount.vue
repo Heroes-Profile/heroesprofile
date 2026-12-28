@@ -1,9 +1,13 @@
 <template>
-  <!-- As the other API pages: 60px under the nav, then the cards in one column -->
+  <!-- As Migrating: 60px under the nav, a numbered sidebar beside the cards -->
   <div class="md:pt-[3.75rem] pb-16">
-    <page-heading :infoText1="infoText" heading="Account"></page-heading>
+    <page-heading :subheading="infoText" heading="Account"></page-heading>
 
-    <div class="max-w-[75rem] mx-auto mt-2 px-4 md:px-8 flex flex-col gap-6">
+    <div class="max-w-[120rem] mx-auto mt-2 px-4 md:px-8 flex gap-8 items-start">
+    <!-- Remounted when Change emails appears, so it watches the new section -->
+    <api-on-this-page :key="projectFirst" :topics="sectionTopics"></api-on-this-page>
+
+    <div class="grow min-w-0 flex flex-col gap-6">
       <!-- Above everything else: if access has been withdrawn, nothing further down
            the page explains why the keys stopped working. -->
       <div
@@ -54,7 +58,7 @@
         </p>
       </div>
 
-      <div v-if="account.admin" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal">
+      <div v-if="account.admin" id="admin-mode" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal scroll-mt-4">
         <h2 class="text-3xl font-bold mb-3">{{ $t('Admin Mode') }} <span class="text-sm text-lteal">{{ adminMode ? $t('on') : $t('off') }}</span></h2>
         <p class="text-sm text-subtext mb-4">
           {{ $t('While on, calls ignore quota, need no key, and are not held back by migration status. Turn it off to be treated as an ordinary account — the grant stays, so you can switch back.') }}
@@ -72,7 +76,7 @@
 
       <!-- Admins see this whether or not they have migrated: admin mode ignores
            the migration gate, so the live/test switch is meaningful either way. -->
-      <div v-if="migrated || account.admin" class="bg-surface rounded-panel p-4 md:p-8">
+      <div v-if="migrated || account.admin" id="data-mode" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
         <h2 class="text-3xl font-bold mb-3">{{ $t('Data Mode') }}</h2>
 
         <template v-if="account.can_use_live_data">
@@ -99,7 +103,7 @@
         </template>
       </div>
 
-      <div v-if="!migrated" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal">
+      <div v-if="!migrated" id="activate" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-teal scroll-mt-4">
         <h2 class="text-3xl font-bold mb-3">{{ activateHeading }}</h2>
         <p class="text-sm mb-2">
           {{ $t('Your calls currently return example data. Activating switches them to real results, and every call starts counting against your weekly quota.') }}
@@ -128,7 +132,7 @@
       <div v-if="notice" class="bg-teal/20 text-white rounded px-4 py-3 mb-4">{{ notice }}</div>
       <div v-if="error" class="bg-red/20 text-white rounded px-4 py-3 mb-4">{{ error }}</div>
 
-      <div id="details" class="bg-surface rounded-panel p-4 md:p-8">
+      <div id="details" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
         <h2 class="text-3xl font-bold mb-5">{{ $t('Account Details') }}</h2>
 
         <table class="w-full rounded-table mb-6">
@@ -247,7 +251,7 @@
         <p v-if="passwordChanged" class="text-sm text-lteal mt-2">{{ $t('Password changed.') }}</p>
       </div>
 
-      <div id="project" class="bg-surface rounded-panel p-4 md:p-8" :class="{ 'border-l-4 border-yellow': projectRequired }">
+      <div id="project" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4" :class="{ 'border-l-4 border-yellow': projectRequired }">
         <h2 class="text-3xl font-bold mb-3">{{ $t('Your Project') }}</h2>
         <p v-if="projectRequired" class="mb-4">
           {{ $t('Tell us about your project to carry on using the API.') }}
@@ -269,17 +273,12 @@
           class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
 
-        <label class="block text-sm mb-1" for="project-description">
-          {{ $t('What it does, who uses it, and how it uses our data') }}
-        </label>
-        <textarea
-          id="project-description"
+        <p class="block text-sm mb-1">{{ $t('What it does, who uses it, and how it uses our data') }}</p>
+        <standing-editor
           v-model="projectDescription"
-          rows="5"
-          maxlength="2000"
+          class="project-description"
           :placeholder="$t('For example: a Discord bot for our team\'s server that posts each member\'s recent Storm League matches after they play. Around 15 users, no ads, no paid features.')"
-          class="w-full bg-field text-white rounded px-4 h-12 mb-4"
-        ></textarea>
+        ></standing-editor>
 
         <label class="block text-sm mb-1" for="project-website">{{ $t('Website (optional)') }}</label>
         <input
@@ -289,6 +288,20 @@
           placeholder="https://your-project.com"
           class="w-full bg-field text-white rounded px-4 h-12 mb-4"
         />
+
+        <!-- Asked once, with the first description; the Change emails section changes it after -->
+        <template v-if="projectFirst">
+          <div class="text-sm mb-1">{{ $t('Emails about API changes') }}</div>
+          <tab-button
+            tab1text="Opt in"
+            tab2text="Opt out"
+            tab1alt="Get an email when the API changes"
+            tab2alt="No emails about API changes"
+            :noDefault="true"
+            @tab-click="side => changeEmailsChoice = side === 'left'"
+          ></tab-button>
+          <p class="text-xs text-subtext mt-1 mb-4">{{ $t('An email when we change something you send to or get back from the API. You can change this later under Change emails on this page.') }}</p>
+        </template>
 
         <button
           @click="saveProject"
@@ -302,7 +315,81 @@
         <p v-if="projectSaved" class="text-sm text-lteal mt-2">{{ $t('Saved.') }}</p>
       </div>
 
-      <div class="bg-surface rounded-panel p-4 md:p-8">
+      <!-- Until the first project is saved, its form asks instead -->
+      <div v-if="!projectFirst" id="change-emails" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
+        <h2 class="text-3xl font-bold mb-3">{{ $t('Change emails') }}</h2>
+        <p class="text-sm text-subtext mb-4">
+          {{ $t('An email when we change something you send to or get back from the API. Changes to the API as a whole always come; the rest can be limited to the endpoints you use. Every change is also in the') }}
+          <a class="link-text" href="/Api/Docs#changelog">{{ $t('change log') }}</a>.
+        </p>
+        <!-- The choice is kept either way; the digest only goes with plan access -->
+        <p v-if="!changeEmailsState.plan_access" class="text-sm text-quest mb-4">{{ $t('Emails start once your account has a plan.') }}</p>
+
+        <tab-button
+          tab1text="On"
+          tab2text="Off"
+          tab1alt="Get an email when the API changes"
+          tab2alt="No emails about API changes"
+          :overridedefaultside="changeSubscribed ? 'left' : 'right'"
+          @tab-click="side => changeSubscribed = side === 'left'"
+        ></tab-button>
+
+        <template v-if="changeSubscribed">
+          <div class="text-sm mt-4 mb-1">{{ $t('About') }}</div>
+          <tab-button
+            tab1text="Every endpoint"
+            tab2text="Chosen endpoints"
+            tab1alt="Changes to every endpoint"
+            tab2alt="Only changes to the endpoints you pick"
+            :overridedefaultside="changeAllEndpoints ? 'left' : 'right'"
+            @tab-click="side => changeAllEndpoints = side === 'left'"
+          ></tab-button>
+
+          <div v-if="changeAllEndpoints" class="mt-4">
+            <div class="text-sm mb-2">{{ $t('Which changes') }}</div>
+            <api-change-filter v-model="changeFilter" :types="changeEmailsState.types"></api-change-filter>
+          </div>
+
+          <div v-else class="mt-4">
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              <search-input v-model="changeEndpointSearch" placeholder="Filter endpoints" class="w-full sm:w-[20rem]"></search-input>
+              <span class="text-sm text-subtext">{{ $t(':count chosen. Each gets every change until you customize it.', { count: Object.keys(changeEndpoints).length }) }}</span>
+            </div>
+            <!-- In the API docs' sections, in their order -->
+            <div class="flex flex-col gap-5 max-h-[32rem] overflow-y-auto">
+              <div v-for="group in filteredChangeEndpointGroups" :key="group.name">
+                <h3 class="pb-1.5 text-xs leading-[1.17] font-bold uppercase tracking-[0.08em] text-subtext">{{ $t(group.name) }}</h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 items-start">
+                  <div v-for="path in group.paths" :key="path" :class="changeCustomizing === path ? 'sm:col-span-2 lg:col-span-3 bg-surface-1 rounded-control p-3' : ''">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                      <label class="flex items-center gap-2">
+                        <input type="checkbox" :checked="!!changeEndpoints[path]" @change="toggleChangeEndpoint(path, $event.target.checked)" />
+                        <code class="font-mono text-white break-all">{{ path }}</code>
+                      </label>
+                      <!-- Ticked endpoints get every change until customized -->
+                      <button v-if="changeEndpoints[path]" type="button" class="link-text text-xs text-subtext hover:text-lteal" @click="changeCustomizing = changeCustomizing === path ? null : path">{{ changeFilterSummary(changeEndpoints[path]) }}</button>
+                    </div>
+                    <api-change-filter v-if="changeCustomizing === path && changeEndpoints[path]" v-model="changeEndpoints[path]" :types="changeEmailsState.types" class="mt-3"></api-change-filter>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <button
+          @click="saveChangeEmails"
+          :disabled="savingChangeEmails"
+          class="btn bg-teal hover:bg-lteal disabled:opacity-60 mt-4"
+        >
+          <span class="btn-label">{{ savingChangeEmails ? $t('Saving…') : $t('Save') }}</span>
+        </button>
+
+        <p v-if="changeEmailsError" class="text-sm text-red mt-2">{{ changeEmailsError }}</p>
+        <p v-if="changeEmailsSaved" class="text-sm text-lteal mt-2">{{ $t('Saved.') }}</p>
+      </div>
+
+      <div id="patreon" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
         <h2 class="text-3xl font-bold mb-5">{{ $t('Patreon') }}</h2>
 
         <template v-if="patreonLinked">
@@ -382,7 +469,7 @@
         </div>
       </div>
 
-      <div class="bg-surface rounded-panel p-4 md:p-8">
+      <div id="keys" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
         <h2 class="text-3xl font-bold mb-5">{{ $t('API Keys') }}</h2>
 
         <form @submit.prevent="createKey" class="flex flex-wrap gap-2 items-end mb-6">
@@ -432,7 +519,7 @@
         </table>
       </div>
 
-      <div class="bg-surface rounded-panel p-4 md:p-8">
+      <div id="usage" class="bg-surface rounded-panel p-4 md:p-8 scroll-mt-4">
         <h2 class="text-3xl font-bold mb-5">{{ $t('This Week\'s Usage') }}</h2>
         <api-usage-table :usage="usage" :compact="true"></api-usage-table>
       </div>
@@ -447,7 +534,7 @@
         :linkerror="twitcherror"
       ></api-twitch-settings>
 
-      <div v-else class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow">
+      <div v-else id="twitch" class="bg-surface rounded-panel p-4 md:p-8 border-l-4 border-yellow scroll-mt-4">
         <h2 class="text-3xl font-bold mb-3">{{ $t('Twitch Extension — Coming Soon') }}</h2>
         <p class="text-sm mb-2">
           {{ $t('Our Twitch extension is waiting on review by Twitch before it can go live. Please do not subscribe just for the extension until we announce it, or until its settings appear in this section.') }}
@@ -457,15 +544,18 @@
         </p>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue';
 import { RETURN_SECTION_KEY } from './ApiLogin.vue';
 
 export default {
   name: 'ApiAccount',
   components: {
+    StandingEditor: defineAsyncComponent(() => import('../../admin/StandingEditor.vue')),
   },
   props: {
     account: {
@@ -521,6 +611,11 @@ export default {
       type: String,
       default: null,
     },
+    // The API change email opt-in (ChangeEmailsController::section)
+    changeEmails: {
+      type: Object,
+      default: () => ({ plan_access: false, subscribed: false, all_endpoints: true, filter: null, endpoints: {}, types: [], endpoint_groups: [] }),
+    },
   },
   data(){
     return {
@@ -548,6 +643,18 @@ export default {
       savingProject: false,
       projectSaved: false,
       projectError: null,
+      projectFirst: !(this.account.project_name && this.account.project_description),
+      changeEmailsChoice: null,
+      changeEmailsState: { ...this.changeEmails },
+      changeSubscribed: this.changeEmails.subscribed,
+      changeAllEndpoints: this.changeEmails.all_endpoints,
+      changeEndpoints: this.cloneEndpointFilters(this.changeEmails.endpoints),
+      changeFilter: { ...(this.changeEmails.filter || this.allChangesFilter()) },
+      changeCustomizing: null,
+      changeEndpointSearch: '',
+      savingChangeEmails: false,
+      changeEmailsSaved: false,
+      changeEmailsError: null,
       name: this.account.name || '',
       savingName: false,
       nameSaved: false,
@@ -568,6 +675,30 @@ export default {
     }
   },
   computed: {
+    // The cards listed in the sidebar, in page order
+    sectionTopics() {
+      return [
+        this.account.admin && { id: 'admin-mode', label: 'Admin Mode' },
+        (this.migrated || this.account.admin) && { id: 'data-mode', label: 'Data Mode' },
+        !this.migrated && { id: 'activate', label: this.activateHeading },
+        { id: 'details', label: 'Account Details' },
+        { id: 'project', label: 'Your Project' },
+        !this.projectFirst && { id: 'change-emails', label: 'Change emails' },
+        { id: 'patreon', label: 'Patreon' },
+        { id: 'analytics', label: 'Player Analytics' },
+        { id: 'keys', label: 'API Keys' },
+        { id: 'usage', label: 'This Week\'s Usage' },
+        { id: 'twitch', label: 'Twitch Extension' },
+      ].filter(Boolean);
+    },
+    filteredChangeEndpointGroups() {
+      const term = this.changeEndpointSearch.trim().toLowerCase();
+      const groups = this.changeEmailsState.endpoint_groups || [];
+      if (!term) return groups;
+      return groups
+        .map(group => ({ ...group, paths: group.paths.filter(path => path.toLowerCase().includes(term)) }))
+        .filter(group => group.paths.length);
+    },
     // Accounts registered here have no old key, so there is nothing to migrate.
     activateHeading(){
       return this.account.has_legacy_token ? this.$t('Migrate Account') : this.$t('Activate Live Data');
@@ -685,11 +816,18 @@ export default {
       this.projectError = null;
       this.projectSaved = false;
 
+      if (this.projectFirst && this.changeEmailsChoice === null) {
+        this.projectError = this.$t('Choose whether to get emails about API changes.');
+        this.savingProject = false;
+        return;
+      }
+
       try {
         const response = await this.$axios.post('/api/v1/account/project', {
           project_name: this.projectName,
           project_description: this.projectDescription,
           website: this.website,
+          ...(this.projectFirst ? { change_emails: this.changeEmailsChoice } : {}),
         });
         // Echoed back so the boxes show what was actually stored, trimming included.
         this.projectName = response.data.project_name || '';
@@ -697,6 +835,10 @@ export default {
         this.website = response.data.website || '';
         this.projectRequired = false;
         this.projectSaved = true;
+        if (this.projectFirst) {
+          this.projectFirst = false;
+          this.applyChangeEmails(response.data.change_emails);
+        }
       } catch (error) {
         const errors = error.response?.data?.errors;
         this.projectError = errors
@@ -704,6 +846,61 @@ export default {
           : (error.response?.data?.error || this.$t('Could not save that. Please try again.'));
       } finally {
         this.savingProject = false;
+      }
+    },
+    allChangesFilter(){
+      return { types: [...(this.changeEmails.types || [])], breaking_only: false };
+    },
+    cloneEndpointFilters(endpoints){
+      return Object.fromEntries(Object.entries(endpoints || {}).map(([path, filter]) => [path, { types: [...filter.types], breaking_only: filter.breaking_only }]));
+    },
+    toggleChangeEndpoint(path, on){
+      const next = { ...this.changeEndpoints };
+      if (on) {
+        next[path] = this.allChangesFilter();
+      } else {
+        delete next[path];
+        if (this.changeCustomizing === path) this.changeCustomizing = null;
+      }
+      this.changeEndpoints = next;
+    },
+    // The link beside a ticked endpoint: what it gets, and opens the choice
+    changeFilterSummary(filter){
+      const all = filter.types.length === (this.changeEmailsState.types || []).length;
+      if (all && !filter.breaking_only) return this.$t('Every change · customize');
+      if (all) return this.$t('Breaking changes · customize');
+      const kinds = this.$t(':count kinds', { count: filter.types.length });
+      return (filter.breaking_only ? this.$t('Breaking, :kinds', { kinds }) : kinds) + ' · ' + this.$t('customize');
+    },
+    applyChangeEmails(state){
+      this.changeEmailsState = { ...state };
+      this.changeSubscribed = state.subscribed;
+      this.changeAllEndpoints = state.all_endpoints;
+      this.changeEndpoints = this.cloneEndpointFilters(state.endpoints);
+      this.changeFilter = { ...state.filter };
+      this.changeCustomizing = null;
+    },
+    async saveChangeEmails(){
+      this.savingChangeEmails = true;
+      this.changeEmailsError = null;
+      this.changeEmailsSaved = false;
+
+      try {
+        const response = await this.$axios.post('/api/v1/account/change-emails', {
+          subscribed: this.changeSubscribed,
+          all_endpoints: this.changeAllEndpoints,
+          filter: this.changeAllEndpoints ? this.changeFilter : null,
+          endpoints: this.changeAllEndpoints ? [] : Object.entries(this.changeEndpoints).map(([path, filter]) => ({ path, ...filter })),
+        });
+        this.applyChangeEmails(response.data);
+        this.changeEmailsSaved = true;
+      } catch (error) {
+        const errors = error.response?.data?.errors;
+        this.changeEmailsError = errors
+          ? Object.values(errors).flat()[0]
+          : (error.response?.data?.message || this.$t('Could not save that. Please try again.'));
+      } finally {
+        this.savingChangeEmails = false;
       }
     },
     // Only warnings can be dismissed. The banner clears optimistically — a failed

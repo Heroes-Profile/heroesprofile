@@ -1,8 +1,11 @@
 <template>
   <div>
-    <page-heading heading="API Terms of Service" :infoText1="infoText"></page-heading>
+    <!-- On the cards' column, so the title starts where they do -->
+    <div class="max-w-[62.5rem] mx-auto">
+      <page-heading heading="API Terms of Service" :subheading="infoText"></page-heading>
+    </div>
 
-    <div class="mx-auto max-w-[62.5rem] px-4 mt-6 pb-16">
+    <div class="mx-auto max-w-[62.5rem] px-4 md:px-8 mt-6 pb-16">
       <legal-translation-notice></legal-translation-notice>
 
       <div v-if="reviewrequired" class="bg-lighten border-l-4 border-yellow p-4 mb-8">

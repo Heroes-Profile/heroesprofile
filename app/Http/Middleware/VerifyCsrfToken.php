@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // Mail clients' one-click unsubscribe posts without a token; the signed URL is the proof
+        'Api/ChangeEmails/Unsubscribe/*',
     ];
 }
