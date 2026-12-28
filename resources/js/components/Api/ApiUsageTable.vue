@@ -70,10 +70,17 @@
         </p>
       </div>
 
-      <div v-for="group in usage" :key="group.title" class="mb-6">
+      <search-input v-if="usage.length" v-model="search" placeholder="Filter endpoints" class="w-full sm:w-[20rem] mb-4"></search-input>
+
+      <div v-for="group in filteredUsage" :key="group.title" class="mb-6">
         <h3 class="text-lteal mb-2">{{ $t(group.title) }}</h3>
 
-        <table class="w-full rounded-table">
+        <!-- Fixed columns so every group's table lines up, whatever its endpoint names -->
+        <table class="w-full rounded-table table-fixed">
+          <colgroup>
+            <col class="w-[30%]">
+            <col v-for="n in (showCost ? 5 : 4)" :key="n">
+          </colgroup>
           <thead>
             <tr>
               <th class="py-2 px-3 text-left text-sm">{{ $t('Name') }}</th>
@@ -128,7 +135,20 @@ export default {
       default: false,
     },
   },
+  data(){
+    return {
+      search: '',
+    };
+  },
   computed: {
+    // Groups keep only the endpoints whose name or path matches the filter
+    filteredUsage(){
+      const term = this.search.trim().toLowerCase();
+      if (!term) return this.usage;
+      return this.usage
+        .map(group => ({ ...group, endpoints: group.endpoints.filter(row => (row.name + ' ' + row.endpoint).toLowerCase().includes(term)) }))
+        .filter(group => group.endpoints.length);
+    },
     activeRows(){
       return this.usage
         .flatMap(group => group.endpoints)
