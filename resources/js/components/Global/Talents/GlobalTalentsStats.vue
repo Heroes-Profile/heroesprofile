@@ -106,7 +106,7 @@
             <template #right>
               <div class="ml-auto flex flex-wrap items-center gap-6">
                 <column-info :items="talentColumnInfo"></column-info>
-                <button v-if="talentbuilddata" type="button" class="text-header whitespace-nowrap link-more after:rotate-90" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}</button>
+                <custom-button v-if="talentbuilddata" color="teal" class="h-9 !py-0 text-sm font-semibold whitespace-nowrap" :alt="'Scroll To Builds'" :ignoreclick="true" @click="scrollToBuilds">{{ $t('Scroll To Builds') }}<basil-icon name="arrow" class="ml-2 rotate-90"></basil-icon></custom-button>
               </div>
             </template>
             <compact-talent-grid :talent-data="talentdetaildata" :hero="selectedHero" :stat-columns="statColumns" :layout-style="talentstatsstyle"></compact-talent-grid>
