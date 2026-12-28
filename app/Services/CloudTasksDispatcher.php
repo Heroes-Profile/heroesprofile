@@ -101,8 +101,10 @@ class CloudTasksDispatcher
      * (Cloud Run checks the audience against its own URL) passes that service's URL.
      *
      * @param  array<string, mixed>  $body
+     * @param  int  $deadlineSeconds  How long Cloud Tasks waits for the handler before calling it failed and retrying
+     *                                (15 s to 30 min)
      */
-    public function dispatchHttp(string $url, array $body, string $queue, ?\DateTimeInterface $notBefore = null, ?string $audience = null): void
+    public function dispatchHttp(string $url, array $body, string $queue, ?\DateTimeInterface $notBefore = null, ?string $audience = null, int $deadlineSeconds = 60): void
     {
         $projectId = config('global.cloud_tasks.project_id');
         $location = config('global.cloud_tasks.location');
@@ -126,7 +128,7 @@ class CloudTasksDispatcher
                     'audience' => $audience,
                 ]),
             ]),
-            'dispatch_deadline' => new Duration(['seconds' => 60]),
+            'dispatch_deadline' => new Duration(['seconds' => $deadlineSeconds]),
         ]);
 
         if ($notBefore !== null) {

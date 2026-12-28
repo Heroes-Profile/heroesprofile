@@ -42,6 +42,8 @@ class ChangeEmailSender
                 url: ($handler['scheme'] ?? 'https').'://'.($handler['host'] ?? '').'/api/v1/internal/api-changelog/send',
                 body: ['send_id' => $send->id],
                 queue: (string) config('global.cloud_tasks.queue'),
+                // Two emails per recipient (theirs and the admin copy) outran the default 60 s; Cloud Tasks' maximum
+                deadlineSeconds: 1800,
             );
         } catch (Throwable $e) {
             $send->delete();
