@@ -113,6 +113,9 @@ class ReplayUploadService
     /** Seconds apart two copies of one game can end, each player's clock being its own. */
     private const SAME_GAME_DATE_WINDOW = 5;
 
+    /** How long a file's date lookup is kept, so resending it never reaches the parser again. */
+    private const DATE_CACHE_SECONDS = 7 * 86400;
+
     public function __construct(private readonly ReplayParserClient $parser) {}
 
     /**
@@ -378,6 +381,43 @@ class ReplayUploadService
     public function isParsed(int $replayID): bool
     {
         return $replayID > 0 && ReplayFingerprint::where('replayID', $replayID)->where('parsed', 1)->where('valid', 1)->exists();
+    }
+
+    /**
+     * When the game ended (UTC, ISO 8601), for the web uploader to put files with no date in their
+     * name in order. Records nothing, so the file's real upload later is handled as usual.
+     */
+    public function gameDateOf(UploadedFile $file): ?string
+    {
+        $key = 'replay_date|'.hash_file('sha256', $file->getRealPath());
+
+        // Wrapped, since a cached null would read as a miss. Unreadable files are kept too.
+        $cached = Cache::get($key);
+        if (is_array($cached)) {
+            return $cached['game_date'];
+        }
+
+        try {
+            $parsed = $this->fingerprintOf($file);
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
+
+        // A parser or network fault isn't kept: the same file can be tried again.
+        if (! isset($parsed['fingerprint']) && ($parsed['retryable'] ?? false)) {
+            return null;
+        }
+
+        $timestamp = isset($parsed['fingerprint']) && is_string($parsed['game_date'] ?? null)
+            ? strtotime($parsed['game_date'])
+            : false;
+        $gameDate = $timestamp === false ? null : gmdate('Y-m-d\TH:i:s\Z', $timestamp);
+
+        Cache::put($key, ['game_date' => $gameDate], self::DATE_CACHE_SECONDS);
+
+        return $gameDate;
     }
 
     /**

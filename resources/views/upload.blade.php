@@ -23,6 +23,7 @@
 @section('content')
   <replay-uploader
     :upload-url="'{{ $uploadUrl }}'"
+    :date-url="'{{ $dateUrl }}'"
     :max-bytes="{{ $maxBytes }}"
   ></replay-uploader>
 @endsection

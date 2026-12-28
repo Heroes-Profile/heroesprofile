@@ -99,6 +99,7 @@ export default {
   name: 'ReplayUploadDropzone',
   props: {
     uploadUrl: String,
+    dateUrl: String,
     maxBytes: Number,
     newTab: Boolean,
   },
@@ -147,9 +148,16 @@ export default {
       this.enqueue(Array.from(event.dataTransfer.files || []));
     },
 
-    enqueue(selected) {
+    async enqueue(selected) {
       const replays = selected.filter(file => file.name.toLowerCase().endsWith('.stormreplay'));
       this.ignoredCount += selected.length - replays.length;
+
+      // Oldest game first, so a first upload builds the player's history in order
+      const played = new Map();
+      for (const file of replays) {
+        played.set(file, await this.playedAt(file));
+      }
+      replays.sort((a, b) => played.get(a) - played.get(b));
 
       replays.forEach(file => {
         const tooLarge = file.size > this.maxBytes;
@@ -171,6 +179,32 @@ export default {
       });
 
       this.run();
+    },
+
+    // When the game was played, in ms: the date the game puts in the file name (local time),
+    // else the parser's, else when the file was last written.
+    async playedAt(file) {
+      const named = file.name.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})\.(\d{2})\.(\d{2})/);
+      if (named) {
+        const [, year, month, day, hour, minute, second] = named.map(Number);
+        return new Date(year, month - 1, day, hour, minute, second).getTime();
+      }
+
+      if (this.dateUrl && file.size <= this.maxBytes) {
+        try {
+          const body = new FormData();
+          body.append('file', file);
+          const response = await this.$axios.post(this.dateUrl, body);
+          const parsed = Date.parse(response.data && response.data.game_date);
+          if (!Number.isNaN(parsed)) {
+            return parsed;
+          }
+        } catch (error) {
+          // Falls back to the file's own date
+        }
+      }
+
+      return file.lastModified;
     },
 
     async run() {

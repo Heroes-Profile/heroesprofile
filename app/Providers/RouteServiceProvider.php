@@ -32,6 +32,7 @@ class RouteServiceProvider extends ServiceProvider
     public const UPLOADER_ROUTES = [
         'api.external.upload',
         'api.external.replays.fingerprint',
+        'api.external.replays.date',
         'api.external.replays.parsed',
         'api.external.prematch',
         'api.external.prematch.mode',
@@ -89,6 +90,11 @@ class RouteServiceProvider extends ServiceProvider
 
         RateLimiter::for('replay-fingerprints', function (Request $request) {
             return Limit::perMinute(config('api.rate_limits.uploader.fingerprints_per_minute'))
+                ->by(ClientIpService::getClientIp($request));
+        });
+
+        RateLimiter::for('replay-date', function (Request $request) {
+            return Limit::perMinute(config('api.rate_limits.uploader.date_per_minute'))
                 ->by(ClientIpService::getClientIp($request));
         });
 

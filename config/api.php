@@ -190,6 +190,7 @@ return [
             'upload_per_minute' => 60,
             'upload_per_day' => 20000,
             'fingerprints_per_minute' => 5000,
+            'date_per_minute' => 60,
             'parsed_per_minute' => 60,
             'prematch_per_minute' => 120,
             // A Storm League game sends a handful of requests (one per frame), and an hour of play is two

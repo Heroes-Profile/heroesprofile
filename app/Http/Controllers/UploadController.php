@@ -18,6 +18,7 @@ class UploadController extends Controller
         return view('upload')->with([
             'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             'uploadUrl' => $this->uploadUrl(self::SOURCE),
+            'dateUrl' => $this->dateUrl(),
             // Same ceiling the endpoint enforces, so the page can reject a file
             // before spending a request on it.
             'maxBytes' => ReplayUploadService::MAX_BYTES,
@@ -39,6 +40,7 @@ class UploadController extends Controller
         return response()
             ->view('upload-embed', [
                 'uploadUrl' => $this->uploadUrl($source),
+                'dateUrl' => $this->dateUrl(),
                 'maxBytes' => ReplayUploadService::MAX_BYTES,
             ])
             ->header('Content-Security-Policy', 'frame-ancestors *');
@@ -64,5 +66,10 @@ class UploadController extends Controller
     private function uploadUrl(string $source): string
     {
         return '/'.trim((string) config('api.path'), '/').'/upload/heroesprofile/'.$source;
+    }
+
+    private function dateUrl(): string
+    {
+        return '/'.trim((string) config('api.path'), '/').'/replays/date';
     }
 }
