@@ -5,12 +5,23 @@
       <page-heading :subheading="infoText" heading="Admin"></page-heading>
     </div>
 
-    <div class="mx-auto max-w-[100rem] p-4 md:px-8">
+    <!-- As Account and Migrating: a numbered sidebar beside the cards -->
+    <div class="mx-auto max-w-[120rem] p-4 md:px-8 flex gap-8 items-start">
+    <api-on-this-page :topics="sectionTopics"></api-on-this-page>
+
+    <div class="grow min-w-0">
       <a href="/Api/Admin/Database" class="link-more mb-4">{{ $t('Database VM') }}</a>
       <div v-if="error" class="bg-red p-3 mb-4">{{ error }}</div>
       <div v-if="notice" class="bg-teal p-3 mb-4">{{ notice }}</div>
 
-      <api-admin-card :title="$t('At a Glance')" storage-key="glance">
+      <!-- Change emails waiting: the card is further down, so this takes you there -->
+      <button v-if="changeEmailsWaiting" type="button" class="w-full text-left bg-surface-1 hover:bg-surface-2 border-l-4 border-yellow rounded-control px-5 py-3 mb-4 flex items-center gap-3 transition-colors" @click="goToChangeEmails">
+        <basil-icon name="info" class="text-lg text-yellow shrink-0"></basil-icon>
+        <span class="flex-1">{{ changeEmailsWaiting }}</span>
+        <span class="text-sm text-lteal whitespace-nowrap">{{ $t('Go to Change Emails') }}</span>
+      </button>
+
+      <api-admin-card id="admin-glance" class="scroll-mt-4" :title="$t('At a Glance')" storage-key="glance">
 
         <div v-if="metrics" class="flex flex-wrap gap-6 text-sm">
           <div>
@@ -29,6 +40,12 @@
             <div class="text-2xl">{{ metrics.active_subscribers }}</div>
             <div class="text-gray-medium">{{ $t('Active subscribers') }}</div>
           </div>
+          <!-- Stripe subscribers plus Patreon pledges with API access and comped access; one account can have several -->
+          <div v-if="metrics.plan_access">
+            <div class="text-2xl">{{ metrics.plan_access.total }}</div>
+            <div class="text-gray-medium">{{ $t('With plan access') }}</div>
+            <div class="text-xs text-gray-medium">{{ $t(':stripe Stripe · :patreon Patreon · :comped comped', { stripe: metrics.plan_access.stripe, patreon: metrics.plan_access.patreon, comped: metrics.plan_access.comped }) }}</div>
+          </div>
           <div>
             <div class="text-2xl">${{ metrics.mrr }}</div>
             <div class="text-gray-medium">{{ $t('Monthly revenue') }}</div>
@@ -42,7 +59,7 @@
         <p v-else class="text-sm text-gray-medium">{{ $t('Loading.') }}</p>
       </api-admin-card>
 
-      <api-admin-card :title="$t('Find an Account')" storage-key="search">
+      <api-admin-card id="admin-search" class="scroll-mt-4" :title="$t('Find an Account')" storage-key="search">
 
         <div class="flex flex-wrap gap-2 mb-4">
           <input
@@ -90,7 +107,7 @@
         </p>
       </api-admin-card>
 
-      <api-admin-card :title="$t('Trace a Marked Value')" storage-key="trace" tight>
+      <api-admin-card id="admin-trace" class="scroll-mt-4" :title="$t('Trace a Marked Value')" storage-key="trace" tight>
         <p class="text-sm text-gray-medium mb-4">
           {{ $t('Which marked account was sent a number seen elsewhere. Enter the hero, talent or map, and the value as they show it — 57.1 also finds 57.11 for a site that rounds. Kept 90 days.') }}
         </p>
@@ -153,7 +170,7 @@
 
       <div id="admin-detail-trace"></div>
 
-      <api-admin-card :title="$t('Usage This Window')" storage-key="usage" tight>
+      <api-admin-card id="admin-usage" class="scroll-mt-4" :title="$t('Usage This Window')" storage-key="usage" tight>
         <p class="text-sm text-gray-medium mb-4">
           {{ $t('Each account\'s current 7-day window, summed across endpoints. Cost is an upper-bound estimate.') }}
         </p>
@@ -202,7 +219,7 @@
 
       <div id="admin-detail-usage"></div>
 
-      <api-admin-card :title="$t('Awaiting Approval')" storage-key="pending" tight>
+      <api-admin-card id="admin-pending" class="scroll-mt-4" :title="$t('Awaiting Approval')" storage-key="pending" tight>
         <p class="text-sm text-gray-medium mb-4">
           {{ $t('Accounts with access that have never been approved, or whose project description changed after their last approval. Click one to open it.') }}
         </p>
@@ -250,7 +267,7 @@
       <div id="admin-detail-pending"></div>
 
       <!-- Change log entries not emailed yet: a test copy to you, then Send to everyone opted in -->
-      <api-admin-card :title="$t('Change Emails')" storage-key="change-emails" tight>
+      <api-admin-card id="admin-change-emails" ref="changeEmailsCard" class="scroll-mt-4" :title="$t('Change Emails')" storage-key="change-emails" tight>
         <template v-if="changeEmails">
           <p class="text-sm text-gray-medium mb-4">
             {{ $t('Changes in config/api_changelog.php that have not been emailed yet. Send test email mails you the email with all of them, and who gets what at the bottom; nothing is recorded as sent. Send mails everyone opted in who has a plan, each only the changes for their endpoints.') }}
@@ -854,11 +871,11 @@
         </api-admin-card>
       </Teleport>
 
-      <api-admin-twitch></api-admin-twitch>
+      <div id="admin-twitch" class="scroll-mt-4"><api-admin-twitch></api-admin-twitch></div>
 
-      <api-admin-polls></api-admin-polls>
+      <div id="admin-polls" class="scroll-mt-4"><api-admin-polls></api-admin-polls></div>
 
-      <api-admin-card :title="$t('Recent Subscription Activity')" storage-key="activity">
+      <api-admin-card id="admin-activity" class="scroll-mt-4" :title="$t('Recent Subscription Activity')" storage-key="activity">
 
         <p v-if="!activity.length" class="text-sm text-gray-medium">{{ $t('Nothing yet.') }}</p>
 
@@ -885,6 +902,7 @@
           </table>
         </div>
       </api-admin-card>
+    </div>
     </div>
   </div>
 </template>
@@ -972,6 +990,30 @@ export default {
     },
   },
   computed: {
+    sectionTopics(){
+      return [
+        { id: 'admin-glance', label: 'At a Glance' },
+        { id: 'admin-search', label: 'Find an Account' },
+        { id: 'admin-trace', label: 'Trace a Marked Value' },
+        { id: 'admin-usage', label: 'Usage This Window' },
+        { id: 'admin-pending', label: 'Awaiting Approval' },
+        { id: 'admin-change-emails', label: 'Change Emails' },
+        { id: 'admin-twitch', label: 'Twitch Extension Channels' },
+        { id: 'admin-polls', label: 'Community Polls' },
+        { id: 'admin-activity', label: 'Recent Subscription Activity' },
+      ];
+    },
+    // The notice at the top: what's waiting to be emailed, if anything
+    changeEmailsWaiting(){
+      const state = this.changeEmails;
+      if(!state) return null;
+      const announcement = state.announcement && !state.announcement.sent;
+      const count = state.unsent.length;
+      if(announcement && count) return this.$t('Waiting to be emailed: the launch announcement and :count API changes.', { count });
+      if(announcement) return this.$t('Waiting to be emailed: the launch announcement.');
+      if(count) return this.$t('Waiting to be emailed: :count API changes.', { count });
+      return null;
+    },
     linkableWebsite(){
       const website = this.detail?.account?.website;
 
@@ -1056,6 +1098,10 @@ export default {
       } catch (error) {
         // As with metrics.
       }
+    },
+    goToChangeEmails(){
+      this.$refs.changeEmailsCard?.open();
+      this.$nextTick(() => document.getElementById('admin-change-emails')?.scrollIntoView({ behavior: 'smooth' }));
     },
     async loadChangeEmails(){
       try {

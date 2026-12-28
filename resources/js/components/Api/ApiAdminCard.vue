@@ -56,6 +56,10 @@ export default {
     }
   },
   methods: {
+    // Opened from elsewhere on the page (the console's notices)
+    open(){
+      if(this.collapsed) this.toggle();
+    },
     toggle(){
       this.collapsed = !this.collapsed;
 

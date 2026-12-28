@@ -5,7 +5,6 @@ namespace App\Services\Api;
 use App\Models\Api\ApiAccount;
 use App\Models\Api\ApiChangelogSend;
 use App\Models\Api\ApiChangelogSubscription;
-use App\Models\Api\CashierSubscription;
 use App\Notifications\Api\ApiChanges;
 use App\Services\CloudTasksDispatcher;
 use App\Support\ApiChangelog;
@@ -153,31 +152,13 @@ class ChangeEmailSender
     }
 
     /**
-     * Every account with plan access, opted in or not. Narrowed first to accounts that could hold a plan (a live
-     * subscription, a Patreon link or a comped flag), then checked the way the API checks them.
+     * Every account with plan access, opted in or not.
      *
      * @return array<int, ApiAccount>
      */
     public function announcementRecipients(): array
     {
-        $subscribed = CashierSubscription::query()
-            ->where('type', ApiAccount::SUBSCRIPTION)
-            ->whereIn('stripe_status', ['active', 'trialing'])
-            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-            ->select('user_id');
-
-        return ApiAccount::query()
-            ->where(function ($query) use ($subscribed) {
-                $query->whereIn('id', $subscribed)->orWhereNotNull('patreon_accounts_id');
-
-                foreach (array_keys(config('api_plans.comped_flags', [])) as $flag) {
-                    $query->orWhere($flag, true);
-                }
-            })
-            ->get()
-            ->filter(fn (ApiAccount $account) => $this->usage->planIdsFor($account) !== [])
-            ->values()
-            ->all();
+        return $this->usage->accountsWithPlanAccess();
     }
 
     /** The announcement as accounts get it, plus who gets it at the bottom. */
