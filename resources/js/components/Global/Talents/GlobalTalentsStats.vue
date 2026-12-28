@@ -180,6 +180,7 @@
 <script>
   import CompactTalentGrid from './CompactTalentGrid.vue';
   import { scaleTableToFit } from '../../../utils/scaleTable';
+  import { TALENT_TIERS, talentLevels } from '../../../utils/talentLevels';
 
   export default {
     name: 'GlobalTalentsStats',
@@ -287,19 +288,13 @@
       window.handlesHistory = false;
     },
     computed: {
-      // Chromie's tiers are named by the levels she gets them at; the codes stay the same
+      // Unique Lvl N is named by the level the hero gets that tier at (Chromie's are earlier); the codes stay the same
       buildtypes() {
-        const chromie = this.selectedHero?.name === 'Chromie';
+        const levels = talentLevels(this.selectedHero);
         return [
           { code: 'Popular', name: 'Popular' },
           { code: 'HP Algorithm', name: 'HP Algorithm' },
-          { code: 'Unique Lvl 1', name: 'Unique Lvl 1' },
-          { code: 'Unique Lvl 4', name: chromie ? 'Unique Lvl 2' : 'Unique Lvl 4' },
-          { code: 'Unique Lvl 7', name: chromie ? 'Unique Lvl 5' : 'Unique Lvl 7' },
-          { code: 'Unique Lvl 10', name: chromie ? 'Unique Lvl 8' : 'Unique Lvl 10' },
-          { code: 'Unique Lvl 13', name: chromie ? 'Unique Lvl 11' : 'Unique Lvl 13' },
-          { code: 'Unique Lvl 16', name: chromie ? 'Unique Lvl 14' : 'Unique Lvl 16' },
-          { code: 'Unique Lvl 20', name: chromie ? 'Unique Lvl 18' : 'Unique Lvl 20' },
+          ...TALENT_TIERS.map((tier, index) => ({ code: 'Unique Lvl ' + tier, name: 'Unique Lvl ' + tier, label: this.$t('Unique Lvl :level', { level: levels[index] }) })),
         ];
       },
       // What the talent table's columns mean (column-info by the Talent stats title)
