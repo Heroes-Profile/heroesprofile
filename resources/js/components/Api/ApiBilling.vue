@@ -47,7 +47,7 @@
 
           <div class="flex flex-wrap gap-2">
             <button
-              :disabled="savingCard"
+              :disabled="savingCard || !cardFormReady"
               @click="saveCard"
               class="btn bg-blue hover:bg-lblue disabled:opacity-60"
             >
@@ -104,6 +104,11 @@
             {{ $t('Cancels on :ends_at. You keep access until then.', { ends_at: $formatDate(current.ends_at) }) }}
           </div>
         </div>
+        <div v-else-if="paymentFailed" class="mb-4 text-sm text-yellow">
+          {{ current.status === 'past_due'
+            ? $t('Your last payment failed. Update your card above and Stripe will retry it, or cancel.')
+            : $t('Your last payment failed. Cancel this subscription, then choose a plan to start again.') }}
+        </div>
         <div v-else-if="current" class="mb-4 text-sm text-subtext">
           {{ $t('Your :plan_id subscription', { plan_id: planName(current.plan_id) }) }}
           <template v-if="current.ends_at">{{ $t('ended on :ends_at.', { ends_at: $formatDate(current.ends_at) }) }}</template>
@@ -125,7 +130,7 @@
               <custom-button v-else-if="!plan.purchasable" href="/Api/DeveloperTier" text="Contact Us" alt="Contact Us" color="red" class="w-full inline-block"></custom-button>
               <button
                 v-else
-                :disabled="!card || busy || projectmissing"
+                :disabled="!card || busy || projectmissing || paymentFailed"
                 @click="subscribe(plan)"
                 class="btn bg-blue hover:bg-lblue w-full disabled:opacity-60"
               >
@@ -137,7 +142,7 @@
 
         <p v-if="!card" class="text-sm text-subtext">{{ $t('Add a card above before choosing a plan.') }}</p>
 
-        <div v-if="active && !current.on_grace_period" class="mt-4">
+        <div v-if="paymentFailed || (active && !current.on_grace_period)" class="mt-4">
           <custom-button @click="cancel" :text="'Cancel Subscription'" :alt="'Cancel subscription'" :size="'small'" :color="'red'" :ignoreclick="true"></custom-button>
         </div>
         <div v-if="active && current.on_grace_period" class="mt-4">
@@ -230,6 +235,7 @@ export default {
       invoices: [],
       showCardForm: !this.paymentmethod,
       savingCard: false,
+      cardFormReady: false,
       busy: false,
       busyText: '',
       error: null,
@@ -241,6 +247,10 @@ export default {
     // history, not a plan.
     active(){
       return !!(this.current && this.current.valid);
+    },
+    // The renewal didn't go through: no access until it is paid, and no new plan until it is cancelled
+    paymentFailed(){
+      return !this.active && !!this.current?.payment_failed;
     },
   },
   mounted(){
@@ -295,29 +305,44 @@ export default {
           },
         });
 
-        this.elements.create('payment').mount(this.$refs.paymentElement);
+        const payment = this.elements.create('payment');
+        payment.on('ready', () => { this.cardFormReady = true; });
+        payment.on('loaderror', () => { this.cardFormFailed(); });
+        payment.mount(this.$refs.paymentElement);
         this.elements.create('address', { mode: 'billing' }).mount(this.$refs.addressElement);
       } catch (error) {
-        this.error = this.$t('Could not load the payment form. Please refresh and try again.');
+        this.cardFormFailed();
       }
+    },
+    cardFormFailed(){
+      this.cardFormReady = false;
+      this.error = this.$t('Could not load the payment form. Please refresh and try again.');
+    },
+    // A Stripe form takes one card, so the next one needs a new form
+    resetElements(){
+      this.elements.getElement('payment')?.destroy();
+      this.elements.getElement('address')?.destroy();
+      this.elements = null;
+      this.cardFormReady = false;
     },
     async saveCard(){
       this.savingCard = true;
       this.error = null;
       this.notice = null;
 
-      const { setupIntent, error } = await this.stripe.confirmSetup({
-        elements: this.elements,
-        redirect: 'if_required',
-      });
-
-      if(error){
-        this.error = error.message;
-        this.savingCard = false;
-        return;
-      }
-
       try {
+        const { setupIntent, error } = await this.stripe.confirmSetup({
+          elements: this.elements,
+          redirect: 'if_required',
+        });
+
+        if(error){
+          this.error = error.message;
+          return;
+        }
+
+        this.resetElements();
+
         const response = await this.$axios.post('/api/v1/account/billing/payment-method', {
           payment_method: setupIntent.payment_method,
         });
@@ -327,9 +352,13 @@ export default {
         this.notice = this.$t('Card saved.');
       } catch (e) {
         this.error = e.response?.data?.error || this.$t('Could not save that card.');
-      }
 
-      this.savingCard = false;
+        if(!this.elements){
+          this.mountElements();
+        }
+      } finally {
+        this.savingCard = false;
+      }
     },
     async subscribe(plan){
       this.busyText = this.active
@@ -376,7 +405,9 @@ export default {
       }
     },
     async cancel(){
-      if(!confirm(this.$t('Cancel your subscription? You keep access until the end of the current period.'))){
+      if(!confirm(this.paymentFailed
+        ? this.$t('Cancel your subscription? It ends now, and Stripe stops retrying your card.')
+        : this.$t('Cancel your subscription? You keep access until the end of the current period.'))){
         return;
       }
 

@@ -16,6 +16,9 @@ abstract class TestCase extends BaseTestCase
 
     protected function setUp(): void
     {
+        // The lookups store is a file cache shared with the local site, whose real data would leak into the tests
+        $this->afterApplicationCreated(fn () => config(['cache.stores.lookups' => ['driver' => 'array']]));
+
         parent::setUp();
 
         Carbon::setTestNow(Carbon::parse(self::FROZEN_NOW, 'UTC'));

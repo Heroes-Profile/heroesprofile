@@ -388,18 +388,32 @@ class GlobalDataService
     private const RESTRICTED_KEYS_SECONDS = 300;
 
     /**
-     * Every private or banned account, keyed `blizz_id|region`, valued 'private' or
+     * Every private or banned account, keyed `blizz_id|region`, valued with the private account's id or
      * 'banned'. One cached lookup instead of a table scan per check.
      *
-     * @return array<string, string>
+     * @return array<string, int|string>
      */
     public function restrictedAccountKeys(): array
     {
-        return $this->cachedRestrictedKeys ??= Cache::memo()->remember('restricted_account_keys', self::RESTRICTED_KEYS_SECONDS, function () {
+        return $this->cachedRestrictedKeys ??= Cache::memo()->remember('restricted_account_keys_all_regions', self::RESTRICTED_KEYS_SECONDS, function () {
             $keys = [];
 
-            foreach (BattlenetAccount::without(['patreonAccount', 'userSettings'])->where('private', 1)->get(['blizz_id', 'region']) as $account) {
-                $keys[$account->blizz_id.'|'.$account->region] = 'private';
+            // Logging in replaces the account's region, so private covers every region its BattleTag has played in
+            $owners = [];
+            foreach (BattlenetAccount::without(['patreonAccount', 'userSettings'])->where('private', 1)->get(['battlenet_accounts_id', 'battletag', 'blizz_id', 'region']) as $account) {
+                $keys[$account->blizz_id.'|'.$account->region] = (int) $account->battlenet_accounts_id;
+                if ($account->battletag) {
+                    $owners[$account->battletag] = (int) $account->battlenet_accounts_id;
+                }
+            }
+
+            foreach (array_chunk(array_map('strval', array_keys($owners)), 1000) as $battletags) {
+                foreach (Battletag::whereIn('battletag', $battletags)->get(['battletag', 'blizz_id', 'region']) as $row) {
+                    // The column ignores case and accents; another player's similar name isn't this account
+                    if (isset($owners[$row->battletag])) {
+                        $keys[$row->blizz_id.'|'.$row->region] ??= $owners[$row->battletag];
+                    }
+                }
             }
 
             // After private, so an account that is both reads as banned.
@@ -424,9 +438,11 @@ class GlobalDataService
             return false;
         }
 
-        $isOwner = $viewer !== null && $viewer->blizz_id == $blizzId && $viewer->region == $region;
+        // Their current region, or another one their private account covers
+        $isOwner = $viewer !== null
+            && (($viewer->blizz_id == $blizzId && $viewer->region == $region) || $viewer->battlenet_accounts_id === $state);
 
-        return ! ($state === 'private' && $isOwner);
+        return ! ($state !== 'banned' && $isOwner);
     }
 
     /**
@@ -575,7 +591,7 @@ class GlobalDataService
     public function forgetRestrictedAccount($blizzId, $region): void
     {
         $this->cachedRestrictedKeys = null;
-        Cache::forget('restricted_account_keys');
+        Cache::forget('restricted_account_keys_all_regions');
     }
 
     /**

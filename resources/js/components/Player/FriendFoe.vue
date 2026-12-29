@@ -304,20 +304,7 @@ export default {
       return;
     }
     if(this.playerloadsetting == null || this.playerloadsetting == true || this.playerloadsetting == "true"){
-      Promise.allSettled([
-      this.getData("friend"),
-      this.getData("enemy"),
-    ]).then(results => {
-      if (results[0].status === "fulfilled") {
-        this.frienddata = results[0].value;
-      } else {
-      }
-      
-      if (results[1].status === "fulfilled") {
-        this.enemydata = results[1].value;
-      } else {
-      }
-    });
+      this.loadTables();
   }
 
 
@@ -426,6 +413,14 @@ export default {
       const term = search.trim().toLowerCase();
       return term ? rows.filter(row => row.battletag.toLowerCase().includes(term)) : rows;
     },
+    // Both tables together; getData has already handled a failed one
+    async loadTables(){
+      this.frienddata = null;
+      this.enemydata = null;
+      const [friend, enemy] = await Promise.all([this.getData('friend'), this.getData('enemy')]);
+      this.frienddata = friend;
+      this.enemydata = enemy;
+    },
     async getData(type){
       this.loadError = null;
       let cancelTokenSource;
@@ -467,7 +462,7 @@ export default {
 
         return response.data;
       } catch(error) {
-        this.loadError = this.$loadError(error, () => { this.getData('friend'); this.getData('enemy'); });
+        this.loadError = this.$loadError(error, () => this.loadTables());
       } finally {
         if (type === 'friend') {
           this.friendCancelTokenSource = null;
@@ -482,10 +477,9 @@ export default {
       }
     },
     cancelAxiosRequest() {
-      if (this.friendCancelTokenSource || this.enemyCancelTokenSource) {
-        this.friendCancelTokenSource.cancel('Request canceled by user');
-        this.enemyCancelTokenSource.cancel('Request canceled by user');
-      }
+      // The one that has finished has no token left
+      this.friendCancelTokenSource?.cancel('Request canceled by user');
+      this.enemyCancelTokenSource?.cancel('Request canceled by user');
     },
     filterData(filteredData){
       this.hero = filteredData.single["Heroes"] ? filteredData.single["Heroes"] : null;
@@ -497,24 +491,7 @@ export default {
       this.groupsize = filteredData.single["Group Size"] !== undefined ? (filteredData.single["Group Size"] && filteredData.single["Group Size"] != 'All' ? filteredData.single["Group Size"] : null) : this.groupsize;
       this.$setFilterUrl({ game_type: this.gametype, hero: this.filters.heroes.find(hero => hero.code === this.hero)?.name, map: this.gamemap, season: this.season, group_size: this.groupsize });
 
-      this.frienddata = null;
-      this.enemydata = null;
-      Promise.allSettled([
-        this.getData("friend"),
-        this.getData("enemy"),
-      ]).then(results => {
-        if (results[0].status === "fulfilled") {
-          this.frienddata = results[0].value;
-        } else {
-          console.error('Friend data retrieval failed', results[0].reason);
-        }
-        
-        if (results[1].status === "fulfilled") {
-          this.enemydata = results[1].value;
-        } else {
-          console.error('Enemy data retrieval failed', results[1].reason);
-        }
-      });
+      this.loadTables();
     },
     sortTableFriend(key) {
       if (key === this.friendSortKey) {

@@ -133,19 +133,22 @@ class HelpChatController extends Controller
             ]);
         }
 
-        if (RateLimiter::tooManyAttempts($key, $limit)) {
-            return response()->json([
-                'error' => __("You have used today's :limit questions. Try again tomorrow, or search the FAQ.", ['limit' => $limit]),
-                'remaining' => 0,
-            ], 429);
-        }
-
         // Without it the SDK would fall back to ANTHROPIC_API_KEY or a signed-in profile, outside the Help Chat workspace
         $apiKey = config('services.help_chat.anthropic_api_key');
         if (! $apiKey) {
             Log::warning('Help chat has no HEROESPROFILE_CHAT_ANTHROPIC_API_KEY');
 
             return response()->json(['error' => __('The help chat is unavailable right now. Try the FAQ instead.')], 503);
+        }
+
+        // Counted before asking, so questions sent together can't pass the limit; given back when one isn't answered
+        if (RateLimiter::hit($key, 86400) > $limit) {
+            RateLimiter::decrement($key, 86400);
+
+            return response()->json([
+                'error' => __("You have used today's :limit questions. Try again tomorrow, or search the FAQ.", ['limit' => $limit]),
+                'remaining' => 0,
+            ], 429);
         }
 
         try {
@@ -161,18 +164,20 @@ class HelpChatController extends Controller
                 outputConfig: ['effort' => 'low'],
             );
         } catch (RateLimitException $e) {
+            RateLimiter::decrement($key, 86400);
+
             return response()->json(['error' => __('The help chat is busy. Try again in a minute.')], 503);
         } catch (APIStatusException $e) {
+            RateLimiter::decrement($key, 86400);
             Log::warning('Help chat request failed', ['type' => $e->type?->value, 'message' => $e->getMessage()]);
 
             return response()->json(['error' => __('The help chat is unavailable right now. Try the FAQ instead.')], 503);
         } catch (\Throwable $e) {
+            RateLimiter::decrement($key, 86400);
             Log::warning('Help chat request failed', ['message' => $e->getMessage()]);
 
             return response()->json(['error' => __('The help chat is unavailable right now. Try the FAQ instead.')], 503);
         }
-
-        RateLimiter::hit($key, 86400);
 
         if ($response->stopReason === 'refusal') {
             $answer = __('Sorry, I can only help with questions about Heroes Profile. Try the FAQ at /FAQ or contact us at /Contact.');

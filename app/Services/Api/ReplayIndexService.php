@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\DB;
  * fetching them one at a time would cost a call each — a caller would exhaust any
  * tier long before it caught up.
  *
- * Paged by replay id rather than by offset. Ids only ever increase, so a cursor
- * cannot skip or repeat a row when new replays land between calls, which is
- * exactly what `LIMIT/OFFSET` would do here.
+ * Paged by replay id rather than by offset, so new replays landing between calls
+ * don't shift the pages. Games are stored in the order they were played, not by
+ * id, so the list stops before the first one still waiting to be processed: a
+ * caller past it would never get it.
  */
 class ReplayIndexService
 {
@@ -30,6 +31,9 @@ class ReplayIndexService
     private const ID_WINDOW = 5000;
 
     private const MAX_ID_WINDOW = 5000000;
+
+    /** How far back a waiting game holds the list, so one that never gets processed can't hold it for good */
+    private const WAITING_WINDOW = 20000;
 
     public function __construct(private readonly GlobalDataService $globalDataService) {}
 
@@ -59,18 +63,25 @@ class ReplayIndexService
         }
         $versions = SeasonGameVersion::pluck('game_version', 'id');
 
+        // Read before the games, or one stored in between would be missed
+        $maxId = $this->globalDataService->getMaxReplayId();
+        $firstWaiting = DB::table('replay_fingerprints')
+            ->where('parsed', 0)
+            ->where('replayID', '>', $maxId - self::WAITING_WINDOW)
+            ->min('replayID');
+
         // Games from hp.games, then their fingerprints from MySQL. Only games with a valid fingerprint are listed, so
         // candidates are read in batches until a page is full or they run out.
         $where = 'game_type != 0 AND is_duplicate = 0'
             .($gameTypes !== null ? ' AND game_type IN ('.AnalyticalDb::ints($gameTypes).')' : '')
             .($gameMaps !== null ? ' AND game_map IN ('.AnalyticalDb::ints($gameMaps).')' : '')
-            .($versionIds !== null ? ' AND game_version_id IN ('.AnalyticalDb::ints($versionIds).')' : '');
+            .($versionIds !== null ? ' AND game_version_id IN ('.AnalyticalDb::ints($versionIds).')' : '')
+            .($firstWaiting !== null ? ' AND replay_id < '.(int) $firstWaiting : '');
 
         $rows = collect();
         $from = $after;
         // hp.games is sorted by type, version, hero and map, so an open replay_id range reads the whole table. A bounded
         // window goes through its by_replay projection. The last window is left open, for games newer than the cached max.
-        $maxId = $this->globalDataService->getMaxReplayId();
         $window = self::ID_WINDOW;
         // A filter that matches no type, map or version lists nothing, as MySQL's empty whereIn did
         $nothing = $gameTypes === [] || $gameMaps === [] || $versionIds === [];

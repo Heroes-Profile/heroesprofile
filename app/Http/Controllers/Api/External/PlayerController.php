@@ -427,12 +427,10 @@ class PlayerController extends Controller
         }
 
         return $this->delegate($request, PlayerHeroesMapsRolesController::class, 'getData', [
-            'page' => $page,
-            'type' => $type,
             // Not optional in practice: the internal controller resolves this to
             // null when absent and then calls in_array() on it.
             'game_type' => self::DEFAULT_GAME_TYPES,
-        ], $expects);
+        ], $expects, fixed: ['page' => $page, 'type' => $type]);
     }
 
     /**
@@ -461,7 +459,6 @@ class PlayerController extends Controller
         }
 
         return $this->delegate($request, PlayerMMRController::class, 'getData', [
-            'type' => $type,
             // Scalar here, unlike the breakdown endpoints: this controller looks
             // the short name up with `where`, not `whereIn`. Absent, it resolves
             // to null and the query then matches no rows at all.
@@ -472,7 +469,7 @@ class PlayerController extends Controller
             // them on the site rather than after what they hold.
             'tableData' => 'history',
             'leagueData' => 'league_tiers',
-        ], ['history' => [], 'league_tiers' => []]);
+        ], ['history' => [], 'league_tiers' => []], ['type' => $type]);
     }
 
     public function talentBuild(Request $request): Response
@@ -498,6 +495,7 @@ class PlayerController extends Controller
      * @param  array<string, mixed>  $defaults  Internal parameters the site's own
      *                                          pages always send, defaulted here so
      *                                          a public caller need not know them.
+     * @param  array<string, mixed>  $fixed  Internal parameters the caller can't override.
      */
     private function delegate(
         Request $request,
@@ -506,7 +504,8 @@ class PlayerController extends Controller
         array $defaults = [],
         array $expects = [],
         array $rename = [],
-        ?array $whenEmpty = null
+        ?array $whenEmpty = null,
+        array $fixed = []
     ): Response {
         // Before any merge: on a GET, merge() writes into the query bag.
         $callerQuery = Arr::except($request->query(), ['api_token', 'pagination_page']);
@@ -575,7 +574,8 @@ class PlayerController extends Controller
             }
         }
 
-        $request->merge(['blizz_id' => $blizzId]);
+        // The endpoint's own settings, whatever the caller sent
+        $request->merge(['blizz_id' => $blizzId] + $fixed);
 
         if (($expects['hero'] ?? null) === 'id' && $request->filled('hero')) {
             $heroId = $this->globalDataService->getHeroes()

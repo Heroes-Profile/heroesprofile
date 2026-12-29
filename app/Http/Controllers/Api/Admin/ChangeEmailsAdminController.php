@@ -44,9 +44,13 @@ class ChangeEmailsAdminController extends Controller
         }
 
         try {
-            $sender->start(array_column($entries, 'id'), Auth::guard('api_web')->id());
+            $send = $sender->start(array_column($entries, 'id'), Auth::guard('api_web')->id());
         } catch (Throwable) {
             return response()->json(['error' => __('Could not start the send. Nothing was sent.')], 500);
+        }
+
+        if ($send === null) {
+            return response()->json(['error' => __('There are no unsent changes.')], 422);
         }
 
         return response()->json($this->state($sender));
@@ -69,9 +73,13 @@ class ChangeEmailsAdminController extends Controller
         }
 
         try {
-            $sender->start(ChangeEmailSender::announcementCovers(), Auth::guard('api_web')->id(), ApiChangelogSend::ANNOUNCEMENT);
+            $send = $sender->start(ChangeEmailSender::announcementCovers(), Auth::guard('api_web')->id(), ApiChangelogSend::ANNOUNCEMENT);
         } catch (Throwable) {
             return response()->json(['error' => __('Could not start the send. Nothing was sent.')], 500);
+        }
+
+        if ($send === null) {
+            return response()->json(['error' => __('The announcement has already been sent.')], 422);
         }
 
         return response()->json($this->state($sender));
@@ -97,8 +105,7 @@ class ChangeEmailsAdminController extends Controller
             $state = 'nothing';
         } elseif ($request->isMethod('post')) {
             try {
-                $sender->start(array_column($entries, 'id'), null);
-                $state = 'started';
+                $state = $sender->start(array_column($entries, 'id'), null) === null ? 'nothing' : 'started';
             } catch (Throwable) {
                 $state = 'failed';
             }

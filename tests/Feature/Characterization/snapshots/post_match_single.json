@@ -68,6 +68,10 @@
                     "role_change": -1.87,
                     "map_mmr": null,
                     "map_change": null,
+                    "player_rank": "Master",
+                    "hero_rank": "Platinum 1",
+                    "role_rank": "Master",
+                    "map_rank": null,
                     "score": {
                         "level": 23,
                         "takedowns": 28,
@@ -327,6 +331,10 @@
                     "role_change": -3.02,
                     "map_mmr": null,
                     "map_change": null,
+                    "player_rank": "Platinum 3",
+                    "hero_rank": "Bronze 5",
+                    "role_rank": "Platinum 2",
+                    "map_rank": null,
                     "score": {
                         "level": 23,
                         "takedowns": 28,
@@ -582,6 +590,10 @@
                     "role_change": 1.67,
                     "map_mmr": null,
                     "map_change": null,
+                    "player_rank": "Diamond 5",
+                    "hero_rank": "Silver 1",
+                    "role_rank": "Diamond 1",
+                    "map_rank": null,
                     "score": {
                         "level": 22,
                         "takedowns": 17,

@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Cashier\Exceptions\IncompletePayment;
+use Laravel\Cashier\Subscription;
 use Throwable;
 
 class BillingController extends Controller
@@ -42,6 +43,7 @@ class BillingController extends Controller
                 'stripe_price' => $subscription->stripe_price,
                 'status' => $subscription->stripe_status,
                 'valid' => $subscription->valid(),
+                'payment_failed' => $this->paymentFailed($subscription),
                 'on_grace_period' => $subscription->onGracePeriod(),
                 'ends_at' => $subscription->ends_at?->toDateString(),
                 'cancelled' => $subscription->canceled(),
@@ -129,11 +131,17 @@ class BillingController extends Controller
             // subscription while the unpaid one stays open and keeps retrying
             $existing = $account->subscription(self::SUBSCRIPTION);
 
-            if ($existing && ! $existing->ended() && $existing->hasIncompletePayment()) {
+            if ($this->paymentFailed($existing)) {
                 return response()->json([
                     'error' => $existing->pastDue()
                         ? 'Your last payment failed. Update your card below and Stripe will retry it, or cancel before starting a new plan.'
-                        : 'Your bank still needs to confirm the payment for your current subscription. Finish that first.',
+                        : 'Your last payment failed. Cancel that subscription before starting a new plan.',
+                ], 409);
+            }
+
+            if ($existing && ! $existing->ended() && $existing->incomplete()) {
+                return response()->json([
+                    'error' => 'Your bank still needs to confirm the payment for your current subscription. Finish that first.',
                 ], 409);
             }
 
@@ -171,14 +179,23 @@ class BillingController extends Controller
     {
         $account = $this->account();
 
-        if (! $account->subscribed(self::SUBSCRIPTION)) {
+        if (! $account->subscribed(self::SUBSCRIPTION) && ! $this->paymentFailed($account->subscription(self::SUBSCRIPTION))) {
             return response()->json(['error' => __('You have no active subscription.')], 404);
         }
 
         return $this->withBillingLock($account, function () use ($account, $keys) {
+            // Re-read inside the lock: a retried payment may just have gone through
+            $account->unsetRelation('subscriptions');
+            $subscription = $account->subscription(self::SUBSCRIPTION);
+
             try {
-                // At period end, so they keep access they have already paid for.
-                $account->subscription(self::SUBSCRIPTION)->cancel();
+                if ($this->paymentFailed($subscription)) {
+                    // Now, which also stops Stripe retrying the card. No credit: the period was never paid for.
+                    $subscription->noProrate()->cancelNow();
+                } else {
+                    // At period end, so they keep access they have already paid for.
+                    $subscription->cancel();
+                }
             } catch (Throwable $e) {
                 return $this->stripeError($e);
             }
@@ -209,6 +226,14 @@ class BillingController extends Controller
 
             return response()->json(['ok' => true]);
         });
+    }
+
+    /** A renewal that failed: no access, but still open in Stripe until it is paid or cancelled. */
+    private function paymentFailed(?Subscription $subscription): bool
+    {
+        return $subscription !== null
+            && ! $subscription->ended()
+            && in_array($subscription->stripe_status, ['past_due', 'unpaid'], true);
     }
 
     /**

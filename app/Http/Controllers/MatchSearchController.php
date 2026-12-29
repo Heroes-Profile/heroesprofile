@@ -420,9 +420,7 @@ class MatchSearchController extends Controller
 
     private function containsRestrictedPlayer($players): bool
     {
-        $restricted = $this->globalDataService->restrictedAccountKeys();
-
-        return $players->contains(fn ($player) => isset($restricted[$player['blizz_id'].'|'.$player['region']]));
+        return $players->contains(fn ($player) => $this->globalDataService->isRestrictedAccount($player['blizz_id'], $player['region']));
     }
 
     /**

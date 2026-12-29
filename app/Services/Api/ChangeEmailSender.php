@@ -8,6 +8,7 @@ use App\Models\Api\ApiChangelogSubscription;
 use App\Notifications\Api\ApiChanges;
 use App\Services\CloudTasksDispatcher;
 use App\Support\ApiChangelog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
@@ -22,13 +23,29 @@ class ChangeEmailSender
 
     /**
      * Records a send (so its entries stop counting as unsent and a second click finds nothing), then hands the
-     * mailing to a Cloud Task. The row is removed again if the task can't be queued.
+     * mailing to a Cloud Task. The row is removed again if the task can't be queued. One at a time, and checked again
+     * under the lock, so two sends together don't mail everyone twice.
      *
      * @param  array<int, int>  $entryIds
+     * @return ApiChangelogSend|null null when another send got there first
      *
      * @throws Throwable
      */
-    public function start(array $entryIds, ?int $performedBy, string $kind = ApiChangelogSend::DIGEST): ApiChangelogSend
+    public function start(array $entryIds, ?int $performedBy, string $kind = ApiChangelogSend::DIGEST): ?ApiChangelogSend
+    {
+        return Cache::lock('api-changelog-send', 60)->block(15, function () use ($entryIds, $performedBy, $kind) {
+            if ($kind === ApiChangelogSend::ANNOUNCEMENT) {
+                return self::announcementSent() ? null : $this->record($entryIds, $performedBy, $kind);
+            }
+
+            $unsent = array_values(array_intersect($entryIds, array_column(ApiChangelog::unsent(), 'id')));
+
+            return $unsent === [] ? null : $this->record($unsent, $performedBy, $kind);
+        });
+    }
+
+    /** @param  array<int, int>  $entryIds */
+    private function record(array $entryIds, ?int $performedBy, string $kind): ApiChangelogSend
     {
         $send = ApiChangelogSend::create([
             'kind' => $kind,

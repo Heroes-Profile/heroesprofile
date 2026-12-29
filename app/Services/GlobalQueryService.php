@@ -9,6 +9,7 @@ use App\Services\Api\ApiActiveJobLimiter;
 use App\Support\AnalyticalDb;
 use App\Support\DatabaseTimer;
 use App\Support\GlobalCacheFreshness;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\QueryException;
@@ -61,6 +62,10 @@ class GlobalQueryService
     /** How long inputs that ran past the API limit are refused without running. */
     private const TOO_LARGE_REMEMBER_SECONDS = 86400;
 
+    private const START_LOCK_SECONDS = 30;
+
+    private const START_WAIT_SECONDS = 5;
+
     public const TOO_LARGE_MESSAGE = 'This query ran past its time limit and was stopped. Narrow it'
         .' — a shorter timeframe, or fewer game types, leagues, maps or heroes — and try again.'
         .' The same request is refused for 24 hours.';
@@ -96,17 +101,112 @@ class GlobalQueryService
             }
         }
 
-        $existing = $cache->get($cacheIndexKey);
+        return $this->startOnce($cacheIndexKey, fn (array $running) => $this->acceptedResponse($running['job_id'], $running['status']), function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds, $bypassCache) {
+            if ($refusal = $this->tooLargeRefusal($cacheKey)) {
+                return $refusal;
+            }
 
-        if ($this->stillRunning($existing)) {
-            return $this->acceptedResponse($existing['job_id'], $existing['status']);
-        }
+            return app(ApiActiveJobLimiter::class)->guard(function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds, $bypassCache) {
+                $jobId = (string) Str::uuid();
 
-        if ($refusal = $this->tooLargeRefusal($cacheKey)) {
-            return $refusal;
-        }
+                $jobPayload = [
+                    'status' => 'pending',
+                    'cache_key' => $cacheKey,
+                    'handler_class' => $handlerClass,
+                    'handler_method' => $handlerMethod,
+                    'request' => $requestData,
+                    'cache_ttl_seconds' => $cacheTtlSeconds,
+                    'origin' => $this->origin(),
+                    'requester' => $this->requester(),
+                    'billed_to' => EnforceApiQuota::meteredAs(request()),
+                    'error' => null,
+                ];
 
-        return app(ApiActiveJobLimiter::class)->guard(function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds, $bypassCache) {
+                $cache->put($this->jobKey($jobId), $jobPayload, self::STATUS_TTL_SECONDS);
+                $cache->put($cacheIndexKey, [
+                    'job_id' => $jobId,
+                    'status' => 'pending',
+                ], self::STATUS_TTL_SECONDS);
+
+                try {
+                    app(CloudTasksDispatcher::class)->dispatch($jobId);
+                } catch (\Throwable $e) {
+                    $cache->forget($this->jobKey($jobId));
+                    $cache->forget($cacheIndexKey);
+                    Log::error('Failed to enqueue Cloud Task after retries', [
+                        'job_id' => $jobId,
+                        'error' => $e->getMessage(),
+                    ]);
+                    throw $e;
+                }
+
+                return [$jobId, $this->withBypassHeader($this->acceptedResponse($jobId, 'pending'), $bypassCache)];
+            });
+        });
+    }
+
+    public function dispatchAsync(
+        string $cacheKey,
+        string $handlerClass,
+        string $handlerMethod,
+        array $requestData,
+        int $cacheTtlSeconds
+    ): JsonResponse {
+        $cache = Cache::store('database');
+        $cacheIndexKey = $this->cacheIndexKey($cacheKey);
+
+        return $this->startOnce($cacheIndexKey, fn (array $running) => $this->acceptedResponse($running['job_id'], $running['status']), function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds) {
+            if ($refusal = $this->tooLargeRefusal($cacheKey)) {
+                return $refusal;
+            }
+
+            return app(ApiActiveJobLimiter::class)->guard(function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds) {
+                $jobId = (string) Str::uuid();
+
+                $jobPayload = [
+                    'status' => 'pending',
+                    'cache_key' => $cacheKey,
+                    'handler_class' => $handlerClass,
+                    'handler_method' => $handlerMethod,
+                    'request' => $requestData,
+                    'cache_ttl_seconds' => $cacheTtlSeconds,
+                    'origin' => $this->origin(),
+                    'requester' => $this->requester(),
+                    'billed_to' => EnforceApiQuota::meteredAs(request()),
+                    'error' => null,
+                ];
+
+                $cache->put($this->jobKey($jobId), $jobPayload, self::STATUS_TTL_SECONDS);
+                $cache->put($cacheIndexKey, ['job_id' => $jobId, 'status' => 'pending'], self::STATUS_TTL_SECONDS);
+
+                try {
+                    app(CloudTasksDispatcher::class)->dispatch($jobId);
+                } catch (\Throwable $e) {
+                    $cache->forget($this->jobKey($jobId));
+                    $cache->forget($cacheIndexKey);
+                    Log::error('Failed to enqueue Cloud Task (dispatchAsync)', [
+                        'job_id' => $jobId,
+                        'error' => $e->getMessage(),
+                    ]);
+                    throw $e;
+                }
+
+                return [$jobId, $this->acceptedResponse($jobId, 'pending')];
+            });
+        });
+    }
+
+    public function dispatchIfNotPending(
+        string $cacheKey,
+        string $handlerClass,
+        string $handlerMethod,
+        array $requestData,
+        int $cacheTtlSeconds
+    ): ?string {
+        $cache = Cache::store('database');
+        $cacheIndexKey = $this->cacheIndexKey($cacheKey);
+
+        return $this->startOnce($cacheIndexKey, fn (array $running) => $running['job_id'] ?? null, function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds) {
             $jobId = (string) Str::uuid();
 
             $jobPayload = [
@@ -117,8 +217,6 @@ class GlobalQueryService
                 'request' => $requestData,
                 'cache_ttl_seconds' => $cacheTtlSeconds,
                 'origin' => $this->origin(),
-                'requester' => $this->requester(),
-                'billed_to' => EnforceApiQuota::meteredAs(request()),
                 'error' => null,
             ];
 
@@ -133,119 +231,50 @@ class GlobalQueryService
             } catch (\Throwable $e) {
                 $cache->forget($this->jobKey($jobId));
                 $cache->forget($cacheIndexKey);
-                Log::error('Failed to enqueue Cloud Task after retries', [
+                Log::error('Failed to enqueue Cloud Task (dispatchIfNotPending)', [
                     'job_id' => $jobId,
                     'error' => $e->getMessage(),
                 ]);
-                throw $e;
+
+                return null;
             }
 
-            return [$jobId, $this->withBypassHeader($this->acceptedResponse($jobId, 'pending'), $bypassCache)];
+            return $jobId;
         });
     }
 
-    public function dispatchAsync(
-        string $cacheKey,
-        string $handlerClass,
-        string $handlerMethod,
-        array $requestData,
-        int $cacheTtlSeconds
-    ): JsonResponse {
+    /**
+     * Joins the run already going for this query, or starts one. Checked again under a lock, so two identical requests
+     * together share a run.
+     *
+     * @param  callable(array<string, mixed>): mixed  $join
+     * @param  callable(): mixed  $start
+     */
+    private function startOnce(string $cacheIndexKey, callable $join, callable $start): mixed
+    {
         $cache = Cache::store('database');
-        $cacheIndexKey = $this->cacheIndexKey($cacheKey);
 
-        $existing = $cache->get($cacheIndexKey);
-        if ($this->stillRunning($existing)) {
-            return $this->acceptedResponse($existing['job_id'], $existing['status']);
+        $running = $cache->get($cacheIndexKey);
+        if ($this->stillRunning($running)) {
+            return $join($running);
         }
 
-        if ($refusal = $this->tooLargeRefusal($cacheKey)) {
-            return $refusal;
-        }
-
-        return app(ApiActiveJobLimiter::class)->guard(function () use ($cache, $cacheKey, $cacheIndexKey, $handlerClass, $handlerMethod, $requestData, $cacheTtlSeconds) {
-            $jobId = (string) Str::uuid();
-
-            $jobPayload = [
-                'status' => 'pending',
-                'cache_key' => $cacheKey,
-                'handler_class' => $handlerClass,
-                'handler_method' => $handlerMethod,
-                'request' => $requestData,
-                'cache_ttl_seconds' => $cacheTtlSeconds,
-                'origin' => $this->origin(),
-                'requester' => $this->requester(),
-                'billed_to' => EnforceApiQuota::meteredAs(request()),
-                'error' => null,
-            ];
-
-            $cache->put($this->jobKey($jobId), $jobPayload, self::STATUS_TTL_SECONDS);
-            $cache->put($cacheIndexKey, ['job_id' => $jobId, 'status' => 'pending'], self::STATUS_TTL_SECONDS);
-
-            try {
-                app(CloudTasksDispatcher::class)->dispatch($jobId);
-            } catch (\Throwable $e) {
-                $cache->forget($this->jobKey($jobId));
-                $cache->forget($cacheIndexKey);
-                Log::error('Failed to enqueue Cloud Task (dispatchAsync)', [
-                    'job_id' => $jobId,
-                    'error' => $e->getMessage(),
-                ]);
-                throw $e;
-            }
-
-            return [$jobId, $this->acceptedResponse($jobId, 'pending')];
-        });
-    }
-
-    public function dispatchIfNotPending(
-        string $cacheKey,
-        string $handlerClass,
-        string $handlerMethod,
-        array $requestData,
-        int $cacheTtlSeconds
-    ): ?string {
-        $cache = Cache::store('database');
-        $cacheIndexKey = $this->cacheIndexKey($cacheKey);
-
-        $existing = $cache->get($cacheIndexKey);
-        if ($this->stillRunning($existing)) {
-            return $existing['job_id'] ?? null;
-        }
-
-        $jobId = (string) Str::uuid();
-
-        $jobPayload = [
-            'status' => 'pending',
-            'cache_key' => $cacheKey,
-            'handler_class' => $handlerClass,
-            'handler_method' => $handlerMethod,
-            'request' => $requestData,
-            'cache_ttl_seconds' => $cacheTtlSeconds,
-            'origin' => $this->origin(),
-            'error' => null,
-        ];
-
-        $cache->put($this->jobKey($jobId), $jobPayload, self::STATUS_TTL_SECONDS);
-        $cache->put($cacheIndexKey, [
-            'job_id' => $jobId,
-            'status' => 'pending',
-        ], self::STATUS_TTL_SECONDS);
+        $lock = $cache->lock('global_query_start:'.sha1($cacheIndexKey), self::START_LOCK_SECONDS);
 
         try {
-            app(CloudTasksDispatcher::class)->dispatch($jobId);
-        } catch (\Throwable $e) {
-            $cache->forget($this->jobKey($jobId));
-            $cache->forget($cacheIndexKey);
-            Log::error('Failed to enqueue Cloud Task (dispatchIfNotPending)', [
-                'job_id' => $jobId,
-                'error' => $e->getMessage(),
-            ]);
-
-            return null;
+            $lock->block(self::START_WAIT_SECONDS);
+        } catch (LockTimeoutException) {
+            // At worst the query runs twice
+            return $start();
         }
 
-        return $jobId;
+        try {
+            $running = $cache->get($cacheIndexKey);
+
+            return $this->stillRunning($running) ? $join($running) : $start();
+        } finally {
+            $lock->release();
+        }
     }
 
     public function poll(string $jobId): JsonResponse

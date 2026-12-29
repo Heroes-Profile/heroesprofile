@@ -6,6 +6,7 @@
         "alt_search_account1",
         "alt_search_account2",
         "alt_search_account3",
+        "dateUrl",
         "main_search_account",
         "maxBytes",
         "uploadUrl"
@@ -33,6 +34,7 @@
         "    <div id=\"app\">",
         "        <replay-uploader-embed",
         "    :upload-url=\"'/api/external/v1/upload/heroesprofile/web'\"",
+        "    :date-url=\"'/api/external/v1/replays/date'\"",
         "    :max-bytes=\"10485760\"",
         "  ></replay-uploader-embed>",
         "    </div>",

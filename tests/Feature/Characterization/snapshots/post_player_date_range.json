@@ -82,22 +82,22 @@
                 "wins": 4,
                 "losses": 1,
                 "games_played": 5,
-                "game_date": "2024-01-23 16:30:04",
+                "game_date": "2024-01-29 01:18:38",
                 "win_rate": 80,
-                "hero_id": 71,
+                "hero_id": 32,
                 "hero": {
-                    "id": 71,
-                    "name": "Kel'Thuzad",
-                    "short_name": "kelthuzad",
-                    "alt_name": "KelThuzad",
+                    "id": 32,
+                    "name": "Li-Ming",
+                    "short_name": "liming",
+                    "alt_name": "Wizard",
                     "role": "Assassin",
                     "new_role": "Ranged Assassin",
                     "type": "Ranged",
-                    "release_date": "2017-09-05 00:00:00",
+                    "release_date": "2016-02-02 00:00:00",
                     "rework_date": null,
-                    "last_change_patch_version": "2.54.3.86223",
-                    "attribute_id": "KelT",
-                    "build_copy_name": "KelThuzad",
+                    "last_change_patch_version": "2.50.1.79515",
+                    "attribute_id": "Wiza",
+                    "build_copy_name": "LiMing",
                     "last_updated": null
                 },
                 "blizz_id": 67280,
@@ -408,27 +408,6 @@
                 "hovertext": "60.42% win rate over 48 games"
             },
             {
-                "wins": 24,
-                "losses": 17,
-                "games_played": 41,
-                "game_date": "2024-02-07 16:53:56",
-                "win_rate": 58.54,
-                "map_id": 21,
-                "game_map": {
-                    "map_id": 21,
-                    "name": "Braxis Outpost",
-                    "short_name": "BraxisOutpost",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "braxis_outpost"
-                },
-                "blizz_id": 67280,
-                "region": 1,
-                "battletag": "Zemill",
-                "hovertext": "58.54% win rate over 41 games"
-            },
-            {
                 "wins": 20,
                 "losses": 21,
                 "games_played": 41,
@@ -448,6 +427,27 @@
                 "region": 1,
                 "battletag": "Zemill",
                 "hovertext": "48.78% win rate over 41 games"
+            },
+            {
+                "wins": 24,
+                "losses": 17,
+                "games_played": 41,
+                "game_date": "2024-02-07 16:53:56",
+                "win_rate": 58.54,
+                "map_id": 21,
+                "game_map": {
+                    "map_id": 21,
+                    "name": "Braxis Outpost",
+                    "short_name": "BraxisOutpost",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "braxis_outpost"
+                },
+                "blizz_id": 67280,
+                "region": 1,
+                "battletag": "Zemill",
+                "hovertext": "58.54% win rate over 41 games"
             }
         ],
         "maps_three_latest_played": [
@@ -819,6 +819,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2919,
                 "hero_mmr": 1854,
                 "role_mmr": 2556,
@@ -1111,6 +1112,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2916,
                 "hero_mmr": 2432,
                 "role_mmr": 2940,
@@ -1438,6 +1440,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2911,
                 "hero_mmr": 1932,
                 "role_mmr": 2936,
@@ -1634,6 +1637,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2914,
                 "hero_mmr": 2379,
                 "role_mmr": 2939,
@@ -1955,6 +1959,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2912,
                 "hero_mmr": 2563,
                 "role_mmr": 2550,
@@ -2249,6 +2254,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2916,
                 "hero_mmr": 1814,
                 "role_mmr": 2608,
@@ -2466,6 +2472,7 @@
                         }
                     ]
                 ],
+                "mmr_status": "rated",
                 "player_mmr": 2922,
                 "hero_mmr": 2330,
                 "role_mmr": 2557,

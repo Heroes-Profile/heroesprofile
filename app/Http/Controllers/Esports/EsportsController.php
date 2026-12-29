@@ -939,7 +939,10 @@ class EsportsController extends Controller
             ->join($this->schema.'.player', $this->schema.'.player.replayID', '=', $this->schema.'.replay.replayID')
             ->where('replay.season', $this->season)
             ->when(! is_null($this->division), function ($query) {
-                return $query->where($this->schema.'.replay.division_0', $this->division)->orWhere($this->schema.'.replay.division_1', $this->division);
+                $query->where(function ($query) {
+                    $query->where($this->schema.'.replay.division_0', $this->division)
+                        ->orWhere($this->schema.'.replay.division_1', $this->division);
+                });
             })
             ->get();
 
@@ -1043,7 +1046,10 @@ class EsportsController extends Controller
             ])
             ->where('season', $this->season)
             ->when(! is_null($this->division), function ($query) {
-                return $query->where($this->schema.'.replay.division_0', $this->division)->orWhere($this->schema.'.replay.division_1', $this->division);
+                $query->where(function ($query) {
+                    $query->where($this->schema.'.replay.division_0', $this->division)
+                        ->orWhere($this->schema.'.replay.division_1', $this->division);
+                });
             })
             ->where('hero', $hero)
             // ->toSql();
@@ -2685,9 +2691,9 @@ class EsportsController extends Controller
 
         $s = $this->schema;
         $levels = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
-        $teamsById = $this->league()['replay_teams'] === 'id';
-        $replayTeams = $teamsById
-            ? [$s.'.replay.team_0_id AS team_0_name', $s.'.replay.team_1_id AS team_1_name', $s.'.teams.team_id AS own_team_id']
+        // CCL and HI hold the names in team_N_id
+        $replayTeams = $this->league()['replay_teams'] === 'id'
+            ? [$s.'.replay.team_0_id AS team_0_name', $s.'.replay.team_1_id AS team_1_name']
             : [$s.'.replay.team_0_name', $s.'.replay.team_1_name'];
 
         $page = $this->esportPlayerGamesQuery()
@@ -2723,14 +2729,7 @@ class EsportsController extends Controller
         $maps = $this->globalDataService->getAllMapsKeyed();
         $talentData = $this->globalDataService->getAllTalentsKeyed();
 
-        // CCL and HI replays hold team ids; the opponent's name comes from teams
-        $opponentNames = $teamsById
-            ? DB::table($s.'.teams')
-                ->whereIn('team_id', collect($page->items())->flatMap(fn ($row) => [$row->team_0_name, $row->team_1_name])->filter()->unique()->values()->all())
-                ->pluck('team_name', 'team_id')
-            : null;
-
-        $matches = collect($page->items())->map(function ($row) use ($heroData, $maps, $talentData, $levels, $teamsById, $opponentNames) {
+        $matches = collect($page->items())->map(function ($row) use ($heroData, $maps, $talentData, $levels) {
             $match = [
                 'replayID' => $row->replayID,
                 'game_date' => $row->game_date,
@@ -2744,9 +2743,9 @@ class EsportsController extends Controller
                 'assists' => $row->assists,
                 'game_length' => GameLength::played($row->game_length, null),
                 'own_team' => $row->team_label,
-                'opponent_team' => $teamsById
-                    ? ($opponentNames[$row->team_0_name == $row->own_team_id ? $row->team_1_name : $row->team_0_name] ?? null)
-                    : ($row->team_0_name === $row->team_label ? $row->team_1_name : $row->team_0_name),
+                'opponent_team' => strcasecmp((string) $row->team_0_name, (string) $row->team_label) === 0
+                    ? $row->team_1_name
+                    : $row->team_0_name,
                 'own_side' => $row->team,
             ];
             foreach ($levels as $level) {

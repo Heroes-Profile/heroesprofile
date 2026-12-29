@@ -112,6 +112,18 @@ class AnalyticalDb
         return 'analyticaldb';
     }
 
+    /** Whether a query was refused because the user is at its limit of queries at once, with tries left; one usually finishes within seconds */
+    public static function shouldRetry(DatabaseException $e, int $try): bool
+    {
+        return $e->getCode() === self::TOO_MANY_AT_ONCE && $try < self::TOO_MANY_AT_ONCE_TRIES;
+    }
+
+    /** Random wait, so a refused burst doesn't retry in lockstep */
+    public static function waitForSlot(): void
+    {
+        usleep(random_int(...self::TOO_MANY_AT_ONCE_WAIT_MS) * 1000);
+    }
+
     /**
      * Rows as Fluent, so code written for Eloquent rows reads them with ->col and ['col'] alike.
      *
@@ -132,13 +144,11 @@ class AnalyticalDb
                     $rows = $statement->rows();
                     break;
                 } catch (DatabaseException $e) {
-                    // The user is at its limit of queries at once; one usually finishes within seconds.
-                    // Random wait, so a refused burst doesn't retry in lockstep
-                    if ($e->getCode() !== self::TOO_MANY_AT_ONCE || $try >= self::TOO_MANY_AT_ONCE_TRIES) {
+                    if (! self::shouldRetry($e, $try)) {
                         throw $e;
                     }
                     $wait = microtime(true);
-                    usleep(random_int(...self::TOO_MANY_AT_ONCE_WAIT_MS) * 1000);
+                    self::waitForSlot();
                     $waited += microtime(true) - $wait;
                 }
             }

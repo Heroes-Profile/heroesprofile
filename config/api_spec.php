@@ -1136,6 +1136,7 @@ Page with the cursor: pass `next_since` and `next_after_id` from one response as
                         ],
                     ]]],
                 ],
+                '409' => ['description' => '`ngs_already_uploaded`: this `replay_url` is already stored, or is being stored right now. Nothing is saved.'],
                 '422' => ['description' => 'The replay could not be ingested — not a custom game, an unknown map, or a named player absent from it.'],
             ],
         ],

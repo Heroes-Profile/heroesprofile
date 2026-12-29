@@ -19,6 +19,8 @@ class ApiKeyContext
      * @param  bool  $subscriptionUnresolved  A subscription row exists but named no
      *                                        plan we recognise. Never the same thing
      *                                        as holding no subscription.
+     * @param  bool  $subscriptionLapsed  The account paid for a plan that is no longer
+     *                                    active, and nothing else grants it one.
      */
     public function __construct(
         public readonly ApiAccount $account,
@@ -32,6 +34,7 @@ class ApiKeyContext
         public readonly bool $suspended = false,
         public readonly ?string $suspensionType = null,
         public readonly ?string $suspensionReason = null,
+        public readonly bool $subscriptionLapsed = false,
     ) {}
 
     /**
@@ -138,8 +141,9 @@ class ApiKeyContext
 
         // Holding an unreadable subscription is not the same as holding none. The
         // fallback below is for people who have not bought anything; someone whose
-        // payment we cannot map to a plan has to fail loudly instead.
-        if ($this->subscriptionUnresolved) {
+        // payment we cannot map to a plan, or whose plan has ended, has to fail
+        // loudly instead.
+        if ($this->subscriptionUnresolved || $this->subscriptionLapsed) {
             return false;
         }
 

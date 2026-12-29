@@ -75,6 +75,11 @@ class SiteReplayDownloadService
 
     private function standardReplay(int $replayID): StreamedResponse|string
     {
+        // Custom games follow the match page's rule. Answered as missing, so an id doesn't confirm the game exists
+        if (! $this->globalDataService->canViewMatchReplay($replayID)) {
+            return 'replay_not_found';
+        }
+
         // Availability is a rolling retention window, not a fixed replay id. The
         // old endpoint hardcoded 40981887, which went stale the day it was written.
         $dateAdded = AnalyticalDb::gameValue($replayID, 'toString(date_added)');

@@ -206,7 +206,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
     // The seeded games are all on one build; these tests need the newest seeded build to be selectable
     private function treatEverySeededBuildAsPlayed(): void
     {
-        Cache::memo()->put('played_game_version_ids', SeasonGameVersion::pluck('id')->map(fn ($id) => (int) $id)->all(), 600);
+        Cache::memo('lookups')->put('played_game_version_ids', SeasonGameVersion::pluck('id')->map(fn ($id) => (int) $id)->all(), 600);
     }
 
     public function test_polling_an_unknown_job(): void

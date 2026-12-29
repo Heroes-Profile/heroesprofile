@@ -204,7 +204,7 @@ class AnalyticsController extends Controller
                 $this->queries->coachingReplays((int) $user->blizz_id, (int) $user->region), $fromReplay)]);
         }
 
-        $data = $this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters, $fromReplay);
+        $data = $this->withoutHiddenPlayers($this->queries->tab($tab, (int) $user->blizz_id, (int) $user->region, $filters, $fromReplay), (int) $user->region);
         if (isset($data['ability_usage'])) {
             $data['ability_usage'] = app(LocalizedGameStrings::class)->localizeAnalyticsAbilities($data['ability_usage'], App::getLocale());
         }
@@ -313,7 +313,7 @@ class AnalyticsController extends Controller
             }
             abort_unless($data, 404);
 
-            return response()->json($data);
+            return response()->json($this->withoutHiddenPlayers($data, (int) config('analytics.sample.region')));
         }
 
         // One sample map at most; anything else isn't in the files
@@ -335,7 +335,25 @@ class AnalyticsController extends Controller
         }
         abort_unless($data, 404);
 
-        return response()->json($data);
+        return response()->json($this->withoutHiddenPlayers($data, (int) config('analytics.sample.region')));
+    }
+
+    /**
+     * The Deaths tab's players: private and banned ones lose their name, and nobody's blizz ID is sent. Done on the way
+     * out, since the tab is cached for days and the sample is a saved file.
+     */
+    private function withoutHiddenPlayers(array $data, int $region): array
+    {
+        foreach (['nemesis_players', 'victim_players'] as $list) {
+            foreach ($data[$list] ?? [] as $i => $player) {
+                if ($this->globalDataService->isHiddenFrom($player['blizz_id'], $region, Auth::user())) {
+                    $data[$list][$i]['battletag'] = null;
+                }
+                unset($data[$list][$i]['blizz_id']);
+            }
+        }
+
+        return $data;
     }
 
     public function sampleReplay(Request $request): View

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\External;
 
 use App\Auth\ApiKeyGuard;
+use App\Exceptions\NgsReplayAlreadyUploaded;
 use App\Http\Controllers\Api\External\Concerns\TranslatesInternalFailures;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Esports\EsportsController;
@@ -227,6 +228,8 @@ class NgsController extends Controller
 
         try {
             $payload = $ingest->ingest($validated, $this->connectionFor($validated['mode']));
+        } catch (NgsReplayAlreadyUploaded $e) {
+            return $this->error('ngs_already_uploaded', $e->getMessage(), 409);
         } catch (RuntimeException $e) {
             return response()->json([
                 'error' => ['code' => 'ngs_upload_failed', 'message' => $e->getMessage()],

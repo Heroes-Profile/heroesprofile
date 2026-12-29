@@ -2,10 +2,12 @@
 
 namespace App\Services\Api;
 
+use App\Exceptions\NgsReplayAlreadyUploaded;
 use App\Models\Hero;
 use App\Models\HeroTranslation;
 use App\Models\Map;
 use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -41,6 +43,51 @@ class NgsReplayIngestService
      * @throws RuntimeException with a message meant for the caller
      */
     public function ingest(array $input, string $connection): array
+    {
+        // Held for the whole upload, so a second copy sent meanwhile is refused too
+        $lock = Cache::lock('ngs-upload:'.sha1($input['mode'].'|'.$input['replay_url']), 600);
+
+        if (! $lock->get()) {
+            throw new NgsReplayAlreadyUploaded('This replay is already being uploaded');
+        }
+
+        try {
+            $this->refuseStoredReplay($input, $connection);
+
+            return $this->store($input, $connection);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** A deleted game keeps its log row, so only one still in the schema counts. */
+    private function refuseStoredReplay(array $input, string $connection): void
+    {
+        $sent = DB::connection('heroesprofile_logs')->table('ngs_replays_sent')
+            ->where('dev_prod', $input['mode'])
+            ->where('replay_url', $input['replay_url'])
+            ->whereNotNull('replayID')
+            ->get(['replayID', 'replay_url'])
+            // The column ignores case, bucket keys don't
+            ->where('replay_url', $input['replay_url'])
+            ->pluck('replayID');
+
+        $replayID = $sent->isEmpty() ? null : DB::connection($connection)->table('replay')
+            ->whereIn('replayID', $sent)
+            ->value('replayID');
+
+        if ($replayID !== null) {
+            throw new NgsReplayAlreadyUploaded('This replay is already uploaded: '.$this->matchUrl($replayID));
+        }
+    }
+
+    private function matchUrl(int $replayID): string
+    {
+        return 'https://www.heroesprofile.com/Esports/NGS/Match/Single/'.$replayID;
+    }
+
+    /** @return array<string, mixed> */
+    private function store(array $input, string $connection): array
     {
         $disk = config('api.ngs.storage_disk', 'gcs-ngs');
 
@@ -88,7 +135,7 @@ class NgsReplayIngestService
             $this->upsertTeams($input, $connection, $players, $t0, $t1, $t0Id, $t1Id);
             $this->insertPlayers($connection, $replayID, $parsed, $players, $heroes, $t0Id, $t1Id);
 
-            $returnData = $this->returnPayload($input, $players, $replayID);
+            $returnData = $this->returnPayload($input, $players, $replayID, $t0);
 
             $this->log($input, $replayID, $returnData);
 
@@ -209,12 +256,12 @@ class NgsReplayIngestService
      */
     private function assignSides(array $input, array $players): array
     {
-        $t0 = ['name' => null, 'image' => null, 'division' => null];
-        $t1 = ['name' => null, 'image' => null, 'division' => null];
+        $t0 = ['input' => null, 'name' => null, 'image' => null, 'division' => null];
+        $t1 = ['input' => null, 'name' => null, 'image' => null, 'division' => null];
 
         $sides = [
-            ['player' => $input['team_one_player'], 'name' => $input['team_one_name'], 'image' => $input['team_one_image_url'] ?? null, 'division' => $input['team_one_division']],
-            ['player' => $input['team_two_player'], 'name' => $input['team_two_name'], 'image' => $input['team_two_image_url'] ?? null, 'division' => $input['team_two_division']],
+            ['input' => 'team_one', 'player' => $input['team_one_player'], 'name' => $input['team_one_name'], 'image' => $input['team_one_image_url'] ?? null, 'division' => $input['team_one_division']],
+            ['input' => 'team_two', 'player' => $input['team_two_player'], 'name' => $input['team_two_name'], 'image' => $input['team_two_image_url'] ?? null, 'division' => $input['team_two_division']],
         ];
 
         foreach ($sides as $side) {
@@ -224,7 +271,7 @@ class NgsReplayIngestService
                 continue;
             }
 
-            $target = ['name' => $side['name'], 'image' => $side['image'], 'division' => $side['division']];
+            $target = ['input' => $side['input'], 'name' => $side['name'], 'image' => $side['image'], 'division' => $side['division']];
 
             if ($team === 0) {
                 $t0 = $target;
@@ -305,10 +352,11 @@ class NgsReplayIngestService
             'game_date' => date('Y-m-d H:i:s', strtotime((string) $parsed['date'])),
             'game_length' => $this->toSeconds((string) $parsed['length']),
             'game_map' => $mapId,
-            'team_0_map_ban' => $mapBans['team_one_map_ban_1'],
-            'team_0_map_ban_2' => $mapBans['team_one_map_ban_2'],
-            'team_1_map_ban' => $mapBans['team_two_map_ban_1'],
-            'team_1_map_ban_2' => $mapBans['team_two_map_ban_2'],
+            // By the side each team played on, like the names above
+            'team_0_map_ban' => $mapBans[$t0['input'].'_map_ban_1'],
+            'team_0_map_ban_2' => $mapBans[$t0['input'].'_map_ban_2'],
+            'team_1_map_ban' => $mapBans[$t1['input'].'_map_ban_1'],
+            'team_1_map_ban_2' => $mapBans[$t1['input'].'_map_ban_2'],
             'game_version' => $parsed['version'],
             'region' => $parsed['region'],
             'date_added' => date('Y-m-d H:i:s'),
@@ -648,7 +696,7 @@ class NgsReplayIngestService
     }
 
     /** @return array<string, mixed> */
-    private function returnPayload(array $input, array $players, int $replayID): array
+    private function returnPayload(array $input, array $players, int $replayID, array $t0): array
     {
         $teams = [[], []];
 
@@ -663,10 +711,12 @@ class NgsReplayIngestService
                 'https://www.heroesprofile.com/Esports/NGS/Player/'.$player['battletag_name'].'/'.$player['blizz_id'];
         }
 
+        $teamOneSide = $t0['input'] === 'team_one' ? 0 : 1;
+
         return [
-            'url' => 'https://www.heroesprofile.com/Esports/NGS/Match/Single/'.$replayID,
-            $input['team_one_name'] => $teams[0],
-            $input['team_two_name'] => $teams[1],
+            'url' => $this->matchUrl($replayID),
+            $input['team_one_name'] => $teams[$teamOneSide],
+            $input['team_two_name'] => $teams[1 - $teamOneSide],
         ];
     }
 

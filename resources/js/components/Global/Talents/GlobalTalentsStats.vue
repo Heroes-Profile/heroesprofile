@@ -16,7 +16,8 @@
 
           <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8">
             <panel-box title="Most Popular Builds" subtitle="Latest patch, per hero and game type. Copy a build code and paste it in game chat.">
-              <div v-if="!talentbuilddataall" class="flex flex-col gap-4">
+              <error-card v-if="buildsLoadError" :status="buildsLoadError.status" :message="buildsLoadError.message" @retry="buildsLoadError.retry"></error-card>
+              <div v-else-if="!talentbuilddataall" class="flex flex-col gap-4">
                 <loading-component :compact="true" :textoverride="true">{{ $t('Loading all talent builds...') }}</loading-component>
                 <!-- Laid out at the loaded table's full width and shrunk to fit like it (scaleTableToFit), so on a phone
                      the grey rows look like the shrunk table instead of three game types squeezed together -->
@@ -382,6 +383,8 @@
           this.cancelTalentsTokenSource.cancel('Request canceled');
         }
         this.cancelTalentsTokenSource = this.$axios.CancelToken.source();
+        // Read back, as Vue wraps it: the raw one never equals it
+        const source = this.cancelTalentsTokenSource;
 
         try{
           const response = await this.$globalAsyncPost("/api/v1/global/talents", {
@@ -403,7 +406,7 @@
             sl_rank: this.isSLRank ? this.slrank : null,
           },
           {
-            cancelToken: this.cancelTalentsTokenSource.token,
+            cancelToken: source.token,
           });
           if(response.data.status == "failure to validate inputs"){
             throw new Error("Failure to validate inputs");
@@ -411,11 +414,15 @@
           this.talentdetaildata = response.data;
 
         }catch(error){
-          this.loadError = this.$loadError(error, () => this.getTalentData());
+          if (this.cancelTalentsTokenSource === source) {
+            this.loadError = this.$loadError(error, () => this.getTalentData());
+          }
         }finally {
-          this.cancelTalentsTokenSource = null;
-          this.isTalentsLoading = false;
-          
+          // A newer request has taken over: its loading state isn't this one's to clear
+          if (this.cancelTalentsTokenSource === source) {
+            this.cancelTalentsTokenSource = null;
+            this.isTalentsLoading = false;
+          }
         }
       },
       
@@ -427,6 +434,7 @@
           this.cancelBuildsTokenSource.cancel('Request canceled');
         }
         this.cancelBuildsTokenSource = this.$axios.CancelToken.source();
+        const source = this.cancelBuildsTokenSource;
 
         try{
           const response = await this.$globalAsyncPost("/api/v1/global/talents/build", {
@@ -449,7 +457,7 @@
             sl_rank: this.isSLRank ? this.slrank : null,
           },
           {
-            cancelToken: this.cancelBuildsTokenSource.token,
+            cancelToken: source.token,
           });
 
           
@@ -460,10 +468,14 @@
           this.talentbuilddata = response.data;
 
         }catch(error){
-          this.buildsLoadError = this.$loadError(error, () => this.getTalentBuildData());
+          if (this.cancelBuildsTokenSource === source) {
+            this.buildsLoadError = this.$loadError(error, () => this.getTalentBuildData());
+          }
         }finally {
-          this.cancelBuildsTokenSource = null;
-          this.isBuildsLoading = false;
+          if (this.cancelBuildsTokenSource === source) {
+            this.cancelBuildsTokenSource = null;
+            this.isBuildsLoading = false;
+          }
         }
       },
 
@@ -475,11 +487,12 @@
           this.cancelBuildsTokenSource.cancel('Request canceled');
         }
         this.cancelBuildsTokenSource = this.$axios.CancelToken.source();
+        const source = this.cancelBuildsTokenSource;
 
         try{
           const response = await this.$globalAsyncPost("/api/v1/global/talents/build/all", {},
           {
-            cancelToken: this.cancelBuildsTokenSource.token,
+            cancelToken: source.token,
           });
 
           
@@ -490,19 +503,22 @@
           this.talentbuilddataall = response.data;
 
         }catch(error){
-          this.buildsLoadError = this.$loadError(error, () => this.getTalentBuildDataAll());
+          if (this.cancelBuildsTokenSource === source) {
+            this.buildsLoadError = this.$loadError(error, () => this.getTalentBuildDataAll());
+          }
         }finally {
-          this.cancelBuildsTokenSource = null;
-          this.isBuildsLoading = false;
+          if (this.cancelBuildsTokenSource === source) {
+            this.cancelBuildsTokenSource = null;
+            this.isBuildsLoading = false;
+          }
         }
       },
 
 
       cancelAxiosRequest() {
-        if (this.cancelTalentsTokenSource || this.cancelBuildsTokenSource) {
-          this.cancelTalentsTokenSource.cancel('Request canceled by user');
-          this.cancelBuildsTokenSource.cancel('Request canceled by user');
-        }
+        // The one that has finished has no token left
+        this.cancelTalentsTokenSource?.cancel('Request canceled by user');
+        this.cancelBuildsTokenSource?.cancel('Request canceled by user');
       },
       filterData(filteredData){
         // The Stats box's picks take effect with the other filters

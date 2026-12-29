@@ -234,7 +234,7 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
 
     Route::post('player/friendfoe', [FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
+    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware(['throttle:battletag-search', 'checkIfPrivateProfileData']);
 
     Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
 
@@ -379,7 +379,7 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player', [PlayerController::class, 'getPlayerData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/friendfoe', [FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     // Unchanged controllers, here so the redesign's player pages call only v2
-    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
+    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware(['throttle:battletag-search', 'checkIfPrivateProfileData']);
     Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
     Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/matchups', [PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
