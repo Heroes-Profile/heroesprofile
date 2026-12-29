@@ -5197,6 +5197,7 @@
     "this hero": "tym bohaterem",
     "This hero's own win rate in all games that match the filters. The numbers in brackets compare :hero's win rate with what this would lead you to expect: the same as theirs on the same team, the opposite of theirs against them.": "Własny odsetek zwycięstw tego bohatera we wszystkich meczach pasujących do filtrów. Liczby w nawiasach porównują odsetek zwycięstw :hero z tym, czego można by się po nim spodziewać: taki sam w jednej drużynie, odwrotny przeciw niemu.",
     "This immediately expires your existing key on the old API site. It cannot be undone. Do it once your integration is ready to move.": "To natychmiast unieważni Twój obecny klucz na starej stronie API. Nie da się tego cofnąć. Zrób to, gdy integracja będzie gotowa do przeniesienia.",
+    "This is a guess: it can miss someone, or mark players who queued separately this time.": "To tylko przypuszczenie: może kogoś pominąć lub oznaczyć graczy, którzy tym razem dołączyli do kolejki osobno.",
     "This is a translation, provided for convenience. The English version is the official one, and it governs if the two differ or anything is mistranslated.": "To tłumaczenie udostępniamy dla wygody. Wersja angielska jest oficjalna i to ona obowiązuje w razie rozbieżności lub błędów w tłumaczeniu.",
     "This is an early, experimental feature. Please keep in mind:": "To wczesna, eksperymentalna funkcja. Pamiętaj, że:",
     "This is taking longer than expected.": "Trwa to dłużej niż zwykle.",

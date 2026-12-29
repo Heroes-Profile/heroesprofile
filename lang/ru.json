@@ -5199,6 +5199,7 @@
     "this hero": "этом герое",
     "This hero's own win rate in all games that match the filters. The numbers in brackets compare :hero's win rate with what this would lead you to expect: the same as theirs on the same team, the opposite of theirs against them.": "Собственный процент побед этого героя во всех матчах, подходящих под фильтры. Числа в скобках сравнивают процент побед :hero с тем, чего можно ожидать: в одной команде — тот же, против него — обратный.",
     "This immediately expires your existing key on the old API site. It cannot be undone. Do it once your integration is ready to move.": "Ваш текущий ключ на старом сайте API сразу перестанет действовать. Это нельзя отменить. Сделайте это, когда интеграция будет готова к переходу.",
+    "This is a guess: it can miss someone, or mark players who queued separately this time.": "Это лишь предположение: кто-то может быть пропущен, или будут отмечены игроки, которые на этот раз встали в очередь отдельно.",
     "This is a translation, provided for convenience. The English version is the official one, and it governs if the two differ or anything is mistranslated.": "Это перевод, предоставленный для удобства. Официальной является английская версия: при расхождениях или неточностях перевода действует она.",
     "This is an early, experimental feature. Please keep in mind:": "Это ранняя экспериментальная функция. Учтите:",
     "This is taking longer than expected.": "Это занимает больше времени, чем обычно.",

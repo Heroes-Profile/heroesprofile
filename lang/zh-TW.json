@@ -5196,6 +5196,7 @@
     "this hero": "該英雄",
     "This hero's own win rate in all games that match the filters. The numbers in brackets compare :hero's win rate with what this would lead you to expect: the same as theirs on the same team, the opposite of theirs against them.": "該英雄在符合篩選條件的所有比賽中的自身勝率。括號內的數字將 :hero 的勝率與據此推算的預期相比較：同隊時預期相同，對上時預期相反。",
     "This immediately expires your existing key on the old API site. It cannot be undone. Do it once your integration is ready to move.": "這會立即使你在舊 API 網站上的現有金鑰失效，且無法復原。請在整合準備好轉移後再執行。",
+    "This is a guess: it can miss someone, or mark players who queued separately this time.": "此為推測結果：可能會漏掉某人，或標記到這次其實是分開排隊的玩家。",
     "This is a translation, provided for convenience. The English version is the official one, and it governs if the two differ or anything is mistranslated.": "此為翻譯版本，僅供參考。英文版本為正式版本，若兩者有出入或翻譯有誤，以英文版本為準。",
     "This is an early, experimental feature. Please keep in mind:": "這是早期的實驗性功能，請注意：",
     "This is taking longer than expected.": "耗時比預期長。",

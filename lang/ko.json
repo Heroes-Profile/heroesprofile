@@ -5196,6 +5196,7 @@
     "this hero": "이 영웅",
     "This hero's own win rate in all games that match the filters. The numbers in brackets compare :hero's win rate with what this would lead you to expect: the same as theirs on the same team, the opposite of theirs against them.": "필터에 맞는 모든 경기에서 이 영웅 자체의 승률입니다. 괄호 안의 숫자는 :hero의 승률을 이 값으로 예상되는 승률과 비교합니다. 같은 팀일 때는 같은 값, 상대할 때는 반대 값이 기준입니다.",
     "This immediately expires your existing key on the old API site. It cannot be undone. Do it once your integration is ready to move.": "이전 API 사이트의 기존 키가 즉시 만료되며 되돌릴 수 없습니다. 연동을 옮길 준비가 된 후에 진행하세요.",
+    "This is a guess: it can miss someone, or mark players who queued separately this time.": "추정 결과입니다. 누군가를 놓치거나, 이번에는 따로 대기열에 참가한 플레이어를 표시할 수 있습니다.",
     "This is a translation, provided for convenience. The English version is the official one, and it governs if the two differ or anything is mistranslated.": "이 번역은 편의를 위해 제공됩니다. 공식 문서는 영어 버전이며, 두 버전이 다르거나 잘못 번역된 부분이 있으면 영어 버전이 우선합니다.",
     "This is an early, experimental feature. Please keep in mind:": "초기 실험 단계의 기능입니다. 다음 사항을 유의해 주세요:",
     "This is taking longer than expected.": "예상보다 오래 걸리고 있습니다.",
