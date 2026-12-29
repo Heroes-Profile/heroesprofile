@@ -2472,6 +2472,7 @@
     "HP :leaderboardtype Rank Tier": "Fascia di posizione HP :leaderboardtype",
     "HP :type MMR after every :gametype game.": "MMR :type HP dopo ogni partita di :gametype.",
     "HP Algorithm": "Algoritmo HP",
+    "HP Draft Value combines how often a hero is taken at that point in the draft with their win rate, bans, and the team compositions they fit into.": "Il Valore Draft HP combina la frequenza con cui un eroe viene scelto in quel momento del draft con la sua percentuale di vittorie, i ban e le composizioni di squadra in cui si inserisce.",
     "HP Draft Value: :value": "Valore draft HP: :value",
     "HP Hero MMR": "MMR eroe HP",
     "HP Hero Rank": "Grado eroe HP",

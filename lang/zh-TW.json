@@ -2472,6 +2472,7 @@
     "HP :leaderboardtype Rank Tier": "HP :leaderboardtype 排名階級",
     "HP :type MMR after every :gametype game.": "每場 :gametype 比賽後的 HP :type MMR。",
     "HP Algorithm": "HP 演算法",
+    "HP Draft Value combines how often a hero is taken at that point in the draft with their win rate, bans, and the team compositions they fit into.": "HP 選秀數值綜合考量英雄在選秀該階段被選用的頻率，以及其勝率、禁用情況和適合的隊伍陣容。",
     "HP Draft Value: :value": "HP 選角價值：:value",
     "HP Hero MMR": "HP 英雄 MMR",
     "HP Hero Rank": "HP 英雄段位",
