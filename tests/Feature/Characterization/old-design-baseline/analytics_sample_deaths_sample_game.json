@@ -55,7 +55,6 @@
             },
             "nemesis_players": {
                 "*": {
-                    "blizz_id": null,
                     "n": null,
                     "battletag": null
                 }
@@ -68,7 +67,6 @@
             },
             "victim_players": {
                 "*": {
-                    "blizz_id": null,
                     "n": null,
                     "battletag": null
                 }
