@@ -9,6 +9,12 @@
         },
         "active_keys": 5,
         "active_subscribers": 3,
+        "plan_access": {
+            "total": 4,
+            "stripe": 3,
+            "patreon": 0,
+            "comped": 1
+        },
         "mrr": 55
     }
 }

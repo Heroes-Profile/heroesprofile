@@ -17,6 +17,38 @@ return [
 
     'entries' => [
         [
+            'id' => 60,
+            'date' => '2026-12-29',
+            'type' => 'fixed',
+            'breaking' => true,
+            'endpoints' => ['/ngs/heroes/stats', '/ngs/heroes/talents/stats'],
+            'text' => 'With `division` set, results now cover only the season asked for, and talent stats only the hero asked for. Games from other seasons and talents from other heroes were counted too.',
+        ],
+        [
+            'id' => 59,
+            'date' => '2026-12-29',
+            'type' => 'fixed',
+            'breaking' => false,
+            'endpoints' => ['/replays'],
+            'text' => 'Paging with `after` no longer skips games that were stored out of id order: the list now stops before the first game still being processed. To pick up games missed before, page again from an earlier `after`.',
+        ],
+        [
+            'id' => 58,
+            'date' => '2026-12-29',
+            'type' => 'fixed',
+            'breaking' => true,
+            'endpoints' => ['/ngs/games/upload'],
+            'text' => 'Sending the same `replay_url` again now returns a 409 `ngs_already_uploaded` instead of storing the game twice. Map bans and the returned player links now always belong to the right team.',
+        ],
+        [
+            'id' => 57,
+            'date' => '2026-12-29',
+            'type' => 'fixed',
+            'breaking' => true,
+            'endpoints' => [],
+            'text' => 'An account whose subscription has ended or whose payment failed now gets a 403 `subscription_inactive`, as documented. It was wrongly getting example data with a 200. Test mode still returns example data.',
+        ],
+        [
             'id' => 56,
             'date' => '2026-12-28',
             'type' => 'added',

@@ -176,27 +176,22 @@
         ],
         "nemesis_players": [
             {
-                "blizz_id": 11138787,
                 "n": 2,
                 "battletag": "Kson"
             },
             {
-                "blizz_id": 7060126,
                 "n": 2,
                 "battletag": "Drk"
             },
             {
-                "blizz_id": 8035252,
                 "n": 2,
                 "battletag": "Silver"
             },
             {
-                "blizz_id": 11727773,
                 "n": 2,
                 "battletag": "Quackery"
             },
             {
-                "blizz_id": 1938765,
                 "n": 1,
                 "battletag": "Iwaszkiw"
             }
@@ -213,12 +208,10 @@
         ],
         "victim_players": [
             {
-                "blizz_id": 7060126,
                 "n": 3,
                 "battletag": "Drk"
             },
             {
-                "blizz_id": 11138787,
                 "n": 1,
                 "battletag": "Kson"
             }

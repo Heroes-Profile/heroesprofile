@@ -576,52 +576,42 @@
         ],
         "nemesis_players": [
             {
-                "blizz_id": 9694737,
                 "n": 13,
                 "battletag": "ISay"
             },
             {
-                "blizz_id": 10442928,
                 "n": 13,
                 "battletag": null
             },
             {
-                "blizz_id": 591026,
                 "n": 12,
                 "battletag": null
             },
             {
-                "blizz_id": 351767,
                 "n": 12,
                 "battletag": null
             },
             {
-                "blizz_id": 10911159,
                 "n": 11,
                 "battletag": null
             },
             {
-                "blizz_id": 1832762,
                 "n": 11,
                 "battletag": "Logic"
             },
             {
-                "blizz_id": 12609,
                 "n": 10,
                 "battletag": "Dimartica"
             },
             {
-                "blizz_id": 11675624,
                 "n": 10,
                 "battletag": null
             },
             {
-                "blizz_id": 377519,
                 "n": 10,
                 "battletag": "Noth"
             },
             {
-                "blizz_id": 6062838,
                 "n": 10,
                 "battletag": "Edd"
             }
@@ -690,52 +680,42 @@
         ],
         "victim_players": [
             {
-                "blizz_id": 11254303,
                 "n": 27,
                 "battletag": null
             },
             {
-                "blizz_id": 10651598,
                 "n": 27,
                 "battletag": null
             },
             {
-                "blizz_id": 5342720,
                 "n": 21,
                 "battletag": null
             },
             {
-                "blizz_id": 5059317,
                 "n": 14,
                 "battletag": "Papa"
             },
             {
-                "blizz_id": 9926147,
                 "n": 14,
                 "battletag": "AceSNAFU"
             },
             {
-                "blizz_id": 1255546,
                 "n": 13,
                 "battletag": null
             },
             {
-                "blizz_id": 10807971,
                 "n": 12,
                 "battletag": null
             },
             {
-                "blizz_id": 664344,
                 "n": 12,
                 "battletag": "SpaceJustice"
             },
             {
-                "blizz_id": 491904,
                 "n": 12,
                 "battletag": null
             },
             {
-                "blizz_id": 750031,
                 "n": 11,
                 "battletag": null
             }

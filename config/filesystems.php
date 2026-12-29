@@ -103,6 +103,21 @@ return [
         ],
 
         /*
+         * Draft-screen samples from the uploader's overlay, while its draft reader is being built (see
+         * DraftSampleService). The rank samples' bucket under a prefix of its own does as well as a bucket of its own.
+         * Unset bucket = not collecting.
+         */
+        'gcs-draft-samples' => [
+            'driver' => 'gcs',
+            'project_id' => env('GOOGLE_CLOUD_PROJECT_ID'),
+            'bucket' => env('GOOGLE_CLOUD_DRAFT_SAMPLES_BUCKET'),
+            'path_prefix' => env('GOOGLE_CLOUD_DRAFT_SAMPLES_PREFIX', ''),
+            'key_file_path' => env('GOOGLE_CLOUD_KEY_FILE'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
+        /*
          * Xal'atath recap cards players chose to share, one PNG per account. The bucket is
          * public-read (link previews fetch the image directly) with uniform bucket-level
          * access, so no per-object ACLs are set.

@@ -27,7 +27,7 @@ class FakeCloudTasks extends CloudTasksDispatcher
         $this->queued[] = ['type' => 'global', 'job_id' => $jobId];
     }
 
-    public function dispatchHttp(string $url, array $body, string $queue, ?\DateTimeInterface $notBefore = null, ?string $audience = null): void
+    public function dispatchHttp(string $url, array $body, string $queue, ?\DateTimeInterface $notBefore = null, ?string $audience = null, int $deadlineSeconds = 60): void
     {
         $this->throwIfFailing();
 

@@ -322,52 +322,42 @@
         ],
         "nemesis_players": [
             {
-                "blizz_id": 10566135,
                 "n": 4,
                 "battletag": "taoumi"
             },
             {
-                "blizz_id": 9956479,
                 "n": 4,
                 "battletag": "TheDrygoSong"
             },
             {
-                "blizz_id": 931986,
                 "n": 4,
                 "battletag": "Tofuwoo"
             },
             {
-                "blizz_id": 6369504,
                 "n": 4,
                 "battletag": "Lightsbane6"
             },
             {
-                "blizz_id": 2006500,
                 "n": 4,
                 "battletag": "mrboggles"
             },
             {
-                "blizz_id": 846252,
                 "n": 3,
                 "battletag": "DaHamma"
             },
             {
-                "blizz_id": 11022979,
                 "n": 3,
                 "battletag": "JoeDirté"
             },
             {
-                "blizz_id": 340530,
                 "n": 3,
                 "battletag": "TH3BARB3RIAN"
             },
             {
-                "blizz_id": 1730010,
                 "n": 3,
                 "battletag": "DJColdcuts"
             },
             {
-                "blizz_id": 3445893,
                 "n": 3,
                 "battletag": "Kirlian"
             }
@@ -436,52 +426,42 @@
         ],
         "victim_players": [
             {
-                "blizz_id": 5342720,
                 "n": 16,
                 "battletag": "BillHollow"
             },
             {
-                "blizz_id": 1964232,
                 "n": 10,
                 "battletag": "Blacemayor"
             },
             {
-                "blizz_id": 778000,
                 "n": 7,
                 "battletag": "MunchMunch"
             },
             {
-                "blizz_id": 3633848,
                 "n": 7,
                 "battletag": "GemeMagno"
             },
             {
-                "blizz_id": 3868359,
                 "n": 7,
                 "battletag": "Phoenix"
             },
             {
-                "blizz_id": 6369504,
                 "n": 6,
                 "battletag": "Lightsbane6"
             },
             {
-                "blizz_id": 11022979,
                 "n": 6,
                 "battletag": "JoeDirté"
             },
             {
-                "blizz_id": 10566135,
                 "n": 5,
                 "battletag": "taoumi"
             },
             {
-                "blizz_id": 4305361,
                 "n": 5,
                 "battletag": "Freddy"
             },
             {
-                "blizz_id": 778625,
                 "n": 5,
                 "battletag": "Vermilion"
             }

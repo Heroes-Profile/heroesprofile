@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\External\DraftSampleController;
 use App\Http\Controllers\Api\External\GlobalStatsController;
 use App\Http\Controllers\Api\External\MatchController;
 use App\Http\Controllers\Api\External\NgsController;
+use App\Http\Controllers\Api\External\OverlayController;
 use App\Http\Controllers\Api\External\PlayerController;
 use App\Http\Controllers\Api\External\PreMatchController;
 use App\Http\Controllers\Api\External\RankSampleController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\Api\External\RealRankController;
 use App\Http\Controllers\Api\External\ReferenceController;
 use App\Http\Controllers\Api\External\ToolsController;
 use App\Http\Controllers\Api\External\UploadController;
+use App\Http\Controllers\Auth\UploaderSignInController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -431,6 +434,46 @@ $uploaderRoutes('api.external.');
 Route::prefix('uploader')->group(fn () => $uploaderRoutes('api.uploader.'));
 
 /*
+| The in-game overlay in the uploader's Ranks build: draft suggestions, scouting
+| and the match result. Keyless, but only a released build's signed request is
+| taken (VerifyUploaderSignature), and one per-IP ceiling for all of them. The
+| talent build and match calls are the API's own endpoints, unmetered here; the
+| player's own stats need the optional sign-in's token (uploader.token).
+*/
+
+Route::prefix('uploader/overlay')->middleware(['throttle:overlay', 'uploader.signed'])->group(function () {
+    Route::post('drafter', [OverlayController::class, 'drafter'])->name('api.uploader.overlay.drafter');
+    Route::get('names', [OverlayController::class, 'names'])->name('api.uploader.overlay.names');
+    Route::get('prematch/{prematchID}', [OverlayController::class, 'prematch'])
+        ->whereNumber('prematchID')
+        ->name('api.uploader.overlay.prematch');
+    // The same lobby once the match is on: each player on the hero they're playing, and who's partied together
+    Route::post('prematch/{prematchID}/heroes', [OverlayController::class, 'prematchHeroes'])
+        ->whereNumber('prematchID')
+        ->name('api.uploader.overlay.prematch.heroes');
+    Route::get('prematch/{prematchID}/parties', [OverlayController::class, 'prematchParties'])
+        ->whereNumber('prematchID')
+        ->name('api.uploader.overlay.prematch.parties');
+    // The optional Battle.net sign-in: the code the browser brought back for a token, and signing out
+    Route::post('token', [UploaderSignInController::class, 'token'])->name('api.uploader.overlay.token');
+    Route::delete('token', [UploaderSignInController::class, 'revoke'])->middleware('uploader.token')->name('api.uploader.overlay.token.revoke');
+    // The signed-in player's own heroes on one map
+    Route::get('me/map', [OverlayController::class, 'myMap'])->middleware('uploader.token')->name('api.uploader.overlay.me.map');
+    Route::get('me/heroes', [OverlayController::class, 'myHeroes'])->middleware('uploader.token')->name('api.uploader.overlay.me.heroes');
+    // The Menu tab: the signed-in player in the picked mode, and the patch's heroes in it
+    Route::get('me/summary', [OverlayController::class, 'mySummary'])->middleware('uploader.token')->name('api.uploader.overlay.me.summary');
+    Route::get('meta', [OverlayController::class, 'meta'])->name('api.uploader.overlay.meta');
+    // The signed-in player's side of a finished match: MMR, rank progress, talents, and their stats beside their usual
+    Route::get('me/match/{replayID}', [OverlayController::class, 'myMatch'])->middleware('uploader.token')
+        ->whereNumber('replayID')
+        ->name('api.uploader.overlay.me.match');
+    Route::get('talents', [OverlayController::class, 'talents'])->name('api.uploader.overlay.talents');
+    Route::get('match/{replayID}', [MatchController::class, 'show'])
+        ->whereNumber('replayID')
+        ->name('api.uploader.overlay.match');
+});
+
+/*
 | Loading-screen samples from the uploader's opt-in rank reader (its "Ranks"
 | build), only while that reader is being built. Private storage, strict
 | throttle; RANK_SAMPLES_COLLECT=false turns collection off.
@@ -439,6 +482,11 @@ Route::prefix('uploader')->group(fn () => $uploaderRoutes('api.uploader.'));
 Route::post('rank-samples', [RankSampleController::class, 'store'])
     ->middleware('throttle:rank-samples')
     ->name('api.external.rank-samples');
+
+// The same for the overlay's draft reader (DraftSampleService); DRAFT_SAMPLES_COLLECT=false turns it off.
+Route::post('draft-samples', [DraftSampleController::class, 'store'])
+    ->middleware('throttle:draft-samples')
+    ->name('api.external.draft-samples');
 
 /*
 | Real ranks from the uploader's opt-in rank reader, for a replay already on the

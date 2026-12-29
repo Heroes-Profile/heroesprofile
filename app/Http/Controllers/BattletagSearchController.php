@@ -89,7 +89,7 @@ class BattletagSearchController extends Controller
 
     /**
      * Keeps the accounts that were in a game with the profile player (same team or not), each with how many,
-     * most games together first. The profile player itself is left out.
+     * most games together first. The profile player itself is left out, and so are custom games.
      */
     private function playedWith(array $accounts, int $blizzId, int $region): array
     {
@@ -97,7 +97,7 @@ class BattletagSearchController extends Controller
 
         // The candidates' rows in games the profile player was in, both sides read through by_player
         $together = AnalyticalDb::rows('SELECT blizz_id, count() AS games FROM hp.games
-            WHERE blizz_id IN ('.AnalyticalDb::ints($candidateIds).') AND blizz_id != '.$blizzId.' AND region = '.$region.'
+            WHERE blizz_id IN ('.AnalyticalDb::ints($candidateIds).') AND blizz_id != '.$blizzId.' AND region = '.$region.' AND game_type != 0
               AND replay_id IN (SELECT replay_id FROM hp.games WHERE blizz_id = '.$blizzId.' AND region = '.$region.' AND is_duplicate = 0)
             GROUP BY blizz_id')->pluck('games', 'blizz_id');
 

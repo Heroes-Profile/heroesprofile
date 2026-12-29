@@ -12,6 +12,7 @@
     :available-flair="{{ json_encode($availableFlair) }}"
     :available-borders="{{ json_encode($availableBorders) }}"
     :patreon-email="{{ json_encode($patreonEmail) }}"
+    :uploaders="{{ json_encode($uploaders) }}"
   >
   </profile-settings>
 @endsection

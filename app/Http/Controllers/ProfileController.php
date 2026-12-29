@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GameType;
 use App\Models\PatreonAccount;
+use App\Models\UploaderToken;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\TalentBuildTypeInputValidation;
 use App\Services\GlobalDataService;
@@ -27,6 +28,12 @@ class ProfileController extends Controller
             'availableFlair' => $this->globalDataService->getAvailableFlair($user),
             // Shown under Connections; hidden from the user JSON, so passed on its own
             'patreonEmail' => $user->patreonAccount?->email,
+            // Uploaders signed in with this account (its overlay's optional sign-in), shown under Connections
+            'uploaders' => $user->battlenet_accounts_id
+                ? UploaderToken::where('battlenet_accounts_id', $user->battlenet_accounts_id)
+                    ->orderByDesc('last_used_at')
+                    ->get(['uploader_token_id', 'device_name', 'created_at', 'last_used_at'])
+                : [],
             // Avatar borders this account can pick from; the flags come from CheckIfPatreonSupporter on this request
             'availableBorders' => array_keys(array_filter([
                 'owner' => $user->blizz_id == 67280 && $user->region == 1,

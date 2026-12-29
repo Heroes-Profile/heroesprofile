@@ -57,6 +57,7 @@ class ApiKeyResolver
             suspended: $row['suspended'] ?? false,
             suspensionType: $row['suspension_type'] ?? null,
             suspensionReason: $row['suspension_reason'] ?? null,
+            subscriptionLapsed: $row['subscription_lapsed'] ?? false,
         );
     }
 
@@ -98,6 +99,7 @@ class ApiKeyResolver
             suspended: $row['suspended'] ?? false,
             suspensionType: $row['suspension_type'] ?? null,
             suspensionReason: $row['suspension_reason'] ?? null,
+            subscriptionLapsed: $row['subscription_lapsed'] ?? false,
         );
     }
 
@@ -319,6 +321,13 @@ class ApiKeyResolver
             default => null,
         };
 
+        // Paid once and no longer does: refused, not served sample data as if it had never subscribed.
+        // Incomplete means the first payment never went through, so that is still an evaluation.
+        $subscriptionLapsed = $planIds === []
+            && $purchasedPlanId !== null
+            && ! $subscriptionActive
+            && ! in_array($row->stripe_status, ['incomplete', 'incomplete_expired'], true);
+
         return [
             'key_id' => $row->key_id,
             'account_id' => $row->account_id,
@@ -331,6 +340,7 @@ class ApiKeyResolver
             'plan_ids' => array_values(array_unique($planIds)),
             'plan' => $planName,
             'subscription_active' => $subscriptionActive,
+            'subscription_lapsed' => $subscriptionLapsed,
             // Comped means a plan was actually granted, not that some approval flag is set.
             'comped' => $compedPlanIds !== [] || $patreonPlanId !== null,
             'subscription_unresolved' => $unresolvedReason !== null,

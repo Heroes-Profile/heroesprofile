@@ -4,7 +4,7 @@
     "json": {
         "error": {
             "code": "timeframe_unavailable",
-            "message": "That patch is not available on this endpoint. The oldest it accepts is 2.55.12.94786. `patches` lists every patch, and the oldest for each endpoint."
+            "message": "That patch is not available on this endpoint. The oldest it accepts is 2.55.4.91418. `patches` lists every patch, and the oldest for each endpoint."
         }
     }
 }

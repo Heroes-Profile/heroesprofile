@@ -5,6 +5,7 @@ namespace App\Services\Analytics;
 use App\Support\AnalyticalDb;
 use App\Support\DataSourceDebug;
 use Carbon\Carbon;
+use ClickHouseDB\Exception\DatabaseException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -836,18 +837,34 @@ class ClickHouseAnalytics implements AnalyticsSource
 
         DataSourceDebug::analyticalDbQueried();
         $client = AnalyticalDb::client();
-        $statements = [];
-        foreach ($queries as $name => $sql) {
-            $statements[$name] = $client->selectAsync(strtr($sql, $values), [], null, null, self::SETTINGS);
-        }
-        $client->executeAsync();
-
         $results = [];
-        foreach ($statements as $name => $statement) {
-            $results[$name] = $statement->rows();
+        $left = $queries;
+        for ($try = 1; $left !== []; $try++) {
+            if ($try > 1) {
+                AnalyticalDb::waitForSlot();
+            }
+
+            $statements = [];
+            foreach ($left as $name => $sql) {
+                $statements[$name] = $client->selectAsync(strtr($sql, $values), [], null, null, self::SETTINGS);
+            }
+            $client->executeAsync();
+
+            foreach ($statements as $name => $statement) {
+                try {
+                    $results[$name] = $statement->rows();
+                    unset($left[$name]);
+                } catch (DatabaseException $e) {
+                    // Refused ones stay in $left for the next try
+                    if (! AnalyticalDb::shouldRetry($e, $try)) {
+                        throw $e;
+                    }
+                }
+            }
         }
 
-        return $results;
+        // In the order asked for, whichever try answered
+        return array_replace(array_intersect_key($queries, $results), $results);
     }
 
     /** A parameter as SQL: numbers and lists of numbers as they are, the cutover and dates as DateTime, strings quoted */

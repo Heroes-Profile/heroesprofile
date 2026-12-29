@@ -716,69 +716,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:1082",
-                                "value": 0.2824,
-                                "percentile": 38.2,
-                                "rating": 38.2,
-                                "better": "higher",
-                                "weight": 0.165,
-                                "scope": "map",
-                                "games": 42,
-                                "winners": {
-                                    "p25": 0.2987,
-                                    "p50": 0.3488,
-                                    "p75": 0.4106,
-                                    "scope": "map",
-                                    "games": 44
-                                },
-                                "ability_id": "GarroshWarlordsChallenge",
-                                "name": "Warlord's Challenge",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_garrosh_warlords_challenge.png"
-                            },
-                            {
-                                "metric": "ability:1079",
-                                "value": 2.1176,
-                                "percentile": 54.3,
-                                "rating": 54.3,
-                                "better": "higher",
-                                "weight": 0.145,
-                                "scope": "map",
-                                "games": 115,
-                                "winners": {
-                                    "p25": 1.8367,
-                                    "p50": 2.2708,
-                                    "p75": 2.8311,
-                                    "scope": "map",
-                                    "games": 96
-                                },
-                                "ability_id": "GarroshGroundbreaker",
-                                "name": "Groundbreaker",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_garrosh_groundbreaker.png"
-                            },
-                            {
-                                "metric": "ability:1081",
-                                "value": 1.1294,
-                                "percentile": 57,
-                                "rating": 57,
-                                "better": "higher",
-                                "weight": 0.306,
-                                "scope": "map",
-                                "games": 115,
-                                "winners": {
-                                    "p25": 0.9978,
-                                    "p50": 1.201,
-                                    "p75": 1.3769,
-                                    "scope": "map",
-                                    "games": 96
-                                },
-                                "ability_id": "GarroshWreckingBall",
-                                "name": "Wrecking Ball",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_garrosh_wrecking_ball.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 13.6,
                                 "percentile": 59.5,
@@ -794,51 +731,9 @@
                                     "scope": "map",
                                     "games": 96
                                 }
-                            },
-                            {
-                                "metric": "ability:1080",
-                                "value": 1.9059,
-                                "percentile": 72.2,
-                                "rating": 72.2,
-                                "better": "higher",
-                                "weight": 0.247,
-                                "scope": "map",
-                                "games": 115,
-                                "winners": {
-                                    "p25": 1.3636,
-                                    "p50": 1.7252,
-                                    "p75": 2.0579,
-                                    "scope": "map",
-                                    "games": 96
-                                },
-                                "ability_id": "GarroshBloodthirst",
-                                "name": "Bloodthirst",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_garrosh_bloodthirst.png"
-                            },
-                            {
-                                "metric": "ability:1086",
-                                "value": 0.4235,
-                                "percentile": 86.6,
-                                "rating": 86.6,
-                                "better": "higher",
-                                "weight": 0.159,
-                                "scope": "map",
-                                "games": 110,
-                                "winners": {
-                                    "p25": 0.1895,
-                                    "p50": 0.2991,
-                                    "p75": 0.3896,
-                                    "scope": "map",
-                                    "games": 92
-                                },
-                                "ability_id": "GarroshWreckingBallIntotheFray",
-                                "name": "Into the Fray",
-                                "slot": "Activable",
-                                "icon": "storm_ui_icon_garrosh_intothefray.png"
                             }
                         ],
-                        "rating": 59.5
+                        "rating": 45.4
                     },
                     "movement": {
                         "metrics": [
@@ -936,7 +831,7 @@
                         "rating": 44.2
                     }
                 },
-                "overall": 53.4
+                "overall": 51.7
             },
             {
                 "idx": 8,
@@ -1634,48 +1529,6 @@
                     "abilities": {
                         "metrics": [
                             {
-                                "metric": "ability:1147",
-                                "value": 0.2824,
-                                "percentile": 21.1,
-                                "rating": 21.1,
-                                "better": "higher",
-                                "weight": 0.154,
-                                "scope": "map",
-                                "games": 93,
-                                "winners": {
-                                    "p25": 0.2814,
-                                    "p50": 0.3497,
-                                    "p75": 0.3922,
-                                    "scope": "map",
-                                    "games": 111
-                                },
-                                "ability_id": "HanzoDragonsArrow",
-                                "name": "Dragon's Arrow",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_hanzo_thedragonsarrow.png"
-                            },
-                            {
-                                "metric": "ability:1152",
-                                "value": 13.9765,
-                                "percentile": 32.2,
-                                "rating": 32.2,
-                                "better": "higher",
-                                "weight": 0.161,
-                                "scope": "map",
-                                "games": 153,
-                                "winners": {
-                                    "p25": 14.3754,
-                                    "p50": 16.7549,
-                                    "p75": 18.5774,
-                                    "scope": "map",
-                                    "games": 156
-                                },
-                                "ability_id": "HanzoStormBowFireTargetPoint",
-                                "name": "Storm Bow",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_hanzo_stormbow.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 26.7333,
                                 "percentile": 37.2,
@@ -1708,72 +1561,9 @@
                                     "scope": "map",
                                     "games": 156
                                 }
-                            },
-                            {
-                                "metric": "ability:1149",
-                                "value": 0.4235,
-                                "percentile": 41,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.043,
-                                "scope": "map",
-                                "games": 150,
-                                "winners": {
-                                    "p25": 0.3276,
-                                    "p50": 0.4401,
-                                    "p75": 0.5705,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "HanzoNaturalAgilityButton",
-                                "name": "Natural Agility",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_hanzo_wallvault.png"
-                            },
-                            {
-                                "metric": "ability:1145",
-                                "value": 4.8,
-                                "percentile": 89.7,
-                                "rating": 89.7,
-                                "better": "higher",
-                                "weight": 0.119,
-                                "scope": "map",
-                                "games": 153,
-                                "winners": {
-                                    "p25": 3.1096,
-                                    "p50": 3.8298,
-                                    "p75": 4.4875,
-                                    "scope": "map",
-                                    "games": 156
-                                },
-                                "ability_id": "HanzoScatterArrow",
-                                "name": "Scatter Arrow",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_hanzo_scatterarrow.png"
-                            },
-                            {
-                                "metric": "ability:1146",
-                                "value": 1.8353,
-                                "percentile": 97,
-                                "rating": 97,
-                                "better": "higher",
-                                "weight": 0.091,
-                                "scope": "map",
-                                "games": 153,
-                                "winners": {
-                                    "p25": 0.9007,
-                                    "p50": 1.1659,
-                                    "p75": 1.4489,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "HanzoSonicArrow",
-                                "name": "Sonic Arrow",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_hanzo_sonicarrow.png"
                             }
                         ],
-                        "rating": 50.2
+                        "rating": 37.2
                     },
                     "movement": {
                         "metrics": [
@@ -1871,7 +1661,7 @@
                         "rating": 54.9
                     }
                 },
-                "overall": 48.9
+                "overall": 47.3
             },
             {
                 "idx": 6,
@@ -2569,90 +2359,6 @@
                     "abilities": {
                         "metrics": [
                             {
-                                "metric": "ability:181",
-                                "value": 0.7059,
-                                "percentile": 20.7,
-                                "rating": 20.7,
-                                "better": "higher",
-                                "weight": 0.232,
-                                "scope": "map",
-                                "games": 90,
-                                "winners": {
-                                    "p25": 0.9366,
-                                    "p50": 1.1,
-                                    "p75": 1.2876,
-                                    "scope": "map",
-                                    "games": 111
-                                },
-                                "ability_id": "VarianTaunt",
-                                "name": "Taunt",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_varian_taunt.png"
-                            },
-                            {
-                                "metric": "ability:958",
-                                "value": 0.0706,
-                                "percentile": 80.2,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.04,
-                                "scope": "all_maps",
-                                "games": 280,
-                                "winners": {
-                                    "p25": 0.0438,
-                                    "p50": 0.0562,
-                                    "p75": 0.0692,
-                                    "scope": "all_maps",
-                                    "games": 294
-                                },
-                                "ability_id": "VarianHeroicStrike",
-                                "name": "Heroic Strike",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_varian_heroicstrike.png"
-                            },
-                            {
-                                "metric": "ability:966",
-                                "value": 1.9765,
-                                "percentile": 50.1,
-                                "rating": 50.1,
-                                "better": "higher",
-                                "weight": 0.171,
-                                "scope": "map",
-                                "games": 197,
-                                "winners": {
-                                    "p25": 1.7191,
-                                    "p50": 2.0321,
-                                    "p75": 2.3858,
-                                    "scope": "map",
-                                    "games": 206
-                                },
-                                "ability_id": "VarianParry",
-                                "name": "Parry",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_varian_parry.png"
-                            },
-                            {
-                                "metric": "ability:961",
-                                "value": 2.0471,
-                                "percentile": 63.8,
-                                "rating": 63.8,
-                                "better": "higher",
-                                "weight": 0.257,
-                                "scope": "map",
-                                "games": 197,
-                                "winners": {
-                                    "p25": 1.7004,
-                                    "p50": 2.0195,
-                                    "p75": 2.5833,
-                                    "scope": "map",
-                                    "games": 206
-                                },
-                                "ability_id": "VarianCharge",
-                                "name": "Charge",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_varian_charge.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 20.4,
                                 "percentile": 64.6,
@@ -2668,30 +2374,9 @@
                                     "scope": "map",
                                     "games": 206
                                 }
-                            },
-                            {
-                                "metric": "ability:967",
-                                "value": 3.8824,
-                                "percentile": 97.1,
-                                "rating": 97.1,
-                                "better": "higher",
-                                "weight": 0.286,
-                                "scope": "map",
-                                "games": 197,
-                                "winners": {
-                                    "p25": 2.6059,
-                                    "p50": 2.9929,
-                                    "p75": 3.3697,
-                                    "scope": "map",
-                                    "games": 206
-                                },
-                                "ability_id": "VarianLionsFang",
-                                "name": "Lion's Fang",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_varian_lionsfang.png"
                             }
                         ],
-                        "rating": 61.2
+                        "rating": 64.6
                     },
                     "movement": {
                         "metrics": [
@@ -2789,7 +2474,7 @@
                         "rating": 48.7
                     }
                 },
-                "overall": 50.8
+                "overall": 51.2
             },
             {
                 "idx": 5,
@@ -3504,48 +3189,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:917",
-                                "value": 0.9176,
-                                "percentile": 47.3,
-                                "rating": 52.7,
-                                "better": "lower",
-                                "weight": 0.095,
-                                "scope": "map",
-                                "games": 165,
-                                "winners": {
-                                    "p25": 0.5525,
-                                    "p50": 0.798,
-                                    "p75": 1.09,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "AurielBestowHope",
-                                "name": "Bestow Hope",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_auriel_bestowhope.png"
-                            },
-                            {
-                                "metric": "ability:919",
-                                "value": 0.2118,
-                                "percentile": 27.2,
-                                "rating": 72.8,
-                                "better": "lower",
-                                "weight": 0.086,
-                                "scope": "map",
-                                "games": 106,
-                                "winners": {
-                                    "p25": 0.1744,
-                                    "p50": 0.2414,
-                                    "p75": 0.2973,
-                                    "scope": "map",
-                                    "games": 115
-                                },
-                                "ability_id": "AurielCrystalAegis",
-                                "name": "Crystal Aegis",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_auriel_ribboncocoon.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 40.2,
                                 "percentile": 83.7,
@@ -3561,72 +3204,9 @@
                                     "scope": "map",
                                     "games": 155
                                 }
-                            },
-                            {
-                                "metric": "ability:915",
-                                "value": 4.2353,
-                                "percentile": 91.6,
-                                "rating": 91.6,
-                                "better": "higher",
-                                "weight": 0.262,
-                                "scope": "map",
-                                "games": 166,
-                                "winners": {
-                                    "p25": 3.127,
-                                    "p50": 3.4978,
-                                    "p75": 3.974,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "AurielSacredSweep",
-                                "name": "Sacred Sweep",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_auriel_angelicsweep.png"
-                            },
-                            {
-                                "metric": "ability:916",
-                                "value": 2.1176,
-                                "percentile": 95.4,
-                                "rating": 95.4,
-                                "better": "higher",
-                                "weight": 0.098,
-                                "scope": "map",
-                                "games": 166,
-                                "winners": {
-                                    "p25": 1.3514,
-                                    "p50": 1.646,
-                                    "p75": 1.8798,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "AurielDetainmentStrike",
-                                "name": "Detainment Strike",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_auriel_restrainingblow.png"
-                            },
-                            {
-                                "metric": "ability:914",
-                                "value": 6.2118,
-                                "percentile": 97,
-                                "rating": 97,
-                                "better": "higher",
-                                "weight": 0.25,
-                                "scope": "map",
-                                "games": 166,
-                                "winners": {
-                                    "p25": 3.8976,
-                                    "p50": 4.4677,
-                                    "p75": 5.2232,
-                                    "scope": "map",
-                                    "games": 155
-                                },
-                                "ability_id": "AurielRayOfHeaven",
-                                "name": "Ray of Heaven",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_auriel_rayofheaven.png"
                             }
                         ],
-                        "rating": 82.1
+                        "rating": 55.5
                     },
                     "movement": {
                         "metrics": [
@@ -3741,7 +3321,7 @@
                         "rating": 81.5
                     }
                 },
-                "overall": 62.6
+                "overall": 59.3
             },
             {
                 "idx": 7,
@@ -4456,111 +4036,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:571",
-                                "value": 0.1412,
-                                "percentile": 10.2,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.009,
-                                "scope": "map",
-                                "games": 99,
-                                "winners": {
-                                    "p25": 0.2194,
-                                    "p50": 0.4233,
-                                    "p75": 0.7341,
-                                    "scope": "map",
-                                    "games": 90
-                                },
-                                "ability_id": "SgtHammerSpiderMines",
-                                "name": "Spider Mines",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_sgthammer_spidermines.png"
-                            },
-                            {
-                                "metric": "ability:568",
-                                "value": 0.9882,
-                                "percentile": 42.4,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.047,
-                                "scope": "map",
-                                "games": 101,
-                                "winners": {
-                                    "p25": 0.8017,
-                                    "p50": 1.0089,
-                                    "p75": 1.2865,
-                                    "scope": "map",
-                                    "games": 91
-                                },
-                                "ability_id": "SgtHammerConcussiveBlast",
-                                "name": "Concussive Blast",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_sgthammer_concussiveblast.png"
-                            },
-                            {
-                                "metric": "ability:569",
-                                "value": 0.4235,
-                                "percentile": 32.1,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.023,
-                                "scope": "map",
-                                "games": 54,
-                                "winners": {
-                                    "p25": 0.338,
-                                    "p50": 0.5101,
-                                    "p75": 0.7595,
-                                    "scope": "map",
-                                    "games": 43
-                                },
-                                "ability_id": "SgtHammerNapalmStrike",
-                                "name": "Napalm Strike",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_sgthammer_napalmstrike.png"
-                            },
-                            {
-                                "metric": "ability:564",
-                                "value": 0.4235,
-                                "percentile": 11.9,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.001,
-                                "scope": "map",
-                                "games": 101,
-                                "winners": {
-                                    "p25": 0.5263,
-                                    "p50": 0.695,
-                                    "p75": 0.9342,
-                                    "scope": "map",
-                                    "games": 91
-                                },
-                                "ability_id": "SgtHammerNeosteelPlating",
-                                "name": "Neosteel Plating",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_sgthammer_neosteelplating.png"
-                            },
-                            {
-                                "metric": "ability:126",
-                                "value": 2.0471,
-                                "percentile": 54.1,
-                                "rating": 54.1,
-                                "better": "higher",
-                                "weight": 0.064,
-                                "scope": "map",
-                                "games": 101,
-                                "winners": {
-                                    "p25": 1.7647,
-                                    "p50": 2.0942,
-                                    "p75": 2.4674,
-                                    "scope": "map",
-                                    "games": 91
-                                },
-                                "ability_id": "SgtHammerSiegeMode",
-                                "name": "Siege Mode",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_sgthammer_siegemode.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 59.4667,
                                 "percentile": 87.5,
@@ -4578,7 +4053,7 @@
                                 }
                             }
                         ],
-                        "rating": 74.4
+                        "rating": 87.5
                     },
                     "movement": {
                         "metrics": [
@@ -4676,7 +4151,7 @@
                         "rating": 88.6
                     }
                 },
-                "overall": 61.8
+                "overall": 63.7
             },
             {
                 "idx": 3,
@@ -5272,216 +4747,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:205",
-                                "value": 0.2824,
-                                "percentile": 60.7,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.045,
-                                "scope": "map",
-                                "games": 166,
-                                "winners": {
-                                    "p25": 0.1917,
-                                    "p50": 0.2643,
-                                    "p75": 0.3072,
-                                    "scope": "map",
-                                    "games": 166
-                                },
-                                "ability_id": "AbathurUltimateEvolution",
-                                "name": "Ultimate Evolution",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_abathur_ultimateevolution.png"
-                            },
-                            {
-                                "metric": "ability:201",
-                                "value": 5.0824,
-                                "percentile": 97.7,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.004,
-                                "scope": "map",
-                                "games": 218,
-                                "winners": {
-                                    "p25": 1.9923,
-                                    "p50": 2.6432,
-                                    "p75": 3.401,
-                                    "scope": "map",
-                                    "games": 218
-                                },
-                                "ability_id": "AbathurSymbiote",
-                                "name": "Symbiote",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_abathur_symbiote.png"
-                            },
-                            {
-                                "metric": "ability:154",
-                                "value": 5.3647,
-                                "percentile": 98.8,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.04,
-                                "scope": "map",
-                                "games": 215,
-                                "winners": {
-                                    "p25": 1.2788,
-                                    "p50": 2.0884,
-                                    "p75": 3.2169,
-                                    "scope": "map",
-                                    "games": 215
-                                },
-                                "ability_id": "AbathurToxicNest",
-                                "name": "Toxic Nest",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_abathur_toxicnest.png"
-                            },
-                            {
-                                "metric": "ability:546",
-                                "value": 0.1412,
-                                "percentile": 55.1,
-                                "rating": 55.1,
-                                "better": "higher",
-                                "weight": 0.201,
-                                "scope": "all_maps",
-                                "games": 78,
-                                "winners": {
-                                    "p25": 0.0992,
-                                    "p50": 0.1274,
-                                    "p75": 0.2217,
-                                    "scope": "all_maps",
-                                    "games": 78
-                                },
-                                "ability_id": "RehgarLightningShield",
-                                "name": "Lightning Shield",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_lightningshield.png"
-                            },
-                            {
-                                "metric": "ability:536",
-                                "value": 0.0706,
-                                "percentile": 55.3,
-                                "rating": 55.3,
-                                "better": "higher",
-                                "weight": 0.118,
-                                "scope": "all_maps",
-                                "games": 59,
-                                "winners": {
-                                    "p25": 0.0491,
-                                    "p50": 0.0661,
-                                    "p75": 0.0999,
-                                    "scope": "all_maps",
-                                    "games": 59
-                                },
-                                "ability_id": "RehgarPurge",
-                                "name": "Purge",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_rehgar_purge.png"
-                            },
-                            {
-                                "metric": "ability:320",
-                                "value": 0.1412,
-                                "percentile": 55.4,
-                                "rating": 55.4,
-                                "better": "higher",
-                                "weight": 0.073,
-                                "scope": "all_maps",
-                                "games": 163,
-                                "winners": {
-                                    "p25": 0.0808,
-                                    "p50": 0.1266,
-                                    "p75": 0.2188,
-                                    "scope": "all_maps",
-                                    "games": 163
-                                },
-                                "ability_id": "DemonHunterMultishot",
-                                "name": "Multishot",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_multishot.png"
-                            },
-                            {
-                                "metric": "ability:319",
-                                "value": 0.2118,
-                                "percentile": 69.6,
-                                "rating": 69.6,
-                                "better": "higher",
-                                "weight": 0.091,
-                                "scope": "all_maps",
-                                "games": 163,
-                                "winners": {
-                                    "p25": 0.0893,
-                                    "p50": 0.1404,
-                                    "p75": 0.2386,
-                                    "scope": "all_maps",
-                                    "games": 163
-                                },
-                                "ability_id": "DemonHunterHungeringArrow",
-                                "name": "Hungering Arrow",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_hungeringarrow.png"
-                            },
-                            {
-                                "metric": "ability:538",
-                                "value": 0.1412,
-                                "percentile": 70.3,
-                                "rating": 70.3,
-                                "better": "higher",
-                                "weight": 0.185,
-                                "scope": "all_maps",
-                                "games": 79,
-                                "winners": {
-                                    "p25": 0.0662,
-                                    "p50": 0.0981,
-                                    "p75": 0.1592,
-                                    "scope": "all_maps",
-                                    "games": 79
-                                },
-                                "ability_id": "RehgarEarthbindTotem",
-                                "name": "Earthbind Totem",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_earthbindtotem.png"
-                            },
-                            {
-                                "metric": "ability:541",
-                                "value": 0.2118,
-                                "percentile": 70.4,
-                                "rating": 70.4,
-                                "better": "higher",
-                                "weight": 0.216,
-                                "scope": "all_maps",
-                                "games": 79,
-                                "winners": {
-                                    "p25": 0.0992,
-                                    "p50": 0.1432,
-                                    "p75": 0.2299,
-                                    "scope": "all_maps",
-                                    "games": 79
-                                },
-                                "ability_id": "RehgarChainHeal",
-                                "name": "Chain Heal",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_chainheal.png"
-                            },
-                            {
-                                "metric": "ability:322",
-                                "value": 0.2118,
-                                "percentile": 74.5,
-                                "rating": 74.5,
-                                "better": "higher",
-                                "weight": 0.098,
-                                "scope": "all_maps",
-                                "games": 157,
-                                "winners": {
-                                    "p25": 0.0837,
-                                    "p50": 0.131,
-                                    "p75": 0.2131,
-                                    "scope": "all_maps",
-                                    "games": 157
-                                },
-                                "ability_id": "DemonHunterVault",
-                                "name": "Vault",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_vault.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 48.2667,
                                 "percentile": 84.9,
@@ -5499,7 +4764,7 @@
                                 }
                             }
                         ],
-                        "rating": 66.1
+                        "rating": 84.9
                     },
                     "movement": {
                         "metrics": [
@@ -5597,7 +4862,7 @@
                         "rating": 46.6
                     }
                 },
-                "overall": 51.7
+                "overall": 54
             },
             {
                 "idx": 1,
@@ -6244,27 +5509,6 @@
                     "abilities": {
                         "metrics": [
                             {
-                                "metric": "ability:623",
-                                "value": 2.3294,
-                                "percentile": 29,
-                                "rating": 29,
-                                "better": "higher",
-                                "weight": 0.243,
-                                "scope": "map",
-                                "games": 269,
-                                "winners": {
-                                    "p25": 2.2857,
-                                    "p50": 2.5875,
-                                    "p75": 3.046,
-                                    "scope": "map",
-                                    "games": 269
-                                },
-                                "ability_id": "ThrallFeralSpirit",
-                                "name": "Feral Spirit",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_thrall_feralspirit.png"
-                            },
-                            {
                                 "metric": "heroic_delay",
                                 "value": 5,
                                 "percentile": 16.7,
@@ -6282,48 +5526,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:620",
-                                "value": 3.8824,
-                                "percentile": 54.8,
-                                "rating": 54.8,
-                                "better": "higher",
-                                "weight": 0.263,
-                                "scope": "map",
-                                "games": 269,
-                                "winners": {
-                                    "p25": 3.2263,
-                                    "p50": 3.7792,
-                                    "p75": 4.3636,
-                                    "scope": "map",
-                                    "games": 269
-                                },
-                                "ability_id": "ThrallChainLightning",
-                                "name": "Chain Lightning",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_thrall_chainlightning.png"
-                            },
-                            {
-                                "metric": "ability:617",
-                                "value": 0.3529,
-                                "percentile": 58.8,
-                                "rating": 58.8,
-                                "better": "higher",
-                                "weight": 0.258,
-                                "scope": "map",
-                                "games": 200,
-                                "winners": {
-                                    "p25": 0.2932,
-                                    "p50": 0.3319,
-                                    "p75": 0.3846,
-                                    "scope": "map",
-                                    "games": 200
-                                },
-                                "ability_id": "ThrallSundering",
-                                "name": "Sundering",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_thrall_sundering.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 74.7333,
                                 "percentile": 95.4,
@@ -6339,30 +5541,9 @@
                                     "scope": "map",
                                     "games": 269
                                 }
-                            },
-                            {
-                                "metric": "ability:622",
-                                "value": 3.0353,
-                                "percentile": 96.3,
-                                "rating": 96.3,
-                                "better": "higher",
-                                "weight": 0.288,
-                                "scope": "map",
-                                "games": 269,
-                                "winners": {
-                                    "p25": 2.023,
-                                    "p50": 2.2593,
-                                    "p75": 2.5175,
-                                    "scope": "map",
-                                    "games": 269
-                                },
-                                "ability_id": "ThrallWindfury",
-                                "name": "Windfury",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_thrall_windfury.png"
                             }
                         ],
-                        "rating": 63.8
+                        "rating": 95.4
                     },
                     "movement": {
                         "metrics": [
@@ -6460,7 +5641,7 @@
                         "rating": 35.7
                     }
                 },
-                "overall": 65.8
+                "overall": 69.8
             },
             {
                 "idx": 2,
@@ -7124,90 +6305,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:541",
-                                "value": 4.0235,
-                                "percentile": 72.5,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.034,
-                                "scope": "map",
-                                "games": 152,
-                                "winners": {
-                                    "p25": 3.2239,
-                                    "p50": 3.6394,
-                                    "p75": 4.0816,
-                                    "scope": "map",
-                                    "games": 152
-                                },
-                                "ability_id": "RehgarChainHeal",
-                                "name": "Chain Heal",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_chainheal.png"
-                            },
-                            {
-                                "metric": "ability:539",
-                                "value": 0.2118,
-                                "percentile": 33.3,
-                                "rating": null,
-                                "better": null,
-                                "weight": 0.036,
-                                "scope": "map",
-                                "games": 128,
-                                "winners": {
-                                    "p25": 0.1948,
-                                    "p50": 0.2517,
-                                    "p75": 0.2886,
-                                    "scope": "map",
-                                    "games": 128
-                                },
-                                "ability_id": "RehgarAncestralHealing",
-                                "name": "Ancestral Healing",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_rehgar_ancestralhealing.png"
-                            },
-                            {
-                                "metric": "ability:536",
-                                "value": 0.3529,
-                                "percentile": 44.8,
-                                "rating": 55.2,
-                                "better": "lower",
-                                "weight": 0.055,
-                                "scope": "map",
-                                "games": 146,
-                                "winners": {
-                                    "p25": 0.25,
-                                    "p50": 0.3785,
-                                    "p75": 0.5125,
-                                    "scope": "map",
-                                    "games": 146
-                                },
-                                "ability_id": "RehgarPurge",
-                                "name": "Purge",
-                                "slot": "Trait",
-                                "icon": "storm_ui_icon_rehgar_purge.png"
-                            },
-                            {
-                                "metric": "ability:546",
-                                "value": 3.0353,
-                                "percentile": 76.3,
-                                "rating": 76.3,
-                                "better": "higher",
-                                "weight": 0.107,
-                                "scope": "map",
-                                "games": 152,
-                                "winners": {
-                                    "p25": 1.9835,
-                                    "p50": 2.6069,
-                                    "p75": 2.9784,
-                                    "scope": "map",
-                                    "games": 152
-                                },
-                                "ability_id": "RehgarLightningShield",
-                                "name": "Lightning Shield",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_lightningshield.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 50.2,
                                 "percentile": 91.7,
@@ -7223,30 +6320,9 @@
                                     "scope": "map",
                                     "games": 152
                                 }
-                            },
-                            {
-                                "metric": "ability:538",
-                                "value": 2.0471,
-                                "percentile": 96.8,
-                                "rating": 96.8,
-                                "better": "higher",
-                                "weight": 0.095,
-                                "scope": "map",
-                                "games": 152,
-                                "winners": {
-                                    "p25": 1.158,
-                                    "p50": 1.3931,
-                                    "p75": 1.6557,
-                                    "scope": "map",
-                                    "games": 152
-                                },
-                                "ability_id": "RehgarEarthbindTotem",
-                                "name": "Earthbind Totem",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_rehgar_earthbindtotem.png"
                             }
                         ],
-                        "rating": 84
+                        "rating": 91.7
                     },
                     "movement": {
                         "metrics": [
@@ -7361,7 +6437,7 @@
                         "rating": 35.6
                     }
                 },
-                "overall": 52
+                "overall": 52.9
             },
             {
                 "idx": 4,
@@ -8025,27 +7101,6 @@
                                 }
                             },
                             {
-                                "metric": "ability:323",
-                                "value": 0.3529,
-                                "percentile": 62.1,
-                                "rating": 62.1,
-                                "better": "higher",
-                                "weight": 0.167,
-                                "scope": "map",
-                                "games": 138,
-                                "winners": {
-                                    "p25": 0.2612,
-                                    "p50": 0.3233,
-                                    "p75": 0.3816,
-                                    "scope": "map",
-                                    "games": 138
-                                },
-                                "ability_id": "DemonHunterStrafe",
-                                "name": "Strafe",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_valla_strafe.png"
-                            },
-                            {
                                 "metric": "commands",
                                 "value": 43.0667,
                                 "percentile": 64.9,
@@ -8061,72 +7116,9 @@
                                     "scope": "map",
                                     "games": 373
                                 }
-                            },
-                            {
-                                "metric": "ability:322",
-                                "value": 2.5412,
-                                "percentile": 74.5,
-                                "rating": 74.5,
-                                "better": "higher",
-                                "weight": 0.155,
-                                "scope": "map",
-                                "games": 373,
-                                "winners": {
-                                    "p25": 1.9005,
-                                    "p50": 2.2515,
-                                    "p75": 2.5494,
-                                    "scope": "map",
-                                    "games": 373
-                                },
-                                "ability_id": "DemonHunterVault",
-                                "name": "Vault",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_vault.png"
-                            },
-                            {
-                                "metric": "ability:320",
-                                "value": 2.1882,
-                                "percentile": 75.5,
-                                "rating": 75.5,
-                                "better": "higher",
-                                "weight": 0.114,
-                                "scope": "map",
-                                "games": 373,
-                                "winners": {
-                                    "p25": 1.6438,
-                                    "p50": 1.8951,
-                                    "p75": 2.1797,
-                                    "scope": "map",
-                                    "games": 373
-                                },
-                                "ability_id": "DemonHunterMultishot",
-                                "name": "Multishot",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_multishot.png"
-                            },
-                            {
-                                "metric": "ability:319",
-                                "value": 3.3882,
-                                "percentile": 77.5,
-                                "rating": 77.5,
-                                "better": "higher",
-                                "weight": 0.103,
-                                "scope": "map",
-                                "games": 373,
-                                "winners": {
-                                    "p25": 2.3278,
-                                    "p50": 2.9624,
-                                    "p75": 3.341,
-                                    "scope": "map",
-                                    "games": 373
-                                },
-                                "ability_id": "DemonHunterHungeringArrow",
-                                "name": "Hungering Arrow",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_valla_hungeringarrow.png"
                             }
                         ],
-                        "rating": 70.4
+                        "rating": 64.9
                     },
                     "movement": {
                         "metrics": [
@@ -8224,7 +7216,7 @@
                         "rating": 12.3
                     }
                 },
-                "overall": 51.3
+                "overall": 50.6
             },
             {
                 "idx": 0,
@@ -8871,90 +7863,6 @@
                     "abilities": {
                         "metrics": [
                             {
-                                "metric": "ability:1222",
-                                "value": 1.9765,
-                                "percentile": 6.6,
-                                "rating": 6.6,
-                                "better": "higher",
-                                "weight": 0.26,
-                                "scope": "map",
-                                "games": 126,
-                                "winners": {
-                                    "p25": 2.3133,
-                                    "p50": 2.6115,
-                                    "p75": 2.9767,
-                                    "scope": "map",
-                                    "games": 126
-                                },
-                                "ability_id": "MalGanisNecroticEmbrace",
-                                "name": "Necrotic Embrace",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_malganis_necrotic.png"
-                            },
-                            {
-                                "metric": "ability:1225",
-                                "value": 0.2118,
-                                "percentile": 54.4,
-                                "rating": 45.6,
-                                "better": "lower",
-                                "weight": 0.123,
-                                "scope": "map",
-                                "games": 44,
-                                "winners": {
-                                    "p25": 0.1395,
-                                    "p50": 0.2017,
-                                    "p75": 0.2595,
-                                    "scope": "map",
-                                    "games": 44
-                                },
-                                "ability_id": "MalGanisDarkConversion",
-                                "name": "Dark Conversion",
-                                "slot": "Heroic",
-                                "icon": "storm_ui_icon_malganis_ult_conversion.png"
-                            },
-                            {
-                                "metric": "ability:1223",
-                                "value": 1.4824,
-                                "percentile": 61.6,
-                                "rating": 61.6,
-                                "better": "higher",
-                                "weight": 0.106,
-                                "scope": "map",
-                                "games": 126,
-                                "winners": {
-                                    "p25": 1.2316,
-                                    "p50": 1.4024,
-                                    "p75": 1.5839,
-                                    "scope": "map",
-                                    "games": 126
-                                },
-                                "ability_id": "MalGanisNightRush",
-                                "name": "Night Rush",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_malganis_nightrush.png"
-                            },
-                            {
-                                "metric": "ability:1219",
-                                "value": 3.1765,
-                                "percentile": 71.4,
-                                "rating": 71.4,
-                                "better": "higher",
-                                "weight": 0.27,
-                                "scope": "map",
-                                "games": 126,
-                                "winners": {
-                                    "p25": 2.642,
-                                    "p50": 2.9536,
-                                    "p75": 3.2404,
-                                    "scope": "map",
-                                    "games": 126
-                                },
-                                "ability_id": "MalGanisFelClawsFirst",
-                                "name": "Fel Claws",
-                                "slot": "Basic",
-                                "icon": "storm_ui_icon_malganis_fel_1.png"
-                            },
-                            {
                                 "metric": "heroic_delay",
                                 "value": 126,
                                 "percentile": 81.6,
@@ -8989,7 +7897,7 @@
                                 }
                             }
                         ],
-                        "rating": 55.2
+                        "rating": 87.8
                     },
                     "movement": {
                         "metrics": [
@@ -9087,7 +7995,7 @@
                         "rating": 20.2
                     }
                 },
-                "overall": 43
+                "overall": 47.1
             }
         ]
     },

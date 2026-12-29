@@ -13,6 +13,7 @@ use App\Rules\SlRankInputValidation;
 use App\Rules\StackSizeInputValidation;
 use App\Rules\StatFilterInputValidation;
 use App\Rules\TalentBuildTypeInputValidation;
+use Illuminate\Routing\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -59,9 +60,9 @@ class InputRulesTest extends TestCase
 
             'stat filter null' => [new StatFilterInputValidation('minor', ['2.55.4.91418']), null, true],
             'stat filter kills minor' => [new StatFilterInputValidation('minor', ['2.55.4.91418']), 'kills', true],
-            'stat filter kills major' => [new StatFilterInputValidation('major', ['2.55']), 'kills', false],
+            'stat filter kills major' => [new StatFilterInputValidation('major', ['2.55']), 'kills', true],
             'stat filter win rate major' => [new StatFilterInputValidation('major', ['2.55']), 'win_rate', true],
-            'stat filter too many patches' => [new StatFilterInputValidation('minor', 'a,b,c,d,e,f'), 'kills', false],
+            'stat filter many patches' => [new StatFilterInputValidation('minor', 'a,b,c,d,e,f'), 'kills', true],
             'stat filter unknown' => [new StatFilterInputValidation('minor', ['2.55.4.91418']), 'nope', false],
         ];
     }
@@ -70,6 +71,16 @@ class InputRulesTest extends TestCase
     public function test_rule(object $rule, mixed $value, bool $expected): void
     {
         $this->assertSame($expected, $rule->passes('field', $value));
+    }
+
+    public function test_the_api_limits_stats_other_than_win_rate_to_five_minor_patches(): void
+    {
+        request()->setRouteResolver(fn () => (new Route('GET', '/', fn () => null))->name('api.external.heroes.stats'));
+
+        $this->assertTrue((new StatFilterInputValidation('minor', 'a,b,c,d,e'))->passes('field', 'kills'));
+        $this->assertFalse((new StatFilterInputValidation('minor', 'a,b,c,d,e,f'))->passes('field', 'kills'));
+        $this->assertFalse((new StatFilterInputValidation('major', ['2.55']))->passes('field', 'kills'));
+        $this->assertTrue((new StatFilterInputValidation('major', ['2.55']))->passes('field', 'win_rate'));
     }
 
     public static function ngsUrls(): array

@@ -31,11 +31,11 @@ class ApiPortalAccountTest extends FeatureTestCase
     public function test_registering_creates_a_live_account_signs_it_in_and_sends_verification(): void
     {
         $this->post('/Api/Register', [
-            'name' => 'New Developer', 'email' => 'new@heroesprofile.test',
+            'name' => 'New Developer', 'email' => 'new@developer.test',
             'password' => 'correct-horse', 'password_confirmation' => 'correct-horse', 'terms' => '1',
         ])->assertRedirect('/Api/Account');
 
-        $account = ApiAccount::where('email', 'new@heroesprofile.test')->firstOrFail();
+        $account = ApiAccount::where('email', 'new@developer.test')->firstOrFail();
         $this->assertTrue((bool) $account->migrated);
         $this->assertSame(config('api.terms_version'), $account->terms_version_accepted);
         $this->assertTrue(Hash::check('correct-horse', $account->password));

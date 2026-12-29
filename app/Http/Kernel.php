@@ -5,6 +5,7 @@ namespace App\Http;
 use App\Http\Middleware\AddDataSourceHeader;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AuthenticateTwitchUploaderKey;
+use App\Http\Middleware\AuthenticateUploaderToken;
 use App\Http\Middleware\BlockBannedIPs;
 use App\Http\Middleware\BlockSuspendedApiAccount;
 use App\Http\Middleware\CheckIfPatreonSupporter;
@@ -200,6 +201,7 @@ class Kernel extends HttpKernel
         'requireWebsiteAuthForAll' => RequireWebsiteAuthForAll::class,
         'cloud.tasks' => VerifyCloudTasksRequest::class,
         'uploader.signed' => VerifyUploaderSignature::class,
+        'uploader.token' => AuthenticateUploaderToken::class,
         'twitch.uploader' => AuthenticateTwitchUploaderKey::class,
         'twitch.jwt' => VerifyTwitchExtensionJwt::class,
     ];

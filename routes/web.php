@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\MigratingController as ApiMigratingController;
 use App\Http\Controllers\Api\TryItController as ApiTryItController;
 use App\Http\Controllers\Auth\BattleNetController;
 use App\Http\Controllers\Auth\PatreonController;
+use App\Http\Controllers\Auth\UploaderSignInController;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Esports\CCL\CCLController;
@@ -144,6 +145,9 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('/redirect/authenticate/battlenet', [BattleNetController::class, 'redirectToProvider']);
     Route::get('/authenticate/battlenet/success', [BattleNetController::class, 'handleProviderCallback']);
     Route::get('/Authenticate/Battlenet/Failed', [BattleNetController::class, 'handleProviderCallbackFailed']);
+    // The uploader's optional Battle.net sign-in (UploaderSignInController); signing one out from the account page
+    Route::get('/Uploader/SignIn', [UploaderSignInController::class, 'start'])->middleware('ensureBattlenetAuth');
+    Route::post('/Uploader/SignOut/{uploaderTokenID}', [UploaderSignInController::class, 'revokeFromAccount'])->whereNumber('uploaderTokenID')->middleware('ensureBattlenetAuth');
 
     Route::get('/authenticate/patreon', [PatreonController::class, 'redirectToProvider'])->middleware('ensureBattlenetAuth');
     Route::get('/authenticate/patreon/success', [PatreonController::class, 'handleProviderCallback'])->middleware('ensureBattlenetAuth');

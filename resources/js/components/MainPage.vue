@@ -213,8 +213,6 @@ import { formatGameDate, timeAgo } from '../utils/formatGameDate';
         return 'flex flex-col text-center w-[21.0625rem] md:w-auto md:flex-1 md:min-w-0 md:max-w-[21.0625rem]';
       },
     },
-    watch: {
-    },
     methods: {
       // Fresh latest game date; still stale means parsing really is offline. While it is, checks again every 5 minutes
       // so the warning clears once replays come in

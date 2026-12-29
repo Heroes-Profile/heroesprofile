@@ -234,7 +234,7 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
 
     Route::post('player/friendfoe', [FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
-    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
+    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware(['throttle:battletag-search', 'checkIfPrivateProfileData']);
 
     Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
 
@@ -379,7 +379,7 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player', [PlayerController::class, 'getPlayerData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/friendfoe', [FriendFoeController::class, 'getFriendFoeData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     // Unchanged controllers, here so the redesign's player pages call only v2
-    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware('throttle:battletag-search');
+    Route::post('player/friendfoe/search', [BattletagSearchController::class, 'friendFoeSearch'])->middleware(['throttle:battletag-search', 'checkIfPrivateProfileData']);
     Route::post('player/realrank', [PlayerRealRankController::class, 'getData'])->middleware(['checkIfPrivateProfileData']);
     Route::post('player/party', [PlayerPartyController::class, 'getPartyData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/matchups', [PlayerMatchupsController::class, 'getMatchupData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
@@ -388,6 +388,13 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('global/party', [V2\Global\GlobalPartyStatsController::class, 'getPartyStats']);
     // Hero, Role and Map boards grouped by Player Rank
     Route::post('global/leaderboard', [V2\Global\GlobalLeaderboardController::class, 'getLeaderboardData']);
+    // The Drafter's suggestions worked out on the server (DraftSuggestions), shared with the uploader's overlay; the
+    // rest of the page's calls are the unchanged v1 controllers
+    Route::post('drafter/suggestions', [V2\Global\GlobalDrafterSuggestionsController::class, 'getSuggestions']);
+    Route::post('drafter/draft-order', [GlobalDrafterController::class, 'getDraftOrderData']);
+    Route::post('drafter/hero-strength', [GlobalDrafterController::class, 'getHeroStrength']);
+    Route::post('drafter/composition', [GlobalDrafterController::class, 'getCompositionData']);
+    Route::post('global/hero', [GlobalHeroStatsController::class, 'getGlobalHeroData']);
     Route::post('player/heroes/all', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/heroes/single', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/roles/all/', [PlayerHeroesMapsRolesController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);

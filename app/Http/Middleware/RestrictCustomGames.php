@@ -29,9 +29,10 @@ class RestrictCustomGames
         $input = $request->input('game_type');
         $values = is_array($input) ? $input : explode(',', (string) $input);
 
+        // Letters only: the game type table ignores accents, so `cú` would match custom games too
         $kept = array_values(array_filter(
             $values,
-            fn ($value) => strtolower(trim((string) $value)) !== self::CUSTOM
+            fn ($value) => preg_match('/^[a-z]+$/D', $type = strtolower(trim((string) $value))) && $type !== self::CUSTOM
         ));
 
         if (count($kept) === count($values)) {

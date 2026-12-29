@@ -213,7 +213,7 @@ export default {
   },
   computed: {
     disableFilterInput() {
-      return !this.gametype || this.isLoading;
+      return !this.gametype || this.isLoading || this.choosing;
     },
     practicesLeft() {
       return Math.max(0, PRACTICE_GAMES - this.totalGamesPlayedPractice);
@@ -297,6 +297,9 @@ export default {
       if (this.choosing || this.userchoiceresult) return;
       this.userchoiceteam = team;
       this.choosing = true;
+      // See your stats pressed during the check: the answer counts, but isn't shown
+      const request = this.loadRequest;
+      let expired = false;
       try {
         const response = await this.$axios.post('/api/v1/match/prediction/game/choose/winner', {
           team,
@@ -305,9 +308,9 @@ export default {
         if (response.data.status == 'failure to validate inputs') {
           throw new Error('Failure to validate inputs');
         }
-        this.userchoiceresult = response.data;
+        if (request === this.loadRequest) this.userchoiceresult = response.data;
 
-        if (this.guessedRight) {
+        if (response.data.data == 1) {
           this.streak += 1;
           this.bestStreak = Math.max(this.bestStreak, this.streak);
         } else {
@@ -325,12 +328,12 @@ export default {
       } catch (error) {
         // This replay can no longer be answered (answered already, or a newer one was
         // served in another tab): move on to a fresh one.
-        if (error.response?.status === 409) {
-          this.applyFilter();
-        }
+        expired = error.response?.status === 409 && request === this.loadRequest;
       } finally {
         this.choosing = false;
       }
+      // After choosing is off, or applyFilter would ignore it
+      if (expired) this.applyFilter();
     },
     async skipPractice() {
       if (this.skippingPractice) return;

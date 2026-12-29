@@ -441,7 +441,7 @@
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeteamoneparty && toggleExtraFilters"
             :values="filters.party_combinations" 
             :text="'Team One Party'" 
-            :defaultValue="teamonepartyinput"
+            :defaultValue="teamoneparty"
             @input-changed="handleInputChange"
           ></single-select-filter>
 
@@ -449,7 +449,7 @@
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="includeteamtwoparty && toggleExtraFilters"
             :values="filters.party_combinations" 
             :text="'Team Two Party'" 
-            :defaultValue="teamtwopartyinput"
+            :defaultValue="teamtwoparty"
             @input-changed="handleInputChange"
           ></single-select-filter>
 
@@ -557,7 +557,7 @@
             :values="filters.match_result"
             :text="'Result'"
             @input-changed="handleInputChange"
-            :defaultValue="resultinput"
+            :defaultValue="result"
           ></single-select-filter>
           <!-- Group Size (advanced, global pages) -->
           <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludegroupsize && groupsizeadvanced && toggleExtraFilters && !groupsizemulti"
@@ -817,6 +817,9 @@
         desktopView: true,
         defaultRoleModified: null,
         modifiedGroupSizeDefaultValue: null,
+        teamoneparty: null,
+        teamtwoparty: null,
+        result: null,
         statfilterdisabled: false,
         swapHeroesFilter: false,
         swapRolesFilter: false,
@@ -859,6 +862,9 @@
       this.rolerank = this.rolerankinput ? this.rolerankinput : null;
       this.maprank = this.maprankinput ? this.maprankinput : null;
       this.talentbuildtype = this.talentbuildtypeinput ? this.talentbuildtypeinput : "Popular";
+      this.teamoneparty = this.teamonepartyinput || null;
+      this.teamtwoparty = this.teamtwopartyinput || null;
+      this.result = this.resultinput || null;
       this.mirrormatch = this.mirrormatchinput ? this.mirrormatchinput : this.filters.mirror[0].code;
 
       this.selectedSingleFilters = {
@@ -1142,6 +1148,22 @@
       },
       toggleExtraFilters(value){
         if(!value){
+          // Reopened boxes start from these again, so they must match what's still picked: cleared ones empty,
+          // the ones hiding doesn't clear on their last pick
+          this.herolevel = null;
+          this.herorank = null;
+          this.rolerank = null;
+          this.maprank = null;
+          this.teamoneparty = null;
+          this.teamtwoparty = null;
+          this.mirrormatch = this.filters.mirror[0].code;
+          this.result = this.selectedSingleFilters['Result'] ?? this.result;
+          this.talentbuildtype = this.selectedSingleFilters['Talent Build Type'] ?? this.talentbuildtype;
+          this.statfilter = this.selectedSingleFilters['Stat Filter'] ?? this.statfilter;
+          if(!this.hideadvancedfilteringbutton){
+            this.modifiedminimumgamedefault = this.selectedSingleFilters['Minimum Games'] ?? this.modifiedminimumgamedefault;
+          }
+
           // Only filters that disappear with the advanced section; Map stays visible.
           delete this.selectedMultiFilters['Stat Filter'];
           delete this.selectedMultiFilters['Hero Level'];
@@ -1154,12 +1176,20 @@
           if(this.groupsizeadvanced){
             delete this.selectedSingleFilters['Group Size'];
             delete this.selectedMultiFilters['Group Size'];
+            // The single box always has a pick, and a page keeps its old one when none is sent
+            if(!this.groupsizemulti){
+              this.selectedSingleFilters['Group Size'] = 'All';
+            }
+            this.modifiedGroupSizeDefaultValue = this.groupsizemulti ? [] : 'All';
+            this.statfilterdisabled = false;
           }
           if(this.regionadvanced){
             delete this.selectedMultiFilters['Regions'];
+            this.region = null;
           }
           if(this.tieradvanced){
             delete this.selectedSingleFilters['HP Rank'];
+            this.tierrank = null;
           }
           if(this.matchhistorybattletagsearch){
             this.ffBattletag = null;

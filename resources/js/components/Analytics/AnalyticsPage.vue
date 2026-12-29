@@ -246,6 +246,8 @@ export default {
       tabCache: {},
       tabError: null,
       isLoading: false,
+      // Counts loadTab calls: a load that isn't the newest leaves the placeholder and error alone
+      loadCount: 0,
       gametype: this.gametypedefault,
       gamemap: [],
       // A map picked from a tab's map tiles: that tab only, until you leave it or change the filters
@@ -440,7 +442,9 @@ export default {
     },
     async loadTab() {
       const key = this.cacheKey();
+      const load = ++this.loadCount;
       this.tabError = null;
+      this.isLoading = false;
       if (this.activeTab === 'summary') {
         return;
       }
@@ -449,7 +453,9 @@ export default {
         if (!this.pickerLoaded && !this.sample) {
           this.isLoading = true;
           await this.loadGameOptions();
-          this.isLoading = false;
+          if (load === this.loadCount) {
+            this.isLoading = false;
+          }
         }
         return;
       }
@@ -459,9 +465,13 @@ export default {
         const [response] = await Promise.all([this.$axios.post(this.dataUrl + this.activeTab, this.filterParams), this.loadGameOptions()]);
         this.tabCache = { ...this.tabCache, [key]: response.data };
       } catch (e) {
-        this.tabError = this.$loadError(e, () => this.loadTab());
+        if (load === this.loadCount) {
+          this.tabError = this.$loadError(e, () => this.loadTab());
+        }
       } finally {
-        this.isLoading = false;
+        if (load === this.loadCount) {
+          this.isLoading = false;
+        }
       }
     },
   },
