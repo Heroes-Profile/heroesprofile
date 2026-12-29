@@ -197,6 +197,67 @@ class PlayerLobbyStatsService
         return $recentGames;
     }
 
+    /**
+     * Every hero each player has played in one mode, most played first: games and win rate, as on their profile. For
+     * the uploader's overlay, which shows each player on the hero they're playing.
+     *
+     * @param  Collection<int, object>  $players  each with `blizz_id` and `region`, hidden players already removed
+     * @param  string  $mode  qm, sl or ar
+     * @return array<string, array<int, array{games_played: int, win_rate: float}>> keyed by "blizz_id|region", then hero id
+     */
+    public function heroStats(Collection $players, string $mode): array
+    {
+        [$gameType, $model] = [
+            'qm' => [1, MasterMMRDataQM::class],
+            'sl' => [5, MasterMMRDataSL::class],
+            'ar' => [6, MasterMMRDataAR::class],
+        ][$mode];
+
+        $cacheKey = fn (string $key) => 'prematch_hero_stats|'.$mode.'|'.$key;
+        $heroStats = [];
+        $missedPlayers = collect();
+
+        foreach ($players as $player) {
+            $key = self::key($player);
+            $cached = Cache::get($cacheKey($key));
+
+            if (! is_null($cached)) {
+                $heroStats[$key] = $cached;
+            } else {
+                $missedPlayers->push($player);
+            }
+        }
+
+        if ($missedPlayers->isEmpty()) {
+            return $heroStats;
+        }
+
+        $rows = $model::select('type_value', 'blizz_id', 'region', 'win', 'loss')
+            ->whereIn('type_value', $this->globalDataService->getHeroes()->pluck('id')->all())
+            ->where('game_type', $gameType)
+            ->whereIn('blizz_id', $missedPlayers->pluck('blizz_id')->unique()->values()->all())
+            ->whereIn('region', $missedPlayers->pluck('region')->unique()->values()->all())
+            ->get()
+            ->groupBy(fn ($row) => $row->blizz_id.'|'.$row->region);
+
+        foreach ($missedPlayers as $player) {
+            $key = self::key($player);
+
+            $heroStats[$key] = $rows->get($key, collect())
+                ->filter(fn ($row) => $row->win + $row->loss > 0)
+                ->sortByDesc(fn ($row) => $row->win + $row->loss)
+                ->mapWithKeys(fn ($row) => [$row->type_value => [
+                    'games_played' => $row->win + $row->loss,
+                    'win_rate' => round($row->win / ($row->win + $row->loss) * 100, 2),
+                ]])
+                ->all();
+
+            Cache::put($cacheKey($key), $heroStats[$key], self::CACHE_SECONDS);
+        }
+
+        return $heroStats;
+    }
+
     public static function key(object $player): string
     {
         return $player->blizz_id.'|'.$player->region;

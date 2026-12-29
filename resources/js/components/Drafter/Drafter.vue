@@ -219,15 +219,6 @@ const PICK_ORDER_TEAM1_FIRST = [
 ];
 const PICK_ORDER_TEAM2_FIRST = PICK_ORDER_TEAM1_FIRST.map(slot => slot.startsWith('team1') ? slot.replace('team1', 'team2') : slot.replace('team2', 'team1'));
 
-// Pick numbers belonging to the first and second picking team
-const FIRST_TEAM_PICKS = [4, 7, 8, 13, 14];
-const SECOND_TEAM_PICKS = [5, 6, 11, 12, 15];
-
-// Pick positions each phase's draft order rate is normalised over
-const BAN_POSITIONS = [0, 1, 2, 3];
-const INITIAL_POSITIONS = [4, 5, 6, 7, 8, 11, 12, 13, 14, 15];
-const COMPOSITION_POSITIONS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-
 const CHO = 11;
 const GALL = 18;
 
@@ -273,10 +264,10 @@ export default {
       heroStats: {},
       adjustedRates: null,
       totalGames: 0,
-      draftOrder: {},
-      compositions: {},
-      compositionsLoading: false,
-      compositionsLoadError: null,
+      serverSuggestions: [],
+      suggestionsLoading: false,
+      suggestionsError: null,
+      suggestionsId: 0,
       loadId: 0,
       // Where the locked-filters note sits, while the cursor is over them
       lockTip: null,
@@ -304,8 +295,15 @@ export default {
   },
   mounted() {
     this.loadBaseData();
+    this.fetchSuggestions();
   },
   watch: {
+    suggestionsRequest: {
+      handler() {
+        this.fetchSuggestions();
+      },
+      deep: true,
+    },
     queryString(query) {
       history.replaceState(null, null, location.pathname + query);
     },
@@ -315,7 +313,7 @@ export default {
       // One optional request per filter load, including a draft restored from the URL.
       this.adjustedRates = {};
       try {
-        const { data } = await this.$globalAsyncPost('/api/v1/drafter/hero-strength', this.filterParameters());
+        const { data } = await this.$globalAsyncPost('/api/v2/drafter/hero-strength', this.filterParameters());
         if (this.loadId === loadId) this.adjustedRates = { ...data };
       } catch {
         // Keep both teams on the historical averages if the adjustment is unavailable.
@@ -344,7 +342,7 @@ export default {
         ['map_league_tier', this.maprank && rankNames(this.maprank)],
         ['first', this.firstPickTeam === 'team2' ? 'enemy' : null],
         ['nodata', this.mockDraft ? 1 : null],
-        ['draft', this.picks.filter(pick => !pick.auto).map(pick => pick.heroId === null ? '-' : this.heroesById[pick.heroId]?.short_name)],
+        ['draft', this.draftNames],
       ];
       return '?' + params
         .filter(([, value]) => value !== null && value !== undefined && !(Array.isArray(value) && !value.length))
@@ -427,68 +425,30 @@ export default {
     heroesById() {
       return Object.fromEntries(this.heroes.map(hero => [hero.id, hero]));
     },
+    // Worked out on the server (/api/v2/drafter/suggestions), with each hero's portrait and names from the board's list
     suggestions() {
       if (this.draftComplete) return [];
       if (this.mockDraft) {
         return this.heroes
           .filter(hero => !this.isTaken(hero.id))
-          .map(hero => this.markBlocked(this.buildSuggestion(hero, 0, 0, null)));
+          .map(hero => this.markBlocked({ ...hero, value: 0, games: 0, influence: 0, ban_rate: 0, win_rate: 0, confidence: 0, pick_order_percent: 0 }));
       }
-
-      let list;
-      if (this.currentPick <= 3) {
-        list = this.banSuggestions();
-      } else if (this.currentPick <= 5) {
-        list = this.initialSuggestions();
-      } else {
-        list = this.compositionSuggestions();
-      }
-      return list.sort((a, b) => b.value - a.value).map(hero => this.markBlocked(hero));
+      return this.serverSuggestions
+        .filter(suggestion => this.heroesById[suggestion.id])
+        .map(suggestion => ({ ...this.heroesById[suggestion.id], ...suggestion }));
     },
-    // Heroes from the most played composition containing the team's current roles,
-    // with games played zeroed for roles the team has already filled
-    // Compositions are only used from pick 6 on
-    needsCompositions() {
-      return !this.mockDraft && this.currentPick >= 6 && !this.draftComplete;
-    },
-    // Compositions only matter once the draft reaches them
     boardError() {
-      return this.mockDraft ? null : this.loadError || (this.needsCompositions ? this.compositionsLoadError : null);
+      return this.mockDraft ? null : this.loadError || this.suggestionsError;
     },
     waiting() {
-      return !this.mockDraft && (this.isLoading || (this.needsCompositions && this.compositionsLoading));
+      return !this.mockDraft && (this.isLoading || this.suggestionsLoading);
     },
-    compositionData() {
-      if (this.mockDraft || this.loadError || this.currentPick < 6 || this.draftComplete) return null;
-
-      const knownRoles = new Set(Object.values(this.compositions).flatMap(composition => composition.roles));
-      const teamRoles = this.compositionTeamPicks()
-        .map(heroId => this.heroesById[heroId]?.new_role)
-        .filter(role => knownRoles.has(role));
-
-      const remaining = roles => {
-        const counts = {};
-        roles.forEach(role => { counts[role] = (counts[role] || 0) + 1; });
-        teamRoles.forEach(role => { counts[role] = (counts[role] || 0) - 1; });
-        return counts;
-      };
-
-      let best = null;
-      for (const composition of Object.values(this.compositions)) {
-        if (best && composition.games <= best.games) continue;
-        if (Object.values(remaining(composition.roles)).every(count => count >= 0)) {
-          best = composition;
-        }
-      }
-      if (!best) return [];
-
-      const remainingRoles = remaining(best.roles);
-      return Object.entries(best.heroes)
-        .filter(([heroId]) => this.heroesById[heroId])
-        .map(([heroId, games]) => ({
-          hero_id: Number(heroId),
-          games_played: remainingRoles[this.heroesById[heroId].new_role] ? games : 0,
-        }));
+    // The draft as the page address writes it; a Cho'gall half filled in automatically isn't sent
+    draftNames() {
+      return this.picks.filter(pick => !pick.auto).map(pick => pick.heroId === null ? '-' : this.heroesById[pick.heroId]?.short_name);
+    },
+    suggestionsRequest() {
+      return { ...this.filterParameters(), first: this.firstPickTeam, draft: this.draftNames };
     },
     visibleSuggestions() {
       const byName = (a, b) => this.$heroName(a).localeCompare(this.$heroName(b));
@@ -548,6 +508,7 @@ export default {
       this.mockDraft = mock;
       if (!mock) {
         this.loadBaseData();
+        this.fetchSuggestions();
       }
     },
     slotTaken(slotId) {
@@ -669,63 +630,53 @@ export default {
       this.adjustedRates = null;
       this.isLoading = true;
       this.loadError = null;
-      this.compositions = {};
-      this.compositionsLoading = true;
-      this.compositionsLoadError = null;
 
-      // Same parameters the Global Hero Stats page sends, so both share its cache entry
-      const baseRequests = Promise.all([
-        this.$globalAsyncPost('/api/v1/global/hero', {
+      try {
+        // Same parameters the Global Hero Stats page sends, so both share its cache entry
+        const statsResponse = await this.$globalAsyncPost('/api/v2/global/hero', {
           ...this.filterParameters(),
           statfilter: 'win_rate',
           role: null,
           hero: null,
           mirror: 0,
           groupsize: [],
-        }),
-        this.$globalAsyncPost('/api/v1/drafter/draft-order', this.filterParameters()),
-      ]);
-
-      // Slower and not needed until pick 6, so it's sent last and doesn't hold up the first suggestions
-      this.$globalAsyncPost('/api/v1/drafter/composition', { ...this.filterParameters(), mirror: 0 })
-        .then(response => {
-          if (response.data.status == "failure to validate inputs") {
-            throw new Error("Failure to validate inputs");
-          }
-          if (loadId === this.loadId) this.compositions = response.data || {};
-        })
-        .catch(error => { if (loadId === this.loadId) this.compositionsLoadError = this.$loadError(error, () => this.loadBaseData()); })
-        .finally(() => { if (loadId === this.loadId) this.compositionsLoading = false; });
-
-      try {
-        const [statsResponse, orderResponse] = await baseRequests;
+        });
         if (loadId !== this.loadId) return;
-        if (statsResponse.data.status == "failure to validate inputs" || orderResponse.data.status == "failure to validate inputs") {
+        if (statsResponse.data.status == "failure to validate inputs") {
           throw new Error("Failure to validate inputs");
         }
 
         const stats = statsResponse.data.data || [];
         this.totalGames = stats.reduce((sum, row) => sum + row.games_played, 0) / 10;
         this.heroStats = Object.fromEntries(stats.map(row => [row.hero_id, row]));
-        this.draftOrder = orderResponse.data || {};
       } catch (error) {
         if (loadId === this.loadId) this.loadError = this.$loadError(error, () => this.loadBaseData());
       } finally {
         if (loadId === this.loadId) this.isLoading = false;
       }
     },
-    compositionTeamPicks() {
-      const pick = this.currentPick;
-      const firstTeam = FIRST_TEAM_PICKS.includes(pick) || pick === 9;
-      const picks = firstTeam ? FIRST_TEAM_PICKS : SECOND_TEAM_PICKS;
-      return this.picks.filter((p, index) => picks.includes(index)).map(p => p.heroId);
-    },
-    // Share of a hero's picks within `positions` that happened at the current pick; null when never picked there
-    pickOrderShare(positions, heroId) {
-      const count = this.draftOrder[this.currentPick]?.[heroId];
-      if (count == null) return null;
-      const total = positions.reduce((sum, position) => sum + (this.draftOrder[position]?.[heroId] || 0), 0);
-      return total > 0 ? count / total : null;
+    // The step's suggestions. A dataset that isn't ready yet answers with a job; once that's done, ask again
+    async fetchSuggestions() {
+      if (this.mockDraft || this.draftComplete) return;
+      const requestId = ++this.suggestionsId;
+      this.suggestionsLoading = true;
+      this.suggestionsError = null;
+
+      try {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const response = await this.$globalAsyncPost('/api/v2/drafter/suggestions', this.suggestionsRequest);
+          if (requestId !== this.suggestionsId) return;
+          if (Array.isArray(response.data?.suggestions)) {
+            this.serverSuggestions = response.data.suggestions;
+            return;
+          }
+        }
+        throw new Error('Draft suggestions were not ready');
+      } catch (error) {
+        if (requestId === this.suggestionsId) this.suggestionsError = this.$loadError(error, () => this.fetchSuggestions());
+      } finally {
+        if (requestId === this.suggestionsId) this.suggestionsLoading = false;
+      }
     },
     // Picked or banned, or the other half of a Cho'gall that's gone
     isTaken(heroId) {
@@ -738,65 +689,6 @@ export default {
     // Cho'gall on a single pick keeps its place on the board, greyed out
     markBlocked(hero) {
       return this.isExcluded(hero.id) ? { ...hero, unavailable: true } : hero;
-    },
-    buildSuggestion(hero, value, games, share) {
-      const stats = this.heroStats[hero.id] || {};
-      return {
-        ...hero,
-        value,
-        games,
-        influence: stats.influence ?? 0,
-        ban_rate: stats.ban_rate ?? 0,
-        win_rate: stats.win_rate ?? 0,
-        confidence: stats.confidence_interval ?? 0,
-        pick_order_percent: share ? share * 100 : 0,
-      };
-    },
-    scale(entries, max = Math.max(0, ...entries.map(entry => entry.score))) {
-      return entries.map(({ hero, score, games, share }) => this.buildSuggestion(hero, max > 0 ? (score / max) * 100 : 0, games, share));
-    },
-    // global/hero only returns ban rate, so the count is derived back from it
-    estimatedBans(heroId) {
-      return Math.round(((this.heroStats[heroId]?.ban_rate || 0) / 100) * this.totalGames);
-    },
-    banSuggestions() {
-      const entries = this.heroes
-        .filter(hero => !this.isTaken(hero.id))
-        .map(hero => {
-          const bans = this.estimatedBans(hero.id);
-          const share = this.pickOrderShare(BAN_POSITIONS, hero.id);
-          return { hero, score: share ? bans * share : 0, games: bans, share };
-        });
-      return this.scale(entries);
-    },
-    initialSuggestions() {
-      const entries = this.heroes
-        .filter(hero => this.heroStats[hero.id] && !this.isTaken(hero.id))
-        .map(hero => {
-          const stats = this.heroStats[hero.id];
-          const share = this.pickOrderShare(INITIAL_POSITIONS, hero.id);
-          return { hero, score: share ? stats.influence * share : 0, games: stats.games_played, share };
-        });
-      return this.scale(entries);
-    },
-    compositionSuggestions() {
-      const compositionGames = Object.fromEntries((this.compositionData || []).map(row => [row.hero_id, row.games_played]));
-      const score = heroId => {
-        const share = this.pickOrderShare(COMPOSITION_POSITIONS, heroId);
-        return share ? (compositionGames[heroId] || 0) * share : 0;
-      };
-      // Scaled against the whole composition, picked heroes included
-      const max = Math.max(0, ...Object.keys(compositionGames).map(heroId => score(Number(heroId))));
-
-      const entries = this.heroes
-        .filter(hero => !this.isTaken(hero.id))
-        .map(hero => ({
-          hero,
-          score: score(hero.id),
-          games: this.isBanStep ? this.estimatedBans(hero.id) : (this.heroStats[hero.id]?.games_played || 0),
-          share: this.pickOrderShare(COMPOSITION_POSITIONS, hero.id),
-        }));
-      return this.scale(entries, max);
     },
   },
 };

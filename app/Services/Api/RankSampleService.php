@@ -19,14 +19,23 @@ class RankSampleService
 {
     public const DISK = 'gcs-rank-samples';
 
+    /** Its switch and limits in config/api.php. */
+    protected const CONFIG = 'api.rank_samples';
+
     /** What a frame's file name must look like; anything else is renamed by its position. */
-    private const FRAME_NAME = '/^frame-\d{1,2}-(left|right)\.png$/';
+    protected const FRAME_NAME = '/^frame-\d{1,2}-(left|right)\.png$/';
 
     /** Whether samples are wanted at all: switched on, and somewhere to put them. */
     public function collecting(): bool
     {
-        return (bool) config('api.rank_samples.collect')
-            && filled(config('filesystems.disks.'.self::DISK.'.bucket'));
+        return (bool) config(static::CONFIG.'.collect')
+            && filled(config('filesystems.disks.'.static::DISK.'.bucket'));
+    }
+
+    /** @return array{max_frames: int, max_frame_kb: int, max_meta_kb: int} */
+    public function limits(): array
+    {
+        return config(static::CONFIG);
     }
 
     /**
@@ -42,13 +51,13 @@ class RankSampleService
      */
     public function store(array $meta, array $frames, string $ip, ?string $sampleId = null): string
     {
-        $disk = Storage::disk(self::DISK);
+        $disk = Storage::disk(static::DISK);
         $id = $sampleId !== null && Str::isUuid($sampleId) ? strtolower($sampleId) : Str::uuid()->toString();
         $folder = now()->utc()->format('Y-m-d').'/'.$id;
 
         foreach (array_values($frames) as $i => $frame) {
             $name = $frame->getClientOriginalName();
-            $disk->putFileAs($folder, $frame, preg_match(self::FRAME_NAME, $name) ? $name : "frame-{$i}.png");
+            $disk->putFileAs($folder, $frame, preg_match(static::FRAME_NAME, $name) ? $name : "frame-{$i}.png");
         }
 
         $disk->put("{$folder}/meta.json", json_encode([

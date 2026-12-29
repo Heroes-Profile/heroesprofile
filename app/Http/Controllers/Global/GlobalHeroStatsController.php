@@ -21,7 +21,7 @@ class GlobalHeroStatsController extends GlobalsInputValidationController
     use ResolvesStatChange;
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
-    private const HERO_STATS_CACHE_VERSION = 1;
+    public const HERO_STATS_CACHE_VERSION = 1;
 
     private const BAN_PHASES_CACHE_VERSION = 2;
 

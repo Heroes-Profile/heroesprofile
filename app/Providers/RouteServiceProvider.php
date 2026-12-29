@@ -36,6 +36,8 @@ class RouteServiceProvider extends ServiceProvider
         'api.external.replays.parsed',
         'api.external.prematch',
         'api.external.prematch.mode',
+        // A request per draft step, sent together after the game
+        'api.external.draft-samples',
         // The same calls under uploader/, where the desktop uploader moved in 3.0.5 (routes/api-external.php).
         'api.uploader.*',
         // The first four under their old paths, for clients that never updated.
@@ -108,6 +110,11 @@ class RouteServiceProvider extends ServiceProvider
                 ->by(ClientIpService::getClientIp($request));
         });
 
+        RateLimiter::for('draft-samples', function (Request $request) {
+            return Limit::perHour(config('api.rate_limits.uploader.draft_samples_per_hour'))
+                ->by(ClientIpService::getClientIp($request));
+        });
+
         RateLimiter::for('ranks', function (Request $request) {
             return Limit::perHour(config('api.rate_limits.uploader.ranks_per_hour'))
                 ->by(ClientIpService::getClientIp($request));
@@ -115,6 +122,11 @@ class RouteServiceProvider extends ServiceProvider
 
         RateLimiter::for('prematch', function (Request $request) {
             return Limit::perMinute(config('api.rate_limits.uploader.prematch_per_minute'))
+                ->by(ClientIpService::getClientIp($request));
+        });
+
+        RateLimiter::for('overlay', function (Request $request) {
+            return Limit::perMinute(config('api.rate_limits.uploader.overlay_per_minute'))
                 ->by(ClientIpService::getClientIp($request));
         });
 

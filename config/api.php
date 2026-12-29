@@ -198,6 +198,11 @@ return [
             'rank_samples_per_hour' => 60,
             // One request per Storm League game, sent once its replay is up.
             'ranks_per_hour' => 60,
+            // A game's draft samples go in a request per step (~16); this only stops floods.
+            'draft_samples_per_hour' => 120,
+            // The in-game overlay: a request per draft step plus a few per game for scouting and the result.
+            // A game is a few dozen; this only stops floods.
+            'overlay_per_minute' => 120,
         ],
     ],
 
@@ -233,6 +238,21 @@ return [
         'max_frames' => 12,
         'max_frame_kb' => 8192,
         'max_meta_kb' => 64,
+    ],
+
+    /*
+    | Draft-screen samples from the uploader's in-game overlay while its draft
+    | reader is being built (DraftSampleService): the screen's read parts at each
+    | step, labelled with the game's real draft from its replay.
+    | DRAFT_SAMPLES_COLLECT=false stops the uploaders sending any more.
+    */
+
+    'draft_samples' => [
+        'collect' => env('DRAFT_SAMPLES_COLLECT', true),
+        // One step: the map title, ten pick labels, the banner and six ban slots
+        'max_frames' => 18,
+        'max_frame_kb' => 1024,
+        'max_meta_kb' => 128,
     ],
 
     /*

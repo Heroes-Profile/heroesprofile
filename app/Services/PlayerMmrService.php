@@ -91,6 +91,17 @@ class PlayerMmrService
         return $summary;
     }
 
+    /** A player's account-wide rating row in one mode (its short name), or null if they have none. */
+    public function overall(int $blizzId, int $region, string $gameType): ?object
+    {
+        return (self::TABLES[$gameType])::query()
+            ->filterByType($this->globalDataService->getMMRTypeValue(self::OVERALL))
+            ->filterByGametype($this->globalDataService->getGameTypeFilterValues($gameType))
+            ->filterByBlizzID($blizzId)
+            ->filterByRegion($region)
+            ->first();
+    }
+
     /** @return array<string, mixed> */
     private function row(object $row, int $typeId, int $blizzId, int $region, int $typeValue, bool $extended): array
     {

@@ -9,6 +9,7 @@ use App\Models\SeasonGameVersion;
 use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\DraftHeroStrength;
+use App\Support\DraftMatchups;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -20,11 +21,13 @@ class GlobalDrafterController extends GlobalsInputValidationController
     public const ANALYTICALDB_PAGE = true;
 
     // Bump when the cached data changes shape or maths, so old entries are skipped.
-    private const DRAFT_ORDER_CACHE_VERSION = 1;
+    public const DRAFT_ORDER_CACHE_VERSION = 1;
 
-    private const HERO_STRENGTH_CACHE_VERSION = 1;
+    public const HERO_STRENGTH_CACHE_VERSION = 1;
 
-    private const COMPOSITION_CACHE_VERSION = 2;
+    public const COMPOSITION_CACHE_VERSION = 2;
+
+    public const MATCHUPS_CACHE_VERSION = 1;
 
     public function show(Request $request)
     {
@@ -107,6 +110,21 @@ class GlobalDrafterController extends GlobalsInputValidationController
         );
 
         return DraftHeroStrength::rates($rows->keyBy('hero')->all());
+    }
+
+    /**
+     * How each hero does with and against each other hero (DraftMatchups), over every map: one map has too few games
+     * of a pair. From the Hero Overview's per-patch counts, so it takes only the timeframe and game type.
+     */
+    public function executeMatchups(Request $request): array
+    {
+        $filters = $this->draftFilters($request);
+
+        return DraftMatchups::effects(AnalyticalDb::rows(
+            'SELECT hero, other_hero, ally, sum(games) AS games, sum(wins) AS wins FROM hp.hero_patch_matchups
+             WHERE game_version_id IN ('.AnalyticalDb::ints($filters->gameVersionIDs ?: [-1]).') AND game_type IN ('.AnalyticalDb::ints($filters->gameType ?: [-1]).')
+             GROUP BY hero, other_hero, ally SETTINGS prefer_column_name_to_alias = 1'
+        ));
     }
 
     /**

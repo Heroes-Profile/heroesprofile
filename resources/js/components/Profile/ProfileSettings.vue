@@ -308,6 +308,25 @@
               ></custom-button>
             </div>
           </div>
+          <!-- Uploaders signed in with this account, for the overlay's own stats -->
+          <div v-for="uploader in signedInUploaders" :key="uploader.uploader_token_id" class="flex max-sm:flex-col sm:items-center justify-between gap-x-6 gap-y-2">
+            <div class="min-w-0">
+              <h4 class="font-medium flex items-center gap-3">{{ $t('Heroes Profile Uploader') }} <span class="bg-teal px-3 py-1 rounded text-sm font-normal">{{ $t('Signed in') }}</span></h4>
+              <p class="text-sm text-subtext">{{ uploader.device_name || $t('Unnamed computer') }} · {{ $t('Last used :date', { date: $formatDate(uploader.last_used_at || uploader.created_at) }) }}</p>
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+              <custom-button
+                :ignoreclick="true"
+                text="Sign out"
+                alt="Sign out"
+                size="medium"
+                color="red"
+                :loading="signingOut === uploader.uploader_token_id"
+                :disabled="signingOut !== null"
+                @click="signOutUploader(uploader)"
+              ></custom-button>
+            </div>
+          </div>
           </div>
         </panel-box>
     </div>
@@ -343,10 +362,13 @@ export default {
       default: () => [],
     },
     patreonEmail: { type: String, default: null },
+    uploaders: { type: Array, default: () => [] },
   },
   data() {
     return {
       dropdownOpen: false,
+      signedInUploaders: this.uploaders,
+      signingOut: null,
       // null, 'saving' or 'saved', shown in the top right of the card the change was made in
       saveState: null,
       // The card last clicked in: general, global, player, talents, flair or connections
@@ -559,6 +581,19 @@ export default {
     weekdayvisibilitysetting(side) {
       this.publicWeekday = side === 'right';
       this.withSaveState(() => this.$axios.post('/api/v1/profile/save/settings', { public_weekday: this.publicWeekday }));
+    },
+    // Signs one uploader out; it stops getting this account's stats and has to sign in again
+    async signOutUploader(uploader) {
+      if (this.signingOut !== null) return;
+      this.signingOut = uploader.uploader_token_id;
+      try {
+        await this.$axios.post('/Uploader/SignOut/' + uploader.uploader_token_id, {});
+        this.signedInUploaders = this.signedInUploaders.filter(row => row.uploader_token_id !== uploader.uploader_token_id);
+      } catch (error) {
+        // Left listed; the button can be pressed again
+      } finally {
+        this.signingOut = null;
+      }
     },
     // Shows "Removing Patreon..." in the card until the page reloads with the account unlinked
     async removePatreon() {
