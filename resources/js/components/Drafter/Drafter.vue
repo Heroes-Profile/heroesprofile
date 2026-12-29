@@ -168,7 +168,15 @@
               <loading-component v-if="waiting" :compact="true" :textoverride="true">{{ $t('Loading draft options...') }}</loading-component>
               <template v-else>
               <div class="flex flex-col">
-                <span class="font-semibold text-[#f5c542]">{{ isBanStep ? $t('Suggested bans') : $t('Suggested picks') }}</span>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-[#f5c542]">{{ isBanStep ? $t('Suggested bans') : $t('Suggested picks') }}</span>
+                  <round-image class="text-xs" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true" :popupHoverable="true">
+                    <div class="text-sm p-2 text-left">
+                      <p>{{ $t('HP Draft Value combines how often a hero is taken at that point in the draft with their win rate, bans, and the team compositions they fit into.') }}</p>
+                      <a href="/FAQ#drafter-stats" class="inline-flex items-center mt-2 link-more">{{ $t('Read more in the FAQ') }}</a>
+                    </div>
+                  </round-image>
+                </div>
                 <span class="text-sm text-subtext">{{ $t(suggestMetric.caption) }}</span>
               </div>
               <button v-for="hero in topSuggestions" :key="hero.id" type="button" class="flex items-center gap-2.5 rounded-full bg-surface-1 hover:bg-surface-3 transition-colors pl-1 pr-4 py-1" @click="pickHero(hero)">
@@ -251,7 +259,6 @@ export default {
   },
   data() {
     return {
-      infoText: 'Get ban and pick suggestions at every step of a Storm League draft. HP Draft Value combines how often a hero is taken at that point in the draft with their win rate, bans, and the team compositions they fit into.',
       mockDraft: false,
       // team1 is your team, team2 the enemy; this is whichever bans and picks first
       firstPickTeam: 'team1',
