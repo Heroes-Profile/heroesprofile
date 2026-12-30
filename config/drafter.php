@@ -4,6 +4,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | In-browser suggestions on /Drafter
+    |--------------------------------------------------------------------------
+    |
+    | The Drafter page's suggestions come from a search that runs in the
+    | visitor's browser (resources/js/draft-ai, models in public/draft-ai).
+    | With DRAFTER_AI_ENABLED=false the page is the HP Draft Value drafter
+    | again (Drafter.vue, suggestions from the server). The uploader's Draft
+    | tab always uses the server's suggestions.
+    |
+    | log_decisions stores each ban and pick made on that page with the list
+    | shown (heroesprofile_logs.drafter_ai_decisions). No account, IP or
+    | BattleTag.
+    |
+    */
+
+    'ai_enabled' => env('DRAFTER_AI_ENABLED', true),
+
+    'log_decisions' => env('DRAFTER_LOG_DECISIONS', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Hero playstyle overrides
     |--------------------------------------------------------------------------
     |

@@ -6,6 +6,16 @@
 @section('meta_description', 'Heroes of the Storm draft helper. Get ban and pick suggestions at every step of a Storm League draft, based on draft order, win rates, and team compositions.')
 
 @section('content')
+@if (config('drafter.ai_enabled'))
+  {{-- Suggestions from the search in the visitor's browser (resources/js/draft-ai); otherwise the HP Draft Value drafter --}}
+  <drafter-ai
+    :heroes="{{ json_encode($heroes) }}"
+    :filters="{{ json_encode($filters) }}"
+    :urlparameters="{{ json_encode($urlparameters) }}"
+    :log-decisions="{{ json_encode((bool) config('drafter.log_decisions')) }}"
+  >
+  </drafter-ai>
+@else
   <drafter
     :heroes="{{ json_encode($heroes) }}"
     :filters="{{ json_encode($filters) }}"
@@ -15,4 +25,5 @@
     :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}"
   >
   </drafter>
+@endif
 @endsection
