@@ -207,7 +207,7 @@
          Each is closed on its own, by its own cookie. The uploader's is in the classic design banner's colours, not the admin red --}}
     @php($siteNotices = collect([
       isset($sitenotice) && $sitenotice !== null ? ['alert' => $sitenotice, 'dismissKey' => md5($sitenotice), 'cookie' => 'site_notice_dismissed', 'background' => 'bg-red'] : null,
-      isset($uploadernotice) && $uploadernotice !== null ? ['alert' => e(__('Uploader :version is out.', ['version' => $uploadernotice['version']])).' <a href="/Upload" class="link-text">'.e(__('Download it')).'</a> '.e(__('or update directly in the uploader.')), 'dismissKey' => $uploadernotice['version'], 'cookie' => 'uploader_notice_dismissed', 'background' => 'bg-surface-3'] : null,
+      isset($uploadernotice) && $uploadernotice !== null ? ['alert' => e(__('Uploader :version is out.', ['version' => $uploadernotice['version']])).' <a href="/Upload" class="link-text text-lteal hover:text-white">'.e(__('Download it')).'</a> '.e(__('or update directly in the uploader.')), 'dismissKey' => $uploadernotice['version'], 'cookie' => 'uploader_notice_dismissed', 'background' => 'bg-surface-3'] : null,
     ])->filter(fn ($notice) => $notice !== null && request()->cookie($notice['cookie']) !== $notice['dismissKey'])->values())
     @php($siteNoticeShowing = $siteNotices->isNotEmpty())
     @include('nav', [
