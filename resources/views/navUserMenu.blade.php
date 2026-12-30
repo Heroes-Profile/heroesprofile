@@ -32,6 +32,7 @@
                 @include('navPlayerMenuItems')
                 {{-- The account's own links in a slightly lighter section, to the menu's bottom edge (over its bottom padding) --}}
                 <div class="mt-1 -mb-2 py-1 pb-2 bg-surface-2 border-t border-gray-dark md:rounded-b">
+                    <a href="/Dashboard">{{ __('Dashboard') }}</a>
                     <a href="/Profile/Settings">{{ __('Settings') }}</a>
                     <a href="/Battlenet/Logout">{{ __('Logout') }}</a>
                 </div>

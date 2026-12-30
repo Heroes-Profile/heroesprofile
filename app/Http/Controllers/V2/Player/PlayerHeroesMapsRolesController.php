@@ -42,8 +42,8 @@ class PlayerHeroesMapsRolesController extends Controller
         'town_kills', 'vengeance', 'watch_tower_captures', 'meta_experience',
     ];
 
-    /** Summed, averaged and maxed per group, in the order the response lists them. */
-    private const STATS = [
+    /** Summed, averaged and maxed per group, in the order the response lists them; the dashboard's stats query takes the same list */
+    public const STATS = [
         'kills', 'assists', 'takedowns', 'deaths', 'highest_kill_streak', 'hero_damage', 'siege_damage',
         'structure_damage', 'minion_damage', 'creep_damage', 'summon_damage', 'time_cc_enemy_heroes', 'healing',
         'self_healing', 'damage_taken', 'experience_contribution', 'town_kills', 'time_spent_dead',

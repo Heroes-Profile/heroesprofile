@@ -60,6 +60,7 @@ class ProfileController extends Controller
             'talentstatsstyle' => 'nullable|in:vertical,horizontal,table',
             'talentbuilderload' => 'nullable|in:auto,filter',
             'talentbuilderwinrates' => 'nullable|boolean',
+            'dashboardhidenav' => 'nullable|boolean',
             'herostatsbanphases' => 'nullable|boolean',
             'talentStatsLayout' => 'nullable|in:table,compact',
             'leaderboardgroupby' => 'nullable|in:rank,games',
@@ -203,6 +204,13 @@ class ProfileController extends Controller
             $user->userSettings()->updateOrCreate(
                 ['setting' => 'talentbuilderwinrates'],
                 ['value' => $request->boolean('talentbuilderwinrates') ? '1' : '0']
+            );
+        }
+
+        if (! is_null($request['dashboardhidenav'])) {
+            $user->userSettings()->updateOrCreate(
+                ['setting' => 'dashboardhidenav'],
+                ['value' => $request->boolean('dashboardhidenav') ? '1' : '0']
             );
         }
 

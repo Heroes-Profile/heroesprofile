@@ -59,6 +59,10 @@ export default defineConfig({
             },
         },
     },
+    // Only the Dashboard's lazy chunk imports these, so the dev server would find them late and restart mid-load
+    optimizeDeps: {
+        include: ['@vue-flow/core', '@vue-flow/background', '@vue-flow/minimap'],
+    },
     resolve: {
         alias: [
             { find: 'vue', replacement: 'vue/dist/vue.esm-bundler.js' },

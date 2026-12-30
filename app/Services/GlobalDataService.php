@@ -1676,6 +1676,17 @@ class GlobalDataService
         return $value === '1';
     }
 
+    public function getDashboardHideNav(): bool
+    {
+        $value = Auth::check()
+            ? Auth::user()->userSettings->firstWhere('setting', 'dashboardhidenav')?->value
+            : null;
+
+        $value ??= request()->cookie('dashboardhidenav');
+
+        return $value === '1';
+    }
+
     public function getTalentBuilderWinRates(): bool
     {
         $value = Auth::check()

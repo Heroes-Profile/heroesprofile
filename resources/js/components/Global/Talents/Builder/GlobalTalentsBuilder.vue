@@ -312,6 +312,8 @@ import { toRaw } from 'vue';
       talentbuilderload: { type: String, default: 'auto' },
       talentbuilderwinrates: { type: Boolean, default: false },
       authenticated: Boolean,
+      // A build to start on, { level: talent_id } (a dashboard workflow passing one in)
+      presetbuild: { type: Object, default: null },
     },
     data(){
       return {
@@ -381,7 +383,8 @@ import { toRaw } from 'vue';
       if(this.urlparameters){
         this.setURLParameters();
       }
-      
+      this.applyPresetBuild();
+
       if(this.selectedHero){
         this.getData();
       }
@@ -462,6 +465,12 @@ import { toRaw } from 'vue';
       },
     },
     watch: {
+      presetbuild() {
+        this.applyPresetBuild();
+        if (this.selectedHero) {
+          this.getData();
+        }
+      },
       // The cards' Loading dots run only while a pick reloads, as the Filter button's (every 400ms)
       isLoading(loading) {
         clearInterval(this.loadingDotsTimer);
@@ -611,6 +620,15 @@ import { toRaw } from 'vue';
         }finally {
           this.replaysLoading = false;
         }
+      },
+      // The preset build's talents picked, levels it doesn't name left empty
+      applyPresetBuild() {
+        if (!this.presetbuild) {
+          return;
+        }
+        LEVEL_NUMBERS.forEach(level => {
+          this.clickedData[level] = this.presetbuild[level] ?? null;
+        });
       },
       clearTalentSelections() {
         this.clickedData = {

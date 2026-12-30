@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\Admin\TwitchAdminController;
 use App\Http\Controllers\ApiChangelogWorkerController;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardStatsController;
 use App\Http\Controllers\Esports\CCL\CCLController;
 use App\Http\Controllers\Esports\EsportsController;
 use App\Http\Controllers\Esports\HeroesInternational\HeroesInternationalController;
@@ -409,4 +411,21 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/awards/games', [PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/match/history', [PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/match/history/details', [PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
+    // The logged-in account's own dashboard cards
+    // Every stat card on a board in one query; open to shared boards' viewers, who are held to each player's privacy
+    Route::post('dashboard/stats', [DashboardStatsController::class, 'stats'])->middleware('throttle:60,1');
+    Route::middleware(['ensureBattlenetAuth', 'throttle:60,1'])->group(function () {
+        Route::post('dashboard/cards', [DashboardController::class, 'store']);
+        Route::post('dashboard/cards/layout', [DashboardController::class, 'layout']);
+        Route::patch('dashboard/cards/{cardId}', [DashboardController::class, 'update'])->whereNumber('cardId');
+        Route::delete('dashboard/cards/{cardId}', [DashboardController::class, 'destroy'])->whereNumber('cardId');
+        Route::post('dashboard/arrows', [DashboardController::class, 'storeArrow']);
+        Route::post('dashboard/boards', [DashboardController::class, 'storeBoard']);
+        Route::patch('dashboard/boards/{boardId}', [DashboardController::class, 'updateBoard'])->whereNumber('boardId');
+        Route::delete('dashboard/boards/{boardId}', [DashboardController::class, 'destroyBoard'])->whereNumber('boardId');
+        Route::post('dashboard/boards/{boardId}/reset', [DashboardController::class, 'resetBoard'])->whereNumber('boardId');
+        Route::post('dashboard/boards/{boardId}/share', [DashboardController::class, 'shareBoard'])->whereNumber('boardId');
+        Route::patch('dashboard/arrows/{arrowId}', [DashboardController::class, 'updateArrow'])->whereNumber('arrowId');
+        Route::delete('dashboard/arrows/{arrowId}', [DashboardController::class, 'destroyArrow'])->whereNumber('arrowId');
+    });
 });

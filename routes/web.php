@@ -26,6 +26,7 @@ use App\Http\Controllers\Auth\PatreonController;
 use App\Http\Controllers\Auth\UploaderSignInController;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Esports\CCL\CCLController;
 use App\Http\Controllers\Esports\EsportsController;
 use App\Http\Controllers\Esports\HeroesInternational\HeroesInternationalController;
@@ -191,6 +192,11 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
 
     // Logged in User Settings
     Route::get('Profile/Settings', [ProfileController::class, 'showSettings'])->middleware('ensureBattlenetAuth');
+
+    // Its card writes are in api.php's v2 group
+    Route::get('Dashboard', [DashboardController::class, 'show'])->middleware('ensureBattlenetAuth');
+    // A board shared read-only: anyone with the link
+    Route::get('Dashboard/Shared/{token}', [DashboardController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}');
 
     // The "Classic design" / "New design" links: saves the choice, then the same page on the other host
     Route::get('Design/{design}', [ProfileController::class, 'switchDesign'])->whereIn('design', ['new', 'classic']);

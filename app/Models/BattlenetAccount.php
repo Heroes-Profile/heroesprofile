@@ -62,6 +62,11 @@ class BattlenetAccount extends Authenticatable
         return $this->hasMany(BattlenetUserSetting::class, 'battlenet_accounts_id', 'battlenet_accounts_id');
     }
 
+    public function dashboardCards()
+    {
+        return $this->hasMany(BattlenetDashboardCard::class, 'battlenet_accounts_id', 'battlenet_accounts_id')->orderBy('position');
+    }
+
     public function flairs()
     {
         return $this->hasMany(BattlenetAccountFlair::class, 'battlenet_accounts_id', 'battlenet_accounts_id');

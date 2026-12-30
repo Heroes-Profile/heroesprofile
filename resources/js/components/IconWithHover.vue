@@ -39,7 +39,9 @@
     <!-- Rendered under body so scrolling table wrappers can't clip it -->
     <Teleport to="body">
       <div v-if="showTooltip" ref="popup" @mouseover="handleMouseOver" @mouseleave="scheduleHide" :style="tooltipStyle" :class="[
-          'fixed text-xs z-[55]',
+          'fixed text-xs',
+          // Over a popup (modal-box, 9998) when its icon is in one
+          $refs.container?.closest('.modal-mask') ? 'z-[9999]' : 'z-[55]',
           // Closes as soon as the pointer leaves the trigger, even onto the popup, unless it's hoverable or clicked open
           { 'pointer-events-none': !popupHoverable && !pinned },
         {
