@@ -26,6 +26,9 @@ class DashboardController extends Controller
 
     private const SIDES = ['top', 'right', 'bottom', 'left'];
 
+    // An arrow can also start on one build of a builds list: row-0 is the first (the page's MAX_BUILD_DOTS)
+    private const BUILD_SIDE = '/^row-1?\d$/D';
+
     // Each subject kind's list in a card's filters
     private const SUBJECT_LISTS = ['player' => 'players', 'hero' => 'heroes', 'map' => 'maps', 'role' => 'roles'];
 
@@ -169,7 +172,7 @@ class DashboardController extends Controller
         $filters = $request->input('filters') ?? [];
         // The type's defaults, but not for what a linked card sets
         $linked = is_array($filters['arrow'] ?? null) ? array_filter($filters['arrow'], 'is_string') : [];
-        $filters = array_merge(array_diff_key($type['default_filters'] ?? [], array_flip($linked)), $filters);
+        $filters = array_merge(array_diff_key($type['default_filters'] ?? [], array_flip($linked), ['arrow' => true]), $filters);
         if ($error = $this->filtersError($type, $filters)) {
             return response()->json(['status' => 'invalid', 'message' => $error], 422);
         }
@@ -318,7 +321,7 @@ class DashboardController extends Controller
         }
 
         $style = array_merge(config('dashboard.arrows.style'), $request->input('style') ?? []);
-        $error = $this->endError($accountId, $request->input('source'), $boardId)
+        $error = $this->endError($accountId, $request->input('source'), $boardId, true)
             ?? $this->endError($accountId, $request->input('target'), $boardId)
             ?? $this->arrowStyleError($style);
         if ($error) {
@@ -354,7 +357,7 @@ class DashboardController extends Controller
         $columns = [];
         foreach (['source', 'target'] as $end) {
             if ($request->has($end)) {
-                if ($error = $this->endError($accountId, $request->input($end), $arrow->board_id)) {
+                if ($error = $this->endError($accountId, $request->input($end), $arrow->board_id, $end === 'source')) {
                     return response()->json(['status' => 'invalid', 'message' => $error], 422);
                 }
                 $columns = array_merge($columns, $this->endColumns($end, $request->input($end)));
@@ -406,14 +409,15 @@ class DashboardController extends Controller
     }
 
     // One end: { card_id, side } on one of the account's own cards, or { x, y } on the canvas
-    private function endError(int $accountId, mixed $end, int $boardId): ?string
+    private function endError(int $accountId, mixed $end, int $boardId, bool $starts = false): ?string
     {
         if (! is_array($end)) {
             return 'An arrow end is not valid.';
         }
         if (isset($end['card_id'])) {
             if (array_diff(array_keys($end), ['card_id', 'side']) || filter_var($end['card_id'], FILTER_VALIDATE_INT) === false
-                || ! in_array($end['side'] ?? null, self::SIDES, true)) {
+                || ! (in_array($end['side'] ?? null, self::SIDES, true)
+                    || ($starts && is_string($end['side'] ?? null) && preg_match(self::BUILD_SIDE, $end['side'])))) {
                 return 'An arrow end is not valid.';
             }
             $owned = BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)->where('board_id', $boardId)
@@ -666,7 +670,7 @@ class DashboardController extends Controller
         $subjectKey = ($type['subject'] ?? 'none') === 'none' ? null : (self::SUBJECT_LISTS[$type['subject']] ?? 'players');
         // A players card on picked heroes, maps or roles (the combined stats query) also lists those
         $groupKey = self::SUBJECT_LISTS[$type['group'] ?? ''] ?? null;
-        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'show_options']);
+        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'show_options'], isset($type['layouts']) ? ['layout', 'picks'] : []);
 
         if ($unknown = array_diff(array_keys($filters), $allowed)) {
             return 'Unknown filter: '.implode(', ', $unknown).'.';
@@ -681,7 +685,14 @@ class DashboardController extends Controller
         if (! is_bool($filters['show_options'] ?? false)) {
             return 'The options setting is not valid.';
         }
-        unset($filters['arrow'], $filters['show_options']);
+        // The Talent Picker's own: rows or columns, and the talents picked on it
+        if (isset($filters['layout']) && ! in_array($filters['layout'], $type['layouts'], true)) {
+            return 'The layout is not valid.';
+        }
+        if (isset($filters['picks']) && ! $this->arePicks($filters['picks'])) {
+            return 'The talents picked are not valid.';
+        }
+        unset($filters['arrow'], $filters['show_options'], $filters['layout'], $filters['picks']);
         $fromArrow = fn (?string $key) => $key && in_array($key, $arrow, true) && empty($filters[$key]);
 
         if ($subjectKey) {
@@ -722,6 +733,17 @@ class DashboardController extends Controller
         }
 
         return null;
+    }
+
+    // { hero, talents: { level: talent_id } }
+    private function arePicks(mixed $picks): bool
+    {
+        if (! is_array($picks) || array_diff(array_keys($picks), ['hero', 'talents']) || ! is_string($picks['hero'] ?? null) || mb_strlen($picks['hero']) > 100 || ! is_array($picks['talents'] ?? null)) {
+            return false;
+        }
+
+        return array_diff(array_keys($picks['talents']), [1, 4, 7, 10, 13, 16, 20]) === []
+            && array_filter($picks['talents'], fn ($id) => ! is_int($id)) === [];
     }
 
     // A note, text, shape or pin's text and look: only its own keys, each from its list

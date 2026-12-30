@@ -61,10 +61,6 @@ export default {
       if (this.cardType.hero_prop && this.card.filters.hero) {
         props[this.cardType.hero_prop] = (defaults.heroes || []).find(hero => hero.name === this.card.filters.hero) || null;
       }
-      // A build an arrow passed in (the Talent Builder's presetbuild)
-      if (this.cardType.build_prop) {
-        props[this.cardType.build_prop] = this.card.filters.build || null;
-      }
       // A component that takes its filters as one object (player-awards-panel's params)
       if (this.cardType.params_prop) {
         const { player, players, ...filters } = this.card.filters;

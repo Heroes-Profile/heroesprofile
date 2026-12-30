@@ -418,6 +418,12 @@ const GUIDE_REACH = 8;
 const STRAIGHT_REACH = 14;
 // The shortest drag from a dot, in screen px, that draws an arrow
 const MIN_ARROW = 20;
+// Dots beside a builds list's builds, one each, at most this many
+const MAX_BUILD_DOTS = 20;
+// The build an arrow's end is on, from its side ('row-2' is the third); null for a side of the card
+const buildRow = side => (/^row-\d+$/.test(side || '') ? Number(side.slice(4)) : null);
+// Arrows start on a build but end on the card
+const cardEnd = end => (buildRow(end.side) === null ? end : { ...end, side: 'right' });
 
 export default {
   name: 'DashboardPage',
@@ -477,11 +483,25 @@ export default {
         removeCard: card => { this.record(); this.removeCard(card); },
         setLook: (card, key, value) => { this.record(`look-${card.key}-${key}`); this.setLook(card, key, value); },
         setContent: (card, patch) => { this.record(`content-${card.key}-${Object.keys(patch).join()}`); this.setContent(card, patch); },
+        // Something picked in a card itself, kept with it; a shared board's viewer only changes what they see
+        setFilter: (key, name, value) => {
+          const card = this.cardByKey(key);
+          if (!card || this.readonly) {
+            return;
+          }
+          this.record(`filter-${key}-${name}`);
+          const { [name]: was, ...filters } = card.filters;
+          this.setLook(card, 'filters', value === null ? filters : { ...filters, [name]: value });
+        },
         startResize: this.startResize,
         setArrow: (arrow, patch) => { this.record(`arrow-${arrow.key}-${Object.keys(patch).join()}`); this.setArrow(arrow, patch); },
         publish: this.publish,
         outputOf: (key, type) => page.outputs[key]?.[type] ?? null,
-        hasOutbound: key => page.arrowList.some(arrow => arrow.pass && arrow.source.key === key),
+        // An arrow for what's clicked in the card; one from a build's own dot always passes that build
+        hasOutbound: key => page.arrowList.some(arrow => arrow.pass && arrow.source.key === key && buildRow(arrow.source.side) === null),
+        maxBuildDots: MAX_BUILD_DOTS,
+        buildDotsUsed: key => Math.max(0, ...page.arrowList.filter(arrow => arrow.source.key === key).map(arrow => (buildRow(arrow.source.side) ?? -1) + 1)),
+        refreshDots: key => page.flow.updateNodeInternals([key]),
         flowFilters: this.flowFilters,
         passOptions: this.passOptions,
         removeArrow: arrow => { this.record(); this.removeArrow(arrow); },
@@ -902,10 +922,16 @@ export default {
     straighten(ids) {
       const reach = STRAIGHT_REACH / (this.flow.viewport.value.zoom || 1);
       const best = { x: null, y: null };
+      const level = side => side === 'left' || side === 'right' || buildRow(side) !== null;
       const place = end => {
         const card = end.key && this.cardByKey(end.key);
         const rect = card && this.rect(card);
-        return rect ? { x: rect.centreX, y: rect.centreY } : { x: end.x, y: end.y };
+        if (!rect) {
+          return { x: end.x, y: end.y };
+        }
+        // A builds list's dots on the right are by its title and its builds
+        const dot = level(end.side) && this.flow.findNode(end.key)?.handleBounds?.source?.find(handle => handle.id === end.side);
+        return { x: rect.centreX, y: dot ? rect.top + dot.y + dot.height / 2 : rect.centreY };
       };
       this.arrowList.forEach(arrow => {
         const moved = end => !!end.key && ids.includes(end.key);
@@ -914,7 +940,6 @@ export default {
           return;
         }
         const [mine, other] = moved(arrow.source) ? [arrow.source, arrow.target] : [arrow.target, arrow.source];
-        const level = side => side === 'left' || side === 'right';
         if (other.key && level(mine.side) !== level(other.side)) {
           return;
         }
@@ -1282,7 +1307,7 @@ export default {
     cardComponent(card) {
       const type = this.cardTypes.cards[card.card_type];
       // stat: one number across subjects; page: a page's own component; panel: drawn by its component (Profile's)
-      return { stat: 'dashboard-stat-card', page: 'dashboard-page-panel', analytics: 'dashboard-analytics-panel', analytics_stat: 'dashboard-analytics-stat', fetch: 'dashboard-fetch-panel', value: 'dashboard-value-card' }[type.kind] || type.component;
+      return { stat: 'dashboard-stat-card', page: 'dashboard-page-panel', analytics: 'dashboard-analytics-panel', analytics_stat: 'dashboard-analytics-stat', fetch: 'dashboard-fetch-panel', talent_builder: 'dashboard-talent-builder-panel', value: 'dashboard-value-card' }[type.kind] || type.component;
     },
     openSettings(type, card = null) {
       this.error = null;
@@ -1308,7 +1333,7 @@ export default {
       this.settings = null;
       const cardType = this.cardTypes.cards[type];
       // The type's defaults, but not for what a linked card sets
-      const defaults = Object.fromEntries(Object.entries(cardType.default_filters || {}).filter(([key]) => !(filters.arrow || []).includes(key)));
+      const defaults = Object.fromEntries(Object.entries(cardType.default_filters || {}).filter(([key]) => key !== 'arrow' && !(filters.arrow || []).includes(key)));
       this.create({
         card_type: type,
         width: cardType.default_width || 400,
@@ -1504,7 +1529,7 @@ export default {
       if (type.subject === 'map' || type.group === 'map' || filters.includes('game_map')) takes.push('map');
       if (type.subject === 'role' || type.group === 'role' || filters.includes('role')) takes.push('role');
       if (type.subject === 'player' || filters.includes('player')) takes.push('player');
-      if (type.build_prop) takes.push('build');
+      if (type.kind === 'talent_builder') takes.push('build');
       if (filters.includes('timeframe')) takes.push('timeframe');
       if (filters.includes('game_type')) takes.push('game_type');
       // A card with one hero and a list of heroes as rows (Matchups) takes a hero for each: 'hero' the one, 'compare' a row
@@ -1617,9 +1642,14 @@ export default {
             }
             return;
           }
-          const value = this.outputs[arrow.source.key]?.[arrow.pass];
+          const from = this.outputs[arrow.source.key];
+          const row = arrow.pass === 'build' ? buildRow(arrow.source.side) : null;
+          const value = row === null ? from?.[arrow.pass] : from?.builds?.[row];
           if (value != null) {
             this.fill(type, filters, arrow.pass, value);
+          } else if (row !== null && from?.builds?.[0]?.hero) {
+            // Fewer builds than that for this hero: the hero alone
+            this.fill(type, filters, 'hero', from.builds[0].hero);
           }
         }
       });
@@ -1636,6 +1666,14 @@ export default {
         filters.build = value.talents;
         if (value.hero) {
           this.fill(type, filters, 'hero', value.hero);
+        }
+        // What the build is from, for picks left to a linked card that nothing else has filled
+        const waiting = key => (filters.arrow || []).includes(key) && !filters[key]?.length;
+        if (value.gameType && waiting('game_type')) {
+          this.fill(type, filters, 'game_type', value.gameType);
+        }
+        if (value.timeframe && waiting('timeframe')) {
+          this.fill(type, filters, 'timeframe', value.timeframe);
         }
       } else if (kind === 'game_type') {
         // The first one, for a card that takes only one (Current MMR)
@@ -1824,6 +1862,16 @@ export default {
       this.joinCards({ key: connection.source, side: connection.sourceHandle }, { key: connection.target, side: connection.targetHandle });
     },
     joinCards(source, target, style = {}) {
+      target = cardEnd(target);
+      // A card shows one build, so another from the same list takes the place of the one it has
+      const build = this.arrowList.find(arrow => arrow.pass === 'build' && arrow.source.key === source.key && arrow.target.key === target.key);
+      if (build && build.source.side !== source.side && (buildRow(build.source.side) !== null || buildRow(source.side) !== null)) {
+        this.record();
+        const { branch, ...rest } = build.style || {};
+        this.setArrow(build, { source, target, style: { ...rest, ...style } });
+        this.redrawArrow(build);
+        return;
+      }
       // Joined already, with nothing else to pass between them: that arrow is picked rather than drawn over
       const twins = this.arrowList.filter(arrow => arrow.source.key === source.key && arrow.target.key === target.key);
       const options = this.passOptions({ source, target }).filter(kind => kind !== 'compare');
@@ -1878,7 +1926,7 @@ export default {
       this.connected = true;
       const arrow = edge.data.arrow;
       const source = this.cardByKey(connection.source) ? { key: connection.source, side: connection.sourceHandle } : arrow.source;
-      const target = this.cardByKey(connection.target) ? { key: connection.target, side: connection.targetHandle } : arrow.target;
+      const target = this.cardByKey(connection.target) ? cardEnd({ key: connection.target, side: connection.targetHandle }) : arrow.target;
       // Back on its own dot, or both ends on one card
       if (JSON.stringify([source, target]) === JSON.stringify([arrow.source, arrow.target]) || (source.key && source.key === target.key)) {
         return;
@@ -2224,6 +2272,20 @@ export default {
   content: '';
   position: absolute;
   inset: -6px;
+}
+/* A builds list: the whole list's dot is up by the title, so the rest of that side is for its builds' own */
+.dashboard-canvas .dashboard-title-handle {
+  top: 3rem;
+}
+.dashboard-canvas .dashboard-build-handle {
+  width: 16px;
+  height: 16px;
+}
+.dashboard-canvas .dashboard-build-handle::after {
+  inset: -4px;
+}
+.dashboard-canvas .dashboard-idle-handle {
+  visibility: hidden;
 }
 .dashboard-canvas.dashboard-editing .vue-flow__node:hover .dashboard-handle,
 .dashboard-canvas.dashboard-editing .vue-flow__node.selected .dashboard-handle,

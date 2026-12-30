@@ -2,7 +2,18 @@
   <!-- One card on the canvas. In Customize a selected card gets a toolbar floating above it and a right edge to drag for width -->
   <div class="relative" :style="{ width: card.width + 'px' }">
     <!-- A dot on each side to draw an arrow from, shown on hover in Customize; arrows also end on them -->
-    <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" class="dashboard-handle"></Handle>
+    <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" :class="['dashboard-handle', sendsBuilds && side === 'right' ? 'dashboard-title-handle' : '']"></Handle>
+    <!-- A builds list: one beside each build too, whose arrow passes that build -->
+    <Handle
+      v-for="dot in buildDots"
+      :id="dot.id"
+      :key="dot.id"
+      type="source"
+      position="right"
+      :title="$t('Drag an arrow from this build')"
+      :class="['dashboard-handle dashboard-build-handle', dot.top === null ? 'dashboard-idle-handle' : '']"
+      :style="dot.top === null ? {} : { top: dot.top + 'px' }"
+    ></Handle>
     <!-- Screen-sized whatever the zoom: scaled back by 1 / zoom from its bottom left corner -->
     <div
       v-if="toolbarShown"
@@ -21,6 +32,11 @@
               <tab-button class="shrink-0" :tabs="loadTabs" :overridedefaultside="loadMode" small dark @tab-click="canvas.setLook(card, 'load_mode', $event)"></tab-button>
             </div>
             <span class="text-xs text-subtext">{{ $t(loadHints[loadMode]) }}</span>
+          </div>
+          <!-- The Talent Picker's rows or columns -->
+          <div v-if="type && type.layouts" class="flex items-center justify-between gap-2">
+            <span class="text-subtext">{{ $t('Layout') }}</span>
+            <tab-button class="shrink-0" :tabs="layoutTabs" :overridedefaultside="card.filters.layout || 'vertical'" small dark @tab-click="canvas.setFilter(card.key, 'layout', $event === 'vertical' ? null : $event)"></tab-button>
           </div>
           <!-- What it's filtered to, under its title -->
           <div v-if="hasOptions" class="flex items-center justify-between gap-2">
@@ -45,7 +61,7 @@
 
     <!-- zoom, not a transform: the card's measured height shrinks with it. In Customize the card is only something to move:
          no hover popups, no links -->
-    <div :class="['min-w-0', canvas.editing ? 'pointer-events-none' : '']" :style="{ opacity: card.opacity / 100, zoom: card.scale / 100 }">
+    <div ref="content" :class="['min-w-0', canvas.editing ? 'pointer-events-none' : '']" :style="{ opacity: card.opacity / 100, zoom: card.scale / 100 }">
       <!-- A pick left for an arrow that hasn't come yet -->
       <panel-box v-if="type && waitingFor.length" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
         <p class="text-subtext py-6 text-center">{{ $t('Waiting for :what from a linked card.', { what: waitingFor.map(what => $t(what)).join(', ') }) }}</p>
@@ -65,7 +81,7 @@
 
     <div
       v-if="canvas.editing && selected"
-      class="nodrag nopan absolute top-1/2 -right-4 -translate-y-1/2 w-2 h-16 rounded-full bg-surface-3 hover:bg-teal cursor-ew-resize touch-none"
+      :class="['nodrag nopan absolute top-1/2 -translate-y-1/2 w-2 h-16 rounded-full bg-surface-3 hover:bg-teal cursor-ew-resize touch-none', sendsBuilds ? '-right-8' : '-right-4']"
       :title="$t('Drag to resize')"
       :aria-label="$t('Drag to resize')"
       @pointerdown.stop.prevent="canvas.startResize(card, $event)"
@@ -92,6 +108,8 @@ export default {
       lookOpen: false,
       // Loaded once, it stays loaded until the page is left
       loaded: false,
+      // How far down the card each build's middle is, in canvas px
+      buildTops: [],
       loadTabs: [
         { key: 'smart', text: 'Smart' },
         { key: 'auto', text: 'Auto' },
@@ -100,6 +118,10 @@ export default {
       optionTabs: [
         { key: 'hide', text: 'Hide' },
         { key: 'show', text: 'Show' },
+      ],
+      layoutTabs: [
+        { key: 'vertical', text: 'Vertical' },
+        { key: 'horizontal', text: 'Horizontal' },
       ],
       loadHints: {
         smart: 'Loads once it comes into view.',
@@ -117,6 +139,18 @@ export default {
     },
     type() {
       return this.canvas.cardTypes.cards[this.card.card_type];
+    },
+    sendsBuilds() {
+      return this.type?.kind === 'fetch' && (this.type.outputs || []).includes('build');
+    },
+    // One per build showing, plus any an arrow starts on while the list isn't there or is shorter: those stay out of
+    // sight at the card's middle, so the arrow has somewhere to start
+    buildDots() {
+      if (!this.sendsBuilds) {
+        return [];
+      }
+      const count = Math.max(this.buildTops.length, this.canvas.buildDotsUsed(this.card.key));
+      return Array.from({ length: count }, (_, index) => ({ id: `row-${index}`, top: this.buildTops[index] ?? null }));
     },
     // The card with what arrows pass into it (a workflow) in place of its own filters
     // As text, so a new output elsewhere on the board that leaves these filters the same doesn't reload the card
@@ -178,7 +212,12 @@ export default {
       }
       const filters = JSON.parse(this.flowFiltersText);
       const empty = value => value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
-      return [...new Set((filters.arrow || []).filter(key => empty(filters[key])).map(key => names[key]))];
+      const missing = (filters.arrow || []).filter(key => empty(filters[key]));
+      // A build brings the rest along
+      if (this.type?.kind === 'talent_builder' && this.type.piece !== 'pick' && missing.includes('hero')) {
+        return ['a build'];
+      }
+      return [...new Set(missing.map(key => names[key]))];
     },
     loadMode() {
       return this.card.load_mode || 'smart';
@@ -193,11 +232,23 @@ export default {
   },
   mounted() {
     this.watchView();
+    if (this.sendsBuilds) {
+      // Its height or width changes whenever the builds move
+      this.buildObserver = new ResizeObserver(this.measureBuilds);
+      this.buildObserver.observe(this.$refs.content);
+    }
   },
   beforeUnmount() {
     this.viewObserver?.disconnect();
+    this.buildObserver?.disconnect();
   },
   watch: {
+    // Vue Flow only looks for a card's dots again when told
+    buildDots(dots, before) {
+      if (JSON.stringify(dots) !== JSON.stringify(before)) {
+        this.$nextTick(() => this.canvas.refreshDots(this.card.key));
+      }
+    },
     loadMode() {
       this.watchView();
     },
@@ -208,6 +259,15 @@ export default {
     },
   },
   methods: {
+    measureBuilds() {
+      const { top } = this.$el.getBoundingClientRect();
+      // The phone cards or the table, whichever shows
+      this.buildTops = [...this.$refs.content.querySelectorAll('[data-build-row]')]
+        .map(row => row.getBoundingClientRect())
+        .filter(row => row.height > 0)
+        .slice(0, this.canvas.maxBuildDots)
+        .map(row => Math.round((row.top + row.height / 2 - top) / this.canvas.zoom));
+    },
     showOptions(shown) {
       const { show_options: was, ...filters } = this.card.filters;
       this.canvas.setLook(this.card, 'filters', shown ? { ...filters, show_options: true } : filters);

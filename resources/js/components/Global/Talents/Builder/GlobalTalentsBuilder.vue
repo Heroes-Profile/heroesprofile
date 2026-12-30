@@ -170,29 +170,7 @@
               </round-image>
             </template>
 
-            <!-- The seven picks, empty where a level is open -->
-            <div class="grid grid-cols-7 gap-2">
-              <span v-for="(level, index) in LEVEL_NUMBERS" :key="level" class="flex flex-col items-center gap-2">
-                <talent-image-wrapper v-if="builddata && builddata[LEVEL_KEYS[index]]" :talent="builddata[LEVEL_KEYS[index]]" size="row"></talent-image-wrapper>
-                <span v-else class="block w-[2.625rem] h-[2.625rem] rounded-full bg-surface-3"></span>
-                <span :class="['text-xs', clickedData[level] ? 'text-lteal' : 'text-subtext']">{{ talentLevel(selectedHero, level) }}</span>
-              </span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3">
-              <stat-box class="!m-0 !min-w-0" :title="$t('Games played')" :value="builddata ? Number(builddata.games_played || 0).toLocaleString('en-US') : '—'"></stat-box>
-              <stat-box class="!m-0 !min-w-0" :title="$t('Win rate')" :value="builddata && builddata.games_played ? Number(builddata.win_rate).toFixed(2) + '%' : '—'"></stat-box>
-              <stat-box class="!m-0 !min-w-0" :title="$t('Talents picked')" :value="$t(':count of 7', { count: pickedCount })"></stat-box>
-            </div>
-
-            <div class="flex items-center justify-between gap-4 rounded-control bg-surface-1 px-4 py-3">
-              <div class="flex flex-col gap-1 min-w-0">
-                <span class="text-xs text-subtext">{{ $t('Copy build to game') }}</span>
-                <build-code v-if="pickedCount === 7 && builddata" :build="builddata" :hero="selectedHero" show="code" align="start"></build-code>
-                <span v-else class="text-sm">{{ $t('Pick all 7 talents to get a build code') }}</span>
-              </div>
-              <i v-if="pickedCount !== 7" class="fas fa-copy text-subtext/50 shrink-0"></i>
-            </div>
+            <talent-builder-summary :build="builddata" :picks="clickedData" :hero="selectedHero"></talent-builder-summary>
 
             <custom-button v-if="pickedCount" class="w-full font-semibold" color="teal" :text="'Find matching replays'" :alt="'Find matching replays'" :ignoreclick="true" @click="findReplays"></custom-button>
             <span v-else class="btn bg-teal w-full text-center font-semibold opacity-50 cursor-not-allowed" :title="$t('Pick a talent first')"><span class="btn-label">{{ $t('Find matching replays') }}</span></span>
@@ -203,18 +181,7 @@
             <div v-if="suggestions.length" class="flex flex-col gap-2 pt-4 border-t border-surface-3">
               <h3 class="text-lg font-semibold">{{ $t('Most played from here') }}</h3>
               <p class="text-sm text-subtext mb-1">{{ $t('The talent most games took on each open level.') }}</p>
-              <!-- The whole card picks the talent, + included -->
-              <div v-for="item in suggestions" :key="item.level" role="button" tabindex="0" class="flex items-center gap-3 rounded-lg bg-surface-1 hover:bg-surface-3 transition-colors px-3 py-2 cursor-pointer" :title="$t('Pick :talent', { talent: $talentName(item.talent) })"
-                @click="talentClicked(item.talent, 0, item.level)" @keydown.enter.prevent="talentClicked(item.talent, 0, item.level)" @keydown.space.prevent="talentClicked(item.talent, 0, item.level)">
-                <span class="w-8 shrink-0 rounded-md bg-teal/20 py-0.5 text-center text-xs text-lteal">{{ item.level }}</span>
-                <talent-image-wrapper :talent="item.talent" size="small"></talent-image-wrapper>
-                <span class="flex flex-col flex-1 min-w-0">
-                  <span class="font-semibold truncate">{{ $talentName(item.talent) }}</span>
-                  <span class="text-xs text-subtext">{{ $t(':played games', { played: item.talent.games_played.toLocaleString('en-US') }) }}</span>
-                </span>
-                <span :class="['font-semibold tabular-nums', item.talent.win_rate > 50 ? 'text-win' : '']">{{ Number(item.talent.win_rate).toFixed(2) }}%</span>
-                <span class="w-8 h-8 shrink-0 flex items-center justify-center rounded text-lg" aria-hidden="true">+</span>
-              </div>
+              <talent-builder-suggestions :items="suggestions" :pickable="true" @pick="talentClicked($event.talent, 0, $event.level)"></talent-builder-suggestions>
             </div>
           </panel-box>
         </div>
@@ -245,40 +212,7 @@
               <skeleton-box class="h-[2.375rem] w-[17rem] max-w-full rounded"></skeleton-box>
             </div>
           </template>
-          <p v-else-if="!replays || !replays.length" class="text-subtext">{{ $t('No replays match these talents.') }}</p>
-          <template v-else>
-            <scroll-hint-container>
-              <table class="w-full min-w-[44rem] rounded-table">
-                <thead>
-                  <tr>
-                    <th class="py-2 px-6 text-left text-sm leading-4 w-[16%]">{{ $t('Match ID') }}</th>
-                    <th class="py-2 px-3 text-center text-sm leading-4">{{ $t('Talents') }}</th>
-                    <th class="py-2 px-3 text-center text-sm leading-4 w-[9%]">{{ $t('Win') }}</th>
-                    <th class="py-2 px-3 text-center text-sm leading-4 w-[9%]">{{ $t('Replay') }}</th>
-                  </tr>
-                </thead>
-                <tbody class="text-center">
-                  <tr v-for="row in pagedReplays" :key="row.replayID">
-                    <td class="py-2 px-6 text-left font-semibold"><a class="inline-flex items-center link-row" :href="`/Match/Single/${row.replayID}`">{{ row.replayID }}</a></td>
-                    <td class="py-2 px-3">
-                      <div class="flex gap-1.5 items-center justify-center">
-                        <template v-for="key in LEVEL_KEYS" :key="key">
-                          <talent-image-wrapper v-if="row[key]" :talent="row[key]" size="small"></talent-image-wrapper>
-                          <span v-else class="block w-10 h-10 rounded-full bg-surface-3"></span>
-                        </template>
-                      </div>
-                    </td>
-                    <td class="py-2 px-3"><span v-if="row.winner !== undefined" :class="['rounded-md px-2 py-0.5 text-xs font-bold uppercase', row.winner ? 'bg-win/20 text-win' : 'bg-loss/20 text-loss']">{{ row.winner ? $t('Win') : $t('Loss') }}</span></td>
-                    <td class="relative"><a :href="`/Match/Single/${row.replayID}`" class="link-cell" :aria-label="$t('Open match')"><basil-icon name="arrow-small"></basil-icon></a></td>
-                  </tr>
-                </tbody>
-              </table>
-            </scroll-hint-container>
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <span class="text-sm text-subtext">{{ $t('Showing :from–:to of :total replays', { from: (replayPage - 1) * REPLAYS_PER_PAGE + 1, to: Math.min(replayPage * REPLAYS_PER_PAGE, replays.length), total: replays.length }) }}</span>
-              <pagination-bar v-if="replayPages > 1" :current="replayPage" :last="replayPages" @page="replayPage = $event"></pagination-bar>
-            </div>
-          </template>
+          <talent-builder-replays v-else :replays="replays"></talent-builder-replays>
         </panel-box>
       </div>
     </div>
@@ -290,7 +224,7 @@
 import { toRaw } from 'vue';
   import Cookies from 'js-cookie';
   import { TALENT_TIERS as LEVEL_NUMBERS, talentLevel } from '../../../../utils/talentLevels';
-  const LEVEL_KEYS = ['level_one', 'level_four', 'level_seven', 'level_ten', 'level_thirteen', 'level_sixteen', 'level_twenty'];
+  import { LEVEL_KEYS, fullBuilds, mostPlayedTalents } from '../../../../utils/talentBuilds';
 
   export default {
     name: 'GlobalTalentsBuilder',
@@ -312,8 +246,6 @@ import { toRaw } from 'vue';
       talentbuilderload: { type: String, default: 'auto' },
       talentbuilderwinrates: { type: Boolean, default: false },
       authenticated: Boolean,
-      // A build to start on, { level: talent_id } (a dashboard workflow passing one in)
-      presetbuild: { type: Object, default: null },
     },
     data(){
       return {
@@ -321,7 +253,6 @@ import { toRaw } from 'vue';
         LEVEL_KEYS,
         REPLAYS_PER_PAGE: 8,
         replaysLoading: false,
-        replayPage: 1,
         loadError: null,
         cancelTokenSource: null,
         isLoading: false,
@@ -383,7 +314,6 @@ import { toRaw } from 'vue';
       if(this.urlparameters){
         this.setURLParameters();
       }
-      this.applyPresetBuild();
 
       if(this.selectedHero){
         this.getData();
@@ -415,14 +345,7 @@ import { toRaw } from 'vue';
       },
       // On each open level, the talent with the most games
       suggestions() {
-        if (!this.data) {
-          return [];
-        }
-        return LEVEL_NUMBERS.filter(level => this.clickedData[level] == null).map(level => {
-          const talents = Object.values(this.data[String(level)] || {}).filter(talent => talent.games_played);
-          const talent = talents.sort((a, b) => b.games_played - a.games_played)[0];
-          return talent ? { level, talent } : null;
-        }).filter(Boolean);
+        return this.data ? mostPlayedTalents(this.data, this.clickedData) : [];
       },
       replaysSubtitle() {
         const names = this.builddata ? LEVEL_KEYS.map(key => this.builddata[key]).filter(Boolean).map(talent => this.$talentName(talent)) : [];
@@ -430,30 +353,10 @@ import { toRaw } from 'vue';
       },
       // Full level 20 builds among the loaded paths, most played first, as the builds table wants them
       combinations() {
-        if (!this.paths || !this.data) {
-          return [];
-        }
-        const talents = {};
-        Object.values(this.data).forEach(level => Object.values(level).forEach(talent => { talents[talent.talent_id] = talent; }));
-        // Paths with a talent no longer in the game are left out, there's nothing to draw for it
-        return this.paths
-          .filter(path => path.talents.length === 7 && path.talents.every(id => talents[id]))
-          .sort((a, b) => b.games_played - a.games_played)
-          .map(path => ({
-            ...Object.fromEntries(LEVEL_KEYS.map((key, index) => [key, talents[path.talents[index]]])),
-            hero: this.selectedHero,
-            games_played: path.games_played,
-            win_rate: path.win_rate,
-          }));
+        return fullBuilds(this.data, this.paths, this.selectedHero);
       },
       combinationsSubtitle() {
         return this.$t(':count builds', { count: this.combinations.length.toLocaleString('en-US') });
-      },
-      replayPages() {
-        return Math.ceil((this.replays?.length || 0) / this.REPLAYS_PER_PAGE);
-      },
-      pagedReplays() {
-        return (this.replays || []).slice((this.replayPage - 1) * this.REPLAYS_PER_PAGE, this.replayPage * this.REPLAYS_PER_PAGE);
       },
       patchNotesUrl() {
         if (this.timeframetype !== 'minor' || !this.timeframe || this.timeframe.length !== 1) {
@@ -465,12 +368,6 @@ import { toRaw } from 'vue';
       },
     },
     watch: {
-      presetbuild() {
-        this.applyPresetBuild();
-        if (this.selectedHero) {
-          this.getData();
-        }
-      },
       // The cards' Loading dots run only while a pick reloads, as the Filter button's (every 400ms)
       isLoading(loading) {
         clearInterval(this.loadingDotsTimer);
@@ -588,7 +485,6 @@ import { toRaw } from 'vue';
       },
       async getReplayData(){
         this.replaysLoading = true;
-        this.replayPage = 1;
         this.replays = null;
         try{
           const response = await this.$globalAsyncPost("/api/v1/global/talents/builder/replays", {
@@ -620,15 +516,6 @@ import { toRaw } from 'vue';
         }finally {
           this.replaysLoading = false;
         }
-      },
-      // The preset build's talents picked, levels it doesn't name left empty
-      applyPresetBuild() {
-        if (!this.presetbuild) {
-          return;
-        }
-        LEVEL_NUMBERS.forEach(level => {
-          this.clickedData[level] = this.presetbuild[level] ?? null;
-        });
       },
       clearTalentSelections() {
         this.clickedData = {

@@ -20,7 +20,7 @@ class CreateBattlenetDashboardArrowsTable extends Migration
             $table->integer('battlenet_accounts_id');
             // The board it's on (battlenet_dashboard_boards)
             $table->integer('board_id');
-            // Each end: a card and the side it leaves from, or a free point on the canvas
+            // Each end: a card and the side it leaves from (row-N for one build of a builds list), or a free point on the canvas
             $table->integer('source_card_id')->nullable();
             $table->string('source_side', 6)->nullable();
             $table->integer('source_x')->nullable();

@@ -7,7 +7,7 @@
     <template v-for="(row, index) in talentbuilddata" :key="index">
     <!-- An ad every 50 builds, as on the leaderboard; only in whichever list is showing, so the ids don't repeat -->
     <dynamic-banner-ad v-if="ads && phone && !patreonUser && index != 0 && index % 50 === 0" :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad>
-    <div :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col', pickClass(row)]" @click="pick(row, $event)">
+    <div :class="['rounded-control bg-surface-3 p-3 flex gap-3 min-w-0', copyOnly ? 'flex-wrap items-center' : 'flex-col', pickClass(row)]" :data-build-row="index" @click="pick(row, $event)">
       <!-- As wide as all seven talents; the numbers drop below when they don't fit beside them -->
       <div ref="mobiletalents" :class="['min-w-0 overflow-clip', { 'max-w-full': copyOnly }]"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></div>
       <!-- Packed to the left, not spread over the card: inside the Global Hero table the card is as wide as the table -->
@@ -49,7 +49,7 @@
             <dynamic-banner-ad :patreon-user="patreonUser" :index="index + 3" :mobile-override="true"></dynamic-banner-ad>
           </td>
         </tr>
-        <tr :class="pickClass(row)" @click="pick(row, $event)">
+        <tr :class="pickClass(row)" :data-build-row="index" @click="pick(row, $event)">
           <td class="py-2.5 px-4"><build-code :build="row" :hero="row.hero" show="talents" align="start" :popup-hoverable="false"></build-code></td>
           <td class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">{{ getValueLocal(row.games_played) }}</td>
           <td class="py-2.5 px-4"><stat-bar class="min-w-[9rem]" :value="Number(row.win_rate) || 0" :display-text="(Number(row.win_rate) || 0).toFixed(2)" suffix="%" color="teal"></stat-bar></td>

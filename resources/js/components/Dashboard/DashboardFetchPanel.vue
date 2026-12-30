@@ -7,6 +7,9 @@
 </template>
 
 <script>
+import { TALENT_TIERS } from '../../utils/talentLevels';
+import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
+
 // 'a.b' in an object; '' is the object itself
 const valueAt = (data, path) => (!path ? data : path.split('.').reduce((value, key) => (value == null ? null : value[key]), data) ?? null);
 
@@ -79,18 +82,28 @@ export default {
     },
   },
   methods: {
-    // A builds list sends its first build to the cards its arrows feed, then the one clicked
+    // A builds list sends its first build to the cards its arrows feed, then the one clicked. An arrow from one build's
+    // own dot sends that one, so they're all offered
     offerBuild() {
-      if (this.sendsBuild && Array.isArray(this.data) && this.data.length) {
-        this.sendBuild(this.data[0]);
+      if (!this.sendsBuild) {
+        return;
+      }
+      const rows = Array.isArray(this.data) ? this.data : [];
+      this.dashboardCanvas.publish(this.card, 'builds', rows.slice(0, this.dashboardCanvas.maxBuildDots).map(this.buildValue));
+      if (rows.length) {
+        this.sendBuild(rows[0]);
+      } else {
+        this.build = null;
+        this.dashboardCanvas.publish(this.card, 'build', null);
       }
     },
-    // { hero, talents: { level: talent_id } }
     sendBuild(build) {
       this.build = build;
-      const levels = { 1: 'level_one', 4: 'level_four', 7: 'level_seven', 10: 'level_ten', 13: 'level_thirteen', 16: 'level_sixteen', 20: 'level_twenty' };
-      const talents = Object.fromEntries(Object.entries(levels).map(([level, key]) => [level, build[key]?.talent_id ?? null]));
-      this.dashboardCanvas.publish(this.card, 'build', { hero: build.hero?.name || this.card.filters.hero || null, talents });
+      this.dashboardCanvas.publish(this.card, 'build', this.buildValue(build));
+    },
+    buildValue(build) {
+      const talents = Object.fromEntries(TALENT_TIERS.map((level, index) => [level, build[LEVEL_KEYS[index]]?.talent_id ?? null]));
+      return passedBuild(build.hero?.name || this.card.filters.hero, talents, this.card.filters);
     },
     async load() {
       this.loading = true;

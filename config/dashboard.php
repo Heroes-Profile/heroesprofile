@@ -66,13 +66,14 @@ $profileStat = fn (string $panel, string $title, string $value, string $format =
 //   fetch           a page's panel: its endpoint called with the card's filters, the answer drawn by the page's component
 //   page            a page's component that loads itself (or the whole page), given the player, filters and page props
 //   value           one number from an endpoint
+//   talent_builder  one piece of the Talent Builder: pick, selected, combinations, replays, paths or suggestions
 //   analytics       one Analytics section, for the logged-in account; analytics_stat: one Analytics number, yours and global
 // Other keys: params (sent on every call), global (starts on the latest patch), selects (dropdowns: key, text, list or
 // options, multi, required, default; '@first' is the list's first option), optional (fixed filters that may be left empty).
 // origin: what a card says under its title in place of its panel (NGS), filled in below.
 // Workflows: an arrow can pass a hero, map, role, player or build from one card to the next. A card offers what its rows
 // are (a stat card's subjects), plus 'outputs' (fetch: 'build' = its answer's first build); it takes what it filters on
-// (hero, game_map, role, player, its subject) plus a build where it has 'build_prop' (the prop the build goes in)
+// (hero, game_map, role, player, its subject) plus a build for the Talent Builder's pieces
 $allGameTypes = ['qm', 'ud', 'hl', 'tl', 'sl', 'ar'];
 
 // A player's stats on a hero, map or role page, by field => [title, format]
@@ -230,13 +231,22 @@ $siteCards['global_talents_builds'] = [
     'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters), 'default_filters' => ['game_type' => ['sl']], 'default_width' => 1200,
 ];
 
-// Global Talent Builder: the builder itself, for one hero
-$siteCards['global_talent_builder_page'] = [
-    'kind' => 'page', 'page' => 'global_talent_builder', 'panel' => 'Talent Builder', 'title' => 'Talent Builder', 'subject' => 'none',
-    'component' => 'global-talents-builder', 'hero_prop' => 'inputhero', 'filters_prop' => 'filters', 'build_prop' => 'presetbuild',
-    'shared_props' => ['heroes', 'defaulttimeframe', 'defaulttimeframetype', 'gametypedefault', 'defaultbuildtype', 'advancedfiltering', 'urlparameters'],
-    'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters), 'default_filters' => ['game_type' => ['sl']], 'default_width' => 1600,
-];
+// Global Talent Builder: the page's pieces, one card each (DashboardTalentBuilderPanel). The picker makes a build; the
+// others show the one an arrow passes them, with its hero, game type and timeframes, so they start left to a linked card
+foreach ([
+    'page' => ['pick', 'Talent Picker', 1000],
+    'selected' => ['selected', 'Selected Build', 560],
+    'combinations' => ['combinations', 'Build Combinations', 1200],
+    'replays' => ['replays', 'Matching Replays', 1000],
+    'paths' => ['paths', 'Talent Paths', 1200],
+    'suggestions' => ['suggestions', 'Most Played From Here', 560],
+] as $key => [$piece, $title, $width]) {
+    $siteCards["global_talent_builder_{$key}"] = [
+        'kind' => 'talent_builder', 'piece' => $piece, 'page' => 'global_talent_builder', 'panel' => 'Talent Builder', 'title' => $title, 'subject' => 'none',
+        'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters),
+        'default_filters' => $piece === 'pick' ? ['game_type' => ['sl']] : ['arrow' => ['hero', 'game_type', 'timeframe']], 'default_width' => $width,
+    ] + ($piece === 'pick' ? ['outputs' => ['build'], 'layouts' => ['vertical', 'horizontal']] : []);
+}
 
 // Global Map Stats: one hero on each map
 foreach (['win_rate' => ['Win Rate', 'percent'], 'ban_rate' => ['Ban Rate', 'percent'], 'games_played' => ['Games Played', 'number']] as $field => [$title, $format]) {
@@ -500,7 +510,7 @@ return [
     'blueprints' => [
         'hero_deep_dive' => [
             'title' => 'Hero Deep Dive', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Global',
-            'description' => 'Pick a hero: its win rate, maps and top builds, the top build opened in the Talent Builder, and its win rate with the teammates you pick in the three Hero Pickers on the right.',
+            'description' => 'Pick a hero: its win rate, maps and top builds, the top build opened in the Talent Picker with its win rate beside it, and its win rate with the teammates you pick in the three Hero Pickers on the right.',
             'asks' => ['hero'],
             'cards' => [
                 ['type' => 'block_hero', 'x' => -900, 'y' => 0],
@@ -509,12 +519,13 @@ return [
                 ['type' => 'global_matchups_ally', 'x' => 460, 'y' => 0],
                 ['type' => 'global_talents_builds', 'x' => -460, 'y' => 700],
                 ['type' => 'global_talent_builder_page', 'x' => -460, 'y' => 1500],
+                ['type' => 'global_talent_builder_selected', 'x' => 600, 'y' => 1500],
                 // Teammates to compare, picked on the board
                 ['type' => 'block_hero', 'x' => 920, 'y' => 0, 'fill' => false],
                 ['type' => 'block_hero', 'x' => 920, 'y' => 300, 'fill' => false],
                 ['type' => 'block_hero', 'x' => 920, 'y' => 600, 'fill' => false],
             ],
-            'arrows' => [[0, 1, 'hero'], [0, 2, 'hero'], [0, 3, 'hero'], [0, 4, 'hero'], [4, 5, 'build'], [6, 3, 'compare'], [7, 3, 'compare'], [8, 3, 'compare']],
+            'arrows' => [[0, 1, 'hero'], [0, 2, 'hero'], [0, 3, 'hero'], [0, 4, 'hero'], [4, 5, 'build'], [5, 6, 'build'], [7, 3, 'compare'], [8, 3, 'compare'], [9, 3, 'compare']],
         ],
         'player_on_hero' => [
             'title' => 'Player On A Hero', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Player',
