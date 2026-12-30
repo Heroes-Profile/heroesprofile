@@ -20,6 +20,7 @@ use App\Http\Controllers\Esports\MastersClash\MastersClashController;
 use App\Http\Controllers\Esports\NGS\NGSController;
 use App\Http\Controllers\Esports\NGS\NGSSingleDivisionController;
 use App\Http\Controllers\Esports\Other\EsportOtherController;
+use App\Http\Controllers\Global\DrafterAiController;
 use App\Http\Controllers\Global\GlobalCompositionsController;
 use App\Http\Controllers\Global\GlobalDebugController;
 use App\Http\Controllers\Global\GlobalDraftController;
@@ -226,6 +227,9 @@ Route::prefix('v1')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('drafter/draft-order', [GlobalDrafterController::class, 'getDraftOrderData']);
     Route::post('drafter/hero-strength', [GlobalDrafterController::class, 'getHeroStrength']);
     Route::post('drafter/composition', [GlobalDrafterController::class, 'getCompositionData']);
+    // The Drafter's in-browser suggestions: the decision log and the player lookup
+    Route::post('drafter/log', [DrafterAiController::class, 'logDecision'])->middleware('throttle:120,1');
+    Route::post('drafter/players', [DrafterAiController::class, 'matchPlayers'])->middleware('throttle:30,1');
 
     Route::post('global/party', [GlobalPartyStatsController::class, 'getPartyStats']);
 
