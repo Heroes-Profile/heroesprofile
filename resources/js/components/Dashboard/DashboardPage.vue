@@ -159,6 +159,8 @@
           </div>
           <custom-button v-if="!readonly && (cardList.length || editing)" :text="editing ? 'Done' : 'Customize'" :ignoreclick="true" @click="setEditing(!editing)"></custom-button>
           <custom-button :text="navHidden ? 'Show nav' : 'Hide nav'" :ignoreclick="true" @click="toggleNav"></custom-button>
+          <!-- An example board like a page of the site, or as a workflow with arrows -->
+          <tab-button v-if="board?.styles" :tabs="[{ key: 'manual', text: 'Manual' }, { key: 'workflow', text: 'Workflow' }]" :overridedefaultside="board.style" dark @tab-click="setStyle"></tab-button>
           <custom-button v-if="board?.site && loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copySite"></custom-button>
           <!-- Sharing: read-only by link, on or off, a new link, and a link to the current view -->
           <div v-if="!readonly" class="relative">
@@ -792,8 +794,8 @@ export default {
       return this.cardList.filter(card => ['block_player_top', 'block_global_top'].includes(card.card_type)).map(top => {
         const group = this.groupOf(top);
         const fed = group ? null : this.arrowList.filter(arrow => arrow.pass && arrow.source.key === top.key).map(arrow => arrow.target.key);
-        const under = this.cardList.filter(card => card.y > top.y && card.card_type !== 'group' && card.x < top.x + top.width && card.x + card.width > top.x
-          && (group ? this.groupOf(card) === group : fed.includes(card.key)));
+        const under = this.cardList.filter(card => card.y > top.y && (group || card.card_type !== 'group') && card.x < top.x + top.width && card.x + card.width > top.x
+          && (group ? this.groupsOf(card).includes(group) : fed.includes(card.key)));
         return { key: top.key, y: top.y, under: under.map(card => card.key), first: Math.min(...under.map(card => card.y)) };
       }).filter(top => top.under.length);
     },
@@ -1695,8 +1697,8 @@ export default {
     // A hero picked in a page's card: its top's, so the page's filters stay, or the card's own when nothing feeds it
     pickHero(key, hero) {
       const card = this.cardByKey(key);
-      const group = card && this.groupOf(card);
-      const top = card && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...(group ? this.groupMembers(group) : [])]
+      const groups = card ? this.groupsOf(card) : [];
+      const top = card && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...groups.flatMap(this.groupMembers)]
         .find(other => this.cardTypes.player_pages[other?.content?.page]?.hero_view);
       if (top) {
         this.setContent(top, { more: { ...top.content.more, hero } });
@@ -1707,9 +1709,9 @@ export default {
     // The same in a global page's card: { hero, ally_enemy, query }
     pickPage(key, patch) {
       const card = this.cardByKey(key);
-      const group = card && this.groupOf(card);
+      const groups = card ? this.groupsOf(card) : [];
       const page = this.cardTypes.cards[card?.card_type]?.global_page;
-      const top = page && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...(group ? this.groupMembers(group) : [])]
+      const top = page && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...groups.flatMap(this.groupMembers)]
         .find(other => other?.card_type === 'block_global_top' && other.content?.page === page);
       if (top) {
         this.setContent(top, patch);
@@ -1721,7 +1723,7 @@ export default {
     // Whether what a global page's top feeds is loading
     topBusy(top) {
       const group = this.groupOf(top);
-      return Object.keys(this.busyCards).map(key => this.cardByKey(key)).filter(Boolean).some(card => (group && this.groupOf(card) === group)
+      return Object.keys(this.busyCards).map(key => this.cardByKey(key)).filter(Boolean).some(card => (group && this.groupsOf(card).includes(group))
         || this.arrowList.some(arrow => arrow.pass && arrow.source.key === top.key && arrow.target.key === card.key));
     },
     // Moves the board so part of a page is at the top
@@ -1782,6 +1784,11 @@ export default {
       }
     },
     // The site's board as one of the user's own, opening on the same views in their window
+    setStyle(style) {
+      if (style !== this.board.style) {
+        window.location.href = '?board=' + this.board.styles[style];
+      }
+    },
     async copySite() {
       const data = await this.request(() => this.$axios.post(`/api/v2/dashboard/site/${this.board.id}/copy`));
       if (!data?.board) {
@@ -2285,20 +2292,25 @@ export default {
     // A group takes what any card in it does: an arrow into it is one to each of them
     takesOf(card) {
       if (card?.card_type === 'group') {
-        return [...new Set(this.groupMembers(card).flatMap(member => this.takes(this.cardTypes.cards[member.card_type])))];
+        return [...new Set(this.cardsIn(card).flatMap(member => this.takes(this.cardTypes.cards[member.card_type])))];
       }
       return this.takes(card && (this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type]));
     },
-    // The arrows that pass something to a card: its group's, then its own, which win
+    // The arrows that pass something to a card: its groups', the biggest first, then its own, which win
     arrowsInto(card) {
-      const group = this.groupOf(card);
-      const into = key => this.arrowList.filter(arrow => arrow.pass && arrow.source.key && arrow.target.key === key);
-      return [...(group ? into(group.key).filter(arrow => this.groupOf(this.cardByKey(arrow.source.key) || {}) !== group) : []), ...into(card.key)];
+      return [...this.groupsOf(card)].reverse().concat(card).flatMap(this.arrowsTo);
+    },
+    // The ones to itself; a group's from inside it don't count
+    arrowsTo(card) {
+      return this.arrowList.filter(arrow => {
+        const from = arrow.pass && arrow.target.key === card.key && this.cardByKey(arrow.source.key);
+        return from && !(card.card_type === 'group' && this.groupsOf(from).includes(card));
+      });
     },
     // A card, a picker, or a group with either in it; not a note, a shape or a site block
     usesData(card) {
       if (card.card_type === 'group') {
-        return this.groupMembers(card).some(member => this.usesData(member));
+        return this.cardsIn(card).some(member => this.usesData(member));
       }
       return !!this.cardTypes.cards[card.card_type] || !!this.cardTypes.items[card.card_type]?.outputs?.length;
     },
@@ -2311,7 +2323,7 @@ export default {
       const typeOf = card => this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
       const takes = this.takesOf(to);
       // Into the group it's in itself, it would pass on to itself
-      if (to.card_type === 'group' && (from.card_type === 'group' || this.groupOf(from) === to)) {
+      if (to.card_type === 'group' && (from.card_type === 'group' || this.groupsOf(from).includes(to))) {
         return [];
       }
       // A block of several pickers passes all of them that the card can use, as a group does
@@ -2339,16 +2351,22 @@ export default {
     },
     // Groups. A card is in the smallest one its title is on: its own height, which changes as it loads, doesn't count
     groupOf(card) {
-      if (card.card_type === 'group') {
-        return null;
-      }
+      return card.card_type === 'group' ? null : this.groupsOf(card)[0] || null;
+    },
+    // Every one around a card or a smaller group, the smallest first
+    groupsOf(card) {
       const x = card.x + card.width / 2;
       const y = card.y + 30;
-      return this.groups.find(group => x >= group.x && x <= group.x + group.width && y >= group.y && y <= group.y + group.height) || null;
+      const size = card.card_type === 'group' ? card.width * card.height : 0;
+      return this.groups.filter(group => group.width * group.height > size && x >= group.x && x <= group.x + group.width && y >= group.y && y <= group.y + group.height);
     },
     // A page's top: its player and filters
     picksSeveral(card) {
       return (this.cardTypes.items[card?.card_type]?.outputs || []).length > 1;
+    },
+    // Every card in a group, and in the smaller groups in it
+    cardsIn(group) {
+      return this.cardList.filter(card => card.card_type !== 'group' && this.groupsOf(card).includes(group));
     },
     groupMembers(group) {
       if (this.picksSeveral(group)) {
@@ -2436,8 +2454,8 @@ export default {
     minimapColour(node) {
       return node.data?.card && this.isArea(node.data.card) ? 'rgba(0, 139, 139, 0.25)' : '#008b8b';
     },
-    // A card's filters with what its group and arrows pass into it in place of its own. An arrow from one card comes
-    // last, so it wins over a group's
+    // A card's filters with what its groups and arrows pass into it in place of its own: from the biggest group to the
+    // smallest, whose picks win, then its own arrows. In each, an arrow from one card comes last, so it wins over a group's
     flowFilters(card) {
       const type = this.cardTypes.cards[card.card_type];
       const filters = { ...card.filters };
@@ -2445,14 +2463,9 @@ export default {
         return filters;
       }
       const takes = this.takes(type);
-      const arrows = this.arrowsInto(card);
-      const groups = arrows.filter(arrow => arrow.pass === 'group').map(arrow => this.cardByKey(arrow.source.key));
-      [this.groupOf(card), ...groups].filter(Boolean).forEach(group => {
-        this.groupValues(group).filter(({ kind }) => takes.includes(kind)).forEach(({ kind, value }) => this.fill(type, filters, kind, value));
-      });
       const lists = { hero: 'heroes', map: 'maps', role: 'roles' };
       let compared = null;
-      arrows.forEach(arrow => {
+      const pass = arrow => {
         // A group's arrow only gives a card what it takes
         if (arrow.target.key === card.key || takes.includes(arrow.pass)) {
           if (arrow.pass === 'compare') {
@@ -2483,7 +2496,16 @@ export default {
             this.fill(type, filters, 'hero', from.builds[0].hero);
           }
         }
+      };
+      [...this.groupsOf(card)].reverse().concat(card).forEach(target => {
+        const arrows = this.arrowsTo(target);
+        const groups = arrows.filter(arrow => arrow.pass === 'group').map(arrow => this.cardByKey(arrow.source.key));
+        [...(target === card ? [] : [target]), ...groups].forEach(group => {
+          this.groupValues(group).filter(({ kind }) => takes.includes(kind)).forEach(({ kind, value }) => this.fillFromGroup(card, type, filters, kind, value));
+        });
+        arrows.forEach(pass);
       });
+      delete filters.nth;
       if (compared) {
         filters[lists[this.comparesKind(type)]] = compared.slice(0, this.subjectLimit(type));
       }
@@ -2495,6 +2517,27 @@ export default {
         }
       }
       return filters;
+    },
+    // A group's picks: as from one card, but several of a kind can each have a place
+    fillFromGroup(card, type, filters, kind, value) {
+      if (kind === 'player' && type.subject !== 'player') {
+        // One player: the first picked, or the second for a card about them ('nth'). A card waiting for a friend has the other
+        const { nth = 1, arrow = [] } = card.filters || {};
+        const player = value[nth - 1];
+        const friend = arrow.includes('friend') && value.find(other => other !== player);
+        if (friend) {
+          filters.friend = friend;
+        }
+        if (player) {
+          this.fill(type, filters, kind, player);
+        }
+        return;
+      }
+      this.fill(type, filters, kind, value);
+      // Matchups: the first hero is the one it's about, the others its rows
+      if (kind === this.comparesKind(type) && value.length > 1) {
+        filters[{ hero: 'heroes', map: 'maps', role: 'roles' }[kind]] = value.slice(1, this.subjectLimit(type) + 1);
+      }
     },
     // A hero, map, role, player or build into a card's filters, where that card type takes it
     fill(type, filters, kind, value) {

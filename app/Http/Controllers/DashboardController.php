@@ -149,6 +149,7 @@ class DashboardController extends Controller
         $ownPlayer = $this->ownPlayer();
         foreach (config("site_dashboard.$key.pages") as $name => $page) {
             $blueprint = $this->blueprint($name);
+            $page += ['x' => 0, 'y' => 0, 'width' => $blueprint['width'] ?? 0, 'height' => $blueprint['height'] ?? 0];
             $first = count($cards) + 1;
             $top = null;
             foreach ($blueprint['cards'] as $entry) {
@@ -243,15 +244,18 @@ class DashboardController extends Controller
         $board = $request->query('board');
         $board = is_string($board) && isset($boards[$board]) ? $board : array_key_first($boards);
         $site = $this->siteBoard($board);
+        // Each is there twice, like the site and as a workflow; the list has the ones like this one
+        ['style' => $style, 'twin' => $twin] = $boards[$board];
+        $styles = [$style => $board, ($style === 'manual' ? 'workflow' : 'manual') => $twin];
 
         // Analytics cards on it are the viewer's own, unlike on a board someone shares
         return $this->page(null, collect(), true, $this->ownPlayer())->with([
-            'board' => ['id' => $board, 'site' => true, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'share_token' => null, 'view_token' => null],
-            'boards' => collect($boards)->map(fn ($item, $key) => ['id' => $key, 'name' => $item['name']])->values()->all(),
+            'board' => ['id' => $board, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'share_token' => null, 'view_token' => null],
+            'boards' => collect($boards)->where('style', $style)->map(fn ($item, $key) => ['id' => $key, 'name' => $item['name']])->values()->all(),
             'cards' => $site['cards'],
             'arrows' => $site['arrows'],
             // The site's pages have the nav at their top
-            'hideNav' => $board === 'manual',
+            'hideNav' => $style === 'manual',
         ]);
     }
 
@@ -323,7 +327,7 @@ class DashboardController extends Controller
                 'shapes' => config('dashboard.shapes'),
                 'backgrounds' => config('dashboard.backgrounds'),
                 'arrows' => config('dashboard.arrows'),
-                'blueprints' => collect(config('dashboard.blueprints'))->map(fn ($blueprint, $name) => $this->blueprint($name))->all(),
+                'blueprints' => collect(config('dashboard.blueprints'))->whereNotNull('page')->map(fn ($blueprint, $name) => $this->blueprint($name))->all(),
                 'player_pages' => config('dashboard.player_pages'),
                 'global_pages' => config('dashboard.global_pages'),
                 'note_values' => config('dashboard.note_values'),
@@ -1081,7 +1085,7 @@ class DashboardController extends Controller
         $subjectKey = ($type['subject'] ?? 'none') === 'none' ? null : (self::SUBJECT_LISTS[$type['subject']] ?? 'players');
         // A players card on picked heroes, maps or roles (the combined stats query) also lists those
         $groupKey = self::SUBJECT_LISTS[$type['group'] ?? ''] ?? null;
-        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'show_options'], ! empty($type['frameless']) ? ['bare'] : [], isset($type['layouts']) ? ['layout', 'picks'] : [], $type['kind'] === 'recipe' ? ['recipe'] : []);
+        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'nth', 'show_options'], ! empty($type['frameless']) ? ['bare'] : [], isset($type['layouts']) ? ['layout', 'picks'] : [], $type['kind'] === 'recipe' ? ['recipe'] : []);
 
         if ($unknown = array_diff(array_keys($filters), $allowed)) {
             return 'Unknown filter: '.implode(', ', $unknown).'.';
@@ -1092,6 +1096,10 @@ class DashboardController extends Controller
         $arrow = $filters['arrow'] ?? [];
         if (! is_array($arrow) || ! array_is_list($arrow) || array_diff($arrow, $fillable)) {
             return 'This card can\'t take that from a linked card.';
+        }
+        // Which of its group's players a card about one has
+        if (! in_array($filters['nth'] ?? 1, range(1, 10), true)) {
+            return 'The player\'s place is not valid.';
         }
         if (! is_bool($filters['show_options'] ?? false)) {
             return 'The options setting is not valid.';
@@ -1109,7 +1117,7 @@ class DashboardController extends Controller
         if ($type['kind'] === 'recipe' && $error = $this->recipeError($filters['recipe'] ?? null, ! empty($filters['hero']) || in_array('hero', $arrow, true), in_array('player', $type['filters'], true))) {
             return $error;
         }
-        unset($filters['arrow'], $filters['show_options'], $filters['bare'], $filters['layout'], $filters['picks'], $filters['recipe']);
+        unset($filters['arrow'], $filters['nth'], $filters['show_options'], $filters['bare'], $filters['layout'], $filters['picks'], $filters['recipe']);
         $fromArrow = fn (?string $key) => $key && in_array($key, $arrow, true) && empty($filters[$key]);
 
         if ($subjectKey) {

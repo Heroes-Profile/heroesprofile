@@ -1,8 +1,8 @@
 <?php
 
 // View-only example boards at /Dashboard/Examples, which opens on the first; ?board=workflow for another.
-// 'manual' looks like the site, a group round what shares a player; 'workflow' has pickers and arrows, spread out so
-// they can be followed. A user can save a copy of either to their own boards. Each page is one of config/dashboard.php's blueprints.
+// Each is there in two styles, and a switch goes between them: manual looks like the site, with groups round what shares a
+// pick; workflow has pickers and arrows, spread out so they can be followed. A user can save a copy of either to their own boards. Each page is one of config/dashboard.php's blueprints.
 //   x, y            where the blueprint's middle goes
 //   path            its address, if it's one of the site's pages: links to it on the board go to it here. With {battletag}, {blizz_id} and {region}, the
 //                   link's player is put on that page too
@@ -15,7 +15,7 @@
 //   view            how far down from its top its spot shows, for a page too tall to read whole
 // groups            areas around several pages: the player pages' has them all show the player picked on the first
 // follow            pages in a row whose tops each pass their player to the next one's
-return [
+$boards = [
     'manual' => [
         'name' => 'Heroes Profile',
         'pages' => [
@@ -73,7 +73,7 @@ return [
         ],
     ],
     'workflow' => [
-        'name' => 'Heroes Profile Workflow',
+        'name' => 'Heroes Profile',
         'pages' => [
             'profile_workflow' => ['name' => 'Profile', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}', 'x' => 0, 'y' => 0, 'width' => 4100, 'height' => 3100],
             // Their tops level with the profile's, at -221, so the arrows between them run straight
@@ -253,7 +253,7 @@ return [
         'name' => 'NGS Scouting',
         'pages' => [
             'ngs_scouting' => ['name' => 'NGS Scouting', 'x' => 0, 'y' => 0, 'width' => 4270, 'height' => 2120, 'parts' => [
-                9 => ['name' => 'Player', 'path' => ['/Esports/{esport}/Player/{battletag}/{blizz_id}']],
+                7 => ['name' => 'Player', 'path' => ['/Esports/{esport}/Player/{battletag}/{blizz_id}']],
             ]],
         ],
     ],
@@ -270,3 +270,22 @@ return [
         ],
     ],
 ];
+
+// The two styles: the site's has a board of its own for each, an example's manual one is its blueprint's '_manual'
+$styles = [
+    'manual' => $boards['manual'] + ['style' => 'manual', 'twin' => 'workflow'],
+    'workflow' => $boards['workflow'] + ['style' => 'workflow', 'twin' => 'manual'],
+];
+foreach (array_diff_key($boards, $styles) as $key => $board) {
+    $name = array_key_first($board['pages']);
+    $page = ['name' => $board['name'], 'view' => 1330];
+    // Three pages wide, so it opens on all of it. The player clicked, after the nav and background
+    if (isset($board['pages'][$name]['parts'])) {
+        unset($page['view']);
+        $page['parts'] = [12 => $board['pages'][$name]['parts'][7]];
+    }
+    $styles["{$key}-manual"] = ['name' => $board['name'], 'pages' => ["{$name}_manual" => $page], 'style' => 'manual', 'twin' => $key];
+    $styles[$key] = $board + ['style' => 'workflow', 'twin' => "{$key}-manual"];
+}
+
+return $styles;
