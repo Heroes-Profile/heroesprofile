@@ -72,7 +72,7 @@
           <date-range-filter v-if="compares('start_date')" :start-date="compareFilters.start_date" :end-date="compareFilters.end_date" @input-changed="setDate"></date-range-filter>
         </div>
         <p v-if="compareProblem" class="text-sm text-red">{{ $t(compareProblem) }}</p>
-        <p v-else class="text-sm text-subtext">{{ $t(compareWho === 'everyone' && player ? 'Anything left empty is as on the card. Timeframes left empty are the latest one.' : 'Anything left empty is as on the card.') }}</p>
+        <p v-else class="text-sm text-subtext">{{ $t(compareNote) }}</p>
       </template>
     </div>
 
@@ -115,11 +115,14 @@
           <div class="w-48">
             <single-select-filter text="Keep" :hidelabel="true" :compact="true" :nosearch="true" :values="keepWays" :default-value="step.how" @input-changed="step.how = $event.value || 'top'"></single-select-filter>
           </div>
-          <input v-if="step.how === 'top'" v-model="step.count" type="number" min="1" :max="options.max_rows" :aria-label="$t('How many')" :class="[inputClass, 'w-24']">
+          <input v-if="['top', 'most_played'].includes(step.how)" v-model="step.count" type="number" min="1" :max="step.how === 'top' ? options.max_rows : options.max_most_played" :aria-label="$t('How many')" :class="[inputClass, 'w-24']">
+          <div v-if="step.how === 'most_played'" class="flex-1 min-w-[12rem]">
+            <single-select-filter text="Most played" :hidelabel="true" :compact="true" placeholder="Pick what" :values="named(choices[index].per)" :default-value="step.of" @input-changed="step.of = $event.value"></single-select-filter>
+          </div>
           <div v-else-if="step.how === 'one_per'" class="flex-1 min-w-[12rem]">
             <multi-select-filter text="One per" :hidelabel="true" :compact="true" :values="named(choices[index].per)" :default-value="step.by" @input-changed="step.by = $event.value"></multi-select-filter>
           </div>
-          <template v-else>
+          <template v-else-if="step.how !== 'top'">
             <div class="flex-1 min-w-[12rem]">
               <single-select-filter text="Column" :hidelabel="true" :compact="true" :values="named(choices[index].keep)" :default-value="step.column" @input-changed="step.column = $event.value"></single-select-filter>
             </div>
@@ -152,6 +155,7 @@
       <p v-else-if="step.do === 'sort'" class="text-sm text-subtext">{{ sortNote(index) }}</p>
       <p v-else-if="step.do === 'each_level'" class="text-sm text-subtext">{{ $t('From each level 1 talent, takes the best at 4 among games with it, then at 7 among games with both, up to 20. A build stops where no talent has the minimum games.') }}</p>
       <p v-else-if="step.do === 'keep' && step.how === 'one_per'" class="text-sm text-subtext">{{ $t('Keeps the first row of each, in the order sorted so far.') }}</p>
+      <p v-else-if="step.do === 'keep' && step.how === 'most_played'" class="text-sm text-subtext">{{ $t('Adds up the games of each, and keeps every row of the ones with the most. They come most played first, unless a step sorts them.') }}</p>
     </div>
 
     <div v-if="cleaned.length < options.max_steps" class="flex flex-wrap items-center gap-2 text-sm text-subtext">
@@ -188,7 +192,7 @@
 import { chartColumns, cleanCompare, cleanDesign, cleanSteps, columnTitle, compareKeysFor, isByLevel, MATH_SIGNS, recipeDisplays, recipeGroups, recipeShownAs, shownColumns, stepChoices, stepProblem, visibleColumns, withMath } from '../../utils/recipes';
 
 // What a Keep starts on, whichever way it keeps
-const KEEP = { how: 'top', count: 10, by: [], column: 'games', value: 100 };
+const KEEP = { how: 'top', count: 10, by: [], of: '', column: 'games', value: 100 };
 
 export default {
   name: 'DashboardRecipeEditor',
@@ -203,6 +207,8 @@ export default {
     player: { type: Object, default: null },
     // A card of one player's games, whether or not one is picked
     forPlayer: { type: Boolean, default: false },
+    // Who the card's games are with, if it's only those
+    friend: { type: Object, default: null },
     // Minimum games: { default, lowest }
     floor: { type: Object, required: true },
     // The server's reply when it wouldn't run
@@ -269,6 +275,7 @@ export default {
     keepWays() {
       return [
         { code: 'top', name: this.$t('The top') },
+        { code: 'most_played', name: this.$t('The most played') },
         { code: 'one_per', name: this.$t('One for each') },
         { code: 'at_least', name: this.$t('At least') },
         { code: 'at_most', name: this.$t('At most') },
@@ -316,13 +323,26 @@ export default {
       return [
         { key: 'none', text: 'Nothing' },
         { key: 'everyone', text: 'Everyone' },
-        ...(this.player ? [{ key: 'same', text: 'Their other games' }] : []),
+        ...(this.player ? [{ key: 'same', text: 'Their other games' }] : [{ key: 'previous', text: 'Patch before' }]),
         { key: 'player', text: this.player ? 'Another player' : 'A player' },
       ];
     },
+    // Whose games those are: the patch before's are everyone's
+    comparedWho() {
+      return this.compareWho === 'previous' ? 'everyone' : this.compareWho;
+    },
+    compareNote() {
+      if (this.compareWho === 'previous') {
+        return 'The patch before the one on the card, or as many before as it has picked. Anything left empty is as on the card.';
+      }
+      if (this.compareWho === 'same' && this.friend && !Object.keys(this.compare.filters).length) {
+        return 'Their games without the friend picked on the card. Pick anything here and it\'s games with them again.';
+      }
+      return this.compareWho === 'everyone' && this.player ? 'Anything left empty is as on the card. Timeframes left empty are the latest one.' : 'Anything left empty is as on the card.';
+    },
     // As saved, null for none
     compare() {
-      return this.compareWho === 'none' ? null : cleanCompare(this.options, { who: this.compareWho, player: this.comparePlayer, filters: this.compareFilters }, this.steps[0].by);
+      return this.compareWho === 'none' ? null : cleanCompare(this.options, { who: this.comparedWho, player: this.comparePlayer, filters: this.compareFilters }, this.steps[0].by);
     },
     comparedPlayer() {
       const player = this.comparePlayer;
@@ -345,7 +365,7 @@ export default {
         return 'Pick the player to compare with.';
       }
       const alike = this.compareWho === (this.player ? 'same' : 'everyone');
-      return alike && !Object.keys(this.compare.filters).length ? 'Pick what sets the other games apart, such as a season or timeframe.' : null;
+      return alike && !this.friend && !Object.keys(this.compare.filters).length ? 'Pick what sets the other games apart, such as a season or timeframe.' : null;
     },
     // Of the recipe as a whole
     problem() {
@@ -393,7 +413,7 @@ export default {
         value: recipe.value || null,
         across: recipe.across || null,
         design: recipe.design || null,
-        compareWho: recipe.compare?.who || 'none',
+        compareWho: recipe.compare?.filters?.previous_patch ? 'previous' : recipe.compare?.who || 'none',
         comparePlayer: recipe.compare?.player || null,
         compareFilters: { ...recipe.compare?.filters },
         steps: steps.map((step, index) => ({ ...(step.do === 'keep' ? KEEP : {}), ...step, uid: uid + index })),
@@ -465,11 +485,11 @@ export default {
     },
     // Whether the games compared with can differ in this
     compares(key) {
-      return compareKeysFor(this.options, { who: this.compareWho }, this.steps[0].by).includes(key);
+      return !(this.compareWho === 'previous' && key === 'timeframe') && compareKeysFor(this.options, { who: this.comparedWho }, this.steps[0].by).includes(key);
     },
     compareWith(who) {
       this.compareWho = who;
-      this.compareFilters = {};
+      this.compareFilters = who === 'previous' ? { previous_patch: true } : {};
     },
     pickPlayer({ value }) {
       const [player] = value;

@@ -41,6 +41,7 @@ const room = piece => ROOM[piece.piece][piece.size || 'md'];
 
 export default {
   name: 'DashboardRecipeDesign',
+  inject: ['dashboardFilters'],
   props: {
     // Its options, with the recipe's own columns
     options: { type: Object, required: true },

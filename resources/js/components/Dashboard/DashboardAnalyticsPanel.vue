@@ -2,6 +2,7 @@
   <!-- One section of the Analytics page, for the logged-in account, drawn by the page's own component -->
   <panel-box :title="cardType.title" :subtitle="subtitle" :loading="loading">
     <p v-if="dashboardHideAnalytics" class="text-subtext">{{ $t('Analytics data shows only to its own account.') }}</p>
+    <p v-else-if="otherPlayer" class="text-subtext">{{ $t("Analytics has your own games only, not :player's.", { player: otherPlayer.battletag }) }}</p>
     <p v-else-if="denied" class="text-subtext">
       {{ $t('Analytics needs Patreon, a paid API plan or a trial.') }} <a href="/Analytics" class="link">{{ $t('See Analytics') }}</a>
     </p>
@@ -28,7 +29,7 @@ const SECTION_PROPS = {
 
 export default {
   name: 'DashboardAnalyticsPanel',
-  inject: ['dashboardHideAnalytics', 'dashboardPost', 'dashboardFilters', 'dashboardAnalytics'],
+  inject: ['dashboardHideAnalytics', 'dashboardPost', 'dashboardFilters', 'dashboardAnalytics', 'dashboardCanvas'],
   props: {
     card: { type: Object, required: true },
     // Its chosen options, when it's set to show them
@@ -45,6 +46,9 @@ export default {
     };
   },
   computed: {
+    otherPlayer() {
+      return this.dashboardCanvas.otherPlayer(this.card.key);
+    },
     // As AnalyticsPage sends them: game types by short name, maps by name, the hero by id
     filterParams() {
       const { game_type: gameType, game_map: map, hero } = this.card.filters;
@@ -80,11 +84,14 @@ export default {
       },
       immediate: true,
     },
+    otherPlayer() {
+      this.load();
+    },
   },
   methods: {
     async load() {
       // Not the board owner's account: no Analytics data at all
-      if (this.dashboardHideAnalytics) {
+      if (this.dashboardHideAnalytics || this.otherPlayer) {
         return;
       }
       this.loading = true;

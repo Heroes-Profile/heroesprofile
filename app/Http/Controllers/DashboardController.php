@@ -7,6 +7,7 @@ use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
 use App\Models\BattlenetDashboardRecipe;
 use App\Models\BattletagNotAllowedDownloadReplay;
+use App\Rules\GlobalTimeframeInputValidation;
 use App\Services\AnalyticsService;
 use App\Services\GlobalDataService;
 use App\Support\Recipe;
@@ -95,6 +96,50 @@ class DashboardController extends Controller
         return $this->page($board, collect([$board]), true, null, $ownerViewing);
     }
 
+    // A blueprint, with the 10 latest patches for a card's or picker's '@recent' timeframe, or 4 for '@recent:4'; the
+    // same for seasons
+    private function blueprint(string $name): array
+    {
+        $blueprint = config("dashboard.blueprints.$name");
+        $blueprint['cards'] = array_map(function ($card) {
+            foreach (['filters', 'content'] as $part) {
+                $timeframe = $card[$part]['timeframe'] ?? null;
+                if (is_string($timeframe) && preg_match('/^@recent(?::(\d+))?$/D', $timeframe, $match)) {
+                    $card[$part]['timeframe'] = $this->recentPatches((int) ($match[1] ?? 10));
+                    $card[$part]['timeframe_type'] = 'minor';
+                }
+                $season = $card[$part]['season'] ?? null;
+                if (is_string($season) && preg_match('/^@recent(?::(\d+))?$/D', $season, $match)) {
+                    $card[$part]['season'] = $this->recentSeasons((int) ($match[1] ?? 10));
+                }
+            }
+
+            return $card;
+        }, $blueprint['cards']);
+
+        return $blueprint;
+    }
+
+    // Newest first, from no more major patches than someone logged out may pick
+    private function recentPatches(int $count): array
+    {
+        $patches = [];
+        foreach (collect($this->globalDataService->getFilterData()->timeframes)->pluck('code')->take($count) as $patch) {
+            if (! GlobalTimeframeInputValidation::withinTwoMajorPatches([...$patches, $patch])) {
+                break;
+            }
+            $patches[] = $patch;
+        }
+
+        return $patches;
+    }
+
+    // Newest first, without any added ahead of its start
+    private function recentSeasons(int $count): array
+    {
+        return $this->globalDataService->getSeasonsData()->where('start_date', '<=', now()->toDateTimeString())->take($count)->pluck('id')->values()->all();
+    }
+
     // One of config/site_dashboard.php's boards; no one's board, so nothing is in the database
     private function siteBoard(string $key): array
     {
@@ -103,7 +148,7 @@ class DashboardController extends Controller
         $spots = [];
         $ownPlayer = $this->ownPlayer();
         foreach (config("site_dashboard.$key.pages") as $name => $page) {
-            $blueprint = config('dashboard.blueprints.'.$name);
+            $blueprint = $this->blueprint($name);
             $first = count($cards) + 1;
             $top = null;
             foreach ($blueprint['cards'] as $entry) {
@@ -121,8 +166,8 @@ class DashboardController extends Controller
                     'scale' => 100,
                     'load_mode' => 'smart',
                     'filters' => $item ? (object) [] : (object) array_merge($type['default_filters'] ?? [], $entry['filters'] ?? []),
-                    // The profile opens on the viewer's own account, and the other player pages follow it
-                    'content' => $item ? array_merge($item['content'], $entry['content'] ?? [], $entry['type'] === 'block_player_top' && empty($entry['content']['page']) ? ['player' => $ownPlayer] : []) : null,
+                    // The profile and Player Pickers open on the viewer's own account, and the other player pages follow the profile
+                    'content' => $item ? array_merge($item['content'], $entry['content'] ?? [], ($entry['type'] === 'block_player' && ($entry['fill'] ?? true)) || ($entry['type'] === 'block_player_top' && empty($entry['content']['page'])) ? ['player' => $ownPlayer] : []) : null,
                 ];
                 if (in_array($entry['type'], ['block_player_top', 'block_global_top'], true)) {
                     $top = count($cards);
@@ -144,7 +189,7 @@ class DashboardController extends Controller
                     'style' => array_merge(config('dashboard.arrows.style'), $arrow[4] ?? []),
                 ];
             }
-            $spots[] = ['id' => $name, 'name' => $page['name'], 'path' => $page['path'] ?? null, 'top' => $top, 'box' => [
+            $spots[] = ['id' => $name, 'name' => $page['name'], 'path' => $page['path'] ?? null, 'section' => $page['section'] ?? null, 'top' => $top, 'box' => [
                 'x' => $page['x'] - $page['width'] / 2,
                 'y' => $page['y'] - $page['height'] / 2,
                 'width' => $page['width'],
@@ -199,7 +244,8 @@ class DashboardController extends Controller
         $board = is_string($board) && isset($boards[$board]) ? $board : array_key_first($boards);
         $site = $this->siteBoard($board);
 
-        return $this->page(null, collect(), true, null, false)->with([
+        // Analytics cards on it are the viewer's own, unlike on a board someone shares
+        return $this->page(null, collect(), true, $this->ownPlayer())->with([
             'board' => ['id' => $board, 'site' => true, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'share_token' => null, 'view_token' => null],
             'boards' => collect($boards)->map(fn ($item, $key) => ['id' => $key, 'name' => $item['name']])->values()->all(),
             'cards' => $site['cards'],
@@ -277,7 +323,7 @@ class DashboardController extends Controller
                 'shapes' => config('dashboard.shapes'),
                 'backgrounds' => config('dashboard.backgrounds'),
                 'arrows' => config('dashboard.arrows'),
-                'blueprints' => config('dashboard.blueprints'),
+                'blueprints' => collect(config('dashboard.blueprints'))->map(fn ($blueprint, $name) => $this->blueprint($name))->all(),
                 'player_pages' => config('dashboard.player_pages'),
                 'global_pages' => config('dashboard.global_pages'),
                 'note_values' => config('dashboard.note_values'),
@@ -652,7 +698,7 @@ class DashboardController extends Controller
             'source' => $required.'|array',
             'target' => $required.'|array',
             'label' => 'sometimes|nullable|string|max:255',
-            'pass' => 'sometimes|nullable|in:hero,map,role,player,build,timeframe,game_type,compare,group',
+            'pass' => 'sometimes|nullable|in:hero,map,role,player,friend,build,timeframe,game_type,compare,group',
             'style' => ($creating ? 'nullable' : 'sometimes').'|array',
         ];
     }
@@ -698,14 +744,15 @@ class DashboardController extends Controller
     private function arrowStyleError(mixed $style): ?string
     {
         $arrows = config('dashboard.arrows');
-        if (! is_array($style) || array_diff(array_keys($style), ['path', 'color', 'width', 'dashed', 'heads', 'bend', 'branch'])) {
+        if (! is_array($style) || array_diff(array_keys($style), ['path', 'color', 'width', 'dashed', 'heads', 'dot', 'bend', 'branch'])) {
             return 'This arrow has settings it does not take.';
         }
         if ((isset($style['path']) && ! in_array($style['path'], $arrows['paths'], true))
             || (isset($style['color']) && ! array_key_exists($style['color'], config('dashboard.colors')))
             || (isset($style['width']) && ! array_key_exists($style['width'], $arrows['widths']))
             || (isset($style['heads']) && ! in_array($style['heads'], $arrows['heads'], true))
-            || (isset($style['dashed']) && ! is_bool($style['dashed']))) {
+            || (isset($style['dashed']) && ! is_bool($style['dashed']))
+            || (isset($style['dot']) && ! is_bool($style['dot']))) {
             return 'This arrow style is not valid.';
         }
 
@@ -1041,7 +1088,7 @@ class DashboardController extends Controller
         }
 
         // Picks left for an arrow to fill (a workflow): the lists, the one hero, map, role or player, timeframes and game types
-        $fillable = array_values(array_filter([$subjectKey, $groupKey, ...array_intersect(['hero', 'game_map', 'role', 'player', 'timeframe', 'game_type'], $type['filters'] ?? [])]));
+        $fillable = array_values(array_filter([$subjectKey, $groupKey, ...array_intersect(['hero', 'game_map', 'role', 'player', 'friend', 'timeframe', 'game_type'], $type['filters'] ?? [])]));
         $arrow = $filters['arrow'] ?? [];
         if (! is_array($arrow) || ! array_is_list($arrow) || array_diff($arrow, $fillable)) {
             return 'This card can\'t take that from a linked card.';
@@ -1082,12 +1129,14 @@ class DashboardController extends Controller
             unset($filters[$groupKey]);
         }
 
-        // The one player a hero, map or role card is about
-        if (array_key_exists('player', $filters)) {
-            if (! Recipe::isPlayer($filters['player'])) {
-                return 'The player in this card is not valid.';
+        // The one player a hero, map or role card is about, and who a recipe's games are with
+        foreach (['player', 'friend'] as $key) {
+            if (array_key_exists($key, $filters)) {
+                if (! Recipe::isPlayer($filters[$key])) {
+                    return 'The player in this card is not valid.';
+                }
+                unset($filters[$key]);
             }
-            unset($filters['player']);
         }
 
         foreach ($filters as $key => $value) {

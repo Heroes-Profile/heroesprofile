@@ -34,6 +34,16 @@
         </template>
       </div>
 
+      <!-- Only games on the same team as this player -->
+      <div v-if="cardType.filters.includes('friend')" class="relative">
+        <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" :model-value="fromArrow('friend')" @update:model-value="setFromArrow('friend', $event)"></toggle-chip>
+        <div v-if="fromArrow('friend')" class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-subtext">{{ $t('Played With') }}</span>
+          <p :class="arrowBox">{{ $t('Set by a linked card') }}</p>
+        </div>
+        <player-picker-filter v-else class="-m-2" text="Played With" :single="true" :initial="pickedFriend" @input-changed="pickFriend"></player-picker-filter>
+      </div>
+
       <!-- Heroes, maps or roles: the filters' lists; also the ones a players card is about (the combined stats query) -->
       <div v-if="(kind !== 'player' && !noSubject) || groupKind" class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-3">
@@ -273,6 +283,10 @@ export default {
     playerKey() {
       return this.kind === 'player' && !this.noSubject ? 'players' : 'player';
     },
+    pickedFriend() {
+      const { friend } = this.values;
+      return friend ? [{ ...friend, battletagShort: friend.battletag, regionName: this.regionsmap[friend.region] }] : [];
+    },
     // The heroes, maps or roles list's key: the card's rows, or a players card's picked ones
     listKey() {
       return { hero: 'heroes', map: 'maps', role: 'roles' }[this.groupKind || this.kind];
@@ -333,6 +347,10 @@ export default {
       }
       this.search = '';
       setTimeout(() => { this.pickerOpen = false; }, 400);
+    },
+    pickFriend({ value }) {
+      const [player] = value;
+      this.values.friend = player ? { battletag: player.battletagShort, blizz_id: Number(player.blizz_id), region: Number(player.region) } : null;
     },
     removePlayer(player) {
       this.players = this.players.filter(other => !(other.blizz_id === player.blizz_id && other.region === player.region));

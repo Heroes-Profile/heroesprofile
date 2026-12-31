@@ -101,7 +101,20 @@ export function columnTitle(t, options, key, compare) {
   return `${title} (${key.startsWith('diff_') ? t('Difference') : compareName(t, compare)})`;
 }
 
+// Everyone's games of some ranks go by the ranks, when that's all that sets them apart
+export function comparedRanks(compare) {
+  const { league_tier: ranks, ...rest } = compare?.filters || {};
+  return compare?.who === 'everyone' && picked(ranks) && !Object.values(rest).some(picked) ? [ranks].flat().map(rank => RANKS[rank]).filter(Boolean) : [];
+}
+
 export function compareName(t, compare) {
+  const ranks = comparedRanks(compare);
+  if (ranks.length) {
+    return ranks.map(rank => t(rank)).join(', ');
+  }
+  if (compare?.filters?.previous_patch) {
+    return t('Patch before');
+  }
   return compare?.who === 'player' ? compare.player?.battletag || t('Another player') : t(compare?.who === 'same' ? 'Other games' : 'Everyone');
 }
 
@@ -177,7 +190,7 @@ export function stepProblem(options, steps, index, oneHero, compare = null) {
   if (step.do === 'math') {
     return step.name?.trim() ? mathProblem(options, step.parts, choices.keep) : { text: 'Name the column.' };
   }
-  if ((step.do === 'sort' || ['top', 'one_per'].includes(step.how)) && steps.slice(index + 1).some(later => later.do === 'each_level')) {
+  if ((step.do === 'sort' || ['top', 'most_played', 'one_per'].includes(step.how)) && steps.slice(index + 1).some(later => later.do === 'each_level')) {
     return { text: 'Move this after "Best at each level".' };
   }
   if (step.do === 'sort' || step.do === 'each_level') {
@@ -186,6 +199,13 @@ export function stepProblem(options, steps, index, oneHero, compare = null) {
   if (step.how === 'top') {
     const count = Number(step.count);
     return Number.isInteger(count) && count >= 1 && count <= options.max_rows ? null : { text: 'Keep the top 1 to :count.', values: { count: options.max_rows } };
+  }
+  if (step.how === 'most_played') {
+    const count = Number(step.count);
+    if (!Number.isInteger(count) || count < 1 || count > options.max_most_played) {
+      return { text: 'Keep the 1 to :count most played.', values: { count: options.max_most_played } };
+    }
+    return step.of ? missing([step.of], choices.per) : { text: 'Pick what to keep the most played of.' };
   }
   if (step.how === 'one_per') {
     return step.by?.length ? missing(step.by, choices.per) : { text: 'Pick what to keep one for.' };
@@ -217,6 +237,7 @@ export function cleanSteps(steps) {
     if (step.do === 'each_level') return { do: 'each_level', by: step.by, direction: step.direction === 'asc' ? 'asc' : 'desc' };
     if (step.do === 'sort') return { do: 'sort', by: step.by, direction: step.direction === 'asc' ? 'asc' : 'desc' };
     if (step.how === 'top') return { do: 'keep', how: 'top', count: Number(step.count) };
+    if (step.how === 'most_played') return { do: 'keep', how: 'most_played', of: step.of, count: Number(step.count) };
     if (step.how === 'one_per') return { do: 'keep', how: 'one_per', by: [...step.by] };
     return { do: 'keep', how: step.how, column: step.column, value: Number(step.value) };
   });
@@ -343,10 +364,11 @@ export function recipeParams(options, recipe, filters, ofPlayer, pageDefaults) {
   };
 }
 
-// Runs one on the board. A shared board's viewer sends only what's picked on the board; the server has the steps
+// Runs one on the board. A shared or example board's viewer sends only what's picked on the board; the server has the steps
 export function runRecipe(fetcher, canvas, key, params) {
+  const board = canvas.siteBoard ? `site/${canvas.siteBoard}` : `shared/${canvas.viewToken}`;
   return canvas.readonly
-    ? fetcher(`/api/v2/dashboard/shared/${canvas.viewToken}/recipe/${key.replace('card-', '')}`, { filters: params.filters })
+    ? fetcher(`/api/v2/dashboard/${board}/recipe/${key.replace('card-', '')}`, { filters: params.filters })
     : fetcher('/api/v2/dashboard/recipe', params);
 }
 
@@ -385,6 +407,10 @@ export function recipeKeyText(vm, group, value) {
   }
   if (group === 'party_size') {
     return vm.$t(['Solo', 'Duo', 'Trio', 'Quad', '5-Stack'][value - 1] || String(value));
+  }
+  if (group === 'season') {
+    const season = (vm.dashboardFilters.seasons || []).find(item => Number(item.code) === value);
+    return season ? season.label || season.name : '-';
   }
   return ['role', 'game_type', 'rank'].includes(group) ? vm.$t(value) : value;
 }

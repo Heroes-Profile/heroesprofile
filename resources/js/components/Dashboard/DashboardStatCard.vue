@@ -68,7 +68,9 @@ export default {
       const { player, ...filters } = rest;
       // A global card starts on the latest patch
       const patch = this.cardType.global ? { timeframe_type: this.dashboardPageDefaults.timeframe_type, timeframe: this.dashboardPageDefaults.timeframe } : {};
-      return { ...patch, ...(this.cardType.params || {}), ...filters, ...(player || {}) };
+      // The global pages send their maps as a list
+      const maps = this.cardType.global && filters.game_map ? { game_map: [filters.game_map].flat() } : {};
+      return { ...patch, ...(this.cardType.params || {}), ...filters, ...maps, ...(player || {}) };
     },
     // The panel it comes from, and what the card is fixed to (a hero, map, role or player)
     subtitle() {

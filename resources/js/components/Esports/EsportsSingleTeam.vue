@@ -3,7 +3,10 @@
     <player-page-top v-if="!bodyonly">
       <template #heading>
         <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" -->
-        <page-heading :battletag="team" :esport="esport" :heading="heading" :heading-image="headingImage" :heading-image-url="headingImageUrl"></page-heading>
+        <page-heading :battletag="team" :esport="esport" :heading="heading" :heading-image="headingImage" :heading-image-url="headingImageUrl">
+          <!-- The dashboard's team picker -->
+          <template v-if="$slots.aboveHeading" #aboveHeading><slot name="aboveHeading"></slot></template>
+        </page-heading>
       </template>
       <div class="w-full">
         <!-- Shown while loading too, so the heading row holds still; the options fill in once the team's seasons load -->

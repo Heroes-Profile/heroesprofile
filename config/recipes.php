@@ -72,6 +72,9 @@ return [
     'max_math' => 3,
     'max_math_parts' => 25,
     'max_rows' => 200,
+    // Keep the most played: up to this many of a thing with every row of each, and the rows that can come to
+    'max_most_played' => 20,
+    'max_most_played_rows' => 800,
     // A card's own design: rows of pieces, drawn once for each row of the answer
     'max_design_rows' => 8,
     'max_design_pieces' => 20,
@@ -83,9 +86,10 @@ return [
         'player' => ['default' => 5, 'lowest' => 1],
     ],
 
-    // What a comparison's games can differ in from the card's own, by whose games they are
+    // What a comparison's games can differ in from the card's own, by whose games they are.
+    // previous_patch: true for the timeframe before the card's, whichever that is
     'compare_filters' => [
-        'everyone' => ['timeframe', 'timeframe_type', 'game_type', 'league_tier', 'region', 'hero'],
+        'everyone' => ['previous_patch', 'timeframe', 'timeframe_type', 'game_type', 'league_tier', 'region', 'hero'],
         'player' => ['game_type', 'season', 'start_date', 'end_date', 'hero'],
     ],
 ];

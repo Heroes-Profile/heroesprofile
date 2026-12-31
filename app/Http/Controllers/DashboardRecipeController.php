@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Global\Concerns\HandlesAsyncGlobalQueries;
+use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Http\Controllers\Global\GlobalsInputValidationController;
 use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
@@ -28,12 +29,12 @@ use InvalidArgumentException;
  */
 class DashboardRecipeController extends GlobalsInputValidationController
 {
-    use HandlesAsyncGlobalQueries;
+    use HandlesAsyncGlobalQueries, ResolvesStatChange;
 
     public const ANALYTICALDB_PAGE = true;
 
     // Bump when the answer changes shape or maths
-    private const CACHE_VERSION = 3;
+    private const CACHE_VERSION = 4;
 
     private const FILTERS = [
         'timeframe_type', 'timeframe', 'game_type', 'region', 'hero_level', 'hero', 'role', 'game_map', 'league_tier', 'hero_league_tier',
@@ -64,6 +65,19 @@ class DashboardRecipeController extends GlobalsInputValidationController
         return $this->answer($request->input('filters'), $card->filters['recipe'] ?? []);
     }
 
+    /** The same for an example board (config/site_dashboard.php), whose cards are numbered from 1 as DashboardController::siteBoard has them */
+    public function site(Request $request, string $board, int $cardId): JsonResponse
+    {
+        $cards = collect(config("site_dashboard.$board.pages"))->keys()->flatMap(fn ($name) => config("dashboard.blueprints.$name.cards"));
+        $card = $cards->get($cardId - 1);
+        $type = $card ? config('dashboard.cards.'.$card['type']) : null;
+        if (($type['kind'] ?? null) !== 'recipe') {
+            abort(404);
+        }
+
+        return $this->answer($request->input('filters'), $card['filters']['recipe'] ?? $type['default_filters']['recipe']);
+    }
+
     private function answer(mixed $filters, array $input): JsonResponse
     {
         if (! is_array($filters)) {
@@ -79,7 +93,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
             }
             $recipe = $this->recipe($input, $filters);
             $sets = [$filters, ...($recipe->compare() ? [$this->compareFilters($filters, $recipe->compare())] : [])];
-            if (isset($sets[1]) && $error = $this->filtersError($sets[1])) {
+            if (isset($sets[1]) && $error = $this->filtersError(Arr::except($sets[1], 'apart'))) {
                 return $this->invalid($error);
             }
         } catch (InvalidArgumentException $e) {
@@ -88,7 +102,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
 
         // Private and banned accounts, as the player data routes refuse them. Before the cache: an answer may be there
         $players = array_filter(array_column($sets, 'player'));
-        foreach ($players as $player) {
+        foreach ([...$players, ...array_filter(array_column($sets, 'friend'))] as $player) {
             if ($this->globalDataService->isHiddenFrom($player['blizz_id'], $player['region'], Auth::user())) {
                 return response()->json(['status' => 'private'], 403);
             }
@@ -104,7 +118,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
 
         // The steps as text: the cache key puts lists in order, and theirs matters
         $ask = new Request($filters + ['recipe' => $recipe->toJson()]);
-        $question = isset($filters['player']) ? ['player' => $filters['player']['blizz_id'].'|'.$filters['player']['region']] + $ask->all() : $ask->all();
+        $question = array_map(fn ($player) => $player['blizz_id'].'|'.$player['region'], array_filter(Arr::only($filters, ['player', 'friend']))) + $ask->all();
         $cacheKey = $this->globalCacheKey('DashboardRecipe', SeasonGameVersion::whereIn('game_version', $versions)->pluck('id')->toArray(), $question, self::CACHE_VERSION);
 
         $response = $this->asyncGlobalResponse($ask, $cacheKey, $versions, 'executeRecipe');
@@ -126,6 +140,8 @@ class DashboardRecipeController extends GlobalsInputValidationController
             'groups' => str_replace('level_build', 'build', $recipe->groups()),
             'columns' => $recipe->columns(),
             'min_games' => $recipe->minGames(),
+            // Which patches 'the patch before' was
+            'compared_timeframe' => empty($recipe->compare()['filters']['previous_patch']) ? null : $other['timeframe'],
             'rows' => $this->present($recipe, $recipe->run($this->where($filters), $patches->keys()->all(), $other ? $this->where($other) : null), $patches, $filters['hero'] ?? null),
         ];
     }
@@ -138,7 +154,15 @@ class DashboardRecipeController extends GlobalsInputValidationController
             if (! Recipe::isPlayer($filters['player'])) {
                 return 'The player in this recipe is not valid.';
             }
-            unset($filters['player']);
+            if (isset($filters['friend'])) {
+                if (! Recipe::isPlayer($filters['friend'])) {
+                    return 'The friend in this recipe is not valid.';
+                }
+                if ($this->samePlayer($filters['friend'], $filters['player'])) {
+                    return 'Pick a friend other than the player.';
+                }
+            }
+            unset($filters['player'], $filters['friend']);
             $rules = [
                 'game_type' => ['sometimes', 'nullable', new GameTypeInputValidation],
                 'season' => ['sometimes', 'nullable', new SeasonInputValidation],
@@ -171,6 +195,12 @@ class DashboardRecipeController extends GlobalsInputValidationController
         $player = isset($filters['player']);
 
         if ($compare['who'] === 'everyone') {
+            if (! empty($own['previous_patch'])) {
+                unset($own['previous_patch']);
+                $own['timeframe'] = $this->previousTimeframes($filters['timeframe_type'], $filters['timeframe'])
+                    ?? throw new InvalidArgumentException('There\'s no patch before this one to compare with.');
+                $own['timeframe_type'] = $filters['timeframe_type'];
+            }
             $set = $own + Arr::only($filters, $player ? $shared : self::FILTERS);
             if (empty($own['timeframe'])) {
                 $set['timeframe'] = $player ? [$this->globalDataService->getDefaultTimeframe()] : $filters['timeframe'];
@@ -187,7 +217,19 @@ class DashboardRecipeController extends GlobalsInputValidationController
         // Seasons or dates of its own take the place of either
         $when = Arr::only($own, ['season', 'start_date', 'end_date']) ? [] : ['season', 'start_date', 'end_date'];
 
-        return ['player' => $compare['player'] ?? $filters['player']] + $own + Arr::only($filters, $player ? [...$shared, ...$when] : $shared);
+        $set = ['player' => $compare['player'] ?? $filters['player']] + $own + Arr::only($filters, $player ? [...$shared, ...$when] : $shared);
+        if (! empty($filters['friend']) && ! $this->samePlayer($filters['friend'], $set['player'])) {
+            $set['friend'] = $filters['friend'];
+            // Their other games, with nothing else to tell them apart, are the ones without the friend
+            $set['apart'] = $compare['who'] === 'same' && ! $own;
+        }
+
+        return $set;
+    }
+
+    private function samePlayer(array $one, array $other): bool
+    {
+        return (int) $one['blizz_id'] === (int) $other['blizz_id'] && (int) $one['region'] === (int) $other['region'];
     }
 
     /** The patches a set of games can be from, oldest first: id => version */
@@ -209,6 +251,11 @@ class DashboardRecipeController extends GlobalsInputValidationController
                 $filters['season'] ?? [], $filters['start_date'] ?? null, $filters['end_date'] ?? null).' AND has_scores = 1 AND has_talents = 1';
             if (! empty($filters['game_map'])) {
                 $where .= ' AND game_map IN ('.AnalyticalDb::ints($this->globalDataService->getGameMapFilterValues($filters['game_map'])).')';
+            }
+            // On the same team, not only in the same game
+            if (! empty($filters['friend'])) {
+                $where .= ' AND (replay_id, team) '.(empty($filters['apart']) ? 'IN' : 'NOT IN').' (SELECT replay_id, team FROM hp.games WHERE blizz_id = '
+                    .(int) $filters['friend']['blizz_id'].' AND region = '.(int) $filters['friend']['region'].')';
             }
         } else {
             $where = $this->analyticalDbFilters(new Request($filters), $this->patches($filters)->keys()->all())->where().$this->groupSizeWhere($filters['groupsize'] ?? null);

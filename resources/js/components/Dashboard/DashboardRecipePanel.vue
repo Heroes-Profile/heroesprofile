@@ -17,6 +17,7 @@
       :one-hero="!!card.filters.hero"
       :player="card.filters.player"
       :for-player="ofPlayer"
+      :friend="card.filters.friend"
       :floor="floor"
       :error="updateError"
       :updating="updating"
@@ -35,7 +36,7 @@
     <p v-if="error" class="text-subtext">{{ error }}</p>
     <!-- With the steps open, the last answer stays while the changed ones run -->
     <dashboard-skeleton v-else-if="loading && !(changing && data)" :card="card" :card-type="cardType"></dashboard-skeleton>
-    <p v-else-if="data && !data.rows.length" class="text-subtext">{{ $t('Nothing here has at least :count games.', { count: data.min_games.toLocaleString('en-US') }) }}</p>
+    <p v-else-if="data && !data.rows.length" class="text-subtext">{{ narrowed ? $t('Nothing here fits what these steps keep.') : $t('Nothing here has at least :count games.', { count: data.min_games.toLocaleString('en-US') }) }}</p>
     <template v-else-if="data">
       <global-talent-builds-section
         v-if="display === 'builds'"
@@ -109,7 +110,7 @@
 <script>
 import { TALENT_TIERS } from '../../utils/talentLevels';
 import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
-import { cleanCompare, columnFormat, columnTitle, compareName, formatRecipeValue, isByLevel, MATH_SIGNS, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
+import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, isByLevel, MATH_SIGNS, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
 
 // Shown by the builds list in its own columns
 const BUILD_COLUMNS = ['win_rate', 'confidence', 'win_chance', 'win_chance_confidence', 'win_chance_games'];
@@ -179,8 +180,8 @@ export default {
       return [this.$t('Recipe'), ...this.about].join(' · ');
     },
     about() {
-      const { player, hero, game_map: map, role } = this.card.filters;
-      return [player && player.battletag, hero && this.$heroName(hero), map && this.$mapName(map), role && this.$t(role)].filter(Boolean);
+      const { player, friend, hero, game_map: map, role } = this.card.filters;
+      return [player && player.battletag, friend && this.$t('with :player', { player: friend.battletag }), hero && this.$heroName(hero), map && this.$mapName(map), role && this.$t(role)].filter(Boolean);
     },
     // The games it works everything out from
     gamesFrom() {
@@ -197,6 +198,7 @@ export default {
         if (step.do === 'each_level') return this.$t(step.direction === 'asc' ? 'Best at each level by :name, low first' : 'Best at each level by :name, high first', { name: name(step.by) });
         if (step.do === 'sort') return this.$t(step.direction === 'asc' ? 'Sort by :name, low first' : 'Sort by :name, high first', { name: name(step.by) });
         if (step.how === 'top') return this.$t('Keep the top :count', { count: step.count });
+        if (step.how === 'most_played') return this.$t('Keep every row of the :count most played (:name)', { count: step.count, name: name(step.of) });
         if (step.how === 'one_per') return this.$t('Keep the first for each :names', { names: names(step.by) });
         return this.$t(step.how === 'at_least' ? 'Keep :name of at least :value' : 'Keep :name of at most :value', { name: name(step.column), value: step.value });
       });
@@ -213,11 +215,12 @@ export default {
       const picks = [
         filters.hero && this.$heroName(filters.hero),
         // Everyone's beside a player's are the latest patch's unless picked
-        (filters.timeframe || (who === 'everyone' && this.ofPlayer ? this.dashboardPageDefaults.timeframe : [])).join(', '),
+        (filters.timeframe || (filters.previous_patch && this.data?.compared_timeframe) || (who === 'everyone' && this.ofPlayer ? this.dashboardPageDefaults.timeframe : [])).join(', '),
         names(lists.seasons, filters.season),
         filters.start_date || filters.end_date ? [filters.start_date, filters.end_date].map(date => date || '…').join(' – ') : '',
         names(lists.game_types_full, filters.game_type),
-        names(lists.rank_tiers, filters.league_tier),
+        // Already its name
+        comparedRanks(this.compare).length ? '' : names(lists.rank_tiers, filters.league_tier),
         names(lists.regions, filters.region),
       ].filter(Boolean).join(', ');
       return this.$t('Compare with :name', { name: compareName(this.$t, this.compare) + (picks ? ` (${picks})` : '') });
@@ -238,6 +241,10 @@ export default {
     // The rows of pieces each of its rows is drawn with
     designed() {
       return designRows(this.recipes, this.recipe.design, this.data.groups, this.data.columns, this.columns.map(({ key }) => key), !!this.card.filters.hero);
+    },
+    // Its steps leave out rows by a number, besides the minimum games
+    narrowed() {
+      return this.answeredSteps.some(step => step.do === 'keep' && ['at_least', 'at_most'].includes(step.how));
     },
     keyColumns() {
       return [...(this.needsHero ? ['hero'] : []), ...this.data.groups];
@@ -311,6 +318,13 @@ export default {
       if (this.ofPlayer && !this.card.filters.player) {
         this.data = null;
         this.error = this.$t('Pick a player.');
+        return;
+      }
+      // One left to a linked card with none yet, or the player's own card: all their games would pass for the ones together
+      const { player, friend, arrow } = this.card.filters;
+      if (friend ? ['blizz_id', 'region'].every(id => Number(friend[id]) === Number(player?.[id])) : (arrow || []).includes('friend')) {
+        this.data = null;
+        this.error = this.$t('Pick a friend.');
         return;
       }
       const params = this.paramsText;

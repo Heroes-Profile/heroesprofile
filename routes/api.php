@@ -419,6 +419,7 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('dashboard/stats', [DashboardStatsController::class, 'stats'])->middleware('throttle:60,1');
     // A user's own recipe. A shared board's viewers only run the ones saved on it
     Route::post('dashboard/shared/{token}/recipe/{cardId}', [DashboardRecipeController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('cardId')->middleware('throttle:30,1');
+    Route::post('dashboard/site/{board}/recipe/{cardId}', [DashboardRecipeController::class, 'site'])->whereIn('board', array_keys(config('site_dashboard')))->whereNumber('cardId')->middleware('throttle:30,1');
     Route::post('dashboard/recipe', [DashboardRecipeController::class, 'run'])->middleware(['ensureBattlenetAuth', 'throttle:30,1']);
     Route::middleware(['ensureBattlenetAuth', 'throttle:60,1'])->group(function () {
         Route::post('dashboard/cards', [DashboardController::class, 'store']);

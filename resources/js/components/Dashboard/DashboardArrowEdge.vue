@@ -32,7 +32,7 @@
     ></span>
     <div
       class="dashboard-arrow-label nodrag nopan absolute"
-      :style="{ transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)`, pointerEvents: canvas.editing || arrow.label || arrow.pass ? 'all' : 'none' }"
+      :style="{ transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)`, pointerEvents: canvas.editing || problem || arrow.label || arrow.pass ? 'all' : 'none' }"
       @pointerdown="grab"
       @click.capture="afterDrag"
       @mouseenter="hover(true)"
@@ -61,7 +61,7 @@
             </div>
             <div class="flex items-center justify-end gap-1 border-t border-white/10 pt-2">
               <button type="button" class="p-2 mr-auto flex items-center gap-2 text-sm font-medium text-subtext hover:text-white" :aria-label="$t('Colour')" @click="coloursOpen = !coloursOpen">
-                <span class="block w-5 h-5 rounded-full border border-white/50" :style="{ background: colour }"></span>
+                <span class="block w-5 h-5 rounded-full border border-white/50" :style="{ background: ownColour }"></span>
                 {{ $t('Colour') }}
               </button>
               <button v-if="style.bend" type="button" class="p-2 text-sm font-medium text-subtext hover:text-white" @click="set({ bend: null })">{{ $t('Remove bend') }}</button>
@@ -86,7 +86,17 @@
         @keydown.enter="stopTyping"
         @keydown.esc="stopTyping"
       >
-      <!-- Cards too close for the words: a teal dot that says them when it's clicked -->
+      <!-- Between two cards that can't pass each other anything: red, with why when it's clicked -->
+      <icon-with-hover v-else-if="problem" ref="tip" popupsize="fit" @click="canvas.pickArrow(arrow)">
+        <template #trigger>
+          <span ref="words" class="flex items-center gap-2 bg-surface-1 rounded-control px-2 py-1 text-sm whitespace-nowrap cursor-pointer">
+            <span v-if="arrow.label">{{ arrow.label }}</span>
+            <span class="text-xs font-semibold text-white bg-red rounded px-1.5">{{ $t('Invalid connection') }}</span>
+          </span>
+        </template>
+        <span class="block text-white">{{ problem }}</span>
+      </icon-with-hover>
+      <!-- Cards too close for the words, or set to a circle: a teal dot that says them when it's clicked -->
       <icon-with-hover v-else-if="compact" ref="tip" popupsize="fit" @click="canvas.pickArrow(arrow)">
         <template #trigger>
           <button type="button" class="block bg-surface-1 rounded-full p-1.5" :aria-label="words">
@@ -186,8 +196,12 @@ export default {
         { key: 'solid', text: 'Solid' },
         { key: 'dashed', text: 'Dashed' },
       ],
-      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares' },
-      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses' },
+      tagTabs: [
+        { key: 'words', text: 'Words' },
+        { key: 'dot', text: 'Circle' },
+      ],
+      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares' },
+      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', friend: 'Friend', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses' },
       headTabs: [
         { key: 'none', text: 'None' },
         { key: 'end', text: 'One' },
@@ -206,7 +220,22 @@ export default {
       return { ...this.canvas.cardTypes.arrows.style, ...this.arrow.style };
     },
     colour() {
+      return this.problem ? this.canvas.cardTypes.colors.lred : this.ownColour;
+    },
+    ownColour() {
       return this.canvas.cardTypes.colors[this.style.color] || '#ffffff';
+    },
+    // Why it can't pass anything, or null
+    problem() {
+      const found = this.canvas.arrowProblem(this.arrow);
+      if (!found) {
+        return null;
+      }
+      const { cards, items } = this.canvas.cardTypes;
+      const [from, to] = [found.from, found.to].map(type => this.$t((cards[type] || items[type]).title));
+      return found.takes.length
+        ? this.$t(':from has nothing to pass to :to. It can use: :list.', { from, to, list: found.takes.map(kind => this.$t(this.kindNames[kind])).join(', ') })
+        : this.$t(':to doesn\'t take anything from other cards.', { to });
     },
     lineWidth() {
       return this.canvas.cardTypes.arrows.widths[this.style.width] || 2.5;
@@ -232,6 +261,21 @@ export default {
     middle() {
       return { x: (this.start.x + this.targetX) / 2, y: (this.start.y + this.targetY) / 2 };
     },
+    // Joining the same side of two cards, how far out it goes for its words to clear them: a point it passes
+    around() {
+      const { x, y, side } = this.start;
+      const size = this.style.dot && this.tagged ? 26 : (isLevel(side) ? this.wordsWidth : this.wordsHeight);
+      if (side !== this.targetPosition || !size) {
+        return null;
+      }
+      const reach = size / 2 + 12;
+      return {
+        left: { x: Math.min(x, this.targetX) - reach, y: this.middle.y },
+        right: { x: Math.max(x, this.targetX) + reach, y: this.middle.y },
+        top: { x: this.middle.x, y: Math.min(y, this.targetY) - reach },
+        bottom: { x: this.middle.x, y: Math.max(y, this.targetY) + reach },
+      }[side];
+    },
     // [svg path, label x, label y]
     path() {
       const bend = this.liveBend || this.style.bend;
@@ -249,6 +293,9 @@ export default {
       if (this.style.path === 'straight') {
         return getStraightPath(ends);
       }
+      if (this.around) {
+        return this.style.path === 'step' ? this.bentPath(this.around) : this.bowedPath(this.around);
+      }
       if (this.style.path === 'step') {
         return getSmoothStepPath({ ...ends, borderRadius: 8 });
       }
@@ -259,6 +306,9 @@ export default {
       return options.length ? [{ key: 'none', text: 'Nothing' }, ...options.map(kind => ({ key: kind, text: this.kindNames[kind] }))] : [];
     },
     words() {
+      if (this.problem) {
+        return [this.arrow.label, this.problem].filter(Boolean).join(' · ');
+      }
       if (this.compared.length) {
         return [this.arrow.label, this.$t('Compares :list', { list: this.compared.join(', ') })].filter(Boolean).join(' · ');
       }
@@ -285,8 +335,14 @@ export default {
       }
       return this.$t(this.passed.length ? this.passNames[this.passed[0]] : 'Passes nothing yet');
     },
+    tagged() {
+      return !!(this.problem || this.arrow.label || this.arrow.pass);
+    },
     // No room for the words between the two sides the arrow joins
     compact() {
+      if (this.style.dot && this.tagged) {
+        return true;
+      }
       // Bent away from between them, it has the room
       if (!this.arrow.pass || !this.wordsWidth || this.style.bend || this.liveBend || isLevel(this.start.side) !== isLevel(this.targetPosition)) {
         return false;
@@ -315,6 +371,7 @@ export default {
       return [
         // A workflow: what this arrow carries from its card to the next
         ...(this.passTabs.length > 1 ? [{ text: 'Passes', tabs: this.passTabs, picked: this.arrow.pass || 'none', pick: key => this.canvas.setArrow(this.arrow, { pass: key === 'none' ? null : key }) }] : []),
+        ...(this.tagged ? [{ text: 'Tag', tabs: this.tagTabs, picked: style.dot ? 'dot' : 'words', pick: key => this.set({ dot: key === 'dot' }) }] : []),
         { text: 'Line', tabs: this.pathTabs, picked: style.path, pick: key => this.set({ path: key }) },
         { text: 'Thickness', tabs: this.widthTabs, picked: style.width, pick: key => this.set({ width: key }) },
         { text: 'Style', tabs: this.dashTabs, picked: style.dashed ? 'dashed' : 'solid', pick: key => this.set({ dashed: key === 'dashed' }) },
@@ -346,6 +403,12 @@ export default {
       this.wordsWidth = 0;
       this.$nextTick(this.measureWords);
     },
+    // Back to words: they may never have been drawn
+    compact(compact) {
+      if (!compact && !this.wordsWidth) {
+        this.$nextTick(this.measureWords);
+      }
+    },
     // The popup stays put on screen, so it closes when the board moves under it
     'canvas.view'() {
       this.$refs.tip?.hideTooltip();
@@ -365,6 +428,16 @@ export default {
     },
   },
   methods: {
+    // Out from one side of both cards, halfway through a point
+    bowedPath(point) {
+      const { x, y, side } = this.start;
+      const [endX, endY] = [this.targetX, this.targetY];
+      const pull = (a, b, through) => (through - (a + b) / 8) / 0.75;
+      const [first, second] = isLevel(side)
+        ? [pull(x, endX, point.x)].flatMap(out => [`${out} ${y}`, `${out} ${endY}`])
+        : [pull(y, endY, point.y)].flatMap(out => [`${x} ${out}`, `${endX} ${out}`]);
+      return [`M ${x} ${y} C ${first} ${second} ${endX} ${endY}`, point.x, point.y];
+    },
     // Through a point the line was dragged to, by its shape
     bentPath(point) {
       const { x, y, side } = this.start;

@@ -159,7 +159,7 @@ export default {
   name: 'DashboardItemNode',
   components: { Handle },
   inheritAttrs: false,
-  inject: ['dashboardCanvas', 'dashboardFetch', 'dashboardPost', 'dashboardPageDefaults'],
+  inject: ['dashboardCanvas', 'dashboardFetch', 'dashboardPost', 'dashboardPageDefaults', 'dashboardFilters'],
   props: {
     // Vue Flow's node data: { card }
     data: { type: Object, required: true },

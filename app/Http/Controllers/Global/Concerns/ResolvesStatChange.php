@@ -15,6 +15,20 @@ trait ResolvesStatChange
      */
     protected function previousGameVersionIds($timeframeType, $timeframes): ?array
     {
+        $previous = $this->previousTimeframes($timeframeType, $timeframes);
+        if ($previous === null) {
+            return null;
+        }
+
+        $ids = SeasonGameVersion::whereIn('game_version', $this->globalDataService->getTimeframeFilterValues($timeframeType, $previous))
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        return $ids ?: null;
+    }
+
+    /** The same period as timeframes, at the level picked */
+    protected function previousTimeframes($timeframeType, $timeframes): ?array
+    {
         $timeframes = array_values(array_filter((array) $timeframes));
         if ($timeframes === []) {
             return null;
@@ -34,12 +48,8 @@ trait ResolvesStatChange
             return null;
         }
         $earliest = min($positions);
-        $previous = array_slice($codes, max(0, $earliest - count($timeframes)), min(count($timeframes), $earliest));
 
-        $ids = SeasonGameVersion::whereIn('game_version', $this->globalDataService->getTimeframeFilterValues($timeframeType, $previous))
-            ->pluck('id')->map(fn ($id) => (int) $id)->all();
-
-        return $ids ?: null;
+        return array_slice($codes, max(0, $earliest - count($timeframes)), min(count($timeframes), $earliest));
     }
 
     private function checkIfChange($timeframe, $region, $game_type, $map, $league_tier, $hero_league_tier, $role_league_tier, $hero_level)

@@ -114,6 +114,13 @@ class Recipe
             throw new InvalidArgumentException('The comparison\'s filters are not valid.');
         }
         $filters = array_filter($filters, fn ($value) => $value !== null && $value !== '' && $value !== []);
+        if (isset($filters['previous_patch'])) {
+            // Goes by the card's own timeframe, which a player's games have none of
+            if ($filters['previous_patch'] !== true || $this->player) {
+                throw new InvalidArgumentException('The comparison\'s filters are not valid.');
+            }
+            unset($filters['timeframe'], $filters['timeframe_type']);
+        }
         ksort($filters);
 
         $player = $compare['player'] ?? null;
@@ -178,7 +185,7 @@ class Recipe
             'compared' => array_map(fn ($column) => self::comparable($column), array_combine(array_keys(config('recipes.columns')), array_keys(config('recipes.columns')))),
             'min_games' => config('recipes.min_games'),
             'compare_filters' => config('recipes.compare_filters'),
-        ] + collect(config('recipes'))->only(['max_groups', 'max_steps', 'max_columns', 'max_math', 'max_math_parts', 'max_rows', 'max_win_chance_rows', 'max_design_rows', 'max_design_pieces'])->all();
+        ] + collect(config('recipes'))->only(['max_groups', 'max_steps', 'max_columns', 'max_math', 'max_math_parts', 'max_rows', 'max_most_played', 'max_win_chance_rows', 'max_design_rows', 'max_design_pieces'])->all();
     }
 
     /** The recipe in one form, whatever the input's extras. As text: the order of its steps is part of the question */
@@ -299,7 +306,7 @@ class Recipe
     private function keepStep(array $step): array
     {
         $how = $step['how'] ?? null;
-        if ($how === 'top' || $how === 'one_per') {
+        if (in_array($how, ['top', 'most_played', 'one_per'], true)) {
             $this->afterLevels('Keep');
         }
         if ($how === 'top') {
@@ -310,6 +317,14 @@ class Recipe
             $this->rowsLeft = min($this->rowsLeft ?? $count, $count);
 
             return ['do' => 'keep', 'how' => 'top', 'count' => $count];
+        }
+        if ($how === 'most_played') {
+            $count = filter_var($step['count'] ?? null, FILTER_VALIDATE_INT);
+            if ($count === false || $count < 1 || $count > config('recipes.max_most_played')) {
+                throw new InvalidArgumentException('Keep the 1 to '.config('recipes.max_most_played').' most played.');
+            }
+
+            return ['do' => 'keep', 'how' => 'most_played', 'of' => $this->names([$step['of'] ?? null], array_keys($this->perColumns()), 'Keep the most played')[0], 'count' => $count];
         }
         if ($how === 'one_per') {
             return ['do' => 'keep', 'how' => 'one_per', 'by' => $this->names($step['by'] ?? null, array_keys($this->perColumns()), 'Keep one per')];
@@ -324,7 +339,7 @@ class Recipe
             return ['do' => 'keep', 'how' => $how, 'column' => $column, 'value' => (float) $value];
         }
 
-        throw new InvalidArgumentException('Keep is the top rows, one per something, or rows at least or at most a number.');
+        throw new InvalidArgumentException('Keep is the top rows, the most played, one per something, or rows at least or at most a number.');
     }
 
     /** Every path is still a row: an order of them, or the first few, would cut builds short */
@@ -553,14 +568,22 @@ class Recipe
 
         // Ties go by the order before, then the keys, as the Talents page breaks them
         $order = ['m_games DESC', ...array_keys($keys)];
+        $sorts = $ranks = 0;
         foreach ($steps as $step) {
             if ($step['do'] === 'sort') {
+                $sorts++;
                 $by = in_array($step['by'], $this->groups, true) ? array_key_first(config("recipes.groups.{$step['by']}.columns")) : self::alias($step['by']);
                 // Patch ids aren't always in release order
                 $by = $by === 'g_patch' ? 'indexOf(['.AnalyticalDb::ints($patches).'], g_patch)' : $by;
                 $order = [$by.($step['direction'] === 'asc' ? ' ASC' : ' DESC'), ...$order];
             } elseif ($step['do'] === 'math') {
                 $sql = 'SELECT *, '.$this->math[$step['key']]->sql().' AS '.self::alias($step['key'])." FROM ($sql)";
+            } elseif ($step['do'] === 'keep' && $step['how'] === 'most_played') {
+                $key = $this->perColumns()[$step['of']];
+                $rank = 'k_rank_'.(++$ranks);
+                $sql = "SELECT * EXCEPT (k_total) FROM (SELECT *, dense_rank() OVER (ORDER BY k_total DESC, $key) AS $rank FROM (SELECT *, sum(m_games) OVER (PARTITION BY $key) AS k_total FROM ($sql))) WHERE $rank <= {$step['count']}";
+                // Most played first, after any sort of its own
+                array_splice($order, $sorts + $ranks - 1, 0, $rank);
             } elseif ($step['do'] === 'keep') {
                 $sql = match ($step['how']) {
                     'top' => "SELECT * FROM ($sql) ORDER BY ".implode(', ', $order).' LIMIT '.$step['count'],
@@ -580,7 +603,7 @@ class Recipe
                 .' LIMIT 1 BY indexOf(['.implode(', ', $levels).'], 0), '.implode(', ', $before);
         }
 
-        return "SELECT * FROM ($sql) ORDER BY ".implode(', ', $order).' LIMIT '.config('recipes.max_rows');
+        return "SELECT * FROM ($sql) ORDER BY ".implode(', ', $order).' LIMIT '.config($ranks ? 'recipes.max_most_played_rows' : 'recipes.max_rows');
     }
 
     /** The Talents page's numbers on each build, from these games; none for a build under the minimum games in them */
@@ -615,13 +638,20 @@ class Recipe
     /** The steps after win chance, on the few rows left. Sorts are stable, so ties keep the order before */
     private function finish(Collection $rows, array $steps): Collection
     {
+        $sorted = in_array('sort', array_column(array_slice($this->steps, 0, count($this->steps) - count($steps)), 'do'), true);
         foreach ($steps as $step) {
             if ($step['do'] === 'sort') {
+                $sorted = true;
                 // No value goes last either way, as in the query
                 [$with, $without] = $rows->partition(fn ($row) => $row[self::alias($step['by'])] !== null);
                 $rows = $with->sortBy(fn ($row) => (float) $row[self::alias($step['by'])], SORT_REGULAR, $step['direction'] === 'desc')->values()->concat($without->values());
             } elseif ($step['do'] === 'math') {
                 $rows = $rows->map(fn ($row) => $row + [self::alias($step['key']) => $this->math[$step['key']]->value($row)]);
+            } elseif ($step['do'] === 'keep' && $step['how'] === 'most_played') {
+                $key = $this->perColumns()[$step['of']];
+                $rank = $rows->groupBy($key)->map(fn ($of, $id) => [-$of->sum('m_games'), $id])->sort()->keys()->take($step['count'])->flip();
+                $rows = $rows->filter(fn ($row) => $rank->has($row[$key]));
+                $rows = $sorted ? $rows : $rows->sortBy(fn ($row) => $rank[$row[$key]])->values();
             } elseif ($step['do'] === 'keep') {
                 $rows = match ($step['how']) {
                     'top' => $rows->take($step['count']),

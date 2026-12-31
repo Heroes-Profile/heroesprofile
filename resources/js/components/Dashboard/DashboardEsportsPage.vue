@@ -1,8 +1,14 @@
 <template>
   <!-- An esports page as the dashboard's cards: its heading and filters (toponly), or the rest of it (bodyonly) -->
-  <component :is="board.draws" v-if="ready" :key="identity" v-bind="pageProps" @pick="$emit('pick', $event)"></component>
+  <component :is="board.draws" v-if="ready" :key="identity" v-bind="pageProps" @pick="$emit('pick', $event)">
+    <template v-if="picksTeam" #aboveHeading><dashboard-team-picker :season="season" :team="given.team" @pick="$emit('pick', $event)"></dashboard-team-picker></template>
+  </component>
   <player-page-top v-else-if="$attrs.toponly">
-    <template #heading><page-heading :heading="board.title"></page-heading></template>
+    <template #heading>
+      <page-heading :heading="board.title">
+        <template v-if="picksTeam" #aboveHeading><dashboard-team-picker :season="season" @pick="$emit('pick', $event)"></dashboard-team-picker></template>
+      </page-heading>
+    </template>
   </player-page-top>
   <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6">
     <!-- One team, division, player or series, before one is picked -->
@@ -49,6 +55,13 @@ export default {
     },
     picked() {
       return (this.board.address || []).every(key => key === 'series' && this.board.address.includes('esport') ? true : this.given[key]);
+    },
+    // An NGS team's top has every team of the season to pick from; the other leagues' come from a clicked link
+    picksTeam() {
+      return !!this.$attrs.toponly && this.seen && this.board.draws === 'esports-single-team' && ['NGS', undefined].includes(this.given.esport);
+    },
+    season() {
+      return this.$attrs.urlparameters?.season || this.$attrs.filters?.ngs_seasons?.[0]?.code;
     },
     // What it's about: another team starts the page again
     identity() {
