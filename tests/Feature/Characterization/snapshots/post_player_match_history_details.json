@@ -4,7 +4,7 @@
     "json": {
         "52026698": {
             "game_length": 865,
-            "downloadable": true,
+            "downloadable": false,
             "players": [
                 [
                     {
@@ -62,9 +62,121 @@
                         "own": false,
                         "region": 1,
                         "player_mmr": 2738
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 3678,
+                        "hero": {
+                            "id": 65,
+                            "name": "Varian",
+                            "short_name": "varian",
+                            "alt_name": "",
+                            "role": "Multiclass",
+                            "new_role": "Bruiser",
+                            "type": "Melee",
+                            "release_date": "2016-11-15 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.55.2.87774",
+                            "attribute_id": "Vari",
+                            "build_copy_name": "Varian",
+                            "last_updated": null
+                        },
+                        "team": 0,
+                        "party": null,
+                        "hero_level": "15-25",
+                        "battletag": "GentleDrew",
+                        "account_level": 994,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2636
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 11193791,
+                        "hero": {
+                            "id": 40,
+                            "name": "Murky",
+                            "short_name": "murky",
+                            "alt_name": "",
+                            "role": "Specialist",
+                            "new_role": "Melee Assassin",
+                            "type": "Melee",
+                            "release_date": "2014-05-22 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.53.1.83632",
+                            "attribute_id": "Murk",
+                            "build_copy_name": "Murky",
+                            "last_updated": null
+                        },
+                        "team": 0,
+                        "party": null,
+                        "hero_level": 1,
+                        "battletag": "Frosty",
+                        "account_level": 846,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2732
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 11431448,
+                        "hero": {
+                            "id": 65,
+                            "name": "Varian",
+                            "short_name": "varian",
+                            "alt_name": "",
+                            "role": "Multiclass",
+                            "new_role": "Bruiser",
+                            "type": "Melee",
+                            "release_date": "2016-11-15 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.55.2.87774",
+                            "attribute_id": "Vari",
+                            "build_copy_name": "Varian",
+                            "last_updated": null
+                        },
+                        "team": 0,
+                        "party": null,
+                        "hero_level": 1,
+                        "battletag": "uTrashIWin",
+                        "account_level": 183,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2400
                     }
                 ],
                 [
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 67280,
+                        "hero": {
+                            "id": 15,
+                            "name": "Diablo",
+                            "short_name": "diablo",
+                            "alt_name": "",
+                            "role": "Warrior",
+                            "new_role": "Tank",
+                            "type": "Melee",
+                            "release_date": "2014-03-13 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.55.1.87306",
+                            "attribute_id": "Diab",
+                            "build_copy_name": "Diablo",
+                            "last_updated": null
+                        },
+                        "team": 1,
+                        "party": null,
+                        "hero_level": "15-25",
+                        "battletag": "Zemill",
+                        "account_level": 1837,
+                        "check": false,
+                        "own": true,
+                        "region": 1,
+                        "player_mmr": 2919
+                    },
                     {
                         "replayID": 52026698,
                         "blizz_id": 1823499,
@@ -92,6 +204,90 @@
                         "own": false,
                         "region": 1,
                         "player_mmr": 2796
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 9576585,
+                        "hero": {
+                            "id": 33,
+                            "name": "Lt. Morales",
+                            "short_name": "ltmorales",
+                            "alt_name": "Medic",
+                            "role": "Support",
+                            "new_role": "Healer",
+                            "type": "Ranged",
+                            "release_date": "2015-10-06 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.54.3.86223",
+                            "attribute_id": "Medi",
+                            "build_copy_name": "LtMorales",
+                            "last_updated": null
+                        },
+                        "team": 1,
+                        "party": null,
+                        "hero_level": 1,
+                        "battletag": "Eggnogg",
+                        "account_level": 1379,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2866
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 1701538,
+                        "hero": {
+                            "id": 13,
+                            "name": "D.Va",
+                            "short_name": "dva",
+                            "alt_name": "DVa",
+                            "role": "Warrior",
+                            "new_role": "Bruiser",
+                            "type": "Ranged",
+                            "release_date": "2017-05-16 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.54.0.85027",
+                            "attribute_id": "DVA0",
+                            "build_copy_name": "DVa",
+                            "last_updated": null
+                        },
+                        "team": 1,
+                        "party": null,
+                        "hero_level": "15-25",
+                        "battletag": "Dootyville",
+                        "account_level": 1694,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2756
+                    },
+                    {
+                        "replayID": 52026698,
+                        "blizz_id": 6949363,
+                        "hero": {
+                            "id": 12,
+                            "name": "Chromie",
+                            "short_name": "chromie",
+                            "alt_name": "",
+                            "role": "Assassin",
+                            "new_role": "Ranged Assassin",
+                            "type": "Ranged",
+                            "release_date": "2016-05-17 00:00:00",
+                            "rework_date": null,
+                            "last_change_patch_version": "2.55.2.87774",
+                            "attribute_id": "Chro",
+                            "build_copy_name": "Chromie",
+                            "last_updated": null
+                        },
+                        "team": 1,
+                        "party": null,
+                        "hero_level": "25-50",
+                        "battletag": "Lúcio",
+                        "account_level": 2803,
+                        "check": false,
+                        "own": false,
+                        "region": 1,
+                        "player_mmr": 2767
                     }
                 ]
             ]

@@ -159,6 +159,14 @@
                     "losses": null,
                     "win_rate": null,
                     "stack_size_name": null
+                },
+                "00041|50000": {
+                    "ally_combo": null,
+                    "enemy_combo": null,
+                    "wins": null,
+                    "losses": null,
+                    "win_rate": null,
+                    "stack_size_name": null
                 }
             },
             "triple": {

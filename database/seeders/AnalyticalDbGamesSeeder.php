@@ -14,11 +14,13 @@ use Illuminate\Support\Facades\DB;
  * rows, MySQL's NULLs kept; is_complete = 10 players, 5 a side, a scores and a talents row each; has_scores and
  * has_talents per player; bans and draft rows in order with their team and player_slot; banned-account games kept with
  * has_banned = 1; tiers from league_breakdowns once a player has 50 games of the type (10 for hero and role), Storm
- * League also counting HL or TL. Run after those seeders; creates the table if it's missing.
+ * League also counting HL or TL; the December 2026 games have production's own. Run after those seeders; creates the table if it's missing.
  */
 class AnalyticalDbGamesSeeder extends Seeder
 {
     private const CHUNK = 500;
+
+    private ?array $exportedTiers = null;
 
     private const ROLES = ['Support', 'Melee Assassin', 'Tank', 'Bruiser', 'Healer', 'Ranged Assassin'];
 
@@ -89,6 +91,12 @@ class AnalyticalDbGamesSeeder extends Seeder
         return substr_count($lines, "\n") + 1;
     }
 
+    /** replayID => the ten players' tiers, for the games that came with production's */
+    private function exportedTiers(): array
+    {
+        return $this->exportedTiers ??= require __DIR__.'/data/league_tiers_december_2026.php';
+    }
+
     /** The rows of these replays that make a full game */
     private function rows(array $ids, Collection $roles, Collection $versions, Collection $seasons, Collection $duplicates, Collection $banned, array $tiers): Collection
     {
@@ -132,7 +140,8 @@ class AnalyticalDbGamesSeeder extends Seeder
                 $enemy = $gamePlayers->where('team', '!=', $p->team);
                 $mates = $own->where('blizz_id', '!=', $p->blizz_id);
                 $heroLevel = min((int) $p->hero_level, 255);
-                $tier = $tiers[$replayID.'|'.$p->battletag] ?? [0, 0, 0];
+                $exported = $this->exportedTiers()[$replayID] ?? null;
+                $tier = $exported ? array_map('intval', str_split(explode(' ', $exported)[$order[$p->player_table_id]])) : ($tiers[$replayID.'|'.$p->battletag] ?? [0, 0, 0]);
 
                 $row = [
                     'replay_id' => (int) $replayID,
@@ -174,6 +183,7 @@ class AnalyticalDbGamesSeeder extends Seeder
                     'league_tier' => $tier[0],
                     'hero_league_tier' => $tier[1],
                     'role_league_tier' => $tier[2],
+                    'map_league_tier' => $tier[3] ?? 0,
                     'allies' => $mates->pluck('hero')->map(fn ($h) => (int) $h)->values()->all(),
                     'ally_roles' => $mates->map(fn ($m) => (string) ($roles[$m->hero] ?? ''))->values()->all(),
                     'enemies' => $enemy->pluck('hero')->map(fn ($h) => (int) $h)->values()->all(),

@@ -63,6 +63,10 @@
                         "role_change": null,
                         "map_mmr": null,
                         "map_change": null,
+                        "player_rank": null,
+                        "hero_rank": null,
+                        "role_rank": null,
+                        "map_rank": null,
                         "score": {
                             "level": null,
                             "takedowns": null,

@@ -1901,6 +1901,28 @@
             },
             {
                 "hero": {
+                    "id": 92,
+                    "name": "Xal'atath",
+                    "short_name": "xalatath",
+                    "alt_name": "Xalatath",
+                    "role": "Assassin",
+                    "new_role": "Ranged Assassin",
+                    "type": "Ranged",
+                    "release_date": "2026-09-28 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": null,
+                    "attribute_id": "HXAL",
+                    "build_copy_name": "Xalatath",
+                    "last_updated": null
+                },
+                "wins": 0,
+                "losses": 0,
+                "games_played": 0,
+                "win_rate": 0,
+                "hovertext": ""
+            },
+            {
+                "hero": {
                     "id": 66,
                     "name": "Xul",
                     "short_name": "xul",
@@ -3949,6 +3971,28 @@
                     "last_change_patch_version": "2.55.2.87774",
                     "attribute_id": "WHIT",
                     "build_copy_name": "Whitemane",
+                    "last_updated": null
+                },
+                "wins": 0,
+                "losses": 0,
+                "games_played": 0,
+                "win_rate": 0,
+                "hovertext": ""
+            },
+            {
+                "hero": {
+                    "id": 92,
+                    "name": "Xal'atath",
+                    "short_name": "xalatath",
+                    "alt_name": "Xalatath",
+                    "role": "Assassin",
+                    "new_role": "Ranged Assassin",
+                    "type": "Ranged",
+                    "release_date": "2026-09-28 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": null,
+                    "attribute_id": "HXAL",
+                    "build_copy_name": "Xalatath",
                     "last_updated": null
                 },
                 "wins": 0,
@@ -10429,6 +10473,52 @@
                         "confidence_interval": 20.77,
                         "total_filter_type": 0
                     }
+                }
+            },
+            {
+                "ally": {
+                    "hero": {
+                        "id": 92,
+                        "name": "Xal'atath",
+                        "short_name": "xalatath",
+                        "alt_name": "Xalatath",
+                        "role": "Assassin",
+                        "new_role": "Ranged Assassin",
+                        "type": "Ranged",
+                        "release_date": "2026-09-28 00:00:00",
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": "HXAL",
+                        "build_copy_name": "Xalatath",
+                        "last_updated": null
+                    },
+                    "wins": 0,
+                    "losses": 0,
+                    "games_played": 0,
+                    "win_rate": 0,
+                    "hovertext": ""
+                },
+                "enemy": {
+                    "hero": {
+                        "id": 92,
+                        "name": "Xal'atath",
+                        "short_name": "xalatath",
+                        "alt_name": "Xalatath",
+                        "role": "Assassin",
+                        "new_role": "Ranged Assassin",
+                        "type": "Ranged",
+                        "release_date": "2026-09-28 00:00:00",
+                        "rework_date": null,
+                        "last_change_patch_version": null,
+                        "attribute_id": "HXAL",
+                        "build_copy_name": "Xalatath",
+                        "last_updated": null
+                    },
+                    "wins": 0,
+                    "losses": 0,
+                    "games_played": 0,
+                    "win_rate": 0,
+                    "hovertext": ""
                 }
             },
             {

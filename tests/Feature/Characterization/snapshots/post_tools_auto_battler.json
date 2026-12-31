@@ -159,6 +159,28 @@
                     "short_description": null,
                     "raw_description": null,
                     "is_quest": null
+                },
+                {
+                    "talent_id": 6121,
+                    "hero_name": "Abathur",
+                    "short_name": "abathur",
+                    "attribute_id": "Abat",
+                    "title": "Slapathur",
+                    "talent_name": "AbathurSlapathur",
+                    "description": "Abathur's Basic Attacks deal 350% additional damage and Stun non-Elite enemies and disable Structures for 1.5 seconds.  The same Hero or Structure can only be Stunned or disabled once every 6 seconds.",
+                    "status": "playable",
+                    "hotkey": "E",
+                    "cooldown": "",
+                    "mana_cost": "",
+                    "sort": "4",
+                    "level": 4,
+                    "icon": "storm_ui_icon_abathur_volatilemutation.png",
+                    "required_talent_id": null,
+                    "link_id": "AbathurSlapathur|AbathurSlapathur|E|Level4",
+                    "ability_link_id": null,
+                    "short_description": "Basic attacks Stun, deal bonus damage",
+                    "raw_description": "Abathur’s Basic Attacks deal <c val=\"#TooltipNumbers\">350%</c> additional damage and Stun non-Elite enemies and disable Structures for <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>The same Hero or Structure can only be Stunned or disabled once every <c val=\"#TooltipNumbers\">6</c> seconds.",
+                    "is_quest": 0
                 }
             ],
             "7": [

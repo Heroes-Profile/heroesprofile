@@ -4,9 +4,9 @@
     "json": {
         "sl": [
             {
-                "wins": 1,
-                "losses": 0,
-                "games_played": 1,
+                "wins": 2,
+                "losses": 1,
+                "games_played": 3,
                 "level_one": {
                     "talent_id": 407,
                     "hero_name": "Deckard",
@@ -118,20 +118,20 @@
                     "is_quest": null
                 },
                 "level_sixteen": {
-                    "talent_id": 408,
+                    "talent_id": 418,
                     "hero_name": "Deckard",
                     "short_name": "deckard",
                     "attribute_id": "DECK",
-                    "title": "Horadric Staff",
-                    "talent_name": "DeckardHoradricStaff",
-                    "description": "Every 5 seconds, Deckard's next Basic Attack Stuns Heroes for 0.75 seconds.",
+                    "title": "Safety in Numbers",
+                    "talent_name": "DeckardSafetyInNumbers",
+                    "description": "If at least 2 allied Heroes are nearby, Fortitude of the Faithful grants an additional 10 Armor, 50% Mana Regeneration per second, and causes Deckard's Basic Abilities to recharge an additional 50% faster.",
                     "status": "playable",
-                    "hotkey": "Passive",
+                    "hotkey": "D1",
                     "cooldown": "",
                     "mana_cost": "",
-                    "sort": "3",
+                    "sort": "2",
                     "level": 16,
-                    "icon": "storm_ui_icon_deckard_horadric_staff.png",
+                    "icon": "storm_ui_icon_deckard_study_time.png",
                     "required_talent_id": null,
                     "link_id": null,
                     "ability_link_id": null,
@@ -161,7 +161,7 @@
                     "raw_description": null,
                     "is_quest": null
                 },
-                "win_rate": 100,
+                "win_rate": 66.67,
                 "hero": {
                     "id": 80,
                     "name": "Deckard",
@@ -181,9 +181,9 @@
         ],
         "ar": [
             {
-                "wins": 15,
-                "losses": 6,
-                "games_played": 21,
+                "wins": 18,
+                "losses": 11,
+                "games_played": 29,
                 "level_one": {
                     "talent_id": 407,
                     "hero_name": "Deckard",
@@ -338,7 +338,7 @@
                     "raw_description": null,
                     "is_quest": null
                 },
-                "win_rate": 71.43,
+                "win_rate": 62.07,
                 "hero": {
                     "id": 80,
                     "name": "Deckard",

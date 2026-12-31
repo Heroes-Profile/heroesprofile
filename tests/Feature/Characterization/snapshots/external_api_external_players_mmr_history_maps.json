@@ -160,6 +160,96 @@
                 "x_label": "2019-06-21 15:11:32"
             }
         ],
-        "league_tiers": []
+        "league_tiers": [
+            {
+                "league_breakdowns_id": 1508376,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 1,
+                "min_mmr": 1407,
+                "max_mmr": 1561.4,
+                "tier": "Bronze 5",
+                "tierFound": false
+            },
+            {
+                "league_breakdowns_id": 1508376,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 1,
+                "min_mmr": 1561.4,
+                "max_mmr": 1715.8,
+                "tier": "Bronze 4",
+                "tierFound": false
+            },
+            {
+                "league_breakdowns_id": 1508376,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 1,
+                "min_mmr": 1715.8,
+                "max_mmr": 1870.2,
+                "tier": "Bronze 3",
+                "tierFound": true
+            },
+            {
+                "league_breakdowns_id": 1508376,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 1,
+                "min_mmr": 1870.2,
+                "max_mmr": 2024.6,
+                "tier": "Bronze 2",
+                "tierFound": false
+            },
+            {
+                "league_breakdowns_id": 1508376,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 1,
+                "min_mmr": 2024.6,
+                "max_mmr": 2179,
+                "tier": "Bronze 1",
+                "tierFound": false
+            },
+            {
+                "league_breakdowns_id": 1508377,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 2,
+                "min_mmr": 2179,
+                "max_mmr": 2352
+            },
+            {
+                "league_breakdowns_id": 1508378,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 3,
+                "min_mmr": 2352,
+                "max_mmr": 2492
+            },
+            {
+                "league_breakdowns_id": 1508379,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 4,
+                "min_mmr": 2492,
+                "max_mmr": 2620
+            },
+            {
+                "league_breakdowns_id": 1508380,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 5,
+                "min_mmr": 2620,
+                "max_mmr": 2738
+            },
+            {
+                "league_breakdowns_id": 1508381,
+                "type_role_hero": 200004,
+                "game_type": 5,
+                "league_tier": 6,
+                "min_mmr": 2738
+            }
+        ]
     }
 }

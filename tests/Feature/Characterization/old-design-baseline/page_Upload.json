@@ -7,6 +7,7 @@
             "alt_search_account2": null,
             "alt_search_account3": null,
             "bladeGlobals": null,
+            "dateUrl": null,
             "main_search_account": null,
             "maxBytes": null,
             "uploadUrl": null
@@ -22,6 +23,7 @@
             "maxReplayID": null,
             "regions": null,
             "sitenotice": null,
+            "uploadernotice": null,
             "xalatathRecapAvailable": null
         }
     }

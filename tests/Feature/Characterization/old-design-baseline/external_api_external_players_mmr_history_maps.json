@@ -32,7 +32,16 @@
                 }
             },
             "league_tiers": {
-                "*": null
+                "*": {
+                    "league_breakdowns_id": null,
+                    "type_role_hero": null,
+                    "game_type": null,
+                    "league_tier": null,
+                    "min_mmr": null,
+                    "max_mmr": null,
+                    "tier": null,
+                    "tierFound": null
+                }
             }
         }
     }

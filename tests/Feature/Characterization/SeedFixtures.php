@@ -37,6 +37,9 @@ trait SeedFixtures
 
     public const GAME_VERSION = '2.55.4.91418';
 
+    // The newest patch, its last seeded game 2026-12-31
+    public const NEWEST_GAME_VERSION = '2.57.1.98858';
+
     // Oldest patch matchup talents accepts; seeded for Abathur and Auriel only
     public const MATCHUP_TALENTS_GAME_VERSION = '2.55.12.94786';
 

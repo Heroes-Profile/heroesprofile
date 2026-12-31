@@ -8,7 +8,7 @@
             "Quick Match": {
                 "mmr": 2827,
                 "games_played": 3635,
-                "games_played_last_90_days": 0,
+                "games_played_last_90_days": 39,
                 "league_tier": "Master"
             },
             "Unranked Draft": {
@@ -32,13 +32,13 @@
             "Storm League": {
                 "mmr": 2956,
                 "games_played": 88,
-                "games_played_last_90_days": 0,
-                "league_tier": "Master"
+                "games_played_last_90_days": 3,
+                "league_tier": "Diamond 1"
             },
             "ARAM": {
                 "mmr": 2916,
                 "games_played": 1117,
-                "games_played_last_90_days": 91,
+                "games_played_last_90_days": 125,
                 "league_tier": "Master"
             }
         }

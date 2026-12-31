@@ -12,6 +12,7 @@
             "filters": null,
             "main_search_account": null,
             "patreonEmail": null,
+            "uploaders": null,
             "user": null
         },
         "blade_globals_keys": {
@@ -25,6 +26,7 @@
             "maxReplayID": null,
             "regions": null,
             "sitenotice": null,
+            "uploadernotice": null,
             "xalatathRecapAvailable": null
         }
     }

@@ -48,7 +48,7 @@ For windows users, Wampserver64 is a useful tool as it installs the MySql server
 
 The last seeder, `AnalyticalDbGamesSeeder`, builds `hp.games` from the sample games the earlier seeders load (`replay`, `player`, `scores`, `talents`, bans and draft order), with production's rules. To rebuild only that table: `php artisan db:seed --class=AnalyticalDbGamesSeeder`.
 
-NOTE:  The data provided in the seeders is not complete.  A lot of player data maps to battletag ZEMILL#1940 and global data based on patch `2.55.4.91418`
+NOTE:  The data provided in the seeders is not complete.  A lot of player data maps to battletag ZEMILL#1940 (games up to December 2026) and global data based on patches `2.55.4.91418`, `2.57.1.98785` and `2.57.1.98858`
 
 ## Running the project
 
@@ -98,7 +98,7 @@ migration or seeder):
 docker compose -f docker-compose/docker-compose.testing.yaml down -v
 ```
 
-The test clock is frozen at 2024-02-10, a week after the seed data's newest game, so "current season"
+The test clock is frozen at 2026-12-31, just after the seed data's newest game, so "current season"
 defaults land on seeded data. Values the tests rely on (player, heroes, patches, esports teams) are in
 `tests/Feature/Characterization/SeedFixtures.php`.
 
@@ -122,7 +122,7 @@ Two of the `backend` tests guard the filter bars:
 
 ### Component tests
 
-The filter bar (`Filters.vue`) and its dropdowns have Vitest tests in `tests/js`. They need no database or
+The filter bar (`Filters.vue`) and its dropdowns, and what dashboard cards show and their arrows pass, have Vitest tests in `tests/js`. They need no database or
 server and run in seconds:
 
 ```
@@ -198,6 +198,7 @@ container up and seeded:
     ```
 
 `CRAWL_ONLY=<regex>` limits the crawl to matching paths, for example `CRAWL_ONLY=Esports/NGS npm run test:browser`.
+`BOARDS=<regex>` does the same for the example dashboards (`dashboard.spec.js`).
 
 ## Public API fixtures
 

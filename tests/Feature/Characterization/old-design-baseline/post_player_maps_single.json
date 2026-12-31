@@ -238,6 +238,16 @@
                         "losses": null,
                         "games_played": null,
                         "win_rate": null
+                    },
+                    "34": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
                     }
                 },
                 "season_history": {
@@ -652,6 +662,7 @@
                             "raw_description": null,
                             "is_quest": null
                         },
+                        "mmr_status": null,
                         "player_mmr": null,
                         "hero_mmr": null,
                         "role_mmr": null,

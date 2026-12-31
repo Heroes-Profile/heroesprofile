@@ -271,6 +271,76 @@
                         "losses": null,
                         "games_played": null,
                         "win_rate": null
+                    },
+                    "26": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "27": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "29": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "31": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "32": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "33": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
+                    },
+                    "34": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
                     }
                 },
                 "season_history": {

@@ -149,7 +149,7 @@ class MatchSearchController extends Controller
         $floor = $this->windowStartReplayID();
         $upper = $request['before_replayID'] ? $request['before_replayID'] - 1
             : (int) AnalyticalDb::rows('SELECT replay_id FROM hp.games ORDER BY replay_id DESC LIMIT 1')->first()?->replay_id;
-        $started = microtime(true);
+        $stopAt = now()->addSeconds(self::TIME_BUDGET_SECONDS);
         $replayIDs = [];
         $nextBefore = null;
 
@@ -164,7 +164,7 @@ class MatchSearchController extends Controller
 
             $upper = $lower - 1;
 
-            if ($upper >= $floor && microtime(true) - $started >= self::TIME_BUDGET_SECONDS) {
+            if ($upper >= $floor && now()->gte($stopAt)) {
                 $nextBefore = $lower;
                 break;
             }

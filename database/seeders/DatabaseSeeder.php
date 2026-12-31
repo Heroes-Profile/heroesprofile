@@ -103,6 +103,18 @@ class DatabaseSeeder extends Seeder
             ReplayBansPatch91418Seeder::class,
             ReplayDraftOrderPatch91418Seeder::class,
 
+            // December 2026: Zemill's games since February 2024, and full Storm League games on the two newest patches
+            SeasonGameVersionsDecember2026Seeder::class,
+            HeroesDecember2026Seeder::class,
+            HeroesDataTalentsDecember2026Seeder::class,
+            BattletagsDecember2026Seeder::class,
+            ReplayDecember2026Seeder::class,
+            PlayerDecember2026Seeder::class,
+            ScoresDecember2026Seeder::class,
+            TalentsDecember2026Seeder::class,
+            ReplayBansDecember2026Seeder::class,
+            ReplayDraftOrderDecember2026Seeder::class,
+
             // Esports: each league's latest 40 replays
             BattletagsNGSSeeder::class,
             TeamsNGSSeeder::class,

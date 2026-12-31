@@ -120,7 +120,7 @@ class GlobalAsyncQueryTest extends FeatureTestCase
     {
         $this->treatEverySeededBuildAsPlayed();
         // Only the live (newest) patch goes stale; older ones are cached without a freshness window
-        $request = $this->heroStatsRequest(['timeframe' => [self::MATCHUP_TALENTS_GAME_VERSION]]);
+        $request = $this->heroStatsRequest(['timeframe' => [self::NEWEST_GAME_VERSION]]);
 
         $jobId = $this->postJson('/api/v1/global/hero', $request)->json('job_id');
         $this->runQueuedTasks();

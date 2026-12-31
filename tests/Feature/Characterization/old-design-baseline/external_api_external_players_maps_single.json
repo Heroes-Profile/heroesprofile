@@ -238,6 +238,16 @@
                         "losses": null,
                         "games_played": null,
                         "win_rate": null
+                    },
+                    "34": {
+                        "id": null,
+                        "x_label": null,
+                        "season": null,
+                        "year": null,
+                        "wins": null,
+                        "losses": null,
+                        "games_played": null,
+                        "win_rate": null
                     }
                 },
                 "season_history": {

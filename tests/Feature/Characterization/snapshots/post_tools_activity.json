@@ -452,19 +452,155 @@
         },
         {
             "x_label": "2024-02",
-            "unique_players": 188,
+            "unique_players": 206
+        },
+        {
+            "x_label": "2024-03",
+            "unique_players": 112
+        },
+        {
+            "x_label": "2024-04",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2024-05",
+            "unique_players": 69
+        },
+        {
+            "x_label": "2024-06",
+            "unique_players": 140
+        },
+        {
+            "x_label": "2024-07",
+            "unique_players": 129
+        },
+        {
+            "x_label": "2024-08",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2024-09",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2024-10",
+            "unique_players": 10
+        },
+        {
+            "x_label": "2024-11",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2024-12",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2025-01",
+            "unique_players": 27
+        },
+        {
+            "x_label": "2025-02",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2025-03",
+            "unique_players": 300
+        },
+        {
+            "x_label": "2025-04",
+            "unique_players": 185
+        },
+        {
+            "x_label": "2025-05",
+            "unique_players": 94
+        },
+        {
+            "x_label": "2025-06",
+            "unique_players": 80
+        },
+        {
+            "x_label": "2025-07",
+            "unique_players": 88
+        },
+        {
+            "x_label": "2025-08",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2025-09",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2025-10",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2025-11",
+            "unique_players": 169
+        },
+        {
+            "x_label": "2025-12",
+            "unique_players": 691
+        },
+        {
+            "x_label": "2026-01",
+            "unique_players": 638
+        },
+        {
+            "x_label": "2026-02",
+            "unique_players": 323
+        },
+        {
+            "x_label": "2026-03",
+            "unique_players": 21
+        },
+        {
+            "x_label": "2026-04",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2026-05",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2026-06",
+            "unique_players": 123
+        },
+        {
+            "x_label": "2026-07",
+            "unique_players": 0
+        },
+        {
+            "x_label": "2026-08",
+            "unique_players": 89
+        },
+        {
+            "x_label": "2026-09",
+            "unique_players": 362
+        },
+        {
+            "x_label": "2026-10",
+            "unique_players": 908
+        },
+        {
+            "x_label": "2026-11",
+            "unique_players": 2313
+        },
+        {
+            "x_label": "2026-12",
+            "unique_players": 9015,
             "previous_months_to_date": [
                 {
-                    "x_label": "2024-01",
-                    "unique_players": 552
+                    "x_label": "2026-11",
+                    "unique_players": 2148
                 },
                 {
-                    "x_label": "2023-12",
-                    "unique_players": 459
+                    "x_label": "2026-10",
+                    "unique_players": 908
                 },
                 {
-                    "x_label": "2023-11",
-                    "unique_players": 60
+                    "x_label": "2026-09",
+                    "unique_players": 362
                 }
             ]
         }
