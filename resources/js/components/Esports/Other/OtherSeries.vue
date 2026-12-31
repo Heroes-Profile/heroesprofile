@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- The series' heading with the tab's filters beside it, as on the league pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :heading="series.name" :subheading="$t('HGC and More Esports')">
           <a :href="'/Esports/Other/' + series.name" class="flex items-center justify-center w-28 h-28"><img :src="'/images/EsportOther/' + series.icon" :alt="series.name" class="w-full h-full object-contain"></a>
@@ -11,7 +11,7 @@
         <filters
           :key="activeButton"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => filter()"
           :onChange="handleInputChange"
           :extrafilters="tabFilters"
@@ -23,9 +23,11 @@
       </div>
     </player-page-top>
 
+    <template v-if="!toponly">
     <!-- The sections, across the page; none is picked on the landing cards, and the others wait while one loads -->
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 mb-6">
-      <tab-button :tabs="[{ key: 'teams', text: 'Teams' }, { key: 'recentMatches', text: 'Recent Matches' }, { key: 'players', text: 'Players' }, { key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+      <tab-button v-if="!section" :tabs="[{ key: 'teams', text: 'Teams' }, { key: 'recentMatches', text: 'Recent Matches' }, { key: 'players', text: 'Players' }, { key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+      <page-heading v-else :heading="sectionTitle"></page-heading>
     </div>
 
     <esports-section-cards v-if="!activeButton" :sections="['teams', 'recentMatches', 'players', 'overallHeroStats', 'overallTalentStats']" @select="setButtonActive"></esports-section-cards>
@@ -166,16 +168,20 @@
       </div>
       <table-skeleton v-else></table-skeleton>
     </div>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import esportsPage from '../../../utils/esportsPage';
 const OTHER_TABS = ['teams', 'recentMatches', 'players', 'overallHeroStats', 'overallTalentStats'];
 
 export default {
   name: 'OtherSeries',
+  // Its cards on the dashboard: the heading and filters (toponly), and the sections (bodyonly)
+  mixins: [esportsPage],
   components: {
   },
   props: {
@@ -214,11 +220,7 @@ export default {
   created(){
   },
   mounted() {
-    // ?tab= opens that tab straight away
-    const tab = this.urlparameters?.tab;
-    if (OTHER_TABS.includes(tab)) {
-      this.setButtonActive(tab);
-    }
+    this.openStart(OTHER_TABS);
   },
   computed: {
     // The active tab's dropdowns, shown in the heading; Players has none, Talent Stats only once a hero is open
@@ -232,6 +234,8 @@ export default {
       // The match list filters by season only
       if (this.activeButton === 'recentMatches') return all.slice(0, 1);
       if (this.activeButton === 'overallTalentStats' && this.selectedHero) return all;
+      // The dashboard's top with every section under it
+      if (this.activeButton === 'all') return all;
       return null;
     },
     recentMatchesSubtitle() {
@@ -269,7 +273,7 @@ export default {
       this.loadError = null;
       this.isLoading = true;
       try{
-        const response = await this.$axios.post("/api/v1/esports/other/teams", {
+        const response = await this.pageAsk("/api/v1/esports/other/teams", {
           series: this.series.name,
           season: this.season,
           region: this.region,
@@ -302,7 +306,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/other/team/match/history", {
+        const response = await this.pageAsk("/api/v1/esports/other/team/match/history", {
           esport: "Other",
           series: this.series.name,
           season: this.season,
@@ -336,7 +340,7 @@ export default {
       this.searchedFor = this.userinput;
       this.searchRun++;
       try{
-        const response = await this.$axios.post(`/api/v1/esports/other/${this.series}/player/search`, {
+        const response = await this.pageAsk(`/api/v1/esports/other/${this.series}/player/search`, {
           userinput: this.userinput,
           series: this.series.name
         }, 
@@ -369,7 +373,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post(`/api/v1/esports/other/${this.series.name}/hero/stats`, {
+        const response = await this.pageAsk(`/api/v1/esports/other/${this.series.name}/hero/stats`, {
           season: this.season,
           esport: "Other",
           series: this.series.name,
@@ -401,7 +405,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post(`/api/v1/esports/other/${this.series.name}/hero/talents/stats`, {
+        const response = await this.pageAsk(`/api/v1/esports/other/${this.series.name}/hero/talents/stats`, {
           season: this.season,
           hero: this.selectedHero.name,
           esport: "Other",
@@ -430,11 +434,10 @@ export default {
         return;
       }
       this.activeButton = buttonName;
-      // The open tab goes in the URL, so it can be linked to or reloaded
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', buttonName);
-      history.replaceState(history.state, '', url);
       this.selectedHero = null;
+      // The open tab goes in the URL, so it can be linked to or reloaded
+      this.keepTab(buttonName);
+
       if(this.activeButton === 'teams'){
         this.teamsData = null;
         this.getTeamsData();
@@ -462,6 +465,9 @@ export default {
     },
 
     filter(){
+      if (this.sentToCard()) {
+        return;
+      }
       if(this.activeButton === 'teams'){
       this.teamsData = null;
         this.getTeamsData();
@@ -480,13 +486,20 @@ export default {
     },
     clickedHero(hero){
       this.selectedHero = hero;
+      if (this.onBoard) {
+        this.keepQuery();
+      }
       this.getTalentStats();
     },
     otherPlayerUrl(item) {
       return '/Esports/Other/' + this.series.name + '/Player/' + item.battletag + '/' + item.blizz_id;
     },
     openOtherPlayer(item) {
-      window.location.href = this.otherPlayerUrl(item);
+      this.openPage(this.otherPlayerUrl(item));
+      // On the board this card stays, ready for another search
+      if (this.onBoard) {
+        this.searchRun = 0;
+      }
     },
   }
 }

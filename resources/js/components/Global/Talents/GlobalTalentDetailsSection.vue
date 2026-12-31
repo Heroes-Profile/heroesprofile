@@ -52,6 +52,7 @@
 </template>
 
 <script>
+import { layoutMedia, layoutWidth } from '../../../utils/layoutWidth';
 import { statFilterLabel } from '../../../utils/statFilterLabel';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 
@@ -67,7 +68,7 @@ export default {
   },
   data(){
     return {
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
       tablewidth: null,
       sortOrders: {},
       // The column each talent level is currently sorted by
@@ -80,7 +81,7 @@ export default {
   },
   mounted() {
     this.$nextTick(() => {
-      if (window.matchMedia('(max-width: 767px)').matches) {
+      if (layoutMedia('(max-width: 767px)').matches) {
         this.tablewidth = scaleTableToFit(this.$refs.scaledtables, this.$refs.tablecontainer);
       }
     });

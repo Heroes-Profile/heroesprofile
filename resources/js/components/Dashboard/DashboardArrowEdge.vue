@@ -186,8 +186,8 @@ export default {
         { key: 'solid', text: 'Solid' },
         { key: 'dashed', text: 'Dashed' },
       ],
-      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', compare: 'Compares' },
-      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', compare: 'Compare', group: 'All it uses' },
+      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares' },
+      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses' },
       headTabs: [
         { key: 'none', text: 'None' },
         { key: 'end', text: 'One' },

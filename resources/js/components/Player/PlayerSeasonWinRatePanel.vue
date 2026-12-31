@@ -14,6 +14,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../utils/layoutWidth';
 export default {
   name: 'PlayerSeasonWinRatePanel',
   props: {
@@ -25,11 +26,11 @@ export default {
     return {
       // Index after the right-most season shown; null = the latest
       windowEnd: null,
-      phone: window.matchMedia('(max-width: 767px)').matches,
+      phone: layoutMedia('(max-width: 767px)').matches,
     };
   },
   mounted() {
-    this.phoneQuery = window.matchMedia('(max-width: 767px)');
+    this.phoneQuery = layoutMedia('(max-width: 767px)');
     this.onPhoneChange = (event) => { this.phone = event.matches; };
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
   },

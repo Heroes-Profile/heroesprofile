@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- As the global pages: the heading with the filters beside it -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
         <page-heading :heading="'Replay Search'">
@@ -17,7 +17,7 @@
       <filters
         :onFilter="filterData"
         :filters="filters"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :gametypedefault="gametypedefault"
         :includegametypefull="true"
         :includegamemap="true"
@@ -37,7 +37,7 @@
 
 
 
-    <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+    <div v-if="!toponly" class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
       <p v-if="errors.length" class="text-red">{{ errors.map(error => $t(error)).join(' ') }}</p>
       <!-- The search failed (a timeout or server error), not "no matches" -->
       <error-card v-if="loadError" :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
@@ -322,11 +322,19 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../utils/globalPage';
+
+// A search in its card's query: these as lists, and any other but the first two as numbers
+const LISTS = ['game_type', 'game_map', 'region', 'game_version', 'heroes', 'players', 'player_rank', 'hero_rank', 'role_rank', 'map_rank', 'esports'];
+const TEXTS = ['heroes_match', 'players_match', 'start_date', 'end_date'];
   import { formatGameDate, formatDate as formatLocalDate } from '../utils/formatGameDate';
   import Cookies from 'js-cookie';
 
   export default {
     name: 'MatchSearch',
+    // Its cards on the dashboard: the heading and filters (toponly), and the replays found (bodyonly)
+    mixins: [globalPage],
+    inheritAttrs: false,
     components: {
     },
     props: {
@@ -341,6 +349,8 @@ import { toRaw } from 'vue';
       authenticated: Boolean,
       analyticsCutover: String,
       replayDownloadBlocked: Boolean,
+      // The dashboard's; the page keeps no search in its address
+      urlparameters: { type: Object, default: () => ({}) },
     },
     data(){
       return {
@@ -368,6 +378,16 @@ import { toRaw } from 'vue';
     created(){
     },
     mounted() {
+      if (this.toponly) {
+        // The filters can't be filled in again, so it opens ready for a new search, as the page does
+        if (Object.keys(this.urlparameters).length) {
+          this.pageUrl('?');
+        }
+      } else if (this.bodyonly) {
+        this.isLoading = false;
+        this.startFilters();
+        this.reload();
+      }
     },
     computed: {
       searchInfo() {
@@ -395,6 +415,45 @@ import { toRaw } from 'vue';
     watch: {
     },
     methods: {
+      // The search in its card's query, none before the first one
+      startFilters() {
+        const given = this.urlparameters;
+        if (!Object.keys(given).length) {
+          this.searchParams = null;
+          return;
+        }
+        const read = key => {
+          const value = given[key];
+          if (LISTS.includes(key)) {
+            const items = value ? value.split(',') : null;
+            if (key === 'players') {
+              return items && items.map(item => item.split('-').map(Number)).map(([blizzID, region]) => ({ blizz_id: blizzID, region }));
+            }
+            return items && (['heroes', 'region'].includes(key) || key.endsWith('_rank') ? items.map(item => (isNaN(item) ? item : Number(item))) : items);
+          }
+          return value === undefined ? null : (TEXTS.includes(key) ? value : Number(value));
+        };
+        const keys = [...LISTS.filter(key => key !== 'esports'), ...TEXTS, ...['player', 'hero', 'role', 'map'].flatMap(rank => [`${rank}_mmr_min`, `${rank}_mmr_max`])];
+        this.esports = read('esports') || [];
+        this.searchParams = Object.fromEntries(keys.map(key => [key, read(key)]));
+      },
+      reload() {
+        if (this.noLoad) {
+          return;
+        }
+        this.clearRows();
+        if (this.searchParams) {
+          this.getData(null);
+        }
+      },
+      clearRows() {
+        this.rows = null;
+        this.currentPage = 1;
+        this.nextBeforeReplayID = null;
+        this.esportsBefore = null;
+        this.pageFull = false;
+        this.searchedBackTo = null;
+      },
       async getData(cursor){
         const more = !!cursor;
         this.isLoading = true;
@@ -408,7 +467,7 @@ import { toRaw } from 'vue';
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$axios.post("/api/v1/match/search", {
+          const response = await this.pageAsk("/api/v1/match/search", {
             ...this.searchParams,
             before_replayID: cursor?.beforeReplayID ?? null,
             esports: this.esports,
@@ -474,12 +533,13 @@ import { toRaw } from 'vue';
           map_rank: filteredData.multi["HP Map Rank"] ? Array.from(filteredData.multi["HP Map Rank"]) : null,
         };
 
-        this.rows = null;
-        this.currentPage = 1;
-        this.nextBeforeReplayID = null;
-        this.esportsBefore = null;
-        this.pageFull = false;
-        this.searchedBackTo = null;
+        if (this.toponly) {
+          const values = { ...this.searchParams, esports: this.esports, players: this.searchParams.players?.map(player => `${player.blizz_id}-${player.region}`) };
+          const picked = Object.entries(values).filter(([, value]) => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && !value.length));
+          this.pageUrl(`?${new URLSearchParams(picked)}`);
+          return;
+        }
+        this.clearRows();
         this.getData(null);
       },
       // Like Match History: a cookie for everyone, and the account setting when logged in

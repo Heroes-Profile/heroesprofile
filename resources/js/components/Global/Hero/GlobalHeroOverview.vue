@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading scope="Global" :heading="$heroName(inputhero)" :subheading="$t('Hero overview')" :portrait-desktop-only="true">
           <hero-image-wrapper :hero="inputhero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -17,7 +17,7 @@
       <filters
         :onFilter="filterData"
         :filters="filters"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :gametypeinput="gametype"
         :gametypedefault="gametypedefault"
         :timeframetypeinput="timeframetype"
@@ -104,11 +104,11 @@
       <!-- Every patch, the latest on the right, a window at a time; the toggle picks what is charted -->
       <panel-box :title="$t(selectedChart.title)" :subtitle="rangeLabel ? $t('Patches :range, for the selected game types', { range: rangeLabel }) : $t('Every patch since launch, for the selected game types')">
         <template #right>
-          <div :style="{ paddingRight: `${chartInset.right}px` }">
+          <div :style="{ paddingRight: layoutPx(chartInset.right) }">
             <tab-button :small="true" :tabs="chartTabs" :ignoreclick="true" :overridedefaultside="chartStat" @tab-click="chartStat = $event"></tab-button>
           </div>
         </template>
-        <div class="flex flex-wrap justify-end items-end gap-3" :style="{ paddingRight: `${chartInset.right}px` }">
+        <div class="flex flex-wrap justify-end items-end gap-3" :style="{ paddingRight: layoutPx(chartInset.right) }">
           <tab-button :small="true" :tabs="groupingTabs" :ignoreclick="true" :overridedefaultside="grouping" @tab-click="setGrouping"></tab-button>
           <span class="inline-flex items-center gap-2">
             <span class="text-sm text-subtext">{{ $t('Patches') }}</span>
@@ -126,7 +126,7 @@
           </template>
         </div>
         <!-- Drag either handle to zoom into a stretch of patches, as on the MMR graph -->
-        <div v-if="groups.length > 1" class="flex flex-col gap-2" :style="{ paddingLeft: `${chartInset.left}px`, paddingRight: `${chartInset.right}px` }">
+        <div v-if="groups.length > 1" class="flex flex-col gap-2" :style="{ paddingLeft: layoutPx(chartInset.left), paddingRight: layoutPx(chartInset.right) }">
           <range-slider v-model="sliderRange" :min="0" :max="groups.length - 1"></range-slider>
           <div class="flex items-center justify-between gap-4 text-sm text-subtext">
             <span>{{ groups[sliderRange[0]].x_label }}</span>
@@ -148,7 +148,7 @@
             <span class="text-xl font-semibold text-header">{{ formatStat(stat.key, stat.allTime) }}</span>
           </button>
         </div>
-        <div class="flex flex-wrap justify-end items-end gap-3" :style="{ paddingRight: `${statInset.right}px` }">
+        <div class="flex flex-wrap justify-end items-end gap-3" :style="{ paddingRight: layoutPx(statInset.right) }">
           <tab-button :small="true" :tabs="groupingTabs" :ignoreclick="true" :overridedefaultside="grouping" @tab-click="setGrouping"></tab-button>
           <span class="inline-flex items-center gap-2">
             <span class="text-sm text-subtext">{{ $t('Patches') }}</span>
@@ -164,7 +164,7 @@
           <button v-if="patchEnd < groups.length" type="button" class="absolute right-0 bottom-0 text-subtext hover:text-white" :aria-label="$t('Newer patches')" @click="shiftPatches(1)"><basil-icon name="arrow-small"></basil-icon></button>
         </div>
         <!-- Drag either handle to zoom into a stretch of patches, as on the MMR graph -->
-        <div v-if="groups.length > 1" class="flex flex-col gap-2" :style="{ paddingLeft: `${statInset.left}px`, paddingRight: `${statInset.right}px` }">
+        <div v-if="groups.length > 1" class="flex flex-col gap-2" :style="{ paddingLeft: layoutPx(statInset.left), paddingRight: layoutPx(statInset.right) }">
           <range-slider v-model="sliderRange" :min="0" :max="groups.length - 1"></range-slider>
           <div class="flex items-center justify-between gap-4 text-sm text-subtext">
             <span>{{ groups[sliderRange[0]].x_label }}</span>
@@ -381,6 +381,7 @@
 </template>
 
 <script>
+import { layoutMedia, layoutPx } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { formatDuration } from '../../../utils/formatDuration';
@@ -462,9 +463,11 @@ const MIN_MATCHUP_GAMES = 40;
 
 // The per-patch charts' Minimum Games choices; 0 is All
 const CHART_MIN_GAMES = [0, 10, 100, 500, 1000, 5000, 10000];
+import globalPage from '../../../utils/globalPage';
 
 export default {
   name: 'GlobalHeroOverview',
+  mixins: [globalPage],
   props: {
     inputhero: Object,
     heroes: Array,
@@ -522,9 +525,9 @@ export default {
       // How far each per-patch chart's plot sits in from its edges, so the controls line up with the plot
       chartInset: { left: 0, right: 0 },
       statInset: { left: 0, right: 0 },
-      phone: window.matchMedia('(max-width: 767px)').matches,
+      phone: layoutMedia('(max-width: 767px)').matches,
       // Up to 1666 the Minimum Games label is shortened to Min. Games, so the chart's controls stay on one line
-      laptop: window.matchMedia('(max-width: 1666px)').matches,
+      laptop: layoutMedia('(max-width: 1666px)').matches,
     };
   },
   computed: {
@@ -784,14 +787,15 @@ export default {
       this.data = this.sample;
       return;
     }
+    this.startFilters();
     this.getData();
   },
   mounted() {
     this.fitMobileTalents();
-    this.phoneQuery = window.matchMedia('(max-width: 767px)');
+    this.phoneQuery = layoutMedia('(max-width: 767px)');
     this.onPhoneChange = (event) => { this.phone = event.matches; };
     this.phoneQuery.addEventListener('change', this.onPhoneChange);
-    this.laptopQuery = window.matchMedia('(max-width: 1666px)');
+    this.laptopQuery = layoutMedia('(max-width: 1666px)');
     this.onLaptopChange = (event) => { this.laptop = event.matches; };
     this.laptopQuery.addEventListener('change', this.onLaptopChange);
   },
@@ -804,14 +808,64 @@ export default {
     this.cancelTokenSource?.cancel('Request canceled');
   },
   methods: {
+    layoutPx,
+    // The page has no filters in its address, but the board passes them that way, by the names of the pages that do
+    boardQuery() {
+      const ranks = codes => codes?.map(code => this.filters.rank_tiers.find(tier => tier.code == code)?.name).filter(Boolean);
+      const values = {
+        timeframe_type: this.timeframetype,
+        timeframe: this.timeframe,
+        game_type: this.gametype,
+        region: this.region,
+        hero_level: this.herolevel,
+        game_map: this.gamemap,
+        league_tier: ranks(this.playerrank),
+        hero_league_tier: ranks(this.herorank),
+        role_league_tier: ranks(this.rolerank),
+        map_league_tier: ranks(this.maprank),
+        group_size: this.groupsize,
+        rank_source: this.ranksource,
+        sl_rank: this.slrank,
+        mirror: this.mirrormatch,
+      };
+      return '?' + Object.entries(values).filter(([, value]) => value && String(value)).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+    },
+    startFilters() {
+      if (!this.onBoard || !this.urlparameters) {
+        return;
+      }
+      const value = key => this.urlparameters[key] || null;
+      const list = key => value(key)?.split(',') || null;
+      const ranks = key => list(key)?.map(name => this.filters.rank_tiers.find(tier => tier.name === name)?.code).filter(Boolean) || null;
+      this.timeframetype = value('timeframe_type') || this.timeframetype;
+      this.timeframe = list('timeframe') || this.timeframe;
+      this.gametype = list('game_type') || this.gametype;
+      this.region = list('region');
+      this.herolevel = list('hero_level');
+      this.gamemap = list('game_map');
+      this.playerrank = ranks('league_tier');
+      this.herorank = ranks('hero_league_tier');
+      this.rolerank = ranks('role_league_tier');
+      this.maprank = ranks('map_league_tier');
+      this.groupsize = list('group_size') || [];
+      this.ranksource = value('rank_source') || 'hp';
+      this.slrank = list('sl_rank');
+      this.mirrormatch = value('mirror') || 0;
+    },
+    reload() {
+      this.getData();
+    },
     // On the narrowest phones a build's talents are wider than its card; shrink that row to fit, as the Talents page does
     fitMobileTalents() {
       this.$nextTick(() => {
-        if (!window.matchMedia('(max-width: 767px)').matches) return;
+        if (!layoutMedia('(max-width: 767px)').matches) return;
         (this.$refs.mobiletalents || []).forEach(box => scaleTableToFit(box.firstElementChild, box));
       });
     },
     async getData() {
+      if (this.noLoad) {
+        return;
+      }
       this.cancelTokenSource?.cancel('Request canceled');
       const source = this.$axios.CancelToken.source();
       // Kept out of data(): Vue would wrap it in a proxy, and the "still the latest request?" check below would
@@ -825,7 +879,7 @@ export default {
 
       try {
         const isSLRank = this.ranksource === 'sl';
-        const response = await this.$globalAsyncPost('/api/v2/global/hero/overview', {
+        const response = await this.pagePost('/api/v2/global/hero/overview', {
           hero: this.inputhero.name,
           game_type: this.gametype,
           region: this.region,
@@ -861,7 +915,11 @@ export default {
     },
     changeHero(heroId) {
       const hero = this.heroes.find(item => item.id == heroId);
-      if (hero) {
+      if (hero && this.toponly) {
+        this.$emit('pick', { hero: hero.name });
+      } else if (hero && this.boardPick) {
+        this.boardPick({ hero: hero.name });
+      } else if (hero) {
         window.location.href = this.sample
           ? `/Global/Hero/DataVisualization?hero=${encodeURIComponent(hero.name)}`
           : `/Global/Hero/${encodeURIComponent(hero.name)}`;
@@ -882,7 +940,9 @@ export default {
       this.groupsize = filteredData.multi['Group Size'] ? Array.from(filteredData.multi['Group Size']) : [];
       this.ranksource = filteredData.single['Rank Source'] ? filteredData.single['Rank Source'] : 'hp';
       this.slrank = this.ranksource === 'sl' && filteredData.multi['SL Rank'] ? Array.from(filteredData.multi['SL Rank']) : null;
-      if (!this.sample) {
+      if (this.toponly) {
+        this.pageUrl(this.boardQuery());
+      } else if (!this.sample) {
         this.getData();
       }
     },

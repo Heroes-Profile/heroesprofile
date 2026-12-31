@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="'All Map data for ' + battletag + '. Click a map to see individual map statistics'" -->
       <page-heading v-if="esport" :heading="'Map Stats'" :battletag="battletag" :esport="esport" :heading-image="league.headingImage" :heading-image-url="league.headingImageUrl"></page-heading>
@@ -180,25 +180,31 @@
       </panel-box>
     </div>
 
-    <match-lookup v-if="matchIsLoading" :text="matchLookupText"></match-lookup>
-    <div v-if="matchNotFound" class="fixed bottom-4 max-md:bottom-24 left-1/2 -translate-x-1/2 bg-red text-white px-4 py-2 rounded z-50">
-      {{ $t("Couldn't find the match for that value.") }}
-    </div>
+    <!-- Over the window, not the card, on the dashboard -->
+    <teleport to="body" :disabled="!bodyonly">
+      <match-lookup v-if="matchIsLoading" :text="matchLookupText"></match-lookup>
+      <div v-if="matchNotFound" class="fixed bottom-4 max-md:bottom-24 left-1/2 -translate-x-1/2 bg-red text-white px-4 py-2 rounded z-50">
+        {{ $t("Couldn't find the match for that value.") }}
+      </div>
+    </teleport>
   </div>
 </template>
 
 <script>
+import { layoutMedia, layoutWidth } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 
 // How many of the most played maps start ticked: as many as fit across the screen
 const DEFAULT_MAP_COUNT = () => {
-  const width = window.innerWidth;
+  const width = layoutWidth();
   return width < 768 ? 3 : width < 1024 ? 5 : width < 1440 ? 7 : 10;
 };
+import pageBody from '../../../utils/pageBody';
 export default {
   name: 'PlayerHeroesAllStats',
+  mixins: [pageBody],
   components: {
   },
   props: {
@@ -227,7 +233,7 @@ export default {
   data(){
     return {
       loadError: null,
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
       // A phone's two columns after Win Rate, in the order they were turned on
       phoneColumns: ['games_played', 'kda'],
       cancelTokenSource: null,
@@ -360,7 +366,7 @@ showOptions: false,
     this.season = this.$urlList(url, 'season', this.filters.seasons.map(season => season.code))?.map(Number) ?? null;
     this.minimumgames = this.$urlList(url, 'minimum_games', this.filters.minimum_games.map(option => option.code))?.[0] ?? 0;
     // Phones start with fewer columns: kills, deaths, siege and hero damage
-    if (window.matchMedia('(max-width: 1023px)').matches) {
+    if (layoutMedia('(max-width: 1023px)').matches) {
       this.stats.forEach(stat => {
         if (['kda', 'kdr', 'avg_assists', 'avg_damage_taken', 'avg_experience_contribution'].includes(stat.value)) stat.selected = false;
       });
@@ -372,7 +378,7 @@ showOptions: false,
   },
   mounted() {
     // Phones and wider screens show different columns, so it follows the window
-    this.onResize = () => { this.windowWidth = window.innerWidth; };
+    this.onResize = () => { this.windowWidth = layoutWidth(); };
     window.addEventListener('resize', this.onResize);
     if(this.esport){
       this.getNgsData();
@@ -554,7 +560,7 @@ async getData(type){
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$globalAsyncPost("/api/v2/player/maps/all", {
+        const response = await this.pagePost("/api/v2/player/maps/all", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,
@@ -628,7 +634,7 @@ async getData(type){
         });
         const replayID = Number(response.data);
         if (Number.isInteger(replayID) && replayID > 0) {
-          window.location.href = `/Match/Single/${replayID}`;
+          this.openMatch(replayID);
           return;
         } else {
           this.showMatchNotFound();

@@ -5,6 +5,7 @@
 //
 // Every card:
 //   kind            'panel' (a whole panel as its page draws it) or 'stat' (one stat across its subjects)
+//                   or 'recipe' (the user's own steps, kept in its filters as recipe: { name, steps, min_games, show, value, across, compare })
 //   page            a key of 'pages'
 //   panel           the heading it is listed under on that page
 //   title           shown in the catalog and on the card
@@ -16,6 +17,7 @@
 //   default_width   width in canvas px of a new card
 // A panel card also has:
 //   component       the Vue component that draws it; gets the saved card and this entry
+//   frameless       it can drop its title and frame and be the page's own card (filters.bare)
 //   section         which of that component's panels (dashboard-profile-panel draws several)
 // A stat card also has:
 //   value           dot path to the stat in the response
@@ -43,6 +45,7 @@ $profilePanel = fn (string $section, string $panel, string $title, int $width = 
     'filters' => $filters ?? $profileFilters,
     'default_filters' => [],
     'default_width' => $width,
+    'frameless' => true,
 ];
 
 $profileStat = fn (string $panel, string $title, string $value, string $format = 'number') => [
@@ -143,14 +146,6 @@ $siteCards['player_talents_builds'] = [
     'filters' => array_merge(['player', 'hero'], $profileFilters), 'default_filters' => ['game_type' => $allGameTypes], 'default_width' => 1200,
 ];
 
-// Player Friends and Foes: the whole page's tables, for one player
-$siteCards['player_friend_foe_page'] = [
-    'kind' => 'page', 'page' => 'player_friend_foe', 'panel' => 'Friends and Foes', 'title' => 'Friends and Foes', 'subject' => 'player',
-    'max_subjects' => 1, 'component' => 'friend-foe', 'player_props' => ['battletag' => 'battletag', 'blizzid' => 'blizz_id', 'region' => 'region'],
-    'filters_prop' => 'filters', 'shared_props' => ['gametypedefault', 'urlparameters'], 'props' => ['playerloadsetting' => true],
-    'filters' => ['game_type'], 'default_filters' => [], 'default_width' => 1200,
-];
-
 // Player Party
 $siteCards['player_party_panel'] = [
     'kind' => 'fetch', 'page' => 'player_party', 'panel' => 'Party', 'title' => 'Party Matchups', 'subject' => 'none',
@@ -196,6 +191,57 @@ $siteCards['player_match_history_games'] = [
     'filters' => $profileFilters, 'default_filters' => ['game_type' => $allGameTypes], 'default_width' => 400,
 ];
 
+// The player pages a Player Page Top can be the top of, and the filters each has besides game type, season and dates:
+//   endpoint        the page's own data, whose loading the top's Filter button shows; a list where it has several
+//   filters         hero, role, game_map, minimumgames, groupsize, result or ff_battletag (Find Player) as the page has them
+//   props           more props for its filters
+//   hero_view       the page is about the hero picked in it (/Talents/Abathur), chosen above its heading
+//   card            the page's panels in one card, and its key
+$playerPages = [
+    'player_heroes' => ['endpoint' => '/api/v2/player/heroes/all', 'filters' => ['hero', 'role', 'game_map', 'minimumgames'], 'card' => 'player_heroes_page', 'component' => 'player-heroes-all-stats', 'title' => 'All Heroes'],
+    'player_maps' => ['endpoint' => '/api/v2/player/maps/all', 'filters' => ['hero', 'role', 'minimumgames'], 'card' => 'player_maps_page', 'component' => 'player-maps-all-stats', 'title' => 'All Maps'],
+    'player_roles' => ['endpoint' => '/api/v2/player/roles/all', 'filters' => ['hero', 'game_map', 'minimumgames'], 'card' => 'player_roles_page', 'component' => 'player-roles-all-stats', 'title' => 'All Roles'],
+    'player_party' => ['endpoint' => '/api/v2/player/party', 'filters' => ['hero', 'game_map'], 'card' => 'player_party_page', 'component' => 'player-party', 'title' => 'Party Statistics'],
+    'player_friend_foe' => ['endpoint' => '/api/v2/player/friendfoe', 'filters' => ['hero', 'game_map', 'groupsize'], 'props' => ['overrideGroupSizeRemoval' => true], 'card' => 'player_friend_foe_page', 'component' => 'friend-foe', 'title' => 'Friends and Foes'],
+    'player_match_history' => [
+        'endpoint' => '/api/v2/player/match/history', 'filters' => ['hero', 'role', 'game_map', 'groupsize', 'result', 'ff_battletag', 'ff_blizzid', 'ff_region'],
+        'props' => ['multiheroandrole' => true, 'groupsizeadvanced' => true, 'hideadvancedfilteringbutton' => false], 'card' => 'player_match_history_page', 'component' => 'player-match-history', 'title' => 'Match History',
+    ],
+    'player_talents' => [
+        'endpoint' => ['/api/v2/player/talents', '/api/v2/player/talents/build/heroes'], 'filters' => ['hero', 'game_map'], 'hero_view' => true,
+        'card' => 'player_talents_page', 'component' => 'player-talents', 'title' => 'Talent Statistics',
+    ],
+    'player_matchups' => ['endpoint' => '/api/v2/player/matchups', 'filters' => ['hero', 'game_map'], 'card' => 'player_matchups_page', 'component' => 'player-matchup', 'title' => 'Matchups'],
+    'player_mmr' => [
+        'endpoint' => '/api/v2/player/mmr', 'filters' => ['hero', 'role', 'game_map'],
+        'props' => ['includegametypefull' => false, 'includesinglegametypefull' => true, 'playerheroroletype' => true, 'rolerequired' => true, 'herorequired' => true],
+        'card' => 'player_mmr_page', 'component' => 'mmr-data', 'title' => 'Heroes Profile MMR',
+    ],
+    'player_awards' => ['endpoint' => '/api/v2/player/awards', 'filters' => ['hero', 'role', 'game_map'], 'card' => 'player_awards_page', 'component' => 'player-awards', 'title' => 'Awards'],
+];
+$pageSelects = [
+    'minimumgames' => ['key' => 'minimumgames', 'text' => 'Minimum Games', 'list' => 'minimum_games'],
+    'groupsize' => ['key' => 'groupsize', 'text' => 'Group Size', 'list' => 'group_size'],
+    'result' => ['key' => 'result', 'text' => 'Result', 'list' => 'match_result'],
+];
+foreach ($playerPages as $page => $item) {
+    $siteCards[$item['card']] = [
+        'kind' => 'page', 'body' => true, 'page' => $page, 'panel' => 'Whole Page', 'title' => $item['title'], 'subject' => 'player', 'max_subjects' => 1,
+        'component' => $item['component'], 'frameless' => true, 'selects' => array_values(array_intersect_key($pageSelects, array_flip($item['filters']))),
+        'optional' => ['hero', 'game_map', 'role'],
+        'filters' => array_merge($profileFilters, $item['filters']), 'default_filters' => ['bare' => true], 'default_width' => 1966,
+    ];
+}
+
+// Single Match, or with no match opened on it the player's latest one (/Player/.../Match/Latest)
+$siteCards['single_match_page'] = [
+    'kind' => 'page', 'body' => true, 'latest_match' => true, 'page' => 'player_match_history', 'panel' => 'Whole Page', 'title' => 'Latest Match', 'subject' => 'player', 'max_subjects' => 1,
+    'component' => 'single-match', 'frameless' => true, 'filters' => ['replay_id'], 'default_filters' => ['bare' => true], 'default_width' => 1966,
+];
+
+// MMR is one game type's
+$siteCards['player_mmr_page']['selects'] = [['key' => 'game_type', 'text' => 'Game Type', 'list' => 'game_types_full']];
+
 // Global Hero Stats: each hero's numbers on the latest patch
 $globalFilters = ['game_type', 'timeframe', 'timeframe_type'];
 $timeframeSelect = ['key' => 'timeframe', 'text' => 'Timeframes', 'list' => 'timeframes', 'multi' => true, 'placeholder' => 'Latest timeframe'];
@@ -222,6 +268,140 @@ $siteCards['global_hero_overview_page'] = [
     'shared_props' => ['heroes', 'gametypedefault', 'advancedfiltering', 'urlparameters'],
     'filters' => ['hero', 'game_type'], 'default_filters' => ['game_type' => ['sl']], 'default_width' => 1600,
 ];
+
+// The global pages a Global Page Top can be the top of. The top and the card under it are both the page's own component
+// (utils/globalPage.js), as its heading and filters and as its panels:
+//   hero        it's about the hero picked in it
+//   pair        it's about two heroes, both picked in its card
+//   game_types  what it starts on, when not the account's own
+//   player_game_types  starts on the player pages' game types
+//   filters     more its card takes than the page's address
+//   page        the add panel's page for it, when not its own
+//   settings    more of what its blade gives it
+$globalPages = [
+    'global_hero_stats' => ['component' => 'global-hero-stats', 'title' => 'Hero Stats', 'settings' => ['defaultbuildtype', 'herostatsbanphases', 'authenticated']],
+    'global_hero_overview' => ['component' => 'global-hero-overview', 'title' => 'Hero Overview', 'hero' => true],
+    'global_talents' => ['component' => 'global-talents-stats', 'title' => 'Talent Stats', 'hero' => true, 'settings' => ['defaultbuildtype', 'talentstatsstyle']],
+    'global_talent_builder' => ['component' => 'global-talents-builder', 'title' => 'Talent Builder', 'hero' => true, 'settings' => ['defaultbuildtype', 'talentbuilderstyle', 'talentbuilderload', 'talentbuilderwinrates', 'authenticated']],
+    'global_maps' => ['component' => 'global-hero-map-stats', 'title' => 'Map Stats', 'hero' => true],
+    'global_matchups' => ['component' => 'global-matchups-stats', 'title' => 'Matchup Stats', 'hero' => true],
+    'global_matchup_talents' => ['component' => 'global-matchups-talents-stats', 'title' => 'Matchup Talent Stats', 'hero' => true, 'pair' => true],
+    'global_compositions' => ['component' => 'compositions-stats', 'title' => 'Compositional Stats', 'settings' => ['defaultbuildtype']],
+    'global_party' => ['component' => 'global-party-stats', 'title' => 'Party Stats'],
+    'global_draft' => ['component' => 'global-draft-stats', 'title' => 'Draft Stats', 'hero' => true, 'game_types' => ['sl']],
+    'global_leaderboard' => ['component' => 'global-leaderboard', 'title' => 'Leaderboard'],
+    // Not a global page, but made of the same two cards; section: one of its sections alone, else its tabs
+    'analytics' => ['component' => 'dashboard-analytics-page', 'title' => 'Analytics', 'player_game_types' => true, 'filters' => ['section'], 'page' => 'analytics_summary'],
+];
+// The esports pages, two cards each as well (DashboardEsportsPage):
+//   draws     the page's component
+//   season    its list of seasons; it opens on the newest
+//   sections  its tabs, one card each on the workflow board
+//   address   what its address names, so what it's about: a link to one on the board fills it in
+//   empty     what it says until then
+//   contact   it ends with the league pages' Contact Us link
+$esportsPages = [
+    'esports_home' => ['draws' => 'esports-main', 'title' => 'Esports', 'page' => 'esports_other'],
+    'esports_ngs' => ['draws' => 'ngs-main', 'title' => 'NGS', 'season' => 'ngs_seasons', 'sections' => ['standings', 'divisions', 'teams', 'playerSearch', 'recentMatches', 'overallHeroStats', 'overallTalentStats'], 'contact' => true],
+    'esports_ccl' => ['draws' => 'ccl-main', 'title' => 'CCL', 'season' => 'ccl_seasons', 'sections' => ['organizations', 'recentMatches', 'overallHeroStats', 'overallTalentStats'], 'contact' => true],
+    'esports_masters_clash' => ['draws' => 'masters-clash-main', 'title' => 'Masters Clash', 'season' => 'mcl_seasons', 'sections' => ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'], 'contact' => true],
+    'esports_tournaments' => ['draws' => 'heroes-international-entry', 'title' => 'Heroes International Tournaments', 'page' => 'esports_heroes_international'],
+    'esports_heroes_international' => ['draws' => 'heroes-international-main', 'title' => 'Heroes International', 'season' => 'hi_seasons', 'sections' => ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'], 'contact' => true],
+    'esports_nations_cup' => ['draws' => 'heroes-international-nations-cup', 'title' => 'Nations Cup', 'season' => 'hi_nc_seasons', 'sections' => ['teams', 'recentMatches', 'overallHeroStats', 'overallTalentStats'], 'contact' => true, 'page' => 'esports_heroes_international'],
+    'esports_nutcup' => ['draws' => 'nut-cup-main', 'title' => 'NutCup', 'sections' => ['overallHeroStats', 'overallTalentStats'], 'contact' => true],
+    'esports_other' => ['draws' => 'other-main', 'title' => 'HGC and More Esports', 'contact' => true],
+    'esports_series' => ['draws' => 'other-series', 'title' => 'Esports Series', 'sections' => ['teams', 'recentMatches', 'players', 'overallHeroStats', 'overallTalentStats'], 'address' => ['series'], 'empty' => 'Click a series under HGC and More Esports to show it here.', 'contact' => true, 'page' => 'esports_other'],
+    'esports_team' => ['draws' => 'esports-single-team', 'title' => 'Esports Team', 'address' => ['esport', 'series', 'team'], 'empty' => 'Click a team on one of the esports pages to show it here.', 'page' => 'esports_ngs'],
+    'esports_division' => ['draws' => 'ngs-single-division', 'title' => 'NGS Division', 'season' => 'ngs_seasons', 'address' => ['division'], 'empty' => 'Click a division on the NGS page to show it here.', 'page' => 'esports_ngs'],
+    'esports_player' => ['draws' => 'esports-player-stats', 'title' => 'Esports Player', 'address' => ['esport', 'series', 'battletag', 'blizz_id'], 'empty' => 'Click a player on one of the esports pages to show them here.', 'page' => 'esports_ngs'],
+];
+$globalPages += array_map(fn ($item) => $item + ['component' => 'dashboard-esports-page'] + (empty($item['sections']) ? [] : ['filters' => ['section']]), $esportsPages);
+// The tools, two cards each as well:
+//   live   its top takes a new query without starting again: every pick of the draft is one
+//   draws, info   drawn by DashboardToolPage, with the rest of what the page needs from info
+//   holds  what was rolled stays when its card is off the screen
+$globalPages += [
+    'drafter' => ['component' => 'drafter', 'title' => 'Drafter', 'game_types' => ['sl'], 'live' => true, 'filters' => ['section'], 'page' => 'tools_drafter',
+        'section_titles' => ['order' => 'Draft Order', 'team1' => 'Your team', 'board' => 'Heroes', 'team2' => 'Enemy team']],
+    'match_search' => ['component' => 'dashboard-tool-page', 'draws' => 'match-search', 'info' => '/Match/Search/Board', 'title' => 'Replay Search', 'page' => 'tools_match_search'],
+    'activity_graphs' => ['component' => 'activity-graphs', 'title' => 'Activity Graphs', 'page' => 'tools_activity'],
+    'randomize_me' => ['component' => 'dashboard-tool-page', 'draws' => 'randomize-me', 'info' => '/Tools/RandomizeMe/Board', 'title' => 'Randomize Me', 'holds' => true, 'page' => 'tools_randomize_me'],
+];
+// The Heroes pages: the list, and one hero's page
+$globalPages += [
+    'heroes_index' => ['component' => 'heroes-index', 'title' => 'Heroes', 'page' => 'heroes'],
+    'hero' => ['component' => 'dashboard-tool-page', 'draws' => 'hero-page', 'info' => '/Heroes/Board', 'title' => 'Hero Page', 'hero' => true, 'filters' => ['section'], 'page' => 'heroes',
+        'section_titles' => ['about' => 'About', 'abilities' => 'Abilities', 'talents' => 'Talents']],
+];
+foreach ($globalPages as $page => $item) {
+    $siteCards["{$page}_body"] = [
+        'kind' => 'page', 'body' => true, 'global_page' => $page, 'page' => $item['page'] ?? $page, 'panel' => 'Whole Page', 'title' => $item['title'], 'subject' => 'none',
+        'component' => $item['component'], 'frameless' => true, 'optional' => ['hero'],
+        // page_query: the filters, as the page's URL has them; run goes up when Filter is pressed
+        'filters' => ['page_query', 'run', ...(empty($item['hero']) ? [] : ['hero']), ...(empty($item['pair']) ? [] : ['ally_enemy']), ...($item['filters'] ?? [])],
+        'default_filters' => ['bare' => true], 'default_width' => 1966, ...(empty($item['holds']) ? [] : ['holds' => true]),
+    ];
+}
+
+// Recipes: a user's own steps over the global games (DashboardRecipePanel, App\Support\Recipe). Each starts as a ready-made one
+$recipeBuilds = fn (?array $per) => [
+    ['do' => 'group', 'by' => ['build']],
+    ['do' => 'sort', 'by' => 'games', 'direction' => 'desc'],
+    ...($per ? [['do' => 'keep', 'how' => 'one_per', 'by' => $per]] : []),
+    ['do' => 'keep', 'how' => 'top', 'count' => 7],
+    ['do' => 'work_out', 'columns' => ['win_chance', 'win_chance_confidence', 'win_chance_games']],
+    ['do' => 'sort', 'by' => 'win_chance', 'direction' => 'desc'],
+];
+foreach ([
+    'heroes' => ['Hero Recipe', 'Heroes by win rate, to change into anything you like: group, work out, keep and sort.', 'table', 800, [
+        ['do' => 'group', 'by' => ['hero']],
+        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence']],
+        ['do' => 'sort', 'by' => 'win_rate', 'direction' => 'desc'],
+        ['do' => 'keep', 'how' => 'top', 'count' => 10],
+    ]],
+    'popular' => ['Popular Builds Recipe', 'The most played full builds, as Talent Builds\' Popular works them out. Change its steps to make your own.', 'builds', 1200, $recipeBuilds(null)],
+    'hp_algorithm' => ['HP Algorithm Recipe', 'The most played build for each set of talents at 1, 4 and 7, as Talent Builds\' HP Algorithm works them out. Change its steps to make your own.', 'builds', 1200, $recipeBuilds(['talent_1', 'talent_4', 'talent_7'])],
+    'unique_level_10' => ['Unique Level 10 Recipe', 'The most played build for each level 10 talent, as Talent Builds\' Unique Lvl 10 works them out. Change its steps to make your own.', 'builds', 1200, $recipeBuilds(['talent_10'])],
+    // By the lowest likely win rate: by win rate alone, a few lucky games would win at every level
+    'level_by_level' => ['Level by Level Builds Recipe', 'One hero\'s builds put together a level at a time: from each level 1 talent, the best talent at 4 among games with it, and so on up to 20. Pick what best means.', 'builds', 1200, [
+        ['do' => 'group', 'by' => ['level_build']],
+        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence', 'win_rate_low']],
+        ['do' => 'each_level', 'by' => 'win_rate_low', 'direction' => 'desc'],
+    ]],
+] as $key => [$title, $description, $show, $width, $steps]) {
+    $siteCards["recipe_{$key}"] = [
+        'kind' => 'recipe', 'page' => 'recipes', 'panel' => 'Recipes', 'title' => $title, 'description' => $description, 'subject' => 'none', 'global' => true,
+        'selects' => [
+            $timeframeSelect,
+            ['key' => 'league_tier', 'text' => 'Player Rank', 'list' => 'rank_tiers', 'multi' => true, 'placeholder' => 'All'],
+            ['key' => 'region', 'text' => 'Region', 'list' => 'regions', 'multi' => true, 'placeholder' => 'All'],
+            ['key' => 'hero_level', 'text' => 'Hero Level', 'list' => 'hero_level', 'multi' => true, 'placeholder' => 'All'],
+        ],
+        'filters' => array_merge(['hero', 'game_map', 'role', 'league_tier', 'region', 'hero_level'], $globalFilters), 'optional' => $key === 'level_by_level' ? ['game_map', 'role'] : ['hero', 'game_map', 'role'],
+        'default_filters' => ['game_type' => ['sl'], 'recipe' => ['steps' => $steps, 'min_games' => 50, 'show' => $show]], 'default_width' => $width,
+    ];
+}
+
+// The same over one player's games
+foreach ([
+    'player' => ['Player Recipe', 'One player\'s heroes by games played, to change into anything you like: group, work out, keep and sort.', 'games', []],
+    'player_compared' => ['Player and Everyone Recipe', 'One player\'s win rate on their heroes beside everyone\'s, and the difference. Change it to compare with another player, or their own other games.', 'diff_win_rate', ['compare' => ['who' => 'everyone', 'filters' => []]]],
+] as $key => [$title, $description, $sort, $compare]) {
+    $siteCards["recipe_{$key}"] = [
+        'kind' => 'recipe', 'page' => 'recipes', 'panel' => 'Recipes', 'title' => $title, 'description' => $description, 'subject' => 'none',
+        'filters' => array_merge(['player', 'hero', 'game_map', 'role'], $profileFilters), 'optional' => ['hero', 'game_map', 'role'],
+        'default_filters' => ['recipe' => [
+            'steps' => [
+                ['do' => 'group', 'by' => ['hero']],
+                ['do' => 'work_out', 'columns' => ['win_rate']],
+                ['do' => 'sort', 'by' => $sort, 'direction' => 'desc'],
+                ['do' => 'keep', 'how' => 'top', 'count' => 10],
+            ],
+            'min_games' => 5, 'show' => 'table',
+        ] + $compare],
+        'default_width' => 800,
+    ];
+}
 
 // Global Talent Stats: one hero's builds
 $siteCards['global_talents_builds'] = [
@@ -415,6 +595,176 @@ foreach ($siteCards as $key => $card) {
     }
 }
 
+// A profile card in a page blueprint: the page's own card, on the player its group or an arrow passes on
+$onPage = ['bare' => true, 'arrow' => ['players']];
+
+// A player page with one card: its top, and the card under it, in a group that passes on the player and filters, as wide
+// as a window 2560 wide. $height is what the page takes with the most it usually shows; areas grow past it by themselves
+$playerPage = fn (string $page, string $name, string $title, string $description, int $height) => [
+    'title' => $name.' Page', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+    'description' => $description.' Pick a player and filters at its top. In a bigger group it takes the player from there.',
+    'asks' => ['player'],
+    'cards' => [
+        ['type' => 'background', 'x' => -1280, 'y' => -intdiv($height, 2), 'width' => 2560, 'height' => $height],
+        ['type' => 'block_nav', 'x' => -1280, 'y' => -intdiv($height, 2)],
+        ['type' => 'group', 'x' => -1000, 'y' => 78 - intdiv($height, 2), 'width' => 2000, 'height' => $height - 86, 'content' => ['text' => '', 'fill' => false]],
+        ['type' => 'block_player_top', 'x' => -983, 'y' => 74 - intdiv($height, 2), 'content' => ['title' => $title, 'page' => $page]],
+        ['type' => $playerPages[$page]['card'], 'x' => -983, 'y' => 264 - intdiv($height, 2), 'width' => 1966, 'filters' => $onPage],
+    ],
+    'arrows' => [],
+];
+// The same for the workflow board, an arrow in place of the group. Its top is where the profile's is, level with the others'
+$playerFlow = fn (string $page, string $name, string $title, string $description, int $height) => [
+    'title' => $name.' Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+    'description' => $description.' An arrow passes the player and filters from its top to the card.',
+    'asks' => ['player'],
+    'cards' => [
+        ['type' => 'block_player_top', 'x' => -983, 'y' => 60 - intdiv($height, 2), 'content' => ['title' => $title, 'page' => $page]],
+        ['type' => $playerPages[$page]['card'], 'x' => -983, 'y' => 420 - intdiv($height, 2), 'width' => 1966, 'filters' => $onPage],
+        ['type' => 'background', 'x' => -1040, 'y' => -intdiv($height, 2), 'width' => 2080, 'height' => $height],
+    ],
+    'arrows' => [[0, 1, 'group', ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']]],
+];
+$playerPageList = [
+    'player_heroes' => ['Player Heroes', 'Hero Stats', 'Every hero a player has played, with their stats on it.', 6100],
+    'player_maps' => ['Player Maps', 'Map Stats', 'Every map a player has played, with their stats on it.', 1450],
+    'player_roles' => ['Player Roles', 'Role Stats', 'A player\'s stats on each role.', 1300],
+    'player_party' => ['Player Party', 'Party Statistics', 'A player\'s win rates by who they play with and against.', 2260],
+    'player_friend_foe' => ['Friends and Foes', 'Friend vs Foe', 'Who a player plays with and against the most.', 3300],
+    'player_match_history' => ['Match History', 'Match History', 'A player\'s games.', 1600],
+    'player_talents' => ['Player Talents', 'Talent Statistics', 'A player\'s talents and builds on each hero.', 9850],
+    'player_matchups' => ['Player Matchups', 'Matchups', 'Who a player wins with and loses to.', 6350],
+    'player_mmr' => ['Player MMR', 'Heroes Profile MMR', 'A player\'s MMR over time, by game type, hero, role or map.', 8600],
+    'player_awards' => ['Player Awards', 'Awards', 'The end of match awards a player has earned.', 2100],
+];
+
+// The global pages the same way: the filters are at the top, and the page's hero too
+$onGlobalPage = fn (string $page) => ['bare' => true] + ($page === 'global_hero_overview' ? ['arrow' => ['hero']] : []);
+// Hero Overview is always about one
+$globalTop = fn (string $page) => ['page' => $page] + ($page === 'global_hero_overview' ? ['hero' => 'Abathur'] : []);
+// plain: a page without filters
+$globalPage = fn (string $page, string $name, string $description, int $height, bool $plain = false) => [
+    'title' => $name.' Page', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+    'description' => $description.($plain ? '' : ' Its filters are at its top.'),
+    'asks' => [],
+    'cards' => [
+        ['type' => 'background', 'x' => -1280, 'y' => -intdiv($height, 2), 'width' => 2560, 'height' => $height],
+        ['type' => 'block_nav', 'x' => -1280, 'y' => -intdiv($height, 2)],
+        ['type' => 'group', 'x' => -1000, 'y' => 78 - intdiv($height, 2), 'width' => 2000, 'height' => $height - 86, 'content' => ['text' => '', 'fill' => false]],
+        ['type' => 'block_global_top', 'x' => -983, 'y' => 74 - intdiv($height, 2), 'content' => $globalTop($page)],
+        ['type' => "{$page}_body", 'x' => -983, 'y' => ($plain ? 160 : 264) - intdiv($height, 2), 'width' => 1966, 'filters' => $onGlobalPage($page)],
+    ],
+    'arrows' => [],
+];
+$globalFlow = fn (string $page, string $name, string $description, int $height, bool $plain = false) => [
+    'title' => $name.' Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+    'description' => $description.($plain ? '' : ' An arrow passes the filters from its top to the card.'),
+    'asks' => [],
+    'cards' => [
+        ['type' => 'block_global_top', 'x' => -983, 'y' => 60 - intdiv($height, 2), 'content' => $globalTop($page)],
+        ['type' => "{$page}_body", 'x' => -983, 'y' => 420 - intdiv($height, 2), 'width' => 1966, 'filters' => $onGlobalPage($page)],
+        ['type' => 'background', 'x' => -1040, 'y' => -intdiv($height, 2), 'width' => 2080, 'height' => $height],
+    ],
+    'arrows' => $plain ? [] : [[0, 1, 'group', ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']]],
+];
+$globalPageList = [
+    'global_hero_stats' => ['Hero Stats', 'Every hero\'s win, pick and ban rates, and a tier list.', 5771],
+    'global_talents' => ['Talent Stats', 'A hero\'s talents and builds, or every hero\'s most popular builds.', 3136],
+    'global_talent_builder' => ['Talent Builder', 'Put a build together and see how it does.', 1293],
+    'global_maps' => ['Map Stats', 'How a hero does on each map, or every hero on all of them.', 1293],
+    'global_matchups' => ['Matchup Stats', 'Who a hero wins with and loses to.', 1293],
+    'global_matchup_talents' => ['Matchup Talent Stats', 'A hero\'s talents with or against another hero.', 1293],
+    'global_compositions' => ['Compositional Stats', 'How each mix of five roles does.', 2292],
+    'global_party' => ['Party Stats', 'Win rates by party size.', 1293],
+    'global_draft' => ['Draft Stats', 'When a hero is picked and banned.', 1293],
+    'global_leaderboard' => ['Leaderboard', 'The top players by season.', 29123],
+    'global_hero_overview' => ['Hero Overview', 'Everything about one hero, patch by patch.', 4867],
+    'analytics' => ['Analytics', 'Your own season games, read from their replays, or a sample without Analytics.', 3700],
+];
+// Every section of a page side by side, under one top. gap: from the top's start to theirs
+$sectionsFlow = function (string $page, string $name, string $description, array $sections, int $height, int $gap = 360, string $query = 'tab=all') {
+    $top = -intdiv($height, 2);
+    $left = -intdiv(count($sections) * 2080 - 114, 2);
+
+    return [
+        'title' => $name.' Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+        'description' => $description,
+        'asks' => [],
+        'cards' => [
+            ['type' => 'block_global_top', 'x' => -983, 'y' => $top + 60, 'content' => ['page' => $page, 'query' => $query]],
+            ...array_map(fn ($index, $section) => [
+                'type' => $page.'_body', 'x' => $left + $index * 2080, 'y' => $top + 60 + $gap, 'width' => 1966, 'filters' => ['bare' => true, 'section' => $section],
+            ], array_keys($sections), $sections),
+            ['type' => 'background', 'x' => $left - 57, 'y' => $top, 'width' => count($sections) * 2080, 'height' => $height],
+        ],
+        'arrows' => array_map(fn ($card) => [0, $card, 'group', ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(1, count($sections))),
+    ];
+};
+
+// The esports pages: what each has, its height as a page and as a workflow, and whether it has no filters
+$esportsPageList = [
+    'esports_home' => ['Esports', 'Every league and tournament on the site.', 1293, 1483, true],
+    'esports_ngs' => ['NGS', 'Nexus Gaming Series: standings, divisions, teams, matches, and hero and talent stats.', 1293, 6500],
+    'esports_ccl' => ['CCL', 'Community Clash League: organizations, matches, and hero and talent stats.', 1293, 6500],
+    'esports_masters_clash' => ['Masters Clash', 'Teams, matches, and hero and talent stats.', 1293, 6500],
+    'esports_tournaments' => ['Heroes International Tournaments', 'The main tournament and the Nations Cup, to pick from.', 1293, 1483, true],
+    'esports_heroes_international' => ['Heroes International', 'Teams, matches, and hero and talent stats.', 1293, 6500],
+    'esports_nations_cup' => ['Nations Cup', 'Heroes International Nations Cup: teams, matches, and hero and talent stats.', 1293, 6500],
+    'esports_nutcup' => ['NutCup', 'Hero and talent stats.', 1293, 6500],
+    'esports_other' => ['HGC and More Esports', 'Every other tournament, and their matches.', 3600, 3790],
+    'esports_series' => ['Esports Series', 'One tournament: teams, matches, players, and hero and talent stats. Shows the one clicked.', 1293, 6500],
+    'esports_team' => ['Esports Team', 'One team: players, heroes, maps and matches. Shows the one clicked.', 1293, 1483],
+    'esports_division' => ['NGS Division', 'One NGS division: teams, heroes, maps and matches. Shows the one clicked.', 1293, 1483],
+    'esports_player' => ['Esports Player', 'One player\'s esports games: teams, roles, heroes, maps and matches. Shows the one clicked.', 1293, 1483],
+];
+
+// The tools with one card under their top, the same way
+$toolPageList = [
+    'drafter' => ['Drafter', 'Draft against the other team, with suggestions for every ban and pick.', 1293, 1483],
+    'match_search' => ['Replay Search', 'Search recent replays by game type, map, heroes, players, patch and more.', 1293, 1483],
+    'activity_graphs' => ['Activity Graphs', 'Unique players per month.', 1500, 1690],
+    'randomize_me' => ['Randomize Me', 'A random hero, build, map and game type.', 1293, 1483, true],
+];
+// A hero's tabs side by side
+$heroFlow = function (int $height) {
+    $top = -intdiv($height, 2);
+    $piece = fn (string $section, int $x, int $width) => ['type' => 'hero_body', 'x' => $x, 'y' => $top + 420, 'width' => $width, 'filters' => ['bare' => true, 'section' => $section]];
+
+    return [
+        'title' => 'Hero Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+        'description' => 'A hero\'s stats, abilities and talents side by side. Arrows pass the hero from its top to each one.',
+        'asks' => [],
+        'cards' => [
+            ['type' => 'block_global_top', 'x' => -983, 'y' => $top + 60, 'content' => ['page' => 'hero']],
+            $piece('about', -2047, 1966),
+            $piece('abilities', 33, 950),
+            $piece('talents', 1097, 950),
+            ['type' => 'background', 'x' => -2104, 'y' => $top, 'width' => 4208, 'height' => $height],
+        ],
+        'arrows' => array_map(fn ($card) => [0, $card, 'group', ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(1, 3)),
+    ];
+};
+// The Drafter in pieces, all of one draft: a pick in any goes through the top to the rest
+$drafterFlow = function (int $height) {
+    $top = -intdiv($height, 2);
+    $piece = fn (string $section, int $x, int $y, int $width) => ['type' => 'drafter_body', 'x' => $x, 'y' => $top + $y, 'width' => $width, 'filters' => ['bare' => true, 'section' => $section]];
+
+    return [
+        'title' => 'Drafter Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+        'description' => 'The Drafter in pieces: the draft order, both teams and the heroes. Arrows pass the filters and the draft, so a pick in one shows in all of them.',
+        'asks' => [],
+        'cards' => [
+            ['type' => 'block_global_top', 'x' => -983, 'y' => $top + 340, 'content' => ['page' => 'drafter']],
+            $piece('order', -951, 60, 1902),
+            $piece('team1', -1080, 700, 340),
+            $piece('board', -620, 700, 1240),
+            $piece('team2', 740, 700, 340),
+            ['type' => 'background', 'x' => -1140, 'y' => $top, 'width' => 2280, 'height' => $height],
+        ],
+        'arrows' => array_map(fn ($card) => [0, $card, 'group', $card === 1 ? ['top', 'bottom'] : ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(1, 4)),
+    ];
+};
+
 return [
     'max_subjects' => 20,
 
@@ -479,8 +829,10 @@ return [
         'tools_activity' => ['name' => 'Activity', 'group' => 'tools'],
         'tools_drafter' => ['name' => 'Drafter', 'group' => 'tools'],
         'tools_match_search' => ['name' => 'Replay Search', 'group' => 'tools'],
+        'tools_randomize_me' => ['name' => 'Randomize Me', 'group' => 'tools'],
 
         'site_blocks' => ['name' => 'Site Blocks', 'group' => 'blocks'],
+        'recipes' => ['name' => 'Recipes', 'group' => 'blocks'],
 
         'blueprints' => ['name' => 'Blueprints', 'group' => 'workflows'],
         'workflow_pickers' => ['name' => 'Pickers', 'group' => 'workflows'],
@@ -506,8 +858,35 @@ return [
     ],
 
     // Ready-made workflows: cards placed from the middle of the view (x, y offsets; width optional), arrows [from, to,
-    // what it passes] between them by index. asks: what's picked before it's laid out (hero, player)
+    // what it passes, the sides it joins, its style] between them by index. asks: what's picked before it's laid out (hero, player)
+    'player_pages' => $playerPages,
+    'global_pages' => $globalPages,
+
     'blueprints' => [
+        // The same cards twice, linked by a group on the left and by arrows on the right
+        'link_cards' => [
+            'title' => 'Two Ways to Link Cards', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'The same cards twice: a group shares one hero pick with everything in it, and arrows pass it from card to card. Change either Hero Picker to see its side follow.',
+            'asks' => ['hero'],
+            'cards' => [
+                ['type' => 'text', 'x' => -1660, 'y' => -820, 'width' => 1240, 'height' => 50, 'content' => ['text' => 'A group shares one pick', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1660, 'y' => -765, 'width' => 1240, 'height' => 110, 'content' => ['text' => 'Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player.', 'color' => 'soft']],
+                ['type' => 'group', 'x' => -1660, 'y' => -640, 'width' => 1240, 'height' => 1420, 'content' => ['text' => 'Pick a hero here']],
+                ['type' => 'block_hero', 'x' => -1640, 'y' => -580, 'content' => ['hero' => 'Jaina']],
+                ['type' => 'global_hero_win_rate', 'x' => -1160, 'y' => -580, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => -1160, 'y' => -350, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_talents_builds', 'x' => -1640, 'y' => -110, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
+
+                ['type' => 'text', 'x' => -240, 'y' => -820, 'width' => 1900, 'height' => 50, 'content' => ['text' => 'Arrows pass a pick, or a result', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -240, 'y' => -765, 'width' => 1900, 'height' => 110, 'content' => ['text' => 'Draw an arrow from the picker to each card. A card can pass on its own result too: click another build in the list, and Selected Build follows. A group only shares its pickers.', 'color' => 'soft']],
+                ['type' => 'block_hero', 'x' => -240, 'y' => -580, 'content' => ['hero' => 'Jaina']],
+                ['type' => 'global_hero_win_rate', 'x' => 240, 'y' => -580, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => 240, 'y' => -350, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_talents_builds', 'x' => -240, 'y' => -110, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'global_talent_builder_selected', 'x' => 1100, 'y' => -110],
+            ],
+            'arrows' => [[9, 10, 'hero'], [9, 11, 'hero'], [9, 12, 'hero', ['bottom', 'top']], [12, 13, 'build']],
+        ],
         'hero_deep_dive' => [
             'title' => 'Hero Deep Dive', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Global',
             'description' => 'Pick a hero: its win rate, maps and top builds, the top build opened in the Talent Picker with its win rate beside it, and its win rate with the teammates you pick in the three Hero Pickers on the right.',
@@ -553,6 +932,151 @@ return [
             ],
             'arrows' => [[0, 1, 'player'], [0, 2, 'player'], [0, 3, 'player']],
         ],
+        'profile_page' => [
+            'title' => 'Profile Page', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'A player\'s profile page as the site has it, in a group: pick a player and filters at its top and every card in it follows.',
+            'asks' => ['player'],
+            'cards' => [
+                // Placed as the page is in a window 2560 wide (a 4K screen at 150%)
+                ['type' => 'background', 'x' => -1280, 'y' => -1553, 'width' => 2560, 'height' => 3275],
+                ['type' => 'block_nav', 'x' => -1280, 'y' => -1553],
+                // Everything of the player's; other player pages can go in it too
+                ['type' => 'group', 'x' => -1000, 'y' => -1475, 'width' => 2000, 'height' => 3189, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -1479],
+                ['type' => 'background', 'x' => -950, 'y' => -1289, 'width' => 1901, 'height' => 1008, 'content' => ['look' => 'panel']],
+                ['type' => 'profile_overview_panel', 'x' => -926, 'y' => -1264, 'width' => 762, 'height' => 959, 'filters' => $onPage],
+                ['type' => 'profile_roles_panel', 'x' => -139, 'y' => -1264, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_party_panel', 'x' => 405, 'y' => -1264, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_mmr_panel', 'x' => -139, 'y' => -778, 'width' => 1065, 'height' => 473, 'filters' => $onPage],
+                ['type' => 'background', 'x' => -950, 'y' => -248, 'width' => 938, 'height' => 679, 'content' => ['look' => 'panel']],
+                ['type' => 'profile_sl_rank_panel', 'x' => -926, 'y' => -223, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                ['type' => 'background', 'x' => 12, 'y' => -248, 'width' => 938, 'height' => 679, 'content' => ['look' => 'panel']],
+                ['type' => 'profile_weekday_panel', 'x' => 37, 'y' => -223, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                ['type' => 'profile_matches_panel', 'x' => -950, 'y' => 464, 'width' => 1901, 'filters' => $onPage],
+            ],
+            // The group passes on the player and filters
+            'arrows' => [],
+        ],
+        'profile_workflow' => [
+            'title' => 'Profile Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'The profile page as a workflow: pick a player and filters once, and arrows pass them to every card.',
+            'asks' => ['player'],
+            'cards' => [
+                // The picker in the middle and the cards above and below it, so no arrow runs behind one
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -221],
+                ['type' => 'note', 'x' => -1300, 'y' => -241, 'content' => ['text' => 'Pick a player and filters here. The arrows pass them to every card.', 'size' => 'sm']],
+                ['type' => 'profile_overview_panel', 'x' => -1613, 'y' => -1480, 'width' => 762, 'height' => 959, 'filters' => $onPage],
+                ['type' => 'profile_mmr_panel', 'x' => -731, 'y' => -994, 'width' => 1065, 'height' => 473, 'filters' => $onPage],
+                ['type' => 'profile_roles_panel', 'x' => 454, 'y' => -982, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_party_panel', 'x' => 1094, 'y' => -982, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_sl_rank_panel', 'x' => -1960, 'y' => 249, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                ['type' => 'profile_matches_panel', 'x' => -951, 'y' => 249, 'width' => 1901, 'filters' => $onPage],
+                ['type' => 'profile_weekday_panel', 'x' => 1070, 'y' => 249, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                // The page they make up, behind them; last, as the arrows go by the cards' order
+                ['type' => 'background', 'x' => -2020, 'y' => -1540, 'width' => 4040, 'height' => 3081],
+            ],
+            'arrows' => array_map(fn ($to) => [0, $to, 'group', $to < 6 ? ['top', 'bottom'] : ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(2, 8)),
+        ],
+        // player_heroes_page, player_heroes_workflow and so on
+        ...array_merge(...array_map(fn ($item, $page) => [
+            "{$page}_page" => $playerPage($page, ...$item),
+            "{$page}_workflow" => $playerFlow($page, ...[...array_slice($item, 0, 3), $item[3] + 60]),
+        ], $playerPageList, array_keys($playerPageList))),
+        // global_hero_stats_page, global_hero_stats_workflow and so on
+        ...array_merge(...array_map(fn ($item, $page) => [
+            "{$page}_page" => $globalPage($page, ...$item),
+            "{$page}_workflow" => $globalFlow($page, ...[...array_slice($item, 0, 2), $item[2] + 190]),
+        ], $globalPageList, array_keys($globalPageList))),
+        'analytics_workflow' => $sectionsFlow('analytics', 'Analytics', 'Every Analytics section side by side. Arrows pass the filters, and the match picked, from its top to each one.',
+            ['deaths', 'map', 'positioning', 'objectives', 'timelines', 'activity', 'sessions', 'coaching', 'stacks', 'games'], 6900, 1080),
+        // esports_ngs_page, esports_ngs_workflow and so on
+        ...array_merge(...array_map(fn ($item, $page) => [
+            "{$page}_page" => $globalPage($page, $item[0], $item[1], $item[2], $item[4] ?? false),
+            "{$page}_workflow" => empty($esportsPages[$page]['sections']) ? $globalFlow($page, $item[0], $item[1], $item[3], $item[4] ?? false)
+                : $sectionsFlow($page, $item[0], $item[1].' Every section side by side; arrows pass them the filters.', $esportsPages[$page]['sections'], $item[3]),
+        ], $esportsPageList, array_keys($esportsPageList))),
+        // drafter_page, drafter_workflow and so on
+        ...array_merge(...array_map(fn ($item, $page) => [
+            "{$page}_page" => $globalPage($page, $item[0], $item[1], $item[2], $item[4] ?? false),
+            "{$page}_workflow" => $globalFlow($page, $item[0], $item[1], $item[3], $item[4] ?? false),
+        ], $toolPageList, array_keys($toolPageList))),
+        'drafter_workflow' => $drafterFlow(2000),
+        'heroes_index_page' => $globalPage('heroes_index', 'Heroes', 'Every hero by role, to open their page.', 1293),
+        'heroes_index_workflow' => $globalFlow('heroes_index', 'Heroes', 'Every hero by role, to open their page.', 1483),
+        'hero_page' => $globalPage('hero', 'Hero', 'A hero\'s abilities, talents, stats and lore.', 1800),
+        'hero_workflow' => $heroFlow(2100),
+        // Single Match has no top of its own: its card takes the player, and is as wide as the page, for the map's art
+        'single_match_page' => [
+            'title' => 'Single Match Page', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'A player\'s latest match, with every player\'s numbers. In a bigger group it takes the player from there.',
+            'asks' => ['player'],
+            'cards' => [
+                ['type' => 'background', 'x' => -1280, 'y' => -2475, 'width' => 2560, 'height' => 4950],
+                ['type' => 'single_match_page', 'x' => -1280, 'y' => -2401, 'width' => 2560, 'filters' => $onPage],
+                ['type' => 'block_nav', 'x' => -1280, 'y' => -2475],
+            ],
+            'arrows' => [],
+        ],
+        'single_match_workflow' => [
+            'title' => 'Single Match Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'A player\'s latest match. An arrow into it passes the player.',
+            'asks' => ['player'],
+            'cards' => [
+                ['type' => 'single_match_page', 'x' => -983, 'y' => -2445, 'width' => 1966, 'filters' => $onPage],
+                ['type' => 'background', 'x' => -1040, 'y' => -2505, 'width' => 2080, 'height' => 5010],
+            ],
+            'arrows' => [],
+        ],
+        // End of Single Match
+        'home_page' => [
+            'title' => 'Home Page', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'The home page: the title, replays uploaded and a card for each part of the site.',
+            'asks' => [],
+            'cards' => [
+                // Placed as the home page is in a window 2560 wide (a 4K screen at 150%)
+                ['type' => 'background', 'x' => -1280, 'y' => -683, 'width' => 2560, 'height' => 1293],
+                ['type' => 'background', 'x' => -1280, 'y' => 512, 'width' => 2560, 'height' => 98, 'content' => ['look' => 'strip']],
+                ['type' => 'block_nav', 'x' => -1280, 'y' => -683],
+                ['type' => 'block_title', 'x' => -541, 'y' => -436],
+                ['type' => 'block_ticker', 'x' => -250, 'y' => -265],
+                ['type' => 'block_feature', 'x' => -950, 'y' => 60, 'content' => [
+                    'icon' => 'address-card', 'title' => 'Player Profiles',
+                    'body' => 'See all player stats in one place.  See data for individual maps or heroes played, match history, real in-game Storm League rank and comparisons all from within a streamlined profile.',
+                    'buttons' => [],
+                ]],
+                // Its Find Player button, which turns into the search
+                ['type' => 'block_search', 'x' => -950, 'y' => 375, 'height' => 49, 'content' => ['button' => true]],
+                ['type' => 'block_feature', 'x' => -561, 'y' => 60, 'content' => [
+                    'icon' => 'chart-line', 'title' => 'Player Analytics',
+                    'body' => 'Deep analysis of your season replays: where and how you die, time spent, performance ahead or behind, habit coaching, and a replay viewer for every game. Alpha: try it free, then keep it with Patreon or any paid API plan.',
+                    'buttons' => [['text' => 'Open Analytics', 'href' => '/Analytics']],
+                ]],
+                ['type' => 'block_feature', 'x' => -173, 'y' => 60, 'content' => [
+                    'icon' => 'globe', 'title' => 'Global Stats',
+                    'body' => 'Variety of Heroes of the Storm stats, including global stats for heroes, talent stats, overall stats, builds, compositions, draft, matchups, and more.',
+                    'buttons' => [['text' => 'Hero Stats', 'href' => '/Global/Hero'], ['text' => 'Talent Stats', 'href' => '/Global/Talents']],
+                ]],
+                ['type' => 'block_feature', 'x' => 216, 'y' => 60, 'content' => [
+                    'icon' => 'grip', 'title' => 'Drafter',
+                    'body' => 'Get ban and pick suggestions at every step of a Storm League draft, based on how often heroes are taken at that point, their win rates and bans, and the team compositions they fit into.',
+                    'buttons' => [['text' => 'Drafter', 'href' => '/Drafter']],
+                ]],
+                ['type' => 'block_feature', 'x' => 605, 'y' => 60, 'content' => [
+                    'icon' => 'list-ol', 'title' => 'Leaderboards',
+                    'body' => 'View leaderboards based on Player, Hero, or Role using Heroes Profile Rating, real in-game Storm League ranks, and the Match Prediction game. Get talent builds, and navigate directly to player\'s profiles.',
+                    'buttons' => [['text' => 'View Leaderboards', 'href' => '/Global/Leaderboard']],
+                ]],
+                ['type' => 'text', 'x' => -954, 'y' => 532, 'width' => 1910, 'height' => 26, 'content' => [
+                    'text' => 'Heroes Profile uses data from the Heroes Profile API, a Heroes of the Storm replay database built from user-uploaded replays. So far, Heroes Profile has pulled {Total replays} replays into its dataset, up to and including patch {Latest patch} and games played through {Latest game}.',
+                    'values' => [['name' => 'Total replays', 'site' => 'replays'], ['name' => 'Latest patch', 'site' => 'patch'], ['name' => 'Latest game', 'site' => 'last_game']],
+                    'color' => 'white', 'size' => 'sm',
+                ]],
+                ['type' => 'text', 'x' => -954, 'y' => 561, 'width' => 1910, 'height' => 26, 'content' => [
+                    'text' => 'For more information on the Heroes Profile API, visit https://www.heroesprofile.com/Api', 'color' => 'white', 'size' => 'sm',
+                ]],
+            ],
+            'arrows' => [],
+        ],
         'ngs_season' => [
             'title' => 'NGS Season', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Esports',
             'description' => 'The newest NGS season\'s standings, teams and hero stats.',
@@ -566,10 +1090,19 @@ return [
         ],
     ],
 
+    // The site's own values a note's text can hold; the rest come from recipe cards on the board
+    'note_values' => ['replays' => 'Total replays', 'patch' => 'Latest patch', 'last_game' => 'Latest game'],
+
+    // A feature card's icons (fa-*)
+    'feature_icons' => ['address-card', 'chart-line', 'globe', 'grip', 'list-ol', 'users', 'user', 'star', 'map', 'house', 'location-dot', 'question'],
+
     // Text sizes in canvas px
     'text_sizes' => ['sm' => 14, 'md' => 18, 'lg' => 24, 'xl' => 32],
 
     'shapes' => ['rect', 'circle', 'diamond'],
+
+    // A background's looks: the page's blue glow, a panel, or the strip under a page
+    'backgrounds' => ['page' => 'Page', 'panel' => 'Panel', 'strip' => 'Strip'],
 
     // Arrows: path, line width in canvas px, and the look a new one starts with
     'arrows' => [
@@ -598,7 +1131,15 @@ return [
             'description' => 'An area to drop cards in: its pickers set every card in it, and one arrow out of it sets cards elsewhere.',
             'width' => 900,
             'height' => 600,
-            'content' => ['text' => 'Group', 'color' => 'teal', 'size' => 'md', 'bold' => true, 'italic' => false, 'align' => 'left'],
+            'content' => ['text' => 'Group', 'fill' => true, 'color' => 'teal', 'size' => 'md', 'bold' => true, 'italic' => false, 'align' => 'left'],
+        ],
+        // Always behind the cards, and takes the ones on it along
+        'background' => [
+            'title' => 'Background', 'page' => 'site_blocks', 'panel' => 'Layout',
+            'description' => 'The site\'s background to lay a page out on. Pick cards first to put it behind them.',
+            'width' => 1200,
+            'height' => 700,
+            'content' => ['look' => 'page'],
         ],
         'shape' => [
             'title' => 'Shape',
@@ -630,6 +1171,45 @@ return [
         'block_stat' => [
             'title' => 'Stat Box', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Pieces', 'width' => 240, 'height' => null,
             'content' => ['title' => 'Stat', 'value' => '0', 'caption' => ''],
+        ],
+        // The home page's pieces
+        'block_nav' => [
+            'title' => 'Site Nav', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Layout', 'width' => 2560, 'height' => null,
+            'content' => [],
+        ],
+        'block_title' => [
+            'title' => 'Heroes Profile Title', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Home Page', 'width' => 1082, 'height' => null,
+            'content' => [],
+        ],
+        'block_ticker' => [
+            'title' => 'Replays Uploaded', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Home Page', 'width' => 500, 'height' => null,
+            'content' => [],
+        ],
+        'block_search' => [
+            'title' => 'Player Search', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Home Page', 'width' => 345, 'height' => null,
+            'content' => ['button' => false],
+        ],
+        'block_feature' => [
+            // All one height, so a row of them has its buttons level
+            'title' => 'Feature Card', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Home Page', 'width' => 345, 'height' => 364,
+            'content' => ['icon' => 'globe', 'title' => 'Title', 'body' => 'Text', 'buttons' => [['text' => 'Button', 'href' => '']]],
+        ],
+        // The player pages' top: a player and their filters, all passed on by one arrow
+        'block_player_top' => [
+            'title' => 'Player Page Top', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Player Pages', 'width' => 1966, 'height' => null,
+            'outputs' => ['player', 'game_type', 'season', 'dates', 'page_filters'],
+            // From another top, for a page of its own
+            'takes' => ['player'],
+            // No game type: the ones the player pages start on
+            // page: which player page it's the top of (player_pages), none for the profile; more: that page's other filters
+            'content' => ['title' => 'Profile Data', 'player' => null, 'game_type' => null, 'season' => [], 'start_date' => null, 'end_date' => null, 'page' => null, 'more' => []],
+        ],
+        // The same for the global pages
+        'block_global_top' => [
+            'title' => 'Global Page Top', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Global Pages', 'width' => 1966, 'height' => null,
+            'outputs' => ['hero', 'timeframe', 'game_type', 'page_filters'],
+            // page: which one (global_pages); query: its filters, as the page's URL has them
+            'content' => ['page' => 'global_hero_stats', 'query' => '', 'hero' => null, 'ally_enemy' => null],
         ],
         // Pickers: a hero or player that every arrow out of it passes on to the cards it points at
         'block_hero' => [

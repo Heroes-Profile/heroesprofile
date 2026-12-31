@@ -5,24 +5,42 @@ namespace App\Http\Controllers;
 use App\Models\BattlenetDashboardArrow;
 use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
+use App\Models\BattlenetDashboardRecipe;
+use App\Models\BattletagNotAllowedDownloadReplay;
+use App\Services\AnalyticsService;
+use App\Services\GlobalDataService;
+use App\Support\Recipe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 class DashboardController extends Controller
 {
-    private const MAX_CARDS = 50;
+    private const MAX_CARDS = 300;
 
-    private const MAX_BOARDS = 20;
+    // Cards on a board that load wherever they are
+    private const MAX_AUTO = 20;
+
+    private const MAX_BOARDS = 4;
+
+    // With Patreon or a paid API plan
+    private const MAX_BOARDS_SUBSCRIBED = 10;
 
     private const MAX_SPOTS = 30;
 
     private const MAX_ARROWS = 200;
+
+    private const MAX_RECIPES = 50;
+
+    // Live values in one note
+    private const MAX_VALUES = 20;
 
     private const SIDES = ['top', 'right', 'bottom', 'left'];
 
@@ -33,7 +51,7 @@ class DashboardController extends Controller
     private const SUBJECT_LISTS = ['player' => 'players', 'hero' => 'heroes', 'map' => 'maps', 'role' => 'roles'];
 
     // Canvas px either way from the origin; well past any real board
-    private const MAX_OFFSET = 100000;
+    private const MAX_OFFSET = 200000;
 
     private const MIN_WIDTH = 40;
 
@@ -41,7 +59,11 @@ class DashboardController extends Controller
 
     private const MAX_TEXT = 5000;
 
-    private const MAX_WIDTH = 4000;
+    // A global page's filters, as its URL has them
+    private const MAX_QUERY = 2000;
+
+    // Room for the site boards' areas round whole pages; the columns are smallint
+    private const MAX_WIDTH = 32000;
 
     public function show(Request $request): View
     {
@@ -50,11 +72,16 @@ class DashboardController extends Controller
         $boards = $accountId ? $this->boardsFor($accountId) : collect();
         $board = $boards->firstWhere('board_id', (int) $request->query('board')) ?? $boards->first();
 
-        return $this->page($board, $boards, false, Auth::user() ? [
+        return $this->page($board, $boards, false, $this->ownPlayer());
+    }
+
+    private function ownPlayer(): ?array
+    {
+        return Auth::user() ? [
             'battletag' => explode('#', Auth::user()->battletag)[0],
             'blizz_id' => (int) Auth::user()->blizz_id,
             'region' => (int) Auth::user()->region,
-        ] : null);
+        ] : null;
     }
 
     // A board shared read-only: anyone with the link, no login
@@ -68,6 +95,160 @@ class DashboardController extends Controller
         return $this->page($board, collect([$board]), true, null, $ownerViewing);
     }
 
+    // One of config/site_dashboard.php's boards; no one's board, so nothing is in the database
+    private function siteBoard(string $key): array
+    {
+        $cards = [];
+        $arrows = [];
+        $spots = [];
+        $ownPlayer = $this->ownPlayer();
+        foreach (config("site_dashboard.$key.pages") as $name => $page) {
+            $blueprint = config('dashboard.blueprints.'.$name);
+            $first = count($cards) + 1;
+            $top = null;
+            foreach ($blueprint['cards'] as $entry) {
+                $item = config('dashboard.items.'.$entry['type']);
+                $type = $item ?? config('dashboard.cards.'.$entry['type']);
+                $cards[] = [
+                    'id' => count($cards) + 1,
+                    'card_type' => $entry['type'],
+                    'position' => count($cards),
+                    'x' => $page['x'] + $entry['x'],
+                    'y' => $page['y'] + $entry['y'],
+                    'width' => $entry['width'] ?? $type['width'] ?? $type['default_width'],
+                    'height' => $entry['height'] ?? $type['height'] ?? null,
+                    'opacity' => 100,
+                    'scale' => 100,
+                    'load_mode' => 'smart',
+                    'filters' => $item ? (object) [] : (object) array_merge($type['default_filters'] ?? [], $entry['filters'] ?? []),
+                    // The profile opens on the viewer's own account, and the other player pages follow it
+                    'content' => $item ? array_merge($item['content'], $entry['content'] ?? [], $entry['type'] === 'block_player_top' && empty($entry['content']['page']) ? ['player' => $ownPlayer] : []) : null,
+                ];
+                if (in_array($entry['type'], ['block_player_top', 'block_global_top'], true)) {
+                    $top = count($cards);
+                }
+            }
+            // A page with no top of its own: the card links to it are about
+            if ($top === null && isset($page['top'])) {
+                $top = $first + $page['top'];
+            }
+            foreach ($blueprint['arrows'] as $arrow) {
+                [$from, $to, $pass] = $arrow;
+                $back = $blueprint['cards'][$from]['x'] > $blueprint['cards'][$to]['x'];
+                $arrows[] = [
+                    'id' => count($arrows) + 1,
+                    'source' => ['card_id' => $first + $from, 'side' => $arrow[3][0] ?? ($back ? 'left' : 'right')],
+                    'target' => ['card_id' => $first + $to, 'side' => $arrow[3][1] ?? ($back ? 'right' : 'left')],
+                    'label' => null,
+                    'pass' => $pass,
+                    'style' => array_merge(config('dashboard.arrows.style'), $arrow[4] ?? []),
+                ];
+            }
+            $spots[] = ['id' => $name, 'name' => $page['name'], 'path' => $page['path'] ?? null, 'top' => $top, 'box' => [
+                'x' => $page['x'] - $page['width'] / 2,
+                'y' => $page['y'] - $page['height'] / 2,
+                'width' => $page['width'],
+                'height' => $page['view'] ?? $page['height'],
+            ]];
+            // Its cards that are pages of their own (Analytics' sections)
+            foreach ($page['parts'] ?? [] as $index => $part) {
+                $card = $cards[$first + $index - 1];
+                $spots[] = ['id' => $name.'_'.$index, 'part' => true, 'name' => $part['name'], 'path' => $part['path'], 'top' => $top, 'box' => [
+                    'x' => $card['x'] - 87, 'y' => $card['y'] - 60, 'width' => $card['width'] + 174, 'height' => $page['view'] ?? $page['height'],
+                ]];
+            }
+        }
+
+        $style = array_merge(config('dashboard.arrows.style'), ['color' => 'teal', 'width' => 'lg']);
+        $tops = array_column($spots, 'top', 'id');
+        $follow = config("site_dashboard.$key.follow", []);
+        foreach (array_slice($follow, 1) as $index => $name) {
+            $arrows[] = [
+                'id' => count($arrows) + 1,
+                'source' => ['card_id' => $tops[$follow[$index]], 'side' => 'right'],
+                'target' => ['card_id' => $tops[$name], 'side' => 'left'],
+                'label' => null,
+                'pass' => 'group',
+                'style' => $style,
+            ];
+        }
+        foreach (config("site_dashboard.$key.groups", []) as $group) {
+            $cards[] = [
+                'id' => count($cards) + 1,
+                'card_type' => 'group',
+                'position' => count($cards),
+                'x' => $group['x'],
+                'y' => $group['y'],
+                'width' => $group['width'],
+                'height' => $group['height'],
+                'opacity' => 100,
+                'scale' => 100,
+                'load_mode' => 'smart',
+                'filters' => (object) [],
+                'content' => array_merge(config('dashboard.items.group.content'), ['text' => $group['name'], 'fill' => false]),
+            ];
+        }
+
+        return ['name' => config("site_dashboard.$key.name"), 'cards' => $cards, 'arrows' => $arrows, 'spots' => $spots];
+    }
+
+    public function site(Request $request): View
+    {
+        $boards = config('site_dashboard');
+        $board = $request->query('board');
+        $board = is_string($board) && isset($boards[$board]) ? $board : array_key_first($boards);
+        $site = $this->siteBoard($board);
+
+        return $this->page(null, collect(), true, null, false)->with([
+            'board' => ['id' => $board, 'site' => true, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'share_token' => null, 'view_token' => null],
+            'boards' => collect($boards)->map(fn ($item, $key) => ['id' => $key, 'name' => $item['name']])->values()->all(),
+            'cards' => $site['cards'],
+            'arrows' => $site['arrows'],
+            // The site's pages have the nav at their top
+            'hideNav' => $board === 'manual',
+        ]);
+    }
+
+    // A site board as one of the account's own, theirs to change
+    public function copySite(string $board): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+        if ($full = $this->boardsFull($accountId)) {
+            return $full;
+        }
+
+        $site = $this->siteBoard($board);
+        $copy = DB::connection('heroesprofile')->transaction(function () use ($accountId, $site) {
+            $copy = $this->newBoard($accountId, $site['name']);
+            $ids = [];
+            foreach ($site['cards'] as $entry) {
+                $filters = (array) $entry['filters'];
+                $card = new BattlenetDashboardCard(array_merge($entry, ['filters' => $filters ?: null]));
+                $card->battlenet_accounts_id = $accountId;
+                $card->board_id = $copy->board_id;
+                $card->save();
+                $ids[$entry['id']] = $card->dashboard_card_id;
+            }
+            foreach ($site['arrows'] as $entry) {
+                $arrow = new BattlenetDashboardArrow(array_merge(
+                    $this->endColumns('source', array_merge($entry['source'], ['card_id' => $ids[$entry['source']['card_id']]])),
+                    $this->endColumns('target', array_merge($entry['target'], ['card_id' => $ids[$entry['target']['card_id']]])),
+                    ['label' => $entry['label'], 'pass' => $entry['pass'], 'style' => $entry['style']],
+                ));
+                $arrow->battlenet_accounts_id = $accountId;
+                $arrow->board_id = $copy->board_id;
+                $arrow->save();
+            }
+
+            return $copy;
+        });
+
+        return response()->json(['status' => 'success', 'board' => $this->boardData($copy, true)]);
+    }
+
     private function page(?BattlenetDashboardBoard $board, $boards, bool $readonly, ?array $ownPlayer, bool $showAnalytics = true): View
     {
         return view('Dashboard.dashboard')->with([
@@ -79,6 +260,13 @@ class DashboardController extends Controller
             'showAnalytics' => $showAnalytics,
             'cards' => $board ? $this->cardsFor($board->board_id) : [],
             'cardTypes' => [
+                'max_boards' => $maxBoards = $readonly ? 0 : $this->maxBoards(),
+                // What a subscription would give, for an account without one
+                'more_boards' => ! $readonly && $maxBoards < self::MAX_BOARDS_SUBSCRIBED ? [
+                    'limit' => self::MAX_BOARDS_SUBSCRIBED,
+                    'patreon_linked' => Auth::user()?->patreonAccount !== null,
+                ] : null,
+                'max_auto' => self::MAX_AUTO,
                 'max_subjects' => config('dashboard.max_subjects'),
                 'groups' => config('dashboard.groups'),
                 'pages' => config('dashboard.pages'),
@@ -87,8 +275,14 @@ class DashboardController extends Controller
                 'colors' => config('dashboard.colors'),
                 'text_sizes' => config('dashboard.text_sizes'),
                 'shapes' => config('dashboard.shapes'),
+                'backgrounds' => config('dashboard.backgrounds'),
                 'arrows' => config('dashboard.arrows'),
                 'blueprints' => config('dashboard.blueprints'),
+                'player_pages' => config('dashboard.player_pages'),
+                'global_pages' => config('dashboard.global_pages'),
+                'note_values' => config('dashboard.note_values'),
+                'feature_icons' => config('dashboard.feature_icons'),
+                'recipes' => Recipe::editorOptions(),
             ],
             'arrows' => $board ? BattlenetDashboardArrow::where('board_id', $board->board_id)
                 ->orderBy('arrow_id')
@@ -102,9 +296,48 @@ class DashboardController extends Controller
             'pageDefaults' => [
                 'timeframe_type' => $this->globalDataService->getDefaultTimeframeType(),
                 'timeframe' => [$this->globalDataService->getDefaultTimeframe()],
+                // Watch and download on the profile's recent matches
+                'matches' => [
+                    'replayViewerAllowed' => Auth::check(),
+                    'analyticsCutover' => config('analytics.cutover'),
+                    'replayDownloadBlocked' => Auth::check() && BattletagNotAllowedDownloadReplay::where('battletag', Auth::user()->battletag)->exists(),
+                ],
+                // Match History's Compact / Expanded choice, and whose games get the Analyze button
+                'match_history' => [
+                    'style' => $this->globalDataService->getPlayerMatchStyle(),
+                    'authenticated' => Auth::check(),
+                    'own' => Auth::check() ? Auth::user()->blizz_id.'/'.Auth::user()->region : null,
+                ],
+                'player_game_types' => $this->globalDataService->getPlayerGameTypeDefault(),
+                'mmr_game_types' => $this->globalDataService->getMMRGameTypeDefault(),
                 'heroes' => $this->globalDataService->getHeroes(),
                 'defaultbuildtype' => $this->globalDataService->getDefaultBuildType(),
                 'advancedfiltering' => $this->globalDataService->getAdvancedFilterShowDefault(),
+                // What the global pages start on, and the account's choices on them
+                'global_pages' => [
+                    'authenticated' => Auth::check(),
+                    'game_types' => $this->globalDataService->getGameTypeDefault('multi'),
+                    'herostatsbanphases' => $this->globalDataService->getHeroStatsBanPhases(),
+                    'talentstatsstyle' => $this->globalDataService->getTalentStatsStyle(),
+                    'talentbuilderstyle' => $this->globalDataService->getTalentBuilderStyle(),
+                    'talentbuilderload' => $this->globalDataService->getTalentBuilderLoad(),
+                    'talentbuilderwinrates' => $this->globalDataService->getTalentBuilderWinRates(),
+                    'leaderboard_game_types' => $this->globalDataService->getGameTypeDefault('single'),
+                    'leaderboard' => [
+                        'defaultseason' => $this->globalDataService->getDefaultSeason(),
+                        'defaultpredictionseason' => (string) $this->globalDataService->getDefaultMatchPredictionSeason(),
+                        'weekssincestart' => $this->globalDataService->getWeeksSinceSeasonStart(),
+                        'matchpredictionweekssincestart' => $this->globalDataService->matchPredictionGetWeeksSinceSeasonStart(),
+                        'leaderboardgroupby' => $this->globalDataService->getLeaderboardGroupBy(),
+                    ],
+                ],
+                // The home page's replays uploaded
+                'replays' => [
+                    'ticker' => $this->globalDataService->getReplayTicker(),
+                    'max' => $this->globalDataService->getMaxReplayId(),
+                    'latest_game' => $this->globalDataService->getLatestGameDate(),
+                    'stale_minutes' => GlobalDataService::PARSING_STALE_MINUTES,
+                ],
             ],
             // Analytics cards draw the Analytics page's own sections, which take these
             'analytics' => [
@@ -114,6 +347,14 @@ class DashboardController extends Controller
             // A new player card starts on the user's own account
             'ownPlayer' => $ownPlayer,
         ]);
+    }
+
+    // Whether a player has the Patreon star beside their name, as their profile page shows it
+    public function flair(Request $request): JsonResponse
+    {
+        $player = $request->validate(['blizz_id' => 'required|integer', 'region' => 'required|integer']);
+
+        return response()->json(['patreon' => (bool) $this->globalDataService->checkIfSiteFlair($player['blizz_id'], $player['region'])]);
     }
 
     public function store(Request $request): JsonResponse
@@ -237,6 +478,11 @@ class DashboardController extends Controller
             }
         }
 
+        if ($request->input('load_mode') === 'auto' && $card->load_mode !== 'auto'
+            && BattlenetDashboardCard::where('board_id', $card->board_id)->where('load_mode', 'auto')->count() >= self::MAX_AUTO) {
+            return response()->json(['status' => 'limit', 'message' => __('This board already has :count cards set to Auto.', ['count' => self::MAX_AUTO])], 422);
+        }
+
         $card->fill($request->only(['opacity', 'scale', 'load_mode', 'filters', 'content']));
         $card->save();
 
@@ -268,23 +514,26 @@ class DashboardController extends Controller
 
         // Only the board's own cards; one added or deleted from another tab doesn't stop the rest from saving
         $boardId = $this->ownBoard($accountId, (int) $request->input('board_id'))->board_id;
-        $ownIds = BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)->where('board_id', $boardId)->pluck('dashboard_card_id')->all();
-        $cards = array_filter($cards, fn ($card) => in_array((int) $card['id'], $ownIds, true));
+        $own = BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)->where('board_id', $boardId)
+            ->get(['dashboard_card_id', 'position', 'x', 'y', 'width', 'height'])->keyBy('dashboard_card_id');
+        $cards = array_filter($cards, fn ($card) => $own->has((int) $card['id']));
 
-        DB::connection('heroesprofile')->transaction(function () use ($accountId, $cards) {
-            foreach (array_values($cards) as $position => $card) {
-                BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)
-                    ->where('dashboard_card_id', (int) $card['id'])
-                    ->update(array_merge([
-                        'position' => $position,
-                        'x' => (int) $card['x'],
-                        'y' => (int) $card['y'],
-                        'width' => (int) $card['width'],
-                    ], isset($card['height']) ? ['height' => (int) $card['height']] : []));
+        // Only what changed is written: a card brought to the front goes past the last position, the rest keep theirs
+        DB::connection('heroesprofile')->transaction(function () use ($own, $cards) {
+            $last = -1;
+            foreach ($cards as $card) {
+                $row = $own[(int) $card['id']];
+                $last = max($last + 1, $row->position);
+                $row->fill(array_merge([
+                    'position' => $last,
+                    'x' => (int) $card['x'],
+                    'y' => (int) $card['y'],
+                    'width' => (int) $card['width'],
+                ], isset($card['height']) ? ['height' => (int) $card['height']] : []))->save();
             }
         });
 
-        return response()->json(['status' => 'success', 'cards' => $this->cardsFor($boardId)]);
+        return response()->json(['status' => 'success', 'cards' => $own->keys()->all()]);
     }
 
     public function destroy(int $cardId): JsonResponse
@@ -503,16 +752,28 @@ class DashboardController extends Controller
             return response()->json(['status' => 'invalid', 'errors' => $validator->errors()], 422);
         }
 
-        $query = BattlenetDashboardBoard::where('battlenet_accounts_id', $accountId);
-        if ($query->count() >= self::MAX_BOARDS) {
-            return response()->json(['status' => 'limit', 'message' => 'You can have at most '.self::MAX_BOARDS.' boards.'], 422);
+        if ($full = $this->boardsFull($accountId)) {
+            return $full;
         }
 
-        $board = new BattlenetDashboardBoard(['name' => trim($request->input('name')), 'position' => ((int) $query->max('position')) + 1]);
+        return response()->json(['status' => 'success', 'board' => $this->boardData($this->newBoard($accountId, trim($request->input('name'))), true)]);
+    }
+
+    private function boardsFull(int $accountId): ?JsonResponse
+    {
+        $limit = $this->maxBoards();
+
+        return BattlenetDashboardBoard::where('battlenet_accounts_id', $accountId)->count() >= $limit
+            ? response()->json(['status' => 'limit', 'message' => "You can have at most $limit boards."], 422) : null;
+    }
+
+    private function newBoard(int $accountId, string $name): BattlenetDashboardBoard
+    {
+        $board = new BattlenetDashboardBoard(['name' => $name, 'position' => ((int) BattlenetDashboardBoard::where('battlenet_accounts_id', $accountId)->max('position')) + 1]);
         $board->battlenet_accounts_id = $accountId;
         $board->save();
 
-        return response()->json(['status' => 'success', 'board' => $this->boardData($board, true)]);
+        return $board;
     }
 
     // Its name, home view or saved spots
@@ -625,6 +886,99 @@ class DashboardController extends Controller
         return response()->json(['status' => 'success', 'board' => $this->boardData($board, true)]);
     }
 
+    // The recipes an account has saved by name. A card keeps a copy, so changing or deleting one here changes no card
+    public function recipes(): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+
+        $recipes = BattlenetDashboardRecipe::where('battlenet_accounts_id', $accountId)->orderBy('name')->orderBy('recipe_id')->get();
+
+        return response()->json(['status' => 'success', 'recipes' => $recipes->map(fn ($recipe) => $this->recipeData($recipe))->all()]);
+    }
+
+    public function storeRecipe(Request $request): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+        $forPlayer = $request->boolean('for_player');
+        if ($error = $this->savedRecipeError($request, $forPlayer)) {
+            return response()->json(['status' => 'invalid', 'message' => __($error)], 422);
+        }
+
+        $names = BattlenetDashboardRecipe::where('battlenet_accounts_id', $accountId)->pluck('name')->map(fn ($name) => mb_strtolower($name))->all();
+        if (count($names) >= self::MAX_RECIPES) {
+            return response()->json(['status' => 'limit', 'message' => __('You can save up to :count recipes.', ['count' => self::MAX_RECIPES])], 422);
+        }
+
+        // One copied from a shared board can have the name of one they have
+        $given = $name = trim($request->input('name'));
+        for ($number = 2; in_array(mb_strtolower($name), $names, true); $number++) {
+            $name = mb_substr($given, 0, 56).' '.$number;
+        }
+
+        $recipe = new BattlenetDashboardRecipe(['name' => $name, 'for_player' => $forPlayer, 'recipe' => Arr::except($request->input('recipe'), 'name')]);
+        $recipe->battlenet_accounts_id = $accountId;
+        $recipe->save();
+
+        return response()->json(['status' => 'success', 'recipe' => $this->recipeData($recipe)]);
+    }
+
+    // New steps under the same name
+    public function updateRecipe(Request $request, int $recipeId): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+
+        $recipe = $this->ownRecipe($accountId, $recipeId);
+        if ($error = $this->savedRecipeError($request, $recipe->for_player)) {
+            return response()->json(['status' => 'invalid', 'message' => __($error)], 422);
+        }
+        $recipe->recipe = Arr::except($request->input('recipe'), 'name');
+        $recipe->save();
+
+        return response()->json(['status' => 'success', 'recipe' => $this->recipeData($recipe)]);
+    }
+
+    public function destroyRecipe(int $recipeId): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+
+        $this->ownRecipe($accountId, $recipeId)->delete();
+
+        return response()->json(['status' => 'success']);
+    }
+
+    // Checked as on a card with a hero picked; the card it's used on checks it again
+    private function savedRecipeError(Request $request, bool $forPlayer): ?string
+    {
+        $name = $request->input('name');
+        if (! is_string($name) || trim($name) === '' || mb_strlen(trim($name)) > 60) {
+            return 'A saved recipe needs a name of up to 60 characters.';
+        }
+
+        return $this->recipeError($request->input('recipe'), true, $forPlayer);
+    }
+
+    private function ownRecipe(int $accountId, int $recipeId): BattlenetDashboardRecipe
+    {
+        return BattlenetDashboardRecipe::where('battlenet_accounts_id', $accountId)->where('recipe_id', $recipeId)->firstOrFail();
+    }
+
+    private function recipeData(BattlenetDashboardRecipe $recipe): array
+    {
+        return ['id' => $recipe->recipe_id, 'name' => $recipe->name, 'for_player' => $recipe->for_player, 'recipe' => $recipe->recipe];
+    }
+
     // The account's boards in order; a first one is made, holding any cards and arrows saved before boards existed
     private function boardsFor(int $accountId)
     {
@@ -654,10 +1008,20 @@ class DashboardController extends Controller
             'home' => $board->home,
             'spots' => $board->spots ?? [],
             'share_token' => $owner ? $board->share_token : null,
+            // What a shared board's recipe cards run with
+            'view_token' => $owner ? null : $board->share_token,
         ];
     }
 
     // Always the logged-in account; never an id from the request
+    // A lapsed subscription keeps the boards it has; only adding stops
+    private function maxBoards(): int
+    {
+        $user = Auth::user();
+
+        return $user && app(AnalyticsService::class)->isSubscriber($user) ? self::MAX_BOARDS_SUBSCRIBED : self::MAX_BOARDS;
+    }
+
     private function accountId(): ?int
     {
         return Auth::user()?->battlenet_accounts_id;
@@ -670,7 +1034,7 @@ class DashboardController extends Controller
         $subjectKey = ($type['subject'] ?? 'none') === 'none' ? null : (self::SUBJECT_LISTS[$type['subject']] ?? 'players');
         // A players card on picked heroes, maps or roles (the combined stats query) also lists those
         $groupKey = self::SUBJECT_LISTS[$type['group'] ?? ''] ?? null;
-        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'show_options'], isset($type['layouts']) ? ['layout', 'picks'] : []);
+        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'show_options'], ! empty($type['frameless']) ? ['bare'] : [], isset($type['layouts']) ? ['layout', 'picks'] : [], $type['kind'] === 'recipe' ? ['recipe'] : []);
 
         if ($unknown = array_diff(array_keys($filters), $allowed)) {
             return 'Unknown filter: '.implode(', ', $unknown).'.';
@@ -685,6 +1049,9 @@ class DashboardController extends Controller
         if (! is_bool($filters['show_options'] ?? false)) {
             return 'The options setting is not valid.';
         }
+        if (! is_bool($filters['bare'] ?? false)) {
+            return 'The frame setting is not valid.';
+        }
         // The Talent Picker's own: rows or columns, and the talents picked on it
         if (isset($filters['layout']) && ! in_array($filters['layout'], $type['layouts'], true)) {
             return 'The layout is not valid.';
@@ -692,7 +1059,10 @@ class DashboardController extends Controller
         if (isset($filters['picks']) && ! $this->arePicks($filters['picks'])) {
             return 'The talents picked are not valid.';
         }
-        unset($filters['arrow'], $filters['show_options'], $filters['layout'], $filters['picks']);
+        if ($type['kind'] === 'recipe' && $error = $this->recipeError($filters['recipe'] ?? null, ! empty($filters['hero']) || in_array('hero', $arrow, true), in_array('player', $type['filters'], true))) {
+            return $error;
+        }
+        unset($filters['arrow'], $filters['show_options'], $filters['bare'], $filters['layout'], $filters['picks'], $filters['recipe']);
         $fromArrow = fn (?string $key) => $key && in_array($key, $arrow, true) && empty($filters[$key]);
 
         if ($subjectKey) {
@@ -714,7 +1084,7 @@ class DashboardController extends Controller
 
         // The one player a hero, map or role card is about
         if (array_key_exists('player', $filters)) {
-            if (! $this->isPlayer($filters['player'])) {
+            if (! Recipe::isPlayer($filters['player'])) {
                 return 'The player in this card is not valid.';
             }
             unset($filters['player']);
@@ -726,13 +1096,84 @@ class DashboardController extends Controller
                 return "Filter {$key} is not a valid list.";
             }
             foreach ($values as $item) {
-                if (! (is_null($item) || is_bool($item) || is_int($item) || is_float($item) || (is_string($item) && mb_strlen($item) <= 255))) {
+                if (! (is_null($item) || is_bool($item) || is_int($item) || is_float($item) || (is_string($item) && mb_strlen($item) <= ($key === 'page_query' ? self::MAX_QUERY : 255)))) {
                     return "Filter {$key} has an invalid value.";
                 }
             }
         }
 
         return null;
+    }
+
+    // How a recipe's rows are drawn: as a list or grid, and each one's rows of pieces unless it's the starting design.
+    // The page leaves out a piece whose column or grouping is gone
+    private function isRecipeDesign(mixed $design): bool
+    {
+        if (! is_array($design) || array_diff(array_keys($design), ['as', 'rows']) || ! in_array($design['as'] ?? null, ['list', 'grid'], true)) {
+            return false;
+        }
+        $rows = $design['rows'] ?? [];
+        if (! is_array($rows) || ! array_is_list($rows) || count($rows) > config('recipes.max_design_rows') || array_filter($rows, fn ($row) => ! is_array($row) || ! array_is_list($row))) {
+            return false;
+        }
+        $pieces = array_merge([], ...$rows);
+
+        return count($pieces) <= config('recipes.max_design_pieces') && collect($pieces)->every(function ($piece) {
+            $kind = is_array($piece) ? $piece['piece'] ?? null : null;
+            $fields = match ($kind) {
+                'picture' => ['of'],
+                'name' => ['of', 'size'],
+                'talents' => [],
+                'bar' => ['column'],
+                'number' => ['column', 'size'],
+                'text' => ['text', 'size'],
+                default => null,
+            };
+
+            return $fields !== null && ! array_diff(array_keys($piece), ['piece', ...$fields])
+                && (! in_array('of', $fields, true) || (is_string($piece['of'] ?? null) && isset(config('recipes.groups')[$piece['of']])))
+                && (! in_array('column', $fields, true) || (is_string($piece['column'] ?? null) && $this->isRecipeColumn($piece['column'])))
+                && ($kind !== 'text' || (is_string($piece['text'] ?? null) && mb_strlen($piece['text']) <= 200))
+                && in_array($piece['size'] ?? 'md', ['sm', 'md', 'lg'], true);
+        });
+    }
+
+    // A recipe card's name, how it shows, and the steps App\Support\Recipe takes
+    private function recipeError(mixed $recipe, bool $oneHero, bool $player): ?string
+    {
+        if (! is_array($recipe) || array_diff(array_keys($recipe), ['name', 'show', 'steps', 'min_games', 'value', 'across', 'compare', 'design']) || strlen(json_encode($recipe)) > self::MAX_TEXT) {
+            return 'The recipe is not valid.';
+        }
+        if (! is_string($recipe['name'] ?? '') || mb_strlen($recipe['name'] ?? '') > 60) {
+            return 'A recipe\'s name is up to 60 characters.';
+        }
+        if (! in_array($recipe['show'] ?? null, ['builds', 'table', 'number', 'bars', 'lines', 'heatmap', 'scatter', 'design'], true)) {
+            return 'Pick how the recipe shows.';
+        }
+        // The columns a chart draws
+        foreach (['value', 'across'] as $axis) {
+            if (isset($recipe[$axis]) && (! is_string($recipe[$axis]) || ! $this->isRecipeColumn($recipe[$axis]))) {
+                return 'Pick what the chart draws.';
+            }
+        }
+
+        if (isset($recipe['design']) && ! $this->isRecipeDesign($recipe['design'])) {
+            return 'The card\'s design is not valid.';
+        }
+
+        try {
+            new Recipe($recipe, $oneHero, $player);
+        } catch (InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    // One it can work out, calculate or compare
+    private function isRecipeColumn(string $key): bool
+    {
+        return Recipe::isMath($key) || isset(config('recipes.columns')[preg_replace('/^(other|diff)_/', '', $key)]);
     }
 
     // { hero, talents: { level: talent_id } }
@@ -753,9 +1194,17 @@ class DashboardController extends Controller
             return $this->blockError($kind, $content);
         }
 
-        $allowed = ['text', 'color', 'size', 'bold', 'italic', 'align'];
+        if ($kind === 'background') {
+            return is_array($content) && array_keys($content) === ['look'] && is_string($content['look']) && isset(config('dashboard.backgrounds')[$content['look']])
+                ? null : 'Pick one of the backgrounds.';
+        }
+
+        $allowed = ['text', 'color', 'size', 'bold', 'italic', 'align', 'values'];
         if ($kind === 'shape') {
             $allowed[] = 'shape';
+        }
+        if ($kind === 'group') {
+            $allowed[] = 'fill';
         }
         if (! is_array($content) || array_diff(array_keys($content), $allowed)) {
             return 'This item has settings it does not take.';
@@ -763,6 +1212,9 @@ class DashboardController extends Controller
 
         if (isset($content['text']) && (! is_string($content['text']) || mb_strlen($content['text']) > self::MAX_TEXT)) {
             return 'The text is at most '.self::MAX_TEXT.' characters.';
+        }
+        if (isset($content['values']) && $error = $this->valuesError($content['values'])) {
+            return $error;
         }
         if (isset($content['color']) && ! array_key_exists($content['color'], config('dashboard.colors'))) {
             return 'Pick one of the colours.';
@@ -776,9 +1228,42 @@ class DashboardController extends Controller
         if (isset($content['shape']) && ! in_array($content['shape'], config('dashboard.shapes'), true)) {
             return 'Pick one of the shapes.';
         }
-        foreach (['bold', 'italic'] as $key) {
+        foreach (['bold', 'italic', 'fill'] as $key) {
             if (isset($content[$key]) && ! is_bool($content[$key])) {
                 return 'The text style is not valid.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The live values in an item's text, where it has {name}: one of the site's (site), or the first row of a recipe card on
+     * the board (card, column). A card that's gone or someone else's only shows as empty: shared boards run their own cards
+     */
+    private function valuesError(mixed $values): ?string
+    {
+        if (! is_array($values) || ! array_is_list($values) || count($values) > self::MAX_VALUES) {
+            return 'A note holds up to '.self::MAX_VALUES.' values.';
+        }
+
+        foreach ($values as $value) {
+            $name = is_array($value) ? $value['name'] ?? null : null;
+            if (! is_string($name) || $name === '' || mb_strlen($name) > 100) {
+                return 'A value in this note is not valid.';
+            }
+            unset($value['name']);
+
+            $keys = array_keys($value);
+            sort($keys);
+            $fits = match ($keys) {
+                ['site'] => is_string($value['site']) && array_key_exists($value['site'], config('dashboard.note_values')),
+                ['card', 'column'] => is_int($value['card']) && $value['card'] >= 0 && is_string($value['column'])
+                    && (isset(config('recipes.groups')[$value['column']]) || $this->isRecipeColumn($value['column'])),
+                default => false,
+            };
+            if (! $fits) {
+                return 'A value in this note is not valid.';
             }
         }
 
@@ -796,8 +1281,12 @@ class DashboardController extends Controller
             'block_tabs' => ['tabs'],
             'block_stat' => ['title', 'value', 'caption'],
             'block_button' => ['text', 'href', 'color'],
+            'block_search' => ['button'],
+            'block_feature' => ['icon', 'title', 'body', 'buttons'],
             'block_hero' => ['hero'],
             'block_player' => ['player'],
+            'block_player_top' => ['title', 'player', 'game_type', 'season', 'start_date', 'end_date', 'page', 'more'],
+            'block_global_top' => ['page', 'query', 'hero', 'ally_enemy'],
             'block_timeframe' => ['timeframe', 'timeframe_type'],
             'block_game_type' => ['game_type'],
             'block_map' => ['maps'],
@@ -806,6 +1295,10 @@ class DashboardController extends Controller
         if (! is_array($content) || array_diff(array_keys($content), $keys)) {
             return 'This block has settings it does not take.';
         }
+
+        $isGameTypes = fn ($gameTypes) => is_array($gameTypes) && array_is_list($gameTypes) && count($gameTypes) <= 10
+            && collect($gameTypes)->every(fn ($gameType) => is_string($gameType) && preg_match('/^[a-z]{1,10}$/', $gameType));
+        $link = fn ($href) => $text($href, 300) && ($href === null || $href === '' || preg_match('#^(https?://|/)#i', $href));
 
         switch ($kind) {
             case 'block_table':
@@ -843,7 +1336,31 @@ class DashboardController extends Controller
             case 'block_hero':
                 return $text($content['hero'] ?? '', 100) ? null : 'The hero is not valid.';
             case 'block_player':
-                return ($content['player'] ?? null) === null || $this->isPlayer($content['player']) ? null : 'The player is not valid.';
+                return ($content['player'] ?? null) === null || Recipe::isPlayer($content['player']) ? null : 'The player is not valid.';
+            case 'block_player_top':
+                $dates = [$content['start_date'] ?? null, $content['end_date'] ?? null];
+                $seasons = $content['season'] ?? [];
+                $page = $content['page'] ?? null;
+                $more = $content['more'] ?? [];
+                if ($page !== null && (! is_string($page) || ! config("dashboard.player_pages.$page"))) {
+                    return 'The page is not valid.';
+                }
+                // That page's other filters: a value or a list each
+                if (! is_array($more) || array_diff(array_keys($more), config("dashboard.player_pages.$page.filters") ?? [])
+                    || collect($more)->contains(fn ($value) => ! collect(is_array($value) ? $value : [$value])->every(fn ($item) => $item === null || is_int($item) || (is_string($item) && mb_strlen($item) <= 100)) || (is_array($value) && (! array_is_list($value) || count($value) > 100)))) {
+                    return 'The player or filters are not valid.';
+                }
+
+                return $text($content['title'] ?? '', 100)
+                    && (($content['player'] ?? null) === null || Recipe::isPlayer($content['player']))
+                    && $isGameTypes($content['game_type'] ?? [])
+                    && is_array($seasons) && array_is_list($seasons) && count($seasons) <= 100 && collect($seasons)->every(fn ($season) => is_int($season))
+                    && collect($dates)->every(fn ($date) => $date === null || (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)))
+                    ? null : 'The player or filters are not valid.';
+            case 'block_global_top':
+                return is_string($content['page'] ?? null) && config('dashboard.global_pages.'.$content['page'])
+                    && $text($content['query'] ?? '', self::MAX_QUERY) && $text($content['hero'] ?? '', 100) && $text($content['ally_enemy'] ?? '', 100)
+                    ? null : 'The page or its filters are not valid.';
             case 'block_timeframe':
                 $timeframes = $content['timeframe'] ?? [];
 
@@ -852,11 +1369,7 @@ class DashboardController extends Controller
                     && in_array($content['timeframe_type'] ?? null, [null, 'major', 'major_grouped', 'minor'], true)
                     ? null : 'The timeframes are not valid.';
             case 'block_game_type':
-                $gameTypes = $content['game_type'] ?? [];
-
-                return is_array($gameTypes) && array_is_list($gameTypes) && count($gameTypes) <= 10
-                    && collect($gameTypes)->every(fn ($gameType) => is_string($gameType) && preg_match('/^[a-z]{1,10}$/', $gameType))
-                    ? null : 'The game types are not valid.';
+                return $isGameTypes($content['game_type'] ?? []) ? null : 'The game types are not valid.';
             case 'block_map':
             case 'block_role':
                 $key = $kind === 'block_map' ? 'maps' : 'roles';
@@ -866,11 +1379,22 @@ class DashboardController extends Controller
                     && collect($names)->every(fn ($name) => is_string($name) && $name !== '' && mb_strlen($name) <= 100)
                     ? null : "The {$key} are not valid.";
             case 'block_button':
-                $href = $content['href'] ?? '';
-                if (! $text($content['text'] ?? '', 60) || ! $text($href, 300)
-                    || ($href !== '' && ! preg_match('#^(https?://|/)#i', $href))
+                if (! $text($content['text'] ?? '', 60) || ! $link($content['href'] ?? '')
                     || ! in_array($content['color'] ?? 'teal', ['teal', 'blue', 'red'], true)) {
                     return 'A button is up to 60 characters, linking to a web address or a page of the site.';
+                }
+
+                return null;
+            case 'block_search':
+                return is_bool($content['button'] ?? false) ? null : 'The search is a box or a button.';
+            case 'block_feature':
+                $buttons = $content['buttons'] ?? [];
+                if (! in_array($content['icon'] ?? null, config('dashboard.feature_icons'), true) || ! $text($content['title'] ?? '', 100) || ! $text($content['body'] ?? '', 500)) {
+                    return 'A feature card is an icon, a title of up to 100 characters and up to 500 characters of text.';
+                }
+                if (! is_array($buttons) || ! array_is_list($buttons) || count($buttons) > 2
+                    || ! collect($buttons)->every(fn ($button) => is_array($button) && ! array_diff(array_keys($button), ['text', 'href']) && $text($button['text'] ?? '', 60) && $link($button['href'] ?? ''))) {
+                    return 'A feature card has up to 2 buttons, linking to a web address or a page of the site.';
                 }
 
                 return null;
@@ -902,7 +1426,7 @@ class DashboardController extends Controller
         foreach ($subjects as $subject) {
             // A hero, map or role is its name; a player is { battletag, blizz_id, region }
             $valid = $kind === 'player'
-                ? $this->isPlayer($subject)
+                ? Recipe::isPlayer($subject)
                 : is_string($subject) && $subject !== '' && mb_strlen($subject) <= 100;
             if (! $valid) {
                 return "A {$kind} in this card is not valid.";
@@ -913,14 +1437,6 @@ class DashboardController extends Controller
     }
 
     // { battletag, blizz_id, region }, nothing else
-    private function isPlayer(mixed $player): bool
-    {
-        return is_array($player) && ! array_diff(array_keys($player), ['battletag', 'blizz_id', 'region']) && count($player) === 3
-            && is_string($player['battletag']) && $player['battletag'] !== '' && mb_strlen($player['battletag']) <= 100
-            && filter_var($player['blizz_id'], FILTER_VALIDATE_INT) !== false
-            && filter_var($player['region'], FILTER_VALIDATE_INT) !== false;
-    }
-
     private function ownCard(int $accountId, int $cardId): BattlenetDashboardCard
     {
         return BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <page-heading  :heading="'Match History'" :battletag="battletag" :region="region" :blizzid="blizzid" :regionstring="regionsmap[region]" :isPatreon="isPatreon" :isOwner="isOwner"></page-heading>
       </template>
@@ -106,8 +106,10 @@ import { toRaw } from 'vue';
 import moment from 'moment-timezone';
 import Cookies from 'js-cookie';
 
+import pageBody from '../../utils/pageBody';
 export default {
   name: 'PlayerMatchHistory',
+  mixins: [pageBody],
   components: {
   },
   props: {
@@ -235,7 +237,7 @@ export default {
       const source = this.$axios.CancelToken.source();
       this.cancelTokenSource = source;
       try{
-        const response = await this.$globalAsyncPost("/api/v2/player/match/history", {
+        const response = await this.pagePost("/api/v2/player/match/history", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,

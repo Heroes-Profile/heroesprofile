@@ -1,6 +1,25 @@
 <template>
-  <!-- One of the profile page's panels for the card's player, drawn as the profile draws it -->
-  <panel-box :title="cardType.title" :subtitle="options" :loading="loading">
+  <!-- One of the profile page's panels for the card's player. With no frame it's the page's own card and nothing else -->
+  <template v-if="card.filters.bare">
+    <player-real-rank v-if="section === 'sl_rank'" :key="profileUrl" class="flex-1" :blizzid="player.blizz_id" :region="player.region"></player-real-rank>
+    <player-overview-card v-else-if="data && section === 'overview'" class="flex-1" :data="data" :battletag="player.battletag" :blizzid="player.blizz_id" :region="player.region" :real-rank="realRank" :regionsmap="regionsmap"></player-overview-card>
+    <player-roles-panel v-else-if="data && section === 'roles'" class="flex-1" :data="data" :profile-url="profileUrl"></player-roles-panel>
+    <player-party-size-panel v-else-if="data && section === 'party'" class="flex-1" :data="data" link-text="Party Stats" :link-href="profileUrl + '/Party'"></player-party-size-panel>
+    <player-mmr-panel v-else-if="data && section === 'mmr'" class="flex-1" :data="data" :link-href="profileUrl + '/MMR'"></player-mmr-panel>
+    <player-weekday-panel v-else-if="data && section === 'weekday'" class="flex-1" :data="data" :authenticated="loggedIn"></player-weekday-panel>
+    <panel-box v-else-if="data && section === 'matches' && data.matchData" class="flex-1" :title="$t('Recent Matches')" link-text="Match History" :link-href="profileUrl + '/Match/History'" :divider="false">
+      <div>
+        <game-summary-header></game-summary-header>
+        <game-summary-box v-for="(item, index) in data.matchData" :key="index" :data="item" v-bind="dashboardPageDefaults.matches"></game-summary-box>
+      </div>
+    </panel-box>
+    <!-- Loading, or why there's nothing -->
+    <dashboard-skeleton v-else-if="loading" class="flex-1 [&>*]:flex-1" :card="card" :card-type="cardType"></dashboard-skeleton>
+    <panel-box v-else class="flex-1" :inner="section !== 'matches'">
+      <p class="text-subtext">{{ errorText || $t('No data for this player and filters') }}</p>
+    </panel-box>
+  </template>
+  <panel-box v-else :title="cardType.title" :subtitle="options" :loading="loading">
     <template #right>
       <a class="text-header link-more" :href="profileUrl">{{ player.battletag }} ({{ regionsmap[player.region] }})</a>
     </template>
@@ -9,6 +28,7 @@
     <player-real-rank v-if="section === 'sl_rank'" :blizzid="player.blizz_id" :region="player.region"></player-real-rank>
 
     <p v-else-if="errorText" class="text-subtext">{{ errorText }}</p>
+    <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>
     <p v-else-if="data === ''" class="text-subtext">{{ $t('No data for this player and filters') }}</p>
 
     <template v-else-if="data">
@@ -26,14 +46,7 @@
         <p class="flex flex-wrap items-center gap-2"><span class="text-subtext">{{ $t('Total Time Played:') }}</span><span class="text-header">{{ formatDurationText(data.total_time_played) }}</span></p>
       </template>
 
-      <panel-box v-else-if="section === 'roles'" :inner="true" :title="$t('Role')" link-text="All Roles" :link-href="profileUrl + '/Role'">
-        <div class="flex flex-col gap-3">
-          <div v-for="role in roleWinRates" :key="role.label" class="flex flex-col gap-1.5">
-            <a class="text-header leading-[1.2] w-fit link-more" :href="profileUrl + '/Role/' + role.label">{{ $t(role.label) }}</a>
-            <stat-bar :value="role.value.toFixed(2)" suffix="%" :color="$winRateColor(role.value)"></stat-bar>
-          </div>
-        </div>
-      </panel-box>
+      <player-roles-panel v-else-if="section === 'roles'" :data="data" :profile-url="profileUrl"></player-roles-panel>
 
       <player-party-size-panel v-else-if="section === 'party'" :data="data" link-text="Party Stats" :link-href="profileUrl + '/Party'"></player-party-size-panel>
 
@@ -55,7 +68,7 @@
         <p v-if="!data.matchData || !data.matchData.length" class="text-subtext">{{ $t('No data for this player and filters') }}</p>
         <template v-else>
           <game-summary-header></game-summary-header>
-          <game-summary-box v-for="(item, index) in data.matchData" :key="index" :data="item"></game-summary-box>
+          <game-summary-box v-for="(item, index) in data.matchData" :key="index" :data="item" v-bind="dashboardPageDefaults.matches"></game-summary-box>
           <a class="text-header link-more" :href="profileUrl + '/Match/History'">{{ $t('Match History') }}</a>
         </template>
       </div>
@@ -68,7 +81,7 @@ import { formatDurationText } from '../../utils/formatDuration';
 
 export default {
   name: 'DashboardProfilePanel',
-  inject: ['dashboardFetch', 'regionsmap'],
+  inject: ['dashboardFetch', 'dashboardPageDefaults', 'regionsmap'],
   props: {
     card: { type: Object, required: true },
     // Its chosen options, when it's set to show them
@@ -83,6 +96,9 @@ export default {
       errorText: null,
       // Week Day panel: 'week' or 'hour'
       weekdayView: 'week',
+      // For the overview's badge
+      realRank: null,
+      loggedIn: !!window.loggedIn,
     };
   },
   computed: {
@@ -122,16 +138,6 @@ export default {
         ] },
       ];
     },
-    roleWinRates() {
-      return [
-        { label: 'Bruiser', value: this.data.bruiser_win_rate },
-        { label: 'Healer', value: this.data.healer_win_rate },
-        { label: 'Melee Assassin', value: this.data.melee_assassin_win_rate },
-        { label: 'Ranged Assassin', value: this.data.ranged_assassin_win_rate },
-        { label: 'Support', value: this.data.support_win_rate },
-        { label: 'Tank', value: this.data.tank_win_rate },
-      ];
-    },
   },
   watch: {
     // Saved settings come back as a new filters object
@@ -144,16 +150,28 @@ export default {
   },
   methods: {
     formatDurationText,
+    async loadRank() {
+      if (this.section !== 'overview' || !this.card.filters.bare || this.rankOf === this.profileUrl) {
+        return;
+      }
+      const of = this.rankOf = this.profileUrl;
+      this.realRank = null;
+      const rank = await this.dashboardFetch('/api/v2/player/realrank', { blizz_id: this.player.blizz_id, region: this.player.region }).catch(() => null);
+      if (of === this.rankOf) {
+        this.realRank = rank;
+      }
+    },
     async load() {
       if (this.section === 'sl_rank') {
         return;
       }
-      const { players, ...params } = this.card.filters;
+      const { players, bare, ...params } = this.card.filters;
       // Only the latest load is drawn, if the settings change while one is still out
       const run = this.run = (this.run || 0) + 1;
       this.loading = true;
       this.errorText = null;
       this.data = null;
+      this.loadRank();
       try {
         const data = await this.dashboardFetch(this.cardType.endpoint, { ...params, ...this.player });
         if (run === this.run) {
@@ -167,7 +185,9 @@ export default {
           ? this.$t('Private profile')
           : (this.$loadError(error, () => {})?.message || this.$t('This card could not load. Please try again later.'));
       } finally {
-        this.loading = false;
+        if (run === this.run) {
+          this.loading = false;
+        }
       }
     },
   },

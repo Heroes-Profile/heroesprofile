@@ -1401,6 +1401,13 @@ div.phpdebugbar * {
   background: linear-gradient(45deg, transparent 46%, rgba(228, 74, 35, 0.9) 46%, rgba(228, 74, 35, 0.9) 54%, transparent 54%);
 }
 
+/* A piece of a page on the dashboard: already scaled to its size in a window 2560 wide, so text needs no smallest size */
+.page-piece {
+  --text-floor: 0;
+}
+:where(.page-piece) {
+  font-size: calc(1.125rem * var(--text-scale));
+}
 /* The dashboard with the site's nav hidden (its Hide nav button) */
 .dashboard-nav-hidden #main-nav,
 .dashboard-nav-hidden #alt-account-nav {

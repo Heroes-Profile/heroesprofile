@@ -15,7 +15,7 @@ use App\Support\AnalyticalDb;
 use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\BuildWinChance;
 use App\Support\DataSourceDebug;
-use App\Support\GameLength;
+use App\Support\GlobalStatSql;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Validator;
@@ -346,7 +346,7 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
     /** ", <sum> AS stat_0, ..." for the stats, in order. */
     private function analyticalDbStatsSql(array $stats): string
     {
-        return implode('', array_map(fn ($code, $i) => ', '.$this->analyticalDbStatSql($code)." AS stat_$i", $stats, array_keys($stats)));
+        return implode('', array_map(fn ($code, $i) => ', '.GlobalStatSql::sum($code)." AS stat_$i", $stats, array_keys($stats)));
     }
 
     /** A row's stat sums keyed by code. */
@@ -358,19 +358,6 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         }
 
         return $values;
-    }
-
-    /** The calculator's stat sums: NULL scores counted as 0, game time less the pre-game period */
-    private function analyticalDbStatSql(string $statFilter): string
-    {
-        if ($statFilter === 'game_time') {
-            return 'sum(game_length) - sum('.GameLength::offsetSql('game_type').')';
-        }
-
-        // ClickHouse names are case sensitive (protection_Allies)
-        $column = strtolower($statFilter);
-
-        return preg_match('/^[a-z_]+$/', $column) ? "sum(ifNull($column, 0))" : '0';
     }
 
     public function getGlobalHeroTalentBuildData(Request $request)
@@ -550,17 +537,9 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
         $topBuilds->transform(function ($item) use ($talentData, $heroModel) {
             $buildData = $item->buildData ?? ['wins' => 0, 'losses' => 0, 'total_filter_type' => 0];
 
-            $wins = $buildData['wins'] ?? 0;
-            $losses = $buildData['losses'] ?? 0;
-            $gamesPlayed = $wins + $losses;
-            $winRate = $gamesPlayed > 0 ? $wins / $gamesPlayed : 0;
+            $gamesPlayed = ($buildData['wins'] ?? 0) + ($buildData['losses'] ?? 0);
 
-            $item->games_played = (int) round($gamesPlayed);
-            $item->win_rate = round($winRate * 100, 2);
-            // Hero Stats' ± on the effective game count: games that ended before level 20 count for less
-            $weightSquared = $buildData['weight_squared'] ?? 0;
-            $effectiveGames = $weightSquared > 0 ? $gamesPlayed * $gamesPlayed / $weightSquared : 0;
-            $item->confidence_interval = round($this->globalDataService->calculateWinRateConfidenceInterval($winRate * $effectiveGames, $effectiveGames), 2);
+            [$item->games_played, $item->win_rate, $item->confidence_interval] = array_values(BuildWinChance::summary($buildData));
             $item->hero = $heroModel;
             foreach (self::TALENT_LEVELS as $column) {
                 $item->{$column} = $talentData[$item->{$column}] ?? null;
@@ -684,21 +663,10 @@ class GlobalTalentStatsController extends GlobalsInputValidationController
             return collect();
         }
 
-        $groups = implode(', ', $keys);
-        $pathColumns = [...$keys, 'level_one', 'level_four', 'level_seven', 'level_ten'];
-        $paths = $builds->map(fn ($path) => '('.AnalyticalDb::ints($path).')')->unique()->implode(', ');
-        $heroes = AnalyticalDb::ints($topBuilds->map(fn ($builds) => $builds->first()->hero)->unique()->values()->all());
-        $stat = $this->analyticalDbStatsSql($stats);
+        $heroes = $topBuilds->map(fn ($builds) => $builds->first()->hero)->unique()->values()->all();
 
-        // t13/t16/t20, not the column names: the column would be read in GROUP BY instead of the alias
         return AnalyticalDb::rows(
-            "SELECT $groups, winner AS win_loss, level_one, level_four, level_seven, level_ten,
-                ifNull(level_thirteen, 0) AS t13, if(t13 = 0, 0, ifNull(level_sixteen, 0)) AS t16, if(t16 = 0, 0, ifNull(level_twenty, 0)) AS t20,
-                count() AS games_played$stat
-             FROM hp.games
-             WHERE ".$filters->where().$groupSizeWhere." AND hero IN ($heroes) AND (".implode(', ', $pathColumns).") IN ($paths)
-             GROUP BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20
-             ORDER BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20"
+            BuildWinChance::pathsSql($filters->where().$groupSizeWhere, $keys, $builds->all(), $heroes, $this->analyticalDbStatsSql($stats))
         )->map(function ($row) use ($keys, $statFilter, $stats) {
             $rowStats = $this->rowStats($row, $stats);
 

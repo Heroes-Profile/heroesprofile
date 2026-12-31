@@ -1,15 +1,15 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Talents" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Talents" />
 
     <div class="grid gap-5 grid-cols-1">
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
-      <page-heading scope="Global" v-if="!selectedHero" :heading="'Hero Builds & Talent Stats'" :subheading="defaulttimeframe && defaulttimeframe.length ? $t('Most popular builds · Patch :patch', { patch: defaulttimeframe[0] }) : 'Most popular builds'">
+      <page-heading scope="Global" v-if="!selectedHero && !bodyonly" :heading="'Hero Builds & Talent Stats'" :subheading="defaulttimeframe && defaulttimeframe.length ? $t('Most popular builds · Patch :patch', { patch: defaulttimeframe[0] }) : 'Most popular builds'">
       </page-heading>
 
 
     
-        <div v-if="!selectedHero" class="flex flex-col gap-6">
+        <div v-if="!selectedHero && !toponly" class="flex flex-col gap-6">
           <hero-selection :heroes="heroes" linkbase="/Global/Talents" subtitle="Open a hero to see talent win rates and all builds." @search="heroSearchQuery = $event" @role="heroRole = $event"></hero-selection>
 
           <dynamic-banner-ad :patreon-user="patreonUser" :index="3" :mobile-override="false"></dynamic-banner-ad>
@@ -32,8 +32,8 @@
           </div>
         </div>
 
-        <div v-else>
-          <player-page-top>
+        <div v-else-if="selectedHero">
+          <player-page-top v-if="!bodyonly">
           <template #heading>
             <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Talent data'" :portrait-desktop-only="true">
               <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -55,7 +55,7 @@
             :key="filtersKey"
             :onFilter="filterData"
             :filters="filters"
-            :isLoading="isTalentsLoading || isBuildsLoading"
+            :isLoading="isTalentsLoading || isBuildsLoading || toploading"
 
             :timeframetypeinput="timeframetype"
             :timeframeinput="timeframe"
@@ -182,9 +182,11 @@
   import CompactTalentGrid from './CompactTalentGrid.vue';
   import { scaleTableToFit } from '../../../utils/scaleTable';
   import { TALENT_TIERS, talentLevels } from '../../../utils/talentLevels';
+  import globalPage from '../../../utils/globalPage';
 
   export default {
     name: 'GlobalTalentsStats',
+    mixins: [globalPage],
     components: {
       CompactTalentGrid,
     },
@@ -246,14 +248,7 @@
      }
    },
    created(){
-    this.timeframe = this.defaulttimeframe;
-    this.gametype = this.gametypedefault;
-    this.talentbuildtype = this.defaultbuildtype;
-    this.timeframetype = this.defaulttimeframetype;
-
-    if(this.urlparameters){
-      this.setURLParameters();
-    }
+    this.startFilters();
     this.preloadTalentImages(this.inputhero);
     
 
@@ -276,17 +271,21 @@
       if (this.$refs.buildsskeleton) {
         scaleTableToFit(this.$refs.buildsskeleton, this.$refs.buildsskeletonbox);
       }
-      window.addEventListener('popstate', this.restoreHistoryState);
-      // Back and Forward are handled here, so app.js doesn't reload the page for them
-      window.handlesHistory = true;
-      history.replaceState(this.historyState(), '');
+      if (!this.onBoard) {
+        window.addEventListener('popstate', this.restoreHistoryState);
+        // Back and Forward are handled here, so app.js doesn't reload the page for them
+        window.handlesHistory = true;
+        history.replaceState(this.historyState(), '');
+      }
       if(!this.inputhero){
         this.getTalentBuildDataAll();
       }
     },
     beforeUnmount() {
-      window.removeEventListener('popstate', this.restoreHistoryState);
-      window.handlesHistory = false;
+      if (!this.onBoard) {
+        window.removeEventListener('popstate', this.restoreHistoryState);
+        window.handlesHistory = false;
+      }
     },
     computed: {
       // Unique Lvl N is named by the level the hero gets that tier at (Chromie's are earlier); the codes stay the same
@@ -352,21 +351,42 @@
     watch: {
     },
     methods: {
+      startFilters() {
+        this.timeframe = this.defaulttimeframe;
+        this.gametype = this.gametypedefault;
+        this.talentbuildtype = this.defaultbuildtype;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      reload() {
+        this.talentdetaildata = null;
+        this.talentbuilddata = null;
+        this.getTalentData();
+        this.getTalentBuildData();
+      },
       // The Talent stats panel's link down to the builds
       scrollToBuilds() {
-        document.getElementById('builds')?.scrollIntoView({ behavior: 'smooth' });
+        this.showPart(this.$el.querySelector('#builds'));
       },
       clickedHero(hero) {
+        // On the board its top has the hero, and passes it back
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: hero.name });
+          return;
+        }
         this.selectedHero = hero;
         this.talentdetaildata = null;
         this.talentbuilddata = null;
         this.preloadTalentImages(hero);
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`);
 
         let basePath = '/Global/Talents';
-        history.pushState(this.historyState(), '', `${basePath}/${this.selectedHero.name}`);
+        this.pageUrl(`${basePath}/${this.selectedHero.name}`, this.historyState());
         Promise.allSettled([
           this.getTalentData(),
           this.getTalentBuildData(),
@@ -376,6 +396,9 @@
    
       },
       async getTalentData(){
+        if (this.noLoad) {
+          return;
+        }
         this.loadError = null;
         this.isTalentsLoading = true;
 
@@ -387,7 +410,7 @@
         const source = this.cancelTalentsTokenSource;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/talents", {
+          const response = await this.pagePost("/api/v1/global/talents", {
             hero: this.selectedHero.name,
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
@@ -427,6 +450,9 @@
       },
       
       async getTalentBuildData(){
+        if (this.noLoad) {
+          return;
+        }
         this.buildsLoadError = null;
         this.isBuildsLoading = true;
 
@@ -437,7 +463,7 @@
         const source = this.cancelBuildsTokenSource;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/talents/build", {
+          const response = await this.pagePost("/api/v1/global/talents/build", {
             hero: this.selectedHero.name,
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
@@ -480,6 +506,9 @@
       },
 
       async getTalentBuildDataAll(){
+        if (this.noLoad) {
+          return;
+        }
         this.buildsLoadError = null;
         this.isBuildsLoading = true;
 
@@ -490,7 +519,7 @@
         const source = this.cancelBuildsTokenSource;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/talents/build/all", {},
+          const response = await this.pagePost("/api/v1/global/talents/build/all", {},
           {
             cancelToken: source.token,
           });
@@ -530,8 +559,8 @@
         if (heroId && heroId !== this.selectedHero.id) {
           this.selectedHero = this.heroes.find(hero => hero.id === heroId) || this.selectedHero;
           this.preloadTalentImages(this.selectedHero);
-          document.title = `${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`;
-          history.pushState(null, null, `/Global/Talents/${this.selectedHero.name}${window.location.search}`);
+          this.pageTitle(`${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`);
+          this.pageUrl(`/Global/Talents/${this.selectedHero.name}${this.pageSearch()}`);
         }
         this.timeframetype = filteredData.single["Timeframe Type"] ? filteredData.single["Timeframe Type"] : this.timeframetype;
         this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes): this.defaulttimeframe;
@@ -549,13 +578,9 @@
         this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
         this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
-        this.talentdetaildata = null;
-        this.talentbuilddata  = null;
-        this.talentbuilddataall  = null;
-
+        this.talentbuilddataall = null;
         this.updateQueryString();
-        this.getTalentData();
-        this.getTalentBuildData();
+        this.reload();
       },
       // The chooser closed: fetch the picked stats if they changed
       buildtypechange(eventPayload){
@@ -567,7 +592,7 @@
       },
       // The Builder takes the same filters, so they come along
       talentBuilderUrl(){
-        return `/Global/Talents/Builder/${this.selectedHero.name}${window.location.search}`;
+        return `/Global/Talents/Builder/${this.selectedHero.name}${this.pageSearch()}`;
       },
       updateQueryString(path = window.location.pathname){
         let queryString = `?timeframe_type=${this.timeframetype}`;
@@ -623,7 +648,7 @@
         queryString += `&build_type=${this.talentbuildtype}`;
         queryString += `&mirror=${this.mirrormatch}`;
 
-        history.pushState(this.historyState(), '', `${path}${queryString}`);
+        this.pageUrl(`${path}${queryString}`, this.historyState());
       },
       // Saved with each history entry so back/forward can put the page back without a reload.
       historyState(){
@@ -677,12 +702,12 @@
         this.filtersKey++;
 
         if(this.selectedHero){
-          document.title = `${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`;
+          this.pageTitle(`${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`);
           this.preloadTalentImages(this.selectedHero);
           this.getTalentData();
           this.getTalentBuildData();
         }else{
-          document.title = 'Talent Stats & Builds | Heroes Profile';
+          this.pageTitle('Talent Stats & Builds | Heroes Profile');
           if(!this.talentbuilddataall){
             this.getTalentBuildDataAll();
           }
@@ -690,7 +715,7 @@
       },
       preloadTalentImages(hero) {
         if(hero){
-          this.talentimages[hero.name].forEach((image) => {
+          this.talentimages?.[hero.name]?.forEach((image) => {
             const img = new Image();
             img.src = image;
           });
@@ -803,7 +828,7 @@
           this.preloadTalentImages(this.selectedHero);
 
           // Update document title dynamically
-          document.title = `${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`;
+          this.pageTitle(`${this.selectedHero.name} Talent Stats & Builds | Heroes Profile`);
 
           this.updateQueryString(`/Global/Talents/${this.selectedHero.name}`);
 

@@ -1,15 +1,15 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Talent Builder" />
-    <page-heading scope="Global" v-if="!selectedHero" :heading="'Talent Calculator & Builder'" :subheading="'Talent calculator & builder'"></page-heading>
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Talent Builder" />
+    <page-heading scope="Global" v-if="!selectedHero && !bodyonly" :heading="'Talent Calculator & Builder'" :subheading="'Talent calculator & builder'"></page-heading>
 
     <div v-if="!selectedHero">
-      <hero-selection :heroes="heroes"></hero-selection>
+      <hero-selection v-if="!toponly" :heroes="heroes"></hero-selection>
     </div>
 
     <div v-else>
       <!-- The hero on the left, its name the hero picker, the filters in their card beside it, as on the draft page -->
-      <player-page-top>
+      <player-page-top v-if="!bodyonly">
         <template #heading>
           <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Talent calculator & builder'" :portrait-desktop-only="true">
             <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -30,7 +30,7 @@
         <filters
           :onFilter="filterData"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :heroinput="selectedHero.id"
           :timeframetypeinput="timeframetype"
           :timeframeinput="timeframe"
@@ -66,7 +66,7 @@
         </filters>
       </player-page-top>
 
-      <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
+      <div v-if="!toponly" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
         <patch-notes-panel v-if="patchNotesUrl" class="!max-w-none !mb-0" :version="timeframe[0]"></patch-notes-panel>
 
         <!-- The diagram and reset on the left, how the builder loads and lays out on the right -->
@@ -92,55 +92,13 @@
         <div v-else-if="!data" class="grid xl:grid-cols-[minmax(0,1fr)_35rem] gap-6 xl:gap-8 items-start">
           <panel-box title="Pick talents" subtitle="Stats update for builds that match your picks. Greyed talents have no games with this build." :skeleton="true" :divider="false" class="relative md:!rounded-tl-none">
             <loading-component :compact="true" :tab="true" :textoverride="true">{{ $t('Loading talents...') }}</loading-component>
-            <!-- In the chosen layout, each card grey at the size of a talent-builder-click-box with its stats line -->
-            <div v-if="effectiveStyle === 'horizontal'" class="overflow-x-auto">
-              <div class="grid grid-cols-[repeat(7,minmax(7rem,1fr))] gap-2 items-start">
-                <div v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col gap-2 min-w-0">
-                  <span class="rounded py-1.5 text-2xs font-bold uppercase tracking-wider text-center skeleton-text">{{ $t('Level :level', { level: talentLevel(selectedHero, level) }) }}</span>
-                  <div v-for="talent in 3" :key="talent" class="flex flex-col items-center gap-1.5 px-2 py-3 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
-                    <span class="block w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
-                    <span class="text-xs leading-tight min-h-[2.5em]">&nbsp;</span>
-                    <span class="flex flex-col items-center tabular-nums mt-1 [font-size:max(0.9375rem,14px)]"><span class="font-bold">0.00%</span><span class="[font-size:max(0.8125rem,12px)]">0 games</span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div v-else class="flex flex-col gap-2.5">
-              <div v-for="level in 7" :key="level" class="grid grid-cols-[4.25rem_minmax(0,1fr)] md:grid-cols-[5rem_minmax(0,1fr)] gap-2.5">
-                <skeleton-box class="rounded-control"></skeleton-box>
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2.5">
-                  <div v-for="talent in 3" :key="talent" class="flex items-center gap-3 px-3 py-2.5 rounded-control border-2 border-transparent skeleton-text" aria-hidden="true">
-                    <span class="block shrink-0 w-[var(--talent-size,2.625rem)] h-[var(--talent-size,2.625rem)]"></span>
-                    <span class="flex flex-col min-w-0 flex-1">
-                      <span class="leading-tight text-[max(0.9375rem,14px)]">&nbsp;</span>
-                      <span class="tabular-nums mt-1 [font-size:max(0.9375rem,14px)]">&nbsp;</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <talent-builder-skeleton piece="pick" :hero="selectedHero" :horizontal="effectiveStyle === 'horizontal'"></talent-builder-skeleton>
           </panel-box>
           <panel-box title="Selected build" :skeleton="true" :divider="false" class="border-t-4 border-teal">
             <template #title>
               <round-image class="text-base" size="small" icon="fas fa-info" title="info"></round-image>
             </template>
-            <!-- The card's own blocks, grey: the seven slots with their levels, unseen stat boxes under grey ones, the copy row and button -->
-            <div class="grid grid-cols-7 gap-2">
-              <span v-for="level in LEVEL_NUMBERS" :key="level" class="flex flex-col items-center gap-2">
-                <skeleton-box class="w-[2.625rem] h-[2.625rem] !rounded-full"></skeleton-box>
-                <span class="text-xs skeleton-text">{{ talentLevel(selectedHero, level) }}</span>
-              </span>
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div v-for="stat in 3" :key="stat" class="relative">
-                <stat-box class="!m-0 !min-w-0 invisible" aria-hidden="true" :title="$t('Games played')" value="0,000"></stat-box>
-                <skeleton-box class="absolute inset-0 rounded-control"></skeleton-box>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1 rounded-control bg-surface-1 px-4 py-3">
-              <span class="text-xs w-fit skeleton-text">{{ $t('Copy build to game') }}</span>
-              <span class="text-sm w-fit skeleton-text">{{ $t('Pick all 7 talents to get a build code') }}</span>
-            </div>
+            <talent-builder-skeleton piece="selected" :hero="selectedHero"></talent-builder-skeleton>
             <span class="btn w-full text-center font-semibold skeleton-text"><span class="btn-label">{{ $t('Find matching replays') }}</span></span>
           </panel-box>
         </div>
@@ -220,14 +178,17 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
   import Cookies from 'js-cookie';
   import { TALENT_TIERS as LEVEL_NUMBERS, talentLevel } from '../../../../utils/talentLevels';
   import { LEVEL_KEYS, fullBuilds, mostPlayedTalents } from '../../../../utils/talentBuilds';
+  import globalPage from '../../../../utils/globalPage';
 
   export default {
     name: 'GlobalTalentsBuilder',
+    mixins: [globalPage],
     components: {
     },
     props: {
@@ -296,7 +257,7 @@ import { toRaw } from 'vue';
         ranksource: 'hp',
         slrank: null,
         showReplayList: false,
-        isMobile: window.innerWidth < 1024,
+        isMobile: layoutWidth() < 1024,
         localStyle: 'vertical',
         localLoad: 'auto',
         localWinRates: false,
@@ -307,20 +268,14 @@ import { toRaw } from 'vue';
       this.localLoad = this.talentbuilderload;
       this.localWinRates = this.talentbuilderwinrates;
       this.selectedHero = this.inputhero;
-      this.timeframe = this.defaulttimeframe;
-      this.gametype = this.gametypedefault;
-      this.timeframetype = this.defaulttimeframetype;
-
-      if(this.urlparameters){
-        this.setURLParameters();
-      }
+      this.startFilters();
 
       if(this.selectedHero){
         this.getData();
       }
     },
     mounted() {
-      this._onResize = () => { this.isMobile = window.innerWidth < 1024; };
+      this._onResize = () => { this.isMobile = layoutWidth() < 1024; };
       window.addEventListener('resize', this._onResize);
     },
     beforeUnmount() {
@@ -383,6 +338,22 @@ import { toRaw } from 'vue';
       }    
     },
     methods: {
+      startFilters() {
+        this.timeframe = this.defaulttimeframe;
+        this.gametype = this.gametypedefault;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      // After Filter: the picked talents stay
+      reload() {
+        this.data = null;
+        this.replays = null;
+        this.builddata = null;
+        this.getData();
+      },
       talentLevel,
       // Opens the replay list, or reloads it for the current picks, and scrolls to it
       findReplays() {
@@ -391,11 +362,11 @@ import { toRaw } from 'vue';
         } else {
           this.showReplayList = true;
         }
-        this.$nextTick(() => document.getElementById('matching-replays')?.scrollIntoView({ behavior: 'smooth' }));
+        this.$nextTick(() => this.showPart(this.$el.querySelector('#matching-replays')));
       },
       showBuildCombinations() {
         this.showCombinations = true;
-        this.$nextTick(() => document.getElementById('build-combinations')?.scrollIntoView({ behavior: 'smooth' }));
+        this.$nextTick(() => this.showPart(this.$el.querySelector('#build-combinations')));
       },
       layoutStyleSelected(key) {
         this.localStyle = key === 'horizontal' ? 'horizontal' : 'vertical';
@@ -427,6 +398,9 @@ import { toRaw } from 'vue';
         }
       },
       async getData(){
+        if (this.noLoad) {
+          return;
+        }
         if(this.showReplayList){
           this.showReplayList = false;
         }
@@ -441,7 +415,7 @@ import { toRaw } from 'vue';
       
         this.replays = null;
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/talents/builder", {
+          const response = await this.pagePost("/api/v1/global/talents/builder", {
             hero: this.selectedHero.name,
             selectedtalents: this.clickedData,
             timeframe_type: this.timeframetype,
@@ -487,7 +461,7 @@ import { toRaw } from 'vue';
         this.replaysLoading = true;
         this.replays = null;
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/talents/builder/replays", {
+          const response = await this.pagePost("/api/v1/global/talents/builder/replays", {
             hero: this.selectedHero.name,
             selectedtalents: this.clickedData,
             timeframe_type: this.timeframetype,
@@ -547,20 +521,25 @@ import { toRaw } from 'vue';
       },
 
       clickedHero(hero) {
+        // On the board its top has the hero, and passes it back
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: hero.name });
+          return;
+        }
         this.selectedHero = hero;
         this.preloadTalentImages(hero);
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Talent Builder | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Talent Builder | Heroes Profile`);
 
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}/${this.selectedHero.name}`);
+        this.pageUrl(`${currentPath}/${this.selectedHero.name}`);
 
         this.getData();
       },
       preloadTalentImages(hero) {
         if(hero){
-          this.talentimages[hero.name].forEach((image) => {
+          this.talentimages?.[hero.name]?.forEach((image) => {
             const img = new Image();
             img.src = image;
           });
@@ -574,8 +553,8 @@ import { toRaw } from 'vue';
         }
         this.selectedHero = hero;
         this.preloadTalentImages(hero);
-        document.title = `${hero.name} Talent Builder | Heroes Profile`;
-        history.pushState(null, null, window.location.pathname.replace(/\/[^/]*$/, `/${hero.name}`));
+        this.pageTitle(`${hero.name} Talent Builder | Heroes Profile`);
+        this.pageUrl(window.location.pathname.replace(/\/[^/]*$/, `/${hero.name}`));
         this.clearTalentSelections();
         this.paths = null;
         this.pathsOpen = false;
@@ -586,8 +565,8 @@ import { toRaw } from 'vue';
         const heroId = filteredData.single.Heroes;
         if (heroId && heroId !== this.selectedHero.id) {
           this.selectedHero = this.heroes.find(hero => hero.id === heroId) || this.selectedHero;
-          document.title = `${this.selectedHero.name} Talent Builder | Heroes Profile`;
-          history.pushState(null, null, window.location.pathname.replace(/\/[^/]*$/, `/${this.selectedHero.name}`));
+          this.pageTitle(`${this.selectedHero.name} Talent Builder | Heroes Profile`);
+          this.pageUrl(window.location.pathname.replace(/\/[^/]*$/, `/${this.selectedHero.name}`));
           this.clearTalentSelections();
           this.paths = null;
           this.pathsOpen = false;
@@ -610,15 +589,7 @@ import { toRaw } from 'vue';
         this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
         this.updateQueryString();
-
-
-
-
-
-        this.data = null;
-        this.replays = null;
-        this.builddata = null;
-        this.getData();
+        this.reload();
       },
       removeLevelSelections(level){
         this.clickedData[level] = null;
@@ -783,7 +754,7 @@ import { toRaw } from 'vue';
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}${queryString}`);
+        this.pageUrl(`${currentPath}${queryString}`);
       },
     }
   }

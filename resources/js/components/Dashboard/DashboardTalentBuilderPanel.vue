@@ -33,7 +33,7 @@
         <p v-else class="text-subtext">{{ pickedCount === 7 ? $t('Every level has a talent picked.') : $t('No games match these talents.') }}</p>
       </template>
       <template v-else-if="piece === 'combinations'">
-        <global-talent-builds-section v-if="combinations.length" :talentbuilddata="combinations" :raw-win-rate="true"></global-talent-builds-section>
+        <global-talent-builds-section v-if="combinations.length" class="dashboard-grows" :talentbuilddata="combinations" :raw-win-rate="true"></global-talent-builds-section>
         <p v-else class="text-subtext">{{ $t('No full builds match these talents.') }}</p>
       </template>
       <template v-else-if="piece === 'paths'">
@@ -41,6 +41,7 @@
         <p v-else class="text-subtext">{{ $t('No games match these talents.') }}</p>
       </template>
     </div>
+    <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>
   </panel-box>
 </template>
 

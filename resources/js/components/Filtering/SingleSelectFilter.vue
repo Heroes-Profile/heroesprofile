@@ -58,6 +58,7 @@
 
 
 <script>
+import { layoutWidth } from '../../utils/layoutWidth';
 import { patchAge, patchDate } from '../../utils/patchAge';
 
 // Shown beside the rank filters
@@ -138,7 +139,7 @@ export default {
     },
     showOptions: function (newVal) {
       // Phones: a list opening below the screen is scrolled into view
-      if(newVal && window.innerWidth < 1024){
+      if(newVal && layoutWidth() < 1024){
         this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       }
       if(this.trackclosure && !newVal){

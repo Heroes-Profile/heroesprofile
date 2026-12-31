@@ -83,7 +83,8 @@
       ></div>
     </aside>
 
-    <div ref="canvasBox" class="relative flex-1 min-w-0">
+    <!-- The zoom, for text that keeps its size on screen -->
+    <div ref="canvasBox" class="relative flex-1 min-w-0" @click.capture="onLink" :style="{ '--dashboard-zoom': flow.viewport.value.zoom }">
     <!-- Vue Flow's own CSS makes it relative at 100% height, so it fills this box rather than being placed itself -->
     <div class="absolute inset-0">
     <VueFlow
@@ -157,6 +158,7 @@
           </div>
           <custom-button v-if="!readonly && (cardList.length || editing)" :text="editing ? 'Done' : 'Customize'" :ignoreclick="true" @click="setEditing(!editing)"></custom-button>
           <custom-button :text="navHidden ? 'Show nav' : 'Hide nav'" :ignoreclick="true" @click="toggleNav"></custom-button>
+          <custom-button v-if="board?.site && loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copySite"></custom-button>
           <!-- Sharing: read-only by link, on or off, a new link, and a link to the current view -->
           <div v-if="!readonly" class="relative">
             <custom-button text="Share" :ignoreclick="true" @click="shareOpen = !shareOpen; boardMenuOpen = false"></custom-button>
@@ -215,39 +217,60 @@
           </dl>
         </div>
         <div class="flex items-stretch gap-3">
-          <!-- The board, beside the zoom bar: its name opens the list of boards (New, Rename, Delete) upwards; a shared board just shows its name -->
+          <!-- The board, beside the zoom bar: its name opens the list of boards upwards; a shared board just shows its name -->
           <div class="relative flex">
-            <span v-if="readonly" class="flex items-center gap-2 bg-surface-1 rounded-control px-4 shadow-lg font-semibold">
+            <span v-if="readonly && boardList.length < 2" class="flex items-center gap-2 bg-surface-1 rounded-control px-4 shadow-lg font-semibold">
               {{ boardInfo.name }} <span class="text-xs text-subtext font-normal">{{ $t('Read-only') }}</span>
             </span>
             <button
               v-else
               type="button"
-              class="flex items-center gap-2 bg-surface-1 hover:bg-surface-2 rounded-control px-4 shadow-lg font-semibold"
+              class="flex items-center gap-2 bg-surface-1 hover:bg-surface-2 rounded-control px-4 shadow-lg font-semibold whitespace-nowrap"
               :aria-expanded="boardMenuOpen"
-              @click="boardMenuOpen = !boardMenuOpen; shareOpen = false; spotsOpen = false; legendOpen = false"
+              @click="boardMenuOpen = !boardMenuOpen; renaming = null; addingBoard = false; shareOpen = false; spotsOpen = false; legendOpen = false"
             >
               {{ boardInfo.name }}
+              <span v-if="readonly" class="text-sm text-subtext font-normal">{{ $t('Read-only') }}</span>
               <basil-icon name="arrow" :class="['text-xs transition-transform', boardMenuOpen ? '-rotate-90' : 'rotate-90']" aria-hidden="true"></basil-icon>
             </button>
-            <div v-if="boardMenuOpen" class="absolute bottom-full left-0 mb-2 w-80 bg-surface-1 rounded-control shadow-lg p-2 flex flex-col gap-1 z-10">
-              <a
-                v-for="item in boardList"
-                :key="item.id"
-                :href="'/Dashboard?board=' + item.id"
-                :class="['rounded-control px-3 py-2 font-semibold', item.id === boardInfo.id ? 'bg-teal text-white' : 'hover:bg-surface-2']"
-              >{{ item.name }}</a>
-              <div class="border-t border-surface-3 my-1"></div>
-              <form class="grid grid-cols-[1fr_6.5rem] gap-2 px-1" @submit.prevent="createBoard">
-                <input v-model="newBoardName" type="text" maxlength="100" :placeholder="$t('New board name')" class="min-w-0 h-[2.25rem] rounded !bg-surface-3 px-2 text-white placeholder:text-subtext focus:outline-none">
-                <custom-button color="teal" text="New" size="small" class="w-full text-center" :ignoreclick="true" @click="createBoard"></custom-button>
-              </form>
-              <form class="grid grid-cols-[1fr_6.5rem] gap-2 px-1" @submit.prevent="renameBoard">
-                <input v-model="renameText" type="text" maxlength="100" :placeholder="$t('Rename this board')" class="min-w-0 h-[2.25rem] rounded !bg-surface-3 px-2 text-white placeholder:text-subtext focus:outline-none">
-                <custom-button text="Rename" size="small" class="w-full text-center" :ignoreclick="true" @click="renameBoard"></custom-button>
-              </form>
-              <button type="button" class="text-left rounded-control px-3 py-2 text-loss hover:bg-surface-2" @click="resetOpen = true; boardMenuOpen = false">{{ $t('Reset this board') }}</button>
-              <button v-if="boardList.length > 1" type="button" class="text-left rounded-control px-3 py-2 text-loss hover:bg-surface-2" @click="deleteOpen = true; boardMenuOpen = false">{{ $t('Delete this board') }}</button>
+            <!-- The boards: a click switches, the icons rename or delete, + adds one -->
+            <div v-if="boardMenuOpen" class="absolute bottom-full left-0 md:left-1/2 md:-translate-x-1/2 mb-2 w-80 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto dashboard-settings z-10">
+              <table class="w-full rounded-table !rounded-none">
+                <tbody>
+                  <tr v-for="item in boardList" :key="item.id" :class="item.id === boardInfo.id ? '!bg-teal' : 'odd:!bg-surface-3 even:!bg-surface-4 hover:brightness-125'">
+                    <td v-if="renaming === item.id" class="!p-1">
+                      <form class="flex items-center gap-1" @submit.prevent="renameBoard(item)">
+                        <input ref="boardName" v-model="boardText" type="text" maxlength="100" :aria-label="$t('Board name')" :class="boardInput" @keydown.esc.stop="renaming = null">
+                        <button type="submit" :class="boardIcon" :title="$t('Save')" :aria-label="$t('Save')"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" :class="boardIcon" :title="$t('Cancel')" :aria-label="$t('Cancel')" @click="renaming = null"><basil-icon name="cross"></basil-icon></button>
+                      </form>
+                    </td>
+                    <td v-else class="!p-1">
+                      <div class="flex items-center">
+                        <a :href="(readonly ? '?board=' : '/Dashboard?board=') + item.id" :aria-current="item.id === boardInfo.id ? 'page' : null" class="flex-1 min-w-0 truncate px-3 py-1.5 font-semibold text-white" @click="stayOn(item, $event)">{{ item.name }}</a>
+                        <button v-if="!readonly" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t('Rename')" :aria-label="$t('Rename')" @click="startRename(item)"><i class="fa-solid fa-pen"></i></button>
+                        <button v-if="!readonly && canRemove()" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" :aria-label="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" @click="askRemove(item)"><i class="fa-solid fa-trash"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="addingBoard" class="odd:!bg-surface-3 even:!bg-surface-4">
+                    <td class="!p-1">
+                      <form class="flex items-center gap-1" @submit.prevent="createBoard">
+                        <input ref="boardName" v-model="boardText" type="text" maxlength="100" :placeholder="$t('New board name')" :aria-label="$t('New board name')" :class="boardInput" @keydown.esc.stop="addingBoard = false">
+                        <button type="submit" :class="boardIcon" :title="$t('Add board')" :aria-label="$t('Add board')"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" :class="boardIcon" :title="$t('Cancel')" :aria-label="$t('Cancel')" @click="addingBoard = false"><basil-icon name="cross"></basil-icon></button>
+                      </form>
+                    </td>
+                  </tr>
+                  <tr v-else-if="!readonly && !(boardList.length >= cardTypes.max_boards)" class="odd:!bg-surface-3 even:!bg-surface-4 hover:brightness-125">
+                    <td class="!p-1"><button type="button" class="w-full h-9 text-subtext hover:text-white" :title="$t('Add a board')" :aria-label="$t('Add a board')" @click="startAdding"><i class="fa-solid fa-plus"></i></button></td>
+                  </tr>
+                  <!-- Every board used: a lock saying how to get more -->
+                  <tr v-else-if="cardTypes.more_boards" class="odd:!bg-surface-3 even:!bg-surface-4 hover:brightness-125">
+                    <td class="!p-1"><button type="button" class="w-full h-9 text-subtext hover:text-white" :title="$t('How to get more boards')" :aria-label="$t('How to get more boards')" @click="moreBoardsOpen = true; boardMenuOpen = false"><i class="fa-solid fa-lock"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
           <div class="flex items-center gap-1 bg-surface-1 rounded-control px-2 py-1 shadow-lg">
@@ -260,7 +283,7 @@
               <input
                 type="range"
                 class="level-slider-input absolute inset-0 w-full appearance-none bg-transparent cursor-pointer"
-                :min="minZoom * 100" :max="maxZoom * 100" step="5"
+                :min="minZoom * 100" :max="maxZoom * 100" step="1"
                 :value="zoomPercent"
                 :aria-label="$t('Zoom')"
                 @input="flow.zoomTo(Number($event.target.value) / 100)"
@@ -349,23 +372,31 @@
       </template>
     </modal-box>
 
-    <modal-box v-if="resetOpen" title="Reset this board?" @close="resetOpen = false">
-      <p class="text-center">{{ $t('Every card, note and arrow on ":name" will be removed. Ctrl+Z brings them back until you leave the page.', { name: boardInfo.name }) }}</p>
+    <modal-box v-if="resetOpen" title="Remove everything on this board?" @close="resetOpen = false">
+      <p class="text-center">{{ $t('Every card, note and arrow on ":name" will be removed. The board itself stays. Ctrl+Z brings them back until you leave the page.', { name: boardInfo.name }) }}</p>
       <template #footer>
         <div class="flex justify-center gap-4">
-          <custom-button color="red" text="Reset board" :ignoreclick="true" @click="resetBoard"></custom-button>
+          <custom-button color="red" text="Remove everything" :ignoreclick="true" @click="resetBoard"></custom-button>
           <custom-button text="Cancel" :ignoreclick="true" @click="resetOpen = false"></custom-button>
         </div>
       </template>
     </modal-box>
-    <modal-box v-if="deleteOpen" title="Delete this board?" @close="deleteOpen = false">
-      <p class="text-center">{{ $t('":name" and everything on it will be deleted. This can\'t be undone.', { name: boardInfo.name }) }}</p>
+    <modal-box v-if="deletingBoard" title="Delete this board?" @close="deletingBoard = null">
+      <p class="text-center">{{ $t('":name" and everything on it will be deleted. This can\'t be undone.', { name: deletingBoard.name }) }}</p>
       <template #footer>
         <div class="flex justify-center gap-4">
           <custom-button color="red" text="Delete board" :ignoreclick="true" @click="deleteBoard"></custom-button>
-          <custom-button text="Cancel" :ignoreclick="true" @click="deleteOpen = false"></custom-button>
+          <custom-button text="Cancel" :ignoreclick="true" @click="deletingBoard = null"></custom-button>
         </div>
       </template>
+    </modal-box>
+
+    <modal-box v-if="moreBoardsOpen" @close="moreBoardsOpen = false">
+      <analytics-subscribe
+        :title="$t('Get up to :count boards', { count: cardTypes.more_boards.limit })"
+        :text="$t('You can have :count boards. Patreon supporters and paid API plans can have :more.', { count: cardTypes.max_boards, more: cardTypes.more_boards.limit })"
+        :patreon-linked="cardTypes.more_boards.patreon_linked"
+      ></analytics-subscribe>
     </modal-box>
 
     <!-- A new card's settings, or a saved card's from Customize -->
@@ -386,12 +417,17 @@
 </template>
 
 <script>
+import '../../utils/chartsOnBoard';
 import { VueFlow, Panel, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import { MiniMap } from '@vue-flow/minimap';
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/minimap/dist/style.css';
 import Cookies from 'js-cookie';
+import { analyticsAt } from '../../utils/analyticsTabs';
+import { useBoardWidth } from '../../utils/layoutWidth';
+import { SECTIONS } from '../../utils/esportsSections';
+import { recipeOutputs } from '../../utils/recipes';
 
 // The snap grid, in canvas px
 const UNIT = 20;
@@ -399,11 +435,18 @@ const UNIT = 20;
 const UNMEASURED = 200;
 // Room kept for a new card before it has loaded and shows its own height
 const NEW_HEIGHT = 300;
+// Zoomed out past this a card is too small to read: it shows its title, and asks for nothing
+const READABLE_ZOOM = 0.3;
+// Requests cards have going at once; one that takes longer than this many ms no longer holds the rest up
+const MAX_RUNNING = 6;
+const SLOW_REQUEST = 15000;
+// Cards kept on the page while they're out of view or too small. The oldest past that are drawn again when needed
+const MAX_HIDDEN = 60;
 const MIN_WIDTH = 100;
-const MAX_WIDTH = 4000;
+const MAX_WIDTH = 32000;
 // The smallest a note, text or shape can be made, either way
 const MIN_ITEM = 40;
-const MIN_ZOOM = 0.1;
+const MIN_ZOOM = 0.02;
 // How long stat cards' asks wait for others before going out together, in ms
 const STATS_BATCH_WAIT = 40;
 // The page browser's second column, in px
@@ -459,6 +502,8 @@ export default {
     const page = this;
     return {
       dashboardFetch: this.fetchShared,
+      dashboardShow: this.showPart,
+      dashboardOpen: this.openPath,
       regionsmap: this.regionsmap,
       // The site's filter lists, for page panels drawn in a card
       dashboardFilters: this.filters,
@@ -472,15 +517,66 @@ export default {
       dashboardCanvas: {
         get editing() { return page.editing; },
         get saving() { return page.saving; },
+        get readonly() { return page.readonly; },
+        // A shared board's viewers run its recipes with it
+        viewToken: this.board.view_token || null,
         get cardTypes() { return page.cardTypes; },
+        // What's in a card grows and shrinks with the window and the board doesn't: scaled to their size in a window 2560
+        // wide (a 4K screen at 150%), so they fill their cards the same in any
+        get fit() { return 16.384 / page.rem; },
+        openPlayer: this.openPlayer,
+        linkedPlayer: this.linkedPlayer,
+        pickHero: this.pickHero,
+        pickPage: this.pickPage,
+        // Global pages' cards that are loading, for the Filter button on their tops
+        setBusy: (key, busy) => { if (busy) { page.busyCards[key] = true; } else { delete page.busyCards[key]; } },
+        topBusy: this.topBusy,
+        // A player's cards loading: 'polling' once it's a background job. A page's top (config player_pages) goes by that
+        // page's own data; any other by what the cards ask with the battletag, but not for those pages
+        playerLoad: (player, key) => {
+          const pages = page.cardTypes.player_pages;
+          const own = pages[key] && [pages[key].endpoint].flat();
+          const others = Object.values(pages).flatMap(item => item.endpoint);
+          const loads = Object.values(page.loads).filter(({ endpoint, params }) => (own ? own.includes(endpoint) : params.battletag && !others.includes(endpoint))
+            && Number(params.blizz_id) === Number(player.blizz_id) && Number(params.region) === Number(player.region));
+          return loads.some(load => load.polling) ? 'polling' : (loads.length ? 'loading' : null);
+        },
+        hasPlayerPage: (this.board?.spots || []).some(spot => spot.top),
         get zoom() { return page.flow.viewport.value.zoom || 1; },
         get view() { const { x, y, zoom } = page.flow.viewport.value; return `${x} ${y} ${zoom}`; },
         get selectedCount() { return page.flow.getSelectedNodes.value.length; },
         cardTitle: this.cardTitle,
         cardComponent: this.cardComponent,
         openSettings: this.openSettings,
+        // From inside the card, which has its key and not itself
+        openFilters: key => this.openSettings(this.cardList.find(card => card.key === key).card_type, this.cardList.find(card => card.key === key)),
+        // A recipe card's steps are changed in the card itself, which takes no clicks in Customize
+        get stepsKey() { return page.stepsKey; },
+        openSteps: card => {
+          this.stepsKey = card.key;
+          this.setEditing(false);
+          if ((this.flow.viewport.value.zoom * card.scale) / 100 < READABLE_ZOOM) {
+            this.flow.fitView({ nodes: [card.key], maxZoom: 1, padding: 0.1, duration: 300 });
+          }
+        },
+        stepsOpened: () => { this.stepsKey = null; },
         // What a card or arrow's own controls change goes into the undo history first
         removeCard: card => { this.record(); this.removeCard(card); },
+        // Big boards: which cards are drawn, and whose turn it is to load
+        get placed() { return page.placed; },
+        get autoKeys() { return page.autoKeys; },
+        readable: card => (page.flow.viewport.value.zoom * card.scale) / 100 >= READABLE_ZOOM,
+        // A size kept at another width no longer fits
+        sizeOf: card => (page.sizes[card.id]?.of === card.width ? page.sizes[card.id] : { width: card.width, height: NEW_HEIGHT }),
+        keepSize: this.keepSize,
+        // Cards in use load the ones whose arrows feed them too
+        feeds: key => page.feeders.has(key),
+        setActive: (key, active) => { if (active) { page.activeKeys[key] = true; } else { delete page.activeKeys[key]; } },
+        askTurn: this.askTurn,
+        leaveTurn: key => this.waiting.delete(key),
+        cardDrawn: this.cardDrawn,
+        cardHidden: this.cardHidden,
+        cardGone: this.cardGone,
         setLook: (card, key, value) => { this.record(`look-${card.key}-${key}`); this.setLook(card, key, value); },
         setContent: (card, patch) => { this.record(`content-${card.key}-${Object.keys(patch).join()}`); this.setContent(card, patch); },
         // Something picked in a card itself, kept with it; a shared board's viewer only changes what they see
@@ -494,8 +590,16 @@ export default {
           this.setLook(card, 'filters', value === null ? filters : { ...filters, [name]: value });
         },
         startResize: this.startResize,
+        showForm: this.showForm,
         setArrow: (arrow, patch) => { this.record(`arrow-${arrow.key}-${Object.keys(patch).join()}`); this.setArrow(arrow, patch); },
         publish: this.publish,
+        // The account's saved recipes, once an editor asks; each call gives what went wrong, or null
+        get savedRecipes() { return page.savedRecipes; },
+        loadRecipes: this.loadRecipes,
+        saveRecipe: this.saveRecipe,
+        deleteRecipe: this.deleteRecipe,
+        // What a note's values come from
+        get recipeCards() { return page.cardList.filter(card => page.cardTypes.cards[card.card_type]?.kind === 'recipe'); },
         outputOf: (key, type) => page.outputs[key]?.[type] ?? null,
         // An arrow for what's clicked in the card; one from a build's own dot always passes that build
         hasOutbound: key => page.arrowList.some(arrow => arrow.pass && arrow.source.key === key && buildRow(arrow.source.side) === null),
@@ -503,6 +607,10 @@ export default {
         buildDotsUsed: key => Math.max(0, ...page.arrowList.filter(arrow => arrow.source.key === key).map(arrow => (buildRow(arrow.source.side) ?? -1) + 1)),
         refreshDots: key => page.flow.updateNodeInternals([key]),
         flowFilters: this.flowFilters,
+        areaHeight: this.areaHeight,
+        pushOf: card => page.pushes[card.key] || 0,
+        panelUnder: this.panelUnder,
+        overGroup: this.overGroup,
         passOptions: this.passOptions,
         removeArrow: arrow => { this.record(); this.removeArrow(arrow); },
         editArrowLabel: this.editArrowLabel,
@@ -519,8 +627,27 @@ export default {
     };
   },
   created() {
+    useBoardWidth(true);
     // Endpoint + params => the request's promise, so cards asking for the same data share one call
     this.requests = new Map();
+    // Cards waiting for their turn to load (key => { card, load }), and the requests going
+    this.waiting = new Map();
+    this.running = new Set();
+    // Cards just let through, whose requests haven't started
+    this.turns = new Set();
+    this.turnTimer = null;
+    // The server's per-minute limit was reached: no more until then
+    this.pausedUntil = 0;
+    // Cards drawn now, and those kept hidden (key => what takes one off the page), longest hidden first
+    this.drawn = new Set();
+    this.hidden = new Map();
+    // How big each card was when last drawn, so its outline is the same size next time
+    this.sizesKey = `dashboardsizes-${this.board.id}`;
+    try {
+      this.sizes = JSON.parse(localStorage.getItem(this.sizesKey)) || {};
+    } catch {
+      this.sizes = {};
+    }
     this.lookTimers = {};
     // Stat cards' asks of the combined stats query, waiting to go out together
     this.statsQueue = [];
@@ -543,10 +670,17 @@ export default {
     return {
       unit: UNIT,
       dropGroup: null,
+      // The board is at its first view: before that, cards in view are the wrong ones
+      placed: false,
+      // The site's root font size, which grows with the window
+      rem: 16,
+      // Cards that are read now or always load (key => true)
+      activeKeys: {},
       // Each arrow's line as drawn, by its key, for the arrows branching off it
       arrowPaths: {},
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
+      loggedIn: !!window.loggedIn,
       legendOpen: false,
       itemTools: [
         { key: 'note', text: 'Add a sticky note', icon: 'fa-note-sticky' },
@@ -557,7 +691,7 @@ export default {
       ],
       // Back to front
       // key: the card's id on the board, fixed for its life; a new one gets its database id once saved
-      cardList: this.cards.map(card => ({ ...card, key: `card-${card.id}` })),
+      cardList: this.cards.map(card => ({ ...card, key: `card-${card.id}`, content: this.contentFromServer(card.content) })),
       // Each end: { key, side } on a card (its board key), or { x, y } on the canvas
       arrowList: this.arrows.map(arrow => ({
         ...arrow,
@@ -567,6 +701,8 @@ export default {
         target: this.endFromServer(arrow.target),
       })),
       editing: false,
+      // null until an editor asks for them
+      savedRecipes: null,
       // The page browser, open in Customize until hidden
       sidebarOpen: true,
       catalogSearch: '',
@@ -585,11 +721,24 @@ export default {
       homeView: this.board.home,
       spots: [...(this.board.spots || [])],
       boardMenuOpen: false,
+      // Requests out now: { params, polling }
+      loads: {},
+      // Global pages' cards that are loading (key => true)
+      busyCards: {},
       shareOpen: false,
       spotsOpen: false,
-      deleteOpen: false,
-      newBoardName: '',
-      renameText: '',
+      // The board Delete is asking about
+      deletingBoard: null,
+      // The board being renamed, by id, or one being added; either way what's typed
+      renaming: null,
+      addingBoard: false,
+      // The recipe card whose steps are to open, by key, until it has
+      stepsKey: null,
+      // How to get more boards
+      moreBoardsOpen: false,
+      boardText: '',
+      boardInput: 'flex-1 min-w-0 h-[2.25rem] rounded !bg-surface-1 px-3 text-white placeholder:text-subtext focus:outline-none',
+      boardIcon: 'shrink-0 w-9 h-9 flex items-center justify-center text-subtext hover:text-white',
       spotName: '',
       copied: false,
       // While dragging or resizing: { ids }
@@ -607,12 +756,45 @@ export default {
     };
   },
   computed: {
+    // How far down what's under a page's top is moved, by card key: its filters can take more than the row they were laid
+    // out for (a narrower window, Match History's advanced ones), and on the site the page moves down with them
+    pushes() {
+      const pushes = {};
+      this.cardList.filter(card => ['block_player_top', 'block_global_top'].includes(card.card_type)).forEach(top => {
+        const height = this.flow.findNode(top.key)?.dimensions?.height || 0;
+        const group = this.groupOf(top);
+        const fed = group ? null : this.arrowList.filter(arrow => arrow.pass && arrow.source.key === top.key).map(arrow => arrow.target.key);
+        const under = this.cardList.filter(card => card.y > top.y && card.card_type !== 'group' && (group ? this.groupOf(card) === group : fed.includes(card.key))
+          && card.x < top.x + top.width && card.x + card.width > top.x);
+        const push = height && under.length ? Math.round(top.y + height - Math.min(...under.map(card => card.y))) : 0;
+        if (push > 2) {
+          under.forEach(card => { pushes[card.key] = push; });
+        }
+      });
+      return pushes;
+    },
     shareUrl() {
       return this.boardInfo.share_token ? `${window.location.origin}/Dashboard/Shared/${this.boardInfo.share_token}` : null;
     },
     // An arrow picked in Customize: its toolbar is drawn over the cards
     arrowPicked() {
       return this.editing && this.flow.getSelectedEdges.value.length > 0;
+    },
+    // What the active cards' arrows start from, and what those cards' arrows start from
+    feeders() {
+      const found = new Set();
+      const from = keys => this.arrowList.forEach(({ pass, source, target }) => {
+        if (pass && source.key && keys.has(target.key) && !found.has(source.key)) {
+          found.add(source.key);
+          from(new Set([source.key]));
+        }
+      });
+      from(new Set(Object.keys(this.activeKeys)));
+      return found;
+    },
+    // The first few set to always load
+    autoKeys() {
+      return this.cardList.filter(card => card.load_mode === 'auto').slice(0, this.cardTypes.max_auto).map(card => card.key);
     },
     zoomPercent() {
       return Math.round((this.flow.viewport.value.zoom || 1) * 100);
@@ -670,14 +852,121 @@ export default {
     this.savedLayout = this.layoutKey();
     // An empty board has no view to open at; its first card shouldn't zoom the board to fit it
     this.initialized = !this.cardList.length && !this.arrowList.length;
+    this.placed = this.initialized;
     window.addEventListener('keydown', this.onKeydown);
+    window.addEventListener('pagehide', this.saveSizes);
+    this.readRem();
+    window.addEventListener('resize', this.readRem);
   },
   beforeUnmount() {
     Object.values(this.lookTimers).forEach(clearTimeout);
     this.stopResizeListeners();
     window.removeEventListener('keydown', this.onKeydown);
+    window.removeEventListener('pagehide', this.saveSizes);
+    window.removeEventListener('resize', this.readRem);
+    useBoardWidth(false);
+    clearTimeout(this.turnTimer);
   },
   methods: {
+    readRem() {
+      this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    },
+    askTurn(card, load) {
+      this.waiting.set(card.key, { card, load });
+      this.nextTurn();
+    },
+    // Lets waiting cards load a few at a time, the nearest to the middle of the screen first. One that leaves the view
+    // before its turn is no longer waiting (leaveTurn)
+    nextTurn() {
+      if (this.turnTimer || !this.waiting.size) {
+        return;
+      }
+      this.turnTimer = setTimeout(() => {
+        this.turnTimer = null;
+        const box = this.$refs.canvasBox.getBoundingClientRect();
+        const { x, y, zoom } = this.flow.viewport.value;
+        const middle = { x: (box.width / 2 - x) / zoom, y: (box.height / 2 - y) / zoom };
+        const away = card => Math.hypot(card.x + card.width / 2 - middle.x, card.y + this.cardHeight(card.key) / 2 - middle.y);
+        const order = [...this.waiting.values()].sort((a, b) => away(a.card) - away(b.card));
+        // Single stats go together: their asks are one request
+        const stats = order.filter(({ card }) => this.cardTypes.cards[card.card_type]?.kind === 'stat');
+        const free = Math.max(0, MAX_RUNNING - this.running.size - this.turns.size);
+        const next = order.filter(item => !stats.includes(item)).slice(0, free);
+        [...stats, ...next].forEach(({ card, load }) => {
+          this.waiting.delete(card.key);
+          load();
+        });
+        // Each holds its place until its request starts; one that asks for nothing gives it back
+        next.forEach(() => {
+          const turn = {};
+          this.turns.add(turn);
+          setTimeout(() => { if (this.turns.delete(turn)) this.nextTurn(); }, 400);
+        });
+      }, Math.max(50, this.pausedUntil - Date.now()));
+    },
+    // Counts a request until it's back or too slow to wait for. One the server's per-minute limit turns away tries again
+    // when it's told to
+    async track(send) {
+      const token = {};
+      const done = () => { if (this.running.delete(token)) this.nextTurn(); };
+      this.running.add(token);
+      const [turn] = this.turns;
+      this.turns.delete(turn);
+      const slow = setTimeout(done, SLOW_REQUEST);
+      try {
+        for (let tries = 0; ; tries++) {
+          try {
+            return await send();
+          } catch (error) {
+            if (error.response?.status !== 429 || tries === 3) {
+              throw error;
+            }
+            const wait = Math.min(60, Number(error.response.headers?.['retry-after']) || 20);
+            this.pausedUntil = Math.max(this.pausedUntil, Date.now() + wait * 1000);
+            await new Promise(resolve => setTimeout(resolve, wait * 1000 + Math.random() * 1000));
+          }
+        }
+      } finally {
+        clearTimeout(slow);
+        done();
+      }
+    },
+    cardDrawn(key) {
+      this.hidden.delete(key);
+      this.drawn.add(key);
+    },
+    // take: takes it off the page, or null if it can't be
+    cardHidden(card, take) {
+      this.drawn.delete(card.key);
+      if (take) {
+        this.hidden.set(card.key, take);
+      }
+      [...this.hidden].slice(0, Math.max(0, this.hidden.size - MAX_HIDDEN)).forEach(([key, takeOff]) => {
+        this.hidden.delete(key);
+        takeOff();
+      });
+    },
+    cardGone(key) {
+      this.waiting.delete(key);
+      this.hidden.delete(key);
+      this.drawn.delete(key);
+      delete this.activeKeys[key];
+    },
+    keepSize(card) {
+      const { width, height } = this.flow.findNode(card.key)?.dimensions || {};
+      if (card.id && width && height) {
+        this.sizes[card.id] = { width, height: height - (this.pushes[card.key] || 0), of: card.width };
+      }
+    },
+    saveSizes() {
+      this.cardList.filter(card => this.drawn.has(card.key)).forEach(this.keepSize);
+      const sizes = Object.fromEntries(this.cardList.filter(card => this.sizes[card.id]).map(card => [card.id, this.sizes[card.id]]));
+      try {
+        localStorage.setItem(this.sizesKey, JSON.stringify(sizes));
+      } catch {
+        // Full or turned off: outlines start at a set size
+      }
+    },
     // One stat card's ask of the combined stats query; asks made together go out as one request (one query)
     statsRequest(ask) {
       const key = 'stats:' + JSON.stringify(ask);
@@ -712,16 +1001,28 @@ export default {
     postShared(endpoint, params) {
       const key = 'post:' + endpoint + JSON.stringify(params);
       if (!this.requests.has(key)) {
-        const request = this.$axios.post(endpoint, params).then(response => response.data);
+        const request = this.track(() => this.$axios.post(endpoint, params)).then(response => response.data);
         request.catch(() => this.requests.delete(key));
         this.requests.set(key, request);
       }
       return this.requests.get(key);
     },
-    fetchShared(endpoint, params) {
+    fetchShared(endpoint, params, options = {}) {
       const key = endpoint + JSON.stringify(params);
+      // Not the answer it has: that one said to ask again
+      if (options.again && !this.loads[key]) {
+        this.requests.delete(key);
+      }
       if (!this.requests.has(key)) {
-        const request = this.$globalAsyncPost(endpoint, params).then(response => response.data);
+        this.loads[key] = { endpoint, params, polling: false };
+        const request = this.track(() => this.$globalAsyncPost(endpoint, params, {
+          onLoadStatus: (status, meta) => {
+            if (meta.phase === 'polling' && this.loads[key]) {
+              this.loads[key].polling = true;
+            }
+            options.onLoadStatus?.(status, meta);
+          },
+        })).then(response => response.data).finally(() => { delete this.loads[key]; });
         // A failed call isn't kept, so the next load tries again
         request.catch(() => this.requests.delete(key));
         this.requests.set(key, request);
@@ -734,9 +1035,9 @@ export default {
         type: this.cardTypes.items[card.card_type]?.block ? 'block' : (this.isItem(card) ? 'item' : 'dashboard'),
         position: { x: card.x, y: card.y },
         data: { card },
-        // A group is always behind the cards on it
-        zIndex: card.card_type === 'group' ? -1 : index + 1,
-        class: card.card_type === 'group' ? 'dashboard-group' : undefined,
+        // A group or background is always behind the cards on it
+        zIndex: this.isArea(card) ? -1 : index + 1,
+        class: this.isArea(card) ? 'dashboard-' + card.card_type : undefined,
       };
     },
     cardByKey(key) {
@@ -751,7 +1052,7 @@ export default {
         const node = this.flow.findNode(card.key);
         if (node) {
           node.position = { x: card.x, y: card.y };
-          node.zIndex = card.card_type === 'group' ? -1 : index + 1;
+          node.zIndex = this.isArea(card) ? -1 : index + 1;
         }
       });
     },
@@ -768,10 +1069,12 @@ export default {
           : null;
         const start = spot || view || this.homeView;
         if (start) {
-          this.flow.setViewport({ x: start.x, y: start.y, zoom: start.zoom });
+          this.goTo(start, 0);
         } else {
           this.flow.fitView({ padding: 0.1 });
         }
+        // Once the cards know whether they're in that view
+        setTimeout(() => { this.placed = true; }, 100);
       });
     },
     startSidebarResize(event) {
@@ -815,15 +1118,58 @@ export default {
     isItem(card) {
       return !!this.cardTypes.items[card.card_type];
     },
-    // A pin sizes to its label, so it's measured; everything else is the width it was given
+    // A group or background: made to have cards on it
+    isArea(card) {
+      return ['group', 'background'].includes(card.card_type);
+    },
+    // A pin sizes to its label, so it's measured; everything else is the width it was given, or its table's if that's wider
     cardWidth(card) {
-      return card.card_type === 'pin' ? (this.flow.findNode(card.key)?.dimensions?.width || card.width) : card.width;
+      const measured = this.flow.findNode(card.key)?.dimensions?.width || card.width;
+      if (card.card_type === 'pin') {
+        return measured;
+      }
+      return this.resizing?.card === card ? card.width : Math.max(card.width, measured);
     },
     // A note, text or shape is the height it was given (ahead of the measure while resizing); a card follows its content
+    // A background inside a bigger group is drawn in front of it, so it can be picked
+    overGroup(area) {
+      const x = area.x + area.width / 2;
+      const y = area.y + area.height / 2;
+      return this.cardList.some(group => group.card_type === 'group' && group.width * group.height > area.width * area.height
+        && x > group.x && x < group.x + group.width && y > group.y && y < group.y + group.height);
+    },
+    // A group's or background's height as drawn: its own, or as far as the cards on it reach (a player with more games,
+    // a longer list). Notes and other pieces with a set size don't stretch it
+    areaHeight(area) {
+      const room = area.card_type === 'group' ? 18 : 26;
+      // A page's top that grew has moved this area down with the cards on it
+      const moved = this.pushes[area.key] || 0;
+      const inner = this.cardList.filter(card => card.card_type === 'group' && this.isInside(card, area)).map(group => group.y - area.y + this.areaHeight(group) + room);
+      return this.cardList.reduce((height, card) => {
+        const x = card.x + card.width / 2;
+        const y = card.y + 30;
+        if (!this.cardTypes.cards[card.card_type] || x < area.x || x > area.x + area.width || y < area.y || y > area.y + area.height) {
+          return height;
+        }
+        const measured = this.flow.findNode(card.key)?.dimensions?.height || 0;
+        return Math.max(height, Math.round(card.y + measured - area.y + room - moved));
+      }, Math.max(area.height, ...inner));
+    },
+    // Whether a panel starts right under a page's top, lined up with its heading
+    panelUnder(top) {
+      const bottom = top.y + (this.flow.findNode(top.key)?.dimensions?.height || 0);
+      return this.cardList.some(card => card.card_type === 'background' && card.content?.look === 'panel'
+        && Math.abs(card.x - top.x - 33) < 10 && Math.abs(card.y + (this.pushes[card.key] || 0) - bottom) < 10);
+    },
+    // A group inside a bigger one
+    isInside(card, area) {
+      return area.card_type === 'group' && card !== area && card.width * card.height < area.width * area.height
+        && card.x >= area.x && card.x + card.width <= area.x + area.width && card.y >= area.y && card.y <= area.y + area.height;
+    },
     cardHeight(key) {
       const card = this.cardByKey(key);
       if (card && card.height && card.card_type !== 'pin') {
-        return card.height;
+        return this.isArea(card) ? this.areaHeight(card) : card.height;
       }
       return this.flow.findNode(key)?.dimensions?.height || UNMEASURED;
     },
@@ -835,9 +1181,9 @@ export default {
     onDragStart(event) {
       this.record();
       const ids = event.nodes.map(node => node.id);
-      // A group takes the cards on it along
-      const followers = this.cardList.filter(card => card.card_type === 'group' && ids.includes(card.key)).flatMap(group => (
-        this.groupMembers(group).filter(card => !ids.includes(card.key)).map(card => ({ key: card.key, group: group.key, x: card.x - group.x, y: card.y - group.y }))
+      // A group or background takes the cards on it along
+      const followers = this.cardList.filter(card => this.isArea(card) && ids.includes(card.key)).flatMap(group => (
+        this.cardsOn(group).filter(card => !ids.includes(card.key)).map(card => ({ key: card.key, group: group.key, x: card.x - group.x, y: card.y - group.y }))
       ));
       this.moving = { ids, followers };
       this.toFront(ids);
@@ -1036,7 +1382,7 @@ export default {
         edge,
         startX: event.clientX,
         startY: event.clientY,
-        startWidth: card.width,
+        startWidth: this.cardWidth(card),
         startHeight: card.height || this.cardHeight(card.key),
         startLeft: node.position.x,
         startTop: node.position.y,
@@ -1149,13 +1495,217 @@ export default {
         this.flow.fitView({ padding: 0.1, duration: 300 });
       }
     },
-    goTo(view) {
-      this.flow.setViewport({ x: view.x, y: view.y, zoom: view.zoom }, { duration: 300 });
+    // A view; the site dashboard's spots are areas ({ box }), shown whole on any screen
+    goTo(view, duration = 300) {
+      if (view.box) {
+        this.flow.fitBounds(view.box, { padding: 0, duration });
+        return;
+      }
+      this.flow.setViewport({ x: view.x, y: view.y, zoom: view.zoom }, { duration });
+    },
+    // A card's link: on the site dashboard, to a page that's on the board, goes there; any other opens in a new tab, so the
+    // board stays. The site's buttons open their page themselves, so theirs is opened here
+    onLink(event) {
+      const link = event.target.closest('a[href]');
+      // One that leaves the board, wherever its page is
+      if (link?.hasAttribute('data-new-tab')) {
+        link.target = '_blank';
+        return;
+      }
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !link.closest('.vue-flow__node') || !/^https?:$/.test(link.protocol) || link.getAttribute('href').startsWith('#') || link.hasAttribute('download')) {
+        return;
+      }
+      let path = link.pathname;
+      try {
+        path = decodeURIComponent(path);
+      } catch {
+        // A name with a bare % in it stays as it is
+      }
+      const onBoard = link.origin === window.location.origin && this.goToPage(path, link.search);
+      if (!onBoard && link.getAttribute('role') !== 'button') {
+        link.target = '_blank';
+        return;
+      }
+      if (!onBoard) {
+        window.open(link.href, '_blank');
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    // The board's own page for an address, false when it isn't on the board. A player's address (/Player/{battletag}/
+    // {blizz_id}/{region}) also puts that player on the page, and one with filters (?hero=, ?ff_battletag=) sets the page's
+    goToPage(path, search = '') {
+      // /Global/Hero/Maps ahead of /Global/Hero/{hero}, and /Esports/HeroesInternational?tournament=main ahead of the page without it
+      const given = new URLSearchParams(search);
+      const blanks = address => address.split('{').length;
+      const analytics = path.startsWith('/Analytics') ? analyticsAt(path) : {};
+      if (!analytics) {
+        return false;
+      }
+      const spots = this.spots.flatMap(item => (item.path ? [item.path].flat().map(address => {
+        const [route, needs] = address.split('?');
+        return { ...item, path: route, needs: [...new URLSearchParams(needs || '')] };
+      }) : [])).filter(spot => spot.needs.every(([key, value]) => given.get(key) === value)).sort((a, b) => blanks(a.path) - blanks(b.path) || b.needs.length - a.needs.length);
+      for (const spot of spots) {
+        const names = [];
+        const pageTop = this.cardList.find(card => card.id === spot.top);
+        const page = this.cardTypes.player_pages[pageTop?.content?.page];
+        const pattern = new RegExp('^' + spot.path.replace(/\{(\w+)\}/g, (all, name) => { names.push(name); return '([^/]+)'; }) + (page?.hero_view ? '(?:/([^/]+))?' : '') + '/?$');
+        const match = path.match(pattern);
+        if (match) {
+          const player = Object.fromEntries(names.map((name, index) => [name, match[index + 1]]));
+          // The one the page takes its player from, so its other pages change with it
+          const top = player.blizz_id && pageTop?.card_type !== 'block_global_top' && this.playerSource(pageTop);
+          if (top) {
+            this.setContent(top, { player: { battletag: player.battletag, blizz_id: Number(player.blizz_id), region: Number(player.region) } });
+          }
+          // A global page: the hero and filters in the address, else as the page opens
+          if (pageTop?.card_type === 'block_global_top') {
+            const query = new URLSearchParams(search);
+            Object.entries(analytics).forEach(([key, value]) => query.set(key, value));
+            // An esports team, player, division or series
+            (this.cardTypes.global_pages[pageTop.content.page]?.address || []).forEach(key => player[key] && query.set(key, player[key]));
+            // One with every section open stays so
+            if (new URLSearchParams(pageTop.content.query || '').get('tab') === 'all') {
+              query.set('tab', 'all');
+            }
+            this.setContent(pageTop, { hero: player.hero || null, ally_enemy: player.ally_enemy || null, query: query.toString() });
+          }
+          // A match, or a player's latest one
+          if (this.cardTypes.cards[pageTop?.card_type]?.latest_match) {
+            this.setLook(pageTop, 'filters', { ...pageTop.filters, replay_id: Number(player.replay_id) || undefined });
+          }
+          // A hero in the address (/Talents/Abathur)
+          const hero = page?.hero_view ? match[names.length + 1] || null : null;
+          if (page?.hero_view) {
+            this.setContent(pageTop, { more: { ...pageTop.content.more, hero } });
+          }
+          if (page && search) {
+            const query = new URLSearchParams(search);
+            const list = key => query.get(key)?.split(',').filter(Boolean) || null;
+            const names = { game_map: 'map', minimumgames: 'minimum_games', groupsize: 'group_size' };
+            const lists = page.props?.multiheroandrole ? ['game_map', 'hero', 'role'] : ['game_map'];
+            this.setContent(pageTop, {
+              game_type: list('game_type'),
+              season: (list('season') || []).map(Number).filter(Boolean),
+              start_date: null,
+              end_date: null,
+              more: Object.fromEntries(page.filters.map(key => [key, lists.includes(key) ? list(names[key] || key) || [] : (key === 'hero' && hero) || query.get(names[key] || key)])),
+            });
+          }
+          this.goTo(spot);
+          return true;
+        }
+      }
+      return false;
+    },
+    // A hero picked in a page's card: its top's, so the page's filters stay, or the card's own when nothing feeds it
+    pickHero(key, hero) {
+      const card = this.cardByKey(key);
+      const group = card && this.groupOf(card);
+      const top = card && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...(group ? this.groupMembers(group) : [])]
+        .find(other => this.cardTypes.player_pages[other?.content?.page]?.hero_view);
+      if (top) {
+        this.setContent(top, { more: { ...top.content.more, hero } });
+      } else if (card) {
+        this.setLook(card, 'filters', { ...card.filters, hero: hero || undefined });
+      }
+    },
+    // The same in a global page's card: { hero, ally_enemy, query }
+    pickPage(key, patch) {
+      const card = this.cardByKey(key);
+      const group = card && this.groupOf(card);
+      const page = this.cardTypes.cards[card?.card_type]?.global_page;
+      const top = page && [...this.arrowList.filter(arrow => arrow.pass && arrow.target.key === key).map(arrow => this.cardByKey(arrow.source.key)), ...(group ? this.groupMembers(group) : [])]
+        .find(other => other?.card_type === 'block_global_top' && other.content?.page === page);
+      if (top) {
+        this.setContent(top, patch);
+      } else if (card) {
+        const { query, ...rest } = patch;
+        this.setLook(card, 'filters', { ...card.filters, ...rest, ...(query === undefined ? {} : { page_query: query }) });
+      }
+    },
+    // Whether what a global page's top feeds is loading
+    topBusy(top) {
+      const group = this.groupOf(top);
+      return Object.keys(this.busyCards).map(key => this.cardByKey(key)).filter(Boolean).some(card => (group && this.groupOf(card) === group)
+        || this.arrowList.some(arrow => arrow.pass && arrow.source.key === top.key && arrow.target.key === card.key));
+    },
+    // Moves the board so part of a page is at the top
+    showPart(element) {
+      const board = this.flow.vueFlowRef.value;
+      if (element && board) {
+        const { x, y, zoom } = this.flow.viewport.value;
+        this.flow.setViewport({ x, y: y - (element.getBoundingClientRect().top - board.getBoundingClientRect().top - 24), zoom }, { duration: 300 });
+      }
+    },
+    openPlayer(player) {
+      this.openPath(`/Player/${player.battletag}/${player.blizz_id}/${player.region}`);
+    },
+    // A page of the site: the board's copy of it, or a new tab
+    openPath(path) {
+      const [route, search] = path.split('?');
+      if (!this.goToPage(route, search)) {
+        window.open(path, '_blank');
+      }
     },
     // Boards
+    // Its row turns into a box to type in
+    typeBoard(text) {
+      this.boardText = text;
+      this.$nextTick(() => {
+        const box = [this.$refs.boardName].flat()[0];
+        box?.focus();
+        box?.select();
+      });
+    },
+    startRename(item) {
+      this.addingBoard = false;
+      this.renaming = item.id;
+      this.typeBoard(item.name);
+    },
+    startAdding() {
+      this.renaming = null;
+      this.addingBoard = true;
+      this.typeBoard('');
+    },
+    // The board already open: nothing to switch to
+    stayOn(item, event) {
+      if (item.id === this.boardInfo.id && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        this.boardMenuOpen = false;
+      }
+    },
+    // The only board can't be deleted, only emptied
+    canRemove() {
+      return this.boardList.length > 1 || this.cardList.length > 0 || this.arrowList.length > 0;
+    },
+    askRemove(item) {
+      this.boardMenuOpen = false;
+      if (this.boardList.length > 1) {
+        this.deletingBoard = item;
+      } else {
+        this.resetOpen = true;
+      }
+    },
+    // The site's board as one of the user's own, opening on the same views in their window
+    async copySite() {
+      const data = await this.request(() => this.$axios.post(`/api/v2/dashboard/site/${this.board.id}/copy`));
+      if (!data?.board) {
+        return;
+      }
+      const { width, height } = this.$refs.canvasBox.getBoundingClientRect();
+      const spots = this.spots.filter(spot => !spot.part).map(({ id, name, box }) => {
+        const zoom = Math.min(width / box.width, height / box.height, this.maxZoom);
+        return { id, name, x: Math.round(width / 2 - (box.x + box.width / 2) * zoom), y: Math.round(height / 2 - (box.y + box.height / 2) * zoom), zoom: Math.round(zoom * 1000) / 1000 };
+      });
+      const { x, y, zoom } = spots[0];
+      await this.send(() => this.$axios.patch('/api/v2/dashboard/boards/' + data.board.id, { home: { x, y, zoom }, spots }));
+      window.location.href = '/Dashboard?board=' + data.board.id;
+    },
     async createBoard() {
-      const name = this.newBoardName.trim();
-      if (!name) {
+      const name = this.boardText.trim();
+      if (!name || this.saving) {
         return;
       }
       const data = await this.request(() => this.$axios.post('/api/v2/dashboard/boards', { name }));
@@ -1163,19 +1713,21 @@ export default {
         window.location.href = '/Dashboard?board=' + data.board.id;
       }
     },
-    async renameBoard() {
-      const name = this.renameText.trim();
+    async renameBoard(item) {
+      const name = this.boardText.trim();
       if (!name) {
         return;
       }
-      const data = await this.saveBoard({ name });
+      this.renaming = null;
+      if (name === item.name) {
+        return;
+      }
+      const data = await this.send(() => this.$axios.patch(`/api/v2/dashboard/boards/${item.id}`, { name }));
       if (data?.board) {
-        this.boardInfo.name = data.board.name;
-        const item = this.boardList.find(other => other.id === this.boardInfo.id);
-        if (item) {
-          item.name = data.board.name;
+        item.name = data.board.name;
+        if (item.id === this.boardInfo.id) {
+          this.boardInfo.name = data.board.name;
         }
-        this.renameText = '';
       }
     },
     // Empty at once, deleted behind it; all back if the server won't. Undo puts it back too, as new cards
@@ -1211,9 +1763,13 @@ export default {
       this.saveLayout();
     },
     async deleteBoard() {
-      const data = await this.request(() => this.$axios.delete(`/api/v2/dashboard/boards/${this.boardInfo.id}`));
-      if (data) {
+      const board = this.deletingBoard;
+      this.deletingBoard = null;
+      const data = await this.request(() => this.$axios.delete(`/api/v2/dashboard/boards/${board.id}`));
+      if (data && board.id === this.boardInfo.id) {
         window.location.href = '/Dashboard';
+      } else if (data) {
+        this.boardList = this.boardList.filter(item => item.id !== board.id);
       }
     },
     // Sharing
@@ -1263,6 +1819,10 @@ export default {
     // Opacity or scale; saved once the slider stops
     setLook(card, key, value) {
       card[key] = value;
+      // A shared board's viewer picks for themselves only
+      if (this.readonly) {
+        return;
+      }
       // Not saved yet: sent along once it has its id
       if (card.pending) {
         card.unsaved = [...new Set([...(card.unsaved || []), key])];
@@ -1272,7 +1832,7 @@ export default {
       clearTimeout(this.lookTimers[timer]);
       this.lookTimers[timer] = setTimeout(async () => {
         delete this.lookTimers[timer];
-        await this.send(() => this.$axios.patch(`/api/v2/dashboard/cards/${card.id}`, { [key]: card[key] }));
+        await this.send(() => this.$axios.patch(`/api/v2/dashboard/cards/${card.id}`, { [key]: key === 'content' ? this.contentToServer(card[key]) : card[key] }));
       }, 400);
     },
     catalogHint(type) {
@@ -1307,7 +1867,7 @@ export default {
     cardComponent(card) {
       const type = this.cardTypes.cards[card.card_type];
       // stat: one number across subjects; page: a page's own component; panel: drawn by its component (Profile's)
-      return { stat: 'dashboard-stat-card', page: 'dashboard-page-panel', analytics: 'dashboard-analytics-panel', analytics_stat: 'dashboard-analytics-stat', fetch: 'dashboard-fetch-panel', talent_builder: 'dashboard-talent-builder-panel', value: 'dashboard-value-card' }[type.kind] || type.component;
+      return { stat: 'dashboard-stat-card', page: 'dashboard-page-panel', analytics: 'dashboard-analytics-panel', analytics_stat: 'dashboard-analytics-stat', fetch: 'dashboard-fetch-panel', talent_builder: 'dashboard-talent-builder-panel', recipe: 'dashboard-recipe-panel', value: 'dashboard-value-card' }[type.kind] || type.component;
     },
     openSettings(type, card = null) {
       this.error = null;
@@ -1352,11 +1912,11 @@ export default {
       };
     },
     // The free space nearest a spot for something this size, beside the cards already there. Shapes and pins don't
-    // count, nor groups: they're made to have cards on them
+    // count, nor groups and backgrounds: they're made to have cards on them
     freeSpot(start, width, height) {
       const gap = UNIT * 2;
       const snap = value => Math.round(value / UNIT) * UNIT;
-      const taken = this.cardList.filter(card => !['shape', 'pin', 'group'].includes(card.card_type)).map(this.rect).filter(Boolean);
+      const taken = this.cardList.filter(card => !['shape', 'pin'].includes(card.card_type) && !this.isArea(card)).map(this.rect).filter(Boolean);
       const free = (x, y) => taken.every(card => x + width <= card.left || x >= card.right || y + height <= card.top || y >= card.bottom);
       const xs = [start.x, ...taken.flatMap(card => [snap(card.right + gap), snap(card.left - gap - width)])];
       const ys = [start.y, ...taken.flatMap(card => [snap(card.bottom + gap), snap(card.top - gap - height)])];
@@ -1370,6 +1930,14 @@ export default {
       return best ? { x: best.x, y: best.y } : start;
     },
     // Moves the view, at the same zoom, to something added outside it
+    // A block's form (a note's colours or values) opens above it: the board moves down when that's off the top or under the buttons
+    showForm(form) {
+      const over = this.$refs.canvasBox.getBoundingClientRect().top + 80 - form.getBoundingClientRect().top;
+      if (over > 0) {
+        const { x, y, zoom } = this.flow.getViewport();
+        this.flow.setViewport({ x, y: y + over, zoom }, { duration: 300 });
+      }
+    },
     bringIntoView(spot, width, height) {
       const { x, y, zoom } = this.flow.getViewport();
       const box = this.$refs.canvasBox.getBoundingClientRect();
@@ -1397,7 +1965,7 @@ export default {
         payload.filters = fields.filters;
       }
       if (fields.content) {
-        payload.content = fields.content;
+        payload.content = this.contentToServer(fields.content);
       }
       this.saveNew(card, payload);
       return card;
@@ -1429,6 +1997,8 @@ export default {
       // Whatever was changed meanwhile
       (card.unsaved || []).forEach(key => this.setLook(card, key, card[key]));
       card.unsaved = [];
+      // Undo brought it back under a new id: the notes showing its values are saved with it
+      this.cardList.filter(other => other.content?.values?.some(value => value.card === card.key)).forEach(note => this.setLook(note, 'content', note.content));
       this.saveLayout();
       this.flushArrows();
     },
@@ -1436,8 +2006,8 @@ export default {
       this.record();
       const item = this.cardTypes.items[kind];
       const fields = { card_type: kind, width: item.width, height: item.height, filters: null, content: { ...item.content } };
-      // A group goes around the cards picked, with room for its name
-      const picked = kind === 'group' ? this.flow.getSelectedNodes.value.map(node => this.cardByKey(node.id)).filter(card => card && card.card_type !== 'group') : [];
+      // A group or background goes around the cards picked, with room for a name
+      const picked = this.isArea(fields) ? this.flow.getSelectedNodes.value.map(node => this.cardByKey(node.id)).filter(card => card && !this.isArea(card)) : [];
       const around = picked.length ? this.rects(picked.map(card => card.key))?.box : null;
       if (around) {
         const snap = value => Math.round(value / UNIT) * UNIT;
@@ -1452,8 +2022,71 @@ export default {
     setContent(card, patch) {
       this.setLook(card, 'content', { ...this.cardTypes.items[card.card_type]?.content, ...card.content, ...patch });
     },
+    // A note's values name their recipe card by its key on the board, and by its id when saved
+    contentFromServer(content) {
+      // PHP's empty list, for a block with no settings
+      if (Array.isArray(content)) {
+        return {};
+      }
+      return content?.values ? { ...content, values: content.values.map(value => ('card' in value ? { ...value, card: `card-${value.card}` } : value)) } : content;
+    },
+    contentToServer(content) {
+      return content?.values ? { ...content, values: content.values.map(value => ('card' in value ? { ...value, card: this.cardByKey(value.card)?.id || 0 } : value)) } : content;
+    },
+    recipeError(error) {
+      return error.response?.data?.message || this.$t('That change could not be saved. Please try again.');
+    },
+    async loadRecipes() {
+      if (this.savedRecipes) {
+        return null;
+      }
+      try {
+        this.savedRecipes = (await this.$axios.get('/api/v2/dashboard/recipes')).data.recipes;
+        return null;
+      } catch {
+        return this.$t('Your saved recipes could not load.');
+      }
+    },
+    // id: the saved one it replaces, if any
+    async saveRecipe({ id = null, name, recipe, forPlayer }) {
+      try {
+        const { data } = id
+          ? await this.$axios.patch(`/api/v2/dashboard/recipes/${id}`, { name, recipe })
+          : await this.$axios.post('/api/v2/dashboard/recipes', { name, recipe, for_player: forPlayer });
+        if (this.savedRecipes) {
+          this.savedRecipes = [...this.savedRecipes.filter(item => item.id !== data.recipe.id), data.recipe].sort((a, b) => a.name.localeCompare(b.name));
+        }
+        return null;
+      } catch (error) {
+        return this.recipeError(error);
+      }
+    },
+    async deleteRecipe(id) {
+      try {
+        await this.$axios.delete(`/api/v2/dashboard/recipes/${id}`);
+        this.savedRecipes = this.savedRecipes.filter(item => item.id !== id);
+        return null;
+      } catch (error) {
+        return this.recipeError(error);
+      }
+    },
     cardTitle(card) {
       const type = this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
+      // A recipe's own name
+      if (type?.kind === 'recipe' && card.filters?.recipe?.name) {
+        return card.filters.recipe.name;
+      }
+      // One section of a league's page, or of Analytics
+      if (type?.body && SECTIONS[card.filters?.section]) {
+        return `${this.$t(type.title)}: ${this.$t(SECTIONS[card.filters.section].title)}`;
+      }
+      const pieces = this.cardTypes.global_pages[type?.global_page]?.section_titles;
+      if (pieces?.[card.filters?.section]) {
+        return `${this.$t(type.title)}: ${this.$t(pieces[card.filters.section])}`;
+      }
+      if (type?.body && card.filters?.section) {
+        return this.$t(Object.values(this.cardTypes.cards).find(other => other.kind === 'analytics' && other.tab === card.filters.section)?.title || type.title);
+      }
       return type ? this.$t(type.title) : this.$t('Card unavailable');
     },
     // A save in the background: the board has already changed, nothing waits on it
@@ -1509,22 +2142,22 @@ export default {
     },
 
     // Workflows. What a card type offers (its rows' subjects, its config outputs) and takes (what it filters on)
-    offers(type) {
+    offers(type, card = null) {
       if (!type) {
         return [];
       }
-      const offers = [...(type.outputs || [])];
+      const offers = [...(type.outputs || []), ...(type.kind === 'recipe' ? recipeOutputs(card?.filters.recipe, this.cardTypes.recipes) : [])];
       if (type.kind === 'stat') {
         offers.push(type.subject, ...(type.group ? [type.group] : []));
       }
-      return [...new Set(offers.filter(kind => ['hero', 'map', 'role', 'player', 'build', 'timeframe', 'game_type'].includes(kind)))];
+      return [...new Set(offers.filter(kind => ['hero', 'map', 'role', 'player', 'build', 'timeframe', 'game_type', 'season', 'dates'].includes(kind)))];
     },
     takes(type) {
       if (!type) {
         return [];
       }
       const filters = type.filters || [];
-      const takes = [];
+      const takes = [...(type.takes || [])];
       if (type.subject === 'hero' || type.group === 'hero' || filters.includes('hero')) takes.push('hero');
       if (type.subject === 'map' || type.group === 'map' || filters.includes('game_map')) takes.push('map');
       if (type.subject === 'role' || type.group === 'role' || filters.includes('role')) takes.push('role');
@@ -1532,6 +2165,10 @@ export default {
       if (type.kind === 'talent_builder') takes.push('build');
       if (filters.includes('timeframe')) takes.push('timeframe');
       if (filters.includes('game_type')) takes.push('game_type');
+      if (filters.includes('season')) takes.push('season');
+      if (filters.includes('start_date')) takes.push('dates');
+      // A page's cards take the rest of its top's filters: hero, map, minimum games...
+      if (type.body) takes.push('page_filters');
       // A card with one hero and a list of heroes as rows (Matchups) takes a hero for each: 'hero' the one, 'compare' a row
       if (this.comparesKind(type)) takes.push('compare');
       return takes;
@@ -1548,6 +2185,10 @@ export default {
         return [];
       }
       const typeOf = card => this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
+      // A block of several pickers passes all of them that the card can use, as a group does
+      if (this.picksSeveral(from)) {
+        return this.takes(typeOf(to)).some(kind => typeOf(from).outputs.includes(kind)) ? ['group'] : [];
+      }
       // A group passes on all its pickers that the card can use
       if (from.card_type === 'group') {
         const compares = this.comparesKind(this.cardTypes.cards[to.card_type]);
@@ -1555,7 +2196,7 @@ export default {
         return this.takes(this.cardTypes.cards[to.card_type]).length ? ['group', ...(holds ? ['compare'] : [])] : [];
       }
       const takes = this.takes(typeOf(to));
-      const offers = this.offers(typeOf(from));
+      const offers = this.offers(typeOf(from), from);
       const compares = this.comparesKind(typeOf(to));
       return [...offers.filter(kind => takes.includes(kind)), ...(compares && offers.includes(compares) ? ['compare'] : [])];
     },
@@ -1576,11 +2217,54 @@ export default {
         .filter(group => group.card_type === 'group' && x >= group.x && x <= group.x + group.width && y >= group.y && y <= group.y + group.height)
         .sort((a, b) => a.width * a.height - b.width * b.height)[0] || null;
     },
+    // A page's top: its player and filters
+    picksSeveral(card) {
+      return (this.cardTypes.items[card?.card_type]?.outputs || []).length > 1;
+    },
     groupMembers(group) {
+      if (this.picksSeveral(group)) {
+        return [group];
+      }
       return this.cardList.filter(card => this.groupOf(card) === group);
+    },
+    // The cards on a background, by their titles as in a group; also the smaller backgrounds
+    cardsOn(area) {
+      const size = card => card.width * card.height;
+      return this.cardList.filter(card => {
+        const x = card.x + card.width / 2;
+        const y = card.y + 30;
+        return card !== area && x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height
+          && (!this.isArea(card) || size(card) < size(area));
+      });
     },
     // What its pickers have picked, [{ kind, value }]. Several heroes, maps, roles or players come as a list, top left
     // first: a card with rows shows them all, one about a single hero the first. Of anything else, the first
+    // The card a page top or player picker has its player from: itself, one whose arrow passes it a player, or the first
+    // with one in a bigger group around it. So one pick at the top of a group is every page's in it
+    playerSource(card, seen = []) {
+      if (!card || seen.includes(card)) {
+        return null;
+      }
+      if (card.content?.player) {
+        return card;
+      }
+      const from = this.arrowList.filter(arrow => ['player', 'group'].includes(arrow.pass) && arrow.target.key === card.key)
+        .map(arrow => this.playerSource(this.cardByKey(arrow.source.key), [...seen, card])).find(Boolean);
+      if (from) {
+        return from;
+      }
+      const [x, y] = [card.x + card.width / 2, card.y + 30];
+      const size = group => group.width * group.height;
+      return this.cardList
+        .filter(group => group.card_type === 'group' && x >= group.x && x <= group.x + group.width && y >= group.y && y <= group.y + group.height)
+        .sort((a, b) => size(a) - size(b))
+        .map(group => this.cardsOn(group).filter(other => other.key !== card.key && other.content?.player).sort((a, b) => a.x - b.x || a.y - b.y)[0])
+        .find(Boolean) || null;
+    },
+    // The player a top with none of its own shows
+    linkedPlayer(card) {
+      return this.playerSource({ ...card, content: { ...card.content, player: null } }, [card])?.content.player || null;
+    },
     groupValues(group) {
       const values = [];
       this.groupMembers(group).sort((a, b) => a.y - b.y || a.x - b.x).forEach(card => {
@@ -1603,8 +2287,8 @@ export default {
     // The kinds an arrow out of a group is passing to its card
     groupPasses(arrow) {
       const [group, card] = [this.cardByKey(arrow.source.key), this.cardByKey(arrow.target.key)];
-      const takes = this.takes(card && this.cardTypes.cards[card.card_type]);
-      return group?.card_type === 'group' ? this.groupValues(group).map(({ kind }) => kind).filter(kind => takes.includes(kind)) : [];
+      const takes = this.takes(card && (this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type]));
+      return group?.card_type === 'group' || this.picksSeveral(group) ? this.groupValues(group).map(({ kind }) => kind).filter(kind => takes.includes(kind)) : [];
     },
     // The heroes a compare arrow out of a group adds as rows
     groupCompares(arrow) {
@@ -1613,7 +2297,7 @@ export default {
       return kind && group?.card_type === 'group' ? this.groupValues(group).find(entry => entry.kind === kind)?.value || [] : [];
     },
     minimapColour(node) {
-      return node.data?.card?.card_type === 'group' ? 'rgba(0, 139, 139, 0.25)' : '#008b8b';
+      return node.data?.card && this.isArea(node.data.card) ? 'rgba(0, 139, 139, 0.25)' : '#008b8b';
     },
     // A card's filters with what its group and arrows pass into it in place of its own. An arrow from one card comes
     // last, so it wins over a group's
@@ -1643,8 +2327,9 @@ export default {
             return;
           }
           const from = this.outputs[arrow.source.key];
-          const row = arrow.pass === 'build' ? buildRow(arrow.source.side) : null;
-          const value = row === null ? from?.[arrow.pass] : from?.builds?.[row];
+          const row = ['build', 'hero'].includes(arrow.pass) ? buildRow(arrow.source.side) : null;
+          // A recipe's builds can pass their hero alone
+          const value = row === null ? from?.[arrow.pass] : (arrow.pass === 'hero' ? from?.builds?.[row]?.hero : from?.builds?.[row]);
           if (value != null) {
             this.fill(type, filters, arrow.pass, value);
           } else if (row !== null && from?.builds?.[0]?.hero) {
@@ -1655,6 +2340,13 @@ export default {
       });
       if (compared) {
         filters[lists[this.comparesKind(type)]] = compared.slice(0, this.subjectLimit(type));
+      }
+      // Its player as a page's top has it, from the first pick in a bigger group: Single Match has no top of its own
+      if (type.latest_match && !filters.players?.length) {
+        const player = this.playerSource(card)?.content.player;
+        if (player) {
+          filters.players = [player];
+        }
       }
       return filters;
     },
@@ -1679,6 +2371,13 @@ export default {
         // The first one, for a card that takes only one (Current MMR)
         const one = (type.selects || []).some(select => select.key === 'game_type' && !select.multi);
         filters.game_type = one ? value[0] : [...value];
+      } else if (kind === 'season') {
+        const one = (type.selects || []).some(select => select.key === 'season' && !select.multi);
+        filters.season = one ? value[0] : [...value];
+      } else if (kind === 'dates') {
+        Object.assign(filters, value);
+      } else if (kind === 'page_filters') {
+        Object.assign(filters, Object.fromEntries(Object.entries(value).filter(([key]) => type.filters.includes(key))));
       } else if (kind === 'timeframe') {
         // None is the latest one, whatever the card's own are
         delete filters.timeframe;
@@ -1711,7 +2410,7 @@ export default {
       // The whole workflow as one block, in free space
       const boxes = blueprint.cards.map(entry => {
         const type = this.cardTypes.items[entry.type] || this.cardTypes.cards[entry.type];
-        return { left: entry.x, top: entry.y, right: entry.x + (entry.width || type.width || type.default_width || 400), bottom: entry.y + (type.height || NEW_HEIGHT) };
+        return { left: entry.x, top: entry.y, right: entry.x + (entry.width || type.width || type.default_width || 400), bottom: entry.y + (entry.height || type.height || NEW_HEIGHT) };
       });
       const left = Math.min(...boxes.map(box => box.left));
       const top = Math.min(...boxes.map(box => box.top));
@@ -1729,10 +2428,10 @@ export default {
           if (entry.type === 'block_hero' && answers.hero && entry.fill !== false) {
             content.hero = answers.hero;
           }
-          if (entry.type === 'block_player' && answers.player) {
+          if (['block_player', 'block_player_top'].includes(entry.type) && answers.player) {
             content.player = answers.player;
           }
-          return this.create({ card_type: entry.type, width: entry.width || item.width, height: item.height, filters: null, content }, at);
+          return this.create({ card_type: entry.type, width: entry.width || item.width, height: entry.height || item.height, filters: null, content }, at);
         }
         const type = this.cardTypes.cards[entry.type];
         const filters = { ...(type.default_filters || {}), ...(entry.filters || {}) };
@@ -1751,12 +2450,12 @@ export default {
         if (answers.player) {
           this.fill(type, filters, 'player', answers.player);
         }
-        return this.create({ card_type: entry.type, width: entry.width || type.default_width || 400, height: null, filters, content: null }, at);
+        return this.create({ card_type: entry.type, width: entry.width || type.default_width || 400, height: entry.height || null, filters, content: null }, at);
       });
-      (blueprint.arrows || []).forEach(([from, to, pass]) => {
-        // Left to right, or into the right side from a card beyond it
+      (blueprint.arrows || []).forEach(([from, to, pass, sides, style]) => {
+        // The sides it names; or left to right, or into the right side from a card beyond it
         const back = blueprint.cards[from].x > blueprint.cards[to].x;
-        const arrow = this.createArrow({ key: placed[from].key, side: back ? 'left' : 'right' }, { key: placed[to].key, side: back ? 'right' : 'left' });
+        const arrow = this.createArrow({ key: placed[from].key, side: sides?.[0] || (back ? 'left' : 'right') }, { key: placed[to].key, side: sides?.[1] || (back ? 'right' : 'left') }, style);
         if (pass && arrow) {
           arrow.pass = pass;
         }
@@ -1884,17 +2583,27 @@ export default {
     },
     // Another arrow from the same card, drawn from a point on this one to the side of a card nearest the pointer
     branchArrow(arrow, at, key, pointer) {
+      const side = this.sideNear(key, pointer);
+      if (side && key !== arrow.source.key) {
+        this.joinCards({ ...arrow.source }, { key, side }, { branch: { key: arrow.key, at } });
+      }
+    },
+    sideNear(key, pointer) {
       const card = this.cardByKey(key);
       const rect = card && this.rect(card);
-      if (!rect || key === arrow.source.key) {
-        return;
+      if (!rect) {
+        return null;
       }
       const point = this.flow.screenToFlowCoordinate({ x: pointer.clientX, y: pointer.clientY });
       const gaps = { left: point.x - rect.left, right: rect.right - point.x, top: point.y - rect.top, bottom: rect.bottom - point.y };
-      const side = Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
-      this.joinCards({ ...arrow.source }, { key, side }, { branch: { key: arrow.key, at } });
+      return Object.keys(gaps).sort((a, b) => gaps[a] - gaps[b])[0];
     },
-    // Let go on empty canvas: a free end there, a new arrow's or the one being moved. A click isn't a drag
+    // The card let go on and its nearest side. Not the inside of a group or background: an arrow can end there
+    cardUnder(pointer) {
+      const key = document.elementsFromPoint(pointer.clientX, pointer.clientY).map(element => element.closest('.vue-flow__node')?.dataset.id).find(id => this.cardByKey(id));
+      return key && !this.isArea(this.cardByKey(key)) ? { key, side: this.sideNear(key, pointer) } : null;
+    },
+    // Let go off a dot: joined to the card there, or on empty canvas a free end, a new arrow's or the one being moved. A click isn't a drag
     onConnectEnd(event) {
       const start = this.connecting;
       this.connecting = null;
@@ -1907,15 +2616,23 @@ export default {
       }
       const { x, y } = this.flow.screenToFlowCoordinate({ x: pointer.clientX, y: pointer.clientY });
       const point = { x: Math.round(x), y: Math.round(y) };
+      const card = this.cardUnder(pointer);
       if (start.arrow) {
         // Vue Flow is holding on to the end that stays
         const stays = start.arrow.source.key === start.key || this.pointKey(start.arrow, 'source') === start.key ? 'source' : 'target';
+        const moved = stays === 'source' ? 'target' : 'source';
+        // Both ends can't be on one card
+        const joins = card && card.key !== start.arrow[stays].key;
         this.record();
-        this.setArrow(start.arrow, { [stays === 'source' ? 'target' : 'source']: point });
+        this.setArrow(start.arrow, { [moved]: joins ? (moved === 'target' ? cardEnd(card) : card) : point });
         this.redrawArrow(start.arrow);
         return;
       }
       if (!this.cardByKey(start.key)) {
+        return;
+      }
+      if (card && card.key !== start.key) {
+        this.joinCards({ key: start.key, side: start.side }, card);
         return;
       }
       this.record();
@@ -2209,7 +2926,7 @@ export default {
         payload.filters = card.filters;
       }
       if (card.content) {
-        payload.content = card.content;
+        payload.content = this.contentToServer(card.content);
       }
       this.saveNew(card, payload);
     },
@@ -2316,10 +3033,45 @@ export default {
   border-radius: 1rem;
   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.6);
 }
+/* A card drawing a table grows to cover it when it's wider than the card */
+.dashboard-canvas .vue-flow__node:has(.dashboard-grows) > div {
+  min-width: min-content;
+}
+/* The window's height, so a long card list scrolls by itself instead of the page getting taller */
+#app:has(.dashboard-canvas) {
+  height: 100vh;
+}
 /* Picked or not, a group stays behind its cards */
 .dashboard-canvas .vue-flow__node.dashboard-group,
 .dashboard-canvas .vue-flow__node.dashboard-group:focus-within {
+  z-index: -2 !important;
+}
+/* A background is behind the groups too, and a whole page's behind the panels and strips on it */
+.dashboard-canvas .vue-flow__node.dashboard-background,
+.dashboard-canvas .vue-flow__node.dashboard-background:focus-within {
+  z-index: -3 !important;
+}
+.dashboard-canvas .vue-flow__node.dashboard-background:has(> div > .page-background) {
+  z-index: -4 !important;
+}
+/* One inside a bigger group is in front of it, or a click would pick the group */
+.dashboard-canvas .vue-flow__node.dashboard-background:has(> div > .over-group),
+.dashboard-canvas .vue-flow__node.dashboard-background:has(> div > .over-group):focus-within {
   z-index: -1 !important;
+}
+/* Moved down by a page's top: the room above it is the top's, to click */
+.dashboard-canvas .vue-flow__node:has(> .dashboard-pushed) {
+  pointer-events: none !important;
+}
+.dashboard-canvas .vue-flow__node > .dashboard-pushed {
+  pointer-events: auto;
+}
+/* The nav's open menu is drawn over the cards under it */
+.dashboard-canvas .vue-flow__node:has(.site-nav):hover {
+  z-index: 2500 !important;
+}
+.dashboard-canvas .vue-flow__node:has(.dashboard-page-top):hover {
+  z-index: 2400 !important;
 }
 /* A picker's open list is drawn over the cards around it */
 .dashboard-canvas .vue-flow__node:focus-within {

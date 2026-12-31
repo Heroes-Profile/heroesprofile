@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
       <page-heading :heading="'Party Statistics'"  :battletag="battletag" :region="region" :blizzid="blizzid" :regionstring="regionsmap[region]" :isPatreon="isPatreon" :isOwner="isOwner"></page-heading>
@@ -45,8 +45,10 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import pageBody from '../../utils/pageBody';
 export default {
   name: 'PlayerParty',
+  mixins: [pageBody],
   components: {
   },
   props: {
@@ -116,7 +118,7 @@ export default {
       this.cancelTokenSource = source;
 
       try {
-        const response = await this.$globalAsyncPost(
+        const response = await this.pagePost(
           "/api/v2/player/party",
           {
             blizz_id: this.blizzid,

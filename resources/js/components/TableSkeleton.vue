@@ -81,6 +81,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../utils/layoutWidth';
 export default {
   name: 'TableSkeleton',
   props: {
@@ -105,7 +106,7 @@ export default {
   },
   data() {
     return {
-      isMobile: window.matchMedia('(max-width: 1023px)').matches,
+      isMobile: layoutMedia('(max-width: 1023px)').matches,
     };
   },
   computed: {

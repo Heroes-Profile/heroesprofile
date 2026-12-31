@@ -19,13 +19,14 @@
       </div>
     </div>
     <!-- Bars across the card are as tall as their rows need, not a share of the width -->
-    <div :class="{ relative: rowsHeight }" :style="rowsHeight ? { height: rowsHeight + 'px' } : null">
+    <div :class="{ relative: rowsHeight }" :style="rowsHeight ? { height: layoutPx(rowsHeight) } : null">
       <canvas ref="canvas" width="1500" height="600"></canvas>
     </div>
   </div>
 </template>
 
 <script>
+import { boardFit, layoutMedia, layoutPx } from '../../utils/layoutWidth';
 import { markRaw } from 'vue';
 import { Chart, Tooltip, registerables } from 'chart.js';
 Chart.register(...registerables);
@@ -47,7 +48,7 @@ Tooltip.positioners.pointer = function (elements, eventPosition) {
 //            dashed?, hidden? (off until clicked in the legend), axis?: 'right' (own scale, y2Label),
 //            n?: [games behind each value, shown in the tooltip],
 //            points?: [a colour name per value, drawn as a dot on a line, e.g. win/loss] }]
-// format / y2Format: 'number' | 'decimal2' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
+// format / y2Format: 'number' | 'count' (whole numbers) | 'decimal2' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
 // reference: a dashed line across the chart at that value (50 for win rates, 0 for leads), named referenceLabel.
 const COLORS = {
   teal: '0, 139, 139',
@@ -56,18 +57,20 @@ const COLORS = {
   blue: '49, 91, 182',
   green: '64, 160, 24',
   gray: '140, 140, 150',
+  purple: '168, 85, 247',
 };
 
 const PHONE = '(max-width: 767px)';
 // The axis values and axis titles, white on the dark chart cards
-const TICK_COLOR = '#ffffff';
+export const TICK_COLOR = '#ffffff';
 // Grid lines and axis lines as LineChart draws them; Chart.js's own default is black, lost on the dark cards
-const GRID_COLOR = 'rgba(255, 255, 255, 0.08)';
+export const GRID_COLOR = 'rgba(255, 255, 255, 0.08)';
 
 export function formatValue(value, format) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
   // As Analytics shows them: percentages with one decimal (21.0%), other numbers with two (21.20)
   if (format === 'percent') return Number(value).toFixed(1) + '%';
+  if (format === 'count') return Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 });
   if (format === 'decimal2') return Number(value).toFixed(2);
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
   if (format === 'mmss') {
@@ -79,7 +82,7 @@ export function formatValue(value, format) {
 }
 
 // Axis ticks stay plain (10%, 0.4, 1,000): the decimals are for the values themselves
-function formatTick(value, format) {
+export function formatTick(value, format) {
   if (format === 'percent') return round(value) + '%';
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
   if (format === 'mmss') return formatValue(value, format);
@@ -133,7 +136,10 @@ export default {
     // Fixed value axis bounds, e.g. 0-100 for stacked percentages
     min: { type: Number, default: null },
     max: { type: Number, default: null },
+    // A bar or dot can be clicked: emits pick with { index, series }
+    pickable: { type: Boolean, default: false },
   },
+  emits: ['pick'],
   data() {
     return {
       chart: null,
@@ -160,9 +166,9 @@ export default {
     },
   },
   mounted() {
-    const phone = window.matchMedia(PHONE).matches;
+    const phone = layoutMedia(PHONE).matches;
     // A chart across a whole panel is drawn lower, so it doesn't fill the screen
-    const wide = this.$el.clientWidth > 1100;
+    const wide = this.$el.clientWidth * boardFit() > 1100;
     const aspectRatio = phone ? 1.3 : (wide ? 4.5 : 2.5);
     const valueAxis = this.horizontal ? 'x' : 'y';
     const categoryAxis = this.horizontal ? 'y' : 'x';
@@ -207,6 +213,7 @@ export default {
         aspectRatio,
         maintainAspectRatio: !this.rowsHeight,
         indexAxis: this.horizontal ? 'y' : 'x',
+        onClick: event => this.clicked(event),
         // Horizontal bars: the row under the pointer (y), so moving between rows switches straight away
         interaction: { mode: 'index', intersect: false, axis: this.horizontal ? 'y' : 'x' },
         plugins: {
@@ -247,6 +254,18 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    layoutPx,
+    clicked(event) {
+      if (!this.pickable) {
+        return;
+      }
+      // Not the reference line, which runs through every bar
+      const mark = this.chart.getElementsAtEventForMode(event, 'nearest', { intersect: this.series.length > 1, axis: this.horizontal ? 'y' : 'x' }, false)
+        .find(item => item.datasetIndex < this.series.length);
+      if (mark) {
+        this.$emit('pick', { index: mark.index, series: mark.datasetIndex });
+      }
+    },
     // The first and last segment showing in this stack (switched-off and empty ones left out) get the round corners
     stackRadius(context) {
       const { chart, dataIndex, datasetIndex } = context;

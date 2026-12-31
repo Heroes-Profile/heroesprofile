@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :heading="$heroName(hero)" :portrait-desktop-only="true">
           <hero-image-wrapper :hero="hero" size="heading" :excludehover="true"></hero-image-wrapper>
@@ -30,10 +30,10 @@
     </player-page-top>
 
 
-    <div :class="['max-w-[120rem] mx-auto px-4 md:px-8 mt-6 grid xl:grid-cols-2 gap-6', activeTab === 'about' ? 'items-stretch' : 'items-start']">
+    <div v-if="!toponly" :class="[section ? '' : 'max-w-[120rem] mx-auto px-4 md:px-8', section ? '' : 'mt-6', 'grid gap-6', showsArt ? 'xl:grid-cols-2' : '', activeTab === 'about' ? 'items-stretch' : 'items-start']">
       <div class="flex flex-col gap-6 min-w-0">
         <!-- The page's sections, like the esports pages' tabs; the art beside starts level with them -->
-        <tab-button v-if="metadata" :tabs="tabs" :stretch="true" :ignoreclick="true" :overridedefaultside="activeTab" @tab-click="activeTab = $event"></tab-button>
+        <tab-button v-if="metadata && !section" :tabs="tabs" :stretch="true" :ignoreclick="true" :overridedefaultside="activeTab" @tab-click="activeTab = $event"></tab-button>
         <panel-box v-if="!metadata">
           <p class="text-center">{{ $t("Game data for :hero hasn't been loaded yet.", { hero: $heroName(hero) }) }}</p>
         </panel-box>
@@ -135,7 +135,7 @@
 
       <!-- The hero's art, the same size on every tab, then the lore. On About the lore card takes up what's
            left of the left column's height, so both columns end level -->
-      <div class="flex flex-col gap-6 min-w-0">
+      <div v-if="showsArt" class="flex flex-col gap-6 min-w-0">
         <div class="relative rounded-panel overflow-hidden bg-surface">
           <img :src="`/images/heroes_rectangle_large/${hero.short_name}.jpg`" :alt="hero.name" class="w-full aspect-[800/778] object-cover object-top">
         </div>
@@ -145,11 +145,12 @@
       </div>
     </div>
 
-    <dynamic-banner-ad class="mt-6" :patreon-user="patreonUser" :index="4" :mobile-override="false"></dynamic-banner-ad>
+    <dynamic-banner-ad v-if="!onBoard" class="mt-6" :patreon-user="patreonUser" :index="4" :mobile-override="false"></dynamic-banner-ad>
   </div>
 </template>
 
 <script>
+import globalPage from '../../utils/globalPage';
 import { scaleValue } from '../../utils/gameTooltip';
 
 // Same order as the in-game collection: basics, actives, trait, heroics
@@ -165,7 +166,11 @@ const UNIVERSE_ICONS = {
 
 export default {
   name: 'HeroPage',
+  // Its cards on the dashboard: the heading and links (toponly), and its tabs (bodyonly), or one of them alone (section)
+  mixins: [globalPage],
+  inheritAttrs: false,
   props: {
+    section: { type: String, default: null },
     herodata: {
       type: Object,
       required: true,
@@ -186,14 +191,17 @@ export default {
     };
   },
   created() {
-    const tab = this.urlparameters && this.urlparameters.tab;
-    if (this.tabs.some(option => option.key === tab)) {
-      this.activeTab = tab;
-    }
+    this.startFilters();
     this.selectedTier = this.talentTiers.length ? this.talentTiers[0].level : null;
   },
   watch: {
     activeTab(tab) {
+      if (this.onBoard) {
+        if (!this.section && tab !== (this.urlparameters?.tab || 'about')) {
+          this.pageUrl(tab === 'about' ? '?' : `?tab=${tab}`);
+        }
+        return;
+      }
       const url = new URL(window.location.href);
       if (tab === 'about') {
         url.searchParams.delete('tab');
@@ -204,6 +212,10 @@ export default {
     },
   },
   computed: {
+    // Beside every tab on the page; on the dashboard once, with About
+    showsArt() {
+      return !this.section || this.section === 'about';
+    },
     // Every hero, from the list the layout puts on each page
     allHeroes() {
       return (window.navLists && window.navLists.heroes) || [];
@@ -277,10 +289,16 @@ export default {
     },
   },
   methods: {
+    startFilters() {
+      const tab = this.section || this.urlparameters?.tab;
+      this.activeTab = this.tabs.some(option => option.key === tab) ? tab : 'about';
+    },
     // Another hero's page, on the same tab
     goToHero(id) {
       const hero = this.allHeroes.find(item => item.id == id);
-      if (hero) {
+      if (hero && this.onBoard) {
+        this.$emit('pick', { hero: hero.name });
+      } else if (hero) {
         window.location.href = `/Heroes/${encodeURIComponent(hero.name)}${window.location.search}`;
       }
     },

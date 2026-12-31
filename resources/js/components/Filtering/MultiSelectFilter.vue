@@ -147,6 +147,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../utils/layoutWidth';
   import { patchAge, patchDate } from '../../utils/patchAge';
   import { formatDate } from '../../utils/formatGameDate';
   import Cookies from 'js-cookie';
@@ -391,7 +392,7 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
       },
       showOptions: function (newVal) {
       // Phones: a list opening below the screen is scrolled into view
-      if(newVal && window.innerWidth < 1024){
+      if(newVal && layoutWidth() < 1024){
         this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       }
       if(newVal && this.collapsed === null){

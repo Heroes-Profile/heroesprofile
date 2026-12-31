@@ -1,15 +1,15 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Hero Maps" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Hero Maps" />
 
     <div v-if="!selectedHero">
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
-      <page-heading scope="Global" :heading="'Hero Map Win Rates'" :subheading="'Win rates by map'"></page-heading>
+      <page-heading v-if="!bodyonly" scope="Global" :heading="'Hero Map Win Rates'" :subheading="'Win rates by map'"></page-heading>
       <div class="flex flex-col gap-6">
-        <hero-selection :heroes="heroes" @search="heroSearchQuery = $event" @role="heroRole = $event"></hero-selection>
+        <hero-selection v-if="!toponly" :heroes="heroes" @search="heroSearchQuery = $event" @role="heroRole = $event"></hero-selection>
 
         <!-- Every hero's win rate on each map, narrowed by the picker's search and role, as Talents' builds table -->
-        <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8">
+        <div v-if="!toponly" class="max-w-[120rem] w-full mx-auto px-4 md:px-8">
           <panel-box title="All heroes by map" :subtitle="defaulttimeframe && defaulttimeframe.length ? $t('Win rate on each map · Patch :patch. Click a column to sort.', { patch: defaulttimeframe[0] }) : 'Win rate on each map. Click a column to sort.'">
             <div v-if="!allData" class="flex flex-col gap-4">
               <loading-component v-if="!allLoadError" :compact="true" :textoverride="true">{{ $t('Loading map stats...') }}</loading-component>
@@ -64,7 +64,7 @@
 
     <div v-else>
       <!-- As the other global hero pages: the hero's heading, its name the hero picker, with the filters beside it -->
-      <player-page-top>
+      <player-page-top v-if="!bodyonly">
         <template #heading>
           <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Map data'" :portrait-desktop-only="true">
             <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -84,7 +84,7 @@
         <filters
           :onFilter="filterData"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
 
           :timeframetypeinput="timeframetype"
           :timeframeinput="timeframe"
@@ -204,17 +204,21 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../../utils/scaleTable';
 
 // How many of the most played maps start ticked: as many as fit across the screen
 const DEFAULT_MAP_COUNT = () => {
-  const width = window.innerWidth;
+  const width = layoutWidth();
   return width < 768 ? 3 : width < 1024 ? 5 : width < 1440 ? 7 : 10;
 };
+import globalPage from '../../../../utils/globalPage';
+
   export default {
     name: 'GlobalHeroMapStats',
+    mixins: [globalPage],
     components: {
     },
     props: {
@@ -235,7 +239,7 @@ const DEFAULT_MAP_COUNT = () => {
     data(){
       return {
         loadError: null,
-        windowWidth: window.innerWidth,
+        windowWidth: layoutWidth(),
         isLoading: false,
         infoText: "Hero Maps provide information on which maps are good for each hero",
         selectedHero: null,
@@ -273,13 +277,7 @@ const DEFAULT_MAP_COUNT = () => {
       }
     },
     created(){
-      this.gametype = this.gametypedefault;
-      this.timeframe = this.defaulttimeframe;
-      this.timeframetype = this.defaulttimeframetype;
-
-      if(this.urlparameters){
-        this.setURLParameters();
-      }
+      this.startFilters();
       
       if(this.inputhero){
         this.selectedHero = this.inputhero;
@@ -415,18 +413,39 @@ const DEFAULT_MAP_COUNT = () => {
       },
     },
     methods: {
+      startFilters() {
+        this.gametype = this.gametypedefault;
+        this.timeframe = this.defaulttimeframe;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      reload() {
+        this.data = null;
+        this.getData();
+      },
       clickedHero(hero) {
+        // On the board its top has the hero, and passes it back
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: hero.name });
+          return;
+        }
         this.selectedHero = hero;
         this.data = null;
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Map Stats | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Map Stats | Heroes Profile`);
 
         let basePath = '/Global/Hero/Maps';
-        history.pushState(null, null, `${basePath}/${this.selectedHero.name}`);
+        this.pageUrl(`${basePath}/${this.selectedHero.name}`);
         this.getData();
       },
       async getData(){
+        if (this.noLoad) {
+          return;
+        }
         this.loadError = null;
         this.isLoading = true;
 
@@ -437,7 +456,7 @@ const DEFAULT_MAP_COUNT = () => {
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/hero/map", {
+          const response = await this.pagePost("/api/v1/global/hero/map", {
             hero: this.selectedHero.name,
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
@@ -487,9 +506,12 @@ const DEFAULT_MAP_COUNT = () => {
         return 'text-header';
       },
       async getAllData(){
+        if (this.noLoad) {
+          return;
+        }
         this.allLoadError = null;
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/hero/map/all", {
+          const response = await this.pagePost("/api/v1/global/hero/map/all", {
             timeframe_type: this.defaulttimeframetype,
             timeframe: this.defaulttimeframe,
             game_type: this.gametypedefault,
@@ -533,8 +555,7 @@ const DEFAULT_MAP_COUNT = () => {
         this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
         this.updateQueryString();
-        this.data = null; 
-        this.getData();
+        this.reload();
       },
       updateQueryString(){
         let queryString = `?timeframe_type=${this.timeframetype}`;
@@ -581,7 +602,7 @@ const DEFAULT_MAP_COUNT = () => {
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}${queryString}`);
+        this.pageUrl(`${currentPath}${queryString}`);
       },
       redirectChangeHero(){
         window.location.href = "/Global/Hero/Maps";
@@ -687,11 +708,11 @@ const DEFAULT_MAP_COUNT = () => {
           this.selectedHero = this.heroes.find(hero => hero.id === eventPayload.value);
 
           // Update document title dynamically
-          document.title = `${this.selectedHero.name} Map Stats | Heroes Profile`;
+          this.pageTitle(`${this.selectedHero.name} Map Stats | Heroes Profile`);
 
           let currentPath = window.location.pathname;
           let newPath = currentPath.replace(/\/[^/]*$/, `/${this.selectedHero.name}`);
-          history.pushState(null, null, newPath);
+          this.pageUrl(newPath);
           this.updateQueryString();
 
           this.data = null;

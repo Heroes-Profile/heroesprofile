@@ -1,19 +1,19 @@
 <template>
   <div>
     <!-- The heading with the filters beside it, as on the player pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading heading="Activity Graphs" :subheading="$t('Unique players per month')"></page-heading>
       </template>
       <div class="w-full">
         <filters
           :filters="filters"
-          :isLoading="loading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => applyFilter()"
           :onChange="payload => payload.field == 'Game Type' ? handleGameTypeChange(payload) : handleRegionChange(payload)"
           :extrafilters="[
-            { text: 'Game Type', values: gameTypesWithAll, defaultValue: 'All' },
-            { text: 'Region', values: regionsWithAll, defaultValue: 'All' },
+            { text: 'Game Type', values: gameTypesWithAll, defaultValue: gametype || 'All' },
+            { text: 'Region', values: regionsWithAll, defaultValue: region || 'All' },
           ]"
           :excludetimeframes="true"
           :excludegametype="true"
@@ -23,7 +23,7 @@
       </div>
     </player-page-top>
 
-    <div v-if="loading" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
+    <div v-if="isLoading && !toponly" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
       <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- An unseen stat box under each, so they're the real cards' size -->
         <div v-for="card in 4" :key="card" class="relative">
@@ -46,7 +46,7 @@
       </panel-box>
     </div>
 
-    <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
+    <div v-else-if="!toponly" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 pb-10 flex flex-col gap-6">
       <error-card v-if="loadError" :status="loadError.status" :message="loadError.message" @retry="loadError.retry"></error-card>
       <template v-else-if="data.length">
         <!-- This year at a glance -->
@@ -83,19 +83,25 @@
 </template>
 
 <script>
+import globalPage from '../../utils/globalPage';
 import { siteLocale } from '../../utils/translate';
 export default {
   name: 'ActivityGraphs',
+  // Its cards on the dashboard: the heading and filters (toponly), and the graphs (bodyonly)
+  mixins: [globalPage],
+  inheritAttrs: false,
   props: {
     filters: { type: Object, required: true },
     gametypedefault: { type: Array, required: true },
     patreonUser: { type: Boolean, default: false },
+    // The dashboard's; the page keeps no filters in its address
+    urlparameters: { type: Object, default: () => ({}) },
   },
   data() {
     return {
       infoText: 'Unique player counts per month based on replays uploaded to Heroes Profile. Data goes back to October 2014. The current month is always calculated in real time, and the dotted line shows its expected total, based on how the previous three months typically grew from the same point.',
       data: [],
-      loading: false,
+      isLoading: false,
       loadError: null,
       gametype: null,
       region: null,
@@ -181,10 +187,21 @@ export default {
       return Math.round(current.unique_players * median);
     },
   },
+  created() {
+    this.startFilters();
+  },
   mounted() {
     this.fetchData();
   },
   methods: {
+    startFilters() {
+      const { game_type: gameType, region } = this.urlparameters;
+      this.gametype = this.pendingGametype = gameType || null;
+      this.region = this.pendingRegion = region ? this.filters.regions.find(item => String(item.code) === region)?.code ?? null : null;
+    },
+    reload() {
+      this.fetchData();
+    },
     handleGameTypeChange(payload) {
       this.pendingGametype = payload.value === 'All' ? null : payload.value;
     },
@@ -194,6 +211,11 @@ export default {
     applyFilter() {
       this.gametype = this.pendingGametype;
       this.region = this.pendingRegion;
+      if (this.toponly) {
+        const picked = Object.entries({ game_type: this.gametype, region: this.region }).filter(([, value]) => value !== null);
+        this.pageUrl(`?${new URLSearchParams(picked)}`);
+        return;
+      }
       this.fetchData();
     },
     formatNumber(value) {
@@ -218,10 +240,13 @@ export default {
       }
     },
     fetchData() {
-      this.loading = true;
+      if (this.noLoad) {
+        return;
+      }
+      this.isLoading = true;
       this.loadError = null;
 
-      this.$axios.post('/api/v1/tools/activity/players/unique', {
+      this.pageAsk('/api/v1/tools/activity/players/unique', {
         game_type: this.gametype,
         region: this.region,
       })
@@ -234,7 +259,7 @@ export default {
           this.loadError = this.$loadError(error, () => this.fetchData());
         })
         .finally(() => {
-          this.loading = false;
+          this.isLoading = false;
         });
     },
   },

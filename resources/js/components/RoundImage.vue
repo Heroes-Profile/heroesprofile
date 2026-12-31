@@ -167,6 +167,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../utils/layoutWidth';
 // One popup open at a time, across RoundImage and IconWithHover: opening one closes the other at once,
 // skipping its grace period, so moving between icons swaps popups instead of showing two
 let closeOpenPopup = null;
@@ -291,7 +292,7 @@ export default {
   },
   methods: {
     isSmallScreen() {
-      return window.innerWidth < 1024; // You can adjust the threshold as needed
+      return layoutWidth() < 1024; // You can adjust the threshold as needed
     },
     // Info icons pin open on click; linked tiles on phones open instead of following the link
     handleClick(event) {

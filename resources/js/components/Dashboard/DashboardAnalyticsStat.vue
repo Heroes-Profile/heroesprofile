@@ -6,7 +6,8 @@
       {{ $t('Analytics needs Patreon, a paid API plan or a trial.') }} <a href="/Analytics" class="link">{{ $t('See Analytics') }}</a>
     </p>
     <p v-else-if="error" class="text-subtext">{{ error }}</p>
-    <div v-else-if="!loading" class="grid grid-cols-2 gap-4">
+    <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>
+    <div v-else class="grid grid-cols-2 gap-4">
       <stat-box :title="$t('You')" :value="shown(values.you)"></stat-box>
       <stat-box :title="$t('Global')" :value="shown(values.global)"></stat-box>
     </div>

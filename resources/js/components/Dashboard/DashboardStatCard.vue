@@ -1,7 +1,8 @@
 <template>
   <!-- One stat for each of the card's players, heroes, maps or roles, highest first -->
   <panel-box :title="cardType.title" :subtitle="subtitle" :loading="loading">
-    <div class="flex flex-col gap-3">
+    <dashboard-skeleton v-if="rows.length && rows.every(row => row.loading)" :card="card" :card-type="cardType"></dashboard-skeleton>
+    <div v-else class="flex flex-col gap-3">
       <!-- With an arrow passing something on, a row is clicked to send it -->
       <div
         v-for="row in sortedRows"
@@ -13,7 +14,8 @@
         <span v-else class="w-40 shrink-0 truncate font-semibold">{{ row.label }}</span>
         <region-tag v-if="row.region" :region="row.region"></region-tag>
         <template v-if="row.loading">
-          <span class="skeleton-text flex-1">&nbsp;</span>
+          <span class="skeleton-text flex-1 h-4"></span>
+          <span class="skeleton-text font-semibold leading-none tabular-nums">00.00%</span>
         </template>
         <span v-else-if="row.value === null" class="flex-1 text-right text-subtext">{{ row.error || $t('No data') }}</span>
         <stat-bar v-else-if="cardType.format === 'percent'" class="flex-1 min-w-0" :value="Number(row.value).toFixed(2)" suffix="%" :color="$winRateColor(Number(row.value))"></stat-bar>

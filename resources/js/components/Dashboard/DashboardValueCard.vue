@@ -2,7 +2,8 @@
   <!-- One number from a page's endpoint, for the card's filters -->
   <panel-box :title="cardType.title" :subtitle="subtitle" :loading="loading">
     <p v-if="error" class="text-subtext">{{ error }}</p>
-    <span v-else-if="!loading" class="text-4xl font-bold text-header">{{ shown }}</span>
+    <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>
+    <span v-else class="text-4xl font-bold text-header">{{ shown }}</span>
   </panel-box>
 </template>
 

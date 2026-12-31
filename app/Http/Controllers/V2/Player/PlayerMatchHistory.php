@@ -110,14 +110,36 @@ class PlayerMatchHistory extends Controller
             }
         }
 
-        // Custom game pages are for opted-in participants only
-        $latest_replay = AnalyticalDb::rows('SELECT replay_id AS replayID FROM hp.games WHERE '
-            .AnalyticalDbPlayerFilters::where((int) $blizz_id, (int) $region, null).' ORDER BY game_date DESC LIMIT 1')->first();
-        if ($latest_replay) {
-            return \Redirect::to('/Match/Single/'.$latest_replay->replayID);
+        $replayID = $this->latestReplayID((int) $blizz_id, (int) $region);
+        if ($replayID) {
+            return \Redirect::to('/Match/Single/'.$replayID);
         } else {
             return;
         }
+    }
+
+    /** The same match's ID, for the dashboard's Single Match page */
+    public function getLatest(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'battletag' => 'required|string',
+            'blizz_id' => 'required|integer',
+            'region' => 'required|integer',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => 'failure to validate inputs'], 422);
+        }
+
+        return ['replayID' => $this->latestReplayID((int) $request['blizz_id'], (int) $request['region'])];
+    }
+
+    private function latestReplayID(int $blizz_id, int $region): ?int
+    {
+        // Custom game pages are for opted-in participants only
+        $latest = AnalyticalDb::rows('SELECT replay_id AS replayID FROM hp.games WHERE '
+            .AnalyticalDbPlayerFilters::where($blizz_id, $region, null).' ORDER BY game_date DESC LIMIT 1')->first();
+
+        return $latest ? (int) $latest->replayID : null;
     }
 
     public function getData(Request $request)

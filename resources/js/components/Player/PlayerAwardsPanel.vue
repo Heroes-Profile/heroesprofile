@@ -32,6 +32,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../utils/layoutWidth';
 export default {
   name: 'PlayerAwardsPanel',
   props: {
@@ -84,7 +85,7 @@ export default {
     if (!this.placeholder) {
       this.getData();
     }
-    this.wide = window.matchMedia('(min-width: 1280px)');
+    this.wide = layoutMedia('(min-width: 1280px)');
     this.wide.addEventListener('change', this.measure);
     this.resizeObserver = new ResizeObserver(() => this.measure());
     this.observeSpace();

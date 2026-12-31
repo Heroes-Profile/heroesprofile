@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
       <page-heading v-if="esport" :heading="'Friend vs Foe'" :battletag="battletag" :esport="esport" :heading-image="league.headingImage" :heading-image-url="league.headingImageUrl"></page-heading>
@@ -230,10 +230,13 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../utils/layoutWidth';
 import { scaleTableToFit } from '../../utils/scaleTable';
 
+import pageBody from '../../utils/pageBody';
 export default {
   name: 'FriendFoe',
+  mixins: [pageBody],
   components: {
   },
   props: {
@@ -311,7 +314,7 @@ export default {
 
   },
   updated() {
-    if (window.matchMedia('(max-width: 767px)').matches) {
+    if (layoutMedia('(max-width: 767px)').matches) {
       scaleTableToFit(this.$refs.friendtable, this.$refs.friendcontainer);
       scaleTableToFit(this.$refs.enemytable, this.$refs.enemycontainer);
       (this.$refs.skeletontable || []).forEach((table, index) => scaleTableToFit(table, this.$refs.skeletoncontainer[index]));
@@ -436,7 +439,7 @@ export default {
       }
 
       try {
-        const response = await this.$globalAsyncPost(
+        const response = await this.pagePost(
           "/api/v2/player/friendfoe",
           {
             type: type,

@@ -161,7 +161,7 @@ class TranslateStrings extends Command
             }
 
             // Plain text props on the shared components, every one on the tag (a panel-box can have a subtitle and link-text)
-            preg_match_all('/<(?:custom-button|page-heading|panel-box|modal-box|group-box|tab-button|search-input)\b[^>]*>/', $source, $tags);
+            preg_match_all('/<(?:custom-button|feature-card|page-heading|panel-box|modal-box|group-box|tab-button|search-input)\b[^>]*>/', $source, $tags);
             foreach ($tags[0] as $tag) {
                 preg_match_all('/\s(?:text|heading|title|subtitle|link-text|linkText|tab1text|tab2text|tab3text|placeholder|label)="([A-Z][^"{]*)"/', $tag, $props);
                 foreach ($props[1] as $key) {

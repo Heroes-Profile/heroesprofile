@@ -11,6 +11,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../utils/layoutWidth';
 export default {
   name: 'ReplayActionButton',
   props: {
@@ -21,7 +22,7 @@ export default {
   methods: {
     // The nav's breakpoint for its phone and tablet layout; icon-with-hover then pins the popup open
     tapOpensPopup(event) {
-      if (window.matchMedia('(max-width: 1023.98px)').matches) {
+      if (layoutMedia('(max-width: 1023.98px)').matches) {
         event.preventDefault();
       }
     },

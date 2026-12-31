@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\GlobalDataService;
 use Illuminate\Support\Collection;
 
 /**
@@ -10,6 +11,49 @@ use Illuminate\Support\Collection;
  */
 class BuildWinChance
 {
+    /**
+     * Every game on the builds' level 1-10 paths, as compute()'s $rows (levels 13-20 as t13, t16, t20).
+     *
+     * $keys: columns to group by before the talents, hero among them. $paths: each build's key values, then its talents
+     * at 1, 4, 7 and 10. $stat: more sums, starting with a comma
+     */
+    public static function pathsSql(string $where, array $keys, array $paths, array $heroIds, string $stat = ''): string
+    {
+        $groups = implode(', ', $keys);
+        $pathColumns = [...$keys, 'level_one', 'level_four', 'level_seven', 'level_ten'];
+        $paths = implode(', ', array_unique(array_map(fn ($path) => '('.AnalyticalDb::ints($path).')', $paths)));
+        $heroes = AnalyticalDb::ints($heroIds);
+
+        // t13/t16/t20, not the column names: the column would be read in GROUP BY instead of the alias
+        return "SELECT $groups, winner AS win_loss, level_one, level_four, level_seven, level_ten,
+                ifNull(level_thirteen, 0) AS t13, if(t13 = 0, 0, ifNull(level_sixteen, 0)) AS t16, if(t16 = 0, 0, ifNull(level_twenty, 0)) AS t20,
+                count() AS games_played$stat
+             FROM hp.games
+             WHERE ".$where." AND hero IN ($heroes) AND (".implode(', ', $pathColumns).") IN ($paths)
+             GROUP BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20
+             ORDER BY $groups, win_loss, level_one, level_four, level_seven, level_ten, t13, t16, t20";
+    }
+
+    /**
+     * What the Talents page shows for one build of compute()'s answer: its games, win chance and the ± on it.
+     *
+     * @return array{games_played: int, win_rate: float, confidence_interval: float}
+     */
+    public static function summary(array $data): array
+    {
+        $games = $data['wins'] + $data['losses'];
+        $winRate = $games > 0 ? $data['wins'] / $games : 0;
+        // Hero Stats' ± on the effective game count: games that ended before level 20 count for less
+        $weightSquared = $data['weight_squared'] ?? 0;
+        $effective = $weightSquared > 0 ? $games * $games / $weightSquared : 0;
+
+        return [
+            'games_played' => (int) round($games),
+            'win_rate' => round($winRate * 100, 2),
+            'confidence_interval' => round(app(GlobalDataService::class)->calculateWinRateConfidenceInterval($winRate * $effective, $effective), 2),
+        ];
+    }
+
     /**
      * $builds: full builds (level_one ... level_twenty). $rows: every game on each build's level 1-10 path as
      * (win_loss, level_one ... level_twenty, games_played, total_filter_type), 0 for a level not reached.

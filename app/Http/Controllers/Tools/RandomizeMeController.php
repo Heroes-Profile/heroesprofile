@@ -7,23 +7,36 @@ use App\Models\HeroesDataTalent;
 use App\Models\Map;
 use App\Rules\HeroInputValidation;
 use App\Support\AnalyticalDb;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class RandomizeMeController extends GlobalsInputValidationController
 {
+    /** The maps, for its cards on the dashboard. */
+    public function board(): JsonResponse
+    {
+        return response()->json(['maps' => $this->maps()]);
+    }
+
+    /** ARAM rolls an ARAM map, Storm League one in the ranked rotation. */
+    private function maps(): Collection
+    {
+        return $this->globalDataService->getMaps()->map(fn ($map) => [
+            'name' => $map->name,
+            'type' => $map->type,
+            'ranked_rotation' => (int) $map->ranked_rotation,
+        ])->values();
+    }
+
     public function show(Request $request)
     {
         return view('Tools.randomizeMe')
             ->with([
                 'heroes' => $this->globalDataService->getHeroes(),
-                // ARAM rolls an ARAM map, Storm League one in the ranked rotation
-                'maps' => $this->globalDataService->getMaps()->map(fn ($map) => [
-                    'name' => $map->name,
-                    'type' => $map->type,
-                    'ranked_rotation' => (int) $map->ranked_rotation,
-                ])->values(),
+                'maps' => $this->maps(),
                 'defaulttimeframe' => $this->globalDataService->getDefaultTimeframe(),
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             ]);

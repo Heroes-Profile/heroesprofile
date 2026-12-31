@@ -50,6 +50,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../../utils/layoutWidth';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 import { TALENT_TIERS, talentLevels } from '../../../utils/talentLevels';
 
@@ -92,7 +93,7 @@ export default {
   },
   mounted() {
     this.$nextTick(() => {
-      if (window.matchMedia('(max-width: 767px)').matches) {
+      if (layoutMedia('(max-width: 767px)').matches) {
         scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
       }
     });

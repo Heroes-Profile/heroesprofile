@@ -2,7 +2,7 @@
   <div>
     
     <!-- The heading with the filters beside it, as on the league pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading heading="HGC and More Esports" :subheading="$t('Professional and third-party tournaments')">
           <a href="/Esports/Other" class="flex items-center justify-center w-28 h-28"><img :src="'/images/EsportOther/' + (hgcSeries[0]?.icon || 'logo.png')" alt="HGC" class="w-full h-full object-contain"></a>
@@ -11,17 +11,17 @@
       <div class="w-full">
         <filters
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => filter()"
           :onChange="handleInputChange"
           :extrafilters="[
-            { text: 'Series', values: seriesvalues },
-            { text: 'Regions', values: narrowToSeries(regions, region) },
-            { text: 'Tournaments', values: narrowToSeries(tournaments, tournament) },
-            { text: 'Seasons', values: narrowToSeries(seasons, season) },
-            { text: 'Teams', values: narrowToSeries(teams, team) },
-            { text: 'Map', values: filters.game_maps },
-            { text: 'Heroes', values: filters.heroes },
+            { text: 'Series', values: seriesvalues, defaultValue: onBoard ? inputseries : undefined },
+            { text: 'Regions', values: narrowToSeries(regions, region), defaultValue: onBoard ? region : undefined },
+            { text: 'Tournaments', values: narrowToSeries(tournaments, tournament), defaultValue: onBoard ? tournament : undefined },
+            { text: 'Seasons', values: narrowToSeries(seasons, season), defaultValue: onBoard ? season : undefined },
+            { text: 'Teams', values: narrowToSeries(teams, team), defaultValue: onBoard ? team : undefined },
+            { text: 'Map', values: filters.game_maps, defaultValue: onBoard ? map : undefined },
+            { text: 'Heroes', values: filters.heroes, defaultValue: onBoard ? selectedHero?.id : undefined },
           ]"
           :excludetimeframes="true"
           :excludegametype="true"
@@ -36,6 +36,7 @@
       </div>
     </player-page-top>
 
+    <template v-if="!toponly">
     <!-- HGC first and outlined, then the other series -->
     <div class="flex flex-col gap-6 mt-6 mb-6">
       <esports-organizations :data="[...hgcSeries, ...withoutHGCSeries]" :esport="'Other'" highlight="HGC" :subtitle="$t('Pick a league or browse every match below.')"></esports-organizations>
@@ -57,14 +58,18 @@
     </div>
     <!-- The recent matches card in grey, in the list's own layout; the message sits on a tab of the card -->
     <esports-recent-matches v-if="isLoading" :skeleton="true" :data="[]" :esport="'Other'" :title="$t('Recent matches')" :subtitle="$t('All tournaments · newest first')"></esports-recent-matches>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../../utils/globalPage';
 export default {
   name: 'OtherMain',
+  // Its two cards on the dashboard: the heading and filters (toponly), and the series and matches (bodyonly)
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -111,9 +116,30 @@ export default {
     }
   },
   mounted() {
-    this.getMatches(1);
+    if (this.onBoard) {
+      this.startFilters();
+    }
+    if (!this.noLoad) {
+      this.getMatches(1);
+    }
   },
   methods: {
+    // The dashboard's filters, in its card's query
+    startFilters() {
+      const given = this.urlparameters || {};
+      const pick = (list, value) => (value ? (list || []).find(item => String(item.code) === value)?.code ?? value : null);
+      this.inputseries = pick(this.seriesvalues, given.series);
+      this.region = pick(this.regions, given.region);
+      this.tournament = given.tournament || null;
+      this.season = pick(this.seasons, given.season);
+      this.team = given.team || null;
+      this.map = pick(this.filters.game_maps, given.map);
+      this.userinput = given.player || null;
+      this.selectedHero = this.heroes.find(hero => hero.name === given.hero) || null;
+    },
+    reload() {
+      this.getMatches(1);
+    },
     // The chosen series' options, once each; the picked one stays so the dropdown keeps showing it
     narrowToSeries(list, selected) {
       const seriesName = this.series.find(item => item.series_id === this.inputseries)?.name;
@@ -140,7 +166,7 @@ export default {
       const source = this.$axios.CancelToken.source();
       this.cancelTokenSource = source;
       try{
-        const response = await this.$axios.post(`/api/v1/esports/other/get/all/matches`, {
+        const response = await this.pageAsk(`/api/v1/esports/other/get/all/matches`, {
           series: this.inputseries,
           region: this.region,
           tournament: this.tournament,
@@ -187,6 +213,11 @@ export default {
     },
 
     filter(){
+      if (this.toponly) {
+        const values = { series: this.inputseries, region: this.region, tournament: this.tournament, season: this.season, team: this.team, map: this.map, player: this.userinput, hero: this.selectedHero?.name };
+        this.$emit('pick', { query: new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString() });
+        return;
+      }
       this.getMatches(1);
     },
   },

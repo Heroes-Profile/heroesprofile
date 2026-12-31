@@ -1,6 +1,6 @@
 <template>
   <!-- Two handles on one track, for picking a start and an end; the part between them is teal -->
-  <div class="relative h-6 select-none">
+  <div class="relative h-6 select-none nodrag nopan">
     <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-surface-3"></div>
     <div class="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-teal" :style="{ left: percent(modelValue[0]) + '%', right: (100 - percent(modelValue[1])) + '%' }"></div>
     <input

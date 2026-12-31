@@ -8,7 +8,7 @@
     <div
       v-if="tip.visible"
       class="pointer-events-none absolute z-10 bg-surface-4 rounded px-3 py-2.5 text-sm text-white whitespace-nowrap shadow-[0_0.25rem_1rem_rgba(0,0,0,0.4)]"
-      :style="{ left: tip.x + 'px', top: tip.y + 'px', transform: tip.transform }"
+      :style="{ left: layoutPx(tip.x), top: layoutPx(tip.y), transform: tip.transform }"
     >
       <div v-if="tip.title" class="font-bold mb-1">{{ tip.title }}</div>
       <div v-for="(line, index) in tip.lines" :key="index">{{ line }}</div>
@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { boardFit, layoutMedia, layoutPx } from '../../utils/layoutWidth';
 import { siteLocale } from '../../utils/translate';
 import { markRaw } from 'vue';
 import { Chart, registerables } from 'chart.js';
@@ -307,7 +308,7 @@ export default {
         font: { size: 13 },
         autoSkip: true,
         maxRotation: 0,
-        maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 3 : 10,
+        maxTicksLimit: layoutMedia('(max-width: 767px)').matches ? 3 : 10,
         // Timestamps as a short date in the viewer's locale, e.g. "Mar 4, 2017"; month labels as they are
         callback(value) {
           const label = this.getLabelForValue(value);
@@ -319,9 +320,9 @@ export default {
       },
     };
 
-    this.phoneQuery = window.matchMedia('(max-width: 767px)');
+    this.phoneQuery = layoutMedia('(max-width: 767px)');
     this.phone = this.phoneQuery.matches;
-    this.width = this.$el.parentElement.clientWidth;
+    this.width = this.$el.parentElement.clientWidth * boardFit();
     this.chart = markRaw(new Chart(this.$refs.canvas.getContext('2d'), {
       type: 'line',
       plugins: [backdrop, roundedPlot, markerLines, topRow, plotInset],
@@ -396,7 +397,7 @@ export default {
       cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame = requestAnimationFrame(() => {
         this.chart.options.aspectRatio = this.phoneQuery.matches ? 1.2 : this.aspectRatio;
-        this.width = this.$el.parentElement.clientWidth;
+        this.width = this.$el.parentElement.clientWidth * boardFit();
         this.chart.resize();
         this.chart.update('none');
       });
@@ -429,6 +430,7 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    layoutPx,
     // Counted back from the newest point, so the latest always keeps its label
     labelled(index) {
       return (this.data.length - 1 - index) % this.labelStep === 0;

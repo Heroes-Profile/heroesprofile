@@ -18,6 +18,7 @@ use App\Services\EsportsMatchSearch;
 use App\Support\AnalyticalDb;
 use App\Support\GameLength;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -33,6 +34,17 @@ class MatchSearchController extends Controller
 
     // Unranked Draft, Hero League and Team League have no games in the search window
     private const GAME_TYPES = ['qm', 'sl', 'ar'];
+
+    /** What the page needs beyond what the dashboard has, for its cards there. */
+    public function board(): JsonResponse
+    {
+        return response()->json([
+            'game_versions' => array_values($this->searchableGameVersions()),
+            'game_types' => self::GAME_TYPES,
+            'esports' => app(EsportsMatchSearch::class)->options(),
+            'oldestdate' => $this->searchWindowStart(),
+        ]);
+    }
 
     public function show(Request $request)
     {

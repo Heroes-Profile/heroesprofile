@@ -6,6 +6,7 @@
       {{ $t('Analytics needs Patreon, a paid API plan or a trial.') }} <a href="/Analytics" class="link">{{ $t('See Analytics') }}</a>
     </p>
     <p v-else-if="error" class="text-subtext">{{ error }}</p>
+    <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>
     <component :is="cardType.component" v-else-if="data" v-bind="sectionProps"></component>
   </panel-box>
 </template>

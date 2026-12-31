@@ -19,6 +19,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../utils/layoutWidth';
 import { scaleTableToFit } from '../utils/scaleTable';
 
 export default {
@@ -36,7 +37,7 @@ export default {
       canScrollLeft: false,
       canScrollRight: false,
       resizeObserver: null,
-      fitting: this.fit && window.matchMedia('(max-width: 767px)').matches,
+      fitting: this.fit && layoutMedia('(max-width: 767px)').matches,
     }
   },
   created(){

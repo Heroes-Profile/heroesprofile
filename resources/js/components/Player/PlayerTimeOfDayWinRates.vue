@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../utils/layoutWidth';
 import { formatDate as formatLocalDate } from '../../utils/formatGameDate';
 import { markRaw } from 'vue';
 import { Chart, registerables } from 'chart.js';
@@ -127,7 +128,7 @@ export default {
             x: {
               grid: { display: false },
               border: { display: false },
-              ticks: { padding: PAD + 4, color: '#9ca3af', font: { size: 11 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
+              ticks: { padding: PAD + 4, color: '#9ca3af', font: { size: 11 }, maxRotation: 0, maxTicksLimit: layoutMedia('(max-width: 767px)').matches ? 4 : 8 },
             },
             y: {
               position: 'right',

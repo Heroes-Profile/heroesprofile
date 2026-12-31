@@ -1,15 +1,15 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Draft" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Draft" />
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" :infoText2="infoText2" -->
-    <page-heading scope="Global" v-if="!selectedHero" :heading="'Hero Draft Stats & Pick Order'" :subheading="defaulttimeframe && defaulttimeframe.length ? $t('Pick & ban order by hero · Patch :patch', { patch: defaulttimeframe[0] }) : 'Pick & ban order by hero'"></page-heading>
+    <page-heading scope="Global" v-if="!selectedHero && !bodyonly" :heading="'Hero Draft Stats & Pick Order'" :subheading="defaulttimeframe && defaulttimeframe.length ? $t('Pick & ban order by hero · Patch :patch', { patch: defaulttimeframe[0] }) : 'Pick & ban order by hero'"></page-heading>
     <div v-if="!selectedHero">
-      <hero-selection :heroes="heroes" subtitle="Pick a hero to see when it is usually picked and banned in the draft, and how its win rate changes with pick order."></hero-selection>
+      <hero-selection v-if="!toponly" :heroes="heroes" subtitle="Pick a hero to see when it is usually picked and banned in the draft, and how its win rate changes with pick order."></hero-selection>
     </div>
 
     <div v-else>
       <!-- The hero on the left, its name the hero picker, the filters in their card beside it, as on the player pages -->
-      <player-page-top>
+      <player-page-top v-if="!bodyonly">
         <template #heading>
           <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Draft stats & pick order'" :portrait-desktop-only="true">
             <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -30,7 +30,7 @@
         <filters
           :onFilter="filterData"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :heroinput="selectedHero.id"
           :timeframetypeinput="timeframetype"
           :timeframeinput="timeframe"
@@ -208,11 +208,15 @@
 </template>
 
 <script>
+import { layoutMedia, layoutWidth } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../utils/scaleTable';
+import globalPage from '../../../utils/globalPage';
+
   export default {
     name: 'GlobalDraftStats',
+    mixins: [globalPage],
     components: {
     },
     props: {
@@ -231,7 +235,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
     data(){
       return {
         loadError: null,
-        windowWidth: window.innerWidth,
+        windowWidth: layoutWidth(),
         isLoading: null,
         cancelTokenSource: null,
         infoText1: "Storm League Hero pick rates, ban rates, and pick order rate.",
@@ -256,13 +260,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
     },
     created(){
       this.selectedHero = this.inputhero;
-      this.timeframe = this.defaulttimeframe;
-      this.gametype = this.gametypedefault;
-      this.timeframetype = this.defaulttimeframetype;
-
-      if(this.urlparameters){
-        this.setURLParameters();
-      }
+      this.startFilters();
       if(this.selectedHero){
         this.getData();
       }
@@ -337,7 +335,23 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
     watch: {
     },
     methods: {
+      startFilters() {
+        this.timeframe = this.defaulttimeframe;
+        this.gametype = this.gametypedefault;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      reload() {
+        this.draftdata = null;
+        this.getData();
+      },
       async getData(){
+        if (this.noLoad) {
+          return;
+        }
         this.loadError = null;
         this.isLoading = true;
 
@@ -348,7 +362,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/draft", {
+          const response = await this.pagePost("/api/v1/global/draft", {
             hero: this.selectedHero.name,
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
@@ -378,7 +392,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
             this.cancelTokenSource = null;
             this.isLoading = false;
             this.$nextTick(() => {
-              if (window.matchMedia('(max-width: 767px)').matches) {
+              if (layoutMedia('(max-width: 767px)').matches) {
                 scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
               }
             });
@@ -391,14 +405,19 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         }
       },
       clickedHero(hero){
+        // On the board its top has the hero, and passes it back
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: hero.name });
+          return;
+        }
         this.selectedHero = hero;
         this.draftdata = null;
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Draft Stats | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Draft Stats | Heroes Profile`);
 
         let basePath = '/Global/Draft';
-        history.pushState(null, null, `${basePath}/${this.selectedHero.name}`);
+        this.pageUrl(`${basePath}/${this.selectedHero.name}`);
         this.getData();
       },
       herochanged(eventPayload){
@@ -407,8 +426,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         const heroId = filteredData.single.Heroes;
         if (heroId && heroId !== this.selectedHero.id) {
           this.selectedHero = this.heroes.find(hero => hero.id === heroId) || this.selectedHero;
-          document.title = `${this.selectedHero.name} Draft Stats | Heroes Profile`;
-          history.pushState(null, null, window.location.pathname.replace(/\/[^/]*$/, `/${this.selectedHero.name}`));
+          this.pageTitle(`${this.selectedHero.name} Draft Stats | Heroes Profile`);
+          this.pageUrl(window.location.pathname.replace(/\/[^/]*$/, `/${this.selectedHero.name}`));
         }
         this.timeframetype = filteredData.single["Timeframe Type"] ? filteredData.single["Timeframe Type"] : this.timeframetype;
         this.timeframe = filteredData.multi.Timeframes ? Array.from(filteredData.multi.Timeframes): this.defaulttimeframe;
@@ -423,8 +442,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
         this.updateQueryString();
-        this.draftdata = null;
-        this.getData();
+        this.reload();
       },
       updateQueryString(){
         let queryString = `?timeframe_type=${this.timeframetype}`;
@@ -469,7 +487,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}${queryString}`);
+        this.pageUrl(`${currentPath}${queryString}`);
       },
       // "Ban 4" in the page's language
       slotLabel(label) {
@@ -582,11 +600,11 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
         this.selectedHero = this.heroes.find(hero => hero.id === eventPayload.value);
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Draft Stats | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Draft Stats | Heroes Profile`);
 
         let currentPath = window.location.pathname;
         let newPath = currentPath.replace(/\/[^/]*$/, `/${this.selectedHero.name}`);
-        history.pushState(null, null, newPath);
+        this.pageUrl(newPath);
         this.updateQueryString();
 
         this.draftdata = null;

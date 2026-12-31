@@ -66,6 +66,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../utils/layoutWidth';
 import { popupOpened, popupClosed } from './RoundImage.vue';
 
 export default {
@@ -127,7 +128,7 @@ export default {
   },
   methods: {
      isSmallScreen() {
-      return window.innerWidth < 1024; // You can adjust the threshold as needed
+      return layoutWidth() < 1024; // You can adjust the threshold as needed
     },
     handleMouseOver() {
       clearTimeout(this.hideTimer);
