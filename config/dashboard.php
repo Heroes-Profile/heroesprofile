@@ -23,6 +23,8 @@
 //   value           dot path to the stat in the response
 //   rows            when one call returns every subject: dot path to the list, and row_key, the field naming the subject
 //   format          'percent', 'number' or 'duration'
+//   split           a percentage's bar is red under the first and yellow under the second; without one, a win rate's
+//                   colours. [0, 0]: always teal, for one that's neither good nor bad
 //
 // Free items (sticky notes, text, shapes, pins) are saved in the same table, card_type the item's key. Each has:
 //   title           shown on its toolbar
@@ -257,6 +259,7 @@ foreach ([
     $siteCards["global_hero_{$field}"] = [
         'kind' => 'stat', 'page' => 'global_hero_stats', 'panel' => 'Hero Stats', 'title' => $title, 'subject' => 'hero', 'global' => true,
         'endpoint' => '/api/v1/global/hero', 'rows' => 'data', 'row_key' => 'name', 'value' => $field, 'format' => $format,
+        ...(in_array($field, ['pick_rate', 'ban_rate', 'popularity'], true) ? ['split' => [0, 0]] : []),
         'selects' => [$timeframeSelect], 'filters' => $globalFilters, 'default_filters' => ['game_type' => ['sl']], 'default_width' => 400,
     ];
 }
@@ -454,6 +457,7 @@ foreach (['win_rate' => ['Win Rate', 'percent'], 'ban_rate' => ['Ban Rate', 'per
     $siteCards["global_maps_{$field}"] = [
         'kind' => 'stat', 'page' => 'global_maps', 'panel' => 'Map Stats', 'title' => $title, 'subject' => 'map', 'global' => true,
         'endpoint' => '/api/v1/global/hero/map', 'rows' => '', 'row_key' => 'name', 'value' => $field, 'format' => $format,
+        ...($field === 'ban_rate' ? ['split' => [0, 0]] : []),
         'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters), 'default_filters' => ['game_type' => ['sl']], 'default_width' => 400,
     ];
 }
@@ -2098,11 +2102,12 @@ return [
         'profile_win_rate' => $profileStat('Overview', 'Win Rate', 'win_rate', 'percent'),
         'profile_wins' => $profileStat('Overview', 'Wins', 'wins'),
         'profile_losses' => $profileStat('Overview', 'Losses', 'losses'),
-        'profile_first_to_ten' => $profileStat('Overview', 'First To Ten Win Rate', 'first_to_ten_win_rate', 'percent'),
-        'profile_second_to_ten' => $profileStat('Overview', 'Second To Ten Win Rate', 'second_to_ten_win_rate', 'percent'),
+        // Splits: a quarter and half of the players with 100 games or more (all games, 2026-12-30)
+        'profile_first_to_ten' => $profileStat('Overview', 'First To Ten Win Rate', 'first_to_ten_win_rate', 'percent') + ['split' => [63.2, 65.4]],
+        'profile_second_to_ten' => $profileStat('Overview', 'Second To Ten Win Rate', 'second_to_ten_win_rate', 'percent') + ['split' => [31.2, 33.9]],
         'profile_kdr' => $profileStat('Overview', 'KDR', 'kdr'),
         'profile_kda' => $profileStat('Overview', 'KDA', 'kda'),
-        'profile_mvp_rate' => $profileStat('Overview', 'MVP Rate', 'mvp_rate', 'percent'),
+        'profile_mvp_rate' => $profileStat('Overview', 'MVP Rate', 'mvp_rate', 'percent') + ['split' => [5.8, 8.3]],
         'profile_time_on_fire' => $profileStat('Overview', 'AVG. Time On Fire', 'average_time_on_fire', 'duration'),
         'profile_time_played' => $profileStat('Overview', 'Total Time Played', 'total_time_played', 'duration'),
 

@@ -18,7 +18,7 @@
           <span class="skeleton-text font-semibold leading-none tabular-nums">00.00%</span>
         </template>
         <span v-else-if="row.value === null" class="flex-1 text-right text-subtext">{{ row.error || $t('No data') }}</span>
-        <stat-bar v-else-if="cardType.format === 'percent'" class="flex-1 min-w-0" :value="Number(row.value).toFixed(2)" suffix="%" :color="$winRateColor(Number(row.value))"></stat-bar>
+        <stat-bar v-else-if="cardType.format === 'percent'" class="flex-1 min-w-0" :value="Number(row.value).toFixed(2)" suffix="%" :color="$winRateColor(row.value, cardType.split)"></stat-bar>
         <span v-else class="flex-1 text-right font-semibold text-header">{{ formatValue(row.value) }}</span>
       </div>
       <p v-if="!rows.length" class="text-subtext text-sm">{{ $t('Pick heroes in Hero Pickers arrowed in as Compare.') }}</p>

@@ -19,7 +19,7 @@
       <span v-else-if="look === 'background'" class="block h-16 rounded-control bg-page outline outline-2 outline-teal"></span>
 
       <span v-else-if="look === 'number'" class="block text-2xl font-bold text-header tabular-nums">{{ number }}</span>
-      <stat-bar v-else-if="look === 'percent'" :value="percent.toFixed(2)" suffix="%" :color="$winRateColor(percent)"></stat-bar>
+      <stat-bar v-else-if="look === 'percent'" :value="percent.toFixed(2)" suffix="%" :color="$winRateColor(percent, type.split)"></stat-bar>
       <span v-else-if="look === 'versus'" class="flex gap-6">
         <span v-for="(value, index) in versus" :key="index" class="flex flex-col"><span class="text-xs text-subtext">{{ $t(index ? 'Everyone' : 'You') }}</span><span class="text-xl font-bold tabular-nums">{{ value }}</span></span>
       </span>
@@ -277,7 +277,8 @@ export default {
       return [...this.type.key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
     },
     percent() {
-      return (/mvp/i.test(this.type.title) ? 6 : 46) + (this.seed % 110) / 10 + 0.32;
+      const { split } = this.type;
+      return (split ? split[1] || 14 : 50) + (this.seed % 60) / 10 - 1.68;
     },
     number() {
       const { title, format } = this.type;
