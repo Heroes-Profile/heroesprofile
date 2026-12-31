@@ -11,6 +11,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -38,6 +39,17 @@ class Handler extends ExceptionHandler
 
         $this->renderable(function (ThrottleRequestsException $e, Request $request) {
             app(RateLimitLoggingService::class)->logFromThrottleException($request, $e);
+        });
+
+        // Cloudflare's bot check sometimes sends its POST on to the page it was guarding; load the page instead
+        $this->renderable(function (MethodNotAllowedHttpException $e, Request $request) {
+            $allowed = array_map('trim', explode(',', $e->getHeaders()['Allow'] ?? ''));
+
+            if ($request->isMethod('POST') && in_array('GET', $allowed, true)
+                && str_contains((string) $request->header('Accept'), 'text/html')
+                && ! $request->is('api/*') && ! $this->isExternalApi($request)) {
+                return redirect()->to($request->fullUrl(), 303);
+            }
         });
 
         // Guessed internal API paths; the external API has its own 404s
