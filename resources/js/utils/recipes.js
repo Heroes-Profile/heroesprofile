@@ -1,3 +1,5 @@
+import { formatDate } from './formatGameDate';
+
 // Dashboard recipes: what each step can use, given the steps before it (App\Support\Recipe checks the same on the server).
 // options: cardTypes.recipes, from config/recipes.php
 
@@ -5,6 +7,9 @@ const hasHero = (options, groups) => groups.some(group => group === 'hero' || op
 
 // A build put together level by level shows, and goes along an arrow, as any build does
 const asShown = (options, groups) => groups.map(group => (options?.groups[group]?.by_level ? 'build' : group));
+
+// Groupings whose rows are heroes, by name
+export const HERO_GROUPS = ['hero', 'ally', 'enemy'];
 
 export const isByLevel = (options, groups) => groups.some(group => options.groups[group]?.by_level);
 
@@ -30,7 +35,7 @@ export function withMath(options, steps) {
 }
 
 // Up is good: green above 0, red below
-export const UP_IS_GOOD = ['vs_hero', 'diff_win_rate', 'diff_win_rate_low', 'diff_win_chance', 'diff_vs_hero'];
+export const UP_IS_GOOD = ['vs_hero', 'mmr_change', 'diff_win_rate', 'diff_win_rate_low', 'diff_win_chance', 'diff_vs_hero', 'diff_mmr_change'];
 
 // Signs as they're read; saved as + - * /
 export const MATH_SIGNS = { '+': '+', '-': '−', '*': '×', '/': '÷', '(': '(', ')': ')' };
@@ -94,7 +99,8 @@ export function columnTitle(t, options, key, compare) {
   if (options.columns[key]?.math) {
     return options.columns[key].title;
   }
-  const title = t((options.columns[baseOf(key)] || options.groups[key])?.title || key);
+  const item = options.columns[baseOf(key)] || options.groups[key];
+  const title = item?.of ? `${t(item.stat_title)} (${t(item.of)})` : t(item?.title || key);
   if (options.columns[key] || !options.columns[baseOf(key)]) {
     return title;
   }
@@ -153,7 +159,7 @@ function stateAfter(options, steps, count) {
 
 // The names step `index` can pick from: columns to work out, columns and groupings to sort by, columns to keep by, and
 // what "one per" can be
-export function stepChoices(options, steps, index, oneHero, compare = null) {
+export function stepChoices(options, steps, index, oneHero, compare = null, ofPlayer = false) {
   const { groups: grouped, columns, rowsLeft } = stateAfter(options, steps, index);
   const groups = asShown(options, grouped);
   const hero = hasHero(options, groups);
@@ -161,7 +167,8 @@ export function stepChoices(options, steps, index, oneHero, compare = null) {
   const winChance = grouped.length === 1 && grouped[0] === 'build' && rowsLeft !== null && rowsLeft <= options.max_win_chance_rows;
   const per = groups.includes('build') ? Object.keys(options.groups).filter(group => group.startsWith('talent_')) : [];
   return {
-    columns: Object.keys(options.columns).filter(key => !options.columns[key].math && (key !== 'vs_hero' || againstHero) && (!options.columns[key].win_chance || winChance)),
+    columns: Object.keys(options.columns).filter(key => !options.columns[key].math && (key !== 'vs_hero' || againstHero) && (!options.columns[key].win_chance || winChance)
+      && (!options.columns[key].player || ofPlayer) && (!options.columns[key].of || !isByLevel(options, grouped))),
     sort: [...withCompared(options, columns, compare), ...groups.filter(group => options.groups[group].ordered)],
     keep: withCompared(options, columns, compare),
     per: [...new Set([...(hero ? ['hero'] : []), ...groups.filter(group => group !== 'build'), ...per])],
@@ -169,9 +176,9 @@ export function stepChoices(options, steps, index, oneHero, compare = null) {
 }
 
 // Why a step can't run as it is, as { text, values } for $t, or null
-export function stepProblem(options, steps, index, oneHero, compare = null) {
+export function stepProblem(options, steps, index, oneHero, compare = null, ofPlayer = false) {
   const step = steps[index];
-  const choices = stepChoices(options, steps, index, oneHero, compare);
+  const choices = stepChoices(options, steps, index, oneHero, compare, ofPlayer);
   const missing = (names, allowed) => {
     const name = names.find(item => !allowed.includes(item));
     return name === undefined ? null : missingName(options, name);
@@ -181,6 +188,13 @@ export function stepProblem(options, steps, index, oneHero, compare = null) {
       return step.by.length > 1
         ? { text: 'A build level by level has nothing else to group by.' }
         : { text: 'A build level by level is for one hero: pick it in the card\'s options, or link a Hero Picker.' };
+    }
+    const each = step.by.filter(group => options.groups[group].each);
+    if (each.length > 1) {
+      return { text: 'Group by allies or enemies, not both.' };
+    }
+    if (each.length && !oneHero && (!ofPlayer || compare?.who === 'everyone')) {
+      return { text: 'Everyone\'s allies and enemies are for one hero: pick it in the card\'s options, or link a Hero Picker.' };
     }
     return step.by.length > options.max_groups ? { text: 'Pick up to :count things to group by.', values: { count: options.max_groups } } : null;
   }
@@ -274,7 +288,7 @@ const isBar = (options, key) => columnFormat(options, key) === 'percent' && !key
 export function designPieces(options, grouped, columns) {
   const groups = designGroups(options, grouped);
   return [
-    ...groups.filter(group => group === 'hero' || group.startsWith('talent_')).map(of => ({ piece: 'picture', of })),
+    ...groups.filter(group => HERO_GROUPS.includes(group) || group.startsWith('talent_')).map(of => ({ piece: 'picture', of })),
     ...groups.filter(group => group !== 'build').map(of => ({ piece: 'name', of, size: 'md' })),
     ...(groups.includes('build') ? [{ piece: 'talents' }] : []),
     ...columns.filter(key => isBar(options, key)).map(column => ({ piece: 'bar', column })),
@@ -328,11 +342,15 @@ export function chartColumns(recipe, columns) {
   };
 }
 
+// By their first minute
+const GAME_LENGTHS = { 0: 'Under 12 min', 12: '12-16 min', 16: '16-20 min', 20: '20-25 min', 25: '25+ min' };
+
 const RANKS = ['Unranked', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master'];
 
 // Ranks, levels, party sizes and patches in their own order, whatever the rows are sorted by
 export function compareKeys(group, a, b) {
   if (group === 'rank') return RANKS.indexOf(a) - RANKS.indexOf(b);
+  if (['day', 'week', 'month'].includes(group)) return String(a).localeCompare(String(b));
   if (group === 'patch') return String(a).localeCompare(String(b), 'en', { numeric: true });
   return parseInt(a) - parseInt(b);
 }
@@ -342,7 +360,8 @@ export function recipeOutputs(recipe, options) {
   const groups = asShown(options, recipeGroups(recipe));
   return [
     ...(groups.includes('build') ? ['build'] : []),
-    ...(options && hasHero(options, groups) ? ['hero'] : []),
+    // Without a hero of their own, the ally or enemy
+    ...(options && (hasHero(options, groups) || groups.some(group => HERO_GROUPS.includes(group))) ? ['hero'] : []),
     ...groups.filter(group => ['map', 'role'].includes(group)),
   ];
 }
@@ -396,7 +415,7 @@ export function recipeKeyText(vm, group, value) {
   if (value === null || value === undefined) {
     return '-';
   }
-  if (group === 'hero') {
+  if (HERO_GROUPS.includes(group)) {
     return vm.$heroName(value);
   }
   if (group === 'map') {
@@ -405,7 +424,16 @@ export function recipeKeyText(vm, group, value) {
   if (group.startsWith('talent_')) {
     return value.title || '-';
   }
-  if (group === 'party_size') {
+  if (group === 'game_length') {
+    return vm.$t(GAME_LENGTHS[value] || String(value));
+  }
+  if (['day', 'week'].includes(group)) {
+    return formatDate(value);
+  }
+  if (group === 'month') {
+    return formatDate(value, { month: 'short', year: 'numeric' });
+  }
+  if (['party_size', 'enemy_party'].includes(group)) {
     return vm.$t(['Solo', 'Duo', 'Trio', 'Quad', '5-Stack'][value - 1] || String(value));
   }
   if (group === 'season') {

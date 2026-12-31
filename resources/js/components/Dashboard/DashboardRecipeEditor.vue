@@ -95,7 +95,7 @@
         </div>
 
         <div v-else-if="step.do === 'work_out'" class="flex-1 min-w-[14rem]">
-          <multi-select-filter text="Work out" :hidelabel="true" :compact="true" :values="named(choices[index].columns)" :default-value="step.columns" @input-changed="step.columns = $event.value"></multi-select-filter>
+          <multi-select-filter text="Work out" :hidelabel="true" :compact="true" :values="named(choices[index].columns)" :headings="columnHeadings" :default-value="step.columns" @input-changed="step.columns = $event.value"></multi-select-filter>
         </div>
 
         <!-- Put together from picks, in reading order; each part can be taken out -->
@@ -305,7 +305,7 @@ export default {
     groupHint() {
       return {
         bars: 'The first one picked goes along the chart, the second is the colours.',
-        lines: 'Rank, patch, party size or hero level goes along the bottom, the other is the lines.',
+        lines: 'The one with an order of its own (rank, patch, month, game length...) goes along the bottom, the other is the lines.',
         heatmap: 'The first one picked is the rows, the second the columns.',
       }[this.shownAs] || null;
     },
@@ -314,10 +314,10 @@ export default {
       return recipeShownAs(this.options, this.steps[0].by, this.columns, this.show);
     },
     choices() {
-      return this.steps.map((step, index) => stepChoices(this.options, this.steps, index, this.oneHero, this.compare));
+      return this.steps.map((step, index) => stepChoices(this.options, this.steps, index, this.oneHero, this.compare, this.forPlayer));
     },
     problems() {
-      return this.steps.map((step, index) => stepProblem(this.options, this.steps, index, this.oneHero, this.compare));
+      return this.steps.map((step, index) => stepProblem(this.options, this.steps, index, this.oneHero, this.compare, this.forPlayer));
     },
     compareTabs() {
       return [
@@ -482,6 +482,12 @@ export default {
     },
     named(keys) {
       return keys.map(key => ({ code: key, name: columnTitle(this.$t, this.options, key, this.compare) }));
+    },
+    // The stats' averages, medians, top games and best ones apart, so the list stays short
+    columnHeadings(key) {
+      const { of, stat } = this.options.columns[key];
+      const name = of || (stat ? 'Average' : 'Win Rate and Games');
+      return [{ key: name, name: this.$t(name) }];
     },
     // Whether the games compared with can differ in this
     compares(key) {

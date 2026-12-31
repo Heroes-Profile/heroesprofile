@@ -15,7 +15,7 @@
         <template v-for="(piece, place) in row" :key="place">
           <!-- Changed steps that haven't run yet have no answer for it -->
           <span v-if="missing(item, piece)">-</span>
-          <hero-image-wrapper v-else-if="piece.piece === 'picture' && piece.of === 'hero'" size="row" :hero="heroOf(item) || {}"></hero-image-wrapper>
+          <hero-image-wrapper v-else-if="piece.piece === 'picture' && isHero(piece.of)" size="row" :hero="heroOf(item, piece.of) || {}"></hero-image-wrapper>
           <talent-image-wrapper v-else-if="piece.piece === 'picture'" :talent="item.keys[piece.of]" size="row"></talent-image-wrapper>
           <build-code v-else-if="piece.piece === 'talents'" :build="item.keys.build" :hero="heroOf(item) || {}" show="talents" align="start" :empty-slots="true"></build-code>
           <span v-else-if="piece.piece === 'name'" :class="['min-w-0 break-words text-white', sizes[piece.size]]">{{ textOf(piece.of, item.keys[piece.of]) }}</span>
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { columnFormat, columnTitle, formatRecipeValue, recipeKeyText, UP_IS_GOOD } from '../../utils/recipes';
+import { columnFormat, columnTitle, formatRecipeValue, HERO_GROUPS, recipeKeyText, UP_IS_GOOD } from '../../utils/recipes';
 
 // The least room each piece needs, in rem, by its size
 const ROOM = { name: { sm: 6, md: 8, lg: 11 }, text: { sm: 5, md: 6, lg: 9 }, number: { sm: 5, md: 5.5, lg: 8 }, bar: { md: 9 }, picture: { md: 2.625 }, talents: { md: 21 } };
@@ -73,8 +73,11 @@ export default {
     track(piece) {
       return FIXED.includes(piece.piece) ? `${room(piece)}rem` : `minmax(${room(piece)}rem, ${piece.piece === 'bar' ? 2 : 1}fr)`;
     },
+    isHero(of) {
+      return HERO_GROUPS.includes(of);
+    },
     missing(item, { piece, of }) {
-      return (piece === 'talents' && !item.keys.build) || (piece === 'picture' && !(of === 'hero' ? this.heroOf(item) : item.keys[of]));
+      return (piece === 'talents' && !item.keys.build) || (piece === 'picture' && !(this.isHero(of) ? this.heroOf(item, of) : item.keys[of]));
     },
     title(key) {
       return columnTitle(this.$t, this.options, key, this.compare);

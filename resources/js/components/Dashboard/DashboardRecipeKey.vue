@@ -1,6 +1,6 @@
 <template>
   <!-- What a recipe's row is: its hero, build, talent, map... -->
-  <span v-if="group === 'hero'" class="flex items-center gap-3">
+  <span v-if="['hero', 'ally', 'enemy'].includes(group)" class="flex items-center gap-3">
     <hero-image-wrapper v-if="hero" class="shrink-0" :hero="hero"></hero-image-wrapper>{{ $heroName(value) }}
   </span>
   <build-code v-else-if="group === 'build'" :build="value" :hero="hero || {}" show="talents" align="start" :empty-slots="true"></build-code>

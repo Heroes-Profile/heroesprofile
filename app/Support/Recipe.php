@@ -180,8 +180,9 @@ class Recipe
     public static function editorOptions(): array
     {
         return [
-            'groups' => array_map(fn ($group) => ['title' => $group['title'], 'hero' => $group['hero'] ?? false, 'ordered' => $group['ordered'] ?? false, 'by_level' => $group['by_level'] ?? false], config('recipes.groups')),
-            'columns' => array_map(fn ($column) => ['title' => $column['title'], 'format' => $column['format'], 'win_chance' => isset($column['win_chance'])], config('recipes.columns')),
+            'groups' => array_map(fn ($group) => ['title' => $group['title'], 'hero' => $group['hero'] ?? false, 'ordered' => $group['ordered'] ?? false, 'by_level' => $group['by_level'] ?? false, 'each' => isset($group['each'])], config('recipes.groups')),
+            'columns' => array_map(fn ($column) => ['title' => $column['title'], 'format' => $column['format'], 'win_chance' => isset($column['win_chance'])]
+                + array_intersect_key($column, ['stat' => true, 'stat_title' => true, 'of' => true, 'player' => true]), config('recipes.columns')),
             'compared' => array_map(fn ($column) => self::comparable($column), array_combine(array_keys(config('recipes.columns')), array_keys(config('recipes.columns')))),
             'min_games' => config('recipes.min_games'),
             'compare_filters' => config('recipes.compare_filters'),
@@ -231,6 +232,15 @@ class Recipe
             }
             $this->levelsPicked = false;
         }
+        if ($each = array_filter($by, fn ($group) => config("recipes.groups.$group.each"))) {
+            if (count($each) > 1) {
+                throw new InvalidArgumentException('Group by allies or enemies, not both.');
+            }
+            // A row for every hero with or against every hero is a lot of reading
+            if (! $this->oneHero && (! $this->player || ($this->compare['who'] ?? null) === 'everyone')) {
+                throw new InvalidArgumentException('Everyone\'s allies and enemies are for one hero: pick it in the card\'s options, or link a Hero Picker.');
+            }
+        }
         $this->groups = $by;
 
         return ['do' => 'group', 'by' => $by];
@@ -242,6 +252,12 @@ class Recipe
         foreach ($columns as $column) {
             if ($column === 'vs_hero' && ! ($this->hasHero() ? $this->groups !== ['hero'] : $this->oneHero && $this->groups)) {
                 throw new InvalidArgumentException("\"vs the Hero's Average\" needs a hero, and something else to group by.");
+            }
+            if (config("recipes.columns.$column.player") && ! $this->player) {
+                throw new InvalidArgumentException('MMR Change is for one player\'s games.');
+            }
+            if (config("recipes.columns.$column.sql") && $this->byLevel()) {
+                throw new InvalidArgumentException('A build level by level works out averages only.');
             }
             if (config("recipes.columns.$column.win_chance")) {
                 $most = config('recipes.max_win_chance_rows');
@@ -438,6 +454,8 @@ class Recipe
             if ($stat = config("recipes.columns.$column.stat")) {
                 $select[] = GlobalStatSql::sum($stat)." AS t_$column";
                 $values[] = "t_$column / m_games AS m_$column";
+            } elseif ($sql = config("recipes.columns.$column.sql")) {
+                $select[] = "$sql AS m_$column";
             }
         }
 
@@ -448,13 +466,15 @@ class Recipe
         $only = $first ? ', g_level_four = 0' : '';
         // Heroes themselves are a share of everyone's games, a hero's talents and builds of the hero's
         $share = array_filter($this->groups, fn ($group) => config("recipes.groups.$group.hero")) ? $hero : '';
+        // A game is in several of the rows of its allies or enemies
+        $each = max([1, ...array_map(fn ($group) => config("recipes.groups.$group.each", 1), $this->groups)]);
         $rate = 'm_wins / m_games';
         $margin = "196 * sqrt($rate * (1 - $rate) / m_games)";
         foreach ([
             'win_rate' => "100 * $rate",
             'confidence' => $margin,
             'win_rate_low' => "100 * $rate - $margin",
-            'share' => "100 * m_games / sum$first(m_games$only) OVER ($share)",
+            'share' => (100 * $each)." * m_games / sum$first(m_games$only) OVER ($share)",
             'vs_hero' => "100 * $rate - 100 * sum$first(m_wins$only) OVER ($hero) / sum$first(m_games$only) OVER ($hero)",
         ] as $column => $expression) {
             if (in_array($column, $this->columns, true)) {

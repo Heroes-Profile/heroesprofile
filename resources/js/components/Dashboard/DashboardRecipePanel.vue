@@ -22,7 +22,7 @@
       :error="updateError"
       :updating="updating"
       :sample="data && data.rows[0]"
-      :hero-of="row => heroRow(row.keys.hero || card.filters.hero)"
+      :hero-of="rowHero"
       :games-from="gamesFrom"
       @filters="canvas.openFilters(card.key)"
       @update="update"
@@ -52,7 +52,7 @@
       <!-- The first row only: what it is, then its numbers -->
       <div v-else-if="display === 'number'" class="flex flex-col gap-3">
         <div v-if="keyColumns.length" class="flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold text-white">
-          <dashboard-recipe-key v-for="group in keyColumns" :key="group" :group="group" :value="data.rows[0].keys[group]" :text="keyText(group, data.rows[0].keys[group])" :hero="heroRow(data.rows[0].keys.hero)"></dashboard-recipe-key>
+          <dashboard-recipe-key v-for="group in keyColumns" :key="group" :group="group" :value="data.rows[0].keys[group]" :text="keyText(group, data.rows[0].keys[group])" :hero="rowHero(data.rows[0], group)"></dashboard-recipe-key>
         </div>
         <div class="flex flex-wrap gap-3">
           <stat-box v-for="column in columns" :key="column.key" :title="column.title" :value="formatted(data.rows[0].values[column.key], column.format)" :inline="true" :inner="true"></stat-box>
@@ -79,7 +79,7 @@
         :rows="designed"
         :items="data.rows"
         :compare="compare"
-        :hero-of="row => heroRow(row.keys.hero || card.filters.hero)"
+        :hero-of="rowHero"
         :passing="passing"
         :picked="picked"
         @pick="pick"
@@ -94,7 +94,7 @@
         <tbody>
           <tr v-for="(row, index) in data.rows" :key="index" :class="passing ? ['cursor-pointer hover:brightness-125', index === picked ? 'outline outline-2 -outline-offset-2 outline-teal' : ''] : null" @click="passing && pick(index)">
             <td v-for="group in keyColumns" :key="group" class="py-2.5 px-4">
-              <dashboard-recipe-key :group="group" :value="row.keys[group]" :text="keyText(group, row.keys[group])" :hero="heroRow(row.keys.hero)"></dashboard-recipe-key>
+              <dashboard-recipe-key :group="group" :value="row.keys[group]" :text="keyText(group, row.keys[group])" :hero="rowHero(row, group)"></dashboard-recipe-key>
             </td>
             <td v-for="column in columns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">
               <stat-bar v-if="['win_rate', 'win_chance'].includes(column.key)" class="min-w-[9rem]" :value="row.values[column.key]" :display-text="row.values[column.key].toFixed(2)" suffix="%" :color="$winRateColor(row.values[column.key])"></stat-bar>
@@ -110,7 +110,7 @@
 <script>
 import { TALENT_TIERS } from '../../utils/talentLevels';
 import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
-import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, isByLevel, MATH_SIGNS, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
+import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, MATH_SIGNS, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
 
 // Shown by the builds list in its own columns
 const BUILD_COLUMNS = ['win_rate', 'confidence', 'win_chance', 'win_chance_confidence', 'win_chance_games'];
@@ -378,6 +378,10 @@ export default {
     heroRow(name) {
       return this.dashboardPageDefaults.heroes.find(hero => hero.name === name) || null;
     },
+    // A row's hero, or the ally or enemy it's for
+    rowHero(row, group) {
+      return this.heroRow(['ally', 'enemy'].includes(group) ? row.keys[group] : row.keys.hero || this.card.filters.hero);
+    },
     keyText(group, value) {
       return recipeKeyText(this, group, value);
     },
@@ -387,7 +391,8 @@ export default {
       return group.startsWith('talent_') && this.needsHero ? `${text} (${this.$heroName(row.keys.hero)})` : text;
     },
     imageOf(row) {
-      const hero = this.data.groups.includes('hero') && this.heroRow(row.keys.hero);
+      const group = HERO_GROUPS.find(key => this.data.groups.includes(key));
+      const hero = group && this.heroRow(row.keys[group]);
       return hero ? `/images/heroes/circular/${hero.short_name}.png` : null;
     },
     formatted(value, format, key = null) {
@@ -400,7 +405,7 @@ export default {
       const { hero: heroPicked, ...filters } = this.card.filters;
       const value = row => ({
         build: () => passedBuild(row.keys.hero, Object.fromEntries(TALENT_TIERS.map((level, tier) => [level, row.keys.build?.[LEVEL_KEYS[tier]]?.talent_id ?? null])), filters),
-        hero: () => row.keys.hero,
+        hero: () => row.keys[this.needsHero ? 'hero' : HERO_GROUPS.find(group => this.data.groups.includes(group)) || 'hero'],
         map: () => row.keys.map,
         role: () => row.keys.role,
       });
