@@ -14,7 +14,7 @@
     <dashboard-recipe-editor
       v-if="changing"
       :recipe="recipe"
-      :one-hero="!!card.filters.hero"
+      :one-hero="!!oneHero"
       :player="card.filters.player"
       :for-player="ofPlayer"
       :friend="card.filters.friend"
@@ -97,8 +97,8 @@
               <dashboard-recipe-key :group="group" :value="row.keys[group]" :text="keyText(group, row.keys[group])" :hero="rowHero(row, group)"></dashboard-recipe-key>
             </td>
             <td v-for="column in columns" :key="column.key" class="py-2.5 px-4 text-center tabular-nums whitespace-nowrap">
-              <stat-bar v-if="['win_rate', 'win_chance'].includes(column.key)" class="min-w-[9rem]" :value="row.values[column.key]" :display-text="row.values[column.key].toFixed(2)" suffix="%" :color="$winRateColor(row.values[column.key])"></stat-bar>
-              <span v-else :class="BETTER.includes(column.key) && row.values[column.key] !== null ? ['font-semibold', row.values[column.key] >= 0 ? 'text-win' : 'text-loss'] : ''">{{ formatted(row.values[column.key], column.format, column.key) }}</span>
+              <stat-bar v-if="['win_rate', 'win_chance'].includes(column.stat) && row.values[column.key] !== null" class="min-w-[9rem]" :value="row.values[column.key]" :display-text="row.values[column.key].toFixed(2)" suffix="%" :color="$winRateColor(row.values[column.key])"></stat-bar>
+              <span v-else :class="BETTER.includes(column.stat) && row.values[column.key] !== null ? ['font-semibold', row.values[column.key] >= 0 ? 'text-win' : 'text-loss'] : ''">{{ formatted(row.values[column.key], column.format, column.key) }}</span>
             </td>
           </tr>
         </tbody>
@@ -110,7 +110,7 @@
 <script>
 import { TALENT_TIERS } from '../../utils/talentLevels';
 import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
-import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, MATH_SIGNS, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
+import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, MATH_SIGNS, onlyText, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, statOf, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
 
 // Shown by the builds list in its own columns
 const BUILD_COLUMNS = ['win_rate', 'confidence', 'win_chance', 'win_chance_confidence', 'win_chance_games'];
@@ -153,6 +153,11 @@ export default {
     recipes() {
       return withMath(this.canvas.cardTypes.recipes, [...this.answeredSteps, ...this.recipe.steps]);
     },
+    // The one its games are of; every row of a linked card can be several
+    oneHero() {
+      const { hero } = this.card.filters;
+      return Array.isArray(hero) ? null : hero || null;
+    },
     // One player's games, not everyone's
     ofPlayer() {
       return (this.cardType.filters || []).includes('player');
@@ -166,7 +171,7 @@ export default {
     },
     // The answer's, with their titles
     columns() {
-      return visibleColumns(this.answeredSteps, this.data.columns).map(key => ({ key, title: columnTitle(this.$t, this.recipes, key, this.recipe.compare), format: columnFormat(this.recipes, key) }));
+      return visibleColumns(this.answeredSteps, this.data.columns).map(key => ({ key, stat: statOf(key), title: columnTitle(this.$t, this.recipes, key, this.recipe.compare), format: columnFormat(this.recipes, key) }));
     },
     // name, steps, min_games, show, value, across, compare
     recipe() {
@@ -181,7 +186,12 @@ export default {
     },
     about() {
       const { player, friend, hero, game_map: map, role } = this.card.filters;
-      return [player && player.battletag, friend && this.$t('with :player', { player: friend.battletag }), hero && this.$heroName(hero), map && this.$mapName(map), role && this.$t(role)].filter(Boolean);
+      // Every row of a linked card can be many: the first few by name, else how many
+      const named = (value, name, count) => {
+        const list = [value || []].flat();
+        return list.length > 3 ? this.$t(count, { count: list.length }) : list.map(name).join(', ');
+      };
+      return [player && player.battletag, friend && this.$t('with :player', { player: friend.battletag }), named(hero, this.$heroName, ':count heroes'), named(map, this.$mapName, ':count maps'), named(role, item => this.$t(item), ':count roles')].filter(Boolean);
     },
     // The games it works everything out from
     gamesFrom() {
@@ -195,6 +205,7 @@ export default {
         if (step.do === 'group') return this.$t('Group by :names', { names: names(step.by) });
         if (step.do === 'work_out') return this.$t('Work out :names', { names: names(step.columns) });
         if (step.do === 'math') return `${step.name} = ${step.parts.map(part => part.col ? name(part.col) : (part.op ? MATH_SIGNS[part.op] : part.num)).join(' ')}`;
+        if (step.do === 'only') return this.$t('Only in :games (:which): :names', { games: step.name, which: onlyText(this, this.recipes, step), names: step.columns.map(name).join(', ') });
         if (step.do === 'each_level') return this.$t(step.direction === 'asc' ? 'Best at each level by :name, low first' : 'Best at each level by :name, high first', { name: name(step.by) });
         if (step.do === 'sort') return this.$t(step.direction === 'asc' ? 'Sort by :name, low first' : 'Sort by :name, high first', { name: name(step.by) });
         if (step.how === 'top') return this.$t('Keep the top :count', { count: step.count });
@@ -236,11 +247,11 @@ export default {
     // Talents or builds of several heroes are listed
     needsHero() {
       const { groups } = this.data;
-      return !this.card.filters.hero && !groups.includes('hero') && groups.some(group => this.recipes.groups[group].hero);
+      return !this.oneHero && !groups.includes('hero') && groups.some(group => this.recipes.groups[group].hero);
     },
     // The rows of pieces each of its rows is drawn with
     designed() {
-      return designRows(this.recipes, this.recipe.design, this.data.groups, this.data.columns, this.columns.map(({ key }) => key), !!this.card.filters.hero);
+      return designRows(this.recipes, this.recipe.design, this.data.groups, this.data.columns, this.columns.map(({ key }) => key), !!this.oneHero);
     },
     // Its steps leave out rows by a number, besides the minimum games
     narrowed() {
@@ -281,6 +292,21 @@ export default {
     passing() {
       return !this.canvas.editing && this.canvas.hasOutbound(this.card.key);
     },
+    // Its rows and columns, for a Mix; null while there's no answer
+    numbers() {
+      if (!this.canvas.sendsNumbers(this.card.key) || !(this.data || this.error)) {
+        return null;
+      }
+      if (!this.data) {
+        return { groups: [], columns: [], rows: [], failed: true };
+      }
+      return {
+        groups: this.keyColumns,
+        about: [...(this.ofPlayer ? [] : [this.$t('Everyone')]), ...this.about].join(', '),
+        columns: this.columns.map(column => ({ ...column, base: column.stat })),
+        rows: this.data.rows.map(({ keys, values }) => ({ keys: Object.fromEntries(this.keyColumns.map(group => [group, keys[group]])), values })),
+      };
+    },
   },
   watch: {
     // Change steps, clicked on its toolbar in Customize
@@ -289,6 +315,14 @@ export default {
         if (key === this.card.key) {
           this.changing = true;
           this.canvas.stepsOpened();
+        }
+      },
+      immediate: true,
+    },
+    numbers: {
+      handler(numbers) {
+        if (numbers) {
+          this.canvas.publish(this.card, 'numbers', numbers);
         }
       },
       immediate: true,
@@ -380,7 +414,7 @@ export default {
     },
     // A row's hero, or the ally or enemy it's for
     rowHero(row, group) {
-      return this.heroRow(['ally', 'enemy'].includes(group) ? row.keys[group] : row.keys.hero || this.card.filters.hero);
+      return this.heroRow(['ally', 'enemy'].includes(group) ? row.keys[group] : row.keys.hero || this.oneHero);
     },
     keyText(group, value) {
       return recipeKeyText(this, group, value);
@@ -412,6 +446,7 @@ export default {
       const kinds = recipeOutputs({ steps: [{ do: 'group', by: this.data.groups }] }, this.recipes);
       this.canvas.publish(this.card, 'builds', kinds.includes('build') ? rows.slice(0, this.canvas.maxBuildDots).map(row => value(row).build()) : null);
       ['build', 'hero', 'map', 'role'].forEach(kind => this.canvas.publish(this.card, kind, rows[index] && kinds.includes(kind) ? value(rows[index])[kind]() ?? null : null));
+      ['hero', 'map', 'role'].forEach(kind => this.canvas.publish(this.card, `all_${kind}`, kinds.includes(kind) ? [...new Set(rows.map(row => value(row)[kind]()).filter(Boolean))] : null));
     },
   },
 };

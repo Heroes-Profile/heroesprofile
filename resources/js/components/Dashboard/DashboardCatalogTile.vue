@@ -15,6 +15,7 @@
       <span v-else-if="look === 'shape'" class="flex items-center justify-center w-24 h-24 mx-auto rounded-full bg-teal font-semibold group-hover:brightness-110">{{ $t(type.title) }}</span>
       <span v-else-if="look === 'pin'" class="flex items-center justify-center gap-2 group-hover:brightness-110"><i class="fa-solid fa-location-dot text-4xl" :style="{ color: colors.lred }"></i><span class="bg-surface-1 rounded-control px-3 py-1">{{ $t(type.title) }}</span></span>
       <span v-else-if="look === 'group'" class="flex items-center justify-center h-24 rounded-control border-2 border-dashed border-teal bg-teal/20 font-semibold group-hover:bg-teal/30">{{ $t(type.title) }}</span>
+      <span v-else-if="look === 'spacer'" class="flex items-center justify-center h-10 rounded-control border-2 border-dashed border-white/40 bg-white/10 text-subtext">{{ $t(type.title) }}</span>
       <span v-else-if="look === 'button'" class="flex justify-center"><custom-button color="teal" text="Button" :ignoreclick="true"></custom-button></span>
       <span v-else-if="look === 'background'" class="block h-16 rounded-control bg-page outline outline-2 outline-teal"></span>
 
@@ -166,6 +167,7 @@ const KEYS = {
   randomize_me_body: full('heroes'),
   hero_body: full('tiles'),
   recipe_player_compared: wide('table', { table: 'compared' }),
+  block_mix: wide('table', { table: 'compared' }),
   global_talent_builder_page: wide('talents'),
   global_talent_builder_selected: { look: 'talents', span: 1 },
   global_talent_builder_combinations: wide('builds'),
@@ -181,11 +183,11 @@ const KEYS = {
   block_player_top: full('filters'),
   block_global_top: full('filters'),
 };
-const ITEMS = { note: 'note', text: 'text', shape: 'shape', pin: 'pin', background: 'background', block_button: 'button', block_tabs: 'tabs', block_panel: 'panel', block_search: 'search', block_feature: 'feature' };
+const ITEMS = { note: 'note', text: 'text', shape: 'shape', pin: 'pin', background: 'background', spacer: 'spacer', block_button: 'button', block_tabs: 'tabs', block_panel: 'panel', block_search: 'search', block_feature: 'feature' };
 // These are the thing itself, named by what's in them
 const BARE = ['note', 'text', 'shape', 'pin', 'group', 'button'];
 
-const PICKED = { block_hero: { hero: 'Lúcio' }, block_player: { text: 'Zemill#1940' }, block_timeframe: { text: '2.55.17' }, block_game_type: { word: 'Quick Match' }, block_map: { map: 'Cursed Hollow' }, block_role: { word: 'Healer' } };
+const PICKED = { block_hero: { hero: 'Lúcio' }, block_player: { text: 'Zemill#1940' }, block_timeframe: { text: '2.55.17' }, block_game_type: { word: 'Quick Match' }, block_map: { map: 'Cursed Hollow' }, block_role: { word: 'Healer' }, block_combine: { word: 'In all' } };
 
 const HEROES = ['Lúcio', 'Muradin', 'Jaina', 'Valla', 'Thrall', 'Johanna', 'Malfurion', 'Raynor', 'Diablo', 'Ana'];
 const TALENTS = ['accelerando', 'ampitup', 'crossfade_a', 'crossfadehealing', 'crossfadespeed', 'highfive', 'mrbrightside'];

@@ -104,6 +104,17 @@
           <tab-button :tabs="formatTabs" :overridedefaultside="step.format" small dark @tab-click="step.format = $event"></tab-button>
         </template>
 
+        <!-- The same stats in some of the games: what they're called, and what to work out in them -->
+        <template v-else-if="step.do === 'only'">
+          <input v-model="step.name" type="text" maxlength="40" :placeholder="$t('Name these games')" :aria-label="$t('Name these games')" :class="[inputClass, 'w-52']">
+          <div class="flex-1 min-w-[12rem]">
+            <multi-select-filter text="Work out" :hidelabel="true" :compact="true" placeholder="Work out" :values="named(choices[index].only)" :headings="columnHeadings" :default-value="step.columns" @input-changed="step.columns = $event.value"></multi-select-filter>
+          </div>
+          <label class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t('Minimum games') }}
+            <input v-model="step.min_games" type="number" :min="floor.lowest" :class="[inputClass, 'w-24']">
+          </label>
+        </template>
+
         <template v-else-if="step.do === 'sort' || step.do === 'each_level'">
           <div class="flex-1 min-w-[12rem]">
             <single-select-filter text="Sort by" :hidelabel="true" :compact="true" :values="named(choices[index].sort)" :default-value="step.by" @input-changed="step.by = $event.value"></single-select-filter>
@@ -150,8 +161,17 @@
         <button type="button" :class="partClass" @click="step.parts.push({ num: 1 })">{{ $t('Number') }}</button>
         <button v-for="(text, sign) in signs" :key="sign" type="button" :class="partClass" @click="step.parts.push({ op: sign })">{{ text }}</button>
       </div>
+      <!-- Which games: every condition, with any of its values -->
+      <div v-if="step.do === 'only'" class="flex flex-wrap items-center gap-2 py-1">
+        <div v-for="of in Object.keys(step.when)" :key="of" class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t(options.only[of].title) }}
+          <div class="w-60"><multi-select-filter :text="options.only[of].title" :hidelabel="true" :compact="true" :optional="true" placeholder="Pick" :groupbyyear="of === 'season'" :values="onlyLists[of]" :default-value="step.when[of]" @input-changed="step.when[of] = $event.value"></multi-select-filter></div>
+          <button type="button" class="leading-none hover:text-white" :aria-label="$t('Remove')" @click="delete step.when[of]">x</button>
+        </div>
+        <div v-if="onlyKinds(step).length" class="w-60"><single-select-filter :key="'when' + Object.keys(step.when)" text="Which games" :hidelabel="true" :compact="true" :nosearch="true" placeholder="Pick which games" :values="onlyKinds(step)" @input-changed="$event.value && (step.when[$event.value] = [])"></single-select-filter></div>
+      </div>
       <p v-if="problems[index]" class="text-sm text-red">{{ $t(problems[index].text, problemValues(problems[index])) }}</p>
       <p v-else-if="step.do === 'group' && step.by.length === 2 && groupHint" class="text-sm text-subtext">{{ $t(groupHint) }}</p>
+      <p v-else-if="step.do === 'only'" class="text-sm text-subtext">{{ $t('Rows with fewer than :count of these games show -.', { count: step.min_games }) }}{{ step.when.evenness ? ' ' + $t('Even teams goes by the players\' MMR before the game, not by how close it was.') : '' }}</p>
       <p v-else-if="step.do === 'sort'" class="text-sm text-subtext">{{ sortNote(index) }}</p>
       <p v-else-if="step.do === 'each_level'" class="text-sm text-subtext">{{ $t('From each level 1 talent, takes the best at 4 among games with it, then at 7 among games with both, up to 20. A build stops where no talent has the minimum games.') }}</p>
       <p v-else-if="step.do === 'keep' && step.how === 'one_per'" class="text-sm text-subtext">{{ $t('Keeps the first row of each, in the order sorted so far.') }}</p>
@@ -189,7 +209,7 @@
 </template>
 
 <script>
-import { chartColumns, cleanCompare, cleanDesign, cleanSteps, columnTitle, compareKeysFor, isByLevel, MATH_SIGNS, recipeDisplays, recipeGroups, recipeShownAs, shownColumns, stepChoices, stepProblem, visibleColumns, withMath } from '../../utils/recipes';
+import { chartColumns, cleanCompare, cleanDesign, cleanSteps, columnTitle, compareKeysFor, isByLevel, MATH_SIGNS, onlyValues, recipeDisplays, recipeGroups, recipeShownAs, shownColumns, stepChoices, stepProblem, visibleColumns, withMath } from '../../utils/recipes';
 
 // What a Keep starts on, whichever way it keeps
 const KEEP = { how: 'top', count: 10, by: [], of: '', column: 'games', value: 100 };
@@ -235,7 +255,7 @@ export default {
       drag: null,
       // Asking whether to close with changes not on the card
       closing: false,
-      verbs: { group: 'Group by', work_out: 'Work out', math: 'Calculate', each_level: 'Best at each level', sort: 'Sort by', keep: 'Keep' },
+      verbs: { group: 'Group by', work_out: 'Work out', math: 'Calculate', only: 'Only in', each_level: 'Best at each level', sort: 'Sort by', keep: 'Keep' },
       inputClass: 'h-[2.5rem] rounded !bg-surface-3 px-3 text-white placeholder:text-subtext focus:outline-none',
       signs: MATH_SIGNS,
       partClass: 'min-w-[2.5rem] h-[2.5rem] px-2.5 rounded-lg text-sm font-medium bg-surface-3 hover:bg-surface-4 text-white',
@@ -270,7 +290,11 @@ export default {
     },
     // Calculate until it has all it can take
     addable() {
-      return ['work_out', ...(this.steps.filter(step => step.do === 'math').length < this.options.max_math && this.nextMath < 100 ? ['math'] : []), 'sort', 'keep'];
+      return ['work_out', ...(this.steps.filter(step => step.do === 'only').length < this.options.max_only && this.nextOnly < 100 && !isByLevel(this.options, this.steps[0].by) ? ['only'] : []), ...(this.steps.filter(step => step.do === 'math').length < this.options.max_math && this.nextMath < 100 ? ['math'] : []), 'sort', 'keep'];
+    },
+    // What each Only in condition can be
+    onlyLists() {
+      return Object.fromEntries(Object.keys(this.options.only).map(of => [of, onlyValues(this, this.options, of)]));
     },
     keepWays() {
       return [
@@ -420,6 +444,7 @@ export default {
         nextUid: uid + steps.length,
         // Never one a removed step had: a sort by that one would take the new one
         nextMath: Math.max(0, ...steps.filter(step => step.do === 'math').map(step => Number(step.key.slice(5)))) + 1,
+        nextOnly: Math.max(0, ...steps.filter(step => step.do === 'only').map(step => Number(step.key.slice(5)))) + 1,
       };
     },
     useSaved(id) {
@@ -485,9 +510,13 @@ export default {
     },
     // The stats' averages, medians, top games and best ones apart, so the list stays short
     columnHeadings(key) {
-      const { of, stat } = this.options.columns[key];
-      const name = of || (stat ? 'Average' : 'Win Rate and Games');
+      const { of, heading, stat } = this.options.columns[key];
+      const name = of || heading || (stat ? 'Average' : 'Win Rate and Games');
       return [{ key: name, name: this.$t(name) }];
+    },
+    // The conditions an Only in doesn't have yet
+    onlyKinds(step) {
+      return Object.keys(this.options.only).filter(of => !step.when[of]).map(of => ({ code: of, name: this.options.only[of].title }));
     },
     // Whether the games compared with can differ in this
     compares(key) {
@@ -511,12 +540,16 @@ export default {
       const steps = {
         work_out: { do: 'work_out', columns: [] },
         math: { do: 'math', key: `math_${this.nextMath}`, name: '', format: 'number', parts: [] },
+        only: { do: 'only', key: `only_${this.nextOnly}`, name: '', when: {}, columns: ['games', 'win_rate'], min_games: this.minGames },
         sort: { do: 'sort', by: 'games', direction: 'desc' },
         keep: { do: 'keep', ...KEEP, by: [] },
       };
       this.steps.push({ ...steps[kind], uid: this.nextUid++ });
       if (kind === 'math') {
         this.nextMath += 1;
+      }
+      if (kind === 'only') {
+        this.nextOnly += 1;
       }
     },
     // What a sort is for: which rows the next Keep takes, the final order, or both

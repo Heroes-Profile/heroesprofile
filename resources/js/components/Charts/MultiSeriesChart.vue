@@ -26,6 +26,7 @@
 </template>
 
 <script>
+import { formatDuration } from '../../utils/formatDuration';
 import { boardFit, layoutMedia, layoutPx } from '../../utils/layoutWidth';
 import { markRaw } from 'vue';
 import { Chart, Tooltip, registerables } from 'chart.js';
@@ -72,6 +73,7 @@ export function formatValue(value, format) {
   if (format === 'percent') return Number(value).toFixed(1) + '%';
   if (format === 'count') return Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 });
   if (format === 'decimal2') return Number(value).toFixed(2);
+  if (format === 'duration') return formatDuration(value);
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
   if (format === 'mmss') {
     const sign = value < 0 ? '-' : '';
@@ -85,7 +87,7 @@ export function formatValue(value, format) {
 export function formatTick(value, format) {
   if (format === 'percent') return round(value) + '%';
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
-  if (format === 'mmss') return formatValue(value, format);
+  if (format === 'mmss' || format === 'duration') return formatValue(value, format);
   return round(value).toLocaleString('en-US');
 }
 

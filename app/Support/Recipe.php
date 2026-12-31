@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\GameType;
+use App\Services\GlobalDataService;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -13,6 +15,9 @@ use InvalidArgumentException;
  *   { do: group, by: [hero, ...] }                    first, once; none is one row of everything
  *   { do: work_out, columns: [win_rate, ...] }
  *   { do: math, key: math_1, parts: [{ col: win_rate }, { op: - }, { num: 50 }] }   a column of their own (RecipeMath)
+ *   { do: only, key: only_1, when: { game_length: [20, 25], map: [Sky Temple] }, columns: [win_rate, ...], min_games: 5 }
+ *                                                     the same in only some of the games: only_1_win_rate. A row with
+ *                                                     fewer of them than its minimum has just their games
  *   { do: each_level, by: win_rate, direction: desc|asc }   with the level_build grouping: from each level 1 talent, the
  *                                                     best at 4 among games with it, then at 7 with both, up to 20
  *   { do: sort, by: games, direction: desc|asc }
@@ -50,6 +55,9 @@ class Recipe
     /** @var array<string, RecipeMath> by column */
     private array $math = [];
 
+    /** @var array<string, array{where: string, columns: array<int, string>, min_games: int}> by the step's key */
+    private array $only = [];
+
     /** @var array{who: string, player?: array, filters: array}|null */
     private ?array $compare = null;
 
@@ -80,6 +88,7 @@ class Recipe
                 'group' => $this->groupStep($step, $index),
                 'work_out' => $this->workOutStep($step),
                 'math' => $this->mathStep($step),
+                'only' => $this->onlyStep($step),
                 'each_level' => $this->eachLevelStep($step),
                 'sort' => $this->sortStep($step),
                 'keep' => $this->keepStep($step),
@@ -147,17 +156,36 @@ class Recipe
     /** What a comparison adds for a column: theirs, and the difference unless it's games or a range */
     private static function comparable(string $column): array
     {
-        if ($column === 'confidence' || self::isMath($column)) {
+        $stat = self::onlyStat($column) ?? $column;
+        if ($stat === 'confidence' || self::isMath($column)) {
             return [];
         }
 
-        return in_array($column, ['games', 'win_chance_games', 'win_chance_confidence'], true) ? ['other_'.$column] : ['other_'.$column, 'diff_'.$column];
+        return in_array($stat, ['games', 'win_chance_games', 'win_chance_confidence'], true) ? ['other_'.$column] : ['other_'.$column, 'diff_'.$column];
     }
 
     /** A column of the user's own math */
     public static function isMath(string $column): bool
     {
         return (bool) preg_match('/^math_[1-9]\d?$/D', $column);
+    }
+
+    /** The stat an Only in column is (only_1_win_rate), or null when it isn't one */
+    public static function onlyStat(string $column): ?string
+    {
+        return preg_match('/^only_[1-9]\d?_([a-z0-9_]+)$/D', $column, $match) && in_array($match[1], self::onlyStats(), true) ? $match[1] : null;
+    }
+
+    /** Those that make sense for some of a row's games. The rest are against every row, or of full builds */
+    private static function onlyStats(): array
+    {
+        return array_keys(array_filter(config('recipes.columns'), fn ($column, $key) => ! isset($column['win_chance']) && ! in_array($key, ['share', 'share_first', 'vs_hero'], true), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /** Whether it counts games, in all of them or only some */
+    public static function isCount(string $column): bool
+    {
+        return (bool) preg_match('/^(other_)?(only_\d+_|win_chance_)?games$/D', $column);
     }
 
     /** Columns with what the comparison adds after each */
@@ -181,12 +209,15 @@ class Recipe
     {
         return [
             'groups' => array_map(fn ($group) => ['title' => $group['title'], 'hero' => $group['hero'] ?? false, 'ordered' => $group['ordered'] ?? false, 'by_level' => $group['by_level'] ?? false, 'each' => isset($group['each'])], config('recipes.groups')),
-            'columns' => array_map(fn ($column) => ['title' => $column['title'], 'format' => $column['format'], 'win_chance' => isset($column['win_chance'])]
-                + array_intersect_key($column, ['stat' => true, 'stat_title' => true, 'of' => true, 'player' => true]), config('recipes.columns')),
+            'columns' => array_map(fn ($column) => ['title' => $column['title'], 'format' => $column['format'], 'win_chance' => isset($column['win_chance']), 'from_games' => isset($column['sql'])]
+                + array_intersect_key($column, ['stat' => true, 'stat_title' => true, 'of' => true, 'heading' => true, 'player' => true]), config('recipes.columns')),
             'compared' => array_map(fn ($column) => self::comparable($column), array_combine(array_keys(config('recipes.columns')), array_keys(config('recipes.columns')))),
+            'only' => array_map(fn ($only) => ['title' => $only['title']] + (isset($only['lookup']) ? ['lookup' => $only['lookup']]
+                : ['values' => array_map(fn ($code, $name) => ['code' => $code, 'name' => $name], array_keys($only['values']), $only['values'])]), config('recipes.only')),
+            'only_stats' => self::onlyStats(),
             'min_games' => config('recipes.min_games'),
             'compare_filters' => config('recipes.compare_filters'),
-        ] + collect(config('recipes'))->only(['max_groups', 'max_steps', 'max_columns', 'max_math', 'max_math_parts', 'max_rows', 'max_most_played', 'max_win_chance_rows', 'max_design_rows', 'max_design_pieces'])->all();
+        ] + collect(config('recipes'))->only(['max_groups', 'max_steps', 'max_columns', 'max_only', 'max_math', 'max_math_parts', 'max_rows', 'max_most_played', 'max_win_chance_rows', 'max_design_rows', 'max_design_pieces'])->all();
     }
 
     /** The recipe in one form, whatever the input's extras. As text: the order of its steps is part of the question */
@@ -292,6 +323,81 @@ class Recipe
         $this->shown[] = $key;
 
         return ['do' => 'math', 'key' => $key, 'parts' => $this->math[$key]->parts()];
+    }
+
+    /** Its name is only for the card */
+    private function onlyStep(array $step): array
+    {
+        $key = $step['key'] ?? null;
+        if (! is_string($key) || ! preg_match('/^only_[1-9]\d?$/D', $key) || isset($this->only[$key])) {
+            throw new InvalidArgumentException('Only in: the step is not valid.');
+        }
+        if (! is_string($step['name'] ?? '') || mb_strlen($step['name'] ?? '') > 40) {
+            throw new InvalidArgumentException('A name for some of the games is up to 40 characters.');
+        }
+        if (count($this->only) >= config('recipes.max_only')) {
+            throw new InvalidArgumentException('A recipe has up to '.config('recipes.max_only').' Only in steps.');
+        }
+        if ($this->byLevel()) {
+            throw new InvalidArgumentException('A build level by level can\'t use Only in.');
+        }
+        $columns = $this->names($step['columns'] ?? null, self::onlyStats(), 'Only in');
+        if (! $this->player && array_filter($columns, fn ($column) => config("recipes.columns.$column.player"))) {
+            throw new InvalidArgumentException('MMR Change is for one player\'s games.');
+        }
+        $lowest = config('recipes.min_games.'.($this->player ? 'player' : 'global').'.lowest');
+        $minGames = filter_var($step['min_games'] ?? $this->minGames, FILTER_VALIDATE_INT);
+        if ($minGames === false || $minGames < $lowest || $minGames > 1_000_000) {
+            throw new InvalidArgumentException('Minimum games is a number from '.$lowest.'.');
+        }
+
+        $when = $step['when'] ?? null;
+        if (! is_array($when) || $when === [] || array_diff(array_keys($when), array_keys(config('recipes.only')))) {
+            throw new InvalidArgumentException('Only in: pick which games.');
+        }
+        ksort($when);
+        $this->only[$key] = [
+            'where' => implode(' AND ', array_map(fn ($of, $values) => $this->onlyWhere($of, $values), array_keys($when), $when)),
+            'columns' => $columns,
+            'min_games' => $minGames,
+        ];
+        $made = array_map(fn ($column) => $key.'_'.$column, $columns);
+        array_push($this->columns, ...$made);
+        array_push($this->shown, ...$made);
+
+        return ['do' => 'only', 'key' => $key, 'when' => $when, 'columns' => $columns, 'min_games' => $minGames];
+    }
+
+    /** One of its conditions: games with any of the values */
+    private function onlyWhere(string $of, mixed $values): string
+    {
+        $only = config("recipes.only.$of");
+        $known = isset($only['values']) ? array_combine(array_keys($only['values']), array_keys($only['values'])) : null;
+        $wrong = fn () => new InvalidArgumentException('Only in: pick which games.');
+        if (! is_array($values) || ! array_is_list($values) || $values === [] || count($values) > 200 || array_filter($values, fn ($value) => ! is_string($value) && ! is_int($value))) {
+            throw $wrong();
+        }
+        if (($only['lookup'] ?? null) === 'season') {
+            $known = array_combine($values, $values);
+            if (array_filter($values, fn ($value) => ! preg_match('/^\d{1,4}$/D', (string) $value))) {
+                throw $wrong();
+            }
+        }
+        $data = $known === null ? app(GlobalDataService::class) : null;
+        $known ??= match ($only['lookup']) {
+            'hero' => $data->getHeroes()->pluck('id', 'name')->all(),
+            'role' => $data->getHeroes()->pluck('new_role', 'new_role')->all(),
+            'map' => $data->getAllMapsKeyed()->pluck('map_id', 'name')->all(),
+            'game_type' => GameType::pluck('type_id', 'short_name')->all(),
+        };
+        if (array_filter($values, fn ($value) => ! isset($known[$value]))) {
+            throw $wrong();
+        }
+        $ids = array_map(fn ($value) => $known[$value], $values);
+        $list = ($only['lookup'] ?? null) === 'role' ? implode(', ', array_map(fn ($role) => "'".addslashes($role)."'", $ids)) : AnalyticalDb::ints($ids);
+        $where = isset($only['any']) ? "hasAny({$only['any']}, [$list])" : "{$only['sql']} IN ($list)";
+
+        return isset($only['where']) ? "{$only['where']} AND $where" : $where;
     }
 
     /** Before it, rows are every path up to a level; after it, one build for each level 1 talent */
@@ -436,7 +542,7 @@ class Recipe
 
         $rows = $this->withWinChance($rows, $where);
         if ($this->compare && $compareWhere !== null) {
-            $rows = $this->withWinChance($rows, $compareWhere, 'o_', $this->otherMinGames())->map(fn ($row) => $row + [
+            $rows = $this->withWinChance($rows, $compareWhere, 'o_', $this->otherMinGames($this->minGames))->map(fn ($row) => $row + [
                 'd_win_chance' => $row['o_win_chance'] === null ? null : round($row['m_win_chance'] - $row['o_win_chance'], 2),
             ]);
         }
@@ -444,9 +550,14 @@ class Recipe
         return $this->finish($rows, array_slice($this->steps, $winChanceAt));
     }
 
-    /** Every row of the grouping with its columns worked out, less those under the minimum games */
-    private function rowsSql(string $where, array $keys, int $minGames): string
+    /**
+     * Every row of the grouping with its columns worked out, less those under the minimum games.
+     *
+     * @param  bool  $theirs  The comparison's games
+     */
+    private function rowsSql(string $where, array $keys, bool $theirs = false): string
     {
+        $minGames = $theirs ? $this->otherMinGames($this->minGames) : $this->minGames;
         $conditions = [$where, ...array_filter(array_map(fn ($group) => config("recipes.groups.$group.where"), $this->groups))];
         $select = array_map(fn ($sql, $alias) => "$sql AS $alias", $keys, array_keys($keys));
         $values = [];
@@ -455,7 +566,7 @@ class Recipe
                 $select[] = GlobalStatSql::sum($stat)." AS t_$column";
                 $values[] = "t_$column / m_games AS m_$column";
             } elseif ($sql = config("recipes.columns.$column.sql")) {
-                $select[] = "$sql AS m_$column";
+                $select[] = str_replace(':least', (string) $minGames, $sql)." AS m_$column";
             }
         }
 
@@ -475,10 +586,38 @@ class Recipe
             'confidence' => $margin,
             'win_rate_low' => "100 * $rate - $margin",
             'share' => (100 * $each)." * m_games / sum$first(m_games$only) OVER ($share)",
+            'share_first' => (100 * $each)." * m_games / sum$first(m_games$only) OVER (".($keys ? 'PARTITION BY '.array_key_first($keys) : '').')',
             'vs_hero' => "100 * $rate - 100 * sum$first(m_wins$only) OVER ($hero) / sum$first(m_games$only) OVER ($hero)",
         ] as $column => $expression) {
             if (in_array($column, $this->columns, true)) {
                 $values[] = "$expression AS m_$column";
+            }
+        }
+
+        foreach ($this->only as $key => $only) {
+            [$games, $wins] = ["m_{$key}_games", "w_$key"];
+            $select[] = "countIf({$only['where']}) AS $games";
+            $select[] = "sumIf(winner, {$only['where']}) AS $wins";
+            $least = $theirs ? $this->otherMinGames($only['min_games']) : $only['min_games'];
+            foreach (array_diff($only['columns'], ['games']) as $column) {
+                $type = config("recipes.columns.$column");
+                $made = "{$key}_$column";
+                if (isset($type['stat'])) {
+                    $select[] = GlobalStatSql::sum($type['stat'], $only['where'])." AS t_$made";
+                } elseif (isset($type['only'])) {
+                    $select[] = str_replace([':games', ':least'], [$only['where'], (string) $least], $type['only'])." AS t_$made";
+                }
+                $rate = "$wins / $games";
+                $margin = "196 * sqrt($rate * (1 - $rate) / $games)";
+                $value = match (true) {
+                    isset($type['stat']) => "t_$made / $games",
+                    isset($type['only']) => "t_$made",
+                    $column === 'win_rate' => "100 * $rate",
+                    $column === 'confidence' => $margin,
+                    $column === 'win_rate_low' => "100 * $rate - $margin",
+                };
+                // Too few of them, or none, is no value
+                $values[] = "if($games >= $least, $value, NULL) AS m_$made";
             }
         }
 
@@ -549,15 +688,15 @@ class Recipe
      * One player's games beside everyone's can't share a minimum: few rows of a player's reach a global one. With win
      * chance the rows are a few popular builds, so any they've played show, with their games and range beside them
      */
-    private function otherMinGames(): int
+    private function otherMinGames(int $minGames): int
     {
         $theyArePlayer = $this->compare['who'] !== 'everyone';
 
         return match (true) {
-            $theyArePlayer === $this->player => $this->minGames,
+            $theyArePlayer === $this->player => $minGames,
             $theyArePlayer && $this->winChance => 1,
-            $theyArePlayer => min($this->minGames, config('recipes.min_games.player.default')),
-            default => max($this->minGames, config('recipes.min_games.global.lowest')),
+            $theyArePlayer => min($minGames, config('recipes.min_games.player.default')),
+            default => max($minGames, config('recipes.min_games.global.lowest')),
         };
     }
 
@@ -581,9 +720,9 @@ class Recipe
             $sql = 'SELECT mine.*, '.implode(', ', [
                 ...array_map(fn ($column) => 'theirs.'.self::alias($column).' AS '.self::alias($column), $other),
                 ...array_map(fn ($column) => 'mine.m_'.substr($column, 5).' - theirs.o_'.substr($column, 5).' AS '.self::alias($column), $diff),
-            ]).' FROM ('.$this->rowsSql($where, $keys, $this->minGames).") AS mine LEFT JOIN (SELECT $theirs FROM (".$this->rowsSql($compareWhere, $keys, $this->otherMinGames()).')) AS theirs USING ('.implode(', ', array_keys($keys)).')';
+            ]).' FROM ('.$this->rowsSql($where, $keys).") AS mine LEFT JOIN (SELECT $theirs FROM (".$this->rowsSql($compareWhere, $keys, true).')) AS theirs USING ('.implode(', ', array_keys($keys)).')';
         } else {
-            $sql = $this->rowsSql($where, $keys, $this->minGames);
+            $sql = $this->rowsSql($where, $keys);
         }
 
         // Ties go by the order before, then the keys, as the Talents page breaks them

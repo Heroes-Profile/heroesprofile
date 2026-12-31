@@ -9,7 +9,7 @@
   <panel-box v-else-if="unpicked" :title="$attrs.section === 'abilities' ? 'Abilities' : 'Talents'" :divider="false">
     <p class="text-subtext">{{ $t('Pick a hero to show it here.') }}</p>
   </panel-box>
-  <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8">
+  <div v-else class="w-full max-w-[120rem] mx-auto px-4 md:px-8">
     <error-card v-if="error" :status="error.status" :message="error.message" @retry="error.retry"></error-card>
     <table-skeleton v-else></table-skeleton>
   </div>

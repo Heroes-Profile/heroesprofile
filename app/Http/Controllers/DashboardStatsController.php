@@ -156,7 +156,7 @@ class DashboardStatsController extends Controller
 
     private function query(array $conditions, array $plans): array
     {
-        return AnalyticalDb::rows($this->sql($conditions, $plans))->map(fn ($row) => (array) $row)->all();
+        return AnalyticalDb::rows($this->sql($conditions, $plans))->map(fn ($row) => $row->toArray())->all();
     }
 
     /** The one query: per condition, the sums every card on it asked for, under each grouping asked for */
@@ -194,10 +194,12 @@ class DashboardStatsController extends Controller
             }
         }
 
-        $sets = collect($plans)->pluck('ask.group')->unique()
-            ->map(fn ($group) => self::GROUPS[$group] ? '('.self::GROUPS[$group].')' : '()')->implode(', ');
+        $groups = collect($plans)->pluck('ask.group')->unique()->map(fn ($group) => self::GROUPS[$group]);
+        $sets = $groups->map(fn ($group) => '('.$group.')')->implode(', ');
+        // Only what's grouped by can be selected
+        $select = $groups->filter()->concat($columns)->implode(', ');
 
-        return 'SELECT hero, game_map, role, '.implode(', ', $columns).'
+        return 'SELECT '.$select.'
             FROM hp.games
             WHERE ('.implode(' OR ', $conditions).') AND has_scores = 1 AND has_talents = 1
             GROUP BY GROUPING SETS ('.$sets.')
@@ -222,7 +224,7 @@ class DashboardStatsController extends Controller
         $answer = [];
         foreach ($rows as $row) {
             // The grouping set a row came from: only its own key is filled
-            $filled = array_keys(array_filter(['hero' => $row['hero'], 'game_map' => $row['game_map'], 'role' => $row['role']], fn ($value) => $value !== null));
+            $filled = array_keys(array_filter(['hero' => $row['hero'] ?? null, 'game_map' => $row['game_map'] ?? null, 'role' => $row['role'] ?? null], fn ($value) => $value !== null));
             if ($filled !== ($group ? [$group] : [])) {
                 continue;
             }

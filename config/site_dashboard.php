@@ -213,6 +213,12 @@ $boards = [
             'rank_gap' => ['name' => 'Low Ranks Against Master', 'x' => 0, 'y' => 0, 'width' => 4470, 'height' => 3180],
         ],
     ],
+    'fair-matchmaking' => [
+        'name' => 'Is Matchmaking Fair?',
+        'pages' => [
+            'fair_matchmaking' => ['name' => 'Is Matchmaking Fair?', 'x' => 0, 'y' => 0, 'width' => 4260, 'height' => 2700],
+        ],
+    ],
     'worth-learning' => [
         'name' => 'Is This Hero Worth Learning?',
         'pages' => [
@@ -252,7 +258,7 @@ $boards = [
     'ngs-scouting' => [
         'name' => 'NGS Scouting',
         'pages' => [
-            'ngs_scouting' => ['name' => 'NGS Scouting', 'x' => 0, 'y' => 0, 'width' => 4270, 'height' => 2120, 'parts' => [
+            'ngs_scouting' => ['name' => 'NGS Scouting', 'x' => 0, 'y' => 0, 'width' => 5130, 'height' => 2120, 'parts' => [
                 7 => ['name' => 'Player', 'path' => ['/Esports/{esport}/Player/{battletag}/{blizz_id}']],
             ]],
         ],
@@ -279,10 +285,10 @@ $styles = [
 foreach (array_diff_key($boards, $styles) as $key => $board) {
     $name = array_key_first($board['pages']);
     $page = ['name' => $board['name'], 'view' => 1330];
-    // Three pages wide, so it opens on all of it. The player clicked, after the nav and background
+    // Three pages wide, so it opens on all of it. The player clicked, after the background
     if (isset($board['pages'][$name]['parts'])) {
         unset($page['view']);
-        $page['parts'] = [12 => $board['pages'][$name]['parts'][7]];
+        $page['parts'] = [11 => $board['pages'][$name]['parts'][7]];
     }
     $styles["{$key}-manual"] = ['name' => $board['name'], 'pages' => ["{$name}_manual" => $page], 'style' => 'manual', 'twin' => $key];
     $styles[$key] = $board + ['style' => 'workflow', 'twin' => "{$key}-manual"];

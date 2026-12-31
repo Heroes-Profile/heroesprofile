@@ -11,6 +11,7 @@ use App\Rules\GlobalTimeframeInputValidation;
 use App\Services\AnalyticsService;
 use App\Services\GlobalDataService;
 use App\Support\Recipe;
+use App\Support\RecipeMath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -120,6 +121,21 @@ class DashboardController extends Controller
         return $blueprint;
     }
 
+    // An example board's own words, in the viewer's language
+    private function translated(array $card): array
+    {
+        foreach (['text', 'title', 'body', 'caption'] as $field) {
+            if (is_string($card['content'][$field] ?? null) && $card['content'][$field] !== '') {
+                $card['content'][$field] = __($card['content'][$field]);
+            }
+        }
+        if (is_string($card['filters']['recipe']['name'] ?? null)) {
+            $card['filters']['recipe']['name'] = __($card['filters']['recipe']['name']);
+        }
+
+        return $card;
+    }
+
     // Newest first, from no more major patches than someone logged out may pick
     private function recentPatches(int $count): array
     {
@@ -146,13 +162,14 @@ class DashboardController extends Controller
         $cards = [];
         $arrows = [];
         $spots = [];
+        $instructions = [];
         $ownPlayer = $this->ownPlayer();
         foreach (config("site_dashboard.$key.pages") as $name => $page) {
             $blueprint = $this->blueprint($name);
             $page += ['x' => 0, 'y' => 0, 'width' => $blueprint['width'] ?? 0, 'height' => $blueprint['height'] ?? 0];
             $first = count($cards) + 1;
             $top = null;
-            foreach ($blueprint['cards'] as $entry) {
+            foreach (array_map($this->translated(...), $blueprint['cards']) as $entry) {
                 $item = config('dashboard.items.'.$entry['type']);
                 $type = $item ?? config('dashboard.cards.'.$entry['type']);
                 $cards[] = [
@@ -190,7 +207,17 @@ class DashboardController extends Controller
                     'style' => array_merge(config('dashboard.arrows.style'), $arrow[4] ?? []),
                 ];
             }
-            $spots[] = ['id' => $name, 'name' => $page['name'], 'path' => $page['path'] ?? null, 'section' => $page['section'] ?? null, 'top' => $top, 'box' => [
+            // One panel of steps, or several
+            $steps = config("dashboard_steps.$name", []);
+            foreach (is_array($steps[0][0] ?? null) ? $steps : array_filter([$steps]) as $panel) {
+                $about = array_map(fn ($step) => $this->stepCards($blueprint['cards'], $step[1]), $panel);
+                $ids = fn ($indexes) => array_map(fn ($index) => $first + $index, $indexes);
+                $instructions[] = [
+                    'cards' => $ids($this->panelBeside($blueprint['cards'], array_values(array_unique(array_merge(...$about))))),
+                    'steps' => array_map(fn ($step, $cards) => ['text' => __($step[0]), 'cards' => $ids($cards)], $panel, $about),
+                ];
+            }
+            $spots[] = ['id' => $name, 'name' => __($page['name']), 'path' => $page['path'] ?? null, 'section' => isset($page['section']) ? __($page['section']) : null, 'top' => $top, 'box' => [
                 'x' => $page['x'] - $page['width'] / 2,
                 'y' => $page['y'] - $page['height'] / 2,
                 'width' => $page['width'],
@@ -199,7 +226,7 @@ class DashboardController extends Controller
             // Its cards that are pages of their own (Analytics' sections)
             foreach ($page['parts'] ?? [] as $index => $part) {
                 $card = $cards[$first + $index - 1];
-                $spots[] = ['id' => $name.'_'.$index, 'part' => true, 'name' => $part['name'], 'path' => $part['path'], 'top' => $top, 'box' => [
+                $spots[] = ['id' => $name.'_'.$index, 'part' => true, 'name' => __($part['name']), 'path' => $part['path'], 'top' => $top, 'box' => [
                     'x' => $card['x'] - 87, 'y' => $card['y'] - 60, 'width' => $card['width'] + 174, 'height' => $page['view'] ?? $page['height'],
                 ]];
             }
@@ -231,11 +258,47 @@ class DashboardController extends Controller
                 'scale' => 100,
                 'load_mode' => 'smart',
                 'filters' => (object) [],
-                'content' => array_merge(config('dashboard.items.group.content'), ['text' => $group['name'], 'fill' => false]),
+                'content' => array_merge(config('dashboard.items.group.content'), ['text' => __($group['name']), 'fill' => false]),
             ];
         }
 
-        return ['name' => config("site_dashboard.$key.name"), 'cards' => $cards, 'arrows' => $arrows, 'spots' => $spots];
+        return ['name' => __(config("site_dashboard.$key.name")), 'cards' => $cards, 'arrows' => $arrows, 'spots' => $spots, 'instructions' => $instructions];
+    }
+
+    // What a panel of steps goes beside: the smallest group around all of its cards, or with none, the
+    // cards themselves, a group for the ones in it
+    private function panelBeside(array $cards, array $about): array
+    {
+        $isOn = function (int $index, array $group) use ($cards): bool {
+            $card = $cards[$index];
+            $type = config('dashboard.items.'.$card['type']) ?? config('dashboard.cards.'.$card['type']);
+            $x = $card['x'] + ($card['width'] ?? $type['width'] ?? $type['default_width']) / 2;
+            $y = $card['y'] + 30;
+
+            return $x >= $group['x'] && $x <= $group['x'] + $group['width'] && $y >= $group['y'] && $y <= $group['y'] + $group['height'];
+        };
+        $groups = array_filter($cards, fn ($card) => $card['type'] === 'group');
+        uasort($groups, fn ($a, $b) => $a['width'] * $a['height'] <=> $b['width'] * $b['height']);
+        $around = array_filter($groups, fn ($group) => array_all($about, fn ($index) => $isOn($index, $group)));
+        if ($around) {
+            return [array_key_first($around)];
+        }
+
+        $outer = array_map(fn ($index) => array_key_last(array_filter($groups, fn ($group) => $isOn($index, $group))) ?? $index, $about);
+
+        return array_slice(array_values(array_unique($outer)), 0, 20);
+    }
+
+    // The cards a step is about (config/dashboard_steps.php), as their places in the blueprint
+    private function stepCards(array $cards, string|array $on): array
+    {
+        if (is_array($on)) {
+            return array_merge(...array_map(fn ($one) => $this->stepCards($cards, $one), $on));
+        }
+        [$name, $which] = explode('#', $on) + [1 => '1'];
+        $found = array_keys(array_filter($cards, fn ($card) => in_array($name, [$card['type'], $card['filters']['recipe']['name'] ?? null, $card['content']['text'] ?? null], true)));
+
+        return $which === 'all' ? $found : array_slice($found, (int) $which - 1, 1);
     }
 
     public function site(Request $request): View
@@ -250,8 +313,8 @@ class DashboardController extends Controller
 
         // Analytics cards on it are the viewer's own, unlike on a board someone shares
         return $this->page(null, collect(), true, $this->ownPlayer())->with([
-            'board' => ['id' => $board, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'share_token' => null, 'view_token' => null],
-            'boards' => collect($boards)->where('style', $style)->map(fn ($item, $key) => ['id' => $key, 'name' => $item['name']])->values()->all(),
+            'board' => ['id' => $board, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'instructions' => $site['instructions'], 'share_token' => null, 'view_token' => null],
+            'boards' => collect($boards)->where('style', $style)->map(fn ($item, $key) => ['id' => $key, 'name' => __($item['name'])])->values()->all(),
             'cards' => $site['cards'],
             'arrows' => $site['arrows'],
             // The site's pages have the nav at their top
@@ -292,6 +355,14 @@ class DashboardController extends Controller
                 $arrow->board_id = $copy->board_id;
                 $arrow->save();
             }
+            if ($site['instructions']) {
+                $copied = fn ($cards) => array_map(fn ($id) => $ids[$id], $cards);
+                $copy->instructions = array_map(fn ($panel) => [
+                    'cards' => $copied($panel['cards']),
+                    'steps' => array_map(fn ($step) => ['text' => $step['text'], 'cards' => $copied($step['cards'])], $panel['steps']),
+                ], $site['instructions']);
+                $copy->save();
+            }
 
             return $copy;
         });
@@ -327,12 +398,18 @@ class DashboardController extends Controller
                 'shapes' => config('dashboard.shapes'),
                 'backgrounds' => config('dashboard.backgrounds'),
                 'arrows' => config('dashboard.arrows'),
-                'blueprints' => collect(config('dashboard.blueprints'))->whereNotNull('page')->map(fn ($blueprint, $name) => $this->blueprint($name))->all(),
+                'blueprints' => collect(config('dashboard.blueprints'))->whereNotNull('page')->map(function ($blueprint, $name) {
+                    $blueprint = $this->blueprint($name);
+
+                    return ['cards' => array_map($this->translated(...), $blueprint['cards'])] + $blueprint;
+                })->all(),
                 'player_pages' => config('dashboard.player_pages'),
                 'global_pages' => config('dashboard.global_pages'),
                 'note_values' => config('dashboard.note_values'),
                 'feature_icons' => config('dashboard.feature_icons'),
                 'recipes' => Recipe::editorOptions(),
+                // Without the ones not uploaded yet, which have no length
+                'tutorials' => ['videos' => (object) array_filter(config('dashboard_tutorials.videos'), fn ($video) => $video['seconds'] > 0)] + config('dashboard_tutorials'),
             ],
             'arrows' => $board ? BattlenetDashboardArrow::where('board_id', $board->board_id)
                 ->orderBy('arrow_id')
@@ -702,7 +779,7 @@ class DashboardController extends Controller
             'source' => $required.'|array',
             'target' => $required.'|array',
             'label' => 'sometimes|nullable|string|max:255',
-            'pass' => 'sometimes|nullable|in:hero,map,role,player,friend,build,timeframe,game_type,compare,group',
+            'pass' => 'sometimes|nullable|in:hero,map,role,player,friend,build,timeframe,game_type,compare,group,all_hero,all_map,all_role,numbers',
             'style' => ($creating ? 'nullable' : 'sometimes').'|array',
         ];
     }
@@ -827,7 +904,7 @@ class DashboardController extends Controller
         return $board;
     }
 
-    // Its name, home view or saved spots
+    // Its name, home view, saved spots or instructions
     public function updateBoard(Request $request, int $boardId): JsonResponse
     {
         $accountId = $this->accountId();
@@ -847,6 +924,17 @@ class DashboardController extends Controller
             'spots.*.x' => 'required|numeric|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
             'spots.*.y' => 'required|numeric|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
             'spots.*.zoom' => 'required|numeric|between:0.01,10',
+            // Panels: the cards each is beside, and its steps
+            'instructions' => 'sometimes|array|max:20',
+            'instructions.*.cards' => 'present|array|max:20',
+            'instructions.*.cards.*' => 'integer|min:1',
+            'instructions.*.steps' => 'present|array|max:30',
+            'instructions.*.steps.*.text' => 'present|nullable|string|max:1000',
+            'instructions.*.steps.*.cards' => 'present|array|max:20',
+            'instructions.*.steps.*.cards.*' => 'integer|min:1',
+            // Where it was moved to, from its cards' corner
+            'instructions.*.x' => 'nullable|integer|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
+            'instructions.*.y' => 'nullable|integer|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
         ]);
         if ($validator->fails()) {
             return response()->json(['status' => 'invalid', 'errors' => $validator->errors()], 422);
@@ -868,6 +956,14 @@ class DashboardController extends Controller
                 'y' => (float) $spot['y'],
                 'zoom' => (float) $spot['zoom'],
             ], array_values($request->input('spots')));
+        }
+        if ($request->has('instructions')) {
+            $ids = fn ($cards) => array_map('intval', array_values($cards));
+            $board->instructions = array_map(fn ($panel) => [
+                ...(isset($panel['x'], $panel['y']) ? ['x' => (int) $panel['x'], 'y' => (int) $panel['y']] : []),
+                'cards' => $ids($panel['cards']),
+                'steps' => array_map(fn ($step) => ['text' => (string) $step['text'], 'cards' => $ids($step['cards'])], array_values($panel['steps'])),
+            ], array_values($request->input('instructions')));
         }
         $board->save();
 
@@ -1058,6 +1154,7 @@ class DashboardController extends Controller
             'name' => $board->name,
             'home' => $board->home,
             'spots' => $board->spots ?? [],
+            'instructions' => $board->instructions ?? [],
             'share_token' => $owner ? $board->share_token : null,
             // What a shared board's recipe cards run with
             'view_token' => $owner ? null : $board->share_token,
@@ -1230,7 +1327,9 @@ class DashboardController extends Controller
     // One it can work out, calculate or compare
     private function isRecipeColumn(string $key): bool
     {
-        return Recipe::isMath($key) || isset(config('recipes.columns')[preg_replace('/^(other|diff)_/', '', $key)]);
+        $column = preg_replace('/^(other|diff)_/', '', $key);
+
+        return Recipe::isMath($key) || isset(config('recipes.columns')[$column]) || Recipe::onlyStat($column) !== null;
     }
 
     // { hero, talents: { level: talent_id } }
@@ -1254,6 +1353,10 @@ class DashboardController extends Controller
         if ($kind === 'background') {
             return is_array($content) && array_keys($content) === ['look'] && is_string($content['look']) && isset(config('dashboard.backgrounds')[$content['look']])
                 ? null : 'Pick one of the backgrounds.';
+        }
+
+        if ($kind === 'spacer') {
+            return $content === [] ? null : 'This item has settings it does not take.';
         }
 
         $allowed = ['text', 'color', 'size', 'bold', 'italic', 'align', 'values'];
@@ -1327,6 +1430,68 @@ class DashboardController extends Controller
         return null;
     }
 
+    // A Mix: the letter each card's columns go by (a_win_rate), its steps and look. It's worked out on the page, which leaves
+    // out a column that's gone
+    private function mixError(array $content): ?string
+    {
+        $isColumn = fn ($key) => is_string($key) && preg_match('/^([a-z]_[a-z0-9_]{1,60}|math_[1-9]\d?)$/D', $key);
+        $areColumns = fn ($keys) => is_array($keys) && array_is_list($keys) && count($keys) <= 200 && collect($keys)->every($isColumn);
+        $inputs = $content['inputs'] ?? [];
+        $steps = $content['steps'] ?? [];
+
+        if (! is_string($content['name'] ?? '') || mb_strlen($content['name'] ?? '') > 60) {
+            return 'A Mix\'s name is up to 60 characters.';
+        }
+        if (! is_array($inputs) || ! array_is_list($inputs) || count($inputs) > 26
+            || ! collect($inputs)->every(fn ($input) => is_array($input) && count($input) === 2 && is_int($input['card'] ?? null) && $input['card'] >= 0 && is_string($input['as'] ?? null) && preg_match('/^[a-z]$/D', $input['as']))
+            || collect($inputs)->duplicates('as')->isNotEmpty()) {
+            return 'The cards in this Mix are not valid.';
+        }
+        if (! in_array($content['show'] ?? 'table', ['table', 'number', 'bars', 'lines', 'heatmap', 'scatter'], true)
+            || ! $areColumns($content['hidden'] ?? []) || ! $areColumns($content['up'] ?? [])
+            || (isset($content['across']) && ! $isColumn($content['across']))) {
+            return 'Pick what the Mix shows.';
+        }
+        if (! is_array($steps) || ! array_is_list($steps) || count($steps) > config('recipes.max_steps')) {
+            return 'A Mix has up to '.config('recipes.max_steps').' steps.';
+        }
+
+        $calculated = [];
+        foreach ($steps as $step) {
+            $do = is_array($step) ? $step['do'] ?? null : null;
+            if ($do === 'math') {
+                $key = $step['key'] ?? null;
+                if (! is_string($key) || ! Recipe::isMath($key) || in_array($key, $calculated, true) || ! is_string($step['name'] ?? null) || mb_strlen($step['name']) > 40
+                    || ! in_array($step['format'] ?? null, ['number', 'percent'], true)) {
+                    return 'Calculate: name the column.';
+                }
+                $calculated[] = $key;
+                try {
+                    $parts = $step['parts'] ?? null;
+                    new RecipeMath($parts, is_array($parts) ? array_values(array_filter(array_column($parts, 'col'), $isColumn)) : []);
+                } catch (InvalidArgumentException $e) {
+                    return $e->getMessage();
+                }
+                $fits = ! array_diff(array_keys($step), ['do', 'key', 'name', 'format', 'parts']);
+            } elseif ($do === 'sort') {
+                $fits = ! array_diff(array_keys($step), ['do', 'by', 'direction']) && in_array($step['direction'] ?? null, ['asc', 'desc'], true)
+                    && ($isColumn($step['by'] ?? null) || (is_string($step['by'] ?? null) && config('recipes.groups.'.$step['by'].'.ordered')));
+            } else {
+                $fits = $do === 'keep' && ! array_diff(array_keys($step), ['do', 'how', 'count', 'column', 'value']) && match ($step['how'] ?? null) {
+                    'complete' => true,
+                    'top' => is_int($step['count'] ?? null) && $step['count'] >= 1 && $step['count'] <= config('recipes.max_rows'),
+                    'at_least', 'at_most' => $isColumn($step['column'] ?? null) && (is_int($step['value'] ?? null) || is_float($step['value'] ?? null)) && abs($step['value']) <= 1e12,
+                    default => false,
+                };
+            }
+            if (! $fits) {
+                return 'A step in this Mix is not valid.';
+            }
+        }
+
+        return null;
+    }
+
     // A site block's content: its own keys, short strings; a button links only to http(s) or a page of the site
     private function blockError(string $kind, mixed $content): ?string
     {
@@ -1348,6 +1513,8 @@ class DashboardController extends Controller
             'block_game_type' => ['game_type'],
             'block_map' => ['maps'],
             'block_role' => ['roles'],
+            'block_combine' => ['how'],
+            'block_mix' => ['name', 'inputs', 'steps', 'hidden', 'show', 'up', 'across'],
         ][$kind] ?? [];
         if (! is_array($content) || array_diff(array_keys($content), $keys)) {
             return 'This block has settings it does not take.';
@@ -1435,6 +1602,10 @@ class DashboardController extends Controller
                 return is_array($names) && array_is_list($names) && count($names) <= 50
                     && collect($names)->every(fn ($name) => is_string($name) && $name !== '' && mb_strlen($name) <= 100)
                     ? null : "The {$key} are not valid.";
+            case 'block_combine':
+                return in_array($content['how'] ?? null, ['all', 'any', 'first'], true) ? null : 'Pick how the lists are combined.';
+            case 'block_mix':
+                return $this->mixError($content);
             case 'block_button':
                 if (! $text($content['text'] ?? '', 60) || ! $link($content['href'] ?? '')
                     || ! in_array($content['color'] ?? 'teal', ['teal', 'blue', 'red'], true)) {

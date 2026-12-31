@@ -54,7 +54,7 @@
           <button v-if="type" type="button" class="text-subtext hover:text-white p-2" :title="$t('Card settings')" :aria-label="$t('Card settings')" :disabled="canvas.saving" @click="canvas.openSettings(card.card_type, card)">
             <i class="fa-solid fa-sliders"></i>
           </button>
-          <button v-if="type && type.kind === 'recipe' && !waitingFor.length" type="button" class="link-more p-2" :disabled="canvas.saving" @click="changeSteps">{{ $t('Change steps') }}</button>
+          <button v-if="type && type.kind === 'recipe' && !waitingFor.length && !nothing.length" type="button" class="link-more p-2" :disabled="canvas.saving" @click="changeSteps">{{ $t('Change steps') }}</button>
           <button type="button" :class="['p-2 hover:text-white', lookOpen ? 'text-white' : 'text-subtext']" :title="$t('Look and loading')" :aria-label="$t('Look and loading')" @click="lookOpen = !lookOpen">
             <i class="fa-solid fa-circle-half-stroke"></i>
           </button>
@@ -74,11 +74,15 @@
     <!-- zoom, not a transform: the card's measured height shrinks with it. In Customize the card is only something to move:
          no hover popups, no links -->
     <div ref="content" v-show="!outlined" :class="['min-w-0', canvas.editing ? 'pointer-events-none' : '', 'page-piece', bare ? 'flex flex-col' : '']" :style="look">
+      <!-- Every row of a linked card that has none -->
+      <panel-box v-if="type && nothing.length && !outlined" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
+        <p v-for="kind in nothing" :key="kind" class="text-subtext py-6 text-center">{{ $t(nothingTexts[kind]) }}</p>
+      </panel-box>
       <!-- A pick left for an arrow that hasn't come yet -->
-      <panel-box v-if="type && waitingFor.length && !outlined" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
+      <panel-box v-else-if="type && waitingFor.length && !outlined" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
         <p class="text-subtext py-6 text-center">{{ $t('Waiting for :what from a linked card.', { what: waitingFor.map(what => $t(what)).join(', ') }) }}</p>
       </panel-box>
-      <component :is="canvas.cardComponent(card)" ref="panel" v-else-if="type && kept && !waitingFor.length" :card="flowCard" :card-type="type" :options="card.filters.show_options || type.kind === 'recipe' ? optionsText : ''"></component>
+      <component :is="canvas.cardComponent(card)" ref="panel" v-else-if="type && kept && !waitingFor.length && !nothing.length" :card="flowCard" :card-type="type" :options="card.filters.show_options || type.kind === 'recipe' ? optionsText : ''"></component>
       <!-- Not loaded yet: smart waits until it's in view, manual until Load is pressed. With no frame, in grey as when it loads -->
       <dashboard-skeleton v-else-if="type && !outlined && bare && (loadMode !== 'manual' || wantsLoad)" class="flex-1 [&>*]:flex-1" :card="flowCard" :card-type="type"></dashboard-skeleton>
       <panel-box v-else-if="type && !outlined" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
@@ -143,6 +147,7 @@ export default {
         { key: 'vertical', text: 'Vertical' },
         { key: 'horizontal', text: 'Horizontal' },
       ],
+      nothingTexts: { hero: 'The linked card has no heroes to pass.', map: 'The linked card has no maps to pass.', role: 'The linked card has no roles to pass.' },
       loadHints: {
         smart: 'Loads once you can see and read it.',
         auto: 'Always loads, wherever it is on the board.',
@@ -181,10 +186,13 @@ export default {
     flowFiltersText() {
       return JSON.stringify(this.canvas.flowFilters(this.card));
     },
+    nothing() {
+      return JSON.parse(this.flowFiltersText).nothing || [];
+    },
     // What the card's component gets: its key and filters, without what's only for this node (picks left for arrows,
     // whether its options show). As text first, so moving or restyling the card doesn't load it again
     flowCardText() {
-      const { arrow, show_options: shown, ...filters } = JSON.parse(this.flowFiltersText);
+      const { arrow, show_options: shown, nothing, ...filters } = JSON.parse(this.flowFiltersText);
       return JSON.stringify({ key: this.card.key, card_type: this.card.card_type, filters });
     },
     flowCard() {
@@ -325,6 +333,16 @@ export default {
       if (JSON.stringify(dots) !== JSON.stringify(before)) {
         this.$nextTick(() => this.canvas.refreshDots(this.card.key));
       }
+    },
+    // It has no rows either, for the cards it passes every one to
+    nothing: {
+      handler(nothing) {
+        if (nothing.length) {
+          ['hero', 'map', 'role'].forEach(kind => this.canvas.publish(this.card, `all_${kind}`, []));
+          this.canvas.publish(this.card, 'numbers', { groups: [], columns: [], rows: [] });
+        }
+      },
+      immediate: true,
     },
     // A recipe changed to or from a builds list
     sendsBuilds() {

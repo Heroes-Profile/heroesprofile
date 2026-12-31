@@ -2,6 +2,8 @@
 
 use App\Rules\StatFilterInputValidation;
 use App\Support\AnalyticalDbPlayerFilters;
+use App\Support\GameLength;
+use App\Support\PartyCombinations;
 
 // Dashboard recipes: what a user's own arrangement of the game data may group by and work out (App\Support\Recipe).
 // Nothing outside these lists reaches a query.
@@ -40,6 +42,23 @@ $groups = [
         'columns' => ['g_enemy_party' => "6 - arrayFirstIndex(d -> d != '0', splitByString('', toString(enemy_stack_value)))"],
         'where' => 'length(enemy_stack_value) = 5',
     ],
+    // The whole team's parties, PartyCombinations' codes as numbers: 5 for five solos up to 50000 for a 5-stack
+    'team_setup' => [
+        'title' => 'Your Team Setup', 'ordered' => true,
+        'columns' => ['g_team_setup' => 'toUInt32OrZero(team_stack_value)'],
+        'where' => 'length(team_stack_value) = 5',
+    ],
+    'enemy_setup' => [
+        'title' => 'Enemy Team Setup', 'ordered' => true,
+        'columns' => ['g_enemy_setup' => 'toUInt32OrZero(enemy_stack_value)'],
+        'where' => 'length(enemy_stack_value) = 5',
+    ],
+    // How likely the teams' MMR made an even game, from 0 to 1. It says nothing about how the game went, or who was ahead
+    'evenness' => [
+        'title' => 'Match Evenness', 'ordered' => true,
+        'columns' => ['g_evenness' => 'multiIf(player_match_quality < 0.5, 1, player_match_quality < 0.7, 2, 3)'],
+        'where' => 'player_match_quality IS NOT NULL',
+    ],
     'build' => [
         'title' => 'Full Build', 'hero' => true,
         'columns' => array_combine(array_map(fn ($column) => 'g_'.$column, $levels), $levels),
@@ -64,6 +83,8 @@ $columns = [
     'win_rate_low' => ['title' => 'Win Rate, Lowest Likely', 'format' => 'percent'],
     // Of every row before any Keep; for talents and builds, of their hero's
     'share' => ['title' => 'Share of Games', 'format' => 'percent'],
+    // Of the rows with the same first grouping, before any Keep: which enemies five solos get, out of all theirs
+    'share_first' => ['title' => 'Share of the First Grouping', 'format' => 'percent'],
     // Against the hero's win rate in the same rows, so a full build is held against other full builds
     'vs_hero' => ['title' => "vs the Hero's Average", 'format' => 'difference'],
     // The Talents page's numbers (BuildWinChance): full builds only, after a Keep of max_win_chance_rows or fewer
@@ -71,30 +92,83 @@ $columns = [
     'win_chance_confidence' => ['title' => 'Win Chance Confidence', 'format' => 'percent', 'win_chance' => 'confidence_interval'],
     'win_chance_games' => ['title' => 'Win Chance Games', 'format' => 'number', 'win_chance' => 'games_played'],
     // Unrated games have none. Everyone's comes to nothing: what one side wins the other loses
-    'mmr_change' => ['title' => 'MMR Change', 'format' => 'signed', 'sql' => 'avg(player_change)', 'player' => true],
+    'mmr_change' => ['title' => 'MMR Change', 'format' => 'signed', 'sql' => 'avg(player_change)', 'only' => 'avgIf(player_change, :games)', 'player' => true],
+    // Games without MMR count in neither
+    'evenness' => ['title' => 'Match Evenness', 'format' => 'percent', 'sql' => 'avg(100 * player_match_quality)', 'only' => 'avgIf(100 * player_match_quality, :games)'],
+    // How sure the player's MMR is: 0 for a new one, whose deviation is 25 / 3, and about 85 once settled. Not greatest(): it takes a missing one as 0
+    'certainty' => [
+        'title' => 'Rating Certainty', 'format' => 'percent',
+        'sql' => 'avg(if(player_standard_deviation > 25 / 3, 0, 100 - 12 * player_standard_deviation))', 'only' => 'avgIf(if(player_standard_deviation > 25 / 3, 0, 100 - 12 * player_standard_deviation), :games)',
+    ],
 ];
+// When each talent is picked, on the in-game clock. Games recorded from October 2026 on have the times, and only games that got
+// that far count: a row with too few of them (:least) has none
+foreach (array_keys($levels) as $index => $level) {
+    if ($level > 1) {
+        $tier = $index + 1;
+        $timed = "length(talent_times) >= $tier AND talent_times[$tier] > 0";
+        $time = "toInt32(talent_times[$tier]) - (".GameLength::gatesSql('game_type').')';
+        $columns['pick_time_'.$level] = [
+            'title' => "Level {$level} Talent Time", 'heading' => 'Talent Timing', 'format' => 'seconds',
+            'sql' => "if(countIf($timed) >= :least, avgIf($time, $timed), NULL)",
+            'only' => "if(countIf($timed AND (:games)) >= :least, avgIf($time, $timed AND (:games)), NULL)",
+        ];
+    }
+}
 // Averages a game of the site's stats
 foreach (array_diff(StatFilterInputValidation::VALID_STAT_CODES, ['win_rate']) as $code) {
     $columns['avg_'.strtolower($code)] = ['title' => ucwords(str_replace('_', ' ', $code)), 'format' => $code === 'game_time' || $code === 'time_spent_dead' ? 'seconds' : 'number', 'stat' => $code];
 }
 // The same stats another way. sql: worked out of the games themselves, not a sum. stat_title and of name it in the editor
-foreach (['median' => ['Median', 'quantile(0.5)'], 'top' => ['Top 10%', 'quantile(0.9)'], 'best' => ['Best Game', 'max']] as $of => [$title, $function]) {
+// only: of some of the games
+foreach (['median' => ['Median', 'quantile(0.5)', 'quantileIf(0.5)'], 'top' => ['Top 10%', 'quantile(0.9)', 'quantileIf(0.9)'], 'best' => ['Best Game', 'max', 'maxIf']] as $of => [$title, $function, $some]) {
     foreach (array_filter($columns, fn ($column) => isset($column['stat'])) as $column) {
         $value = $column['stat'] === 'game_time' ? AnalyticalDbPlayerFilters::playedLength() : 'ifNull('.strtolower($column['stat']).', 0)';
         $columns[$of.'_'.strtolower($column['stat'])] = [
-            'title' => $column['title'].' ('.$title.')', 'stat_title' => $column['title'], 'of' => $title, 'format' => $column['format'], 'sql' => "$function($value)",
+            'title' => $column['title'].' ('.$title.')', 'stat_title' => $column['title'], 'of' => $title, 'format' => $column['format'], 'sql' => "$function($value)", 'only' => "$some($value, :games)",
         ];
     }
 }
 
+// Only in: what a column's games can be narrowed by, besides the card's own filters.
+// values   code => name, or lookup: names App\Support\Recipe finds the ids of, picked from the page's own filter lists
+// sql      what's one of the values; any: an array column with at least one of them
+$setups = array_combine(array_map(intval(...), array_keys(PartyCombinations::NAMES)), PartyCombinations::NAMES);
+$only = [
+    'game_length' => ['title' => 'Game Length', 'sql' => $groups['game_length']['columns']['g_game_length'], 'values' => [0 => 'Under 12 min', 12 => '12-16 min', 16 => '16-20 min', 20 => '20-25 min', 25 => '25+ min']],
+    'evenness' => [
+        'title' => 'Match Evenness', 'where' => $groups['evenness']['where'],
+        'sql' => $groups['evenness']['columns']['g_evenness'], 'values' => [3 => 'Even teams', 2 => 'Slightly uneven teams', 1 => 'Uneven teams'],
+    ],
+    'party_size' => ['title' => 'Party Size', 'sql' => $groups['party_size']['columns']['g_party_size'], 'values' => [1 => 'Solo', 2 => 'Duo', 3 => 'Trio', 4 => 'Quad', 5 => '5-Stack']],
+    'enemy_party' => [
+        'title' => 'Biggest Enemy Party', 'where' => $groups['enemy_party']['where'],
+        'sql' => $groups['enemy_party']['columns']['g_enemy_party'], 'values' => [1 => 'Solo', 2 => 'Duo', 3 => 'Trio', 4 => 'Quad', 5 => '5-Stack'],
+    ],
+    'team_setup' => ['title' => 'Your Team Setup', 'where' => $groups['team_setup']['where'], 'sql' => $groups['team_setup']['columns']['g_team_setup'], 'values' => $setups],
+    'enemy_setup' => ['title' => 'Enemy Team Setup', 'where' => $groups['enemy_setup']['where'], 'sql' => $groups['enemy_setup']['columns']['g_enemy_setup'], 'values' => $setups],
+    'map' => ['title' => 'Map', 'sql' => 'game_map', 'lookup' => 'map'],
+    'hero' => ['title' => 'Hero', 'sql' => 'hero', 'lookup' => 'hero'],
+    'role' => ['title' => 'Role', 'sql' => 'role', 'lookup' => 'role'],
+    'ally' => ['title' => 'Ally Hero', 'any' => 'allies', 'lookup' => 'hero'],
+    'enemy' => ['title' => 'Enemy Hero', 'any' => 'enemies', 'lookup' => 'hero'],
+    'game_type' => ['title' => 'Game Type', 'sql' => 'game_type', 'lookup' => 'game_type'],
+    'season' => ['title' => 'Season', 'sql' => 'season', 'lookup' => 'season'],
+    'rank' => ['title' => 'Player Rank', 'sql' => 'league_tier', 'values' => [0 => 'Unranked', 1 => 'Bronze', 2 => 'Silver', 3 => 'Gold', 4 => 'Platinum', 5 => 'Diamond', 6 => 'Master']],
+    'hero_level' => ['title' => 'Hero Level', 'sql' => 'hero_level_bucket', 'values' => [1 => '1-5', 5 => '5-10', 10 => '10-15', 15 => '15-25', 25 => '25-40', 40 => '40-60', 60 => '60-80', 80 => '80-100', 100 => '100+']],
+];
+
 return [
     'levels' => $levels,
+    'only' => $only,
     'groups' => $groups,
     'columns' => $columns,
 
     'max_groups' => 2,
     'max_steps' => 10,
-    'max_columns' => 6,
+    'max_columns' => 10,
+    // Only in steps
+    'max_only' => 4,
     // Columns of the user's own math, counted in max_columns, and the columns, numbers and signs in each
     'max_math' => 3,
     'max_math_parts' => 25,

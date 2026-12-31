@@ -44,22 +44,25 @@
       :horizontal="horizontal"
       :labels="along.map(item => item.label)"
       :series="series"
-      :title="titleOf(drawn.value)"
+      :title="drawnValues.length > 1 ? '' : titleOf(drawn.value)"
       :format="formatOf(drawn.value)"
+      :y2-format="right.length ? formatOf(right[0]) : 'number'"
+      :y-label="right.length ? titleOf(drawn.value) : ''"
+      :y2-label="right.length ? titleOf(right[0]) : ''"
       :reference="reference"
-      :reference-label="reference === null ? '' : valueText(reference)"
+      :reference-label="reference === null ? '' : (recipe.line ? titleOf(recipe.line) + ': ' : '') + valueText(reference)"
       :pickable="passing"
       @pick="pickMark"
     ></multi-series-chart>
     <p v-if="display !== 'heatmap' && display !== 'scatter' && second && allAcross.length > across.length" class="text-sm text-subtext">
-      {{ $t('Showing the :count with the most games of :total. A table or heatmap shows them all.', { count: across.length, total: allAcross.length }) }}
+      {{ $t(counted ? 'Showing the :count with the most games of :total. A table or heatmap shows them all.' : 'Showing the first :count of :total. A table or heatmap shows them all.', { count: across.length, total: allAcross.length }) }}
     </p>
   </div>
 </template>
 
 <script>
 import { formatValue } from '../Charts/MultiSeriesChart.vue';
-import { chartColumns, columnFormat, columnTitle, compareKeys, compareName } from '../../utils/recipes';
+import { chartColumns, columnFormat, columnTitle, compareKeys, compareName, gamesKey, statOf } from '../../utils/recipes';
 
 // In this order neighbours stay apart for colour-blind readers too. More series than colours aren't drawn
 const COLORS = ['teal', 'yellow', 'purple', 'red', 'blue', 'green'];
@@ -67,7 +70,7 @@ const COLORS = ['teal', 'yellow', 'purple', 'red', 'blue', 'green'];
 // Many names read better down the side
 const MAX_ACROSS = 8;
 
-const FORMATS = { percent: 'percent', difference: 'pts', seconds: 'mmss', signed_seconds: 'mmss' };
+const FORMATS = { percent: 'percent', difference: 'pts', seconds: 'mmss', signed_seconds: 'mmss', duration: 'duration' };
 
 export default {
   name: 'DashboardRecipeChart',
@@ -77,6 +80,8 @@ export default {
     // The answer: groups, columns, rows
     data: { type: Object, required: true },
     display: { type: String, required: true },
+    // Its value, across and compare. A Mix's: several values, those of them on the right axis, and one that's a line
+    // across the bars
     recipe: { type: Object, required: true },
     // Whose games they are, when one player's
     name: { type: String, default: null },
@@ -91,6 +96,16 @@ export default {
   computed: {
     drawn() {
       return chartColumns(this.recipe, this.data.columns);
+    },
+    drawnValues() {
+      return !this.second && this.recipe.values?.length ? this.recipe.values : [this.drawn.value];
+    },
+    right() {
+      return (!this.second && this.recipe.right) || [];
+    },
+    // Its rows have games behind them
+    counted() {
+      return this.data.rows.some(row => this.gamesOf(row, this.drawn.value) !== null);
     },
     // The comparison's own column, beside this one's in bars and lines of one grouping
     other() {
@@ -123,7 +138,7 @@ export default {
     cells() {
       return new Map(this.data.rows.map((row, index) => [
         this.place(this.keyOf(row, this.first), this.second && this.keyOf(row, this.second)),
-        { index, value: row.values[this.drawn.value], games: row.values.games, other: this.other && row.values[this.other], otherGames: row.values.other_games },
+        { index, value: row.values[this.drawn.value], games: this.gamesOf(row, this.drawn.value), other: this.other && row.values[this.other], otherGames: this.other && row.values[gamesKey(this.other)] },
       ]));
     },
     series() {
@@ -134,22 +149,40 @@ export default {
           { label: compareName(this.$t, this.recipe.compare), color: COLORS[1], data: cells.map(cell => cell.other), n: cells.map(cell => cell.otherGames) },
         ];
       }
+      if (this.drawnValues.length > 1) {
+        const rows = this.along.map(line => this.data.rows[this.cell(line, null).index]);
+        return this.drawnValues.map((key, index) => ({
+          label: this.titleOf(key),
+          color: COLORS[index],
+          data: rows.map(row => row.values[key]),
+          n: rows.map(row => this.gamesOf(row, key)),
+          ...(this.display === 'lines' && this.options.columns[key]?.flat ? { dashed: true } : {}),
+          ...(this.right.includes(key) ? { axis: 'right' } : {}),
+        }));
+      }
       return (this.second ? this.across : [null]).map((column, index) => {
         const cells = this.along.map(line => this.cell(line, column));
         return {
           label: column ? column.label : this.titleOf(this.drawn.value),
           color: COLORS[index],
           data: cells.map(cell => cell?.value ?? null),
-          ...(this.drawn.value === 'games' ? {} : { n: cells.map(cell => cell?.games ?? null) }),
+          ...(this.statOf(this.drawn.value) === 'games' ? {} : { n: cells.map(cell => cell?.games ?? null) }),
         };
       });
     },
     horizontal() {
-      return this.display === 'bars' && !this.options.groups[this.first].ordered && this.along.length > MAX_ACROSS;
+      return this.display === 'bars' && !this.recipe.line && !this.right.length && !this.options.groups[this.first].ordered && this.along.length > MAX_ACROSS;
     },
     // Even: a 50% win rate, no difference to the hero's average
     reference() {
-      return { win_rate: 50, win_rate_low: 50, other_win_rate: 50, other_win_rate_low: 50, vs_hero: 0, other_vs_hero: 0 }[this.drawn.value] ?? (this.drawn.value.startsWith('diff_') ? 0 : null);
+      if (this.recipe.line) {
+        return this.data.rows[0].values[this.recipe.line];
+      }
+      const [value, ...others] = this.drawnValues.map(this.statOf);
+      if (others.some(other => other !== value)) {
+        return null;
+      }
+      return { win_rate: 50, win_rate_low: 50, other_win_rate: 50, other_win_rate_low: 50, vs_hero: 0, other_vs_hero: 0 }[value] ?? (value?.startsWith('diff_') ? 0 : null);
     },
     // Rows without both values (none of the comparison's games) aren't points
     placed() {
@@ -165,9 +198,18 @@ export default {
     },
   },
   methods: {
+    // The stat a column is: a Mix's go by its cards' letters, and Only in's by its step
+    statOf(key) {
+      return this.options.columns[key]?.base ?? statOf(key);
+    },
+    // How many are behind a row's number, or null where that isn't known
+    gamesOf(row, key) {
+      const { games } = this.options.columns[key] || {};
+      return row.values[games ?? (games === null ? null : statOf(key) === key ? 'games' : gamesKey(key))] ?? null;
+    },
     keyOf(row, group) {
       const value = row.keys[group];
-      return String(value?.talent_id ?? value);
+      return String(value?.talent_id ?? value?.blizz_id ?? value);
     },
     place(along, across) {
       return JSON.stringify([along, across]);
@@ -181,7 +223,7 @@ export default {
       this.data.rows.forEach(row => {
         const key = this.keyOf(row, group);
         const item = found.get(key) || { key, label: this.labelOf(row, group), games: 0 };
-        item.games += row.values.games;
+        item.games += this.gamesOf(row, this.drawn.value) || 0;
         found.set(key, item);
       });
       const list = [...found.values()];
@@ -194,14 +236,14 @@ export default {
       return columnTitle(this.$t, this.options, key, this.recipe.compare);
     },
     formatOf(key) {
-      return ['games', 'other_games', 'win_chance_games'].includes(key) ? 'count' : FORMATS[columnFormat(this.options, key)] || 'number';
+      return ['games', 'other_games', 'win_chance_games'].includes(this.statOf(key)) ? 'count' : FORMATS[columnFormat(this.options, key)] || 'number';
     },
     valueText(value) {
       return formatValue(value, this.formatOf(this.drawn.value));
     },
     cellTitle(line, column) {
       const cell = this.cell(line, column);
-      return `${line.label} · ${column.label}: ` + (cell ? `${this.valueText(cell.value)} (${this.$t(':count games', { count: cell.games.toLocaleString('en-US') })})` : this.$t('No data'));
+      return `${line.label} · ${column.label}: ` + (cell ? this.valueText(cell.value) + (cell.games === null ? '' : ` (${this.$t(':count games', { count: cell.games.toLocaleString('en-US') })})`) : this.$t('No data'));
     },
     // Above the reference teal, below it red, fading to the card's grey at it; without one, more is a stronger teal
     heat(cell) {

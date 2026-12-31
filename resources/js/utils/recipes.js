@@ -1,3 +1,4 @@
+import { formatDuration } from './formatDuration';
 import { formatDate } from './formatGameDate';
 
 // Dashboard recipes: what each step can use, given the steps before it (App\Support\Recipe checks the same on the server).
@@ -22,15 +23,29 @@ const WIN_CHANCE_TITLES = {
   win_chance_confidence: 'Confidence',
 };
 
-// The options with the recipe's own calculated columns among the rest, by their names, and the titles its columns go by
+// Only in's columns: only_1_win_rate, and with a comparison other_only_1_win_rate and diff_only_1_win_rate
+const ONLY = /^((?:other|diff)_)?only_\d+_/;
+
+// The stat a column is, whichever games it's of
+export const statOf = key => key.replace(ONLY, '$1');
+
+// The column with how many games are behind one, or null for a difference
+export function gamesKey(key) {
+  const [, side = '', only = ''] = key.match(/^(other_|diff_)?(only_\d+_)?/);
+  return side === 'diff_' ? null : `${side}${only}games`;
+}
+
+// The options with the recipe's own columns among the rest, and the titles its columns go by
 export function withMath(options, steps) {
   const math = steps.filter(step => step.do === 'math');
+  // only: what its games are called
+  const only = steps.filter(step => step.do === 'only').flatMap(step => step.columns.map(key => [`${step.key}_${key}`, step, key]));
   const titles = steps.some(step => step.do === 'work_out' && step.columns.includes('win_chance')) ? WIN_CHANCE_TITLES : {};
   const columns = Object.fromEntries(Object.entries(options.columns).map(([key, column]) => [key, titles[key] ? { ...column, title: titles[key] } : column]));
   return {
     ...options,
-    columns: { ...columns, ...Object.fromEntries(math.map(step => [step.key, { title: step.name || 'My column', format: step.format || 'number', math: true }])) },
-    compared: { ...options.compared, ...Object.fromEntries(math.map(step => [step.key, []])) },
+    columns: { ...columns, ...Object.fromEntries(math.map(step => [step.key, { title: step.name || 'My column', format: step.format || 'number', math: true }])), ...Object.fromEntries(only.map(([key, step, stat]) => [key, { ...options.columns[stat], only: step.name || '?' }])) },
+    compared: { ...options.compared, ...Object.fromEntries(math.map(step => [step.key, []])), ...Object.fromEntries(only.map(([key, step, stat]) => [key, options.compared[stat].map(other => other.replace(/^(other|diff)_/, `$1_${step.key}_`))])) },
   };
 }
 
@@ -100,11 +115,10 @@ export function columnTitle(t, options, key, compare) {
     return options.columns[key].title;
   }
   const item = options.columns[baseOf(key)] || options.groups[key];
-  const title = item?.of ? `${t(item.stat_title)} (${t(item.of)})` : t(item?.title || key);
-  if (options.columns[key] || !options.columns[baseOf(key)]) {
-    return title;
-  }
-  return `${title} (${key.startsWith('diff_') ? t('Difference') : compareName(t, compare)})`;
+  const compared = !options.columns[key] && options.columns[baseOf(key)];
+  // Kills (Median, Long games, Everyone)
+  const which = [item?.of && t(item.of), item?.only, compared && (key.startsWith('diff_') ? t('Difference') : compareName(t, compare))].filter(Boolean);
+  return t((item?.of ? item.stat_title : item?.title) || key) + (which.length ? ` (${which.join(', ')})` : '');
 }
 
 // Everyone's games of some ranks go by the ranks, when that's all that sets them apart
@@ -150,6 +164,8 @@ function stateAfter(options, steps, count) {
       state.columns = [...new Set([...state.columns, ...step.columns])];
     } else if (step.do === 'math') {
       state.columns = [...state.columns, step.key];
+    } else if (step.do === 'only') {
+      state.columns = [...state.columns, ...step.columns.map(key => `${step.key}_${key}`)];
     } else if (step.do === 'keep' && step.how === 'top') {
       state.rowsLeft = Math.min(state.rowsLeft ?? Infinity, Number(step.count) || Infinity);
     }
@@ -167,8 +183,9 @@ export function stepChoices(options, steps, index, oneHero, compare = null, ofPl
   const winChance = grouped.length === 1 && grouped[0] === 'build' && rowsLeft !== null && rowsLeft <= options.max_win_chance_rows;
   const per = groups.includes('build') ? Object.keys(options.groups).filter(group => group.startsWith('talent_')) : [];
   return {
-    columns: Object.keys(options.columns).filter(key => !options.columns[key].math && (key !== 'vs_hero' || againstHero) && (!options.columns[key].win_chance || winChance)
-      && (!options.columns[key].player || ofPlayer) && (!options.columns[key].of || !isByLevel(options, grouped))),
+    only: options.only_stats.filter(key => !options.columns[key].player || ofPlayer),
+    columns: Object.keys(options.columns).filter(key => !options.columns[key].math && !options.columns[key].only && (key !== 'vs_hero' || againstHero) && (!options.columns[key].win_chance || winChance)
+      && (!options.columns[key].player || ofPlayer) && (!options.columns[key].from_games || !isByLevel(options, grouped))),
     sort: [...withCompared(options, columns, compare), ...groups.filter(group => options.groups[group].ordered)],
     keep: withCompared(options, columns, compare),
     per: [...new Set([...(hero ? ['hero'] : []), ...groups.filter(group => group !== 'build'), ...per])],
@@ -201,6 +218,9 @@ export function stepProblem(options, steps, index, oneHero, compare = null, ofPl
   if (step.do === 'work_out') {
     return step.columns.length ? missing(step.columns, choices.columns) : { text: 'Pick something to work out.' };
   }
+  if (step.do === 'only') {
+    return onlyProblem(options, step, choices.only, isByLevel(options, recipeGroups({ steps })), options.min_games[ofPlayer ? 'player' : 'global'].lowest);
+  }
   if (step.do === 'math') {
     return step.name?.trim() ? mathProblem(options, step.parts, choices.keep) : { text: 'Name the column.' };
   }
@@ -230,9 +250,55 @@ export function stepProblem(options, steps, index, oneHero, compare = null, ofPl
   return missing([step.column], choices.keep) || (step.value === '' || step.value === null || step.value === undefined || !Number.isFinite(Number(step.value)) ? { text: 'Enter a number.' } : null);
 }
 
+function onlyProblem(options, step, allowed, byLevel, lowest) {
+  if (byLevel) {
+    return { text: 'A build level by level can\'t use Only in.' };
+  }
+  const empty = Object.keys(step.when).find(of => !step.when[of].length);
+  if (empty) {
+    return { text: 'Pick a :name, or take it out.', values: { name: options.only[empty].title } };
+  }
+  if (!Object.keys(step.when).length) {
+    return { text: 'Pick which games.' };
+  }
+  if (!step.name.trim()) {
+    return { text: 'Name these games.' };
+  }
+  if (!step.columns.length || step.columns.some(key => !allowed.includes(key))) {
+    return { text: 'Pick something to work out.' };
+  }
+  return Number.isInteger(Number(step.min_games)) && Number(step.min_games) >= lowest ? null : { text: 'Minimum games starts at :count.', values: { count: lowest } };
+}
+
+// What an Only in condition can be: { code, name, label }. vm: the component, for the page's own lists
+export function onlyValues(vm, options, of) {
+  const { values, lookup } = options.only[of];
+  const lists = vm.dashboardFilters;
+  if (values) {
+    return values.map(({ code, name }) => ({ code, name, label: vm.$t(name) }));
+  }
+  const named = (list, name) => list.map(item => ({ code: item.name, name: item.name, label: name(item.name) }));
+  return {
+    hero: () => named(lists.heroes, vm.$heroName),
+    map: () => named(lists.game_maps, vm.$mapName),
+    role: () => lists.role,
+    game_type: () => lists.game_types_full,
+    season: () => lists.seasons,
+  }[lookup]();
+}
+
+// Game Length: 20-25 min, 25+ min; Map: Sky Temple
+export function onlyText(vm, options, step) {
+  return Object.entries(step.when).map(([of, picked]) => {
+    const values = onlyValues(vm, options, of);
+    const names = picked.map(code => values.find(value => String(value.code) === String(code))).map((value, index) => (value ? value.label || vm.$t(value.name) : picked[index]));
+    return `${vm.$t(options.only[of].title)}: ${names.join(', ')}`;
+  }).join('; ');
+}
+
 // The columns it shows, games always
 export function shownColumns(options, steps, compare = null) {
-  const worked = steps.flatMap(step => ({ work_out: step.columns, math: [step.key] }[step.do] || []));
+  const worked = steps.flatMap(step => ({ work_out: step.columns, math: [step.key], only: step.do === 'only' && step.columns.map(key => `${step.key}_${key}`) }[step.do] || []));
   return withCompared(options, [...new Set(['games', ...(worked.length ? worked : ['win_rate'])])], compare);
 }
 
@@ -248,6 +314,7 @@ export function cleanSteps(steps) {
     if (step.do === 'group') return { do: 'group', by: [...step.by] };
     if (step.do === 'work_out') return { do: 'work_out', columns: [...step.columns] };
     if (step.do === 'math') return { do: 'math', key: step.key, name: step.name.trim(), format: step.format, parts: step.parts.map(part => ('num' in part ? { num: Number(part.num) } : { ...part })) };
+    if (step.do === 'only') return { do: 'only', key: step.key, name: step.name.trim(), when: Object.fromEntries(Object.entries(step.when).map(([of, values]) => [of, [...values]])), columns: [...step.columns], min_games: Number(step.min_games) };
     if (step.do === 'each_level') return { do: 'each_level', by: step.by, direction: step.direction === 'asc' ? 'asc' : 'desc' };
     if (step.do === 'sort') return { do: 'sort', by: step.by, direction: step.direction === 'asc' ? 'asc' : 'desc' };
     if (step.how === 'top') return { do: 'keep', how: 'top', count: Number(step.count) };
@@ -337,13 +404,17 @@ export function recipeShownAs(options, grouped, columns, show) {
 // goes back to the first column that isn't games
 export function chartColumns(recipe, columns) {
   return {
-    value: columns.includes(recipe.value) ? recipe.value : columns.find(key => !['games', 'other_games'].includes(key)) || 'games',
+    value: columns.includes(recipe.value) ? recipe.value : columns.find(key => !['games', 'other_games'].includes(statOf(key))) || 'games',
     across: columns.includes(recipe.across) ? recipe.across : 'games',
   };
 }
 
 // By their first minute
 const GAME_LENGTHS = { 0: 'Under 12 min', 12: '12-16 min', 16: '16-20 min', 20: '20-25 min', 25: '25+ min' };
+
+// App\Support\PartyCombinations' names
+const SETUPS = { 5: '5 Solo', 23: '1 Double, 3 Solo', 41: '2 Double, 1 Solo', 302: '1 Triple, 2 Solo', 320: '1 Triple, 1 Double', 4001: '1 Quad, 1 Solo', 50000: '1 team of 5' };
+const EVENNESS = { 1: 'Uneven teams', 2: 'Slightly uneven teams', 3: 'Even teams' };
 
 const RANKS = ['Unranked', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master'];
 
@@ -376,8 +447,8 @@ export function recipeParams(options, recipe, filters, ofPlayer, pageDefaults) {
       ...rest,
       ...(map ? { game_map: [map].flat() } : {}),
     },
-    // A calculated column's name and look aren't part of the question
-    steps: cleanSteps(recipe.steps).map(step => (step.do === 'math' ? { do: step.do, key: step.key, parts: step.parts } : step)),
+    // The names of its own columns, and how they look, aren't part of the question
+    steps: cleanSteps(recipe.steps).map(({ name, format, ...step }) => step),
     min_games: recipe.min_games ?? options.min_games[ofPlayer ? 'player' : 'global'].default,
     ...(compare ? { compare } : {}),
   };
@@ -396,10 +467,13 @@ export function formatRecipeValue(value, format, key = null) {
     return '-';
   }
   if (format === 'percent') {
-    return (['confidence', 'win_chance_confidence', 'other_win_chance_confidence'].includes(key) ? '±' : '') + Number(value).toFixed(2) + '%';
+    return (['confidence', 'win_chance_confidence', 'other_win_chance_confidence'].includes(key && statOf(key)) ? '±' : '') + Number(value).toFixed(2) + '%';
   }
   if (format === 'difference') {
     return (value >= 0 ? '+' : '−') + Math.abs(value).toFixed(2) + '%';
+  }
+  if (format === 'duration') {
+    return formatDuration(value);
   }
   const sign = format.startsWith('signed') ? (value >= 0 ? '+' : '−') : '';
   const size = sign ? Math.abs(value) : value;
@@ -426,6 +500,12 @@ export function recipeKeyText(vm, group, value) {
   }
   if (group === 'game_length') {
     return vm.$t(GAME_LENGTHS[value] || String(value));
+  }
+  if (group === 'evenness') {
+    return vm.$t(EVENNESS[value] || String(value));
+  }
+  if (['team_setup', 'enemy_setup'].includes(group)) {
+    return vm.$t(SETUPS[value] || String(value));
   }
   if (['day', 'week'].includes(group)) {
     return formatDate(value);

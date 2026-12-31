@@ -72,23 +72,46 @@ export default {
       const maps = this.cardType.global && filters.game_map ? { game_map: [filters.game_map].flat() } : {};
       return { ...patch, ...(this.cardType.params || {}), ...filters, ...maps, ...(player || {}) };
     },
-    // The panel it comes from, and what the card is fixed to (a hero, map, role or player)
-    subtitle() {
+    // What the card is fixed to: a hero, map, role or player
+    fixed() {
       const { hero, game_map: map, role, player } = this.card.filters;
-      const fixed = [
+      return [
         hero && this.$heroName(hero),
         map && this.$mapName(map),
         role && this.$t(role),
         player && player.battletag,
-        this.options,
       ].filter(Boolean);
-      return [this.$t(this.cardType.origin || this.cardType.panel), ...fixed].join(' · ');
+    },
+    // The panel it comes from, and what it's fixed to
+    subtitle() {
+      return [this.$t(this.cardType.origin || this.cardType.panel), ...this.fixed, this.options].filter(Boolean).join(' · ');
     },
     loading() {
       return this.rows.some(row => row.loading);
     },
     passing() {
       return !this.dashboardCanvas.editing && this.dashboardCanvas.hasOutbound(this.card.key);
+    },
+    // Its heroes, maps or roles in the order shown, for an arrow that passes every row; null while they load
+    everyRow() {
+      const kind = this.kind === 'player' ? this.cardType.group : this.kind;
+      return kind && !this.loading ? { kind, list: [...new Set(this.sortedRows.map(row => row.groupKey ?? row.key))] } : null;
+    },
+    // Its rows with their number, for a Mix; null while they load
+    numbers() {
+      if (!this.dashboardCanvas.sendsNumbers?.(this.card.key) || this.loading || !this.rows.length) {
+        return null;
+      }
+      const { group, global, title, value, format } = this.cardType;
+      const players = this.kind === 'player' ? this.subjects : [];
+      const groups = this.kind === 'player' ? [...(players.length > 1 ? ['player'] : []), ...(group ? [group] : [])] : [this.kind];
+      const key = (row, by) => (by === 'player' ? row.player || row.subject : row.groupKey ?? row.key);
+      return {
+        groups,
+        about: [...(global ? [this.$t('Everyone')] : []), ...(players.length === 1 ? [players[0].battletag] : []), ...this.fixed].join(', '),
+        columns: [{ key: 'value', title: this.$t(title), format: format || 'number', base: String(value).split('.').pop() }],
+        rows: this.sortedRows.map(row => ({ keys: Object.fromEntries(groups.map(by => [by, key(row, by)])), values: { value: row.value } })),
+      };
     },
     sortedRows() {
       return [...this.rows].sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
@@ -99,6 +122,22 @@ export default {
     'card.filters': {
       handler() {
         this.load();
+      },
+      immediate: true,
+    },
+    numbers: {
+      handler(numbers) {
+        if (numbers) {
+          this.dashboardCanvas.publish(this.card, 'numbers', numbers);
+        }
+      },
+      immediate: true,
+    },
+    everyRow: {
+      handler(every) {
+        if (every) {
+          this.dashboardCanvas.publish(this.card, `all_${every.kind}`, every.list);
+        }
       },
       immediate: true,
     },
@@ -218,12 +257,14 @@ export default {
           keys: this.cardType.group ? keys : null,
           stats: [this.cardType.value],
         };
+        // By id: the rows' player is Vue's copy, never the same object
+        const own = () => this.rows.filter(row => row.player.blizz_id === player.blizz_id && row.player.region === player.region);
         this.dashboardStats(ask)
           .then(result => {
             if (run !== this.statsRun) {
               return;
             }
-            this.rows.filter(row => row.player === player).forEach(row => {
+            own().forEach(row => {
               if (result.error) {
                 row.error = result.error === 'private' ? this.$t('Private profile') : result.error;
               } else {
@@ -232,10 +273,10 @@ export default {
             });
           })
           .catch(error => {
-            this.rows.filter(row => row.player === player).forEach(row => { row.error = this.errorText(error); });
+            own().forEach(row => { row.error = this.errorText(error); });
           })
           .finally(() => {
-            this.rows.filter(row => row.player === player).forEach(row => { row.loading = false; });
+            own().forEach(row => { row.loading = false; });
           });
       });
     },

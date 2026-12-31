@@ -10,7 +10,7 @@
       </page-heading>
     </template>
   </player-page-top>
-  <div v-else class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6">
+  <div v-else class="w-full max-w-[120rem] mx-auto px-4 md:px-8 mt-6">
     <!-- One team, division, player or series, before one is picked -->
     <panel-box v-if="!picked" :title="board.title" :divider="false">
       <p class="text-subtext">{{ $t(board.empty) }}</p>

@@ -188,7 +188,7 @@ export default {
       if (cards[card.card_type]) {
         return cards[card.card_type].kind === 'recipe' ? 'recipe' : 'data';
       }
-      return items[card.card_type]?.outputs ? 'picker' : 'piece';
+      return items[card.card_type]?.outputs || items[card.card_type]?.takes ? 'picker' : 'piece';
     },
     // A full name near the edge stays inside
     labelX(node) {

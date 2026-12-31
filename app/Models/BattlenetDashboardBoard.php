@@ -17,6 +17,7 @@ class BattlenetDashboardBoard extends Model
         'position',
         'home',
         'spots',
+        'instructions',
         'share_token',
     ];
 
@@ -24,5 +25,6 @@ class BattlenetDashboardBoard extends Model
         'position' => 'integer',
         'home' => 'array',
         'spots' => 'array',
+        'instructions' => 'array',
     ];
 }

@@ -1,4 +1,6 @@
 <template>
+  <!-- A spacer's: only in Customize -->
+  <template v-if="canvas.editing || !canvas.ofSpacer(arrow)">
   <!-- Picked: a soft teal glow under the line -->
   <path v-if="selected && canvas.editing" :d="path[0]" fill="none" stroke="#00c0c0" stroke-opacity="0.35" :stroke-width="lineWidth + 8" stroke-linecap="round"></path>
   <BaseEdge :id="id" :path="path[0]" :marker-end="markerEnd" :marker-start="markerStart" :interaction-width="20" :style="lineStyle"></BaseEdge>
@@ -121,9 +123,11 @@
       </span>
     </div>
   </EdgeLabelRenderer>
+  </template>
 </template>
 
 <script>
+import { everyKind } from '../../utils/arrowPasses';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, getStraightPath } from '@vue-flow/core';
 
 // A point a fraction of the way along a path, and the path's length
@@ -200,8 +204,13 @@ export default {
         { key: 'words', text: 'Words' },
         { key: 'dot', text: 'Circle' },
       ],
-      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares' },
-      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', friend: 'Friend', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses' },
+      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares', numbers: 'Passes numbers' },
+      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', friend: 'Friend', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses', numbers: 'Numbers' },
+      everyNames: { hero: 'Passes every hero', map: 'Passes every map', role: 'Passes every role' },
+      rowTabs: [
+        { key: 'one', text: 'The one you click' },
+        { key: 'every', text: 'Every row' },
+      ],
       headTabs: [
         { key: 'none', text: 'None' },
         { key: 'end', text: 'One' },
@@ -233,6 +242,9 @@ export default {
       }
       const { cards, items } = this.canvas.cardTypes;
       const [from, to] = [found.from, found.to].map(type => this.$t((cards[type] || items[type]).title));
+      if (found.loops) {
+        return this.$t('These two feed each other, so the list would never settle.');
+      }
       return found.takes.length
         ? this.$t(':from has nothing to pass to :to. It can use: :list.', { from, to, list: found.takes.map(kind => this.$t(this.kindNames[kind])).join(', ') })
         : this.$t(':to doesn\'t take anything from other cards.', { to });
@@ -301,8 +313,15 @@ export default {
       }
       return getBezierPath(ends);
     },
+    passes() {
+      return this.canvas.passOptions(this.arrow);
+    },
+    // The kind it passes, of the row clicked or every one
+    passKind() {
+      return everyKind(this.arrow.pass) || this.arrow.pass;
+    },
     passTabs() {
-      const options = this.canvas.passOptions(this.arrow);
+      const options = this.passes.filter(kind => !everyKind(kind));
       return options.length ? [{ key: 'none', text: 'Nothing' }, ...options.map(kind => ({ key: kind, text: this.kindNames[kind] }))] : [];
     },
     words() {
@@ -326,6 +345,12 @@ export default {
     passText() {
       if (this.compared.length > 1) {
         return this.$t('Compares :count', { count: this.compared.length });
+      }
+      const every = everyKind(this.arrow.pass);
+      if (every) {
+        const count = this.canvas.everyCount(this.arrow);
+        const text = this.$t(this.everyNames[every]);
+        return count ? `${text} (${count.sent < count.of ? this.$t(':count of :total', { count: count.sent, total: count.of }) : count.of})` : text;
       }
       if (this.arrow.pass !== 'group') {
         return this.arrow.pass ? this.$t(this.passNames[this.arrow.pass]) : '';
@@ -370,7 +395,8 @@ export default {
       const { style } = this;
       return [
         // A workflow: what this arrow carries from its card to the next
-        ...(this.passTabs.length > 1 ? [{ text: 'Passes', tabs: this.passTabs, picked: this.arrow.pass || 'none', pick: key => this.canvas.setArrow(this.arrow, { pass: key === 'none' ? null : key }) }] : []),
+        ...(this.passTabs.length > 1 ? [{ text: 'Passes', tabs: this.passTabs, picked: this.passKind || 'none', pick: key => this.canvas.setArrow(this.arrow, { pass: key === 'none' ? null : key }) }] : []),
+        ...(this.passes.includes(`all_${this.passKind}`) ? [{ text: 'Rows', tabs: this.rowTabs, picked: everyKind(this.arrow.pass) ? 'every' : 'one', pick: key => this.canvas.setArrow(this.arrow, { pass: key === 'every' ? `all_${this.passKind}` : this.passKind }) }] : []),
         ...(this.tagged ? [{ text: 'Tag', tabs: this.tagTabs, picked: style.dot ? 'dot' : 'words', pick: key => this.set({ dot: key === 'dot' }) }] : []),
         { text: 'Line', tabs: this.pathTabs, picked: style.path, pick: key => this.set({ path: key }) },
         { text: 'Thickness', tabs: this.widthTabs, picked: style.width, pick: key => this.set({ width: key }) },

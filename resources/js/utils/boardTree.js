@@ -42,7 +42,7 @@ export function boardTree(cards, spots, canvas, t) {
   const around = card => areas.find(area => area !== card && isOn(card, area) && (!isArea(card) || size(area) > size(card)));
   const children = new Map();
   cards.forEach(card => {
-    if (card.card_type === 'block_nav' || (isArea(card) && isPlain(card, around(card)))) {
+    if (['block_nav', 'spacer'].includes(card.card_type) || (isArea(card) && isPlain(card, around(card)))) {
       return;
     }
     let area = around(card);

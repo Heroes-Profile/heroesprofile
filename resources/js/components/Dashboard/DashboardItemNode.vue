@@ -1,6 +1,6 @@
 <template>
   <!-- A sticky note, text, shape, pin, background or group (an area whose cards are linked: DashboardPage's groupOf). In Customize: double-click to type, a toolbar above it when picked, corners to size it -->
-  <div :class="['relative', canvas.pushOf(card) ? 'dashboard-pushed' : '']" :style="[boxStyle, { marginTop: canvas.pushOf(card) + 'px' }]" @dblclick="startTyping">
+  <div :class="['relative', kind === 'spacer' && !canvas.editing ? 'dashboard-spacer-off invisible' : (canvas.pushOf(card) ? 'dashboard-pushed' : '')]" :style="[boxStyle, { marginTop: canvas.pushOf(card) + 'px' }]" @dblclick="startTyping">
     <!-- A dot on each side to draw an arrow from, shown on hover in Customize; arrows also end on them -->
     <template v-if="kind !== 'background'">
       <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" class="dashboard-handle"></Handle>
@@ -32,6 +32,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-1 dashboard-settings px-2 py-1.5 whitespace-nowrap max-w-[24rem]">
           <tab-button v-if="kind === 'background'" class="shrink-0" :tabs="lookTabs" :overridedefaultside="content.look" small dark @tab-click="set({ look: $event })"></tab-button>
+          <span v-else-if="kind === 'spacer'" class="px-2 text-sm text-subtext">{{ $t('Drag its bottom edge to change the gap') }}</span>
           <template v-else>
           <button type="button" class="p-2" :title="$t('Colour')" :aria-label="$t('Colour')" @click="coloursOpen = !coloursOpen">
             <span class="block w-5 h-5 rounded-full border border-white/50" :style="{ background: colour }"></span>
@@ -89,6 +90,9 @@
     <!-- Background: the page's glow, a panel, or the strip under a page (its bottom corners fit the page's). The page's edge is an outline, so a strip doesn't cover it -->
     <div v-else-if="kind === 'background'" :class="['absolute inset-0', { 'over-group': canvas.overGroup(card) }, { page: 'bg-page page-background rounded-panel outline outline-2 outline-teal', panel: 'bg-surface rounded-panel', strip: 'bg-surface-2 rounded-b-panel' }[content.look]]"></div>
 
+    <!-- Spacer: only in Customize -->
+    <div v-else-if="kind === 'spacer'" class="absolute inset-0 rounded-control border-2 border-dashed border-white/40 bg-white/10 flex items-center justify-center gap-2 text-sm text-subtext whitespace-nowrap overflow-hidden"><span class="font-semibold">{{ $t('Spacer') }}</span><span class="tabular-nums">{{ card.height }}</span></div>
+
     <!-- Note, text or shape: the fill, then the text over it -->
     <template v-else>
       <svg v-if="kind === 'shape'" class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -124,7 +128,7 @@
     </template>
 
     <!-- Size: a group or background's edges, each on its own; as wide to grab whatever the zoom, under the arrow dots and corners -->
-    <template v-if="canvas.editing && ['group', 'background'].includes(kind)">
+    <template v-if="canvas.editing && ['group', 'background', 'spacer'].includes(kind)">
       <span
         v-for="edge in edges"
         :key="edge.key"
@@ -167,7 +171,6 @@ export default {
   },
   data() {
     return {
-      sides: ['top', 'right', 'bottom', 'left'],
       typing: false,
       draft: '',
       coloursOpen: false,
@@ -214,6 +217,9 @@ export default {
     },
     card() {
       return this.data.card;
+    },
+    sides() {
+      return this.kind === 'spacer' ? ['top', 'bottom'] : ['top', 'right', 'bottom', 'left'];
     },
     kind() {
       return this.card.card_type;
@@ -357,7 +363,7 @@ export default {
       const ofPlayer = this.canvas.cardTypes.cards[card.card_type].filters.includes('player');
       const filters = this.canvas.flowFilters(card);
       const empty = name => !filters[name] || (Array.isArray(filters[name]) && !filters[name].length);
-      if ((ofPlayer && empty('player')) || (filters.arrow || []).some(empty)) {
+      if ((ofPlayer && empty('player')) || (filters.arrow || []).some(empty) || filters.nothing) {
         return null;
       }
       return { key, column, params: recipeParams(this.recipeOptions(card), card.filters.recipe, filters, ofPlayer, this.dashboardPageDefaults) };
@@ -412,7 +418,7 @@ export default {
       this.canvas.setContent(this.card, patch);
     },
     startTyping() {
-      if (!this.canvas.editing || this.typing || this.kind === 'background') {
+      if (!this.canvas.editing || this.typing || ['background', 'spacer'].includes(this.kind)) {
         return;
       }
       this.draft = this.content.text || '';

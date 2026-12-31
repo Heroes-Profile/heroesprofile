@@ -604,7 +604,7 @@ $siteCards['tools_activity_chart'] = [
 // Tools Drafter is an interactive tool: the whole tool as a card
 $siteCards['tools_drafter_page'] = [
     'kind' => 'page', 'page' => 'tools_drafter', 'panel' => 'Drafter', 'title' => 'Drafter', 'subject' => 'none',
-    'component' => 'drafter', 'filters_prop' => 'filters', 'shared_props' => ['heroes', 'gametypedefault', 'urlparameters'],
+    'component' => 'drafter', 'filters_prop' => 'filters', 'shared_props' => ['heroes', 'defaulttimeframe', 'gametypedefault', 'urlparameters'],
     'filters' => [], 'default_filters' => [], 'default_width' => 1600,
 ];
 
@@ -1263,6 +1263,96 @@ $dashboard = [
                 [12, 11, 'role'],
             ],
         ],
+        'fair_matchmaking' => [
+            'title' => 'Is Matchmaking Fair?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'Do five solos really get matched against five-stacks, how often, and who wins? Every team setup against every other, how even the teams\' ratings were, and the same for one player\'s own games.',
+            'asks' => ['player'],
+            'cards' => [
+                ['type' => 'text', 'x' => -1960, 'y' => -1280, 'width' => 2600, 'height' => 50, 'content' => ['text' => 'Is matchmaking fair, and do solos get five-stacks?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1960, 'y' => -1225, 'width' => 2600, 'height' => 110, 'content' => ['text' => 'Each row is a team and each column the team it faced. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 'color' => 'soft']],
+                ['type' => 'group', 'x' => -2000, 'y' => -1100, 'width' => 4000, 'height' => 2380, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_game_type', 'x' => -1960, 'y' => -1090],
+                ['type' => 'block_timeframe', 'x' => -1560, 'y' => -1090, 'content' => ['timeframe' => '@recent:4']],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'Who Each Team Setup Plays Against',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
+                        ['do' => 'work_out', 'columns' => ['share_first']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'share_first',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'Who Wins',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Even the Teams Were',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
+                        ['do' => 'work_out', 'columns' => ['evenness']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'evenness',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Common Each Team Setup Is',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup']],
+                        ['do' => 'work_out', 'columns' => ['share', 'win_rate', 'evenness']],
+                        ['do' => 'sort', 'by' => 'share', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 100, 'show' => 'table',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'Even and Uneven Games by Rank',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['rank', 'evenness']],
+                        ['do' => 'work_out', 'columns' => ['share_first']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'share_first',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'Win Rate by Rank and Party Size',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['rank', 'party_size']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => 360, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'Do Uneven Games End Sooner?',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['evenness']],
+                        ['do' => 'work_out', 'columns' => ['share', 'avg_game_time']],
+                        ['do' => 'sort', 'by' => 'share', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 100, 'show' => 'table',
+                ]]],
+                ['type' => 'recipe_player', 'x' => -640, 'y' => 620, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'Who You Play Against',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['enemy_setup']],
+                        ['do' => 'work_out', 'columns' => ['share', 'win_rate', 'evenness']],
+                        ['do' => 'sort', 'by' => 'share', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 1, 'show' => 'table',
+                ]]],
+                ['type' => 'recipe_player', 'x' => 680, 'y' => 620, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'Your Party Against Theirs',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['party_size', 'enemy_party']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                    ],
+                    'min_games' => 1, 'show' => 'heatmap', 'value' => 'win_rate',
+                ]]],
+                // Only for the two beside it: everyone's games aren't a player's
+                ['type' => 'block_player', 'x' => -640, 'y' => 360],
+            ],
+            'arrows' => [[14, 12, 'player', ['bottom', 'top']], [14, 13, 'player', ['right', 'top']]],
+        ],
         'worth_learning' => [
             'title' => 'Is This Hero Worth Learning?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
             'description' => 'Two heroes side by side: how much more people win with them as their hero level goes up, whether that holds at every rank, and whether they need friends to do well.',
@@ -1643,16 +1733,16 @@ $dashboard = [
             'description' => 'What does the team you play next like to pick, ban and play? Your NGS team beside theirs: record, players, heroes, maps, bans and recent matches. Pick each team at its top.',
             'asks' => [],
             'cards' => [
-                ['type' => 'text', 'x' => -2036, 'y' => -1000, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'What does the team you play next pick, ban and play?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -2036, 'y' => -945, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick your team on the left and theirs on the right: the list under a team\'s name has every NGS team with games in the season. Its season and division are in the filters beside it. On the Examples page, click a player on either team to open their NGS games on the right.', 'color' => 'soft']],
-                // Each team's top and page apart from the others', so a pick changes only its side
-                ['type' => 'block_global_top', 'x' => -2036, 'y' => -820, 'content' => ['page' => 'esports_team', 'query' => 'esport=NGS&team=Tricky+Gooses&season=22&division=A']],
-                ['type' => 'esports_team_body', 'x' => -2036, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
+                ['type' => 'text', 'x' => -2466, 'y' => -1000, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'What does the team you play next pick, ban and play?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -2466, 'y' => -945, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick your team on the left and theirs on the right: the list under a team\'s name has every NGS team with games in the season. Its season and division are in the filters beside it. On the Examples page, click a player on either team to open their NGS games on the right.', 'color' => 'soft']],
+                // Room for the instructions between them. Each team's top and page apart from the others', so a pick changes only its side
+                ['type' => 'block_global_top', 'x' => -2466, 'y' => -820, 'content' => ['page' => 'esports_team', 'query' => 'esport=NGS&team=Tricky+Gooses&season=22&division=A']],
+                ['type' => 'esports_team_body', 'x' => -2466, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
                 ['type' => 'block_global_top', 'x' => 70, 'y' => -820, 'content' => ['page' => 'esports_team', 'query' => 'esport=NGS&team=BG+I+Need+My+Caster+Role&season=22&division=A']],
                 ['type' => 'esports_team_body', 'x' => 70, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
                 // The player clicked
-                ['type' => 'block_global_top', 'x' => 2176, 'y' => -820, 'content' => ['page' => 'esports_player']],
-                ['type' => 'esports_player_body', 'x' => 2176, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
+                ['type' => 'block_global_top', 'x' => 2606, 'y' => -820, 'content' => ['page' => 'esports_player']],
+                ['type' => 'esports_player_body', 'x' => 2606, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
             ],
             'arrows' => [[2, 3, 'group', ['bottom', 'top']], [4, 5, 'group', ['bottom', 'top']], [6, 7, 'group', ['bottom', 'top']]],
         ],
@@ -1767,7 +1857,7 @@ $dashboard = [
                 ['type' => 'player_heroes_win_rate', 'x' => -460, 'y' => 0],
                 ['type' => 'player_heroes_games_played', 'x' => 0, 'y' => 0],
                 ['type' => 'player_heroes_mmr_panel', 'x' => -460, 'y' => 300],
-                ['type' => 'player_talents_builds', 'x' => -460, 'y' => 800],
+                ['type' => 'player_talents_builds', 'x' => -460, 'y' => 1100],
             ],
             'arrows' => [[0, 2, 'player'], [1, 2, 'hero'], [0, 3, 'player'], [1, 3, 'hero'], [0, 4, 'player'], [1, 4, 'hero'], [0, 5, 'player'], [1, 5, 'hero']],
         ],
@@ -1992,6 +2082,14 @@ $dashboard = [
             'height' => 700,
             'content' => ['look' => 'page'],
         ],
+        // Keeps the gap between the cards linked to its top and its bottom (utils/spacers.js); only seen in Customize
+        'spacer' => [
+            'title' => 'Spacer', 'page' => 'site_blocks', 'panel' => 'Layout',
+            'description' => 'Keeps the gap between cards the same when they grow or shrink. Link the cards above to its top and the ones below to its bottom: they and everything under them move together.',
+            'width' => 400,
+            'height' => 40,
+            'content' => [],
+        ],
         'shape' => [
             'title' => 'Shape', 'page' => 'site_blocks', 'panel' => 'Board Items',
             'width' => 200,
@@ -2087,6 +2185,18 @@ $dashboard = [
             'title' => 'Role Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
             'outputs' => ['role'], 'content' => ['roles' => []],
         ],
+        // Passes on what its arrows bring: heroes, maps or roles, as the first of them does
+        'block_combine' => [
+            'title' => 'Combine', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Lists', 'width' => 520, 'height' => null,
+            'description' => 'Two or more lists of heroes, maps or roles in, one out: what\'s in all of them, in any of them, or only in the top one.',
+            'takes' => ['hero', 'map', 'role'], 'content' => ['how' => 'all'],
+        ],
+        // Stat cards' and recipes' numbers in one table or chart. inputs: each card's letter; its columns are <letter>_<column>
+        'block_mix' => [
+            'title' => 'Mix', 'block' => true, 'page' => 'recipes', 'panel' => 'Several cards together', 'width' => 900, 'height' => null,
+            'description' => 'Any stats from other cards, side by side: draw arrows into it from stat cards and recipes, calculate your own numbers, and show it all as a table or chart.',
+            'takes' => ['numbers'], 'content' => ['name' => '', 'inputs' => [], 'steps' => [], 'hidden' => [], 'show' => 'table', 'up' => [], 'across' => null],
+        ],
         'block_button' => [
             'title' => 'Button', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Pieces', 'width' => 200, 'height' => null,
             'content' => ['text' => 'Button', 'href' => '', 'color' => 'teal'],
@@ -2141,18 +2251,82 @@ $dashboard = [
 // groups share the picks. No arrows, so a picker does what clicking a row does in the workflow. A group in a group has the
 // bigger one's picks too. Without a 'page' they aren't in the card list.
 
-// From the top of the page's column, $width wide, to the board: with the site's background and nav, its middle at 0,0
-$examplePage = function (string $title, int $height, array $cards, int $width = 1966): array {
+// A page's cards with a spacer between each row and the one under it, so a short list leaves no gap: [cards, arrows]
+$withSpacers = function (array $cards) use ($dashboard): array {
+    $isGroup = fn ($card) => $card['type'] === 'group';
+    $typeOf = fn ($card) => $dashboard['items'][$card['type']] ?? $dashboard['cards'][$card['type']];
+    $boxes = array_map(fn ($card) => $card + ['width' => $typeOf($card)['width'] ?? $typeOf($card)['default_width'], 'height' => 0], $cards);
+    $groups = array_keys(array_filter($cards, $isGroup));
+    $size = fn ($index) => $boxes[$index]['width'] * $boxes[$index]['height'];
+    usort($groups, fn ($a, $b) => $size($a) <=> $size($b));
+    // The smallest group around a card
+    $homeOf = function (int $index) use ($boxes, $groups, $cards, $isGroup, $size): int {
+        $x = $boxes[$index]['x'] + $boxes[$index]['width'] / 2;
+        $y = $boxes[$index]['y'] + 30;
+        foreach ($groups as $group) {
+            $box = $boxes[$group];
+            if ($group !== $index && (! $isGroup($cards[$index]) || $size($group) > $size($index))
+                && $x >= $box['x'] && $x <= $box['x'] + $box['width'] && $y >= $box['y'] && $y <= $box['y'] + $box['height']) {
+                return $group;
+            }
+        }
+
+        return -1;
+    };
+    $homes = [];
+    foreach (array_keys($cards) as $index) {
+        $homes[$homeOf($index)][] = $index;
+    }
+
+    $beside = fn ($a, $b) => $boxes[$a]['x'] < $boxes[$b]['x'] + $boxes[$b]['width'] && $boxes[$b]['x'] < $boxes[$a]['x'] + $boxes[$a]['width'];
+    $arrows = [];
+    foreach ($homes as $inside) {
+        // What's right above each card; cards under the same ones share a spacer
+        $rows = [];
+        foreach ($inside as $index) {
+            $over = array_filter($inside, fn ($other) => $boxes[$other]['y'] < $boxes[$index]['y'] - 20 && $beside($other, $index));
+            $over = array_values(array_filter($over, fn ($other) => ! array_filter($over, fn ($near) => $boxes[$near]['y'] > $boxes[$other]['y'] + 20 && $beside($near, $other))));
+            // Text and pickers don't change height
+            if (array_filter($over, fn ($other) => $isGroup($cards[$other]) || isset($dashboard['cards'][$cards[$other]['type']]))) {
+                $rows[$boxes[$index]['y']]['over'] = array_unique([...($rows[$boxes[$index]['y']]['over'] ?? []), ...$over]);
+                $rows[$boxes[$index]['y']]['under'][] = $index;
+            }
+        }
+        foreach ($rows as $y => ['over' => $over, 'under' => $under]) {
+            $left = min(array_map(fn ($index) => $boxes[$index]['x'], $under));
+            $right = max(array_map(fn ($index) => $boxes[$index]['x'] + $boxes[$index]['width'], $under));
+            // More room before a heading
+            $gap = array_filter($under, fn ($index) => $cards[$index]['type'] === 'text' || $isGroup($cards[$index])) ? 48 : 24;
+            $spacer = count($cards);
+            $cards[] = ['type' => 'spacer', 'x' => $left, 'y' => $y - $gap, 'width' => $right - $left, 'height' => $gap];
+            $style = ['color' => 'soft', 'dashed' => true, 'heads' => 'none'];
+            foreach ($over as $index) {
+                $arrows[] = [$index, $spacer, null, ['bottom', 'top'], $style];
+            }
+            foreach ($under as $index) {
+                $arrows[] = [$spacer, $index, null, ['bottom', 'top'], $style];
+            }
+        }
+    }
+
+    return [$cards, $arrows];
+};
+
+// From the top of the page's column, $width wide, to the board: with the site's background, its middle at 0,0. Its cards'
+// places leave 60 for the site's nav, which it doesn't have
+$examplePage = function (string $title, int $height, array $cards, int $width = 1966) use ($withSpacers): array {
+    [$cards, $arrows] = $withSpacers($cards);
+    $height -= 60;
     [$left, $top, $wide] = [-intdiv($width, 2), -intdiv($height, 2), $width + 594];
 
     return [
         'title' => $title, 'blueprint' => true, 'width' => $wide + 60, 'height' => $height + 60,
         'cards' => [
             ['type' => 'background', 'x' => -intdiv($wide, 2), 'y' => $top, 'width' => $wide, 'height' => $height],
-            ['type' => 'block_nav', 'x' => -intdiv($wide, 2), 'y' => $top, 'width' => $wide],
-            ...array_map(fn ($card) => ['x' => $left + $card['x'], 'y' => $top + $card['y']] + $card, $cards),
+            ...array_map(fn ($card) => ['x' => $left + $card['x'], 'y' => $top - 60 + $card['y']] + $card, $cards),
         ],
-        'arrows' => [],
+        // The background is first
+        'arrows' => array_map(fn ($arrow) => [$arrow[0] + 1, $arrow[1] + 1] + $arrow, $arrows),
     ];
 };
 // A workflow example's recipe by its name, in a new place
@@ -2182,7 +2356,7 @@ $statRow = fn (array $types, int $x, int $y, int $width, array $waits, array $fi
 $dashboard['blueprints'] += [
     'link_cards_manual' => $examplePage('Two Ways to Link Cards', 1260, [
         $heading('A group shares one pick', 0, 100, 1966),
-        $words('Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player. Press Workflow at the top to see the other way: arrows, which can pass on a card\'s result too.', 0, 155),
+        $words('Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player. Press Workflow at the bottom to see the other way: arrows, which can pass on a card\'s result too.', 0, 155),
         ['content' => ['text' => 'Pick a hero here']] + $around(970),
         $heroPicker('Lúcio', 0, 324),
         ...$statRow(['global_hero_win_rate', 'global_hero_pick_rate'], 400, 324, 771, ['heroes']),
@@ -2280,6 +2454,25 @@ $dashboard['blueprints'] += [
         $groupOf('Pick a role', 0, 3095, 1966, 1100),
         ['type' => 'block_role', 'x' => 20, 'y' => 3155, 'content' => ['roles' => ['Healer']]],
         $recipeFrom('rank_gap', 'Win Rate by Rank', 410, 3155, 1536),
+    ]),
+
+    'fair_matchmaking_manual' => $examplePage('Is Matchmaking Fair?', 4637, [
+        $heading('Is matchmaking fair, and do solos get five-stacks?', 0, 100, 1966),
+        $words('Each row is a team and each column the team it faced. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 0, 155),
+        $around(4337),
+        ['type' => 'block_game_type', 'x' => 0, 'y' => 274],
+        ['type' => 'block_timeframe', 'x' => 400, 'y' => 274, 'content' => ['timeframe' => '@recent:4']],
+        $recipeFrom('fair_matchmaking', 'Who Each Team Setup Plays Against', 0, 464, 1966),
+        $recipeFrom('fair_matchmaking', 'Who Wins', 0, 1064, 1966),
+        $recipeFrom('fair_matchmaking', 'How Even the Teams Were', 0, 1664, 1966),
+        $recipeFrom('fair_matchmaking', 'How Common Each Team Setup Is', 0, 2264, 971),
+        $recipeFrom('fair_matchmaking', 'Even and Uneven Games by Rank', 995, 2264, 971),
+        $recipeFrom('fair_matchmaking', 'Do Uneven Games End Sooner?', 0, 2964, 971),
+        $recipeFrom('fair_matchmaking', 'Win Rate by Rank and Party Size', 995, 2964, 971),
+        $groupOf('And in your own games?', 0, 3664, 1966, 920),
+        ['type' => 'block_player', 'x' => 20, 'y' => 3724],
+        $recipeFrom('fair_matchmaking', 'Who You Play Against', 20, 3914, 951),
+        $recipeFrom('fair_matchmaking', 'Your Party Against Theirs', 995, 3914, 951),
     ]),
 
     'worth_learning_manual' => $examplePage('Is This Hero Worth Learning?', 3100, [

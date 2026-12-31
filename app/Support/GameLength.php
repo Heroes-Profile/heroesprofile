@@ -24,6 +24,9 @@ class GameLength
 
     public const ARAM_OFFSET = 93;
 
+    /** The part of either after the core dies; the rest is the wait for the gates */
+    private const AFTER_CORE = 18;
+
     private const ARAM = 6;
 
     public static function offset(mixed $gameType): int
@@ -41,6 +44,12 @@ class GameLength
     public static function offsetSql(string $gameTypeColumn): string
     {
         return 'CASE WHEN '.$gameTypeColumn.' = '.self::ARAM.' THEN '.self::ARAM_OFFSET.' ELSE '.self::OFFSET.' END';
+    }
+
+    /** When the gates open in SQL, on the replay's own clock: 0 on the in-game one. */
+    public static function gatesSql(string $gameTypeColumn): string
+    {
+        return self::offsetSql($gameTypeColumn).' - '.self::AFTER_CORE;
     }
 
     /** In-game length in SQL, from the stored length and game type columns. */

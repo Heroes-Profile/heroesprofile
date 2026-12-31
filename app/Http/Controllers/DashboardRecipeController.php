@@ -21,6 +21,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
 /**
@@ -86,6 +87,12 @@ class DashboardRecipeController extends GlobalsInputValidationController
         if (empty($filters['game_type']) && ! array_key_exists('player', $filters)) {
             $filters['game_type'] = $this->allGameTypes();
         }
+        // Several come from every row of a linked card; one is as if it was picked
+        foreach (['hero', 'role'] as $key) {
+            if (is_array($filters[$key] ?? null) && count($filters[$key]) === 1) {
+                $filters[$key] = reset($filters[$key]);
+            }
+        }
 
         try {
             if ($error = $this->filtersError($filters)) {
@@ -142,7 +149,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
             'min_games' => $recipe->minGames(),
             // Which patches 'the patch before' was
             'compared_timeframe' => empty($recipe->compare()['filters']['previous_patch']) ? null : $other['timeframe'],
-            'rows' => $this->present($recipe, $recipe->run($this->where($filters), $patches->keys()->all(), $other ? $this->where($other) : null), $patches, $filters['hero'] ?? null),
+            'rows' => $this->present($recipe, $recipe->run($this->where($filters), $patches->keys()->all(), $other ? $this->where($other) : null), $patches, $this->oneHero($filters)),
         ];
     }
 
@@ -171,6 +178,12 @@ class DashboardRecipeController extends GlobalsInputValidationController
             ] + Arr::only($rules, ['hero', 'role', 'game_map']);
         } else {
             $rules = Arr::only($rules, self::FILTERS);
+        }
+        foreach (['hero' => 'name', 'role' => 'new_role'] as $key => $column) {
+            if (is_array($filters[$key] ?? null)) {
+                $rules[$key] = 'list|max:200';
+                $rules["$key.*"] = ['required', 'string', Rule::in($this->globalDataService->getHeroes()->pluck($column)->unique()->all())];
+            }
         }
         if (array_diff(array_keys($filters), array_keys($rules))) {
             return 'A recipe takes the site\'s filters.';
@@ -261,18 +274,24 @@ class DashboardRecipeController extends GlobalsInputValidationController
             $where = $this->analyticalDbFilters(new Request($filters), $this->patches($filters)->keys()->all())->where().$this->groupSizeWhere($filters['groupsize'] ?? null);
         }
         if (! empty($filters['hero'])) {
-            $where .= ' AND hero = '.(int) $this->globalDataService->getHeroFilterValue($filters['hero']);
+            $where .= ' AND hero IN ('.AnalyticalDb::ints(array_map(fn ($hero) => $this->globalDataService->getHeroFilterValue($hero), (array) $filters['hero'])).')';
         }
         if (! empty($filters['role'])) {
-            $where .= " AND role = '".addslashes($filters['role'])."'";
+            $where .= ' AND role IN ('.implode(', ', array_map(fn ($role) => "'".addslashes($role)."'", (array) $filters['role'])).')';
         }
 
         return $where;
     }
 
+    /** The one hero its games are of, if there's one */
+    private function oneHero(array $filters): ?string
+    {
+        return is_string($filters['hero'] ?? null) && $filters['hero'] !== '' ? $filters['hero'] : null;
+    }
+
     private function recipe(array $input, array $filters): Recipe
     {
-        $recipe = new Recipe($input, ! empty($filters['hero']), isset($filters['player']));
+        $recipe = new Recipe($input, $this->oneHero($filters) !== null, isset($filters['player']));
         if (($filters['rank_source'] ?? null) === 'sl' && in_array('rank', $recipe->groups(), true)) {
             throw new InvalidArgumentException('Group by Player Rank uses Heroes Profile ranks, so it can\'t be filtered by Storm League rank.');
         }
@@ -306,7 +325,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
                     'patch' => $patches[(int) $row['g_patch']] ?? null,
                     'rank' => self::RANKS[(int) $row['g_rank']] ?? null,
                     'season' => (int) $row['g_season'],
-                    'party_size', 'enemy_party', 'game_length' => (int) $row['g_'.$group],
+                    'party_size', 'enemy_party', 'team_setup', 'enemy_setup', 'game_length', 'evenness' => (int) $row['g_'.$group],
                     'day', 'week', 'month' => (string) $row['g_'.$group],
                     'ally', 'enemy' => $heroes[(int) $row['g_'.$group]] ?? null,
                     'hero_level' => self::HERO_LEVELS[(int) $row['g_hero_level']] ?? null,
@@ -320,7 +339,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
             $columns = array_unique([...$recipe->columns(), ...array_filter(self::WIN_CHANCE, fn ($key) => isset($row['m_'.$key]))]);
             foreach ($columns as $key) {
                 $value = $row[Recipe::alias($key)] ?? null;
-                $values[$key] = $value === null ? null : (in_array($key, ['games', 'other_games', 'win_chance_games', 'other_win_chance_games'], true) ? (int) $value : round((float) $value, Recipe::isMath($key) ? 4 : 2));
+                $values[$key] = $value === null ? null : (Recipe::isCount($key) ? (int) $value : round((float) $value, Recipe::isMath($key) ? 4 : 2));
             }
 
             return ['keys' => $keys, 'values' => $values];

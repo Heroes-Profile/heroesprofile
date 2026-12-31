@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { columnFormat, columnTitle, formatRecipeValue, HERO_GROUPS, recipeKeyText, UP_IS_GOOD } from '../../utils/recipes';
+import { columnFormat, columnTitle, formatRecipeValue, HERO_GROUPS, recipeKeyText, statOf, UP_IS_GOOD } from '../../utils/recipes';
 
 // The least room each piece needs, in rem, by its size
 const ROOM = { name: { sm: 6, md: 8, lg: 11 }, text: { sm: 5, md: 6, lg: 9 }, number: { sm: 5, md: 5.5, lg: 8 }, bar: { md: 9 }, picture: { md: 2.625 }, talents: { md: 21 } };
@@ -89,7 +89,7 @@ export default {
       return formatRecipeValue(item.values[key], columnFormat(this.options, key), key);
     },
     tone(item, key) {
-      return UP_IS_GOOD.includes(key) && this.has(item, key) ? (item.values[key] >= 0 ? 'text-win' : 'text-loss') : 'text-white';
+      return UP_IS_GOOD.includes(statOf(key)) && this.has(item, key) ? (item.values[key] >= 0 ? 'text-win' : 'text-loss') : 'text-white';
     },
     textOf(group, value) {
       return recipeKeyText(this, group, value);

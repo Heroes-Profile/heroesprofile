@@ -136,6 +136,24 @@
         <dashboard-card-node :data="node.data" :selected="node.selected"></dashboard-card-node>
       </template>
 
+      <template #zoom-pane>
+        <dashboard-instructions
+          v-if="instructionsShown && initialized"
+          ref="instructions"
+          :panels="instructions"
+          :cards="cardList"
+          :picked="editing ? flow.getSelectedNodes.value.map(node => node.id).filter(cardByKey) : []"
+          :editing="editing"
+          :rect-of="rect"
+          :viewport="flow.viewport.value"
+          :screen="flow.dimensions.value.height"
+          @change="setInstructions"
+          :video="!!boardVideo"
+          @go="goToRects"
+          @watch="openTutorials(boardVideo)"
+        ></dashboard-instructions>
+      </template>
+
       <Background variant="dots" :gap="unit" :size="1.5" pattern-color="rgba(255, 255, 255, 0.15)"></Background>
       <MiniMap position="top-right" pannable zoomable :node-color="minimapColour" mask-color="rgba(0, 0, 0, 0.55)" class="dashboard-minimap"></MiniMap>
 
@@ -157,10 +175,26 @@
               <i :class="['fa-solid', tool.icon]"></i>
             </button>
           </div>
+          <!-- With several cards picked -->
+          <div v-if="arrangeable.length > 1" class="flex items-center gap-1 bg-surface-1 rounded-control px-1 py-1 shadow-lg">
+            <button
+              v-for="tool in arrangeTools"
+              :key="tool.key"
+              type="button"
+              class="text-subtext hover:text-white p-2 disabled:opacity-30 disabled:hover:text-subtext"
+              :title="$t(tool.text)"
+              :aria-label="$t(tool.text)"
+              :disabled="saving || (tool.space && arrangeable.length < 3)"
+              @click="arrange(tool)"
+            >
+              <svg class="block w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect v-for="([x, y, width, height], index) in tool.icon" :key="index" :x="x" :y="y" :width="width" :height="height" rx="0.5"></rect></svg>
+            </button>
+          </div>
           <custom-button v-if="!readonly && (cardList.length || editing)" :text="editing ? 'Done' : 'Customize'" :ignoreclick="true" @click="setEditing(!editing)"></custom-button>
           <custom-button :text="navHidden ? 'Show nav' : 'Hide nav'" :ignoreclick="true" @click="toggleNav"></custom-button>
-          <!-- An example board like a page of the site, or as a workflow with arrows -->
-          <tab-button v-if="board?.styles" :tabs="[{ key: 'manual', text: 'Manual' }, { key: 'workflow', text: 'Workflow' }]" :overridedefaultside="board.style" dark @tab-click="setStyle"></tab-button>
+          <custom-button v-if="instructions.length" :color="instructions.length && !instructionsShown ? 'teal' : undefined" text="Instructions" :title="$t(instructionsShown ? 'Hide instructions' : 'Show instructions')" :ignoreclick="true" @click="toggleInstructions(!instructionsShown)"></custom-button>
+          <custom-button v-if="Object.keys(cardTypes.tutorials?.videos || {}).length" text="Tutorials" :title="$t('Videos on using, building and managing dashboards')" :ignoreclick="true" @click="openTutorials()"></custom-button>
+          <custom-button v-if="editing && instructions.length < 20" text="Add instructions" :title="$t('Pick a group or cards first to put them beside it')" :ignoreclick="true" @click="addInstructions"></custom-button>
           <custom-button v-if="board?.site && loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copySite"></custom-button>
           <!-- Sharing: read-only by link, on or off, a new link, and a link to the current view -->
           <div v-if="!readonly" class="relative">
@@ -220,7 +254,7 @@
             <dt class="text-subtext">{{ $t('Ctrl + click') }}</dt><dd>{{ $t('Add to the selection (Customize)') }}</dd>
           </dl>
         </div>
-        <div class="flex items-stretch gap-3">
+        <div class="flex flex-wrap justify-center items-stretch gap-3">
           <!-- The board, beside the zoom bar: its name opens the list of boards upwards; a shared board just shows its name -->
           <div class="relative flex">
             <span v-if="readonly && boardList.length < 2" class="flex items-center gap-2 bg-surface-1 rounded-control px-4 shadow-lg font-semibold">
@@ -277,6 +311,8 @@
               </table>
             </div>
           </div>
+          <!-- An example board like a page of the site, or as a workflow with arrows -->
+          <tab-button v-if="board?.styles" :tabs="[{ key: 'manual', text: 'Manual' }, { key: 'workflow', text: 'Workflow' }]" :overridedefaultside="board.style" dark class="items-center shadow-lg" @tab-click="setStyle"></tab-button>
           <div class="flex items-center gap-1 bg-surface-1 rounded-control px-2 py-1 shadow-lg">
             <button type="button" class="text-subtext hover:text-white p-2" :title="$t('Zoom out')" :aria-label="$t('Zoom out')" @click="flow.zoomOut({ duration: 150 })">
               <i class="fa-solid fa-minus"></i>
@@ -370,6 +406,7 @@
 
 
     <!-- A blueprint's hero and player, asked before it's laid out -->
+    <dashboard-tutorials v-if="tutorialsOpen" :tutorials="cardTypes.tutorials" :start="tutorial" @close="tutorialsOpen = false"></dashboard-tutorials>
     <modal-box v-if="blueprint && blueprint.asks.length" :title="cardTypes.blueprints[blueprint.key].title" :width="blueprint.asks.includes('hero') ? 'max-w-[90rem]' : undefined" @close="blueprint = null">
       <div class="flex flex-col gap-4">
         <p class="text-subtext">{{ $t(cardTypes.blueprints[blueprint.key].description) }}</p>
@@ -445,9 +482,12 @@ import '@vue-flow/core/dist/style.css';
 import '@vue-flow/minimap/dist/style.css';
 import Cookies from 'js-cookie';
 import { analyticsAt } from '../../utils/analyticsTabs';
+import { everyKind } from '../../utils/arrowPasses';
 import { useBoardWidth } from '../../utils/layoutWidth';
 import { SECTIONS } from '../../utils/esportsSections';
+import { lineUp, spaceOut } from '../../utils/arrange';
 import { recipeOutputs } from '../../utils/recipes';
+import { isSpacerLink, spacing } from '../../utils/spacers';
 
 // The snap grid, in canvas px
 const UNIT = 20;
@@ -466,6 +506,7 @@ const MIN_WIDTH = 100;
 const MAX_WIDTH = 32000;
 // The smallest a note, text or shape can be made, either way
 const MIN_ITEM = 40;
+const MIN_GAP = 20;
 const MIN_ZOOM = 0.02;
 // How long stat cards' asks wait for others before going out together, in ms
 const STATS_BATCH_WAIT = 40;
@@ -488,6 +529,9 @@ const MIN_ARROW = 20;
 const MAX_BUILD_DOTS = 20;
 // The build an arrow's end is on, from its side ('row-2' is the third); null for a side of the card
 const buildRow = side => (/^row-\d+$/.test(side || '') ? Number(side.slice(4)) : null);
+// What several heroes, maps or roles go under in a card's filters, and one
+const LISTS = { hero: 'heroes', map: 'maps', role: 'roles' };
+const FIXED = { hero: 'hero', map: 'game_map', role: 'role' };
 // Arrows start on a build but end on the card
 const cardEnd = end => (buildRow(end.side) === null ? end : { ...end, side: 'right' });
 
@@ -628,13 +672,14 @@ export default {
         get recipeCards() { return page.cardList.filter(card => page.cardTypes.cards[card.card_type]?.kind === 'recipe'); },
         outputOf: (key, type) => page.outputs[key]?.[type] ?? null,
         // An arrow for what's clicked in the card; one from a build's own dot always passes that build
-        hasOutbound: key => page.arrowList.some(arrow => arrow.pass && arrow.source.key === key && buildRow(arrow.source.side) === null),
+        hasOutbound: key => page.arrowList.some(arrow => arrow.pass && arrow.pass !== 'numbers' && !everyKind(arrow.pass) && arrow.source.key === key && buildRow(arrow.source.side) === null),
         maxBuildDots: MAX_BUILD_DOTS,
         buildDotsUsed: key => Math.max(0, ...page.arrowList.filter(arrow => arrow.source.key === key).map(arrow => (buildRow(arrow.source.side) ?? -1) + 1)),
         refreshDots: key => page.flow.updateNodeInternals([key]),
         flowFilters: this.flowFilters,
         areaHeight: this.areaHeight,
         pushOf: card => page.pushes[card.key] || 0,
+        ofSpacer: arrow => isSpacerLink(arrow, this.cardByKey),
         panelUnder: this.panelUnder,
         overGroup: this.overGroup,
         passOptions: this.passOptions,
@@ -648,6 +693,11 @@ export default {
         toCanvas: (x, y) => page.flow.screenToFlowCoordinate({ x, y }),
         groupPasses: this.groupPasses,
         groupCompares: this.groupCompares,
+        everyCount: this.everyCount,
+        // Whether an arrow takes a card's numbers to a Mix, and a Mix's cards with theirs
+        sendsNumbers: key => page.arrowList.some(arrow => arrow.pass === 'numbers' && arrow.source.key === key),
+        mixInputs: this.mixInputs,
+        combined: this.combined,
         // The group a dragged card would land in
         get dropGroup() { return page.dropGroup; },
       },
@@ -699,6 +749,8 @@ export default {
       dropGroup: null,
       // The board is at its first view: before that, cards in view are the wrong ones
       placed: false,
+      // Every card measured, so the spacers can work out the gaps
+      initialized: false,
       // The site's root font size, which grows with the window
       rem: 16,
       // Cards that are read now or always load (key => true)
@@ -709,6 +761,20 @@ export default {
       maxZoom: MAX_ZOOM,
       loggedIn: !!window.loggedIn,
       legendOpen: false,
+      tutorialsOpen: false,
+      // The video the tutorials open on
+      tutorial: null,
+      // Picked cards that are on a group or background picked with them
+      pickedAlong: [],
+      // icon: its bars, [x, y, width, height]
+      arrangeTools: [
+        { key: 'left', text: 'Line up left edges', icon: [[0, 0, 1.5, 16], [3, 2.5, 12, 4], [3, 9.5, 7, 4]] },
+        { key: 'right', text: 'Line up right edges', icon: [[14.5, 0, 1.5, 16], [1, 2.5, 12, 4], [6, 9.5, 7, 4]] },
+        { key: 'top', text: 'Line up tops', icon: [[0, 0, 16, 1.5], [2.5, 3, 4, 12], [9.5, 3, 4, 7]] },
+        { key: 'bottom', text: 'Line up bottoms', icon: [[0, 14.5, 16, 1.5], [2.5, 1, 4, 12], [9.5, 6, 4, 7]] },
+        { key: 'across', space: true, text: 'Space evenly across (3 or more cards)', icon: [[0, 0, 1.5, 16], [6, 3, 4, 10], [14.5, 0, 1.5, 16]] },
+        { key: 'down', space: true, text: 'Space evenly down (3 or more cards)', icon: [[0, 0, 16, 1.5], [3, 6, 10, 4], [0, 14.5, 16, 1.5]] },
+      ],
       itemTools: [
         { key: 'note', text: 'Add a sticky note', icon: 'fa-note-sticky' },
         { key: 'text', text: 'Add text', icon: 'fa-font' },
@@ -747,6 +813,15 @@ export default {
       boardList: this.boards.map(item => ({ ...item })),
       homeView: this.board.home,
       spots: [...(this.board.spots || [])],
+      // How to use the board: panels of steps (DashboardInstructions), cards by their keys
+      instructions: (this.board.instructions || []).map((panel, at) => ({
+        ...panel,
+        key: `panel-${at}`,
+        cards: panel.cards.map(id => `card-${id}`),
+        steps: panel.steps.map((step, index) => ({ key: `step-${at}-${index}`, text: step.text, cards: step.cards.map(id => `card-${id}`) })),
+      })),
+      // Open where a board has some, until closed
+      instructionsOpen: Cookies.get('dashboardinstructions') !== 'closed' && window.innerWidth >= 768,
       boardMenuOpen: false,
       // Requests out now: { params, polling }
       loads: {},
@@ -785,6 +860,21 @@ export default {
     };
   },
   computed: {
+    // This example board's tutorial, the same for both its styles
+    boardVideo() {
+      const key = this.board.site && 'use-' + this.board.id.replace(/-manual$/, '');
+      return key && this.cardTypes.tutorials?.videos[key] ? key : null;
+    },
+    pickedKeys() {
+      return this.editing ? this.flow.getSelectedNodes.value.map(node => node.id).sort().join() : '';
+    },
+    // The cards picked, without the ones that move along with a group or background picked too
+    arrangeable() {
+      return this.pickedKeys.split(',').filter(key => !this.pickedAlong.includes(key)).map(this.cardByKey).filter(Boolean);
+    },
+    instructionsShown() {
+      return this.instructionsOpen && this.instructions.length > 0;
+    },
     // The smallest first
     groups() {
       return this.cardList.filter(card => card.card_type === 'group').sort((a, b) => a.width * a.height - b.width * b.height);
@@ -811,6 +901,12 @@ export default {
         }
       });
       return pushes;
+    },
+    // How far the spacers move everything from where it's saved (utils/spacers.js), once the cards are measured
+    spacing() {
+      return this.initialized
+        ? spacing(this.cardList, this.arrowList, card => this.flow.findNode(card.key)?.dimensions?.height || UNMEASURED, card => this.pushes[card.key] || 0)
+        : { shifts: {}, heights: {}, saved: {} };
     },
     shareUrl() {
       return this.boardInfo.share_token ? `${window.location.origin}/Dashboard/Shared/${this.boardInfo.share_token}` : null;
@@ -848,7 +944,7 @@ export default {
         const options = this.passOptions(arrow);
         // One set to pass nothing is left alone: it could
         if (arrow.pass ? !options.includes(arrow.pass) : !options.length) {
-          problems[arrow.key] = { from: from.card_type, to: to.card_type, takes: this.takesOf(to).filter(kind => !['compare', 'page_filters'].includes(kind)) };
+          problems[arrow.key] = { from: from.card_type, to: to.card_type, loops: this.loops(arrow), takes: this.takesOf(to, arrow).filter(kind => !['compare', 'page_filters'].includes(kind)) };
         }
       });
       return problems;
@@ -906,6 +1002,17 @@ export default {
     },
   },
   watch: {
+    // As they're picked: lining up can put others on a group too
+    pickedKeys(keys) {
+      const picked = keys.split(',').map(this.cardByKey).filter(Boolean);
+      this.pickedAlong = picked.length > 1 ? picked.filter(this.isArea).flatMap(this.cardsOn).map(card => card.key) : [];
+    },
+    // Not under a card being dragged; one being sized keeps its own place
+    spacing() {
+      if (!this.moving || this.resizing) {
+        this.syncNodes(this.resizing?.card);
+      }
+    },
     // Their arrowheads turn red with them, and back
     arrowProblems(now, before) {
       this.arrowList.filter(arrow => !now[arrow.key] !== !before[arrow.key]).forEach(arrow => {
@@ -959,7 +1066,7 @@ export default {
         const box = this.$refs.canvasBox.getBoundingClientRect();
         const { x, y, zoom } = this.flow.viewport.value;
         const middle = { x: (box.width / 2 - x) / zoom, y: (box.height / 2 - y) / zoom };
-        const away = card => Math.hypot(card.x + card.width / 2 - middle.x, card.y + this.cardHeight(card.key) / 2 - middle.y);
+        const away = card => Math.hypot(card.x + card.width / 2 - middle.x, this.shownTop(card) + this.cardHeight(card.key) / 2 - middle.y);
         const order = [...this.waiting.values()].sort((a, b) => away(a.card) - away(b.card));
         // Single stats go together: their asks are one request
         const stats = order.filter(({ card }) => this.cardTypes.cards[card.card_type]?.kind === 'stat');
@@ -1106,7 +1213,7 @@ export default {
       return {
         id: card.key,
         type: this.cardTypes.items[card.card_type]?.block ? 'block' : (this.isItem(card) ? 'item' : 'dashboard'),
-        position: { x: card.x, y: card.y },
+        position: { x: card.x, y: this.shownTop(card) },
         data: { card },
         // A group or background is always behind the cards on it
         zIndex: this.isArea(card) ? -1 : index + 1,
@@ -1120,13 +1227,25 @@ export default {
       return this.cardList.find(card => card.id === Number(id));
     },
     // Nodes back in line with the cards: places and stacking order
-    syncNodes() {
+    syncNodes(except = null) {
       this.cardList.forEach((card, index) => {
         const node = this.flow.findNode(card.key);
-        if (node) {
-          node.position = { x: card.x, y: card.y };
+        if (node && card !== except) {
+          node.position = { x: card.x, y: this.shownTop(card) };
           node.zIndex = this.isArea(card) ? -1 : index + 1;
         }
+      });
+    },
+    // Where a card is with the spacers in, which may not be where it's saved
+    shownTop(card) {
+      return card.y + (this.spacing.shifts[card.key] || 0);
+    },
+    // What the spacers did becomes the layout, before anything on it is changed
+    settle() {
+      const { shifts, saved } = this.spacing;
+      this.cardList.filter(card => shifts[card.key] || saved[card.key]).forEach(card => {
+        card.y += shifts[card.key] || 0;
+        card.height = saved[card.key] || card.height;
       });
     },
     onNodesInitialized() {
@@ -1213,6 +1332,9 @@ export default {
     // A group's or background's height as drawn: its own, or as far as the cards on it reach (a player with more games,
     // a longer list). Notes and other pieces with a set size don't stretch it
     areaHeight(area) {
+      if (this.spacing.heights[area.key]) {
+        return this.spacing.heights[area.key];
+      }
       const room = area.card_type === 'group' ? 18 : 26;
       // A page's top that grew has moved this area down with the cards on it
       const moved = this.pushes[area.key] || 0;
@@ -1229,9 +1351,9 @@ export default {
     },
     // Whether a panel starts right under a page's top, lined up with its heading
     panelUnder(top) {
-      const bottom = top.y + (this.flow.findNode(top.key)?.dimensions?.height || 0);
+      const bottom = this.shownTop(top) + (this.flow.findNode(top.key)?.dimensions?.height || 0);
       return this.cardList.some(card => card.card_type === 'background' && card.content?.look === 'panel'
-        && Math.abs(card.x - top.x - 33) < 10 && Math.abs(card.y + (this.pushes[card.key] || 0) - bottom) < 10);
+        && Math.abs(card.x - top.x - 33) < 10 && Math.abs(this.shownTop(card) + (this.pushes[card.key] || 0) - bottom) < 10);
     },
     // A group inside a bigger one
     isInside(card, area) {
@@ -1280,17 +1402,48 @@ export default {
         return;
       }
       const ids = this.moving.ids;
+      const moved = [...ids, ...(this.moving.followers || []).map(({ key }) => key)];
+      this.settle();
       this.moving = null;
       this.dropGroup = null;
       this.guides = [];
       this.movePoints(ids);
-      this.cardList.forEach(card => {
+      this.cardList.filter(card => moved.includes(card.key)).forEach(card => {
         const node = this.flow.findNode(card.key);
         if (node) {
           card.x = Math.round(node.position.x);
           card.y = Math.round(node.position.y);
         }
       });
+      // One linked to a spacer goes back to its gap
+      this.settle();
+      this.syncNodes();
+      this.saveLayout();
+    },
+
+    openTutorials(key = null) {
+      this.tutorial = key;
+      this.tutorialsOpen = true;
+    },
+
+    // The cards picked, lined up or evenly spaced; a group takes the cards on it along
+    arrange(tool) {
+      this.record();
+      const cards = this.arrangeable;
+      const boxes = cards.map(card => ({ key: card.key, ...this.rect(card) }));
+      const places = tool.space ? spaceOut(boxes, tool.key === 'across') : lineUp(boxes, tool.key);
+      const moves = cards.map((card, index) => ({
+        cards: [card, ...(this.isArea(card) ? this.cardsOn(card).filter(other => !cards.includes(other)) : [])],
+        x: Math.round(places[card.key].left - boxes[index].left),
+        y: Math.round(places[card.key].top - boxes[index].top),
+      }));
+      moves.forEach(({ cards: moved, x, y }) => moved.forEach(card => {
+        card.x += x;
+        card.y += y;
+      }));
+      // One linked to a spacer keeps its gap
+      this.settle();
+      this.syncNodes();
       this.saveLayout();
     },
 
@@ -1470,6 +1623,8 @@ export default {
       const dy = (event.clientY - startY) / zoom;
       const snap = value => Math.round(value / UNIT) * UNIT;
       const clampWidth = width => Math.min(MAX_WIDTH, Math.max(MIN_ITEM, width));
+      const least = card.card_type === 'spacer' ? MIN_GAP : MIN_ITEM;
+      const clampHeight = height => Math.min(MAX_WIDTH, Math.max(least, height));
 
       if (edge === 'r' && !card.height) {
         card.width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, snap(startWidth + dx)));
@@ -1487,10 +1642,10 @@ export default {
           card.width = clampWidth(snap(right + dx) - startLeft);
         }
         if (edge.includes('t')) {
-          top = Math.min(snap(startTop + dy), bottom - MIN_ITEM);
-          card.height = clampWidth(bottom - top);
+          top = Math.min(snap(startTop + dy), bottom - least);
+          card.height = clampHeight(bottom - top);
         } else if (edge.includes('b')) {
-          card.height = clampWidth(snap(bottom + dy) - startTop);
+          card.height = clampHeight(snap(bottom + dy) - startTop);
         }
         node.position = { x: left, y: top };
       }
@@ -1551,6 +1706,30 @@ export default {
     saveBoard(fields) {
       return this.send(() => this.$axios.patch(`/api/v2/dashboard/boards/${this.boardInfo.id}`, fields));
     },
+    toggleInstructions(open) {
+      this.instructionsOpen = open;
+      Cookies.set('dashboardinstructions', open ? 'open' : 'closed', { expires: 365, path: '/' });
+    },
+    // A panel beside the cards picked, or in the middle of the view with none
+    addInstructions() {
+      const cards = this.flow.getSelectedNodes.value.map(node => node.id).filter(this.cardByKey).slice(0, 20);
+      const at = cards.length ? {} : this.viewCentre(384);
+      this.toggleInstructions(true);
+      this.tempCount += 1;
+      this.setInstructions([...this.instructions, { key: `new-panel-${this.tempCount}`, cards, ...at, steps: [{ key: `new-step-${this.tempCount}`, text: '', cards: [] }] }]);
+    },
+    setInstructions(steps) {
+      this.instructions = steps;
+      this.saveInstructions();
+    },
+    saveInstructions() {
+      clearTimeout(this.lookTimers.instructions);
+      this.lookTimers.instructions = setTimeout(() => {
+        delete this.lookTimers.instructions;
+        const ids = keys => keys.map(key => this.cardByKey(key)?.id).filter(Boolean);
+        this.saveBoard({ instructions: this.instructions.map(({ cards, x, y, steps }) => ({ x, y, cards: ids(cards), steps: steps.map(step => ({ text: step.text, cards: ids(step.cards) })) })) });
+      }, 600);
+    },
     setHome() {
       this.homeView = this.currentView();
       this.saveBoard({ home: this.homeView });
@@ -1570,17 +1749,31 @@ export default {
     // A view; the site dashboard's spots are areas ({ box }), shown whole on any screen
     goTo(view, duration = 300) {
       if (view.box) {
-        this.flow.fitBounds(view.box, { padding: 0, duration });
+        // With the instructions beside it, on an example board
+        const { x, y, width, height } = view.box;
+        const panels = this.$refs.instructions ? Object.values(this.$refs.instructions.boxes).filter(box => box.top < y + height && box.bottom > y && box.right > x - 450 && box.left < x + width + 450) : [];
+        const left = Math.min(x, ...panels.map(box => box.left - 16));
+        const right = Math.max(x + width, ...panels.map(box => box.right + 16));
+        this.flow.fitBounds({ x: left, y, width: right - left, height }, { padding: 0, duration });
         return;
       }
       this.flow.setViewport({ x: view.x, y: view.y, zoom: view.zoom }, { duration });
     },
     // A card or area from the contents: whole if it stays readable, else its width with its top in view
     goToCard(card) {
-      const rect = this.rect(card);
-      if (!rect) {
+      this.goToCards([card]);
+    },
+    // Several at once: all of them in view
+    goToCards(cards) {
+      this.goToRects(cards.map(this.rect).filter(Boolean));
+    },
+    goToRects(rects) {
+      if (!rects.length) {
         return;
       }
+      const rect = { left: Math.min(...rects.map(item => item.left)), right: Math.max(...rects.map(item => item.right)), top: Math.min(...rects.map(item => item.top)), bottom: Math.max(...rects.map(item => item.bottom)) };
+      rect.centreX = (rect.left + rect.right) / 2;
+      rect.centreY = (rect.top + rect.bottom) / 2;
       const box = this.$refs.canvasBox.getBoundingClientRect();
       const wide = Math.min(1, (box.width * 0.9) / (rect.right - rect.left));
       const high = (box.height * 0.9) / (rect.bottom - rect.top);
@@ -2100,6 +2293,10 @@ export default {
 
       // Its id; the server has it where it was put, with what it started with
       card.id = data.card.id;
+      // A step can be linked to it already, or undo has brought it back with a new id
+      if (this.instructions.some(panel => [panel, ...panel.steps].some(({ cards }) => cards.includes(card.key)))) {
+        this.saveInstructions();
+      }
       card.pending = false;
       const saved = JSON.parse(this.savedLayout);
       saved.push([data.card.id, data.card.x, data.card.y, data.card.width, data.card.height ?? null]);
@@ -2107,8 +2304,8 @@ export default {
       // Whatever was changed meanwhile
       (card.unsaved || []).forEach(key => this.setLook(card, key, card[key]));
       card.unsaved = [];
-      // Undo brought it back under a new id: the notes showing its values are saved with it
-      this.cardList.filter(other => other.content?.values?.some(value => value.card === card.key)).forEach(note => this.setLook(note, 'content', note.content));
+      // Undo brought it back under a new id: the notes showing its values, and Mixes of its numbers, are saved with it
+      this.cardList.filter(other => [...(other.content?.values || []), ...(other.content?.inputs || [])].some(value => value.card === card.key)).forEach(note => this.setLook(note, 'content', note.content));
       this.saveLayout();
       this.flushArrows();
     },
@@ -2132,16 +2329,20 @@ export default {
     setContent(card, patch) {
       this.setLook(card, 'content', { ...this.cardTypes.items[card.card_type]?.content, ...card.content, ...patch });
     },
-    // A note's values name their recipe card by its key on the board, and by its id when saved
+    // A note's values and a Mix's inputs name their card by its key on the board, and by its id when saved
     contentFromServer(content) {
       // PHP's empty list, for a block with no settings
       if (Array.isArray(content)) {
         return {};
       }
-      return content?.values ? { ...content, values: content.values.map(value => ('card' in value ? { ...value, card: `card-${value.card}` } : value)) } : content;
+      return this.withCards(content, id => `card-${id}`);
     },
     contentToServer(content) {
-      return content?.values ? { ...content, values: content.values.map(value => ('card' in value ? { ...value, card: this.cardByKey(value.card)?.id || 0 } : value)) } : content;
+      return this.withCards(content, key => this.cardByKey(key)?.id || 0);
+    },
+    withCards(content, name) {
+      const lists = ['values', 'inputs'].filter(key => content?.[key]);
+      return lists.length ? { ...content, ...Object.fromEntries(lists.map(key => [key, content[key].map(value => ('card' in value ? { ...value, card: name(value.card) } : value))])) } : content;
     },
     recipeError(error) {
       return error.response?.data?.message || this.$t('That change could not be saved. Please try again.');
@@ -2182,6 +2383,9 @@ export default {
     },
     cardTitle(card) {
       const type = this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
+      if (card.card_type === 'block_mix' && card.content?.name) {
+        return card.content.name;
+      }
       // A recipe's own name
       if (type?.kind === 'recipe' && card.filters?.recipe?.name) {
         return card.filters.recipe.name;
@@ -2256,6 +2460,12 @@ export default {
       if (!type) {
         return [];
       }
+      if (card?.card_type === 'block_combine') {
+        return this.combineKinds(card);
+      }
+      if (card?.card_type === 'block_mix') {
+        return this.mixKinds(card);
+      }
       const offers = [...(type.outputs || []), ...(type.kind === 'recipe' ? recipeOutputs(card?.filters.recipe, this.cardTypes.recipes) : [])];
       if (type.kind === 'stat') {
         offers.push(type.subject, ...(type.group ? [type.group] : []));
@@ -2288,9 +2498,21 @@ export default {
       const fixed = { hero: 'hero', map: 'game_map', role: 'role' };
       return type && type.kind === 'stat' && fixed[type.subject] && (type.filters || []).includes(fixed[type.subject]) ? type.subject : null;
     },
+    // The kinds a card has a row for each of, all of which an arrow can pass at once
+    offersEvery(card) {
+      const type = this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
+      return ['block_combine', 'block_mix'].includes(card.card_type) || ['stat', 'recipe'].includes(type?.kind) ? this.offers(type, card).filter(kind => LISTS[kind]) : [];
+    },
+    // The kinds a card type can use several of: its rows, or what a recipe's games are of
+    takesEvery(type) {
+      return Object.keys(LISTS).filter(kind => type && (type.subject === kind || type.group === kind || (type.kind === 'recipe' && (type.filters || []).includes(FIXED[kind]))));
+    },
     // What an arrow between two cards could pass
     // A group takes what any card in it does: an arrow into it is one to each of them
-    takesOf(card) {
+    takesOf(card, arrow = null) {
+      if (card?.card_type === 'block_combine') {
+        return this.combineKinds(card, arrow);
+      }
       if (card?.card_type === 'group') {
         return [...new Set(this.cardsIn(card).flatMap(member => this.takes(this.cardTypes.cards[member.card_type])))];
       }
@@ -2312,7 +2534,7 @@ export default {
       if (card.card_type === 'group') {
         return this.cardsIn(card).some(member => this.usesData(member));
       }
-      return !!this.cardTypes.cards[card.card_type] || !!this.cardTypes.items[card.card_type]?.outputs?.length;
+      return !!this.cardTypes.cards[card.card_type] || !!this.cardTypes.items[card.card_type]?.outputs?.length || ['block_combine', 'block_mix'].includes(card.card_type);
     },
     passOptions(arrow) {
       const from = arrow.source.key && this.cardByKey(arrow.source.key);
@@ -2321,7 +2543,14 @@ export default {
         return [];
       }
       const typeOf = card => this.cardTypes.cards[card.card_type] || this.cardTypes.items[card.card_type];
-      const takes = this.takesOf(to);
+      const takes = this.takesOf(to, arrow);
+      if (this.loops(arrow)) {
+        return [];
+      }
+      // Rows and their numbers, all at once
+      if (to.card_type === 'block_mix') {
+        return ['stat', 'recipe'].includes(this.cardTypes.cards[from.card_type]?.kind) ? ['numbers'] : [];
+      }
       // Into the group it's in itself, it would pass on to itself
       if (to.card_type === 'group' && (from.card_type === 'group' || this.groupsOf(from).includes(to))) {
         return [];
@@ -2333,6 +2562,9 @@ export default {
       }
       // A group passes on all its pickers that the card can use
       if (from.card_type === 'group') {
+        if (to.card_type === 'block_combine') {
+          return !this.groupsOf(to).includes(from) && this.listedIn(from).some(kind => takes.includes(kind)) ? ['group'] : [];
+        }
         const compares = this.comparesKind(this.cardTypes.cards[to.card_type]);
         const holds = compares && this.groupMembers(from).some(card => (this.cardTypes.items[card.card_type]?.outputs || []).includes(compares));
         return this.takes(this.cardTypes.cards[to.card_type]).length ? ['group', ...(holds ? ['compare'] : [])] : [];
@@ -2341,7 +2573,11 @@ export default {
       const compares = this.comparesKind(typeOf(to));
       // A player can be who the card is about, or who their games are with
       const friend = takes.includes('friend') && offers.includes('player');
-      return [...offers.filter(kind => takes.includes(kind)), ...(friend ? ['friend'] : []), ...(compares && offers.includes(compares) ? ['compare'] : [])];
+      // A build's own dot passes that build's hero alone
+      const several = to.card_type === 'group' ? this.cardsIn(to).flatMap(member => this.takesEvery(this.cardTypes.cards[member.card_type]))
+        : (to.card_type === 'block_combine' ? takes : this.takesEvery(this.cardTypes.cards[to.card_type]));
+      const every = buildRow(arrow.source.side) === null ? this.offersEvery(from).filter(kind => several.includes(kind)).map(kind => `all_${kind}`) : [];
+      return [...offers.filter(kind => takes.includes(kind)), ...every, ...(friend ? ['friend'] : []), ...(compares && offers.includes(compares) ? ['compare'] : [])];
     },
     publish(card, kind, value) {
       if (JSON.stringify(this.outputs[card.key]?.[kind] ?? null) === JSON.stringify(value ?? null)) {
@@ -2439,10 +2675,94 @@ export default {
       });
       return values;
     },
+    // Combine. The kinds of list a group's or page top's pickers have
+    listedIn(card) {
+      return this.groupMembers(card).flatMap(member => this.cardTypes.items[member.card_type]?.outputs || []).filter(kind => LISTS[kind]);
+    },
+    // The kind of list an arrow into one brings
+    listKind(arrow) {
+      return arrow.pass === 'group' ? this.listedIn(this.cardByKey(arrow.source.key))[0] : [everyKind(arrow.pass), arrow.pass].find(kind => LISTS[kind]);
+    },
+    // Heroes, maps or roles, by the first arrow drawn into it; any of them until then. before: that arrow itself can still be any
+    combineKinds(card, before = null) {
+      const into = this.arrowsTo(card);
+      const at = before ? into.findIndex(arrow => arrow.key === before.key) : -1;
+      const kind = (at === -1 ? into : into.slice(0, at)).map(this.listKind).find(Boolean);
+      return kind ? [kind] : Object.keys(LISTS);
+    },
+    // Mix. Its cards, top left first: { key, title, table }, the table null until the card has loaded
+    mixInputs(card) {
+      return this.mixCards(card).map(from => ({ key: from.key, title: this.cardTitle(from), table: this.outputs[from.key]?.numbers ?? null }));
+    },
+    mixCards(card) {
+      const from = this.arrowsTo(card).filter(arrow => arrow.pass === 'numbers' && !this.loops(arrow)).map(arrow => this.cardByKey(arrow.source.key));
+      return [...new Set(from)].sort((a, b) => a.y - b.y || a.x - b.x);
+    },
+    // What its rows can pass on, as its cards' can
+    mixKinds(card) {
+      return Object.keys(LISTS).filter(kind => this.mixCards(card).some(from => this.offers(this.cardTypes.cards[from.card_type], from).includes(kind)));
+    },
+    // An arrow that would bring a Combine or Mix its own rows back, through whatever it feeds
+    loops({ source, target }) {
+      if (!source.key || !target.key || ![source.key, target.key].some(key => ['block_combine', 'block_mix'].includes(this.cardByKey(key)?.card_type))) {
+        return false;
+      }
+      const found = new Set();
+      const next = [target.key];
+      while (next.length) {
+        const key = next.pop();
+        if (key === source.key) {
+          return true;
+        }
+        if (!found.has(key)) {
+          found.add(key);
+          const card = this.cardByKey(key);
+          next.push(...this.arrowList.filter(arrow => arrow.pass && arrow.source.key === key && arrow.target.key).map(arrow => arrow.target.key),
+            ...(card?.card_type === 'group' ? this.cardsIn(card).map(member => member.key) : []));
+        }
+      }
+      return false;
+    },
+    // { kind, inputs: [{ key, title, values }], items }: its lists, top left first, and what they make. A list not in yet is null,
+    // and so is what they make until all are
+    combined(card) {
+      const { how } = { ...this.cardTypes.items.block_combine.content, ...card.content };
+      const [kind] = this.combineKinds(card);
+      const inputs = this.arrowsTo(card).filter(arrow => this.listKind(arrow) === kind && !this.loops(arrow))
+        .map(arrow => ({ arrow, from: this.cardByKey(arrow.source.key) }))
+        .sort((a, b) => a.from.y - b.from.y || a.from.x - b.from.x)
+        .map(({ arrow, from }) => {
+          const value = arrow.pass === 'group' ? this.groupValues(from).find(entry => entry.kind === kind)?.value : this.sentValue(arrow);
+          return { key: arrow.key, title: (from.card_type === 'group' && from.content?.text) || this.cardTitle(from), values: value == null ? null : [value].flat() };
+        });
+      if (!inputs.length || inputs.some(({ values }) => !values)) {
+        return { kind, inputs, items: null };
+      }
+      const [first, ...others] = inputs.map(({ values }) => values);
+      const items = {
+        all: () => first.filter(item => others.every(list => list.includes(item))),
+        any: () => [first, ...others].flat(),
+        first: () => first.filter(item => !others.some(list => list.includes(item))),
+      }[how]();
+      return { kind, inputs, items: [...new Set(items)] };
+    },
+    // How many rows an arrow is passing, and how many there are; null while its card has none ready
+    everyCount(arrow) {
+      const [list, card] = [this.outputs[arrow.source.key]?.[arrow.pass], this.cardByKey(arrow.target.key)];
+      const type = this.cardTypes.cards[card?.card_type];
+      const kind = everyKind(arrow.pass);
+      return list ? { sent: type && (type.subject === kind || type.group === kind) ? Math.min(list.length, this.subjectLimit(type)) : list.length, of: list.length } : null;
+    },
+    // What one card's arrow is passing. From a build's own dot, that build, or its hero alone
+    sentValue(arrow) {
+      const from = this.outputs[arrow.source.key];
+      const row = ['build', 'hero'].includes(arrow.pass) ? buildRow(arrow.source.side) : null;
+      return row === null ? from?.[arrow.pass] : (arrow.pass === 'hero' ? from?.builds?.[row]?.hero : from?.builds?.[row]);
+    },
     // The kinds an arrow out of a group is passing to its card
     groupPasses(arrow) {
       const [group, card] = [this.cardByKey(arrow.source.key), this.cardByKey(arrow.target.key)];
-      const takes = this.takesOf(card);
+      const takes = this.takesOf(card, arrow);
       return group?.card_type === 'group' || this.picksSeveral(group) ? this.groupValues(group).map(({ kind }) => kind).filter(kind => takes.includes(kind)) : [];
     },
     // The heroes a compare arrow out of a group adds as rows
@@ -2463,11 +2783,10 @@ export default {
         return filters;
       }
       const takes = this.takes(type);
-      const lists = { hero: 'heroes', map: 'maps', role: 'roles' };
       let compared = null;
       const pass = arrow => {
         // A group's arrow only gives a card what it takes
-        if (arrow.target.key === card.key || takes.includes(arrow.pass)) {
+        if (arrow.target.key === card.key || takes.includes(everyKind(arrow.pass) || arrow.pass)) {
           if (arrow.pass === 'compare') {
             // Each compare arrow a row, in place of the card's own rows
             const kind = this.comparesKind(type);
@@ -2485,13 +2804,13 @@ export default {
             }
             return;
           }
+          const value = this.sentValue(arrow);
           const from = this.outputs[arrow.source.key];
-          const row = ['build', 'hero'].includes(arrow.pass) ? buildRow(arrow.source.side) : null;
-          // A recipe's builds can pass their hero alone
-          const value = row === null ? from?.[arrow.pass] : (arrow.pass === 'hero' ? from?.builds?.[row]?.hero : from?.builds?.[row]);
-          if (value != null) {
+          if (value != null && everyKind(arrow.pass)) {
+            this.fillEvery(type, filters, everyKind(arrow.pass), value);
+          } else if (value != null) {
             this.fill(type, filters, arrow.pass, value);
-          } else if (row !== null && from?.builds?.[0]?.hero) {
+          } else if (buildRow(arrow.source.side) !== null && ['build', 'hero'].includes(arrow.pass) && from?.builds?.[0]?.hero) {
             // Fewer builds than that for this hero: the hero alone
             this.fill(type, filters, 'hero', from.builds[0].hero);
           }
@@ -2507,7 +2826,8 @@ export default {
       });
       delete filters.nth;
       if (compared) {
-        filters[lists[this.comparesKind(type)]] = compared.slice(0, this.subjectLimit(type));
+        this.filled(filters, this.comparesKind(type));
+        filters[LISTS[this.comparesKind(type)]] = compared.slice(0, this.subjectLimit(type));
       }
       // Its player as a page's top has it, from the first pick in a bigger group: Single Match has no top of its own
       if (type.latest_match && !filters.players?.length) {
@@ -2536,13 +2856,37 @@ export default {
       this.fill(type, filters, kind, value);
       // Matchups: the first hero is the one it's about, the others its rows
       if (kind === this.comparesKind(type) && value.length > 1) {
-        filters[{ hero: 'heroes', map: 'maps', role: 'roles' }[kind]] = value.slice(1, this.subjectLimit(type) + 1);
+        filters[LISTS[kind]] = value.slice(1, this.subjectLimit(type) + 1);
+      }
+    },
+    // Every row of a linked card: a row each, as many as it takes, or all of a recipe's games
+    fillEvery(type, filters, kind, value) {
+      if (!this.takesEvery(type).includes(kind)) {
+        return;
+      }
+      this.filled(filters, kind);
+      if (!value.length) {
+        // Not left to pass for all of them: the card says so instead (DashboardCardNode)
+        filters.nothing = [...(filters.nothing || []), kind];
+      } else if (type.subject === kind || type.group === kind) {
+        filters[LISTS[kind]] = value.slice(0, this.subjectLimit(type));
+      } else {
+        filters[FIXED[kind]] = value.length === 1 ? value[0] : [...value];
+      }
+    },
+    // It has one of these now, whatever an arrow before had none of
+    filled(filters, kind) {
+      const nothing = (filters.nothing || []).filter(other => other !== kind);
+      delete filters.nothing;
+      if (nothing.length) {
+        filters.nothing = nothing;
       }
     },
     // A hero, map, role, player or build into a card's filters, where that card type takes it
     fill(type, filters, kind, value) {
-      const lists = { hero: 'heroes', map: 'maps', role: 'roles' };
-      const fixed = { hero: 'hero', map: 'game_map', role: 'role' };
+      if (LISTS[kind]) {
+        this.filled(filters, kind);
+      }
       if (kind === 'build') {
         filters.build = value.talents;
         if (value.hero) {
@@ -2583,12 +2927,12 @@ export default {
         } else if ((type.filters || []).includes('player')) {
           filters.player = [value].flat()[0];
         }
-      } else if ((type.filters || []).includes(fixed[kind])) {
+      } else if ((type.filters || []).includes(FIXED[kind])) {
         // Before the rows: a Matchups card's hero is the one its rows are matched with
-        filters[fixed[kind]] = Array.isArray(value) ? value[0] : value;
+        filters[FIXED[kind]] = Array.isArray(value) ? value[0] : value;
       } else if (type.subject === kind || type.group === kind) {
         // The Map and Role Pickers send several: a row each, or the first for a card about one
-        filters[lists[kind]] = (Array.isArray(value) ? value : [value]).slice(0, this.subjectLimit(type));
+        filters[LISTS[kind]] = (Array.isArray(value) ? value : [value]).slice(0, this.subjectLimit(type));
       }
     },
     // Blueprints: a ready-made workflow's cards and arrows, laid out from the middle of the view, filled with the hero
@@ -2751,6 +3095,12 @@ export default {
     },
     joinCards(source, target, style = {}) {
       target = cardEnd(target);
+      if (this.cardByKey(target.key)?.card_type === 'spacer') {
+        target = { ...target, side: this.spacerSide(target.key, source) };
+      }
+      if (this.isSpacer(source) || this.isSpacer(target)) {
+        style = { ...style, dashed: true, heads: 'none', color: 'soft' };
+      }
       // A card shows one build, so another from the same list takes the place of the one it has
       const build = this.arrowList.find(arrow => arrow.pass === 'build' && arrow.source.key === source.key && arrow.target.key === target.key);
       if (build && build.source.side !== source.side && (buildRow(build.source.side) !== null || buildRow(source.side) !== null)) {
@@ -2769,6 +3119,17 @@ export default {
       }
       this.record();
       this.createArrow(source, target, style);
+    },
+    isSpacer(end) {
+      return this.cardByKey(end.key)?.card_type === 'spacer';
+    },
+    // Which side of a spacer an arrow drawn to it goes on: from a card's bottom it's above it, from its top below
+    spacerSide(key, from) {
+      if (['top', 'bottom'].includes(from.side)) {
+        return from.side === 'bottom' ? 'top' : 'bottom';
+      }
+      const [spacer, card] = [key, from.key].map(end => this.rect(this.cardByKey(end)));
+      return spacer && card && card.centreY > spacer.centreY ? 'bottom' : 'top';
     },
     // Another arrow from the same card, drawn from a point on this one to the side of a card nearest the pointer
     branchArrow(arrow, at, key, pointer) {
@@ -2878,11 +3239,16 @@ export default {
       const arrow = { id: null, key: `new-arrow-${++this.tempCount}`, source, target, label: null, pass: null, style: { ...this.cardTypes.arrows.style, ...style }, pending: true };
       // Between two cards with one thing in common to pass (a hero, a build...), the arrow passes it;
       // not what another arrow between the two passes already
-      const options = this.passOptions(arrow).filter(kind => !this.arrowList.some(other => other.source.key === source.key && other.target.key === target.key && other.pass === kind))
+      const open = this.passOptions(arrow).filter(kind => !this.arrowList.some(other => other.source.key === source.key && other.target.key === target.key && other.pass === kind));
+      // Every row to or from a Combine, or from a Mix; between two cards that's picked on the arrow
+      const every = [source, target].some(end => ['block_combine', 'block_mix'].includes(this.cardByKey(end.key)?.card_type)) ? open.filter(everyKind) : [];
+      const options = open.filter(kind => !everyKind(kind))
         // A friend is picked on the arrow, or by a second one between the two
         .filter((kind, index, all) => kind !== 'friend' || all.length === 1);
       const compares = options.includes('compare') && this.comparesKind(this.cardTypes.cards[this.cardByKey(target.key)?.card_type]);
-      if (compares) {
+      if (every.length === 1) {
+        [arrow.pass] = every;
+      } else if (compares) {
         // The first hero arrow into a Matchups card is its hero; the ones after, rows to compare
         const card = this.cardByKey(target.key);
         const home = this.groupOf(card);
@@ -3023,6 +3389,7 @@ export default {
         return;
       }
       this.lastRecord = { tag, at: now };
+      this.settle();
       this.undoStack.push(this.snapshot());
       if (this.undoStack.length > 100) {
         this.undoStack.shift();
@@ -3251,6 +3618,7 @@ export default {
   z-index: -1 !important;
 }
 /* Moved down by a page's top: the room above it is the top's, to click */
+.dashboard-canvas .vue-flow__node:has(> .dashboard-spacer-off),
 .dashboard-canvas .vue-flow__node:has(> .dashboard-pushed) {
   pointer-events: none !important;
 }

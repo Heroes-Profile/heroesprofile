@@ -25,6 +25,8 @@ class CreateBattlenetDashboardBoardsTable extends Migration
             $table->json('home')->nullable();
             // Named views: [{ id, name, x, y, zoom }]
             $table->json('spots')->nullable();
+            // How to use the board, step by step: [{ text, cards }], cards by id
+            $table->json('instructions')->nullable();
             // The read-only share link's token; null when not shared
             $table->string('share_token', 64)->nullable();
             $table->dateTime('created_at')->nullable();

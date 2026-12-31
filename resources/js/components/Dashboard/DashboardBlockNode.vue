@@ -77,42 +77,36 @@
     </div>
 
     <!-- Pickers: a hero, player, timeframes, game types, maps or roles that every arrow out of this block passes on; picked any time, not only in Customize -->
-    <panel-box v-if="kind === 'block_hero'" class="page-piece" :style="fitted" :title="$t('Hero')">
-      <!-- The portrait is as tall as the dropdown, so this picker is as tall as the others -->
-      <div class="nodrag nopan nowheel flex items-center gap-3">
-        <hero-image-wrapper v-if="heroRow" class="shrink-0" :hero="heroRow"></hero-image-wrapper>
-        <single-select-filter text="Hero" :compact="true" :hidelabel="true" :values="heroOptions" :default-value="content.hero || ''" @input-changed="pickHero($event.value)"></single-select-filter>
-      </div>
+    <panel-box v-if="pickerTitle" class="page-piece" :style="fitted" :title="$t(pickerTitle)">
+      <dashboard-picker-input class="nodrag nopan nowheel" :card="card"></dashboard-picker-input>
     </panel-box>
-    <panel-box v-else-if="kind === 'block_player'" class="page-piece" :style="fitted" :title="$t('Player')">
-      <div class="nodrag nopan flex flex-col gap-3">
-        <span v-if="content.player" class="font-semibold text-white">{{ content.player.battletag }} <span class="text-subtext">({{ regionsmap[content.player.region] }})</span></span>
-        <dashboard-player-search @pick="set({ player: $event })"></dashboard-player-search>
+
+    <!-- Several lists in, one out -->
+    <panel-box v-else-if="combination" :title="$t('Combine')" class="page-piece" :style="fitted">
+      <div class="nodrag nopan flex flex-col gap-4">
+        <tab-button class="self-start" :tabs="howTabs" :overridedefaultside="content.how" small dark @tab-click="set({ how: $event })"></tab-button>
+        <ol v-if="combination.inputs.length" class="flex flex-col gap-1 text-sm text-subtext">
+          <li v-for="(input, index) in combination.inputs" :key="input.key"><span class="font-semibold text-white">{{ index + 1 }}.</span> {{ input.title }} ({{ input.values ? input.values.length : $t('Waiting') }})</li>
+        </ol>
+        <p v-else class="text-subtext">{{ $t('Draw two or more arrows into it, from cards with heroes, maps or roles.') }}</p>
+        <div v-if="combination.items && combination.items.length" class="flex flex-wrap gap-2">
+          <component
+            :is="passing ? 'button' : 'span'"
+            v-for="item in combination.items"
+            :key="item"
+            :type="passing ? 'button' : null"
+            :class="['px-3 py-2 rounded-control bg-surface-2 font-semibold text-white', passing ? 'hover:brightness-125' : '', passing && item === combinePicked ? 'outline outline-2 outline-teal' : '']"
+            @click="passing && (picked = item)"
+          >
+            <dashboard-recipe-key :group="combination.kind" :value="item" :text="combination.kind === 'map' ? $mapName(item) : $t(item)" :hero="heroNamed(item)"></dashboard-recipe-key>
+          </component>
+        </div>
+        <p v-else-if="combination.items" class="text-subtext">{{ $t(noneTexts[content.how]) }}</p>
       </div>
     </panel-box>
 
-    <panel-box v-else-if="kind === 'block_timeframe'" class="page-piece" :style="fitted" :title="$t('Timeframes')">
-      <div class="nodrag nopan nowheel">
-        <dashboard-timeframes :timeframe="content.timeframe" :type="content.timeframe_type" :hidelabel="true" :on-close="true" @change="set($event)"></dashboard-timeframes>
-      </div>
-    </panel-box>
-    <panel-box v-else-if="listPicker" :title="$t(listPicker.text)">
-      <div class="nodrag nopan nowheel">
-        <!-- Kept once the list closes, not at every tick, as the Timeframe Picker -->
-        <multi-select-filter
-          :text="listPicker.text"
-          :compact="true"
-          :hidelabel="true"
-          :nosearch="listPicker.values.length < 10"
-          :values="listPicker.values"
-          :default-value="content[listPicker.key]"
-          :trackclosure="true"
-          @input-changed="pickFromList($event.value)"
-          @dropdown-opened="listOpen = true"
-          @dropdown-closed="listOpen = false; saveList()"
-        ></multi-select-filter>
-      </div>
-    </panel-box>
+    <!-- Several cards' numbers in one table or chart -->
+    <dashboard-mix v-else-if="kind === 'block_mix'" class="page-piece" :style="fitted" :card="card" :content="content" @change="set($event)"></dashboard-mix>
 
     <!-- The top of the site's player pages, their own heading and filters: whoever's picked and the filters go to the cards its arrows feed -->
     <div v-else-if="kind === 'block_player_top'" class="dashboard-page-top page-piece" :style="fitted">
@@ -248,6 +242,7 @@
 <script>
 import { Handle } from '@vue-flow/core';
 import { globalPageProps } from '../../utils/globalPageProps';
+import { LIST_PICKERS } from '../../utils/pickers';
 
 // A web address or a page of this site, nothing else (no javascript: links)
 const SAFE_LINK = /^(https?:\/\/|\/)/i;
@@ -281,9 +276,15 @@ export default {
       // The page top's player search, over its name
       changing: false,
       patreon: false,
-      // A list picker's ticks while its list is open
-      listOpen: false,
-      ticks: null,
+      // The one clicked in a Combine
+      picked: null,
+      inView: false,
+      howTabs: [
+        { key: 'all', text: 'In all' },
+        { key: 'any', text: 'In any' },
+        { key: 'first', text: 'Only in the first' },
+      ],
+      noneTexts: { all: 'Nothing is in all of them.', any: 'All of them are empty.', first: 'Everything in the first is in the others too.' },
       field: 'nodrag nopan nowheel w-full rounded !bg-surface-3 px-2 py-1.5 text-white placeholder:text-subtext focus:outline-none',
       tool: 'nodrag text-subtext hover:text-white px-2 py-1 text-sm font-semibold disabled:opacity-40',
       colorTabs: [
@@ -335,19 +336,35 @@ export default {
     activeTabData() {
       return this.tabs[Math.min(this.activeTab, this.tabs.length - 1)] || null;
     },
-    // The pickers that are one list to tick: their content's key, and what they pass on
+    // The pickers that are one list to tick
     listPicker() {
-      return {
-        block_game_type: { key: 'game_type', pass: 'game_type', text: 'Game Type', values: this.dashboardFilters.game_types_full },
-        block_map: { key: 'maps', pass: 'map', text: 'Maps', values: this.dashboardFilters.game_maps.map(map => ({ code: map.name, name: map.label || map.name })) },
-        block_role: { key: 'roles', pass: 'role', text: 'Roles', values: this.dashboardFilters.role.map(role => ({ code: role.code, name: role.name })) },
-      }[this.kind] || null;
+      return LIST_PICKERS[this.kind] || null;
     },
-    heroOptions() {
-      return this.dashboardFilters.heroes.map(hero => ({ code: hero.name, name: hero.label || hero.name }));
+    pickerTitle() {
+      return { block_hero: 'Hero', block_player: 'Player', block_timeframe: 'Timeframes' }[this.kind] || this.listPicker?.text || null;
     },
-    heroRow() {
-      return this.content.hero ? (this.dashboardPageDefaults.heroes || []).find(hero => hero.name === this.content.hero) || null : null;
+    combination() {
+      return this.kind === 'block_combine' ? this.canvas.combined(this.card) : null;
+    },
+    // The first until another's clicked, or once that one's gone
+    combinePicked() {
+      const items = this.combination?.items || [];
+      return items.includes(this.picked) ? this.picked : items[0] ?? null;
+    },
+    passing() {
+      return !this.canvas.editing && this.canvas.hasOutbound(this.card.key);
+    },
+    // What's in it comes from other cards
+    gathers() {
+      return ['block_combine', 'block_mix'].includes(this.kind);
+    },
+    // Seen and readable, so the cards it takes from load
+    reads() {
+      return this.gathers && this.inView && this.canvas.placed && this.canvas.readable(this.card);
+    },
+    // As text: the same list again is nothing new
+    combineText() {
+      return this.combination && JSON.stringify([this.combination.kind, this.combination.items, this.combinePicked]);
     },
     // A feature card's buttons that have text
     shownButtons() {
@@ -451,6 +468,21 @@ export default {
       },
       immediate: true,
     },
+    combineText: {
+      handler(text) {
+        if (text) {
+          const [kind, items, picked] = JSON.parse(text);
+          ['hero', 'map', 'role'].forEach(each => {
+            this.canvas.publish(this.card, each, each === kind ? picked : null);
+            this.canvas.publish(this.card, `all_${each}`, each === kind ? items : null);
+          });
+        }
+      },
+      immediate: true,
+    },
+    reads(reads) {
+      this.canvas.setActive(this.card.key, reads);
+    },
     globalPass: {
       handler(pass) {
         Object.entries(pass || {}).forEach(([kind, value]) => this.canvas.publish(this.card, kind, value));
@@ -513,6 +545,13 @@ export default {
     },
   },
   mounted() {
+    if (this.gathers) {
+      this.nearObserver = new IntersectionObserver(entries => {
+        this.inView = entries[entries.length - 1].isIntersecting;
+      }, { root: this.$el.closest('.vue-flow__viewport'), rootMargin: '200px' });
+      this.nearObserver.observe(this.$el);
+      return;
+    }
     if (this.kind !== 'block_global_top') {
       return;
     }
@@ -526,8 +565,14 @@ export default {
   },
   beforeUnmount() {
     this.nearObserver?.disconnect();
+    if (this.reads) {
+      this.canvas.setActive(this.card.key, false);
+    }
   },
   methods: {
+    heroNamed(name) {
+      return (this.dashboardPageDefaults.heroes || []).find(hero => hero.name === name) || null;
+    },
     // Matchup Talents' heroes are picked in its card, and its top has nothing of them
     globalText() {
       return JSON.stringify([this.content.query || '', this.globalPage?.pair ? null : this.content.hero || null]);
@@ -543,19 +588,6 @@ export default {
     openSearch() {
       this.searchOpen = true;
       this.$nextTick(() => this.$refs.playerSearch?.$refs.input?.focus());
-    },
-    pickFromList(ticks) {
-      this.ticks = [...ticks];
-      if (!this.listOpen) {
-        this.saveList();
-      }
-    },
-    saveList() {
-      const { key } = this.listPicker;
-      if (this.ticks && JSON.stringify(this.ticks) !== JSON.stringify(this.content[key])) {
-        this.set({ [key]: this.ticks });
-      }
-      this.ticks = null;
     },
     set(patch) {
       this.canvas.setContent(this.card, patch);
@@ -598,9 +630,6 @@ export default {
       this.patreon = false;
       const flair = await this.dashboardFetch('/api/v2/dashboard/flair', { blizz_id: player.blizz_id, region: player.region }).catch(() => null);
       this.patreon = !!flair?.patreon && player.blizz_id === this.player?.blizz_id;
-    },
-    pickHero(hero) {
-      this.set({ hero: hero || '' });
     },
     setLink(href) {
       this.linkError = href !== '' && !SAFE_LINK.test(href);
