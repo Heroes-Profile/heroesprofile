@@ -298,18 +298,20 @@
           <p class="mb-2">
             <strong>Live match assistance.</strong>
             You may not use Heroes Profile data, or anything derived from it, in a tool or feature
-            that reads a match while it is being played and tells a player what is happening or
-            what to do. That includes timers for mercenary camps, objectives or abilities, enemy
-            tracking, and advice on where to go, when to fight or when to retreat. You also may
-            not use it to train, tune or test a model or system that does this, even if our data
-            is not used during the match itself. You may not use our data to identify the players
-            in a draft, or to show information about them, before the loading screen.
+            that uses information from a match in progress to tell the person playing what to do
+            or how to play. That includes timers for mercenary camps, objectives or abilities,
+            enemy tracking, and advice on where to go, when to fight or when to retreat. You also
+            may not use it to train, tune or test a model or system that does this, even if our
+            data is not used during the match itself. You may not use our data to identify the
+            players in a draft, or to show information about them, before the loading screen.
           </p>
           <p>
             This restriction covers our data only. What you build with data from other sources is
-            up to you, as long as ours is kept out of it. Hero and map suggestions during draft,
-            player lookups from the loading screen on, reference information such as talent
-            builds, and analysis after the match are allowed.
+            up to you, as long as ours is kept out of it. It also does not cover hero and map
+            suggestions during draft, player lookups from the loading screen on, reference
+            information such as talent builds, analysis after the match, or showing a match to a
+            stream's viewers, such as which talents have been chosen. Reading the game to find out
+            which heroes, players and map are in the match, in order to show these, is fine.
           </p>
         </li>
         <li>Don't bully or harass others with our data.</li>
