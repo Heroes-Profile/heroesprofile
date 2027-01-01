@@ -17,6 +17,7 @@
         <ul class="text-sm list-disc list-inside space-y-1">
           <li>{{ $t('What data you are pulling and how frequently') }}</li>
           <li>{{ $t('How your app, bot, overlay or other tool works in real time') }}</li>
+          <li>{{ $t('Whether it reads the game while a draft or match is in progress, and which parts use our data') }}</li>
           <li>{{ $t('Expected request volume and scale') }}</li>
           <li>{{ $t('A quick workflow diagram or step-by-step flow from start to finish') }}</li>
           <li>{{ $t('How your project differs from Heroes Profile, and what it does that Heroes Profile doesn\'t') }}</li>
@@ -65,6 +66,7 @@ What data I am pulling and how frequently:
 How my app/bot/overlay/tool works in real time:
 [Describe how data is consumed and shown to users in your workflow]
 [Any user interactions or automation behavior]
+[Does it read the game (screen, memory, files) while a draft or match is in progress? If so, what does it do with that, and which parts use Heroes Profile data, including for training models?]
 
 Expected request volume / scale:
 [Estimated requests per minute/hour/day]

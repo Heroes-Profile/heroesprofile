@@ -5,7 +5,8 @@
     <div class="shrink-0">
       <slot name="heading"></slot>
     </div>
-    <div class="w-full min-w-0">
+    <!-- nodrag and so on: on the dashboard's board, its filters aren't for moving it -->
+    <div class="w-full min-w-0 nodrag nopan nowheel">
       <slot></slot>
     </div>
   </div>

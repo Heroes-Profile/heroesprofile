@@ -1,10 +1,10 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Hero" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Hero" />
 
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
     <!-- As Global Talents: the heading with the filters beside it -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading scope="Global" heading="Hero Stats" subheading="Tier List and Win Rates">
           <template v-if="isSLRank" #headingInfo>
@@ -18,7 +18,7 @@
         </page-heading>
       </template>
       <filters 
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :onFilter="filterData" 
         :filters="filters" 
         :timeframetypeinput="timeframetype"
@@ -322,13 +322,17 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import Cookies from 'js-cookie';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 import { formatStat } from '../../../utils/translate';
+import globalPage from '../../../utils/globalPage';
+
 export default {
   name: 'GlobalHeroStats',
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -359,7 +363,7 @@ export default {
         return [27, 10, 18, 11, 25];
       })(),
       loadError: null,
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
       isLoading: false,
     	infoText: "Hero win rates based on differing increments, stat types, game type, or rank. Click on a Hero to see detailed information. On the chart, bubble size is a combination of Win Rate, Pick Rate, and Ban Rate",
       sortKey: '',
@@ -416,15 +420,7 @@ export default {
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
-    this.timeframe = this.defaulttimeframe;
-    this.timeframetype = this.defaulttimeframetype;
-    this.talentbuildtype = this.defaultbuildtype;
-
-
-    if(this.urlparameters){
-      this.setURLParameters();
-    }
+    this.startFilters();
 
   	this.getData();
   },
@@ -656,6 +652,27 @@ export default {
     },
   },
   methods: {
+    startFilters() {
+      this.gametype = this.gametypedefault;
+      this.timeframe = this.defaulttimeframe;
+      this.timeframetype = this.defaulttimeframetype;
+      this.talentbuildtype = this.defaultbuildtype;
+
+      if(this.urlparameters){
+        this.setURLParameters();
+      }
+    },
+    // After Filter: what was opened and sorted goes with the old numbers
+    reload() {
+      this.talentbuilddata = {};
+      this.toggletalentbuilds = {};
+      this.loadingStates = {};
+      this.buildGeneration++;
+      this.sortKey = '';
+      this.sortDir = 'desc';
+      this.data = null;
+      this.getData();
+    },
     formatStat,
     setBanPhases(on) {
       if (this.banPhases === on) {
@@ -676,6 +693,9 @@ export default {
       }
     },
   	async getData(){
+      if (this.noLoad) {
+        return;
+      }
   	  this.loadError = null;
       this.loadError = null;
       this.isLoading = true;
@@ -689,7 +709,7 @@ export default {
       try{
         this.data = [];
 
-        const response = await this.$globalAsyncPost("/api/v1/global/hero", {
+        const response = await this.pagePost("/api/v1/global/hero", {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
@@ -742,7 +762,7 @@ export default {
 
       try{
         this.loadingStates[hero] = true;
-        const response = await this.$globalAsyncPost("/api/v1/global/talents/build", {
+        const response = await this.pagePost("/api/v1/global/talents/build", {
           hero: hero,
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
@@ -814,20 +834,10 @@ export default {
       this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
       this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
 
-      this.talentbuilddata = {};
-      this.toggletalentbuilds = {};
-      this.loadingStates = {};
-      this.buildGeneration++;
-      this.sortKey = '';
-      this.sortDir = 'desc';
-
       const currentUrl = window.location.href;
       let currentPath = window.location.pathname;
-      history.pushState(null, null, `${currentPath}${this.queryString}`);
-   
-      this.data = null;
-
-      this.getData();
+      this.pageUrl(`${currentPath}${this.queryString}`);
+      this.reload();
     },
     // The chooser closed: fetch the stats ticked since, or just drop the unticked ones
     // A click sorts by the column, a second reverses it, and a third goes back to the default order (as the Talents grid)

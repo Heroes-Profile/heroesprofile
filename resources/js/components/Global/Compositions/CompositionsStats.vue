@@ -1,9 +1,9 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Compositions" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Compositions" />
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
     <!-- As Hero Stats: the heading with the filters beside it -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading scope="Global" heading="Composition Stats" subheading="All players">
           <template v-if="isSLRank" #headingInfo>
@@ -19,7 +19,7 @@
       <filters
         :onFilter="filterData"
         :filters="filters"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
 
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
@@ -271,11 +271,15 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../utils/scaleTable';
+import globalPage from '../../../utils/globalPage';
+
   export default {
   name: 'CompositionsStats',
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -295,7 +299,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
   data(){
     return {
       loadError: null,
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
       infoText: "Composition stats based on differing increments, stat types, game type, or Rank. Click on a Composition to see detailed composition information.",
       sortKey: '',
       sortDir: 'desc',
@@ -326,13 +330,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
-    this.timeframe = this.defaulttimeframe;
-    this.timeframetype = this.defaulttimeframetype;
-
-    if(this.urlparameters){
-      this.setURLParameters();
-    }
+    this.startFilters();
     this.getData();
   },
   mounted() {
@@ -425,7 +423,24 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
   watch: {
   },
   methods: {
+    startFilters() {
+      this.gametype = this.gametypedefault;
+      this.timeframe = this.defaulttimeframe;
+      this.timeframetype = this.defaulttimeframetype;
+
+      if(this.urlparameters){
+        this.setURLParameters();
+      }
+    },
+    reload() {
+      this.loadingStates = {};
+      this.compositiondata = null;
+      this.getData();
+    },
     async getData(){
+      if (this.noLoad) {
+        return;
+      }
       this.loadError = null;
       this.isLoading = true;
 
@@ -436,7 +451,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$globalAsyncPost("/api/v1/global/compositions", {
+        const response = await this.pagePost("/api/v1/global/compositions", {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
@@ -491,7 +506,7 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       }
       try{
         this.loadingStates[compositionid] = true;
-        const response = await this.$globalAsyncPost("/api/v1/global/compositions/heroes", {
+        const response = await this.pagePost("/api/v1/global/compositions/heroes", {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
@@ -550,7 +565,6 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
       this.groupsize = filteredData.multi["Group Size"] ? Array.from(filteredData.multi["Group Size"]) : [];
       this.ranksource = filteredData.single["Rank Source"] ? filteredData.single["Rank Source"] : 'hp';
       this.slrank = this.isSLRank && filteredData.multi["SL Rank"] ? Array.from(filteredData.multi["SL Rank"]) : null;
-      this.loadingStates = {};
 
       let queryString = `?timeframe_type=${this.timeframetype}`;
       queryString += `&timeframe=${this.timeframe}`;
@@ -608,11 +622,8 @@ import { scaleTableToFit } from '../../../utils/scaleTable';
 
       const currentUrl = window.location.href;
       let currentPath = window.location.pathname;
-      history.pushState(null, null, `${currentPath}${queryString}`);
-
-
-      this.compositiondata = null;
-      this.getData();
+      this.pageUrl(`${currentPath}${queryString}`);
+      this.reload();
     },
     sortTable(key) {
       if (key === this.sortKey) {

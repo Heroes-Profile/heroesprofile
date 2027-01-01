@@ -219,13 +219,13 @@ app.config.globalProperties.$loadMatchDetails = async function (games, blizzid, 
   }
 };
 
-// Bar colour for a win rate: red under 45%, yellow under 50%, teal from 50%.
-app.config.globalProperties.$winRateColor = function (winRate) {
+// Bar colour for a win rate: red under 45%, yellow under 50%, teal from 50%. Another rate gives its own two.
+app.config.globalProperties.$winRateColor = function (winRate, [low, middle] = [45, 50]) {
   const value = Number(winRate);
-  if (value < 45) {
+  if (value < low) {
     return 'red';
   }
-  return value < 50 ? 'yellow' : 'teal';
+  return value < middle ? 'yellow' : 'teal';
 };
 
 // A filter page's choices into its URL, so a reload or a shared link opens the same filters. Empty values are left

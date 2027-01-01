@@ -5,13 +5,13 @@
         "talentData": {
             "1": [
                 {
-                    "win_rate": 62.5,
-                    "wins": 25,
-                    "losses": 15,
+                    "win_rate": 52.54,
+                    "wins": 31,
+                    "losses": 28,
                     "sort": "2",
                     "level": 1,
-                    "popularity": 93.02,
-                    "games_played": 40,
+                    "popularity": 95.16,
+                    "games_played": 59,
                     "talentInfo": {
                         "talent_id": 407,
                         "hero_name": "Deckard",
@@ -41,7 +41,7 @@
                     "losses": 3,
                     "sort": "1",
                     "level": 1,
-                    "popularity": 6.98,
+                    "popularity": 4.84,
                     "games_played": 3,
                     "talentInfo": {
                         "talent_id": 420,
@@ -69,13 +69,13 @@
             ],
             "4": [
                 {
-                    "win_rate": 58.54,
-                    "wins": 24,
-                    "losses": 17,
+                    "win_rate": 50,
+                    "wins": 30,
+                    "losses": 30,
                     "sort": "3",
                     "level": 4,
-                    "popularity": 95.35,
-                    "games_played": 41,
+                    "popularity": 96.77,
+                    "games_played": 60,
                     "talentInfo": {
                         "talent_id": 417,
                         "hero_name": "Deckard",
@@ -105,7 +105,7 @@
                     "losses": 1,
                     "sort": "2",
                     "level": 4,
-                    "popularity": 4.65,
+                    "popularity": 3.23,
                     "games_played": 2,
                     "talentInfo": {
                         "talent_id": 415,
@@ -133,13 +133,13 @@
             ],
             "7": [
                 {
-                    "win_rate": 60.98,
-                    "wins": 25,
-                    "losses": 16,
+                    "win_rate": 51.67,
+                    "wins": 31,
+                    "losses": 29,
                     "sort": "2",
                     "level": 7,
-                    "popularity": 95.35,
-                    "games_played": 41,
+                    "popularity": 96.77,
+                    "games_played": 60,
                     "talentInfo": {
                         "talent_id": 409,
                         "hero_name": "Deckard",
@@ -169,7 +169,7 @@
                     "losses": 2,
                     "sort": "1",
                     "level": 7,
-                    "popularity": 4.65,
+                    "popularity": 3.23,
                     "games_played": 2,
                     "talentInfo": {
                         "talent_id": 405,
@@ -197,13 +197,13 @@
             ],
             "10": [
                 {
-                    "win_rate": 64.1,
-                    "wins": 25,
-                    "losses": 14,
+                    "win_rate": 53.45,
+                    "wins": 31,
+                    "losses": 27,
                     "sort": "1",
                     "level": 10,
-                    "popularity": 90.7,
-                    "games_played": 39,
+                    "popularity": 93.55,
+                    "games_played": 58,
                     "talentInfo": {
                         "talent_id": 422,
                         "hero_name": "Deckard",
@@ -233,7 +233,7 @@
                     "losses": 4,
                     "sort": "2",
                     "level": 10,
-                    "popularity": 9.3,
+                    "popularity": 6.45,
                     "games_played": 4,
                     "talentInfo": {
                         "talent_id": 410,
@@ -261,13 +261,13 @@
             ],
             "13": [
                 {
-                    "win_rate": 60,
-                    "wins": 24,
-                    "losses": 16,
+                    "win_rate": 51.72,
+                    "wins": 30,
+                    "losses": 28,
                     "sort": "1",
                     "level": 13,
-                    "popularity": 95.24,
-                    "games_played": 40,
+                    "popularity": 96.67,
+                    "games_played": 58,
                     "talentInfo": {
                         "talent_id": 423,
                         "hero_name": "Deckard",
@@ -297,7 +297,7 @@
                     "losses": 0,
                     "sort": "2",
                     "level": 13,
-                    "popularity": 2.38,
+                    "popularity": 1.67,
                     "games_played": 1,
                     "talentInfo": {
                         "talent_id": 413,
@@ -328,7 +328,7 @@
                     "losses": 1,
                     "sort": "3",
                     "level": 13,
-                    "popularity": 2.38,
+                    "popularity": 1.67,
                     "games_played": 1,
                     "talentInfo": {
                         "talent_id": 403,
@@ -361,7 +361,7 @@
                     "losses": 1,
                     "sort": "3",
                     "level": 16,
-                    "popularity": 7.32,
+                    "popularity": 5.17,
                     "games_played": 3,
                     "talentInfo": {
                         "talent_id": 408,
@@ -387,13 +387,13 @@
                     }
                 },
                 {
-                    "win_rate": 65.71,
-                    "wins": 23,
-                    "losses": 12,
+                    "win_rate": 55.77,
+                    "wins": 29,
+                    "losses": 23,
                     "sort": "2",
                     "level": 16,
-                    "popularity": 85.37,
-                    "games_played": 35,
+                    "popularity": 89.66,
+                    "games_played": 52,
                     "talentInfo": {
                         "talent_id": 418,
                         "hero_name": "Deckard",
@@ -423,7 +423,7 @@
                     "losses": 3,
                     "sort": "1",
                     "level": 16,
-                    "popularity": 7.32,
+                    "popularity": 5.17,
                     "games_played": 3,
                     "talentInfo": {
                         "talent_id": 421,
@@ -451,13 +451,13 @@
             ],
             "20": [
                 {
-                    "win_rate": 50,
-                    "wins": 3,
-                    "losses": 3,
+                    "win_rate": 42.86,
+                    "wins": 6,
+                    "losses": 8,
                     "sort": "1",
                     "level": 20,
-                    "popularity": 18.75,
-                    "games_played": 6,
+                    "popularity": 29.17,
+                    "games_played": 14,
                     "talentInfo": {
                         "talent_id": 416,
                         "hero_name": "Deckard",
@@ -482,13 +482,13 @@
                     }
                 },
                 {
-                    "win_rate": 75,
-                    "wins": 18,
-                    "losses": 6,
+                    "win_rate": 65.63,
+                    "wins": 21,
+                    "losses": 11,
                     "sort": "3",
                     "level": 20,
-                    "popularity": 75,
-                    "games_played": 24,
+                    "popularity": 66.67,
+                    "games_played": 32,
                     "talentInfo": {
                         "talent_id": 404,
                         "hero_name": "Deckard",
@@ -518,7 +518,7 @@
                     "losses": 2,
                     "sort": "2",
                     "level": 20,
-                    "popularity": 6.25,
+                    "popularity": 4.17,
                     "games_played": 2,
                     "talentInfo": {
                         "talent_id": 411,
@@ -547,9 +547,9 @@
         },
         "buildData": [
             {
-                "wins": 16,
-                "losses": 6,
-                "games_played": 22,
+                "wins": 19,
+                "losses": 11,
+                "games_played": 30,
                 "outdated": false,
                 "level_one": {
                     "talent_id": 407,
@@ -705,7 +705,7 @@
                     "raw_description": null,
                     "is_quest": null
                 },
-                "win_rate": 72.73,
+                "win_rate": 63.33,
                 "hero": {
                     "id": 80,
                     "name": "Deckard",
@@ -723,9 +723,9 @@
                 }
             },
             {
-                "wins": 2,
-                "losses": 2,
-                "games_played": 4,
+                "wins": 5,
+                "losses": 7,
+                "games_played": 12,
                 "outdated": false,
                 "level_one": {
                     "talent_id": 407,
@@ -881,7 +881,7 @@
                     "raw_description": null,
                     "is_quest": null
                 },
-                "win_rate": 50,
+                "win_rate": 41.67,
                 "hero": {
                     "id": 80,
                     "name": "Deckard",

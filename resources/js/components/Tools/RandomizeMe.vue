@@ -1,8 +1,8 @@
 <template>
   <div>
-    <page-heading :heading="'Randomize Me'" :subheading="'Can\'t decide? Let the Nexus pick'"></page-heading>
+    <page-heading v-if="!bodyonly" :heading="'Randomize Me'" :subheading="'Can\'t decide? Let the Nexus pick'"></page-heading>
 
-    <div class="max-w-[120rem] mx-auto px-4 md:px-8 grid xl:grid-cols-[380fr_1056fr] gap-6 xl:min-h-[40rem]">
+    <div v-if="!toponly" class="max-w-[120rem] mx-auto px-4 md:px-8 grid xl:grid-cols-[380fr_1056fr] gap-6 xl:min-h-[40rem]">
       <panel-box title="What to randomize" subtitle="Pick what the randomizer chooses for you." :divider="false">
         <div class="flex flex-col gap-2">
           <check-row v-for="option in optionList" :key="option.key" v-model="options[option.key]" :text="option.text"></check-row>
@@ -107,6 +107,8 @@
 </template>
 
 <script>
+import globalPage from '../../utils/globalPage';
+
 const ROLES = ['Bruiser', 'Healer', 'Melee Assassin', 'Ranged Assassin', 'Support', 'Tank'];
 const MODES = [
   { code: 'sl', name: 'Storm League' },
@@ -121,6 +123,9 @@ function randomItem(items) {
 
 export default {
   name: 'RandomizeMe',
+  // Its cards on the dashboard: the heading (toponly), and the randomizer (bodyonly)
+  mixins: [globalPage],
+  inheritAttrs: false,
   props: {
     heroes: { type: Array, required: true },
     maps: { type: Array, default: () => [] },
@@ -266,6 +271,7 @@ export default {
       this.buildLoadError = null;
       this.pick.build = null;
       try {
+        // Never a shared answer: the same hero gets another build each time
         const response = await this.$axios.post('/api/v1/tools/randomize-me', {
           hero: this.pick.hero.name,
           game_type: this.options.mode ? this.pick.mode : null,
@@ -284,7 +290,7 @@ export default {
       const heroId = this.pick.hero.id;
       try {
         // The parameters the Drafter sends, so both share the cache entry
-        const response = await this.$globalAsyncPost('/api/v1/global/hero', {
+        const response = await this.pagePost('/api/v1/global/hero', {
           timeframe_type: 'minor',
           timeframe: [this.defaulttimeframe],
           region: null,

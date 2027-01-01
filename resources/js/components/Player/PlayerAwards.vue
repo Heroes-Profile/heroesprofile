@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
       <page-heading :heading="'Awards'" :battletag="battletag" :region="region" :blizzid="blizzid" :regionstring="regionsmap[region]" :isPatreon="isPatreon" :isOwner="isOwner"></page-heading>
@@ -207,11 +207,13 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import pageBody from '../../utils/pageBody';
 import { siteLocale } from '../../utils/translate';
   import moment from 'moment-timezone';
 
   export default {
     name: 'PlayerAwards',
+    mixins: [pageBody],
     components: {
     },
     props: {
@@ -313,7 +315,7 @@ import { siteLocale } from '../../utils/translate';
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v2/player/awards", {
+          const response = await this.pagePost("/api/v2/player/awards", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,
@@ -373,7 +375,7 @@ import { siteLocale } from '../../utils/translate';
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$axios.post("/api/v2/player/awards/games", {
+          const response = await this.pageAsk("/api/v2/player/awards/games", {
             battletag: this.battletag,
             blizz_id: this.blizzid,
             region: this.region,
@@ -417,7 +419,7 @@ import { siteLocale } from '../../utils/translate';
         this.awardGamesLoading = false;
         this.getAwardGames(1);
         this.$nextTick(() => {
-          this.$refs.gamestable?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          this.showPart(this.$refs.gamestable);
         });
       },
       clearAward(){
@@ -457,7 +459,7 @@ import { siteLocale } from '../../utils/translate';
       // From the bottom bar, bring the top of the list back into view
       goToAwardPage(page) {
         this.getAwardGames(page);
-        this.$nextTick(() => this.$refs.gamestable?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        this.$nextTick(() => this.showPart(this.$refs.gamestable));
       },
     }
   }

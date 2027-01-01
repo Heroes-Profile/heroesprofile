@@ -20,7 +20,7 @@
         </form>
       </div>
 
-      <p class="text-sm text-gray-medium mb-6">{{ $t('Last updated: November 2026') }}</p>
+      <p class="text-sm text-gray-medium mb-6">{{ $t('Last updated: January 2027') }}</p>
 
       <p class="mb-6">
         {{ $t('Skill Tree Development, LLC (referred to as Heroes Profile in this document) operates the Heroes Profile API. These terms cover the API and the developer portal. Use of the rest of www.heroesprofile.com is covered by the') }}
@@ -69,7 +69,7 @@
         <li>{{ $t('Call the API and retrieve data from it, within the limits of your plan.') }}</li>
         <li>{{ $t('Store and cache the data you retrieve on your own systems.') }}</li>
         <li>
-          {{ $t('Publicly display that data, and analysis derived from it, on the surfaces you operate — your website, application, bot, overlay or stream — subject to the attribution requirements in section 4 and the privacy requirements in section 5.') }}
+          {{ $t('Publicly display that data, and analysis derived from it, on the surfaces you operate — your website, application, bot, overlay or stream — subject to the attribution requirements in section 4, the privacy requirements in section 5 and the live match assistance rule in section 6.') }}
         </li>
       </ul>
       <p class="mb-3">
@@ -189,6 +189,10 @@
         </li>
         <li>
           {{ $t('Your project may not compete with Heroes Profile. It may not be a website, app or service whose main purpose is to offer, in place of Heroes Profile, the statistics, profiles, match history or analysis Heroes Profile offers, using our data. That covers reproducing the site as a whole, and also presenting our statistics in a different way as a stats site of its own. Bots, overlays, tools and other projects that use our data as one part of something else are not affected. Projects that fall within this restriction need our agreement. We may give it informally, and we may withdraw it at any time by giving you 30 days\' notice, after which you must stop the parts of your project that compete with Heroes Profile. For Developer Tier we reserve the right to deny, suspend, or remove access at any time, including after approval.') }}
+        </li>
+        <li>
+          <p class="mb-2"><strong>{{ $t('Live match assistance.') }}</strong> {{ $t('You may not use Heroes Profile data, or anything derived from it, in a tool or feature that uses information from a match in progress to tell the person playing what to do or how to play. That includes timers for mercenary camps, objectives or abilities, enemy tracking, and advice on where to go, when to fight or when to retreat. You also may not use it to train, tune or test a model or system that does this, even if our data is not used during the match itself. You may not use our data to identify the players in a draft, or to show information about them, before the loading screen.') }}</p>
+          <p>{{ $t('This restriction covers our data only. What you build with data from other sources is up to you, as long as ours is kept out of it. It also does not cover hero and map suggestions during draft, player lookups from the loading screen on, reference information such as talent builds, analysis after the match, or showing a match to a stream\'s viewers, such as which talents have been chosen. Reading the game to find out which heroes, players and map are in the match, in order to show these, is fine.') }}</p>
         </li>
         <li>{{ $t('Don\'t bully or harass others with our data.') }}</li>
         <li>

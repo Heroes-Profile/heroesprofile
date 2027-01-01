@@ -1,11 +1,11 @@
 <template>
   <div>
-    <div v-if="showPopup">
+    <teleport v-if="showPopup && !noLoad" to="body" :disabled="!onBoard">
       <leaderboard-popup @popupclosed="showPopup = false"></leaderboard-popup>
-    </div>
+    </teleport>
 
     <!-- As the other global pages: the heading and the filters beside it -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" -->
         <page-heading scope="Global" :heading="'Leaderboard'" :subheading="'Top players by season'">
@@ -31,7 +31,7 @@
       <filters 
         :onFilter="filterData" 
         :filters="filters" 
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :gametypeinput="[gametype]"
         :regioninput="region"
         :gametypedefault="gametypedefault"
@@ -51,6 +51,7 @@
         :includeregion="true"
         :regionadvanced="true"
         :minimumseason="13"
+        :slrankminimumseason="slRankFirstSeason"
         :advancedfiltering="advancedfiltering"
         :excludetimeframes="true"
         :includetier="true"
@@ -352,12 +353,19 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../utils/layoutWidth';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 import { siteLocale } from '../../../utils/translate';
 import { timeAgo } from '../../../utils/formatGameDate';
 import Cookies from 'js-cookie';
+import globalPage from '../../../utils/globalPage';
+
+// The uploader's rank reader came out during season 34, so older seasons have no SL Rank board
+const SL_RANK_FIRST_SEASON = 34;
+
 export default {
   name: 'GlobalLeaderboard',
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -379,7 +387,7 @@ export default {
   data(){
     return {
       loadError: null,
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
       isLoading: false,
       infoText1: "Leaderboards are a reflection of user uploaded data. Due to replay file corruption or other issues, the data is not always reflective of real player stats. Please keep that in mind when reviewing leaderboards.",
       columns: [
@@ -425,24 +433,7 @@ export default {
     }
   },
   created(){   
-    this.gametype = this.gametypedefault[0];
-    this.season = this.defaultseason;
-    // A number, like the season dropdown's codes and ?season=
-    this.matchpredictionseason = this.defaultpredictionseason ? Number(this.defaultpredictionseason) : null;
-
-    if(this.region != null || this.tierrank != null){
-      this.rankchange = true;
-      this.isfiltered = true;
-    }
-
-    if(this.urlparameters){
-      this.setURLParameters();
-    }
-
-    // Same first map the Map dropdown opens on
-    if(this.leaderboardtype == 'Map' && !this.map){
-      this.map = this.filters.game_maps[0]?.code ?? null;
-    }
+    this.startFilters();
 
     if (typeof localStorage !== 'undefined' && localStorage !== null) {
         if (localStorage.getItem('leaderboardpopup')) {
@@ -461,6 +452,9 @@ export default {
     document.removeEventListener('click', this.handleClickOutside);
   },
   computed: {
+    slRankFirstSeason() {
+      return SL_RANK_FIRST_SEASON;
+    },
     // leaderboard_rating_calculation.png in English; leaderboard_rating_calculation.ko.png and so on in other languages.
     // Hero, Role and Map boards have their own (leaderboard_rating_calculation_hero.png...)
     formulaImage() {
@@ -559,7 +553,7 @@ export default {
       return this.groupedData.length > 1 || this.groupedData.some(group => group.minGamesRequired !== null);
     },
     patreonUser(){
-      if(this.user && this.user.patreon == 1){
+      if(this.onBoard || (this.user && this.user.patreon == 1)){
         return true;
       }
       return false;
@@ -595,8 +589,9 @@ export default {
       }
 
     
-      if(this.splittable && this.groupBy == 'games'){
-        queryString += `&group_by=games`;
+      // The board keeps either, as its card and top were given the saved one
+      if(this.splittable && (this.groupBy == 'games' || this.onBoard)){
+        queryString += `&group_by=${this.groupBy}`;
       }
 
       if(this.tierrank){
@@ -613,6 +608,44 @@ export default {
     },
   },
   methods: {
+    startFilters() {
+      this.gametype = this.gametypedefault[0];
+      this.season = this.defaultseason;
+      // A number, like the season dropdown's codes and ?season=
+      this.matchpredictionseason = this.defaultpredictionseason ? Number(this.defaultpredictionseason) : null;
+
+      if(this.region != null || this.tierrank != null){
+        this.rankchange = true;
+        this.isfiltered = true;
+      }
+
+      if(this.urlparameters){
+        this.setURLParameters();
+      }
+      this.keepSlRankSeason();
+
+      // Same first map the Map dropdown opens on
+      if(this.leaderboardtype == 'Map' && !this.map){
+        this.map = this.filters.game_maps[0]?.code ?? null;
+      }
+    },
+    // Older seasons have no SL Rank board: open the current one
+    keepSlRankSeason() {
+      if(this.leaderboardtype == 'SL Rank' && this.season < SL_RANK_FIRST_SEASON){
+        this.season = this.defaultseason;
+      }
+    },
+    reload() {
+      this.sortKey = '';
+      this.sortDir = 'desc';
+      // As on page load: a region or HP Rank filter leaves gaps in the ranks, so rows also show their position
+      this.isfiltered = this.region != null || this.tierrank != null;
+      this.rankchange = this.isfiltered;
+      this.playerRating = null;
+      this.playerRatingGamesPlayed = null;
+      this.data = null;
+      this.getData();
+    },
     // Leaderboard Requirements and Your HP Rating close on a click anywhere else
     handleClickOutside(event) {
       const outside = ref => ![].concat(this.$refs[ref] || []).some(el => el.contains(event.target));
@@ -627,10 +660,13 @@ export default {
       [].concat(this.$refs.responsivetable || []).forEach(table => scaleTableToFit(table, table.parentElement));
     },
     async getData(){
+      if (this.noLoad) {
+        return;
+      }
       this.loadError = null;
       this.isLoading = true;
       try{
-        const response = await this.$axios.post("/api/v2/global/leaderboard", {
+        const response = await this.pageAsk("/api/v2/global/leaderboard", {
 
           season: this.season, 
           game_type: this.gametype,
@@ -679,25 +715,18 @@ export default {
         const fallbackseason = previoustype == "Match Prediction" ? this.defaultseason : this.season;
         this.season = filteredData.single["Season"] ? filteredData.single["Season"] : fallbackseason;
       }
+      this.keepSlRankSeason();
 
       this.region = filteredData.multi.Regions?.length ? [...Array.from(filteredData.multi.Regions)] : null;
       this.tierrank = filteredData.single["HP Rank"] ? filteredData.single["HP Rank"]  : null;
       this.league = filteredData.single["League"] ? filteredData.single["League"] : null;
-      this.sortKey = '';
-      this.sortDir = 'desc';
-      // As on page load: a region or HP Rank filter leaves gaps in the ranks, so rows also show their position
-      this.isfiltered = this.region != null || this.tierrank != null;
-      this.rankchange = this.isfiltered;
-      this.playerRating = null;
-      this.playerRatingGamesPlayed = null;
 
       const currentUrl = window.location.href;
       let currentPath = window.location.pathname;
-      history.pushState(null, null, `${currentPath}${this.queryString}`);
+      this.pageUrl(`${currentPath}${this.queryString}`);
 
       
-      this.data = null;
-      this.getData();
+      this.reload();
     },
     timeAgo,
     groupBySelected(key) {
@@ -705,7 +734,11 @@ export default {
       this.groupBy = key;
       Cookies.set('leaderboardgroupby', key, { expires: 365, path: '/' });
       this.$saveSettings({ leaderboardgroupby: key });
-      history.replaceState(null, null, `${window.location.pathname}${this.queryString}`);
+      if (this.onBoard) {
+        this.pageUrl(this.queryString);
+      } else {
+        history.replaceState(null, null, `${window.location.pathname}${this.queryString}`);
+      }
       this.sortKey = '';
       this.sortDir = 'desc';
       this.rankchange = false;

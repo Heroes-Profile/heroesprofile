@@ -40,6 +40,7 @@ class BrowserPagesTest extends FeatureTestCase
         'https://' => 'ads.txt on other hosts',
         '{fallbackPlaceholder}' => 'the 404 fallback',
         'DeepAnalytics' => 'redirects to Analytics',
+        'Dashboard' => 'being built, not linked anywhere yet',
         'Match/Single/{replayID}/Download' => 'needs a Battle.net login',
         'Match/Single' => 'redirects to a replay',
         'PreMatch/Results' => 'needs a live pre-match lookup',

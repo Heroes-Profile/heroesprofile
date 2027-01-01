@@ -1,7 +1,7 @@
 <template>
   <!-- Level and its value, then the slider in a field between 0 and 30 -->
   <div class="flex flex-col gap-2">
-    <span class="flex items-baseline justify-between gap-2"><span class="text-subtext">{{ $t('Level') }}</span><span class="text-xl font-bold text-white">{{ modelValue }}</span></span>
+    <span class="flex items-baseline justify-between gap-2"><span class="text-subtext">{{ $t(label) }}</span><span class="text-xl font-bold text-white">{{ modelValue }}{{ unit }}</span></span>
     <span class="h-[3.125rem] rounded bg-surface-3 px-4 flex items-center gap-4 text-sm font-medium text-subtext">
       {{ min }}
       <span class="relative flex-1 h-[1.375rem]">
@@ -13,7 +13,7 @@
           class="level-slider-input absolute inset-0 w-full appearance-none bg-transparent cursor-pointer"
           :min="min" :max="max" step="1"
           :value="modelValue"
-          :aria-label="$t('Level')"
+          :aria-label="$t(label)"
           @input="$emit('update:modelValue', Number($event.target.value))"
         >
       </span>
@@ -37,6 +37,15 @@ export default {
     max: {
       type: Number,
       default: 30,
+    },
+    label: {
+      type: String,
+      default: 'Level',
+    },
+    // Shown after the value, e.g. %
+    unit: {
+      type: String,
+      default: '',
     },
   },
   emits: ['update:modelValue'],

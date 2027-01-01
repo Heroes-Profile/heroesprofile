@@ -11,8 +11,8 @@ abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
 
-    /** A week after the seed data's newest game (2024-02-06), in season 26: the site's "current" season and patch are ones the seeders fill. */
-    public const FROZEN_NOW = '2024-02-10 12:00:00';
+    /** Just after the seed data's newest game (2026-12-31), in season 34: the site's "current" season and patch are ones the seeders fill. */
+    public const FROZEN_NOW = '2026-12-31 18:00:00';
 
     protected function setUp(): void
     {

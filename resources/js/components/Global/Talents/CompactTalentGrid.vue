@@ -161,6 +161,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../../utils/layoutWidth';
 import Cookies from 'js-cookie';
 import { statFilterLabel } from '../../../utils/statFilterLabel';
 import { formatStat } from '../../../utils/translate';
@@ -192,11 +193,11 @@ export default {
       // The table layout's sort; null keeps the in-game order
       sortKey: null,
       sortDir: 'desc',
-      isMobile: window.innerWidth < 1024,
+      isMobile: layoutWidth() < 1024,
     };
   },
   mounted() {
-    this.onResize = () => { this.isMobile = window.innerWidth < 1024; };
+    this.onResize = () => { this.isMobile = layoutWidth() < 1024; };
     window.addEventListener('resize', this.onResize);
     this.onDocumentClick = event => {
       if (this.focusedLevel && !event.target.closest(`[data-tier-level="${this.focusedLevel}"]`)) {

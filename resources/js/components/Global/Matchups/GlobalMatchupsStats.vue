@@ -1,16 +1,16 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Matchups" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Matchups" />
 
     <div v-if="!selectedHero">
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
-      <page-heading scope="Global" :heading="'Hero Counters & Matchups'" :subheading="'Counters & matchups'"></page-heading>
-      <hero-selection :heroes="heroes"></hero-selection>
+      <page-heading v-if="!bodyonly" scope="Global" :heading="'Hero Counters & Matchups'" :subheading="'Counters & matchups'"></page-heading>
+      <hero-selection v-if="!toponly" :heroes="heroes"></hero-selection>
     </div>
 
     <div v-else>
       <!-- As the other global hero pages: the hero's heading, its name the hero picker, with the filters beside it -->
-      <player-page-top>
+      <player-page-top v-if="!bodyonly">
         <template #heading>
           <page-heading scope="Global" :heading="$heroName(selectedHero)" :subheading="'Counters & matchups'" :portrait-desktop-only="true">
             <hero-image-wrapper :hero="selectedHero" size="heading" :includehover="false"></hero-image-wrapper>
@@ -30,7 +30,7 @@
         <filters
           :onFilter="filterData"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
 
           :timeframetypeinput="timeframetype"
           :timeframeinput="timeframe"
@@ -250,14 +250,18 @@
 </template>
 
 <script>
+import { layoutMedia, layoutWidth } from '../../../utils/layoutWidth';
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
 import { scaleTableToFit } from '../../../utils/scaleTable';
 
 // The top cards' minimum games, as in the redesign
 const MIN_TOP_GAMES = 40;
+import globalPage from '../../../utils/globalPage';
+
   export default {
     name: 'GlobalMatchupsStats',
+    mixins: [globalPage],
     components: {
     },
     props: {
@@ -275,7 +279,7 @@ const MIN_TOP_GAMES = 40;
     data(){
       return {
         loadError: null,
-        windowWidth: window.innerWidth,
+        windowWidth: layoutWidth(),
         isLoading: false,
         heroSearch: '',
         infoText: "Hero Matchups provide information on which heroes are good with and against for a particular hero",
@@ -305,13 +309,7 @@ const MIN_TOP_GAMES = 40;
       }
     },
     created(){
-      this.timeframe = this.defaulttimeframe;
-      this.gametype = this.gametypedefault;
-      this.timeframetype = this.defaulttimeframetype;
-
-      if(this.urlparameters){
-        this.setURLParameters();
-      }
+      this.startFilters();
 
       if(this.inputhero){
         this.selectedHero = this.inputhero;
@@ -319,7 +317,7 @@ const MIN_TOP_GAMES = 40;
       }
     },
     mounted() {
-      this.onResize = () => { this.windowWidth = window.innerWidth; };
+      this.onResize = () => { this.windowWidth = layoutWidth(); };
       window.addEventListener('resize', this.onResize);
     },
     beforeUnmount() {
@@ -428,18 +426,40 @@ const MIN_TOP_GAMES = 40;
     watch: {
     },
     methods: {
+      startFilters() {
+        this.timeframe = this.defaulttimeframe;
+        this.gametype = this.gametypedefault;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      reload() {
+        this.allyenemydata = null;
+        this.combineddata = null;
+        this.getData();
+      },
       clickedHero(hero) {
+        // On the board its top has the hero, and passes it back
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: hero.name });
+          return;
+        }
         this.selectedHero = hero;
         this.allyenemydata = null;
 
         // Update document title dynamically
-        document.title = `${this.selectedHero.name} Matchups Stats | Heroes Profile`;
+        this.pageTitle(`${this.selectedHero.name} Matchups Stats | Heroes Profile`);
 
         let basePath = '/Global/Matchups';
-        history.pushState(null, null, `${basePath}/${this.selectedHero.name}`);
+        this.pageUrl(`${basePath}/${this.selectedHero.name}`);
         this.getData();
       },
       async getData(){
+        if (this.noLoad) {
+          return;
+        }
         this.loadError = null;
         this.isLoading = true;
 
@@ -450,7 +470,7 @@ const MIN_TOP_GAMES = 40;
         this.cancelTokenSource = source;
 
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/matchups", {
+          const response = await this.pagePost("/api/v1/global/matchups", {
             hero: this.selectedHero.name,
             timeframe_type: this.timeframetype,
             timeframe: this.timeframe,
@@ -484,7 +504,7 @@ const MIN_TOP_GAMES = 40;
             this.cancelTokenSource = null;
             this.isLoading = false;
             this.$nextTick(() => {
-              if (window.matchMedia('(max-width: 767px)').matches) {
+              if (layoutMedia('(max-width: 767px)').matches) {
                 scaleTableToFit(this.$refs.responsivetable, this.$refs.tablecontainer);
               }
             });
@@ -516,9 +536,7 @@ const MIN_TOP_GAMES = 40;
 
 
         this.updateQueryString();
-        this.allyenemydata = null;
-        this.combineddata = null;
-        this.getData();
+        this.reload();
       },
       updateQueryString(){
         let queryString = `?timeframe_type=${this.timeframetype}`;
@@ -573,7 +591,7 @@ const MIN_TOP_GAMES = 40;
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}${queryString}`);
+        this.pageUrl(`${currentPath}${queryString}`);
       },
       // A click sorts by the column, a second reverses it, and a third goes back to the default order
       sortTable(key) {
@@ -687,11 +705,11 @@ const MIN_TOP_GAMES = 40;
           this.selectedHero = this.heroes.find(hero => hero.id === eventPayload.value);
 
           // Update document title dynamically
-          document.title = `${this.selectedHero.name} Matchups Stats | Heroes Profile`;
+          this.pageTitle(`${this.selectedHero.name} Matchups Stats | Heroes Profile`);
 
           let currentPath = window.location.pathname;
           let newPath = currentPath.replace(/\/[^/]*$/, `/${this.selectedHero.name}`);
-          history.pushState(null, null, newPath);
+          this.pageUrl(newPath);
           this.updateQueryString();
 
           this.allyenemydata = null;
@@ -724,7 +742,7 @@ const MIN_TOP_GAMES = 40;
       },
       // The page's filters, kept on links to another hero's matchups
       currentQuery() {
-        return window.location.search;
+        return this.pageSearch();
       },
       getDifference(baseWinRate, winrate){
         var difference = (baseWinRate - winrate).toFixed(2);

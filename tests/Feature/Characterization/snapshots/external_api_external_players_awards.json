@@ -2,159 +2,199 @@
     "status": 200,
     "content_type": "application/json",
     "json": {
-        "total_games": 1208,
+        "total_games": 1889,
         "awards": [
             {
                 "award_id": 1,
                 "title": "MVP",
                 "icon": "storm_ui_mvp_mvp",
                 "description": "Highest overall performance score in the match.",
-                "count": 262,
-                "rate": 21.69
+                "count": 396,
+                "rate": 20.96
             },
             {
                 "award_id": 7,
                 "title": "Main Healer",
                 "icon": "storm_ui_mvp_mainhealer",
                 "description": "Most healing done to allied heroes.",
-                "count": 98,
-                "rate": 8.11
+                "count": 149,
+                "rate": 7.89
             },
             {
                 "award_id": 4,
                 "title": "Painbringer",
                 "icon": "storm_ui_mvp_painbringer",
                 "description": "Most damage dealt to enemy heroes.",
-                "count": 87,
-                "rate": 7.2
+                "count": 138,
+                "rate": 7.31
             },
             {
                 "award_id": 23,
                 "title": "Scrapper",
                 "icon": "storm_ui_mvp_scrapper",
                 "description": "Most damage dealt in team fights.",
-                "count": 85,
-                "rate": 7.04
+                "count": 122,
+                "rate": 6.46
             },
             {
                 "award_id": 21,
                 "title": "Most Teamfight Damage Taken",
                 "icon": "storm_ui_mvp_guardian",
                 "description": "Most team fight damage soaked.",
-                "count": 62,
-                "rate": 5.13
+                "count": 85,
+                "rate": 4.5
             },
             {
                 "award_id": 13,
                 "title": "Clutch Healer",
                 "icon": "storm_ui_mvp_clutchhealer",
                 "description": "Most clutch heals (healed a Hero who would otherwise die).",
-                "count": 48,
-                "rate": 3.97
+                "count": 70,
+                "rate": 3.71
             },
             {
                 "award_id": 2,
                 "title": "Dominator",
                 "icon": "storm_ui_mvp_dominator",
                 "description": "Scored the most takedowns in one life.",
-                "count": 43,
-                "rate": 3.56
+                "count": 69,
+                "rate": 3.65
             },
             {
                 "award_id": 20,
                 "title": "Silencer",
                 "icon": "storm_ui_mvp_silencer",
                 "description": "Longest combined Silence time against enemy heroes (including Polymorphs).",
-                "count": 38,
-                "rate": 3.15
+                "count": 54,
+                "rate": 2.86
             },
             {
                 "award_id": 16,
                 "title": "Trapper",
                 "icon": "storm_ui_mvp_trapper",
                 "description": "Longest combined Root time against enemy heroes.",
-                "count": 30,
-                "rate": 2.48
-            },
-            {
-                "award_id": 6,
-                "title": "Bulwark",
-                "icon": "storm_ui_mvp_avenger",
-                "description": "Most damage taken by a Warrior Hero.",
-                "count": 15,
-                "rate": 1.24
-            },
-            {
-                "award_id": 3,
-                "title": "Most XP Contribution",
-                "icon": "storm_ui_mvp_experienced",
-                "description": "Most experience earned for the team.",
-                "count": 11,
-                "rate": 0.91
+                "count": 41,
+                "rate": 2.17
             },
             {
                 "award_id": 5,
                 "title": "Siegemaster",
                 "icon": "storm_ui_mvp_siegemaster",
                 "description": "Most damage dealt to enemy structures and Minions.",
-                "count": 10,
-                "rate": 0.83
+                "count": 20,
+                "rate": 1.06
+            },
+            {
+                "award_id": 3,
+                "title": "Most XP Contribution",
+                "icon": "storm_ui_mvp_experienced",
+                "description": "Most experience earned for the team.",
+                "count": 19,
+                "rate": 1.01
+            },
+            {
+                "award_id": 6,
+                "title": "Bulwark",
+                "icon": "storm_ui_mvp_avenger",
+                "description": "Most damage taken by a Warrior Hero.",
+                "count": 19,
+                "rate": 1.01
             },
             {
                 "award_id": 8,
                 "title": "Stunner",
                 "icon": "storm_ui_mvp_stunner",
                 "description": "Longest combined Stun time against enemy Heroes (including Sleep).",
-                "count": 8,
-                "rate": 0.66
-            },
-            {
-                "award_id": 19,
-                "title": "Escape Artist",
-                "icon": "storm_ui_mvp_escapeartist",
-                "description": "Made the most escapes at critically low health.",
-                "count": 8,
-                "rate": 0.66
+                "count": 14,
+                "rate": 0.74
             },
             {
                 "award_id": 22,
                 "title": "Teamfight Healing",
                 "icon": "storm_ui_mvp_combatmedic",
                 "description": "Most team fight damage healed.",
-                "count": 8,
-                "rate": 0.66
+                "count": 11,
+                "rate": 0.58
             },
             {
-                "award_id": 24,
-                "title": "Avenger",
-                "icon": "storm_ui_mvp_avenger",
-                "description": "Player with the most revenge kills (killed the Hero that last killed them).",
-                "count": 6,
-                "rate": 0.5
+                "award_id": 19,
+                "title": "Escape Artist",
+                "icon": "storm_ui_mvp_escapeartist",
+                "description": "Made the most escapes at critically low health.",
+                "count": 10,
+                "rate": 0.53
             },
             {
                 "award_id": 9,
                 "title": "Headhunter",
                 "icon": "storm_ui_mvp_headhunter",
                 "description": "Most Mercenary camps captured.",
-                "count": 3,
-                "rate": 0.25
+                "count": 7,
+                "rate": 0.37
+            },
+            {
+                "award_id": 24,
+                "title": "Avenger",
+                "icon": "storm_ui_mvp_avenger",
+                "description": "Player with the most revenge kills (killed the Hero that last killed them).",
+                "count": 7,
+                "rate": 0.37
             },
             {
                 "award_id": 17,
                 "title": "Team Player",
                 "icon": "storm_ui_mvp_teamplayer",
                 "description": "Did not die while outnumbered by the enemy team.",
-                "count": 2,
-                "rate": 0.17
+                "count": 3,
+                "rate": 0.16
             },
             {
                 "award_id": 1003,
                 "title": "Master of the Curse",
                 "icon": "storm_ui_mvp_masterofthecurse",
                 "description": "Most damage dealt during Curses on Cursed Hollow.",
+                "count": 3,
+                "rate": 0.16
+            },
+            {
+                "award_id": 1010,
+                "title": "Most Altar Shots",
+                "icon": "storm_ui_mvp_cannoneer",
+                "description": "Most Core damage done on Towers of Doom.",
+                "count": 2,
+                "rate": 0.11
+            },
+            {
+                "award_id": 1012,
+                "title": "Zerg Crusher",
+                "icon": "storm_ui_mvp_zergcrusher",
+                "description": "Most damage dealt against enemy Zerg on Braxis Holdout.",
+                "count": 2,
+                "rate": 0.11
+            },
+            {
+                "award_id": 1019,
+                "title": "Pointguard",
+                "icon": "storm_ui_mvp_pointguard",
+                "description": "Most time to occupy a Control Point on Volskaya Foundry.",
+                "count": 2,
+                "rate": 0.11
+            },
+            {
+                "award_id": 12,
+                "title": "Hat Trick",
+                "icon": "storm_ui_mvp_hattrick",
+                "description": "Scored the first three kills of the game.",
                 "count": 1,
-                "rate": 0.08
+                "rate": 0.05
+            },
+            {
+                "award_id": 1001,
+                "title": "Immortal Damage",
+                "icon": "storm_ui_mvp_immortalslayer",
+                "description": "Most damage dealt to the enemy Immortal on Battlefield of Eternity.",
+                "count": 1,
+                "rate": 0.05
             },
             {
                 "award_id": 1004,
@@ -162,23 +202,7 @@
                 "icon": "storm_ui_mvp_shriner",
                 "description": "Most shrine captures on Dragon Shire.",
                 "count": 1,
-                "rate": 0.08
-            },
-            {
-                "award_id": 1010,
-                "title": "Most Altar Shots",
-                "icon": "storm_ui_mvp_cannoneer",
-                "description": "Most Core damage done on Towers of Doom.",
-                "count": 1,
-                "rate": 0.08
-            },
-            {
-                "award_id": 1012,
-                "title": "Zerg Crusher",
-                "icon": "storm_ui_mvp_zergcrusher",
-                "description": "Most damage dealt against enemy Zerg on Braxis Holdout.",
-                "count": 1,
-                "rate": 0.08
+                "rate": 0.05
             },
             {
                 "award_id": 1013,
@@ -186,21 +210,13 @@
                 "icon": "storm_ui_mvp_dabomb",
                 "description": "Most damage dealt with Nukes on Warhead Junction.",
                 "count": 1,
-                "rate": 0.08
+                "rate": 0.05
             },
             {
                 "award_id": 11,
                 "title": "Most Kills",
                 "icon": "storm_ui_mvp_finisher",
                 "description": "Most kills scored.",
-                "count": 0,
-                "rate": 0
-            },
-            {
-                "award_id": 12,
-                "title": "Hat Trick",
-                "icon": "storm_ui_mvp_hattrick",
-                "description": "Scored the first three kills of the game.",
                 "count": 0,
                 "rate": 0
             },
@@ -225,14 +241,6 @@
                 "title": "Daredevil",
                 "icon": "storm_ui_mvp_daredevil",
                 "description": "Made the most escapes at critically low health during teamfights.",
-                "count": 0,
-                "rate": 0
-            },
-            {
-                "award_id": 1001,
-                "title": "Immortal Damage",
-                "icon": "storm_ui_mvp_immortalslayer",
-                "description": "Most damage dealt to the enemy Immortal on Battlefield of Eternity.",
                 "count": 0,
                 "rate": 0
             },
@@ -293,14 +301,6 @@
                 "rate": 0
             },
             {
-                "award_id": 1019,
-                "title": "Pointguard",
-                "icon": "storm_ui_mvp_pointguard",
-                "description": "Most time to occupy a Control Point on Volskaya Foundry.",
-                "count": 0,
-                "rate": 0
-            },
-            {
                 "award_id": 1022,
                 "title": "Loyal Defender",
                 "icon": "storm_ui_mvp_loyaldefender",
@@ -319,176 +319,8 @@
         ],
         "recent_awards": [
             {
-                "replayID": 52026698,
-                "game_date": "2024-02-09 16:12:08",
-                "game_type": {
-                    "type_id": 6,
-                    "name": "ARAM",
-                    "no_space_name": "ARAM",
-                    "short_name": "ar"
-                },
-                "game_map": {
-                    "map_id": 17,
-                    "name": "Industrial District",
-                    "short_name": "IndustrialDistrict",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "industrial_district"
-                },
-                "hero": {
-                    "id": 15,
-                    "name": "Diablo",
-                    "short_name": "diablo",
-                    "alt_name": "",
-                    "role": "Warrior",
-                    "new_role": "Tank",
-                    "type": "Melee",
-                    "release_date": "2014-03-13 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.55.1.87306",
-                    "attribute_id": "Diab",
-                    "build_copy_name": "Diablo",
-                    "last_updated": null
-                },
-                "winner": 1,
-                "award": {
-                    "award_table_id": 20,
-                    "award_id": 21,
-                    "title": "Most Teamfight Damage Taken",
-                    "icon": "storm_ui_mvp_guardian",
-                    "description": "Most team fight damage soaked."
-                }
-            },
-            {
-                "replayID": 51987324,
-                "game_date": "2024-02-07 18:08:26",
-                "game_type": {
-                    "type_id": 6,
-                    "name": "ARAM",
-                    "no_space_name": "ARAM",
-                    "short_name": "ar"
-                },
-                "game_map": {
-                    "map_id": 17,
-                    "name": "Industrial District",
-                    "short_name": "IndustrialDistrict",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "industrial_district"
-                },
-                "hero": {
-                    "id": 41,
-                    "name": "Nazeebo",
-                    "short_name": "nazeebo",
-                    "alt_name": "WitchDoctor",
-                    "role": "Specialist",
-                    "new_role": "Ranged Assassin",
-                    "type": "Ranged",
-                    "release_date": "2014-03-13 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.54.3.86223",
-                    "attribute_id": "Witc",
-                    "build_copy_name": "Nazeebo",
-                    "last_updated": null
-                },
-                "winner": 1,
-                "award": {
-                    "award_table_id": 1,
-                    "award_id": 1,
-                    "title": "MVP",
-                    "icon": "storm_ui_mvp_mvp",
-                    "description": "Highest overall performance score in the match."
-                }
-            },
-            {
-                "replayID": 51986971,
-                "game_date": "2024-02-07 17:51:38",
-                "game_type": {
-                    "type_id": 6,
-                    "name": "ARAM",
-                    "no_space_name": "ARAM",
-                    "short_name": "ar"
-                },
-                "game_map": {
-                    "map_id": 17,
-                    "name": "Industrial District",
-                    "short_name": "IndustrialDistrict",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "industrial_district"
-                },
-                "hero": {
-                    "id": 85,
-                    "name": "Orphea",
-                    "short_name": "orphea",
-                    "alt_name": "",
-                    "role": "Assassin",
-                    "new_role": "Ranged Assassin",
-                    "type": "Ranged",
-                    "release_date": "2018-11-13 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.54.1.85267",
-                    "attribute_id": "ORPH",
-                    "build_copy_name": "Orphea",
-                    "last_updated": null
-                },
-                "winner": 0,
-                "award": {
-                    "award_table_id": 22,
-                    "award_id": 23,
-                    "title": "Scrapper",
-                    "icon": "storm_ui_mvp_scrapper",
-                    "description": "Most damage dealt in team fights."
-                }
-            },
-            {
-                "replayID": 51986763,
-                "game_date": "2024-02-07 17:37:17",
-                "game_type": {
-                    "type_id": 6,
-                    "name": "ARAM",
-                    "no_space_name": "ARAM",
-                    "short_name": "ar"
-                },
-                "game_map": {
-                    "map_id": 20,
-                    "name": "Silver City",
-                    "short_name": "SilverCity",
-                    "type": "ARAM",
-                    "ranked_rotation": 0,
-                    "playable": 1,
-                    "sanitized_map_name": "silver_city"
-                },
-                "hero": {
-                    "id": 23,
-                    "name": "Gul'dan",
-                    "short_name": "guldan",
-                    "alt_name": "Guldan",
-                    "role": "Assassin",
-                    "new_role": "Ranged Assassin",
-                    "type": "Ranged",
-                    "release_date": "2016-07-12 00:00:00",
-                    "rework_date": null,
-                    "last_change_patch_version": "2.55.2.87774",
-                    "attribute_id": "Guld",
-                    "build_copy_name": "Guldan",
-                    "last_updated": null
-                },
-                "winner": 1,
-                "award": {
-                    "award_table_id": 1,
-                    "award_id": 1,
-                    "title": "MVP",
-                    "icon": "storm_ui_mvp_mvp",
-                    "description": "Highest overall performance score in the match."
-                }
-            },
-            {
-                "replayID": 51986620,
-                "game_date": "2024-02-07 17:28:55",
+                "replayID": 67453514,
+                "game_date": "2026-12-30 23:59:04",
                 "game_type": {
                     "type_id": 6,
                     "name": "ARAM",
@@ -505,27 +337,195 @@
                     "sanitized_map_name": "lost_cavern"
                 },
                 "hero": {
-                    "id": 51,
-                    "name": "Stitches",
-                    "short_name": "stitches",
+                    "id": 74,
+                    "name": "Alexstrasza",
+                    "short_name": "alexstrasza",
                     "alt_name": "",
-                    "role": "Warrior",
-                    "new_role": "Tank",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2017-11-14 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.2.87774",
+                    "attribute_id": "Alex",
+                    "build_copy_name": "Alexstrasza",
+                    "last_updated": null
+                },
+                "winner": 1,
+                "award": {
+                    "award_table_id": 1,
+                    "award_id": 1,
+                    "title": "MVP",
+                    "icon": "storm_ui_mvp_mvp",
+                    "description": "Highest overall performance score in the match."
+                }
+            },
+            {
+                "replayID": 67453302,
+                "game_date": "2026-12-30 23:19:29",
+                "game_type": {
+                    "type_id": 6,
+                    "name": "ARAM",
+                    "no_space_name": "ARAM",
+                    "short_name": "ar"
+                },
+                "game_map": {
+                    "map_id": 17,
+                    "name": "Industrial District",
+                    "short_name": "IndustrialDistrict",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "industrial_district"
+                },
+                "hero": {
+                    "id": 24,
+                    "name": "Illidan",
+                    "short_name": "illidan",
+                    "alt_name": "",
+                    "role": "Assassin",
+                    "new_role": "Melee Assassin",
                     "type": "Melee",
                     "release_date": "2014-03-13 00:00:00",
                     "rework_date": null,
+                    "last_change_patch_version": "2.53.2.84200",
+                    "attribute_id": "Illi",
+                    "build_copy_name": "Illidan",
+                    "last_updated": null
+                },
+                "winner": 1,
+                "award": {
+                    "award_table_id": 9,
+                    "award_id": 9,
+                    "title": "Headhunter",
+                    "icon": "storm_ui_mvp_headhunter",
+                    "description": "Most Mercenary camps captured."
+                }
+            },
+            {
+                "replayID": 67452617,
+                "game_date": "2026-12-30 22:56:47",
+                "game_type": {
+                    "type_id": 6,
+                    "name": "ARAM",
+                    "no_space_name": "ARAM",
+                    "short_name": "ar"
+                },
+                "game_map": {
+                    "map_id": 20,
+                    "name": "Silver City",
+                    "short_name": "SilverCity",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "silver_city"
+                },
+                "hero": {
+                    "id": 52,
+                    "name": "Stukov",
+                    "short_name": "stukov",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Melee",
+                    "release_date": "2017-07-11 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.1.87306",
+                    "attribute_id": "STUK",
+                    "build_copy_name": "Stukov",
+                    "last_updated": null
+                },
+                "winner": 1,
+                "award": {
+                    "award_table_id": 2,
+                    "award_id": 2,
+                    "title": "Dominator",
+                    "icon": "storm_ui_mvp_dominator",
+                    "description": "Scored the most takedowns in one life."
+                }
+            },
+            {
+                "replayID": 67451363,
+                "game_date": "2026-12-30 22:33:17",
+                "game_type": {
+                    "type_id": 6,
+                    "name": "ARAM",
+                    "no_space_name": "ARAM",
+                    "short_name": "ar"
+                },
+                "game_map": {
+                    "map_id": 18,
+                    "name": "Lost Cavern",
+                    "short_name": "LostCavern",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "lost_cavern"
+                },
+                "hero": {
+                    "id": 27,
+                    "name": "Kael'thas",
+                    "short_name": "kaelthas",
+                    "alt_name": "Kaelthas",
+                    "role": "Assassin",
+                    "new_role": "Ranged Assassin",
+                    "type": "Ranged",
+                    "release_date": "2015-05-12 00:00:00",
+                    "rework_date": null,
                     "last_change_patch_version": "2.54.3.86223",
-                    "attribute_id": "Stit",
-                    "build_copy_name": "Stitches",
+                    "attribute_id": "Kael",
+                    "build_copy_name": "Kaelthas",
+                    "last_updated": null
+                },
+                "winner": 1,
+                "award": {
+                    "award_table_id": 4,
+                    "award_id": 4,
+                    "title": "Painbringer",
+                    "icon": "storm_ui_mvp_painbringer",
+                    "description": "Most damage dealt to enemy heroes."
+                }
+            },
+            {
+                "replayID": 67451037,
+                "game_date": "2026-12-30 22:11:37",
+                "game_type": {
+                    "type_id": 6,
+                    "name": "ARAM",
+                    "no_space_name": "ARAM",
+                    "short_name": "ar"
+                },
+                "game_map": {
+                    "map_id": 21,
+                    "name": "Braxis Outpost",
+                    "short_name": "BraxisOutpost",
+                    "type": "ARAM",
+                    "ranked_rotation": 0,
+                    "playable": 1,
+                    "sanitized_map_name": "braxis_outpost"
+                },
+                "hero": {
+                    "id": 65,
+                    "name": "Varian",
+                    "short_name": "varian",
+                    "alt_name": "",
+                    "role": "Multiclass",
+                    "new_role": "Bruiser",
+                    "type": "Melee",
+                    "release_date": "2016-11-15 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.2.87774",
+                    "attribute_id": "Vari",
+                    "build_copy_name": "Varian",
                     "last_updated": null
                 },
                 "winner": 0,
                 "award": {
-                    "award_table_id": 20,
-                    "award_id": 21,
-                    "title": "Most Teamfight Damage Taken",
-                    "icon": "storm_ui_mvp_guardian",
-                    "description": "Most team fight damage soaked."
+                    "award_table_id": 18,
+                    "award_id": 19,
+                    "title": "Escape Artist",
+                    "icon": "storm_ui_mvp_escapeartist",
+                    "description": "Made the most escapes at critically low health."
                 }
             }
         ]

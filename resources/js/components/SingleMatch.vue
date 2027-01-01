@@ -9,14 +9,16 @@
         <div class="relative max-w-[120rem] mx-auto px-4 md:px-8 pt-10 pb-6 flex flex-wrap items-end justify-between gap-6">
           <div class="flex flex-col gap-2 min-w-0">
             <h1 class="text-4xl md:text-6xl font-bold">{{ $mapName(data.game_map) }}</h1>
-            <p class="text-base md:text-2xl uppercase text-subtext">{{ [esport ? getEsportTitle() : $t(data.game_type), gameLength, formatDate(data.game_date), $t('Match :id', { id: replayid })].filter(Boolean).join(' · ') }}</p>
+            <p class="text-base md:text-2xl uppercase text-subtext">{{ [esport ? getEsportTitle() : $t(data.game_type), gameLength, formatDate(data.game_date), $t('Match :id', { id: matchId })].filter(Boolean).join(' · ') }}</p>
           </div>
           <div class="flex flex-wrap gap-3">
+            <!-- A match opened on the dashboard: back to its player's latest -->
+            <button v-if="bodyonly && replayid && player" type="button" class="nodrag nopan self-center link-more" @click="boardOpen(`/Player/${player.battletag}/${player.blizz_id}/${player.region}/Match/Latest`)">{{ $t('Latest match') }}</button>
             <!-- Replay viewer: season games; needs a Battle.net login, like Download Replay -->
-            <custom-button v-if="isWatchableGame && replayViewerAllowed" class="font-semibold" color="teal" :href="'/Analytics/Match/Single/' + replayid + '/Replay'" text="Watch Replay" alt="Watch Replay"></custom-button>
+            <custom-button v-if="isWatchableGame && replayViewerAllowed" class="font-semibold" color="teal" :href="'/Analytics/Match/Single/' + matchId + '/Replay'" text="Watch Replay" alt="Watch Replay"></custom-button>
             <login-required-hover v-else-if="isWatchableGame" message="You need to be logged in with Battle.net to watch replays."><span class="btn bg-teal font-semibold opacity-60 cursor-pointer"><span class="btn-label">{{ $t('Watch Replay') }}</span></span></login-required-hover>
             <!-- Download requires login for all (esport and non-esport); blocked battletags get no control -->
-            <custom-button v-if="canDownload && user && !data.replay_download_blocked" class="font-semibold max-md:hidden" color="blue" text="Download Replay" alt="Download Replay" :ignoreclick="true" @click="downloadReplay(data, replayid)"></custom-button>
+            <custom-button v-if="canDownload && user && !data.replay_download_blocked" class="font-semibold max-md:hidden" color="blue" text="Download Replay" alt="Download Replay" :ignoreclick="true" @click="downloadReplay(data, matchId)"></custom-button>
             <login-required-hover v-else-if="canDownload && !user" class="max-md:hidden" message="You need to be logged in to download replays."><span class="btn bg-blue font-semibold opacity-60 cursor-pointer"><span class="btn-label">{{ $t('Download Replay') }}</span></span></login-required-hover>
           </div>
         </div>
@@ -116,7 +118,7 @@
           <template #right>
             <div class="ml-auto flex flex-wrap items-center gap-4">
               <!-- Same rules as Watch Replay -->
-              <a v-if="isWatchableGame && replayViewerAllowed" class="self-center text-sm font-semibold text-lteal link" :href="'/Analytics/Match/Single/' + replayid + '/Replay#analytic-performance'">{{ $t('How each player played') }}</a>
+              <a v-if="isWatchableGame && replayViewerAllowed" class="self-center text-sm font-semibold text-lteal link" :href="'/Analytics/Match/Single/' + matchId + '/Replay#analytic-performance'">{{ $t('How each player played') }}</a>
               <login-required-hover v-else-if="isWatchableGame" class="self-center" message="You need to be logged in with Battle.net to see how each player played."><span class="text-sm opacity-60 cursor-pointer">{{ $t('How each player played') }}<basil-icon name="arrow-small" class="text-xs ml-2"></basil-icon></span></login-required-hover>
               <column-info :items="[{ title: $t('HP Score'), text: $t('Heroes Profile Score is a match based analysis ranking showing how a player performed in the match compared to other players in the same match. 100 would be a perfect match with most MVPs hovering between 70-75.') }]"></column-info>
             </div>
@@ -314,18 +316,23 @@
 </template>
 
 <script>
+import { layoutWidth } from '../utils/layoutWidth';
   import { formatGameDate } from '../utils/formatGameDate';
   import { hasVoidEye } from '../voidEye';
   import moment from 'moment-timezone';
+  import pageBody from '../utils/pageBody';
 
   export default {
     name: 'SingleMatch',
+    mixins: [pageBody],
     components: {
     },
     props: {
       esport: String,
       series: String,
       replayid: Number,
+      // On the dashboard: with no match given, this player's latest one
+      player: { type: Object, default: null },
       user: Object,
       patreonUser: Boolean,
       tournament: String,
@@ -335,7 +342,7 @@
     },
     data(){
       return {
-        windowWidth: window.innerWidth,
+        windowWidth: layoutWidth(),
         // The recent-players row's height, so the map art can start behind it
         navOffset: 0,
         cancelTokenSource: null,
@@ -343,6 +350,7 @@
         loadError: null,
         userTimezone: moment.tz.guess(),
         data: null,
+        latestId: null,
         // Checks for the game's MMR while it's still being calculated
         mmrPollTimer: null,
         mmrPollStarted: null,
@@ -427,6 +435,9 @@
       }
     },
     created(){
+      if (this.waiting) {
+        return;
+      }
       this.getData();
     },
     mounted() {
@@ -438,6 +449,9 @@
       this.stopMmrPoll();
     },
     computed: {
+      matchId() {
+        return this.replayid ?? this.latestId;
+      },
       advancedSections() {
         return this.sections;
       },
@@ -541,6 +555,9 @@
     methods: {
       hasVoidEye,
       measureNav() {
+        if (this.bodyonly) {
+          return;
+        }
         this.navOffset = document.getElementById('alt-account-nav')?.offsetHeight ?? 0;
       },
       // A party's players side by side, in the order the first of them appears
@@ -655,9 +672,17 @@
       }
       this.cancelTokenSource = this.$axios.CancelToken.source();
       try{
-        const response = await this.$axios.post("/api/v1/match/single", {
+        if (this.bodyonly && !this.replayid) {
+          const { battletag, blizz_id, region } = this.player;
+          this.latestId = (await this.pageAsk('/api/v2/player/match/latest', { battletag, blizz_id, region })).data.replayID;
+          if (!this.latestId) {
+            this.loadError = { status: 404, message: this.$t('No games uploaded for this player yet.'), retry: null };
+            return;
+          }
+        }
+        const response = await this.pageAsk("/api/v1/match/single", {
           esport: this.esport,
-          replayID: this.replayid,
+          replayID: this.matchId,
           tournament: this.tournament,
         }, 
         {
@@ -665,7 +690,7 @@
         });
 
         if (response.data?.status === 'incomplete') {
-          window.location.href = '/';
+          this.leave();
           return;
         }
         // No such match (or one this viewer can't see)
@@ -678,7 +703,7 @@
         this.startMmrPoll();
       }catch(error){
         if (error.response?.data?.status === 'incomplete') {
-          window.location.href = '/';
+          this.leave();
           return;
         }
         this.loadError = this.$loadError(error, () => this.getData());
@@ -691,6 +716,14 @@
           }
         
         });
+      }
+    },
+    // A match that can't be shown: back to the home page, or a message on the dashboard
+    leave() {
+      if (this.bodyonly) {
+        this.loadError = { status: 404, message: null, retry: null };
+      } else {
+        window.location.href = '/';
       }
     },
     cancelAxiosRequest() {
@@ -728,7 +761,7 @@
       }
       this.mmrChecking = true;
       try {
-        const response = await this.$axios.post('/api/v1/match/single/mmr', { replayID: this.replayid });
+        const response = await this.$axios.post('/api/v1/match/single/mmr', { replayID: this.matchId });
         if (response.data?.mmr_status && response.data.mmr_status !== 'pending') {
           this.stopMmrPoll();
           await this.reloadQuietly();
@@ -744,7 +777,7 @@
       try {
         const response = await this.$axios.post('/api/v1/match/single', {
           esport: this.esport,
-          replayID: this.replayid,
+          replayID: this.matchId,
           tournament: this.tournament,
         });
         if (response.data?.game_map) {
@@ -869,7 +902,12 @@
         params.set('esport', 'Other');
       }
       const query = params.toString();
-      window.location = `/Match/Single/${replayID}/Download${query ? '?' + query : ''}`;
+      const path = `/Match/Single/${replayID}/Download${query ? '?' + query : ''}`;
+      if (this.bodyonly) {
+        window.open(path, '_blank');
+      } else {
+        window.location = path;
+      }
     },
     getTakedownsValue(data){
       let totalKills = 0;

@@ -9,7 +9,9 @@
                     "email": null,
                     "project_name": null,
                     "project_updated_at": null,
-                    "approved_at": null
+                    "approved_at": null,
+                    "last_activity_at": null,
+                    "subscribed_at": null
                 }
             }
         }

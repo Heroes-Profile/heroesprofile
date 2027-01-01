@@ -38,7 +38,19 @@ class EsportOtherController extends Controller
 
     public function show(Request $request)
     {
+        return view('Esports.Other.OtherMain')
+            ->with([
+                'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
+                'heroes' => $this->globalDataService->getHeroes(),
+                'filters' => $this->globalDataService->getFilterData(),
+                'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
+                'tournament' => null,
+            ] + $this->pageLists());
+    }
 
+    /** What the page picks from: every series with its games and dates, and their seasons, regions, tournaments and teams. */
+    public function pageLists(): array
+    {
         // Each row carries its series, so the page can narrow the lists to the chosen one
         $seasons = Replay::select('season', 'series')
             ->distinct()
@@ -100,20 +112,7 @@ class EsportOtherController extends Controller
                 $item->last_game = $stats->last_game ?? null;
             });
 
-        return view('Esports.Other.OtherMain')
-            ->with([
-                'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
-                'heroes' => $this->globalDataService->getHeroes(),
-                'filters' => $this->globalDataService->getFilterData(),
-                'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
-                'series' => $series,
-                'seasons' => $seasons,
-                'regions' => $regions,
-                'tournaments' => $tournaments,
-                'teams' => $teams,
-                'tournament' => null,
-
-            ]);
+        return compact('series', 'seasons', 'regions', 'tournaments', 'teams');
     }
 
     public function showSeries(Request $request, $series)
@@ -144,8 +143,23 @@ class EsportOtherController extends Controller
             }
         }
 
+        return view('Esports.Other.OtherSeries')
+            ->with([
+                'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
+                'heroes' => $this->globalDataService->getHeroes(),
+                'filters' => $this->globalDataService->getFilterData(),
+                'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
+                'seriesimage' => $this->seriesImage($series),
+                'tournament' => null,
+                'urlparameters' => $request->query(),
+            ] + $this->seriesLists($series));
+    }
+
+    /** One series, with its seasons, regions and tournaments. */
+    public function seriesLists(string $name): array
+    {
         $seasons = Replay::select('season')
-            ->where('series', $series)
+            ->where('series', $name)
             ->distinct()
             ->orderBy('season', 'desc')
             ->get()
@@ -160,30 +174,21 @@ class EsportOtherController extends Controller
             ->distinct()
             ->join('heroesprofile_ml.regions', 'heroesprofile_ml.regions.region_id', '=', 'heroesprofile_ml.replay.region')
             ->orderBy('code', 'asc')
-            ->where('series', $series)
+            ->where('series', $name)
             ->get();
 
         $tournaments = Replay::select('tournament as name', 'tournament as code')
             ->distinct()
             ->orderBy('name', 'asc')
-            ->where('series', $series)
+            ->where('series', $name)
             ->get();
 
-        return view('Esports.Other.OtherSeries')
-            ->with([
-                'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
-                'heroes' => $this->globalDataService->getHeroes(),
-                'filters' => $this->globalDataService->getFilterData(),
-                'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
-                'series' => Series::where('name', $series)->first(),
-                'seriesimage' => Series::select('icon')->where('name', $series)->first()->icon ?? 'heroesprofilelogo.png',
-                'seasons' => $seasons,
-                'regions' => $regions,
-                'tournaments' => $tournaments,
-                'tournament' => null,
-                'urlparameters' => $request->query(),
+        return ['series' => Series::where('name', $name)->first()] + compact('seasons', 'regions', 'tournaments');
+    }
 
-            ]);
+    public function seriesImage(string $name): string
+    {
+        return Series::select('icon')->where('name', $name)->first()->icon ?? 'heroesprofilelogo.png';
     }
 
     public function showSingleTeam(Request $request, $series, $team)

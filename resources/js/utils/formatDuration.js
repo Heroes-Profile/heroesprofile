@@ -32,12 +32,18 @@ export function formatDuration(totalSeconds) {
   return Object.entries(parts).map(([unit, count]) => count + short[unit]).join(', ');
 }
 
-// The server's "84d, 18h, 44m, 24s" or "1m, 51s", reformatted for the page's language
-export function formatDurationText(text) {
+// The server's "84d, 18h, 44m, 24s" or "1m, 51s" in seconds, or null when it isn't one
+export function durationTextSeconds(text) {
   const match = String(text ?? '').match(/^(?:(\d+)d, )?(?:(\d+)h, )?(?:(\d+)m, )?(\d+)s$/);
   if (!match) {
-    return text;
+    return null;
   }
   const [, d = 0, h = 0, m = 0, s] = match;
-  return formatDuration(Number(d) * 86400 + Number(h) * 3600 + Number(m) * 60 + Number(s));
+  return Number(d) * 86400 + Number(h) * 3600 + Number(m) * 60 + Number(s);
+}
+
+// That text reformatted for the page's language
+export function formatDurationText(text) {
+  const seconds = durationTextSeconds(text);
+  return seconds === null ? text : formatDuration(seconds);
 }

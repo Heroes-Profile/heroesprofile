@@ -2,7 +2,7 @@
   <div>
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" -->
     <!-- The league's heading with the tab's filters beside it, as on the other league pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :heading="'Nut Cup'" :heading-image="'/images/NutCup/IMG_0265.PNG'" :heading-image-url="''"></page-heading>
       </template>
@@ -10,7 +10,7 @@
         <filters
           :key="activeButton"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => filter()"
           :onChange="handleInputChange"
           :extrafilters="tabFilters"
@@ -22,9 +22,11 @@
       </div>
     </player-page-top>
 
+    <template v-if="!toponly">
       <!-- The sections, across the page as on the other leagues; none is picked on the landing cards, and the others wait while one loads -->
       <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 mb-6">
-        <tab-button :tabs="[{ key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+        <tab-button v-if="!section" :tabs="[{ key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+        <page-heading v-else :heading="sectionTitle"></page-heading>
       </div>
 
 
@@ -77,16 +79,20 @@
         <table-skeleton v-else></table-skeleton>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import esportsPage from '../../../utils/esportsPage';
 const NUTCUP_TABS = ['overallHeroStats', 'overallTalentStats'];
 
 export default {
   name: 'NutCupMain',
+  // Its cards on the dashboard: the heading and filters (toponly), and the sections (bodyonly)
+  mixins: [esportsPage],
   components: {
   },
   props: {
@@ -115,13 +121,12 @@ export default {
     this.season = this.filters.nut_cup_seasons[0].code;
   },
   mounted() {
-    // ?tab= opens that tab straight away
-    const tab = this.urlparameters?.tab;
-    if (NUTCUP_TABS.includes(tab)) {
-      this.setButtonActive(tab);
-    }
+    this.openStart(NUTCUP_TABS);
   },
   computed: {
+    startSeason() {
+      return this.filters.nut_cup_seasons[0].code;
+    },
     // The filters beside the heading for the open tab: the season, and the hero on a hero's talent stats
     tabFilters() {
       const season = { text: 'Seasons', values: this.filters.nut_cup_seasons, defaultValue: this.season };
@@ -130,6 +135,9 @@ export default {
           return [season];
         case 'overallTalentStats':
           return this.selectedHero ? [{ text: 'Heroes', values: this.filters.heroes, defaultValue: this.selectedHero.id }, season] : null;
+        // The dashboard's top with every section under it
+        case 'all':
+          return [season, { text: 'Heroes', values: this.filters.heroes, defaultValue: this.selectedHero?.id }];
         default:
           return null;
       }
@@ -156,7 +164,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/nutcup/hero/stats", {
+        const response = await this.pageAsk("/api/v1/esports/nutcup/hero/stats", {
           season: this.season,
           esport: "NutCup",
         }, 
@@ -185,7 +193,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/nutcup/hero/talents/stats", {
+        const response = await this.pageAsk("/api/v1/esports/nutcup/hero/talents/stats", {
           season: this.season,
           hero: this.selectedHero.name,
           esport: "NutCup",
@@ -215,12 +223,11 @@ export default {
         return;
       }
       this.activeButton = buttonName;
-      // The open tab goes in the URL, so it can be linked to or reloaded
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', buttonName);
-      history.replaceState(history.state, '', url);
       this.season = this.filters.nut_cup_seasons[0].code;
       
+      // The open tab goes in the URL, so it can be linked to or reloaded
+      this.keepTab(buttonName);
+
       if(this.activeButton === 'overallHeroStats'){
         this.heroStatsData = null;
         this.getHeroStats();
@@ -239,6 +246,9 @@ export default {
     },
 
     filter(){
+      if (this.sentToCard()) {
+        return;
+      }
       if(this.activeButton === 'overallHeroStats'){
         this.heroStatsData = null;
         this.getHeroStats();
@@ -249,6 +259,9 @@ export default {
     },
     clickedHero(hero){
       this.selectedHero = hero;
+      if (this.onBoard) {
+        this.keepQuery();
+      }
       this.getTalentStats();
     },
   }

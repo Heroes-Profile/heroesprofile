@@ -18,8 +18,9 @@ class MatchPredictionSeasonSeeder extends Seeder
             ['1', '1', '2024-06-04 09:20:00', '2024-10-14 00:00:00'],
             ['2', '2', '2024-10-14 00:00:01', '2025-08-08 00:00:00'],
             ['3', '3', '2025-08-08 00:00:01', '2026-06-02 08:00:00'],
-            // Opened for 2026 Season 2 (season_dates 33), so the current season already has one
-            ['4', '4', '2026-06-02 08:00:01', null, 33],
+            ['4', '4', '2026-06-02 08:00:01', '2026-10-02 12:00:00', 33],
+            // Opened for 2026 Season 3 (season_dates 34), so the current season already has one
+            ['5', '5', '2026-10-02 12:00:01', null, 34],
         ];
 
         foreach ($data as $row) {

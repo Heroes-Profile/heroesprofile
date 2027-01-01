@@ -70,6 +70,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../utils/layoutWidth';
 import { formatDate, formatGameDate } from '../../utils/formatGameDate';
 import { scaleTableToFit } from '../../utils/scaleTable';
 
@@ -86,7 +87,7 @@ export default {
   },
   data() {
     return {
-      windowWidth: window.innerWidth,
+      windowWidth: layoutWidth(),
     };
   },
   mounted() {

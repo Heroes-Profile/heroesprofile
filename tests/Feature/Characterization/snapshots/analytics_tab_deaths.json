@@ -581,19 +581,19 @@
             },
             {
                 "n": 13,
-                "battletag": null
+                "battletag": "TUIking"
             },
             {
                 "n": 12,
-                "battletag": null
+                "battletag": "Amithen"
             },
             {
                 "n": 12,
-                "battletag": null
+                "battletag": "PaPaKickass"
             },
             {
                 "n": 11,
-                "battletag": null
+                "battletag": "SilentS"
             },
             {
                 "n": 11,
@@ -605,7 +605,7 @@
             },
             {
                 "n": 10,
-                "battletag": null
+                "battletag": "MavisBeacon"
             },
             {
                 "n": 10,
@@ -681,15 +681,15 @@
         "victim_players": [
             {
                 "n": 27,
-                "battletag": null
+                "battletag": "John316"
             },
             {
                 "n": 27,
-                "battletag": null
+                "battletag": "Deus"
             },
             {
                 "n": 21,
-                "battletag": null
+                "battletag": "BillHollow"
             },
             {
                 "n": 14,
@@ -701,11 +701,11 @@
             },
             {
                 "n": 13,
-                "battletag": null
+                "battletag": "GrayOgre"
             },
             {
                 "n": 12,
-                "battletag": null
+                "battletag": "ResRev"
             },
             {
                 "n": 12,
@@ -713,11 +713,11 @@
             },
             {
                 "n": 12,
-                "battletag": null
+                "battletag": "Gunbutter"
             },
             {
                 "n": 11,
-                "battletag": null
+                "battletag": "Nightkiller"
             }
         ],
         "layout": []

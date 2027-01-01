@@ -1012,6 +1012,18 @@
                 "build_copy_name": "Whitemane"
             },
             {
+                "id": 92,
+                "name": "Xal'atath",
+                "short_name": "xalatath",
+                "alt_name": "Xalatath",
+                "role": "Assassin",
+                "new_role": "Ranged Assassin",
+                "type": "Ranged",
+                "release_date": "2026-09-28 00:00:00",
+                "attribute_id": "HXAL",
+                "build_copy_name": "Xalatath"
+            },
+            {
                 "id": 66,
                 "name": "Xul",
                 "short_name": "xul",

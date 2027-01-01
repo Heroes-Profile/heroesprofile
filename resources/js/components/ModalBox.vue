@@ -3,7 +3,7 @@
   <!-- Focus moves into the popup and Tab stays inside it; Escape closes it like a click on the backdrop -->
   <div class="modal-mask" @keydown.esc.stop="$emit('close')" @keydown.tab="keepFocusInside">
     <div class="modal-wrapper" @click.self="$emit('close')">
-      <div ref="container" :class="['modal-container w-[90%] outline-none', containerClass, width]" :style="widthFloor" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : null" tabindex="-1">
+      <div ref="container" :class="['modal-container w-[90%] outline-none', containerClass, width, { 'modal-scroll-page': scrollPage }]" :style="widthFloor" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : null" tabindex="-1">
         <div v-if="title || $slots.header" class="modal-header">
           <h3 v-if="title" :id="titleId" class="text-3xl max-md:text-2xl font-bold text-center mb-6">{{ $t(title) }}</h3>
           <slot name="header"></slot>
@@ -27,6 +27,8 @@ export default {
   props: {
     title: String,
     width: { type: String, default: 'max-w-[59rem]' },
+    // The whole popup scrolls rather than its body, so a dropdown opened near the bottom isn't cut off
+    scrollPage: { type: Boolean, default: false },
     // A popup that draws its own card passes '' here
     containerClass: { type: String, default: 'bg-surface-4 rounded-2xl p-10 max-md:p-4' },
   },
@@ -117,5 +119,13 @@ export default {
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.modal-scroll-page {
+  max-height: none;
+}
+
+.modal-scroll-page > .modal-body {
+  overflow: visible;
 }
 </style>

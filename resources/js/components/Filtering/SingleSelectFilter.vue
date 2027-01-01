@@ -29,7 +29,7 @@
     </div>
     <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
     <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
-    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50 flex flex-col gap-2" :class="[compact ? 'left-0 mt-1.5' : 'left-2 -mt-0.5', { '!min-w-0': !nosearch }]">
+    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50 flex flex-col gap-2" :class="[compact ? 'left-0' : 'left-2', openUp ? 'bottom-full mb-1.5' : compact ? 'mt-1.5' : '-mt-0.5', { '!min-w-0': !nosearch }]">
       <input v-if="!nosearch" v-model="searchQuery" type="text" :placeholder="$t('Search')" class="w-full"/>
       <!-- The list scrolls under the dropdown's bottom padding, so options are cut at its edge -->
       <div class="max-h-80 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] last:-mb-2 last:pb-2">
@@ -58,6 +58,8 @@
 
 
 <script>
+import { layoutWidth } from '../../utils/layoutWidth';
+import { opensUp } from '../../utils/opensUp';
 import { patchAge, patchDate } from '../../utils/patchAge';
 
 // Shown beside the rank filters
@@ -94,6 +96,8 @@ export default {
   data(){
     return {
       showOptions: false,
+      // On a dashboard, with no room under it
+      openUp: false,
       selectedOptions: this.defaultValue || '',
       searchQuery: '',
     }
@@ -137,8 +141,12 @@ export default {
       this.$emit('input-changed', { field: this.text, value: newVal, type: 'single' });
     },
     showOptions: function (newVal) {
+      this.openUp = false;
+      if(newVal){
+        this.$nextTick(() => { this.openUp = opensUp(this.$el); });
+      }
       // Phones: a list opening below the screen is scrolled into view
-      if(newVal && window.innerWidth < 1024){
+      if(newVal && layoutWidth() < 1024){
         this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       }
       if(this.trackclosure && !newVal){

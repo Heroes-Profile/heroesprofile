@@ -6,6 +6,7 @@
             "alt_search_account1": null,
             "alt_search_account2": null,
             "alt_search_account3": null,
+            "backfillNotice": null,
             "battletag": null,
             "bladeGlobals": null,
             "filters": null,
@@ -34,6 +35,7 @@
             "maxReplayID": null,
             "regions": null,
             "sitenotice": null,
+            "uploadernotice": null,
             "xalatathRecapAvailable": null
         }
     }

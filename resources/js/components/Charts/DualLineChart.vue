@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { boardFit, layoutWidth } from '../../utils/layoutWidth';
 import { toRaw } from 'vue';
 import { Chart, registerables } from 'chart.js';
 Chart.register(...registerables);
@@ -153,9 +154,9 @@ export default {
     });
 
     // Provide predictable chart height while still allowing responsive width.
-    this.$refs.chartCanvas.style.height = this.compact ? '18.875rem' : '400px';
-    if (window.innerWidth < 1024) {
-      this.$refs.chartCanvas.style.height = this.compact ? '16.25rem' : '260px';
+    this.$refs.chartCanvas.style.height = this.compact ? `calc(18.875rem * ${boardFit()})` : '400px';
+    if (layoutWidth() < 1024) {
+      this.$refs.chartCanvas.style.height = this.compact ? `calc(16.25rem * ${boardFit()})` : '260px';
     }
   },
   watch: {

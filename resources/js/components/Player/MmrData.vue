@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
       <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
       <page-heading :heading="'Heroes Profile MMR'" :battletag="battletag" :region="region" :blizzid="blizzid" :regionstring="regionsmap[region]" :isPatreon="isPatreon" :isOwner="isOwner"></page-heading>
@@ -247,6 +247,7 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import pageBody from '../../utils/pageBody';
 import { formatDate as formatLocalDate } from '../../utils/formatGameDate';
 import { siteLocale } from '../../utils/translate';
 import moment from 'moment-timezone';
@@ -254,6 +255,7 @@ import { tierStyle } from '../RankTierPill.vue';
 
 export default {
   name: 'MmrData',
+  mixins: [pageBody],
   components: {
   },
   props: {
@@ -464,7 +466,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v2/player/mmr", {
+        const response = await this.pageAsk("/api/v2/player/mmr", {
           battletag: this.battletag,
           blizz_id: this.blizzid,
           region: this.region,
@@ -551,7 +553,7 @@ export default {
     goToPage(page, fromBottom = false) {
       this.currentPage = Math.min(Math.max(page, 1), this.lastPage);
       if (fromBottom) {
-        this.$nextTick(() => this.$refs.tablecontainer?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        this.$nextTick(() => this.showPart(this.$refs.tablecontainer));
       }
     },
     printLeagueName(tier, tierID){

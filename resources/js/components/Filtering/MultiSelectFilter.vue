@@ -46,7 +46,7 @@
     </div>
     <!-- I added a z-index here to make sure the dropdown was selectable, in case this breaks something later for you -->
     <!-- As wide as its longest option, lined up under the box, 0.375rem below it like the nav's menus -->
-    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="compact ? 'left-0 mt-1.5 !min-w-0' : 'left-2 -mt-0.5 !min-w-0'">
+    <div v-if="showOptions" class="absolute w-max max-w-[calc(100vw-2rem)] overflow-hidden expandable-dropdown z-50" :class="['!min-w-0', compact ? 'left-0' : 'left-2', openUp ? 'bottom-full mb-1.5' : compact ? 'mt-1.5' : '-mt-0.5']">
       <div class="flex flex-col gap-1">
         <!-- Across the dropdown, with a little more room before the search under it -->
         <div v-if="toggletabs" class="mb-1">
@@ -147,6 +147,8 @@
 </template>
 
 <script>
+import { layoutWidth } from '../../utils/layoutWidth';
+  import { opensUp } from '../../utils/opensUp';
   import { patchAge, patchDate } from '../../utils/patchAge';
   import { formatDate } from '../../utils/formatGameDate';
   import Cookies from 'js-cookie';
@@ -204,6 +206,8 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
     data(){
       return {
         showOptions: false,
+        // On a dashboard, with no room under it
+        openUp: false,
         // Headings folded shut, by key; set the first time the list opens
         collapsed: null,
         datesHidden: Cookies.get('timeframeDatesHidden') !== 'false',
@@ -390,12 +394,16 @@ const RANK_INFO = "Heroes Profile Rank is based on a custom MMR algorithm develo
         this.$emit('input-changed', { field: this.field || this.text, value: newVal, type: 'multi' });
       },
       showOptions: function (newVal) {
+      this.openUp = false;
       // Phones: a list opening below the screen is scrolled into view
-      if(newVal && window.innerWidth < 1024){
+      if(newVal && layoutWidth() < 1024){
         this.$nextTick(() => this.$el.querySelector('.expandable-dropdown')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       }
       if(newVal && this.collapsed === null){
         this.collapseUnused();
+      }
+      if(newVal){
+        this.$nextTick(() => { this.openUp = opensUp(this.$el); });
       }
       if(this.trackclosure && !newVal){
           this.$emit('dropdown-closed', newVal);

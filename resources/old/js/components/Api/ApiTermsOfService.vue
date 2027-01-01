@@ -17,7 +17,7 @@
         </form>
       </div>
 
-      <p class="text-sm text-gray-medium mb-6">Last updated: November 2026</p>
+      <p class="text-sm text-gray-medium mb-6">Last updated: January 2027</p>
 
       <p class="mb-6">
         Skill Tree Development, LLC (referred to as Heroes Profile in this document) operates the
@@ -97,8 +97,8 @@
         <li>Store and cache the data you retrieve on your own systems.</li>
         <li>
           Publicly display that data, and analysis derived from it, on the surfaces you operate —
-          your website, application, bot, overlay or stream — subject to the attribution
-          requirements in section 4 and the privacy requirements in section 5.
+          your website, application, bot, overlay or stream — subject to the attribution requirements in
+          section 4, the privacy requirements in section 5 and the live match assistance rule in section 6.
         </li>
       </ul>
       <p class="mb-3">
@@ -293,6 +293,26 @@
           after which you must stop the parts of your project that compete with Heroes Profile.
           For Developer Tier we reserve the right to deny, suspend, or remove access at any time,
           including after approval.
+        </li>
+        <li>
+          <p class="mb-2">
+            <strong>Live match assistance.</strong>
+            You may not use Heroes Profile data, or anything derived from it, in a tool or feature
+            that uses information from a match in progress to tell the person playing what to do
+            or how to play. That includes timers for mercenary camps, objectives or abilities,
+            enemy tracking, and advice on where to go, when to fight or when to retreat. You also
+            may not use it to train, tune or test a model or system that does this, even if our
+            data is not used during the match itself. You may not use our data to identify the
+            players in a draft, or to show information about them, before the loading screen.
+          </p>
+          <p>
+            This restriction covers our data only. What you build with data from other sources is
+            up to you, as long as ours is kept out of it. It also does not cover hero and map
+            suggestions during draft, player lookups from the loading screen on, reference
+            information such as talent builds, analysis after the match, or showing a match to a
+            stream's viewers, such as which talents have been chosen. Reading the game to find out
+            which heroes, players and map are in the match, in order to show these, is fine.
+          </p>
         </li>
         <li>Don't bully or harass others with our data.</li>
         <li>

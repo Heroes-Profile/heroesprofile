@@ -161,7 +161,7 @@ class TranslateStrings extends Command
             }
 
             // Plain text props on the shared components, every one on the tag (a panel-box can have a subtitle and link-text)
-            preg_match_all('/<(?:custom-button|page-heading|panel-box|modal-box|group-box|tab-button|search-input)\b[^>]*>/', $source, $tags);
+            preg_match_all('/<(?:custom-button|feature-card|page-heading|panel-box|modal-box|group-box|tab-button|search-input)\b[^>]*>/', $source, $tags);
             foreach ($tags[0] as $tag) {
                 preg_match_all('/\s(?:text|heading|title|subtitle|link-text|linkText|tab1text|tab2text|tab3text|placeholder|label)="([A-Z][^"{]*)"/', $tag, $props);
                 foreach ($props[1] as $key) {
@@ -180,6 +180,35 @@ class TranslateStrings extends Command
             foreach ($section['items'] as $item) {
                 $keys[$item['name']] = true;
                 $keys[$item['description']] = true;
+            }
+        }
+
+        // The dashboard's cards, boards, recipes and instructions, by the fields that are shown
+        foreach (['dashboard', 'recipes', 'site_dashboard', 'dashboard_tutorials'] as $name) {
+            $config = config($name);
+            array_walk_recursive($config, function ($value, $field) use (&$keys) {
+                if (in_array($field, ['name', 'title', 'panel', 'origin', 'description', 'empty', 'text', 'body', 'caption', 'label', 'hint', 'comment'], true) && is_string($value) && preg_match('/[A-Za-z]{2}/', $value)) {
+                    $keys[$value] = true;
+                }
+            });
+        }
+        foreach (config('dashboard_tutorials.categories') as $category) {
+            $keys[$category] = true;
+        }
+        foreach (config('dashboard_steps') as $steps) {
+            foreach (is_array($steps[0][0] ?? null) ? array_merge(...$steps) : $steps as $step) {
+                $keys[$step[0]] = true;
+            }
+        }
+        // Its button and menu names, kept in lists and passed to $t
+        foreach ((new Finder)->files()->in(resource_path('js'))->path('/^(components\/Dashboard|utils)\//')->name(['Dashboard*.vue', 'recipes.js', 'mix.js']) as $file) {
+            $source = $file->getContents();
+            preg_match_all("/\b(?:name|title|text|label|hint):\s*'((?:[^'\\\\]|\\\\.)*)'/", $source, $lists);
+            preg_match_all("/\\\$t\([^()'\n]*(?:\([^()\n]*\)[^()'\n]*|'[a-z_]+'[^()'\n]*)*\?\s*'((?:[^'\\\\]|\\\\.)*)'\s*:\s*'((?:[^'\\\\]|\\\\.)*)'/", $source, $either);
+            foreach ([...$lists[1], ...$either[1], ...$either[2]] as $text) {
+                if (preg_match('/^[A-Z:].*[a-z]/', $text)) {
+                    $keys[stripslashes($text)] = true;
+                }
             }
         }
 
@@ -238,7 +267,8 @@ class TranslateStrings extends Command
     /** @return array<int, string> */
     private function placeholders(string $text): array
     {
-        preg_match_all('/:[a-z]+/', $text, $matches);
+        // :count, and a value in a dashboard text, {Total replays}
+        preg_match_all('/:[a-z]+|\{[^{}]+\}/', $text, $matches);
         sort($matches[0]);
 
         return $matches[0];
@@ -251,7 +281,7 @@ class TranslateStrings extends Command
 
         $system = "You translate the interface of Heroes Profile, a Heroes of the Storm statistics site, from English into {$language} ({$locale}).\n"
             ."The input is a JSON object whose keys are English strings. Return only a JSON object with the same keys and the translation of each as the value.\n"
-            ."Keep placeholders like :count or :battletag exactly as written. Text in backticks (`like_this`) is code: copy it exactly, backticks included, untranslated. Keep URLs, paths, parameter and field names, error codes, HTTP statuses and version numbers as written.\n"
+            ."Keep placeholders like :count or :battletag, and anything in {curly brackets}, exactly as written. Text in backticks (`like_this`) is code: copy it exactly, backticks included, untranslated. Keep URLs, paths, parameter and field names, error codes, HTTP statuses and version numbers as written.\n"
             ."Don't translate BattleTags, product names (Heroes Profile, Patreon, Battle.net, GitHub, Discord, Twitch), or hero, map and talent names.\n"
             ."These are short UI labels, headings and help text: keep them concise and natural for a site UI. Use Blizzard's official {$language} terms for game concepts.\n"
             .'Some keys are sentence fragments that run straight into a link or a value on the page (they often end without punctuation, e.g. "Create your own builds at"); translate them so they still read naturally when followed by it.'."\n"

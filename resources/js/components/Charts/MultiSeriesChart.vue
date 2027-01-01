@@ -19,13 +19,16 @@
       </div>
     </div>
     <!-- Bars across the card are as tall as their rows need, not a share of the width -->
-    <div :class="{ relative: rowsHeight }" :style="rowsHeight ? { height: rowsHeight + 'px' } : null">
+    <div :class="{ relative: rowsHeight }" :style="rowsHeight ? { height: layoutPx(rowsHeight) } : null">
       <canvas ref="canvas" width="1500" height="600"></canvas>
     </div>
   </div>
 </template>
 
 <script>
+import { formatDuration } from '../../utils/formatDuration';
+import { formatDate, formatGameDate } from '../../utils/formatGameDate';
+import { boardFit, layoutMedia, layoutPx } from '../../utils/layoutWidth';
 import { markRaw } from 'vue';
 import { Chart, Tooltip, registerables } from 'chart.js';
 Chart.register(...registerables);
@@ -46,8 +49,9 @@ Tooltip.positioners.pointer = function (elements, eventPosition) {
 // series: [{ label, data: [numbers aligned with labels], color: 'teal' | 'yellow' | 'red' | 'blue' | 'green' | 'gray',
 //            dashed?, hidden? (off until clicked in the legend), axis?: 'right' (own scale, y2Label),
 //            n?: [games behind each value, shown in the tooltip],
+//            colors?: [a colour name per value, for bars],
 //            points?: [a colour name per value, drawn as a dot on a line, e.g. win/loss] }]
-// format / y2Format: 'number' | 'decimal2' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
+// format / y2Format: 'number' | 'count' (whole numbers) | 'decimal2' | 'percent' | 'mmss' | 'pts', for axis ticks and tooltips.
 // reference: a dashed line across the chart at that value (50 for win rates, 0 for leads), named referenceLabel.
 const COLORS = {
   teal: '0, 139, 139',
@@ -56,19 +60,22 @@ const COLORS = {
   blue: '49, 91, 182',
   green: '64, 160, 24',
   gray: '140, 140, 150',
+  purple: '168, 85, 247',
 };
 
 const PHONE = '(max-width: 767px)';
 // The axis values and axis titles, white on the dark chart cards
-const TICK_COLOR = '#ffffff';
+export const TICK_COLOR = '#ffffff';
 // Grid lines and axis lines as LineChart draws them; Chart.js's own default is black, lost on the dark cards
-const GRID_COLOR = 'rgba(255, 255, 255, 0.08)';
+export const GRID_COLOR = 'rgba(255, 255, 255, 0.08)';
 
 export function formatValue(value, format) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
   // As Analytics shows them: percentages with one decimal (21.0%), other numbers with two (21.20)
   if (format === 'percent') return Number(value).toFixed(1) + '%';
+  if (format === 'count') return Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 });
   if (format === 'decimal2') return Number(value).toFixed(2);
+  if (format === 'duration') return formatDuration(value);
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
   if (format === 'mmss') {
     const sign = value < 0 ? '-' : '';
@@ -79,10 +86,10 @@ export function formatValue(value, format) {
 }
 
 // Axis ticks stay plain (10%, 0.4, 1,000): the decimals are for the values themselves
-function formatTick(value, format) {
+export function formatTick(value, format) {
   if (format === 'percent') return round(value) + '%';
   if (format === 'pts') return (value > 0 ? '+' : '') + round(value) + ' pts';
-  if (format === 'mmss') return formatValue(value, format);
+  if (format === 'mmss' || format === 'duration') return formatValue(value, format);
   return round(value).toLocaleString('en-US');
 }
 
@@ -110,6 +117,9 @@ function stackLabels(format) {
   };
 }
 
+// How many dates to name along a chart of games
+const DATES = 14;
+
 function round(value) {
   return Math.round(value * 10) / 10;
 }
@@ -133,7 +143,17 @@ export default {
     // Fixed value axis bounds, e.g. 0-100 for stacked percentages
     min: { type: Number, default: null },
     max: { type: Number, default: null },
+    // A line through games, each as wide as the next: labels are their times (ms), and each value is
+    // { x: its place in labels, y, played: the date and time in its tooltip }, by x
+    byGame: { type: Boolean, default: false },
+    // Off: a line stops at a label it has no value for
+    spanGaps: { type: Boolean, default: true },
+    // Off where 0 is far from every value, as an MMR's
+    fromZero: { type: Boolean, default: true },
+    // A bar or dot can be clicked: emits pick with { index, series }
+    pickable: { type: Boolean, default: false },
   },
+  emits: ['pick'],
   data() {
     return {
       chart: null,
@@ -160,9 +180,9 @@ export default {
     },
   },
   mounted() {
-    const phone = window.matchMedia(PHONE).matches;
+    const phone = layoutMedia(PHONE).matches;
     // A chart across a whole panel is drawn lower, so it doesn't fill the screen
-    const wide = this.$el.clientWidth > 1100;
+    const wide = this.$el.clientWidth * boardFit() > 1100;
     const aspectRatio = phone ? 1.3 : (wide ? 4.5 : 2.5);
     const valueAxis = this.horizontal ? 'x' : 'y';
     const categoryAxis = this.horizontal ? 'y' : 'x';
@@ -179,7 +199,7 @@ export default {
       [valueAxis]: {
         stacked: this.stacked,
         // Counts never go negative; also keeps an all-zero series from centring on 0
-        beginAtZero: true,
+        beginAtZero: this.fromZero,
         ...(this.min !== null ? { min: this.min } : {}),
         ...(this.max !== null ? { max: this.max } : {}),
         grid: { display: true, color: GRID_COLOR },
@@ -188,6 +208,17 @@ export default {
         title: { display: !!this.yLabel, text: this.$t(this.yLabel || ''), color: TICK_COLOR },
       },
     };
+    if (this.byGame) {
+      Object.assign(scales.x, {
+        type: 'linear',
+        bounds: 'data',
+        afterBuildTicks: axis => {
+          const step = Math.max(1, Math.ceil(this.labels.length / DATES));
+          axis.ticks = this.labels.map((date, value) => ({ value })).filter(({ value }) => value % step === 0);
+        },
+      });
+      Object.assign(scales.x.ticks, { autoSkip: true, maxRotation: 0, callback: value => formatDate(new Date(this.labels[value])) });
+    }
     if (!this.horizontal) {
       scales.y2 = {
         display: this.series.some(s => s.axis === 'right'),
@@ -207,8 +238,9 @@ export default {
         aspectRatio,
         maintainAspectRatio: !this.rowsHeight,
         indexAxis: this.horizontal ? 'y' : 'x',
+        onClick: event => this.clicked(event),
         // Horizontal bars: the row under the pointer (y), so moving between rows switches straight away
-        interaction: { mode: 'index', intersect: false, axis: this.horizontal ? 'y' : 'x' },
+        interaction: { mode: this.byGame ? 'nearest' : 'index', intersect: false, axis: this.horizontal ? 'y' : 'x' },
         plugins: {
           // The card draws the title and legend
           title: { display: false },
@@ -219,6 +251,7 @@ export default {
             position: 'pointer',
             filter: item => !item.dataset.reference,
             callbacks: {
+              ...(this.byGame ? { title: items => (items.length ? formatGameDate(items[0].raw.played) : '') } : {}),
               label: item => {
                 const value = this.horizontal ? item.parsed.x : item.parsed.y;
                 const n = item.dataset.n ? item.dataset.n[item.dataIndex] : null;
@@ -247,6 +280,18 @@ export default {
     this.chart?.destroy();
   },
   methods: {
+    layoutPx,
+    clicked(event) {
+      if (!this.pickable) {
+        return;
+      }
+      // Not the reference line, which runs through every bar
+      const mark = this.chart.getElementsAtEventForMode(event, 'nearest', { intersect: this.series.length > 1, axis: this.horizontal ? 'y' : 'x' }, false)
+        .find(item => item.datasetIndex < this.series.length);
+      if (mark) {
+        this.$emit('pick', { index: mark.index, series: mark.datasetIndex });
+      }
+    },
     // The first and last segment showing in this stack (switched-off and empty ones left out) get the round corners
     stackRadius(context) {
       const { chart, dataIndex, datasetIndex } = context;
@@ -266,15 +311,15 @@ export default {
       this.chart?.update();
     },
     datasets() {
-      // Line charts mark each value with a dot, unless there are too many to tell apart
-      const dots = this.type === 'line' && (this.labels || []).length <= 30;
+      // Line charts mark each value with a dot, unless there are too many to tell apart. With gaps, one alone is only a dot
+      const dots = this.type === 'line' && (this.labels || []).length <= (this.spanGaps ? 30 : 60);
       const sets = this.series.map(s => {
         const rgb = COLORS[s.color] || COLORS.teal;
         return {
           label: s.label,
           data: s.data,
           n: s.n || null,
-          backgroundColor: `rgba(${rgb}, ${this.type === 'bar' ? 1 : 0.2})`,
+          backgroundColor: s.colors ? s.colors.map(c => `rgb(${COLORS[c] || rgb})`) : `rgba(${rgb}, ${this.type === 'bar' ? 1 : 0.2})`,
           borderColor: `rgba(${rgb}, 1)`,
           borderWidth: this.type === 'bar' ? 0 : 2,
           // Bars round their outer end by 4px; a stack rounds only its two outer ends, not the joins inside it
@@ -284,7 +329,7 @@ export default {
           pointBackgroundColor: `rgba(${rgb}, 1)`,
           pointBorderColor: `rgba(${rgb}, 1)`,
           ...(s.points ? { pointBackgroundColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`), pointBorderColor: s.points.map(c => `rgba(${COLORS[c] || rgb}, 1)`) } : {}),
-          spanGaps: true,
+          spanGaps: this.spanGaps,
           borderDash: s.dashed ? [6, 4] : [],
           hidden: this.hidden.includes(this.series.indexOf(s)),
           ...(this.horizontal ? {} : { yAxisID: s.axis === 'right' ? 'y2' : 'y' }),
@@ -295,7 +340,7 @@ export default {
           type: 'line',
           reference: true,
           label: this.$t(this.referenceLabel),
-          data: (this.labels || []).map(() => this.reference),
+          data: (this.labels || []).map((label, x) => (this.byGame ? { x, y: this.reference } : this.reference)),
           borderColor: 'rgba(160, 160, 170, 0.8)',
           borderWidth: 1,
           borderDash: [4, 4],

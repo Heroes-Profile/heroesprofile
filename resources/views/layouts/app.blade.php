@@ -164,7 +164,7 @@
     <style>.void-eye-img{ background-image: url('{{ asset('images/event/xalatath/void-eye.svg') }}'); }</style>
 
 </head>
-<body class="bg-page page-background text-white dark-mode">
+<body class="bg-page page-background text-white dark-mode @yield('body_class')">
   {{-- The text size scales with 100vw (app.css). Chrome first works that out without the scrollbar's gutter and only
        redoes it when <html> next changes (the ad check, a menu), so the page shrank a little after loading. A layout
        and a class change here settle it before anything is drawn --}}
@@ -207,7 +207,7 @@
          Each is closed on its own, by its own cookie. The uploader's is in the classic design banner's colours, not the admin red --}}
     @php($siteNotices = collect([
       isset($sitenotice) && $sitenotice !== null ? ['alert' => $sitenotice, 'dismissKey' => md5($sitenotice), 'cookie' => 'site_notice_dismissed', 'background' => 'bg-red'] : null,
-      isset($uploadernotice) && $uploadernotice !== null ? ['alert' => e(__('Uploader :version is out.', ['version' => $uploadernotice['version']])).' <a href="/Upload" class="link-text">'.e(__('Download it')).'</a> '.e(__('or update directly in the uploader.')), 'dismissKey' => $uploadernotice['version'], 'cookie' => 'uploader_notice_dismissed', 'background' => 'bg-surface-3'] : null,
+      isset($uploadernotice) && $uploadernotice !== null ? ['alert' => e(__('Uploader :version is out.', ['version' => $uploadernotice['version']])).' <a href="/Upload" class="link-text text-lteal hover:text-white">'.e(__('Download it')).'</a> '.e(__('or update directly in the uploader.')), 'dismissKey' => $uploadernotice['version'], 'cookie' => 'uploader_notice_dismissed', 'background' => 'bg-surface-3'] : null,
     ])->filter(fn ($notice) => $notice !== null && request()->cookie($notice['cookie']) !== $notice['dismissKey'])->values())
     @php($siteNoticeShowing = $siteNotices->isNotEmpty())
     @include('nav', [
@@ -246,8 +246,11 @@
     <dynamic-banner-ad  :patreon-user="{{ json_encode(session('patreonSubscriberAdFree')) }}" :index="{{ json_encode(0) }}" :mobile-override="{{ json_encode(false) }}"></dynamic-banner-ad>
     @endif
 
-    {{-- Phones: room above the footer for the help button, which sits there once the page reaches the bottom, so it doesn't cover the last of the content --}}
-    <footer class="mt-auto @yield('footer_gap', 'pt-[10rem]') max-md:!pt-24">
+    {{-- Phones: room above the footer for the help button, which sits there once the page reaches the bottom, so it doesn't cover the last of the content.
+         Pages with @section('no_footer') (the dashboard's full-screen canvas) keep only its popups --}}
+    @php($noFooter = $__env->hasSection('no_footer'))
+    <footer class="{{ $noFooter ? '' : 'mt-auto '.$__env->yieldContent('footer_gap', 'pt-[10rem]').' max-md:!pt-24' }}">
+      @unless($noFooter)
       @if(isset($isBackendOff) && $isBackendOff)
         <div class="bg-red text-sm text-center p-1">
           {{ __('The backend is currently offline. Some features may not be available. Please contact :email', ['email' => 'zemill@heroesprofile.com']) }}
@@ -279,6 +282,7 @@
         </div>
       </div>
       </div>
+      @endunless
       <footer-popup-disclaimer></footer-popup-disclaimer>
       @if (app()->getLocale() !== 'en')
       <translation-notice :locale="'{{ app()->getLocale() }}'"></translation-notice>

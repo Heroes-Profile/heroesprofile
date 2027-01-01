@@ -75,9 +75,15 @@ class AnalyticsService
      */
     public function gameLimit($user, ?array $access = null): ?int
     {
+        return $this->isSubscriber($user, $access) ? null : (int) config('analytics.free_games');
+    }
+
+    /** Patreon, a paid API plan or the allowlist; a free trial doesn't count. The dashboard's board limit goes by it too. */
+    public function isSubscriber($user, ?array $access = null): bool
+    {
         $access ??= $this->access($user);
 
-        return in_array($access['via'], ['allowlist', 'patreon', 'api'], true) ? null : (int) config('analytics.free_games');
+        return in_array($access['via'], ['allowlist', 'patreon', 'api'], true);
     }
 
     /**

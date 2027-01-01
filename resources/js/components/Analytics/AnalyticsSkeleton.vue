@@ -15,10 +15,10 @@
       :subtitle="subtitlePlaceholder"
       :divider="false"
       :skeleton="true"
-      :class="{ 'relative md:!rounded-tl-none': p === 0 }"
+      :class="{ 'relative md:!rounded-tl-none': p === 0 && !hideMessage }"
     >
       <!-- Activity reads every press of every ability, so it takes longest -->
-      <loading-component v-if="p === 0" :compact="true" :tab="true" :textoverride="tab === 'activity'">{{ $t('Loading data... Activity can take a minute or more.') }}</loading-component>
+      <loading-component v-if="p === 0 && !hideMessage" :compact="true" :tab="true" :textoverride="tab === 'activity'">{{ $t('Loading data... Activity can take a minute or more.') }}</loading-component>
 
       <skeleton-box v-if="panel.bubble" class="h-24 rounded-control"></skeleton-box>
 
@@ -138,6 +138,8 @@ export default {
     tab: { type: String, required: true },
     // One map is shown (a map filter or one match): the map tabs draw that map, not the map tiles
     mapPicked: Boolean,
+    // On the dashboard, whose cards have no message tab
+    hideMessage: Boolean,
   },
   data() {
     return {

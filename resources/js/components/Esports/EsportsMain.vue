@@ -1,13 +1,13 @@
 <template>
   <div>
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" -->
-    <page-heading :heading="'Heroes of the Storm Esports Stats'"></page-heading>
-    <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 -mt-2 mb-4">
+    <page-heading v-if="!bodyonly" :heading="'Heroes of the Storm Esports Stats'"></page-heading>
+    <div v-if="!toponly" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 -mt-2 mb-4">
       <span class="uppercase text-gray-medium">{{ $t('Leagues & tournaments on Heroes Profile') }}</span>
     </div>
 
     <!-- One card per league: its logo, then its name, what's on its page, and a link -->
-    <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 grid sm:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
+    <div v-if="!toponly" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 grid sm:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
       <a v-for="league in leagues" :key="league.href" :href="league.href" class="group/bt bg-surface rounded-panel p-6 flex flex-col gap-5 min-w-0 link-tile">
         <div class="h-[16.25rem] rounded-control bg-surface-1 group-hover/bt:bg-surface-2 transition-colors overflow-hidden flex items-center justify-center">
           <img :src="league.image" :alt="league.name" :class="league.cover ? 'w-full h-full object-cover' : 'max-w-[12.5rem] max-h-[12.5rem] object-contain'" />
@@ -25,8 +25,12 @@
 </template>
 
 <script>
+import globalPage from '../../utils/globalPage';
+
 export default {
   name: 'EsportsMain',
+  // Its two cards on the dashboard: the heading (toponly) and the rest (bodyonly)
+  mixins: [globalPage],
   components: {
   },
   props: {

@@ -31,6 +31,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../utils/layoutWidth';
 export default {
   name: 'PanelBox',
   props: {
@@ -95,7 +96,7 @@ export default {
     },
     isMobileView() {
       // Same breakpoint as Tailwind's md
-      return !window.matchMedia('(min-width: 1024px)').matches;
+      return !layoutMedia('(min-width: 1024px)').matches;
     },
     checkScreenWidth() {
       const desktop = !this.isMobileView();

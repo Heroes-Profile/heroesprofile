@@ -229,7 +229,7 @@
           <!-- Season, then the dates: one group, so they wrap onto a new row together -->
           <div :class="!compact && includegamedaterange ? 'filter-group' : 'contents'">
           <!-- Season -->
-          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludeseason" :fit="true"
+          <single-select-filter :compact="compact" placeholder="All" v-bind="autoApplyBindings" v-if="modifiedincludeseason" ref="seasonfilter" :fit="true"
             :values="seasons" 
             :text="'Season'" 
             :class="leaderboardOrder('Season')"
@@ -702,6 +702,8 @@
       includexaxisincrements: Boolean,
       includesinglegametypefull: Boolean,
       minimumseason: Number,
+      // The first season with in-game ranks, where the SL Rank leaderboard's list starts
+      slrankminimumseason: Number,
       includegamedate: Boolean,
       hideadvancedfilteringbutton: Boolean,
       advancedfiltersinfo: String,
@@ -1065,8 +1067,9 @@
         return timeframes;
       },
       seasons(){
-        if(this.minimumseason){
-          return this.filters.seasons.filter(season => season.code >= this.minimumseason);
+        const minimum = this.selectedSingleFilters['Leaderboard Type'] == 'SL Rank' && this.slrankminimumseason ? this.slrankminimumseason : this.minimumseason;
+        if(minimum){
+          return this.filters.seasons.filter(season => season.code >= minimum);
         }
         return this.filters.seasons;
       },
@@ -1630,6 +1633,14 @@
             if(this.leagueinput){
               this.selectedSingleFilters['League'] = this.leagueinput;
             }
+
+            // An older season isn't in the list any more: move to the current one. Next tick, as Match Prediction hides the dropdown
+            this.$nextTick(() => {
+              const seasonfilter = this.$refs.seasonfilter;
+              if(seasonfilter && this.seasons.length && !this.seasons.some(season => season.code == seasonfilter.selectedOptions)){
+                seasonfilter.selectedOptions = (this.seasons.find(season => new Date(season.start_date) <= new Date()) ?? this.seasons[0]).code;
+              }
+            });
           }
         }
         if(eventPayload.field == "Group Size" && this.groupsizeadvanced){
@@ -1643,7 +1654,7 @@
         }
 
         if(eventPayload.field == "Season" && eventPayload.type === 'single' && this.includegroupsize){
-          if(!this.overrideGroupSizeRemoval){
+          if(!this.overrideGroupSizeRemoval && this.selectedSingleFilters['Leaderboard Type'] != 'SL Rank'){
             this.modifiedincludegroupsize = (eventPayload.value >= 20);
           }
         }

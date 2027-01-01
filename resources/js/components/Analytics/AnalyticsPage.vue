@@ -1,11 +1,13 @@
 <template>
   <div>
-    <analytics-disclaimer-popup v-if="showDisclaimer" @popupclosed="showDisclaimer = false"></analytics-disclaimer-popup>
+    <teleport v-if="showDisclaimer" to="body" :disabled="!onBoard">
+      <analytics-disclaimer-popup @popupclosed="showDisclaimer = false"></analytics-disclaimer-popup>
+    </teleport>
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="sample
         ? 'A sample: replay analysis of ' + battletag + '\'s season games as of ' + sample.captured_at + ', compared with a sample of all games.'
         : 'Replay analysis of ' + battletag + '\'s season games (from Oct 2, 2026), compared with a sample of all games.'" :infoText2="'Alpha: this is in very early development. Numbers, views and features will change, and some may be wrong or missing.'" -->
     <!-- The heading with the filters beside it, as on the other filter pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading
           :heading="'Analytics'"
@@ -20,7 +22,7 @@
         :onFilter="filterData"
         :gamemapinput="gamemap.length ? gamemap : null"
         :filters="filters"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :gametypedefault="gametype"
         :includehero="!sample"
         :heroinput="getHeroID()"
@@ -41,15 +43,23 @@
       </filters>
     </player-page-top>
 
-    <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+    <div v-if="!toponly || topNotes" :class="['max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6', { 'pb-6': toponly }]">
+      <!-- On the dashboard, for anyone without Analytics of their own -->
+      <div v-if="toponly && sample" class="bg-surface rounded-panel px-4 md:px-6 py-4 text-sm">
+        <p class="text-subtext">
+          {{ $t('This is a sample: replay analysis of :name\'s season games.', { name: battletag }) }}
+          <a class="link-text" href="/Analytics" data-new-tab>{{ $t('Get Analytics for your own games') }}</a>
+        </p>
+      </div>
+
       <!-- The season backfill: a warning of its own, apart from the account notes below -->
-      <div v-if="!sample && backfillNotice" class="bg-surface rounded-panel px-4 md:px-6 py-4 border-l-4 border-yellow flex items-center gap-3 text-sm">
+      <div v-if="!bodyonly && !sample && backfillNotice" class="bg-surface rounded-panel px-4 md:px-6 py-4 border-l-4 border-yellow flex items-center gap-3 text-sm">
         <basil-icon name="notification" class="text-yellow shrink-0"></basil-icon>
         <p>{{ $t("We're moving Analytics to a new backend. Your most recent games are complete; older games from this season are still being added, so some may be missing or unavailable for now.") }}</p>
       </div>
 
       <!-- Free trial: days left, and without a subscription, the newest games Analytics covers -->
-      <div v-if="!sample && (trialDaysLeft !== null || (status.limit && !locked))" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
+      <div v-if="!bodyonly && !sample && (trialDaysLeft !== null || (status.limit && !locked))" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-col gap-2 text-sm">
         <p v-if="trialDaysLeft !== null" class="text-subtext">
           {{ $t(':trialstage free trial: :trialdaysleft :days left.', { trialstage: trialStage, trialdaysleft: trialDaysLeft, days: trialDaysLeft === 1 ? $t('day') : $t('days') }) }}
           <template v-if="trialDaysLeft <= 2">
@@ -75,13 +85,13 @@
       </panel-box>
 
       <!-- No games with analytics yet: what Analytics is -->
-      <analytics-summary v-if="status.done === 0 && !sample" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
+      <analytics-summary v-if="status.done === 0 && !sample && !toponly" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
 
       <!-- Analytics (greyed out and inert when locked) -->
-      <div v-if="status.done > 0" :class="['flex flex-col gap-6', { 'opacity-30 pointer-events-none select-none': locked }]" :aria-hidden="locked">
+      <div v-if="status.done > 0 && (!toponly || game || pickerOpen)" :class="['flex flex-col gap-6', { 'opacity-30 pointer-events-none select-none': locked }]" :aria-hidden="locked">
         <!-- One match at a time: your latest processed matches, 10 to a page, opened from the Match filter -->
         <analytics-match-picker
-          v-if="pickerOpen && pickerGames.length && !game"
+          v-if="!bodyonly && pickerOpen && pickerGames.length && !game"
           :games="pickerGames"
           :selected="game"
           :replay-link="replayLink"
@@ -89,7 +99,7 @@
           @close="pickerOpen = false"
         ></analytics-match-picker>
         <!-- One match: its summary box, as in the match lists, then what it's compared with and where to go next -->
-        <div v-if="game && gameRow" class="flex flex-col gap-2">
+        <div v-if="!bodyonly && game && gameRow" class="flex flex-col gap-2">
           <game-summary-box :data="gameRow"></game-summary-box>
           <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
             <span v-if="gameInfo" class="flex-1 min-w-0 text-subtext">{{ comparedWith }}</span>
@@ -98,7 +108,7 @@
             <custom-button :text="'Back to all matches'" :alt="'Back to all matches'" size="small" :ignoreclick="true" @click="selectGame(null)"></custom-button>
           </div>
         </div>
-        <div v-else-if="game && gameInfo" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-wrap items-center gap-4 text-sm">
+        <div v-else-if="!bodyonly && game && gameInfo" class="bg-surface rounded-panel px-4 md:px-6 py-4 flex flex-wrap items-center gap-4 text-sm">
           <span class="flex-1 min-w-0">
             {{ $t('One match: :hero on :map', { hero: $heroName(gameInfo.hero), map: $mapName(gameInfo.game_map) }) }} &middot; {{ $t(gameInfo.game_type) }} &middot;
             <span :class="gameInfo.winner ? 'text-lteal' : 'text-red'">{{ gameInfo.winner ? $t('Win') : $t('Loss') }}</span> &middot; {{ formatDate(gameInfo.game_date) }}.
@@ -110,7 +120,7 @@
         </div>
         <!-- Another match, picked under the one shown -->
         <analytics-match-picker
-          v-if="pickerOpen && pickerGames.length && game"
+          v-if="!bodyonly && pickerOpen && pickerGames.length && game"
           :games="pickerGames"
           :selected="game"
           :replay-link="replayLink"
@@ -118,40 +128,46 @@
           @close="pickerOpen = false"
         ></analytics-match-picker>
 
-        <!-- The sections, across the page; on phones two to a row -->
-        <tab-button :tabs="shownTabs.map(t => ({ key: t.key, text: t.label, disabled: nightlyPending && nightlyTabs.includes(t.key), hint: 'Coaching, Sessions, Positioning and Objectives & Bosses include this game a minute or two after the rest of Analytics.' }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
+        <template v-if="!toponly">
+          <!-- The sections, across the page; on phones two to a row -->
+          <tab-button v-if="!section" :tabs="shownTabs.map(t => ({ key: t.key, text: t.label, disabled: nightlyPending && nightlyTabs.includes(t.key), hint: 'Coaching, Sessions, Positioning and Objectives & Bosses include this game a minute or two after the rest of Analytics.' }))" :stretch="true" :overridedefaultside="activeTab" :ignoreclick="true" @tab-click="activeTab = $event"></tab-button>
 
-        <analytics-summary v-if="activeTab === 'summary'" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
+          <page-heading v-else :heading="tabs.find(tab => tab.key === section)?.label"></page-heading>
 
-        <!-- A tab that failed to load: the site's error card, with Try again -->
-        <error-card v-if="tabError" :status="tabError.status" :message="tabError.message" @retry="tabError.retry"></error-card>
-        <analytics-skeleton v-if="isLoading && activeTab !== 'summary'" :tab="activeTab" :map-picked="!!game || tabMaps.length > 0"></analytics-skeleton>
-        <template v-else-if="tabData">
-          <analytics-deaths v-if="activeTab === 'deaths'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-deaths>
-          <analytics-positions v-else-if="activeTab === 'map'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-positions>
-          <analytics-positioning v-else-if="activeTab === 'positioning'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-positioning>
-          <analytics-objectives v-else-if="activeTab === 'objectives'" :game="gameInfo" :data="tabData"></analytics-objectives>
-          <analytics-timelines v-else-if="activeTab === 'timelines'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-timelines>
-          <analytics-activity v-else-if="activeTab === 'activity'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :hero-list="heroList" :filter-params="filterParams" :data-url="dataUrl"></analytics-activity>
-          <analytics-sessions v-else-if="activeTab === 'sessions'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-sessions>
-          <analytics-coaching v-else-if="activeTab === 'coaching'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :filter-params="filterParams" :replay-link="replayLink"></analytics-coaching>
-          <analytics-stacks v-else-if="activeTab === 'stacks'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-stacks>
-          <analytics-games
-            v-else-if="activeTab === 'games'"
-            :data="tabData"
-            :maps="maps"
-            :heroes="filters.heroes"
-            :sample="!!sample"
-            :sample-match="sampleMatch"
-            :replay-link="replayLink"
-            @analyze="selectGame"
-          ></analytics-games>
+          <analytics-summary v-if="activeTab === 'summary'" :path-for="pathFor" @open="activeTab = $event"></analytics-summary>
+
+          <p v-if="section && nightlyPending && nightlyTabs.includes(section)" class="text-subtext">{{ $t('Coaching, Sessions, Positioning and Objectives & Bosses include this game a minute or two after the rest of Analytics.') }}</p>
+
+          <!-- A tab that failed to load: the site's error card, with Try again -->
+          <error-card v-if="tabError" :status="tabError.status" :message="tabError.message" @retry="tabError.retry"></error-card>
+          <analytics-skeleton v-if="isLoading && activeTab !== 'summary'" :tab="activeTab" :map-picked="!!game || tabMaps.length > 0" :hide-message="!!section"></analytics-skeleton>
+          <template v-else-if="tabData">
+            <analytics-deaths v-if="activeTab === 'deaths'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-deaths>
+            <analytics-positions v-else-if="activeTab === 'map'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :game-maps="filters.game_maps" :selected-maps="tabMaps" :tab-map="tabMap" :pickable-maps="sample ? sample.maps : null" @pick-map="pickMap"></analytics-positions>
+            <analytics-positioning v-else-if="activeTab === 'positioning'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-positioning>
+            <analytics-objectives v-else-if="activeTab === 'objectives'" :game="gameInfo" :data="tabData"></analytics-objectives>
+            <analytics-timelines v-else-if="activeTab === 'timelines'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-timelines>
+            <analytics-activity v-else-if="activeTab === 'activity'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :hero-list="heroList" :filter-params="filterParams" :data-url="dataUrl"></analytics-activity>
+            <analytics-sessions v-else-if="activeTab === 'sessions'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-sessions>
+            <analytics-coaching v-else-if="activeTab === 'coaching'" :game="gameInfo" :data="tabData" :maps="maps" :heroes="filters.heroes" :filter-params="filterParams" :replay-link="replayLink"></analytics-coaching>
+            <analytics-stacks v-else-if="activeTab === 'stacks'" :data="tabData" :maps="maps" :heroes="filters.heroes"></analytics-stacks>
+            <analytics-games
+              v-else-if="activeTab === 'games'"
+              :data="tabData"
+              :maps="maps"
+              :heroes="filters.heroes"
+              :sample="!!sample"
+              :sample-match="sampleMatch"
+              :replay-link="replayLink"
+              @analyze="selectGame"
+            ></analytics-games>
+          </template>
         </template>
       </div>
     </div>
 
     <!-- How the open tab's numbers are made -->
-    <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 mb-6">
+    <div v-if="!toponly" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 mb-6">
       <analytics-paper
         v-if="status.done > 0 && !isLoading && tabData"
         :key="activeTab"
@@ -163,31 +179,27 @@
 
 <script>
 import { siteLocale } from '../../utils/translate';
+import { ONE_GAME_HIDDEN, TAB_PATHS } from '../../utils/analyticsTabs';
+import globalPage from '../../utils/globalPage';
 import { ANALYTICS_DISCLAIMER_KEY } from './AnalyticsDisclaimerPopup.vue';
 
-// Tabs that need many matches, left out when showing one match
-const ONE_GAME_HIDDEN = ['sessions', 'stacks'];
 // Tabs built from the coaching tables, which take a game in a minute or two after its analytics
 const NIGHTLY_TABS = ['coaching', 'sessions', 'positioning', 'objectives'];
 
-// Each section's path after /Analytics (or after /Analytics/Match/Single/{id} for one match)
-const TAB_PATHS = {
-  summary: '',
-  deaths: '/Deaths',
-  map: '/Map',
-  positioning: '/Positioning',
-  objectives: '/Objectives',
-  timelines: '/Timelines',
-  activity: '/Activity',
-  sessions: '/Sessions',
-  coaching: '/Coaching',
-  stacks: '/Stacks',
-  games: '/Match/History',
-};
+// The dashboard's sections open together: one alpha notice for all of them
+let noticeShown = false;
 
 export default {
   name: 'AnalyticsPage',
+  // Its two cards on the dashboard: the heading, filters and match (toponly), and the sections (bodyonly). There the
+  // section and match are in the query too: ?tab=deaths&game=
+  mixins: [globalPage],
+  inject: {
+    boardPost: { from: 'dashboardPost', default: null },
+  },
   props: {
+    // On the dashboard, one section alone, whichever the top has open
+    section: { type: String, default: null },
     battletag: String,
     initialStatus: Object,
     filters: Object,
@@ -216,7 +228,7 @@ export default {
     return {
       nightlyTabs: NIGHTLY_TABS,
       // The alpha notice, until it has been acknowledged in this browser
-      showDisclaimer: !this.sample && (() => { try { return !localStorage.getItem(ANALYTICS_DISCLAIMER_KEY); } catch (e) { return true; } })(),
+      showDisclaimer: false,
       status: { ...this.initialStatus },
       tabs: [
         { key: 'deaths', label: this.$t('Deaths') },
@@ -230,17 +242,11 @@ export default {
         { key: 'stacks', label: this.$t('Party') },
         { key: 'games', label: this.$t('Match History') },
       ],
-      // The section comes from the page's path (/Analytics/Deaths...); the sample still uses ?tab=
-      activeTab: this.sample
-        ? (Object.keys(TAB_PATHS).includes((this.urlparameters || {}).tab) && this.urlparameters.tab !== 'summary' ? this.urlparameters.tab : 'deaths')
-        : this.initialTab || 'summary',
-      // /Analytics/Match/Single/{id}: every section for that one match. The sample has only its own, in ?game=
-      game: this.sample
-        ? (Number((this.urlparameters || {}).game) && Number(this.urlparameters.game) === this.sample.replay_id && (this.sample.match_tabs || []).length ? this.sample.replay_id : null)
-        : this.initialMatch || null,
       // Your processed matches for the match picker, newest first
       pickerGames: [],
       pickerLoaded: false,
+      // The dashboard's top: the match shown, from the match list
+      topGame: null,
       // The match list, opened from the Match filter
       pickerOpen: false,
       tabCache: {},
@@ -248,23 +254,21 @@ export default {
       isLoading: false,
       // Counts loadTab calls: a load that isn't the newest leaves the placeholder and error alone
       loadCount: 0,
-      gametype: this.gametypedefault,
-      gamemap: [],
       // A map picked from a tab's map tiles: that tab only, until you leave it or change the filters
       tabMap: null,
       filtersKey: 0,
-      hero: null,
+      // activeTab, game (one match, every section for it alone), hero, gametype and gamemap
+      ...this.openedOn(),
     };
   },
   created() {
-    if (this.urlparameters) {
-      if (this.urlparameters['hero']) this.hero = this.urlparameters['hero'];
-      if (this.urlparameters['game_type']) this.gametype = this.urlparameters['game_type'].split(',');
-      if (this.urlparameters['game_map'] && this.urlparameters['game_map'] !== 'all') this.gamemap = this.urlparameters['game_map'].split(',');
-    }
-    // The public sample only has map-level data for its own map(s): open on them, unless the URL says all maps
-    if (this.sample && !this.gamemap.length && (this.sample.maps || []).length && this.urlparameters?.['game_map'] !== 'all') {
-      this.gamemap = [this.sample.maps[0]];
+    if (!this.sample && !this.noLoad && !(this.onBoard && noticeShown)) {
+      try {
+        this.showDisclaimer = !localStorage.getItem(ANALYTICS_DISCLAIMER_KEY);
+      } catch (e) {
+        this.showDisclaimer = true;
+      }
+      noticeShown = this.onBoard;
     }
   },
   mounted() {
@@ -273,7 +277,7 @@ export default {
       this.activeTab = 'summary';
       return;
     }
-    if (this.game && (ONE_GAME_HIDDEN.includes(this.activeTab) || this.activeTab === 'games')) {
+    if (!this.onBoard && this.game && (ONE_GAME_HIDDEN.includes(this.activeTab) || this.activeTab === 'games')) {
       this.activeTab = 'deaths';
     }
     if (this.status.done > 0) {
@@ -304,6 +308,10 @@ export default {
     dataUrl() {
       return this.sample ? '/Analytics/Sample/Data/' : '/Analytics/Data/';
     },
+    // Whether the dashboard's top has anything under its filters
+    topNotes() {
+      return !!(this.sample || this.backfillNotice || this.trialDaysLeft !== null || this.status.limit || this.game || this.pickerOpen);
+    },
     tabData() {
       return this.tabCache[this.cacheKey()];
     },
@@ -328,7 +336,7 @@ export default {
     },
     // The game being shown, as the server describes it (hero, map, mode, result, date)
     gameInfo() {
-      return this.game ? this.tabData?.game || null : null;
+      return this.game ? (this.toponly ? this.topGame : this.tabData?.game) || null : null;
     },
     // Sessions and Party need many games, so one game leaves them out
     shownTabs() {
@@ -341,7 +349,7 @@ export default {
     // player's default. The sample keeps its section in ?tab=
     queryString() {
       const defaultTypes = [...(this.gametypedefault || [])].sort().join(',');
-      let queryString = this.sample ? `&tab=${this.activeTab}` + (this.game ? `&game=${this.game}` : '') : '';
+      let queryString = this.sample || this.onBoard ? `&tab=${this.activeTab}` + (this.game ? `&game=${this.game}` : '') : '';
       if (this.gametype.length && [...this.gametype].sort().join(',') !== defaultTypes) {
         queryString += `&game_type=${this.gametype}`;
       }
@@ -360,20 +368,75 @@ export default {
   watch: {
     // Opened on a nightly tab before the game is in it (a link or reload): show Deaths instead
     nightlyPending(pending) {
-      if (pending && NIGHTLY_TABS.includes(this.activeTab)) {
+      if (pending && !this.section && NIGHTLY_TABS.includes(this.activeTab)) {
         this.activeTab = 'deaths';
       }
     },
     activeTab(tab) {
       this.tabMap = null;
       // Each section is its own address, so it can be linked to and comes back on reload
-      history.pushState(null, null, this.pathFor(tab) + this.queryString);
+      this.keepUrl();
       this.loadTab();
     },
   },
   methods: {
+    // The filters, section and match in its address, or its card's on the dashboard
+    openedOn() {
+      const given = this.urlparameters || {};
+      const list = value => (value && value !== 'all' ? value.split(',') : null);
+      return {
+        hero: given.hero || null,
+        gametype: list(given.game_type) || this.gametypedefault || [],
+        // The public sample only has map-level data for its own map(s): open on them, unless the URL says all maps
+        gamemap: list(given.game_map) || (given.game_map !== 'all' && this.sample?.maps?.length ? [this.sample.maps[0]] : []),
+        ...this.openedSection(given),
+      };
+    },
+    openedSection(given) {
+      const known = Object.keys(TAB_PATHS).includes(given.tab) && !(this.sample && given.tab === 'summary');
+      const board = this.toponly || this.bodyonly;
+      // The sample has only its own match, in ?game=, and keeps its section in ?tab=
+      const sampleGame = this.sample && Number(given.game) === this.sample.replay_id && (this.sample.match_tabs || []).length ? this.sample.replay_id : null;
+      if (!board) {
+        // Else they come from the page's path (/Analytics/Deaths, /Analytics/Match/Single/{id})
+        return this.sample ? { activeTab: known ? given.tab : 'deaths', game: sampleGame } : { activeTab: this.initialTab || 'summary', game: this.initialMatch || null };
+      }
+      const game = this.sample ? sampleGame : Number(given.game) || null;
+      const everyMatch = tab => ONE_GAME_HIDDEN.includes(tab) || tab === 'games';
+      if (this.section) {
+        return { activeTab: this.section, game: everyMatch(this.section) ? null : game };
+      }
+      // A top whose sections are all open
+      if (this.toponly && given.tab === 'all') {
+        return { activeTab: 'all', game };
+      }
+      const tab = known ? given.tab : this.sample ? 'deaths' : 'summary';
+      return { activeTab: game && (everyMatch(tab) || tab === 'summary') ? 'deaths' : tab, game };
+    },
+    startFilters() {
+      Object.assign(this, this.openedOn(), { tabMap: null });
+    },
+    reload() {
+      this.loadTab();
+    },
+    // The section, match and filters in its address; on the dashboard, in its top
+    keepUrl(replace = false) {
+      if (!this.onBoard) {
+        history[replace ? 'replaceState' : 'pushState'](null, null, this.pathFor(this.activeTab) + this.queryString);
+        return;
+      }
+      const sorted = params => JSON.stringify([...new URLSearchParams(params)].sort());
+      if (this.toponly || sorted(this.queryString) !== sorted(this.urlparameters || {})) {
+        this.pageUrl(this.queryString);
+      }
+    },
+    // The dashboard's cards share their requests
+    async ask(url, params) {
+      return this.boardPost ? { data: await this.boardPost(url, params) } : this.$axios.post(url, params);
+    },
     // A section's address: /Analytics/Deaths, or /Analytics/Match/Single/{id}/Deaths for one match
     pathFor(tab) {
+      if (this.onBoard) return undefined;
       if (this.sample) return window.location.pathname;
       if (this.game && tab !== 'games') return '/Analytics/Match/Single/' + this.game + TAB_PATHS[tab];
       return '/Analytics' + TAB_PATHS[tab];
@@ -409,7 +472,7 @@ export default {
     },
     applyFilters() {
       // In the URL, so a filtered view can be linked and survives a reload
-      history.replaceState(null, null, this.pathFor(this.activeTab) + this.queryString);
+      this.keepUrl(true);
       this.loadTab();
     },
     cacheKey() {
@@ -417,22 +480,34 @@ export default {
     },
     // One match, or null for all matches again
     selectGame(replayId) {
+      // A section alone: its top shows the match, and the other sections follow
+      if (this.section) {
+        this.boardPick?.({ query: new URLSearchParams({ ...this.urlparameters, game: replayId }).toString() });
+        return;
+      }
       this.game = replayId || null;
       this.pickerOpen = false;
       if (this.game && (['games', 'summary'].includes(this.activeTab) || ONE_GAME_HIDDEN.includes(this.activeTab))) {
         this.activeTab = 'deaths';
       }
-      history.pushState(null, null, this.pathFor(this.activeTab) + this.queryString);
+      this.keepUrl();
       this.loadTab();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!this.onBoard) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     },
     // The match picker: your processed matches, newest first. Loaded once, alongside the first tab's data
     async loadGameOptions() {
-      if (this.sample || this.pickerLoaded) return;
+      if (this.pickerLoaded || this.bodyonly || (this.sample && !(this.toponly && this.game))) return;
       try {
-        const games = (await this.$axios.post(this.dataUrl + 'games', {})).data.games || [];
-        this.pickerGames = games.filter(g => g.processed);
+        const games = (await this.ask(this.dataUrl + 'games', {})).data.games || [];
         this.pickerLoaded = true;
+        if (this.toponly && this.game) {
+          const row = games.find(g => g.replayID == this.game);
+          this.topGame = row ? { hero: row.hero.name, game_map: row.game_map.name, game_type: row.game_type.name, game_date: row.game_date, winner: !!row.winner, in_nightly: row.in_nightly } : null;
+        }
+        // The sample has only its one match to show
+        this.pickerGames = this.sample ? [] : games.filter(g => g.processed);
       } catch (e) {
         // The picker just doesn't show; Match History still has every match
       }
@@ -441,6 +516,13 @@ export default {
       return new Date(String(date).replace(' ', 'T') + 'Z').toLocaleDateString(siteLocale(), { month: 'short', day: 'numeric' });
     },
     async loadTab() {
+      // The dashboard's top has only the match list to load
+      if (this.toponly) {
+        if (this.activeTab !== 'summary') {
+          this.loadGameOptions();
+        }
+        return;
+      }
       const key = this.cacheKey();
       const load = ++this.loadCount;
       this.tabError = null;
@@ -450,7 +532,7 @@ export default {
       }
       if (this.tabCache[key]) {
         // A tab already loaded; the picker still loads if it hasn't yet
-        if (!this.pickerLoaded && !this.sample) {
+        if (!this.pickerLoaded && !this.sample && !this.bodyonly) {
           this.isLoading = true;
           await this.loadGameOptions();
           if (load === this.loadCount) {
@@ -462,7 +544,7 @@ export default {
       this.isLoading = true;
       try {
         // The tab and the match picker together, so they show at the same time
-        const [response] = await Promise.all([this.$axios.post(this.dataUrl + this.activeTab, this.filterParams), this.loadGameOptions()]);
+        const [response] = await Promise.all([this.ask(this.dataUrl + this.activeTab, this.filterParams), this.loadGameOptions()]);
         this.tabCache = { ...this.tabCache, [key]: response.data };
       } catch (e) {
         if (load === this.loadCount) {

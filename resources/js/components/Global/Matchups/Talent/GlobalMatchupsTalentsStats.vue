@@ -1,7 +1,7 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Matchups Talents" />
-    <player-page-top>
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Matchups Talents" />
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading scope="Global" :heading="'Talent Matchups'" :subheading="'Hero vs hero talent stats'"></page-heading>
       </template>
@@ -9,7 +9,7 @@
         ref="filters"
         :onFilter="filterData"
         :filters="filters"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
 
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
@@ -47,7 +47,7 @@
       </filters>
     </player-page-top>
 
-    <div class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
+    <div v-if="!toponly" class="max-w-[120rem] w-full mx-auto px-4 md:px-8 flex flex-col gap-6">
       <!-- No matchup yet: pick both heroes, with how the page works beside them -->
       <panel-box v-if="!shouldFilterData" title="Choose a matchup" subtitle="Pick your hero and the hero you face or play with" :divider="false">
         <template #right>
@@ -127,8 +127,11 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../../../utils/globalPage';
+
   export default {
     name: 'GlobalMatchupsTalentStats',
+    mixins: [globalPage],
     components: {
     },
     props: {
@@ -186,13 +189,7 @@ import { toRaw } from 'vue';
       this.hero = this.inputhero;
       this.enemyally = this.inputenemyally;
 
-      this.timeframe = this.defaulttimeframe;
-      this.gametype = this.gametypedefault;
-      this.timeframetype = this.defaulttimeframetype;
-
-      if(this.urlparameters){
-        this.setURLParameters();
-      }
+      this.startFilters();
       if(this.shouldFilterData){
         this.getData();
       }
@@ -280,9 +277,34 @@ import { toRaw } from 'vue';
       },
     },
     watch: {
+      // A link to another matchup on the board; its own pick comes back the same
+      inputhero(hero) {
+        this.takePair(hero, this.inputenemyally);
+      },
+      inputenemyally(hero) {
+        this.takePair(this.inputhero, hero);
+      },
     },
     methods: {
+      startFilters() {
+        this.timeframe = this.defaulttimeframe;
+        this.gametype = this.gametypedefault;
+        this.timeframetype = this.defaulttimeframetype;
+
+        if(this.urlparameters){
+          this.setURLParameters();
+        }
+      },
+      reload() {
+        this.talentdetaildata = null;
+        if (this.shouldFilterData) {
+          this.getData();
+        }
+      },
       async getData(){
+        if (this.noLoad) {
+          return;
+        }
         this.loadError = null;
         this.isLoading = true;
 
@@ -293,7 +315,7 @@ import { toRaw } from 'vue';
         this.cancelTokenSource = source;
         
         try{
-          const response = await this.$globalAsyncPost("/api/v1/global/matchups/talents", {
+          const response = await this.pagePost("/api/v1/global/matchups/talents", {
             hero: this.hero.name,
             ally_enemy: this.enemyally.name,
             type: this.type,
@@ -348,6 +370,13 @@ import { toRaw } from 'vue';
         this.enemyally = this.heroes.find(hero => hero.id === eventPayload.value) ?? this.enemyally;
         this.loadMatchup();
       },
+      takePair(hero, other){
+        if(this.bodyonly && (hero?.name !== this.hero?.name || other?.name !== this.enemyally?.name)){
+          this.hero = hero;
+          this.enemyally = other;
+          this.reload();
+        }
+      },
       swapHeroes(){
         [this.hero, this.enemyally] = [this.enemyally, this.hero];
         this.loadMatchup();
@@ -358,9 +387,14 @@ import { toRaw } from 'vue';
         if(!this.shouldFilterData || this.hero.name + '|' + this.enemyally.name === this.loadedPair){
           return;
         }
-        history.pushState(null, null, `/Global/Matchups/Talents/${this.hero.name}/${this.enemyally.name}${window.location.search}`);
+        if (this.bodyonly) {
+          this.boardPick?.({ hero: this.hero.name, ally_enemy: this.enemyally.name });
+          this.reload();
+          return;
+        }
+        this.pageUrl(`/Global/Matchups/Talents/${this.hero.name}/${this.enemyally.name}${this.pageSearch()}`);
         // As the page's own title for that URL
-        document.title = this.$t(':hero vs :other Talent Matchups', { hero: this.$heroName(this.hero), other: this.$heroName(this.enemyally) }) + ' | Heroes Profile';
+        this.pageTitle(this.$t(':hero vs :other Talent Matchups', { hero: this.$heroName(this.hero), other: this.$heroName(this.enemyally) }) + ' | Heroes Profile');
         this.$refs.filters.applyFilter();
       },
 
@@ -429,11 +463,8 @@ import { toRaw } from 'vue';
 
         const currentUrl = window.location.href;
         let currentPath = window.location.pathname;
-        history.pushState(null, null, `${currentPath}${queryString}`);
-
-
-        this.talentdetaildata = null;
-        this.getData();
+        this.pageUrl(`${currentPath}${queryString}`);
+        this.reload();
       },
 
       talentHeroOrEnemySideSelected(side){

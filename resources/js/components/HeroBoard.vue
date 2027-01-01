@@ -45,6 +45,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../utils/layoutWidth';
 const ROLES = ['Bruiser', 'Healer', 'Melee Assassin', 'Ranged Assassin', 'Support', 'Tank'];
 
 export default {
@@ -83,7 +84,7 @@ export default {
     },
     // The same width at which the popup turns tap-to-open
     tapToConfirm() {
-      return !!this.pickText && window.innerWidth < 1024;
+      return !!this.pickText && layoutWidth() < 1024;
     },
     clearSearch() {
       this.searchQuery = '';

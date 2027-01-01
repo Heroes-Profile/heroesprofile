@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :battletag="$t('Division :division', { division: division })" esport="NGS" heading="" heading-image="/images/NGS/ngs_large.png" heading-image-url="/Esports/NGS"></page-heading>
       </template>
@@ -8,7 +8,7 @@
         <!-- Shown while loading too, so the heading row holds still; the seasons fill in once they load -->
         <filters
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => handleDropdownClosed()"
           :onChange="handleInputChange"
           :extrafilters="[
@@ -22,7 +22,7 @@
       </div>
     </player-page-top>
 
-
+    <template v-if="!toponly">
     <!-- Laid out like the esports team page -->
     <div v-if="data" class="space-y-8">
       <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-8 md:mt-0 space-y-8">
@@ -179,18 +179,23 @@
     <!-- The NGS page's recent match rows, in grey -->
     <esports-recent-matches :skeleton="true" :data="[]" :esport="'NGS'" :always-expanded="true" :skeleton-rows="7"></esports-recent-matches>
     </div>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../../utils/globalPage';
   import { formatGameDate } from '../../../utils/formatGameDate';
   import moment from 'moment-timezone';
   import { formatDurationText } from '../../../utils/formatDuration';
 
 export default {
   name: 'NgsSingleDivision',
+  // Its two cards on the dashboard: the heading and filters (toponly), and the rest (bodyonly). Both load it, once between them:
+  // the filters' lists come with it
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -221,7 +226,9 @@ export default {
     this.modifiedseason = this.season ?? this.defaultseason;
   },
   mounted() {
-    this.getData();
+    if (!this.waiting) {
+      this.getData();
+    }
   },
   computed: {
     // Storm and Nexus files are named "Storm Division.png"; the rest "Division A East.png". Heroic has none yet.
@@ -286,11 +293,11 @@ export default {
       try{
         // The division's numbers and its latest games together, so the page fills in one go
         const [response, matches] = await Promise.all([
-          this.$axios.post("/api/v1/esports/ngs/division/single", {
+          this.pageAsk("/api/v1/esports/ngs/division/single", {
             season: this.modifiedseason,
             division: this.division,
           }, { cancelToken: this.cancelTokenSource.token }),
-          this.$axios.post("/api/v1/esports/ngs/matches", {
+          this.pageAsk("/api/v1/esports/ngs/matches", {
             season: this.modifiedseason,
             division: this.division,
             pagination_page: 1,
@@ -323,6 +330,10 @@ export default {
             this.modifiedseason = eventPayload.value;
         }
 
+      if (this.onBoard) {
+        return;
+      }
+
       let newURL = `/Esports/NGS/Division/${this.division}`;
       if (this.modifiedseason) {
         newURL += `?season=${this.modifiedseason}`;
@@ -332,7 +343,25 @@ export default {
     teamUrl(team) {
       return `/Esports/NGS/Team/${encodeURIComponent(this.$ngsTeam(team.team_name).name)}?season=${this.modifiedseason}&division=${this.division}`;
     },
+    // The dashboard's filters, in its card's query
+    startFilters() {
+      this.modifiedseason = this.urlparameters.season || this.defaultseason;
+    },
+    reload() {
+      this.data = null;
+      this.getData();
+    },
     handleDropdownClosed(){
+      if (this.toponly) {
+        const { season, ...rest } = this.urlparameters;
+        const values = { ...rest, season: this.modifiedseason };
+        this.$emit('pick', { query: new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString() });
+        this.$nextTick(() => {
+          this.startFilters();
+          this.reload();
+        });
+        return;
+      }
       this.data = null;
       this.getData();
     },

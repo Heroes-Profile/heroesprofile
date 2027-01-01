@@ -10,6 +10,12 @@
             },
             "active_keys": null,
             "active_subscribers": null,
+            "plan_access": {
+                "total": null,
+                "stripe": null,
+                "patreon": null,
+                "comped": null
+            },
             "mrr": null
         }
     }

@@ -5,6 +5,7 @@ import tailwindcss from 'tailwindcss'
 import flareSourcemapUploader from '@flareapp/vite';
 import Components from 'unplugin-vue-components/vite';
 import fs from 'fs';
+import pagePieceMedia from './resources/css/pagePieceMedia.js';
 
 // old.* hosts; present once `php artisan old-design:snapshot` has run
 const oldDesign = fs.existsSync('resources/old/js/app.js')
@@ -59,6 +60,10 @@ export default defineConfig({
             },
         },
     },
+    // Only the Dashboard's lazy chunk imports these, so the dev server would find them late and restart mid-load
+    optimizeDeps: {
+        include: ['@vue-flow/core', '@vue-flow/background'],
+    },
     resolve: {
         alias: [
             { find: 'vue', replacement: 'vue/dist/vue.esm-bundler.js' },
@@ -68,7 +73,7 @@ export default defineConfig({
     },
     css: {
         postcss: {
-            plugins: [tailwindcss],
+            plugins: [tailwindcss, pagePieceMedia],
         },
     },
     server: {

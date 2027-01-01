@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Title on the left, the filters in their card beside it, as on the player pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :heading="'Drafter'" :subheading="'Draft helper'"></page-heading>
       </template>
@@ -9,9 +9,10 @@
            filters a note follows the cursor (a tap shows it on phones) -->
       <div @mousemove="showLockTip" @click="showLockTip" @mouseleave="lockTip = null">
       <filters
+        :key="filterKey"
         :class="{ 'opacity-50 pointer-events-none select-none': draftStarted }"
         :inert="draftStarted || null"
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
         :onFilter="filterData"
         :filters="drafterFilters"
         :timeframetypeinput="timeframetype"
@@ -41,9 +42,9 @@
       </Teleport>
     </player-page-top>
 
-    <div class="max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6">
+    <div v-if="!toponly" :class="section ? '' : 'max-w-[120rem] mx-auto px-4 md:px-8 flex flex-col gap-6'">
       <!-- Whose turn it is, the whole ban and pick order, and the draft controls -->
-      <div class="bg-surface rounded-panel px-4 md:px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div v-if="shows('order')" class="bg-surface rounded-panel px-4 md:px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div class="shrink-0 w-[15rem]">
           <span class="block text-xs font-semibold uppercase tracking-wider text-subtext">{{ $t('Now') }}</span>
           <span class="flex items-center gap-2.5 text-lg font-semibold">
@@ -98,9 +99,9 @@
         </div>
       </div>
 
-      <div class="grid xl:grid-cols-[320fr_1220fr_320fr] gap-6 items-stretch">
+      <div v-if="section !== 'order'" :class="section ? '' : 'grid xl:grid-cols-[320fr_1220fr_320fr] gap-6 items-stretch'">
         <!-- Your team, then the hero board, then the enemy team -->
-        <div v-for="team in ['team1', 'team2']" :key="team" :class="['bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-5 min-w-0', team === 'team1' ? 'xl:order-1' : 'xl:order-3']">
+        <div v-for="team in ['team1', 'team2'].filter(shows)" :key="team" :class="['bg-surface rounded-panel p-4 md:p-6 flex flex-col gap-5 min-w-0', team === 'team1' ? 'xl:order-1' : 'xl:order-3']">
           <h3 class="flex items-center gap-2.5 text-xl font-bold">
             <span :class="['w-1 h-5 rounded-full', team === 'team1' ? 'bg-teal' : 'bg-red']"></span>{{ team === 'team1' ? $t('Your team') : $t('Enemy team') }}
           </h3>
@@ -139,8 +140,8 @@
         </div>
 
         <!-- The draft is in the address, so a retry or a reload carries on from it -->
-        <error-card v-if="boardError" class="xl:order-2" :status="boardError.status" :message="$t('Something went wrong loading the draft data. Your draft is saved in the page address, so Try again or reload the page to carry on where you left off.')" @retry="boardError.retry"></error-card>
-        <hero-board v-else class="xl:order-2" :heroes="visibleSuggestions" :loading="waiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
+        <error-card v-if="shows('board') && boardError" class="xl:order-2" :status="boardError.status" :message="onBoard ? boardError.message : $t('Something went wrong loading the draft data. Your draft is saved in the page address, so Try again or reload the page to carry on where you left off.')" @retry="boardError.retry"></error-card>
+        <hero-board v-else-if="shows('board')" class="xl:order-2" :heroes="visibleSuggestions" :loading="boardWaiting" :glow-ids="glowIds" :pick-text="draftComplete ? null : (isBanStep ? 'Ban' : 'Pick')" @pick="pickHero">
           <template #header>
             <draft-win-rates v-if="!mockDraft && !isLoading" :taken-heroes="takenHeroes" :hero-stats="heroStats" :adjusted-rates="adjustedRates"></draft-win-rates>
           </template>
@@ -164,8 +165,8 @@
               </span>
             </div>
             <!-- The three best HP Draft Values for this step. It always keeps its place, so the board doesn't move as the draft goes on -->
-            <div v-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !waiting && !topSuggestions.length }]">
-              <loading-component v-if="waiting" :compact="true" :textoverride="true">{{ $t('Loading draft options...') }}</loading-component>
+            <div v-if="!mockDraft" :class="['rounded bg-[rgba(245,197,66,0.08)] px-5 py-4 min-h-[4.75rem] flex flex-wrap items-center gap-x-6 gap-y-3', { invisible: !boardWaiting && !topSuggestions.length }]">
+              <loading-component v-if="boardWaiting" :compact="true" :textoverride="true">{{ $t('Loading draft options...') }}</loading-component>
               <template v-else>
               <div class="flex flex-col">
                 <div class="flex items-center gap-2">
@@ -211,6 +212,7 @@
 </template>
 
 <script>
+import globalPage from '../../utils/globalPage';
 const PICK_ORDER_TEAM1_FIRST = [
   'team1-ban1', 'team2-ban1', 'team1-ban2', 'team2-ban2',
   'team1-pick1', 'team2-pick1', 'team2-pick2', 'team1-pick2', 'team1-pick3',
@@ -231,7 +233,13 @@ const SUGGEST_METRICS = {
 };
 export default {
   name: 'Drafter',
+  // Its cards on the dashboard: the heading and filters (toponly), and the draft (bodyonly), whole or a piece of it each.
+  // The draft is in their query, as it is in the page's address, so they all show the same one
+  mixins: [globalPage],
+  inheritAttrs: false,
   props: {
+    // On the dashboard, one piece alone: order, team1, board or team2
+    section: { type: String, default: null },
     heroes: {
       type: Array,
       required: true,
@@ -250,6 +258,8 @@ export default {
   },
   data() {
     return {
+      // New filters from outside: the filter bar starts again on them
+      filterKey: 0,
       mockDraft: false,
       // team1 is your team, team2 the enemy; this is whichever bans and picks first
       firstPickTeam: 'team1',
@@ -286,12 +296,7 @@ export default {
     };
   },
   created() {
-    this.timeframe = this.defaulttimeframe;
-    this.gametype = this.gametypedefault;
-
-    if (this.urlparameters) {
-      this.setURLParameters();
-    }
+    this.startFilters();
   },
   mounted() {
     this.loadBaseData();
@@ -305,7 +310,20 @@ export default {
       deep: true,
     },
     queryString(query) {
-      history.replaceState(null, null, location.pathname + query);
+      if (!this.onBoard) {
+        history.replaceState(null, null, location.pathname + query);
+      } else if (query !== this.givenQuery) {
+        this.givenQuery = query;
+        this.pageUrl(query);
+      }
+    },
+    // The draft's cards changed it: the top follows, and locks its filters
+    topQuery() {
+      const before = this.filterQuery;
+      this.startFilters();
+      if (this.filterQuery !== before) {
+        this.filterKey += 1;
+      }
     },
     async needsHeroStrength(needed) {
       if (!needed) return;
@@ -313,7 +331,7 @@ export default {
       // One optional request per filter load, including a draft restored from the URL.
       this.adjustedRates = {};
       try {
-        const { data } = await this.$globalAsyncPost('/api/v2/drafter/hero-strength', this.filterParameters());
+        const { data } = await this.pagePost('/api/v2/drafter/hero-strength', this.filterParameters());
         if (this.loadId === loadId) this.adjustedRates = { ...data };
       } catch {
         // Keep both teams on the historical averages if the adjustment is unavailable.
@@ -328,11 +346,16 @@ export default {
     // The filters and the draft in the address: a reload, Back or a shared link opens the same draft. A Cho'gall half filled
     // in automatically isn't written; it comes back with the half that brought it
     queryString() {
+      return '?' + [this.filterQuery, this.draftQuery].filter(Boolean).join('&');
+    },
+    filterQuery() {
       const rankNames = ranks => ranks.map(code => this.filters.rank_tiers.find(tier => tier.code == code)?.name).filter(Boolean);
-      const params = [
-        ['timeframe_type', this.timeframetype],
-        ['timeframe', this.timeframe],
-        ['game_type', this.gametype],
+      // A board keeps its query, so there the latest patch isn't written: it stays the latest
+      const started = this.onBoard && this.timeframetype === 'minor' && String(this.timeframe) === String(this.defaulttimeframe);
+      return this.queryOf([
+        ['timeframe_type', started ? null : this.timeframetype],
+        ['timeframe', started ? null : this.timeframe],
+        ['game_type', this.onBoard && String(this.gametype) === String(this.gametypedefault) ? null : this.gametype],
         ['region', this.region],
         ['hero_level', this.herolevel],
         ['game_map', this.gamemap],
@@ -340,14 +363,21 @@ export default {
         ['hero_league_tier', this.herorank && rankNames(this.herorank)],
         ['role_league_tier', this.rolerank && rankNames(this.rolerank)],
         ['map_league_tier', this.maprank && rankNames(this.maprank)],
+      ]);
+    },
+    draftQuery() {
+      return this.queryOf([
         ['first', this.firstPickTeam === 'team2' ? 'enemy' : null],
         ['nodata', this.mockDraft ? 1 : null],
         ['draft', this.draftNames],
-      ];
-      return '?' + params
-        .filter(([, value]) => value !== null && value !== undefined && !(Array.isArray(value) && !value.length))
-        .map(([key, value]) => key + '=' + encodeURIComponent(Array.isArray(value) ? value.join(',') : value).replace(/%2C/g, ','))
-        .join('&');
+      ]);
+    },
+    topQuery() {
+      return this.toponly ? JSON.stringify(this.urlparameters) : '';
+    },
+    // The page itself, or its card with the heroes: the other pieces only show the draft
+    loadsData() {
+      return !this.noLoad && this.shows('board');
     },
     drafterFilters() {
       return { ...this.filters, timeframes: this.filters.timeframes.slice(0, 5) };
@@ -440,7 +470,7 @@ export default {
     boardError() {
       return this.mockDraft ? null : this.loadError || this.suggestionsError;
     },
-    waiting() {
+    boardWaiting() {
       return !this.mockDraft && (this.isLoading || this.suggestionsLoading);
     },
     // The draft as the page address writes it; a Cho'gall half filled in automatically isn't sent
@@ -465,6 +495,36 @@ export default {
     },
   },
   methods: {
+    shows(piece) {
+      return !this.section || this.section === piece;
+    },
+    queryOf(params) {
+      return params
+        .filter(([, value]) => value !== null && value !== undefined && !(Array.isArray(value) && !value.length))
+        .map(([key, value]) => key + '=' + encodeURIComponent(Array.isArray(value) ? value.join(',') : value).replace(/%2C/g, ','))
+        .join('&');
+    },
+    // How the page opens: its defaults, then what its address says
+    startFilters() {
+      this.timeframe = this.defaulttimeframe;
+      this.timeframetype = 'minor';
+      this.gametype = this.gametypedefault;
+      this.firstPickTeam = 'team1';
+      this.mockDraft = false;
+      this.picks = [];
+      if (this.urlparameters) {
+        this.setURLParameters();
+      }
+      this.givenQuery = this.queryString;
+    },
+    // Its card's query changed: the filters, or the draft from another of its cards
+    reload() {
+      if (this.mockDraft) return;
+      if (this.loadedFilters !== this.filterQuery) {
+        this.loadBaseData();
+      }
+      this.fetchSuggestions();
+    },
     slotLabel(slotId) {
       const [, team, kind, number] = slotId.match(/^(team\d)-(ban|pick)(\d)$/);
       return (team === 'team1' ? this.$t('Your team') : this.$t('Enemy team')) + ' · ' + (kind === 'ban' ? this.$t('Ban :number', { number }) : this.$t('Pick :number', { number }));
@@ -524,7 +584,7 @@ export default {
       return hero ? { backgroundImage: 'url(/images/heroes/' + hero.short_name + '.png)' } : {};
     },
     pickHero(hero) {
-      if (this.waiting || this.boardError || this.draftComplete || this.isExcluded(hero.id)) return;
+      if (this.boardWaiting || this.boardError || this.draftComplete || this.isExcluded(hero.id)) return;
 
       this.addPick(hero.id);
     },
@@ -569,7 +629,7 @@ export default {
       }
     },
     skipBan() {
-      if (!this.isBanStep || this.waiting) return;
+      if (!this.isBanStep || this.boardWaiting) return;
       this.picks.push({ heroId: null, auto: false });
     },
     // Undo every step from this one on; a Cho'gall half filled in automatically goes back with the half that brought it
@@ -625,6 +685,8 @@ export default {
       };
     },
     async loadBaseData() {
+      if (!this.loadsData) return;
+      this.loadedFilters = this.filterQuery;
       // Filters apply as they change, so an older load can finish after a newer one
       const loadId = ++this.loadId;
       this.adjustedRates = null;
@@ -633,7 +695,7 @@ export default {
 
       try {
         // Same parameters the Global Hero Stats page sends, so both share its cache entry
-        const statsResponse = await this.$globalAsyncPost('/api/v2/global/hero', {
+        const statsResponse = await this.pagePost('/api/v2/global/hero', {
           ...this.filterParameters(),
           statfilter: 'win_rate',
           role: null,
@@ -657,14 +719,14 @@ export default {
     },
     // The step's suggestions. A dataset that isn't ready yet answers with a job; once that's done, ask again
     async fetchSuggestions() {
-      if (this.mockDraft || this.draftComplete) return;
+      if (!this.loadsData || this.mockDraft || this.draftComplete) return;
       const requestId = ++this.suggestionsId;
       this.suggestionsLoading = true;
       this.suggestionsError = null;
 
       try {
         for (let attempt = 0; attempt < 4; attempt++) {
-          const response = await this.$globalAsyncPost('/api/v2/drafter/suggestions', this.suggestionsRequest);
+          const response = await this.pagePost('/api/v2/drafter/suggestions', this.suggestionsRequest, { again: attempt > 0 });
           if (requestId !== this.suggestionsId) return;
           if (Array.isArray(response.data?.suggestions)) {
             this.serverSuggestions = response.data.suggestions;

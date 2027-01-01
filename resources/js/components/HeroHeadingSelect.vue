@@ -1,6 +1,6 @@
 <template>
   <!-- Stays open until a pick, a click outside, Escape or the close button -->
-  <div ref="root" class="relative" :class="textclass" @keydown.esc="close">
+  <div ref="root" class="relative nodrag nopan nowheel" :class="textclass" @keydown.esc="close">
     <button type="button" class="inline-flex items-center gap-2 focus:underline focus:outline-none" :aria-label="'Change ' + label" :aria-expanded="open" @click="open = !open">
       <span>{{ displayName(selectedName) }}</span>
       <basil-icon name="arrow" class="rotate-90 text-xs"></basil-icon>

@@ -1,9 +1,9 @@
 <template>
   <div>
-    <global-async-debug-banner page-label="Global Party" />
+    <global-async-debug-banner v-if="!onBoard" page-label="Global Party" />
     <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText" -->
     <!-- As Hero Stats: the heading with the filters beside it -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading scope="Global" heading="Party Statistics" subheading="Win rates by party size">
           <template v-if="isSLRank" #headingInfo>
@@ -19,7 +19,7 @@
       <filters 
         :onFilter="filterData" 
         :filters="filters" 
-        :isLoading="isLoading"
+        :isLoading="isLoading || toploading"
 
         :timeframetypeinput="timeframetype"
         :timeframeinput="timeframe"
@@ -86,8 +86,11 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../../utils/globalPage';
+
   export default {
   name: 'GlobalPartyStats',
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -134,13 +137,7 @@ import { toRaw } from 'vue';
     }
   },
   created(){
-    this.gametype = this.gametypedefault;
-    this.timeframe = this.defaulttimeframe;
-    this.timeframetype = this.defaulttimeframetype;
-
-    if(this.urlparameters){
-      this.setURLParameters();
-    }
+    this.startFilters();
 
     this.getData();
   },
@@ -162,7 +159,23 @@ import { toRaw } from 'vue';
   watch: {
   },
   methods: {
+    startFilters() {
+      this.gametype = this.gametypedefault;
+      this.timeframe = this.defaulttimeframe;
+      this.timeframetype = this.defaulttimeframetype;
+
+      if(this.urlparameters){
+        this.setURLParameters();
+      }
+    },
+    reload() {
+      this.partydata = null;
+      this.getData();
+    },
     async getData(){
+      if (this.noLoad) {
+        return;
+      }
       this.loadError = null;
       this.isLoading = true;
 
@@ -173,7 +186,7 @@ import { toRaw } from 'vue';
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$globalAsyncPost("/api/v2/global/party", {
+        const response = await this.pagePost("/api/v2/global/party", {
           timeframe_type: this.timeframetype,
           timeframe: this.timeframe,
           region: this.region,
@@ -294,11 +307,8 @@ import { toRaw } from 'vue';
 
       const currentUrl = window.location.href;
       let currentPath = window.location.pathname;
-      history.pushState(null, null, `${currentPath}${queryString}`);
-
-
-      this.partydata = null;
-      this.getData();
+      this.pageUrl(`${currentPath}${queryString}`);
+      this.reload();
     },
     getStackName(ally_combo, enemy_combo){
       return "temp";

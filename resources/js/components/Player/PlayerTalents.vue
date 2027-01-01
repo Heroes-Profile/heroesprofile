@@ -1,6 +1,6 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="selectedHero ? selectedHero.name + ' talent stats and builds player by ' + battletag : ' talent stats and builds player by ' + battletag" -->
         <page-heading v-if="esport" heading="Talent Statistics" :battletag="battletag" :esport="esport" :heading-image="league.headingImage" :heading-image-url="league.headingImageUrl"></page-heading>
@@ -117,10 +117,12 @@
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import pageBody from '../../utils/pageBody';
 import CompactTalentGrid from '../Global/Talents/CompactTalentGrid.vue';
 
 export default {
   name: 'PlayerTalents',
+  mixins: [pageBody],
   components: {
     CompactTalentGrid,
   },
@@ -281,7 +283,7 @@ export default {
       try{
         const response = this.esport
           ? await this.$axios.post(`${this.league.api}/talents`, this.ngsParams({ hero: this.selectedHero.name }), { cancelToken: this.cancelTokenSource.token })
-          : await this.$axios.post("/api/v2/player/talents", {
+          : await this.pageAsk("/api/v2/player/talents", {
           hero: this.selectedHero.name,
           battletag: this.battletag,
           region: this.region,
@@ -331,7 +333,7 @@ export default {
       try{
         const response = this.esport
           ? await this.$axios.post(`${this.league.api}/talents/builds`, this.ngsParams(), { cancelToken: source.token })
-          : await this.$axios.post("/api/v2/player/talents/build/heroes", params, { cancelToken: source.token });
+          : await this.pageAsk("/api/v2/player/talents/build/heroes", params, { cancelToken: source.token });
         if (this.esport) {
           this.ngsFilterOptions = response.data.filters;
         }
@@ -376,6 +378,10 @@ export default {
       }
     },
     clickedHero(hero) {
+      if (this.bodyonly) {
+        this.boardHero?.(hero.name);
+        return;
+      }
       this.selectedHero = hero;
       this.preloadTalentImages(hero);
 
@@ -412,6 +418,10 @@ export default {
       }
     },
     redirectChangeHero(){
+      if (this.bodyonly) {
+        this.boardHero?.(null);
+        return;
+      }
       window.location.href = `${this.playerUrl}/Talents${window.location.search}`;
     }
   }

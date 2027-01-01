@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- The league's heading with the tab's filters beside it, as on the player pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading heading="Nexus Gaming Series" :subheading="$t('NGS · Community league · Season :season', { season: season })">
           <a href="/Esports/NGS" class="flex items-center justify-center w-28 h-28"><img src="/images/NGS/ngs_large.png" alt="NGS" class="w-full h-full object-contain"></a>
@@ -11,7 +11,7 @@
         <filters
           :key="activeButton"
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => filter()"
           :onChange="handleInputChange"
           :extrafilters="tabFilters"
@@ -23,9 +23,11 @@
       </div>
     </player-page-top>
 
+    <template v-if="!toponly">
     <!-- The sections, across the page; none is picked on the landing cards, and the others wait while one loads -->
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 mb-6">
-      <tab-button :tabs="[{ key: 'standings', text: 'Standings' }, { key: 'divisions', text: 'Divisions' }, { key: 'teams', text: 'Teams' }, { key: 'playerSearch', text: 'Player Search' }, { key: 'recentMatches', text: 'Recent Matches' }, { key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+      <tab-button v-if="!section" :tabs="[{ key: 'standings', text: 'Standings' }, { key: 'divisions', text: 'Divisions' }, { key: 'teams', text: 'Teams' }, { key: 'playerSearch', text: 'Player Search' }, { key: 'recentMatches', text: 'Recent Matches' }, { key: 'overallHeroStats', text: 'Overall Hero Stats' }, { key: 'overallTalentStats', text: 'Overall Talent Stats' }]" :stretch="true" :no-default="true" :disabled="isLoading" :overridedefaultside="activeButton" :ignoreclick="true" @tab-click="setButtonActive"></tab-button>
+      <page-heading v-else :heading="sectionTitle"></page-heading>
     </div>
 
     <esports-section-cards v-if="!activeButton" :sections="['standings', 'divisions', 'teams', 'playerSearch', 'recentMatches', 'overallHeroStats', 'overallTalentStats']" @select="setButtonActive"></esports-section-cards>
@@ -184,16 +186,20 @@
       </div>
       <table-skeleton v-else></table-skeleton>
     </div>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import esportsPage from '../../../utils/esportsPage';
 const NGS_TABS = ['standings', 'divisions', 'teams', 'playerSearch', 'recentMatches', 'overallHeroStats', 'overallTalentStats'];
 
 export default {
   name: 'NgsMain',
+  // Its cards on the dashboard: the heading and filters (toponly), and the sections (bodyonly)
+  mixins: [esportsPage],
   components: {
   },
   props: {
@@ -237,11 +243,7 @@ export default {
     this.season = this.defaultseason;
   },
   mounted() {
-    // ?tab= opens that tab straight away
-    const tab = this.urlparameters?.tab;
-    if (NGS_TABS.includes(tab)) {
-      this.setButtonActive(tab);
-    }
+    this.openStart(NGS_TABS);
   },
   computed: {
     // The active tab's dropdowns, shown in the heading; Player Search has none, Talent Stats only once a hero is open
@@ -256,9 +258,12 @@ export default {
         case 'overallHeroStats':
           return [season, division];
         case 'recentMatches':
-          return [season, division, { text: 'Heroes', values: this.filters.heroes }];
+          return [season, division, { text: 'Heroes', values: this.filters.heroes, defaultValue: this.onBoard ? this.selectedHero?.id : undefined }];
         case 'overallTalentStats':
           return this.selectedHero ? [{ text: 'Heroes', values: this.filters.heroes, defaultValue: this.selectedHero.id }, season, division] : null;
+        // The dashboard's top with every section under it
+        case 'all':
+          return [season, division, { text: 'Heroes', values: this.filters.heroes, defaultValue: this.selectedHero?.id }];
         default:
           return null;
       }
@@ -300,7 +305,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/standings", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/standings", {
           season: this.season,
           division: this.division,
         }, 
@@ -329,7 +334,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/divisions", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/divisions", {
           season: this.season,
           division: this.division,
         }, 
@@ -358,7 +363,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/teams", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/teams", {
           season: this.season,
           division: this.division,
         }, 
@@ -390,7 +395,7 @@ export default {
       this.searchedFor = this.userinput;
       this.searchRun++;
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/player/search", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/player/search", {
           userinput: this.userinput
         }, 
         {
@@ -426,7 +431,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/matches", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/matches", {
           season: this.season,
           division: this.division,
           pagination_page: page,
@@ -458,7 +463,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/hero/stats", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/hero/stats", {
           season: this.season,
           division: this.division,
           esport: "NGS",
@@ -488,7 +493,7 @@ export default {
       this.cancelTokenSource = source;
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/ngs/hero/talents/stats", {
+        const response = await this.pageAsk("/api/v1/esports/ngs/hero/talents/stats", {
           season: this.season,
           division: this.division,
           hero: this.selectedHero.name,
@@ -519,13 +524,11 @@ export default {
         return;
       }
       this.activeButton = buttonName;
-      // The open tab goes in the URL, so it can be linked to or reloaded
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', buttonName);
-      history.replaceState(history.state, '', url);
       this.season = this.defaultseason;
       this.division = null;
       this.selectedHero = null;
+      // The open tab goes in the URL, so it can be linked to or reloaded
+      this.keepTab(buttonName);
 
       if(this.activeButton === 'standings'){
         this.standingData = null;
@@ -561,6 +564,9 @@ export default {
     },
 
     filter(){
+      if (this.sentToCard()) {
+        return;
+      }
       if(this.activeButton === 'standings'){
         this.standingData = null;
         this.getStandingsData();
@@ -585,13 +591,20 @@ export default {
     },
     clickedHero(hero){
       this.selectedHero = hero;
+      if (this.onBoard) {
+        this.keepQuery();
+      }
       this.getTalentStats();
     },
     ngsPlayerUrl(item) {
       return '/Esports/NGS/Player/' + item.battletag.split('#')[0] + '/' + item.blizz_id;
     },
     openNgsPlayer(item) {
-      window.location.href = this.ngsPlayerUrl(item);
+      this.openPage(this.ngsPlayerUrl(item));
+      // On the board this card stays, ready for another search
+      if (this.onBoard) {
+        this.searchRun = 0;
+      }
     },
   }
 }

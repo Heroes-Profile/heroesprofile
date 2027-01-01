@@ -1,15 +1,18 @@
 <template>
   <div>
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <!-- Heading descriptions hidden site-wide for now; may be added back somewhere else on the page. :infoText1="infoText1" -->
-        <page-heading :battletag="team" :esport="esport" :heading="heading" :heading-image="headingImage" :heading-image-url="headingImageUrl"></page-heading>
+        <page-heading :battletag="team" :esport="esport" :heading="heading" :heading-image="headingImage" :heading-image-url="headingImageUrl">
+          <!-- The dashboard's team picker -->
+          <template v-if="$slots.aboveHeading" #aboveHeading><slot name="aboveHeading"></slot></template>
+        </page-heading>
       </template>
       <div class="w-full">
         <!-- Shown while loading too, so the heading row holds still; the options fill in once the team's seasons load -->
         <filters
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => handleDropdownClosed()"
           :onChange="handleInputChange"
           :extrafilters="[
@@ -24,7 +27,7 @@
       </div>
     </player-page-top>
 
-
+    <template v-if="!toponly">
     <!-- Laid out like the esports player profile -->
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-8 md:mt-0 space-y-8">
       <panel-box>
@@ -317,15 +320,20 @@
         <custom-button class="ml-auto" color="teal" text="Close" :ignoreclick="true" @click="popup = null"></custom-button>
       </template>
     </modal-box>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../utils/globalPage';
 import { formatDurationText } from '../../utils/formatDuration';
 export default {
   name: 'EsportsSingleTeam',
+  // Its two cards on the dashboard: the heading and filters (toponly), and the rest (bodyonly). Both load it, once between them:
+  // the filters' lists come with it
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -363,7 +371,9 @@ export default {
    
   },
   mounted() {
-    this.getData();
+    if (!this.waiting) {
+      this.getData();
+    }
   },
   computed: {
     headingImage(){
@@ -552,13 +562,13 @@ export default {
       }
       try{
         // Other series come from their own controller
-        const teamGames = this.esport == 'Other' ? this.$axios.post("/api/v1/esports/other/team/match/history", {
+        const teamGames = this.esport == 'Other' ? this.pageAsk("/api/v1/esports/other/team/match/history", {
           esport: this.esport,
           series: this.series,
           season: this.modifiedseason,
           team: this.team,
           pagination_page: 1,
-        }, { cancelToken: this.cancelTokenSource.token }) : this.$axios.post("/api/v1/esports/single/team/matches", {
+        }, { cancelToken: this.cancelTokenSource.token }) : this.pageAsk("/api/v1/esports/single/team/matches", {
           esport: this.esport,
           tournament: this.tournament,
           season: this.modifiedseason,
@@ -568,7 +578,7 @@ export default {
           pagination_page: 1,
         }, { cancelToken: this.cancelTokenSource.token });
         const [response, matches] = await Promise.all([
-          this.$axios.post(url, {
+          this.pageAsk(url, {
             esport: this.esport,
             series: this.series,
             division: this.modifieddivision,
@@ -609,6 +619,10 @@ export default {
         this.modifieddivision = eventPayload.value;
       }
 
+      if (this.onBoard) {
+        return;
+      }
+
       let newURL = `/Esports/${this.esport}/`;
       if(this.esport != "Other"){
         newURL += `Team/${this.team}`;
@@ -626,7 +640,26 @@ export default {
       // Update the browser's URL without reisLoading the page
       history.pushState({}, "", newURL);
     },
+    // The dashboard's filters, in its card's query
+    startFilters() {
+      this.modifiedseason = this.urlparameters.season || null;
+      this.modifieddivision = this.urlparameters.division || null;
+    },
+    reload() {
+      this.data = null;
+      this.getData();
+    },
     handleDropdownClosed(){
+      if (this.toponly) {
+        const { season, division, ...rest } = this.urlparameters;
+        const values = { ...rest, season: this.modifiedseason, division: this.modifieddivision };
+        this.$emit('pick', { query: new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString() });
+        this.$nextTick(() => {
+          this.startFilters();
+          this.reload();
+        });
+        return;
+      }
       this.data = null;
       this.getData();
     },

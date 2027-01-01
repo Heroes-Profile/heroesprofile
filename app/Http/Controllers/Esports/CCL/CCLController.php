@@ -22,19 +22,24 @@ class CCLController extends Controller
                 'filters' => $this->globalDataService->getFilterData(),
                 'talentimages' => $this->globalDataService->getPreloadTalentImageUrls(),
                 'urlparameters' => $request->query(),
-                // With its season, so the dropdown lists the chosen season's teams
-                'organizations' => CCLTeam::select('team_name', 'season')
-                    ->distinct()
-                    ->orderBy('team_name')
-                    ->get()
-                    ->map(function ($team) {
-                        return [
-                            'code' => $team->team_name,
-                            'name' => $team->team_name,
-                            'season' => $team->season,
-                        ];
-                    }),
+                'organizations' => $this->organizations(),
             ]);
+    }
+
+    /** Every organization with its season, so the dropdown lists the chosen season's teams. */
+    public function organizations()
+    {
+        return CCLTeam::select('team_name', 'season')
+            ->distinct()
+            ->orderBy('team_name')
+            ->get()
+            ->map(function ($team) {
+                return [
+                    'code' => $team->team_name,
+                    'name' => $team->team_name,
+                    'season' => $team->season,
+                ];
+            });
     }
 
     public function getOrganizationData(Request $request)

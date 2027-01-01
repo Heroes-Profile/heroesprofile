@@ -93,10 +93,11 @@ module.exports = {
       '9xl': ['8rem', '1'],
     }).map(([name, [size, lineHeight]]) => {
       const scale = ['2xs', 'xs', 'sm'].includes(name) ? 'var(--text-scale-small)' : 'var(--text-scale)';
-      // Small sizes don't shrink below these px as the site scales down (root under 16px)
+      // Small sizes don't shrink below these px as the site scales down (root under 16px); the dashboard's page pieces turn that
+      // off (.page-piece in app.css)
       const floor = { '2xs': 10, xs: 14, sm: 16, base: 18, lg: 20, xl: 20 }[name];
       const px = (rem) => `${parseFloat(rem) * floor / parseFloat(size)}px`;
-      const sized = (rem) => floor ? `max(calc(${rem} * ${scale}), calc(${px(rem)} * ${scale}))` : `calc(${rem} * ${scale})`;
+      const sized = (rem) => floor ? `max(calc(${rem} * ${scale}), calc(${px(rem)} * ${scale} * var(--text-floor, 1)))` : `calc(${rem} * ${scale})`;
       if (!lineHeight) return [name, sized(size)];
       return [name, [
         sized(size),

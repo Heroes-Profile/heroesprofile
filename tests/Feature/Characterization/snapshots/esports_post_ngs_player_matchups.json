@@ -2054,6 +2054,30 @@
                 "enemy_games_played": 0
             },
             {
+                "name": "Xal'atath",
+                "hero": {
+                    "id": 92,
+                    "name": "Xal'atath",
+                    "short_name": "xalatath",
+                    "alt_name": "Xalatath",
+                    "role": "Assassin",
+                    "new_role": "Ranged Assassin",
+                    "type": "Ranged",
+                    "release_date": "2026-09-28 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": null,
+                    "attribute_id": "HXAL",
+                    "build_copy_name": "Xalatath",
+                    "last_updated": null
+                },
+                "ally_wins": 0,
+                "ally_losses": 0,
+                "ally_games_played": 0,
+                "enemy_wins": 0,
+                "enemy_losses": 0,
+                "enemy_games_played": 0
+            },
+            {
                 "name": "Xul",
                 "hero": {
                     "id": 66,

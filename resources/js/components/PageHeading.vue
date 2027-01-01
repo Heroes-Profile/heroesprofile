@@ -59,6 +59,7 @@
 </template>
 
 <script>
+import { layoutWidth } from '../utils/layoutWidth';
 import { hasVoidEye, ownerFlairHidden } from '../voidEye';
 
 export default {
@@ -92,7 +93,7 @@ export default {
     }
   },
   created(){
-    if(this.infoTextTotalCharacters > 250 && window.innerWidth < 1024){
+    if(this.infoTextTotalCharacters > 250 && layoutWidth() < 1024){
       this.hideText = true;
     }
   },

@@ -100,7 +100,7 @@ class SiteWritesTest extends FeatureTestCase
 
     // Polls
 
-    private function poll(bool $multiple = false, ?string $closesAt = '2024-03-01 00:00:00'): Poll
+    private function poll(bool $multiple = false, ?string $closesAt = '2027-03-01 00:00:00'): Poll
     {
         $poll = Poll::create(['slug' => 'site-writes-poll', 'title' => 'Which map?', 'allow_multiple' => $multiple, 'closes_at' => $closesAt]);
         foreach (['Cursed Hollow', 'Dragon Shire', 'Towers of Doom'] as $i => $label) {

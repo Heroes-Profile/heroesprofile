@@ -13,11 +13,15 @@ use App\Http\Controllers\Api\Admin\TwitchAdminController;
 use App\Http\Controllers\ApiChangelogWorkerController;
 use App\Http\Controllers\BattletagSearchController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardRecipeController;
+use App\Http\Controllers\DashboardStatsController;
 use App\Http\Controllers\Esports\CCL\CCLController;
 use App\Http\Controllers\Esports\EsportsController;
 use App\Http\Controllers\Esports\HeroesInternational\HeroesInternationalController;
 use App\Http\Controllers\Esports\MastersClash\MastersClashController;
 use App\Http\Controllers\Esports\NGS\NGSController;
+use App\Http\Controllers\Esports\NGS\NGSScoutingController;
 use App\Http\Controllers\Esports\NGS\NGSSingleDivisionController;
 use App\Http\Controllers\Esports\Other\EsportOtherController;
 use App\Http\Controllers\Global\GlobalCompositionsController;
@@ -408,5 +412,40 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/awards', [PlayerAwardsController::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/awards/games', [PlayerAwardsController::class, 'getAwardGames'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/match/history', [PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
+    Route::post('player/match/latest', [PlayerMatchHistory::class, 'getLatest'])->middleware('checkIfPrivateProfileData');
     Route::post('player/match/history/details', [PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
+    Route::middleware('restrictDashboard')->group(function () {
+        // The dashboard's NGS scouting report on one team
+        Route::post('esports/ngs/scouting', [NGSScoutingController::class, 'report'])->middleware('throttle:60,1');
+        Route::post('esports/ngs/scouting/storm-league', [NGSScoutingController::class, 'stormLeague'])->middleware('throttle:60,1');
+        // The logged-in account's own dashboard cards
+        // Every stat card on a board in one query; open to shared boards' viewers, who are held to each player's privacy
+        Route::post('dashboard/flair', [DashboardController::class, 'flair'])->middleware('throttle:60,1');
+        Route::post('dashboard/old-league', [DashboardController::class, 'oldLeague'])->middleware(['checkIfPrivateProfileData', 'throttle:60,1']);
+        Route::post('dashboard/stats', [DashboardStatsController::class, 'stats'])->middleware('throttle:60,1');
+        // A user's own recipe. A shared board's viewers only run the ones saved on it
+        Route::post('dashboard/shared/{token}/recipe/{cardId}', [DashboardRecipeController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('cardId')->middleware('throttle:30,1');
+        Route::post('dashboard/site/{board}/recipe/{cardId}', [DashboardRecipeController::class, 'site'])->whereIn('board', array_keys(config('site_dashboard')))->whereNumber('cardId')->middleware('throttle:30,1');
+        Route::post('dashboard/recipe', [DashboardRecipeController::class, 'run'])->middleware(['ensureBattlenetAuth', 'throttle:30,1']);
+        Route::middleware(['ensureBattlenetAuth', 'throttle:60,1'])->group(function () {
+            Route::post('dashboard/cards', [DashboardController::class, 'store']);
+            Route::post('dashboard/cards/layout', [DashboardController::class, 'layout']);
+            Route::patch('dashboard/cards/{cardId}', [DashboardController::class, 'update'])->whereNumber('cardId');
+            Route::delete('dashboard/cards/{cardId}', [DashboardController::class, 'destroy'])->whereNumber('cardId');
+            // Recipes saved by name, to use on any card
+            Route::get('dashboard/recipes', [DashboardController::class, 'recipes']);
+            Route::post('dashboard/recipes', [DashboardController::class, 'storeRecipe']);
+            Route::patch('dashboard/recipes/{recipeId}', [DashboardController::class, 'updateRecipe'])->whereNumber('recipeId');
+            Route::delete('dashboard/recipes/{recipeId}', [DashboardController::class, 'destroyRecipe'])->whereNumber('recipeId');
+            Route::post('dashboard/arrows', [DashboardController::class, 'storeArrow']);
+            Route::post('dashboard/boards', [DashboardController::class, 'storeBoard']);
+            Route::post('dashboard/site/{board}/copy', [DashboardController::class, 'copySite'])->whereIn('board', array_keys(config('site_dashboard')));
+            Route::patch('dashboard/boards/{boardId}', [DashboardController::class, 'updateBoard'])->whereNumber('boardId');
+            Route::delete('dashboard/boards/{boardId}', [DashboardController::class, 'destroyBoard'])->whereNumber('boardId');
+            Route::post('dashboard/boards/{boardId}/reset', [DashboardController::class, 'resetBoard'])->whereNumber('boardId');
+            Route::post('dashboard/boards/{boardId}/share', [DashboardController::class, 'shareBoard'])->whereNumber('boardId');
+            Route::patch('dashboard/arrows/{arrowId}', [DashboardController::class, 'updateArrow'])->whereNumber('arrowId');
+            Route::delete('dashboard/arrows/{arrowId}', [DashboardController::class, 'destroyArrow'])->whereNumber('arrowId');
+        });
+    });
 });

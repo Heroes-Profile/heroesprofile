@@ -134,6 +134,29 @@ class AnalyticsController extends Controller
         ]);
     }
 
+    /** What the dashboard's Analytics cards start with: the viewer's own for an account with access, else the sample's. */
+    public function board(Request $request): JsonResponse
+    {
+        $user = $request->boolean('sample') ? null : Auth::user();
+        $access = $user ? $this->analytics->access($user) : null;
+
+        if (! $access || ! $access['allowed']) {
+            $meta = $this->sample->meta();
+            abort_unless($meta, 404);
+
+            return response()->json(['battletag' => $meta['battletag'], 'initialStatus' => $meta['status'], 'sample' => $meta]);
+        }
+
+        return response()->json([
+            'battletag' => explode('#', (string) $user->battletag)[0],
+            'initialStatus' => $this->analytics->status((int) $user->blizz_id, (int) $user->region, $this->analytics->gameLimit($user, $access)),
+            'trialEndsAt' => $access['via'] === 'trial' ? $access['trial_ends_at']->toIso8601String() : null,
+            'trialStage' => $access['trial_stage'],
+            'patreonLinked' => (bool) $user->patreonAccount,
+            'backfillNotice' => (bool) config('analytics.backfill_notice'),
+        ]);
+    }
+
     // The account's one free trial; the page reloads into Analytics
     public function startTrial(): JsonResponse
     {

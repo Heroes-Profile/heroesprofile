@@ -40,7 +40,7 @@ class OverlayController extends Controller
 
     private const HERO_TALENT_LEVELS = ['Chromie' => [1, 2, 5, 8, 11, 14, 18]];
 
-    // A player is new on a hero with fewer games than this on it in the mode
+    // A player is new on a hero with fewer games than this on it over Quick Match, Storm League and ARAM together
     private const KNOWS_HERO_FROM_GAMES = 5;
 
     // The After tab: what a match is held against your other games on the hero in, from this many of them on
@@ -492,8 +492,9 @@ class OverlayController extends Controller
 
     /**
      * How the lobby's players do on the hero each is playing, once the game's first save says who plays what: their
-     * games and win rate on it in the mode, and whether they're new on it or it's their main (most played). Only for that lobby's own
-     * players; private and banned players are left out, as on the pre-match page.
+     * games and win rate on it in the mode, and whether they're new on it (in every mode) or it's their main (most
+     * played in this one). Only for that lobby's own players; private and banned players are left out, as on the
+     * pre-match page.
      */
     public function prematchHeroes(Request $request, int $prematchID, PlayerLobbyStatsService $lobbyStats): JsonResponse
     {
@@ -513,7 +514,7 @@ class OverlayController extends Controller
         $hidden = $lobbyStats->hiddenKeys($lobby);
         $players = $lobby->reject(fn ($player) => isset($hidden[PlayerLobbyStatsService::key($player)]))
             ->keyBy(fn ($player) => PlayerLobbyStatsService::key($player));
-        $heroStats = $lobbyStats->heroStats($players->values(), $validated['game_type']);
+        $heroStats = collect(['qm', 'sl', 'ar'])->mapWithKeys(fn ($mode) => [$mode => $lobbyStats->heroStats($players->values(), $mode)]);
         $heroIds = $this->globalDataService->getHeroes()->pluck('id', 'short_name');
 
         $answer = [];
@@ -524,8 +525,9 @@ class OverlayController extends Controller
                 continue;
             }
 
-            $played = $heroStats[$key];
+            $played = $heroStats[$validated['game_type']][$key];
             $games = $played[$heroId]['games_played'] ?? 0;
+            $everyMode = $heroStats->sum(fn ($mode) => $mode[$key][$heroId]['games_played'] ?? 0);
             $answer[] = [
                 'blizz_id' => (int) $asked['blizz_id'],
                 'region' => (int) $asked['region'],
@@ -535,8 +537,8 @@ class OverlayController extends Controller
                 // Only what stands out: null for everyone else, and with no games on it. Most played comes first
                 'level' => match (true) {
                     $games === 0 => null,
-                    $games < self::KNOWS_HERO_FROM_GAMES => 'new',
-                    $heroId === array_key_first($played) => 'main',
+                    $everyMode < self::KNOWS_HERO_FROM_GAMES => 'new',
+                    $games >= self::KNOWS_HERO_FROM_GAMES && $heroId === array_key_first($played) => 'main',
                     default => null,
                 },
             ];

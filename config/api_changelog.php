@@ -17,6 +17,14 @@ return [
 
     'entries' => [
         [
+            'id' => 61,
+            'date' => '2027-01-01',
+            'type' => 'changed',
+            'breaking' => false,
+            'endpoints' => [],
+            'text' => 'The API terms have a new rule in section 6: our data may not be used for live match assistance, or to train models for it, or to show information about the players in a draft before the loading screen.',
+        ],
+        [
             'id' => 60,
             'date' => '2026-12-29',
             'type' => 'fixed',

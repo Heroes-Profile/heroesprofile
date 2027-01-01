@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- The league's heading with the player's filters beside it, as on the league pages -->
-    <player-page-top>
+    <player-page-top v-if="!bodyonly">
       <template #heading>
         <page-heading :heading="leagueTitle" :subheading="leagueSubheading">
           <a :href="league.headingImageUrl" class="flex items-center justify-center w-28 h-28"><img :src="league.headingImage" :alt="league.name" class="w-full h-full object-contain"></a>
@@ -11,7 +11,7 @@
         <!-- Shown while loading too, so the heading row holds still; the options fill in once the player's seasons load -->
         <filters
           :filters="filters"
-          :isLoading="isLoading"
+          :isLoading="isLoading || toploading"
           :onFilter="() => handleDropdownClosed()"
           :onChange="handleInputChange"
           :extrafilters="[
@@ -27,7 +27,7 @@
       </div>
     </player-page-top>
 
-
+    <template v-if="!toponly">
     <div v-if="data" class="max-w-[120rem] mx-auto px-4 md:px-8 mt-6 flex flex-col gap-6">
       <!-- The player across the top: name, win rate and their latest team, then the eight numbers -->
       <panel-box :divider="false" class="!gap-6">
@@ -273,15 +273,20 @@
         <custom-button class="ml-auto" color="teal" text="Close" :ignoreclick="true" @click="teamsOpen = false"></custom-button>
       </template>
     </modal-box>
+    </template>
   </div>
 </template>
 
 <script>
 // The stored cancel token comes back as Vue's reactive proxy; toRaw compares it with this request's own
 import { toRaw } from 'vue';
+import globalPage from '../../../utils/globalPage';
 import { formatDurationText } from '../../../utils/formatDuration';
 export default {
   name: 'EsportsPlayerStats',
+  // Its two cards on the dashboard: the heading and filters (toponly), and the rest (bodyonly). Both load it, once between them:
+  // the filters' lists come with it
+  mixins: [globalPage],
   components: {
   },
   props: {
@@ -326,7 +331,9 @@ export default {
     this.modifiedteam = this.team;
   },
   mounted() {
-    this.getData();
+    if (!this.waiting) {
+      this.getData();
+    }
   },
   computed: {
     // Images, URL root and HI's tournament query for this league
@@ -416,7 +423,7 @@ export default {
 
 
       try{
-        const response = await this.$axios.post("/api/v1/esports/single/player", {
+        const response = await this.pageAsk("/api/v1/esports/single/player", {
           esport: this.esport,
           series: this.series,
           division: this.modifieddivision,
@@ -466,10 +473,34 @@ export default {
           this.modifiedteam = eventPayload.value;
         }
 
+      if (this.onBoard) {
+        return;
+      }
+
       // Update the browser's URL without reloading the page
       history.pushState({}, "", this.ngsPageUrl(''));
     },
+    // The dashboard's filters, in its card's query
+    startFilters() {
+      this.modifiedseason = this.urlparameters.season || null;
+      this.modifieddivision = this.urlparameters.division || null;
+      this.modifiedteam = this.urlparameters.team || null;
+    },
+    reload() {
+      this.data = null;
+      this.getData();
+    },
     handleDropdownClosed(){
+      if (this.toponly) {
+        const { season, division, team, ...rest } = this.urlparameters;
+        const values = { ...rest, season: this.modifiedseason, division: this.modifieddivision, team: this.modifiedteam };
+        this.$emit('pick', { query: new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString() });
+        this.$nextTick(() => {
+          this.startFilters();
+          this.reload();
+        });
+        return;
+      }
       this.data = null;
       this.getData();
     },

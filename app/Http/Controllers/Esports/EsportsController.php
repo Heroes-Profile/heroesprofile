@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Esports;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Esports\CCL\CCLController;
+use App\Http\Controllers\Esports\Other\EsportOtherController;
 use App\Models\CCL\CCLTeam;
 use App\Models\Esports\Other\Series;
 use App\Models\HeroesDataTalent;
@@ -16,6 +18,7 @@ use App\Rules\NGSDivisionInputValidation;
 use App\Rules\RoleInputValidation;
 use App\Support\GameLength;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -53,6 +56,29 @@ class EsportsController extends Controller
             ->with([
                 'bladeGlobals' => $this->globalDataService->getBladeGlobals(),
             ]);
+    }
+
+    /** What an esports page's own blade gives it beyond the filters, for its cards on the dashboard. */
+    public function board(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'page' => 'required|in:ccl,other,series,series_image',
+            'series' => 'nullable|required_if:page,series,series_image|string|max:100',
+        ]);
+        $other = app(EsportOtherController::class);
+
+        if ($input['page'] === 'series') {
+            $lists = $other->seriesLists($input['series']);
+            abort_unless($lists['series'], 404);
+
+            return response()->json($lists);
+        }
+
+        return response()->json(match ($input['page']) {
+            'ccl' => ['organizations' => app(CCLController::class)->organizations()],
+            'other' => $other->pageLists(),
+            'series_image' => ['seriesimage' => $other->seriesImage($input['series'])],
+        });
     }
 
     /** Every league's player match history, Other's too (EsportOtherController hands it here). */

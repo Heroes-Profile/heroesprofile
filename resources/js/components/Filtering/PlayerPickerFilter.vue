@@ -45,6 +45,10 @@
     name: 'PlayerPickerFilter',
     props: {
       text: String,
+      // One player, a new pick in place of the last
+      single: Boolean,
+      // Picked already: [{ blizz_id, region, battletagShort, regionName }]
+      initial: { type: Array, default: () => [] },
     },
     data(){
       return {
@@ -54,7 +58,7 @@
         open: false,
         noMatch: false,
         results: null,
-        selected: [],
+        selected: [...this.initial],
         match: 'any',
         error: null,
       }
@@ -83,7 +87,7 @@
       },
       add(result) {
         if (!this.selected.some(player => player.blizz_id == result.blizz_id && player.region == result.region)) {
-          this.selected = [...this.selected, {
+          this.selected = [...(this.single ? [] : this.selected), {
             blizz_id: result.blizz_id,
             region: result.region,
             battletagShort: result.battletagShort,

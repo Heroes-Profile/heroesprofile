@@ -38,7 +38,9 @@
                     "game_type": null,
                     "league_tier": null,
                     "min_mmr": null,
-                    "max_mmr": null
+                    "max_mmr": null,
+                    "tier": null,
+                    "tierFound": null
                 }
             }
         }

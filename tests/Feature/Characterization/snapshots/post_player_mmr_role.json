@@ -4,6 +4,214 @@
     "json": {
         "tableData": [
             {
+                "replayID": 67446244,
+                "game_date": "2026-12-30 17:24:00",
+                "game_map": 12,
+                "winner": "True",
+                "hero": {
+                    "id": 87,
+                    "name": "Anduin",
+                    "short_name": "anduin",
+                    "alt_name": "",
+                    "role": "Healer",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2019-04-30 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.1.85267",
+                    "attribute_id": "Andu",
+                    "build_copy_name": "Anduin",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-12-30 17:24:06",
+                "hero_id": 87,
+                "mmr": 2869,
+                "mmr_change": 10.53,
+                "x_label": "2026-12-30 17:24:00"
+            },
+            {
+                "replayID": 67336420,
+                "game_date": "2026-12-25 01:10:15",
+                "game_map": 10,
+                "winner": "True",
+                "hero": {
+                    "id": 87,
+                    "name": "Anduin",
+                    "short_name": "anduin",
+                    "alt_name": "",
+                    "role": "Healer",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2019-04-30 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.1.85267",
+                    "attribute_id": "Andu",
+                    "build_copy_name": "Anduin",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-12-25 16:24:52",
+                "hero_id": 87,
+                "mmr": 2858,
+                "mmr_change": 5.42,
+                "x_label": "2026-12-25 01:10:15"
+            },
+            {
+                "replayID": 67328228,
+                "game_date": "2026-12-25 00:18:35",
+                "game_map": 3,
+                "winner": "True",
+                "hero": {
+                    "id": 6,
+                    "name": "Auriel",
+                    "short_name": "auriel",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2016-08-09 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.0.86938",
+                    "attribute_id": "Auri",
+                    "build_copy_name": "Auriel",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-12-25 00:18:42",
+                "hero_id": 6,
+                "mmr": 2853,
+                "mmr_change": 6.99,
+                "x_label": "2026-12-25 00:18:35"
+            },
+            {
+                "replayID": 65513747,
+                "game_date": "2026-09-28 01:20:39",
+                "game_map": 14,
+                "winner": "True",
+                "hero": {
+                    "id": 80,
+                    "name": "Deckard",
+                    "short_name": "deckard",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Melee",
+                    "release_date": "2018-04-24 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.3.86223",
+                    "attribute_id": "DECK",
+                    "build_copy_name": "Deckard",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-11-25 23:18:10",
+                "hero_id": 80,
+                "mmr": 2851,
+                "mmr_change": 4.78,
+                "x_label": "2026-09-28 01:20:39"
+            },
+            {
+                "replayID": 65513434,
+                "game_date": "2026-09-28 00:42:19",
+                "game_map": 6,
+                "winner": "False",
+                "hero": {
+                    "id": 87,
+                    "name": "Anduin",
+                    "short_name": "anduin",
+                    "alt_name": "",
+                    "role": "Healer",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2019-04-30 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.1.85267",
+                    "attribute_id": "Andu",
+                    "build_copy_name": "Anduin",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-11-25 23:18:07",
+                "hero_id": 87,
+                "mmr": 2847,
+                "mmr_change": -8.32,
+                "x_label": "2026-09-28 00:42:19"
+            },
+            {
+                "replayID": 65513084,
+                "game_date": "2026-09-28 00:00:47",
+                "game_map": 5,
+                "winner": "False",
+                "hero": {
+                    "id": 80,
+                    "name": "Deckard",
+                    "short_name": "deckard",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Melee",
+                    "release_date": "2018-04-24 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.54.3.86223",
+                    "attribute_id": "DECK",
+                    "build_copy_name": "Deckard",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-11-25 23:18:05",
+                "hero_id": 80,
+                "mmr": 2855,
+                "mmr_change": -7.95,
+                "x_label": "2026-09-28 00:00:47"
+            },
+            {
+                "replayID": 65484996,
+                "game_date": "2026-09-27 00:15:45",
+                "game_map": 1,
+                "winner": "False",
+                "hero": {
+                    "id": 6,
+                    "name": "Auriel",
+                    "short_name": "auriel",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Ranged",
+                    "release_date": "2016-08-09 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.0.86938",
+                    "attribute_id": "Auri",
+                    "build_copy_name": "Auriel",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-11-25 23:16:42",
+                "hero_id": 6,
+                "mmr": 2863,
+                "mmr_change": -2.53,
+                "x_label": "2026-09-27 00:15:45"
+            },
+            {
+                "replayID": 58753111,
+                "game_date": "2025-05-30 23:35:42",
+                "game_map": 11,
+                "winner": "False",
+                "hero": {
+                    "id": 52,
+                    "name": "Stukov",
+                    "short_name": "stukov",
+                    "alt_name": "",
+                    "role": "Support",
+                    "new_role": "Healer",
+                    "type": "Melee",
+                    "release_date": "2017-07-11 00:00:00",
+                    "rework_date": null,
+                    "last_change_patch_version": "2.55.1.87306",
+                    "attribute_id": "STUK",
+                    "build_copy_name": "Stukov",
+                    "last_updated": null
+                },
+                "mmr_date_parsed": "2026-11-25 14:16:58",
+                "hero_id": 52,
+                "mmr": 2865,
+                "mmr_change": -3.08,
+                "x_label": "2025-05-30 23:35:42"
+            },
+            {
                 "replayID": 42414344,
                 "game_date": "2022-02-18 02:42:38",
                 "game_map": 10,
@@ -1128,47 +1336,47 @@
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 1,
-                "min_mmr": 1123,
-                "max_mmr": 2235
+                "min_mmr": 1128,
+                "max_mmr": 2239
             },
             {
                 "league_breakdowns_id": 2771,
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 2,
-                "min_mmr": 2235,
-                "max_mmr": 2424
+                "min_mmr": 2239,
+                "max_mmr": 2428
             },
             {
                 "league_breakdowns_id": 2772,
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 3,
-                "min_mmr": 2424,
-                "max_mmr": 2572
+                "min_mmr": 2428,
+                "max_mmr": 2578
             },
             {
                 "league_breakdowns_id": 2773,
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 4,
-                "min_mmr": 2572,
-                "max_mmr": 2706
+                "min_mmr": 2578,
+                "max_mmr": 2712
             },
             {
                 "league_breakdowns_id": 2774,
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 5,
-                "min_mmr": 2706,
-                "max_mmr": 2830
+                "min_mmr": 2712,
+                "max_mmr": 2839
             },
             {
                 "league_breakdowns_id": 2775,
                 "type_role_hero": 100004,
                 "game_type": 5,
                 "league_tier": 6,
-                "min_mmr": 2830
+                "min_mmr": 2839
             }
         ]
     }

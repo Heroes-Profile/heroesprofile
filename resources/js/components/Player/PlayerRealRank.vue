@@ -70,6 +70,7 @@
 </template>
 
 <script>
+import { layoutMedia } from '../../utils/layoutWidth';
 import { formatDate as formatLocalDate } from '../../utils/formatGameDate';
 import { markRaw } from 'vue';
 import { Chart, registerables } from 'chart.js';
@@ -115,6 +116,10 @@ function stepLabel(value) {
 export default {
   name: 'PlayerRealRank',
   emits: ['loaded'],
+  inject: {
+    // On the dashboard: one request with the overview's badge
+    boardFetch: { from: 'dashboardFetch', default: null },
+  },
   props: {
     blizzid: [String, Number],
     region: [String, Number],
@@ -202,11 +207,8 @@ export default {
     localRankName,
     async getData(){
       try{
-        const response = await this.$axios.post("/api/v2/player/realrank", {
-          blizz_id: this.blizzid,
-          region: this.region,
-        });
-        this.data = response.data;
+        const params = { blizz_id: this.blizzid, region: this.region };
+        this.data = this.boardFetch ? await this.boardFetch('/api/v2/player/realrank', params) : (await this.$axios.post('/api/v2/player/realrank', params)).data;
         this.$emit('loaded', this.data);
       }catch(error){
         // A failed load leaves the panel out; the row shows Week Day alone
@@ -371,7 +373,7 @@ export default {
             x: {
               grid: { display: false },
               border: { display: false },
-              ticks: { color: '#9ca3af', font: { size: 13 }, maxRotation: 0, maxTicksLimit: window.matchMedia('(max-width: 767px)').matches ? 4 : 8 },
+              ticks: { color: '#9ca3af', font: { size: 13 }, maxRotation: 0, maxTicksLimit: layoutMedia('(max-width: 767px)').matches ? 4 : 8 },
             },
             y: {
               position: 'right',
