@@ -121,6 +121,14 @@
 
           <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Example') }}</h3>
           <pre class="bg-surface-1 border border-surface-3 rounded-control px-6 py-[1.125rem] font-mono text-[max(0.9375rem,14px)] leading-[1.65] text-white overflow-x-auto"><span class="text-quest">curl</span> -H <span class="text-win">"Authorization: Bearer &lt;key&gt;"</span>   <span class="text-win">"{{ baseUrl }}/heroes"</span></pre>
+
+          <h3 class="text-xl font-bold text-white leading-[1.17]">{{ $t('Use with an AI assistant') }}</h3>
+          <p>{{ $t('This whole page as one Markdown file. Give it to an AI assistant and ask it to write your API calls. The OpenAPI file is for developer tools such as Postman, and is too large for most AI assistants.') }}</p>
+          <div class="flex flex-wrap gap-3">
+            <custom-button href="/Api/Docs/llm.md?download=1" :text="$t('Download Markdown')" :alt="$t('Download Markdown')" size="small" color="teal"></custom-button>
+            <custom-button :text="copied === 'llm' ? $t('Copied') : $t('Copy Markdown link')" :alt="$t('Copy Markdown link')" size="small" color="blue" :ignoreclick="true" @click="copyText(markdownUrl, 'llm')"></custom-button>
+            <custom-button href="/Api/Docs/openapi.json" :text="$t('Download OpenAPI JSON')" :alt="$t('Download OpenAPI JSON')" size="small" color="blue"></custom-button>
+          </div>
         </section>
 
         <api-changelog
@@ -444,6 +452,10 @@ export default {
       return server ? server.url.replace(/\/+$/, '') : '';
     },
 
+    markdownUrl() {
+      return `${window.location.origin}/Api/Docs/llm.md`;
+    },
+
     operations() {
       if (!this.spec || !this.spec.paths) return [];
 
@@ -630,9 +642,12 @@ export default {
       return typeof body === 'string' ? body : JSON.stringify(body, null, 2);
     },
 
-    async copy(op) {
-      const text = this.pretty(this.results[op.id].body);
+    copy(op) {
+      return this.copyText(this.pretty(this.results[op.id].body), op.id);
+    },
 
+    // `key` marks the button that was pressed as copied
+    async copyText(text, key) {
       try {
         // Only available over https and on localhost, so a LAN address in
         // development falls back rather than silently doing nothing.
@@ -649,9 +664,9 @@ export default {
           document.body.removeChild(field);
         }
 
-        this.copied = op.id;
+        this.copied = key;
         setTimeout(() => {
-          if (this.copied === op.id) this.copied = null;
+          if (this.copied === key) this.copied = null;
         }, 2000);
       } catch (error) {
         this.copied = null;

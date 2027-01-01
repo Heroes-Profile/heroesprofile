@@ -367,6 +367,8 @@ Route::middleware(['logIpAndUserAgent'])->prefix('Api')->group(function () {
 
     Route::get('/Docs', [ApiDocsController::class, 'index']);
     Route::get('/Docs/changelog.atom', [ApiDocsController::class, 'changelogFeed']);
+    Route::get('/Docs/llm.md', [ApiDocsController::class, 'markdown']);
+    Route::get('/Docs/openapi.json', [ApiDocsController::class, 'openApi']);
     Route::get('/Migrating', [ApiMigratingController::class, 'index']);
 
     // Outside the terms guard — an account being held for re-acceptance has to be

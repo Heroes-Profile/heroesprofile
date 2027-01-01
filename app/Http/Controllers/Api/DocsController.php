@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\ApiChangelog;
+use App\Support\ApiMarkdown;
 use App\Support\ApiVariables;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -30,8 +32,7 @@ class DocsController extends Controller
             'spec' => $this->spec($account?->actingAsAdmin() ?? false),
             // Alongside the endpoints rather than on a page of its own: the values a
             // parameter accepts are wanted while reading the endpoint that takes it.
-            // Heroes, maps and patches change with a release, not between page loads.
-            'variables' => Cache::remember('api_docs_variables', 3600, fn () => ApiVariables::all()),
+            'variables' => $this->variables(),
             'changelog' => config('api_changelog.entries'),
             // Admins get the data switch and the admin toggle inline, so checking
             // an endpoint against live data does not mean a trip to the account
@@ -43,6 +44,28 @@ class DocsController extends Controller
                 'receives_test_data' => $account->receivesTestData(),
             ],
         ]);
+    }
+
+    /** The docs page as one Markdown file, for pasting or linking into an LLM. `?download=1` saves it. */
+    public function markdown(Request $request)
+    {
+        $spec = $this->spec(false);
+        abort_if($spec === null, 404);
+
+        $response = response((new ApiMarkdown($spec, $this->variables()))->render())
+            ->header('Content-Type', 'text/markdown; charset=UTF-8');
+
+        return $request->boolean('download')
+            ? $response->header('Content-Disposition', 'attachment; filename="heroesprofile-api.md"')
+            : $response;
+    }
+
+    /** The OpenAPI file, saved rather than opened: it is too big to read in a browser tab. */
+    public function openApi()
+    {
+        abort_unless(is_file(public_path(self::SPEC)), 404);
+
+        return response()->download(public_path(self::SPEC), 'heroesprofile-api-openapi.json', ['Content-Type' => 'application/json']);
     }
 
     /** The change log as an Atom feed, for feed readers and chat bots. */
@@ -62,6 +85,16 @@ class DocsController extends Controller
                 'updated' => $entries === [] ? now()->toAtomString() : Carbon::parse($entries[0]['date'])->toAtomString(),
             ])
             ->header('Content-Type', 'application/atom+xml; charset=UTF-8');
+    }
+
+    /**
+     * Heroes, maps and patches change with a release, not between page loads.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function variables(): array
+    {
+        return Cache::remember('api_docs_variables', 3600, fn () => ApiVariables::all());
     }
 
     /**
