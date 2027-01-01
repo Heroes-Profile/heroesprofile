@@ -9,6 +9,7 @@ use App\Console\Commands\Concerns\SelectsGlossary;
 use App\Http\Controllers\Api\External\MatchController;
 use App\Services\Api\ApiResponseLocalizer;
 use App\Services\GlobalQueryService;
+use App\Support\TranslatedText;
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
 
@@ -167,6 +168,18 @@ class TranslateStrings extends Command
                 foreach ($props[1] as $key) {
                     $keys[$key] = true;
                 }
+            }
+        }
+
+        // Everything else the pages pass through $t without writing it there: lists, choices and messages
+        $scripts = [];
+        foreach ((new Finder)->files()->in(resource_path('js'))->name(['*.vue', '*.js']) as $file) {
+            $scripts[str_replace('\\', '/', $file->getPathname())] = $file->getContents();
+        }
+        $text = new TranslatedText($scripts);
+        foreach (array_keys($scripts) as $path) {
+            foreach ($text->in($path) as $key) {
+                $keys[$key] = true;
             }
         }
 

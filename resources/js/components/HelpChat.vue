@@ -68,7 +68,7 @@
           </template>
         </template>
         <analytics-speech-bubble v-if="loading" :logo="persona?.logo" :talking="true">{{ $t(loading === 'assistant' ? $t('Thinking…') : $t('Looking…')) }}</analytics-speech-bubble>
-        <p v-if="error" class="text-red">{{ error }}</p>
+        <p v-if="error" class="text-red">{{ $t(error) }}</p>
       </div>
 
       <form class="px-5 py-4 border-t border-white/10 flex flex-col gap-2" @submit.prevent="send">

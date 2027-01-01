@@ -78,7 +78,7 @@
         <circle :cx="o.x" :cy="flip(o.y)" :r="o.size / 2" fill="none" :stroke="teamColor(o.team)" stroke-width="0.6"></circle>
         <text :x="o.x" :y="flip(o.y) + o.size / 4" text-anchor="middle" :font-size="o.size * 0.6" font-weight="bold" :fill="teamColor(o.team)">{{ o.letter }}</text>
       </template>
-      <title>{{ o.label }}</title>
+      <title>{{ $t(o.label) }}</title>
     </g>
 
     <!-- Where minions died in the last few seconds -->

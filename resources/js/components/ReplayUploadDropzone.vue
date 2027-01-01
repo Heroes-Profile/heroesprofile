@@ -69,7 +69,7 @@
         <tr v-for="file in files" :key="file.id">
           <td class="py-2 px-3 break-all">
             {{ file.name }}
-            <div v-if="file.message" class="text-xs">{{ file.message }}</div>
+            <div v-if="file.message" class="text-xs">{{ $t(file.message) }}</div>
             <div class="h-1 bg-darken mt-1" v-if="file.status === 'Uploading'">
               <div class="h-1 bg-teal" :style="{ width: file.progress + '%' }"></div>
             </div>
@@ -80,8 +80,8 @@
              
               :href="'/Match/Single/' + file.replayID"
               :target="newTab ? '_blank' : null"
-              :rel="newTab ? 'noopener' : null" class="inline-flex items-center link-row">{{ file.status }}</a>
-            <span v-else>{{ file.status }}</span>
+              :rel="newTab ? 'noopener' : null" class="inline-flex items-center link-row">{{ $t(file.status) }}</a>
+            <span v-else>{{ $t(file.status) }}</span>
           </td>
         </tr>
       </tbody>
