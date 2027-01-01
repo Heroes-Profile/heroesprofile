@@ -58,6 +58,9 @@ class Recipe
     /** @var array<string, array{where: string, columns: array<int, string>, min_games: int}> by the step's key */
     private array $only = [];
 
+    /** Every row of the games both teams' MMR is read from: the recipe's own, and the comparison's */
+    private array $teamsWhere = [null, null];
+
     /** @var array{who: string, player?: array, filters: array}|null */
     private ?array $compare = null;
 
@@ -157,7 +160,8 @@ class Recipe
     private static function comparable(string $column): array
     {
         $stat = self::onlyStat($column) ?? $column;
-        if ($stat === 'confidence' || self::isMath($column)) {
+        // Everyone's latest MMR is just whoever played last
+        if (in_array($stat, ['confidence', 'mmr'], true) || self::isMath($column)) {
             return [];
         }
 
@@ -185,7 +189,7 @@ class Recipe
     /** Whether it counts games, in all of them or only some */
     public static function isCount(string $column): bool
     {
-        return (bool) preg_match('/^(other_)?(only_\d+_|win_chance_)?games$/D', $column);
+        return (bool) preg_match('/^(other_)?(only_\d+_)?(win_chance_|distinct_)?games$/D', $column);
     }
 
     /** Columns with what the comparison adds after each */
@@ -208,7 +212,7 @@ class Recipe
     public static function editorOptions(): array
     {
         return [
-            'groups' => array_map(fn ($group) => ['title' => $group['title'], 'hero' => $group['hero'] ?? false, 'ordered' => $group['ordered'] ?? false, 'by_level' => $group['by_level'] ?? false, 'each' => isset($group['each'])], config('recipes.groups')),
+            'groups' => array_map(fn ($group) => ['title' => $group['title'], 'hero' => $group['hero'] ?? false, 'ordered' => $group['ordered'] ?? false, 'by_level' => $group['by_level'] ?? false, 'each' => isset($group['each']), 'teams' => $group['teams'] ?? false, 'player' => $group['player'] ?? false], config('recipes.groups')),
             'columns' => array_map(fn ($column) => ['title' => $column['title'], 'format' => $column['format'], 'win_chance' => isset($column['win_chance']), 'from_games' => isset($column['sql'])]
                 + array_intersect_key($column, ['stat' => true, 'stat_title' => true, 'of' => true, 'heading' => true, 'player' => true]), config('recipes.columns')),
             'compared' => array_map(fn ($column) => self::comparable($column), array_combine(array_keys(config('recipes.columns')), array_keys(config('recipes.columns')))),
@@ -271,6 +275,16 @@ class Recipe
             if (! $this->oneHero && (! $this->player || ($this->compare['who'] ?? null) === 'everyone')) {
                 throw new InvalidArgumentException('Everyone\'s allies and enemies are for one hero: pick it in the card\'s options, or link a Hero Picker.');
             }
+        }
+        if ($this->player && $this->needsTeams($by)) {
+            throw new InvalidArgumentException('Team MMR Difference is for everyone\'s games, not one player\'s.');
+        }
+        if (in_array('game', $by, true)) {
+            if (! $this->player || $this->compare) {
+                throw new InvalidArgumentException('Each Game is for one player\'s games, with nothing to compare them with.');
+            }
+            // Every row is one game
+            $this->minGames = 1;
         }
         $this->groups = $by;
 
@@ -518,8 +532,9 @@ class Recipe
      * @param  array<int, int>  $patches  The filters' game_version_ids, oldest patch first
      * @param  string|null  $compareWhere  The comparison's filters
      */
-    public function run(string $where, array $patches, ?string $compareWhere = null): Collection
+    public function run(string $where, array $patches, ?string $compareWhere = null, ?string $teamsWhere = null, ?string $compareTeamsWhere = null): Collection
     {
+        $this->teamsWhere = [$teamsWhere, $compareTeamsWhere];
         $winChanceAt = count($this->steps);
         foreach ($this->steps as $index => $step) {
             if ($step['do'] === 'each_level') {
@@ -622,12 +637,41 @@ class Recipe
         }
 
         $sql = 'SELECT '.implode(', ', [...$select, 'count() AS m_games', 'sum(winner) AS m_wins'])
-            .' FROM hp.games WHERE '.implode(' AND ', $conditions).($keys ? ' GROUP BY '.implode(', ', array_keys($keys)) : '');
+            .' FROM '.$this->fromSql($theirs).' WHERE '.implode(' AND ', $conditions).($keys ? ' GROUP BY '.implode(', ', array_keys($keys)) : '');
         if ($this->byLevel()) {
             $sql = $this->pathsSql($sql);
         }
 
         return 'SELECT * FROM (SELECT *, '.implode(', ', $values)." FROM ($sql)) WHERE m_games >= $minGames";
+    }
+
+    /** One player's heroes by season, or their games over time: no longer than the player's own history */
+    private function allOfPlayer(): bool
+    {
+        $dates = array_intersect($this->groups, ['game', 'day', 'week', 'month']);
+
+        return $this->player && ((count($this->groups) === 2 && ! array_diff(['hero', 'season'], $this->groups))
+            || (count($dates) === 1 && ! array_diff($this->groups, $dates, ['game_type'])));
+    }
+
+    private function needsTeams(array $groups): bool
+    {
+        return (bool) array_filter($groups, fn ($group) => config("recipes.groups.$group.teams"));
+    }
+
+    /**
+     * hp.games, with gap_mmr when a grouping needs it: team 0's average MMR before the game less team 1's. Worked out of
+     * all ten players, whichever of them the recipe's filters keep; games without everyone's MMR are left out.
+     */
+    private function fromSql(bool $theirs): string
+    {
+        if (! $this->needsTeams($this->groups)) {
+            return 'hp.games';
+        }
+        $before = '40 * player_conservative_rating - player_change';
+
+        return "hp.games INNER JOIN (SELECT replay_id AS gap_replay, avgIf($before, team = 0) - avgIf($before, team = 1) AS gap_mmr FROM hp.games"
+            .' WHERE '.$this->teamsWhere[(int) $theirs].' GROUP BY replay_id HAVING count(player_change) = 10) AS gaps ON hp.games.replay_id = gap_replay';
     }
 
     private function byLevel(): bool
@@ -762,7 +806,13 @@ class Recipe
                 .' LIMIT 1 BY indexOf(['.implode(', ', $levels).'], 0), '.implode(', ', $before);
         }
 
-        return "SELECT * FROM ($sql) ORDER BY ".implode(', ', $order).' LIMIT '.config($ranks ? 'recipes.max_most_played_rows' : 'recipes.max_rows');
+        $limit = match (true) {
+            $this->allOfPlayer() => 'max_player_rows',
+            $ranks > 0 => 'max_most_played_rows',
+            default => 'max_rows',
+        };
+
+        return "SELECT * FROM ($sql) ORDER BY ".implode(', ', $order).' LIMIT '.config("recipes.$limit");
     }
 
     /** The Talents page's numbers on each build, from these games; none for a build under the minimum games in them */

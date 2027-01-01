@@ -2,7 +2,7 @@
   <!-- A site block: a table, panel, tabs, stat box, button or piece of the home page drawn as the site draws them. In Customize a picked block has
        a toolbar above it (and a form for its text), its right edge sets the width, and a table's cells edit on double-click -->
   <div :class="['relative', canvas.pushOf(card) ? 'dashboard-pushed' : '']" :style="{ width: card.width + 'px', marginTop: canvas.pushOf(card) + 'px' }">
-    <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" class="dashboard-handle"></Handle>
+    <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" class="dashboard-handle" :style="side === 'top' ? topHandle : null"></Handle>
 
     <!-- Screen-sized whatever the zoom, as on cards -->
     <div
@@ -81,6 +81,28 @@
       <dashboard-picker-input class="nodrag nopan nowheel" :card="card"></dashboard-picker-input>
     </panel-box>
 
+    <!-- Which of Hero and Team League a player's Storm League MMR started from -->
+    <panel-box v-else-if="kind === 'block_old_league'" class="page-piece" :style="fitted" :title="$t('Starting League')">
+      <template #title>
+        <round-image :popup-hoverable="true" class="text-base" size="small" icon="fas fa-info" title="info" popupsize="large" mobileClick="true">
+          <p class="font-normal">{{ $t('Storm League replaced Hero League and Team League, so a player\'s Storm League MMR starts from their MMR in one of them: the one they played more. This card finds which, and passes it on as a game type, so a graph can show both as one.') }}</p>
+          <a href="/FAQ#storm-league-start" class="inline-flex items-center mt-2 font-normal link-more" target="_blank">{{ $t('Read more in the FAQ') }}</a>
+        </round-image>
+      </template>
+      <div class="nodrag nopan flex flex-col gap-4">
+        <p v-if="!leaguePlayer" class="text-subtext">{{ $t('Draw an arrow into it from a player, or put it in a group with one.') }}</p>
+        <template v-else>
+          <span class="font-semibold text-white">{{ leaguePlayer.battletag }} <span class="text-subtext">({{ regionsmap[leaguePlayer.region] }})</span></span>
+          <p v-if="!league" class="text-subtext">{{ $t('Loading data...') }}</p>
+          <p v-else-if="!league.game_type" class="text-subtext">{{ $t('No Hero League or Team League games.') }}</p>
+          <div v-else class="flex flex-wrap gap-2">
+            <span v-for="(name, key) in { hl: 'Hero League', tl: 'Team League' }" :key="key" :class="['px-3 py-2 rounded-control bg-surface-2 font-semibold', key === league.game_type ? 'text-white outline outline-2 outline-teal' : 'text-subtext']">{{ $t(name) }}: {{ $t(':count games', { count: (league.games[key] || 0).toLocaleString('en-US') }) }}</span>
+          </div>
+        </template>
+        <tab-button class="self-start" :tabs="stormTabs" :overridedefaultside="content.storm ? 'with' : 'alone'" small dark @tab-click="set({ storm: $event === 'with' })"></tab-button>
+      </div>
+    </panel-box>
+
     <!-- Several lists in, one out -->
     <panel-box v-else-if="combination" :title="$t('Combine')" class="page-piece" :style="fitted">
       <div class="nodrag nopan flex flex-col gap-4">
@@ -128,7 +150,7 @@
                 <hero-heading-select class="nodrag nopan nowheel" :heroes="dashboardPageDefaults.heroes" :value="pageHero.id" @hero-changed="setPageHero($event)"></hero-heading-select>
               </template>
             </page-heading>
-            <div class="absolute -top-2 left-8 flex gap-4 text-sm text-subtext opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+            <div class="absolute bottom-full left-8 pb-1 flex gap-4 text-sm text-subtext opacity-0 group-hover:opacity-100 focus-within:opacity-100">
               <button type="button" class="nodrag nopan hover:text-white" @click="changing = true">{{ $t('Change player') }}</button>
               <!-- Its own pick, where a bigger group or an arrow has one for it -->
               <button v-if="content.player && canvas.linkedPlayer(card)" type="button" class="nodrag nopan hover:text-white" @click="set({ player: null })">{{ $t('Use linked player') }}</button>
@@ -312,6 +334,10 @@ export default {
       const zoom = this.canvas.fit;
       return { zoom, width: this.card.width / zoom + 'px', minHeight: this.card.height ? this.card.height / zoom + 'px' : null };
     },
+    // A player page's top has an empty strip above its filters (PlayerPageTop's padding): arrows join under it
+    topHandle() {
+      return this.kind === 'block_player_top' ? { top: `calc(2.75rem * ${this.canvas.fit})` } : null;
+    },
     toolbarShown() {
       return this.canvas.editing && this.selected && this.canvas.selectedCount === 1;
     },
@@ -372,7 +398,31 @@ export default {
     },
     // As the player pages: the account's own choice, else all of them
     gameTypes() {
-      return this.content.game_type || this.dashboardPageDefaults[this.byType ? 'mmr_game_types' : 'player_game_types'] || [];
+      const linked = this.linkedTypes?.types;
+      return this.content.game_type || (linked && (this.byType ? linked.slice(0, 1) : linked)) || this.dashboardPageDefaults[this.byType ? 'mmr_game_types' : 'player_game_types'] || [];
+    },
+    // Until game types are picked: what a picker or Starting League passes it, if one does
+    linkedTypes() {
+      return this.kind === 'block_player_top' && !this.content.game_type ? this.canvas.linkedTypes(this.card) : null;
+    },
+    leaguePlayer() {
+      return this.kind === 'block_old_league' ? this.canvas.linkedPlayer(this.card) : null;
+    },
+    league() {
+      return this.leaguePlayer && this.canvas.oldLeague(this.leaguePlayer);
+    },
+    leagueTypes() {
+      return this.kind === 'block_old_league' ? JSON.stringify(this.canvas.startingTypes(this.card).types) : null;
+    },
+    stormTabs() {
+      return [{ key: 'with', text: this.$t('With Storm League') }, { key: 'alone', text: this.$t('Alone') }];
+    },
+    // Its cards wait for that, so they don't load twice
+    typesReady() {
+      return !this.linkedTypes || !this.player || this.linkedTypes.ready;
+    },
+    startTypes() {
+      return this.linkedTypes && this.typesReady ? this.gameTypes.join() : null;
     },
     // Loading of the cards it feeds
     playerLoad() {
@@ -492,13 +542,39 @@ export default {
     player: {
       handler(player, before) {
         if (['block_player', 'block_player_top'].includes(this.kind) && (player || before) && JSON.stringify(player) !== JSON.stringify(before)) {
-          this.canvas.publish(this.card, 'player', player);
+          if (this.typesReady) {
+            this.canvas.publish(this.card, 'player', player);
+          }
           if (player) {
             this.loadFlair(player);
           }
         }
       },
       immediate: true,
+    },
+    leaguePlayer: {
+      handler(player) {
+        if (player && !this.league) {
+          this.canvas.loadOldLeague(player);
+        }
+      },
+      immediate: true,
+    },
+    leagueTypes: {
+      handler(types) {
+        if (types) {
+          this.canvas.publish(this.card, 'game_type', JSON.parse(types));
+        }
+      },
+      immediate: true,
+    },
+    // Known now, another player's, or no longer passed to it
+    startTypes(types) {
+      if (this.typesReady && (types !== null || !this.content.game_type)) {
+        this.canvas.publish(this.card, 'game_type', this.gameTypes.length ? this.gameTypes : null);
+        this.canvas.publish(this.card, 'player', this.player);
+        this.filterRun += 1;
+      }
     },
     // Nothing picked is passed on too: the latest timeframe. No game type, map or role isn't: the cards wait, or use their own
     'card.content': {
@@ -513,7 +589,9 @@ export default {
           }
           this.pickedText = this.filterText;
           const { season, start_date: from, end_date: to } = this.content;
-          this.canvas.publish(this.card, 'game_type', this.gameTypes.length ? this.gameTypes : null);
+          if (this.typesReady) {
+            this.canvas.publish(this.card, 'game_type', this.gameTypes.length ? this.gameTypes : null);
+          }
           this.canvas.publish(this.card, 'season', season?.length ? season : null);
           const more = Object.entries(this.content.more || {}).filter(([, value]) => value !== null && value !== '' && !(Array.isArray(value) && !value.length));
           this.canvas.publish(this.card, 'page_filters', more.length ? Object.fromEntries(more) : null);
@@ -615,6 +693,10 @@ export default {
         end_date: single['To Date'] || null,
         ...(this.page ? { more: Object.fromEntries(this.page.filters.map(key => [key, picks[key]()])) } : {}),
       };
+      // The same ones it started on: another player still gets their own
+      if (this.linkedTypes && [...patch.game_type].sort().join() === [...this.gameTypes].sort().join()) {
+        patch.game_type = null;
+      }
       const { player, title, ...before } = this.content;
       this.pickedText = JSON.stringify({ ...before, ...patch });
       this.set(patch);

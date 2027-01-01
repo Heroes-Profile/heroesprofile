@@ -25,7 +25,7 @@
     </template>
 
     <!-- Storm League rank loads itself and takes no filters -->
-    <player-real-rank v-if="section === 'sl_rank'" :blizzid="player.blizz_id" :region="player.region"></player-real-rank>
+    <player-real-rank v-if="section === 'sl_rank'" :key="profileUrl" :blizzid="player.blizz_id" :region="player.region"></player-real-rank>
 
     <p v-else-if="errorText" class="text-subtext">{{ errorText }}</p>
     <dashboard-skeleton v-else-if="loading" :card="card" :card-type="cardType"></dashboard-skeleton>

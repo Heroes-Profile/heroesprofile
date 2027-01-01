@@ -94,6 +94,11 @@ export default {
       if (this.dashboardHideAnalytics || this.otherPlayer) {
         return;
       }
+      // Logged out, on an example board: the request would only go to the login page
+      if (!window.loggedIn) {
+        this.denied = true;
+        return;
+      }
       this.loading = true;
       this.error = null;
       this.denied = false;

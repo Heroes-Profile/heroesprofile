@@ -325,6 +325,16 @@ class DashboardDataTest extends FeatureTestCase
             ->assertJsonPath('message', null)->assertOk()->assertJsonPath('status', 'success')->json('rows');
     }
 
+    /** A player's older games can be on a map that's no longer played, and a card can pass it on */
+    public function test_recipe_takes_a_retired_map(): void
+    {
+        $retired = DB::table('maps')->where('playable', 0)->where('name', 'Haunted Mines')->value('name');
+        $this->assertNotNull($retired);
+        $recipe = ['steps' => [['do' => 'group', 'by' => ['hero']], ['do' => 'work_out', 'columns' => ['win_rate']]], 'min_games' => 1];
+        $this->assertIsArray($this->recipe($recipe, ['game_map' => [$retired]], true));
+        $this->postJson('/api/v2/dashboard/recipe', ['filters' => ['player' => self::player(), 'game_map' => ['Nowhere']]] + $recipe)->assertStatus(422);
+    }
+
     /** Group and work out, against the raw games */
     public function test_recipe_rows_match_the_games(): void
     {

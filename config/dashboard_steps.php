@@ -18,17 +18,19 @@ return [
             ['Click another build in this list.', 'global_talents_builds#2'],
             ['The build you clicked shows here. Only an arrow can pass on a card\'s result; a group only shares its pickers.', 'global_talent_builder_selected'],
         ],
+        [
+            ['Change the game types. Both charts follow, as the picker is in their group.', 'block_game_type'],
+            ['Change a hero. Only the chart its arrow goes to follows.', ['block_hero#3', 'block_hero#4']],
+        ],
+        [
+            ['Click a hero in this list.', 'Highest Win Rates'],
+            ['Every card in the group changes to it, by one arrow.', 'The hero you clicked'],
+        ],
     ],
-    'link_cards_manual' => [
-        ['Pick a hero. Every card in the group follows it.', 'block_hero'],
-        ['See its win rate and pick rate.', 'global_hero_win_rate'],
-        ['See its builds. Press Workflow at the bottom for the other way to link cards: arrows.', 'global_talents_builds'],
-    ],
-
-    'worst_map' => [
+    'bad_map_analysis' => [
         [
             [$filters, 'block_player_top'],
-            ['Read which maps you fall furthest behind everyone on. The first one is picked; click another to change it.', 'Your Worst Maps'],
+            ['See your worst maps, worst first. The first one is picked; click another to change it.', 'Your Worst Maps'],
             ['Click a hero that does well on that map.', 'Best Heroes on This Map'],
             ['Or click one of your own heroes there.', 'Your Heroes on This Map'],
             ['Click a build for that hero.', 'Builds to Play'],
@@ -38,10 +40,10 @@ return [
             [$analytics, 'Why do you lose there?'],
         ],
     ],
-    'worst_map_manual' => [
+    'bad_map_analysis_manual' => [
         [$filters, 'block_player_top'],
-        ['Read which maps you fall furthest behind everyone on.', 'Your Worst Maps'],
-        ['Pick the worst one.', 'block_map'],
+        ['See your worst maps, worst first.', 'Your Worst Maps'],
+        ['Pick your worst map, or any other.', 'block_map'],
         ['See who does well there, for everyone.', 'Best Heroes on This Map'],
         ['See how your own heroes do there.', 'Your Heroes on This Map'],
         ['Pick a hero from either list.', 'block_hero'],
@@ -93,19 +95,31 @@ return [
     ],
 
     'build_lab' => [
-        ['Pick a hero and the game types. Add timeframes if a list is short, but older patches can have other talents.', ['block_hero', 'block_game_type', 'block_timeframe']],
+        ['Pick a hero and the game types.', ['block_hero', 'block_game_type']],
+        ['Add timeframes if a list is short, but older patches can have other talents.', 'block_timeframe'],
         ['The most played build for each set of talents at 1, 4 and 7. Click a build in any list to see it in full beside it.', 'HP Algorithm Builds'],
         ['The best talent at each level, one after the other.', 'recipe_level_by_level'],
         ['What people play most.', 'Popular Builds'],
         ['The most played build for each level 10 talent. A build near the top of several lists is the safest pick.', 'Builds by Level 10 Talent'],
+        ...$whenToChange = [
+            ['Find your map, and read across for the level 10 talent that wins most there.', 'Level 10 Talents by Map'],
+            ['See which level 10 talent wins short games, and which wins long ones.', 'Level 10 Talents by Game Length'],
+            ['See what Master players pick more than others. The Difference in Share of Games shows how much more.', ['Level 4 Talents, Master and Other Ranks', 'Level 7 Talents, Master and Other Ranks']],
+            ['Try a build that wins but few people play.', 'Underused Builds'],
+            ['Follow a wide teal line for a popular build that wins. Click talents to see only the builds through them, and Difference for what Master players pick more.', 'global_talent_builder_paths'],
+            ['Make your own: drag the sliders to what matters to you, and pick the talent levels that make a build different.', 'recipe_own_builds'],
+            ['See which talents people moved to since the last patch, and if they win more.', ['Level 4 Talents, This Patch and Last', 'Level 7 Talents, This Patch and Last']],
+        ],
         ['Watch real games with a build.', 'global_talent_builder_replays'],
     ],
     'build_lab_manual' => [
-        ['Pick a hero and the game types. Add timeframes if a list is short, but older patches can have other talents.', ['block_hero', 'block_game_type', 'block_timeframe']],
+        ['Pick a hero and the game types.', ['block_hero', 'block_game_type']],
+        ['Add timeframes if a list is short, but older patches can have other talents.', 'block_timeframe'],
         ['The most played build for each set of talents at 1, 4 and 7.', 'HP Algorithm Builds'],
         ['The best talent at each level, one after the other.', 'recipe_level_by_level'],
         ['What people play most.', 'Popular Builds'],
         ['The most played build for each level 10 talent. A build near the top of several lists is the safest pick.', 'Builds by Level 10 Talent'],
+        ...$whenToChange,
         ['Or put your own together, talent by talent.', 'global_talent_builder_body'],
     ],
 
@@ -132,16 +146,26 @@ return [
     'fair_matchmaking' => $matchmaking = [
         ['Pick the game types.', 'block_game_type'],
         ['Pick the timeframes. More of them gives more games.', 'block_timeframe'],
-        ['Find 5 Solo on the left and read across. The last column is how often they get a team of 5.', 'Who Each Team Setup Plays Against'],
-        ['Read the same row here to see how often they win those games.', 'Who Wins'],
-        ['See if the ratings were still even. A low number means one side was expected to win.', 'How Even the Teams Were'],
+        ['Find 5 Solo on the left and read across. The last column is how often they get a team of 5.', 'How Often They Meet'],
+        ['Read the same row here to see how often they win those games. The number is always the left team\'s.', 'How Often the Left Team Wins'],
+        ['See who wins when neither side was rated much higher.', 'How Often the Left Team Wins, Evenly Rated Games'],
+        ['See if the ratings were still even. A low number means one side was expected to win.', 'How Close the Ratings Were'],
+        ['Do you queue alone? The Solo row is every solo player, whoever they were teamed with.', 'Who You Face, by Party Size'],
+        ['See how often a solo player meets a big party, by who else is on their team.', 'How Often a Solo Player Meets a Big Party, by Their Own Team'],
+        ['See how solo players do against each size of party.', 'How Often a Solo Player Wins'],
+        ['See if solo players meet more big parties at your rank.', 'How Often a Solo Player Meets a Big Party, by Rank'],
         ['Check how common each setup is. A big gap in a rare setup touches few games.', 'How Common Each Team Setup Is'],
         ['See which ranks get the most uneven games.', 'Even and Uneven Games by Rank'],
         ['See if a bigger party helps more at some ranks.', 'Win Rate by Rank and Party Size'],
         ['See if uneven games end sooner.', 'Do Uneven Games End Sooner?'],
+        ['See how many games each matchup really has. A team of 5 against 5 Solo is the bar in another colour.', 'Games per Matchup'],
         ['Now your own games. Pick a player.', 'block_player'],
         ['See which teams you get, and how you do against each.', 'Who You Play Against'],
         ['See how your own party size does against theirs.', 'Your Party Against Theirs'],
+        ['See how often you meet a big party when you queue alone. That\'s your Solo row.', 'Who You Face, by Your Party Size'],
+        ['See how much the ratings decide when a team of 5 meets five solos.', 'How Often a Team of 5 Beats 5 Solo, by MMR'],
+        ['See who meets whom, patch by patch. Why it changed is a guess.', 'Did Matchmaking Change?'],
+        ['See how that went for solo players, and for the one solo in a quad\'s team.', 'Solo Players That Met a Team of 5, by Patch'],
     ],
     'fair_matchmaking_manual' => $matchmaking,
 
@@ -156,17 +180,19 @@ return [
     ],
     'worth_learning_manual' => $learning,
 
-    'climb_tracker' => $climb = [
+    'mmr_rank_overview' => $overview = [
         ['Pick the player and the game types they play. The MMR graph shows the first game type. Leave the season empty on the board to see every season.', 'block_player_top'],
+        ['See which league their Storm League MMR started from. The game types at the top start on it, with Storm League.', 'block_old_league'],
         ['See if the MMR is going up.', 'profile_mmr_panel'],
         ['See how each season went.', 'Win Rate by Season'],
         ['See which heroes the wins came from.', 'Your Heroes by Season'],
         ['See which days go well.', 'profile_weekday_panel'],
-        ['Maps to practise or ban.', 'Maps You Fall Behind On'],
-        ['Heroes to practise or drop.', 'Heroes You Fall Behind On'],
+        ['Maps to practise or ban.', 'Your Worst Maps'],
+        ['Heroes to practise or drop.', 'Your Worst Heroes'],
+        ['See the MMR over the years, from Hero or Team League into Storm League.', 'MMR Over Time'],
         ['Look at the MMR game by game.', 'player_mmr_page'],
     ],
-    'climb_tracker_manual' => $climb,
+    'mmr_rank_overview_manual' => $overview,
 
     'scout_team' => [
         ['Search for each of their five players.', 'block_player#all'],
@@ -196,10 +222,10 @@ return [
     ],
     'tonight_manual' => $tonight,
 
-    'costing_games' => [
+    'player_hero_loss_review' => [
         [
             [$filters, 'block_player_top'],
-            ['See which heroes cost you the most games. The top one is picked; click another to change it.', 'Heroes Costing You Games'],
+            ['See which heroes you lose the most games on. The top one is picked; click another to change it.', 'Heroes You Lose Most On'],
             ['See which maps you lose on with it.', 'Maps You Lose On With It'],
             ['Look at the builds you play.', 'player_talents_builds'],
             ['Compare them with the ones that win.', 'Builds That Win'],
@@ -210,9 +236,9 @@ return [
             ['See what goes wrong on it in your own Analytics games, beside everyone\'s.', 'What goes wrong on it?'],
         ],
     ],
-    'costing_games_manual' => [
+    'player_hero_loss_review_manual' => [
         [$filters, 'block_player_top'],
-        ['See which heroes cost you the most games.', 'Heroes Costing You Games'],
+        ['See which heroes you lose the most games on.', 'Heroes You Lose Most On'],
         ['Pick the one at the top.', 'block_hero'],
         ['See which maps you lose on with it.', 'Maps You Lose On With It'],
         ['See what goes wrong on it in your own Analytics games, beside everyone\'s.', 'What goes wrong on it?'],
@@ -222,34 +248,31 @@ return [
         ['See if you\'re getting better on it.', 'Season by Season'],
     ],
 
-    'good_on_hero' => $good = [
-        [$filters, 'block_player_top'],
+    'hero_skill_review' => $good = [
         ['Pick the hero.', 'block_hero'],
         ['See how strong the hero is.', 'This Hero'],
+        ['Pick the player. The game types here go to every card in their box. Seasons and dates are in the filters on the board, and only change the player\'s own games.', 'block_player_top'],
         ['See yourself beside everyone on it.', 'You and Everyone'],
         ['See yourself beside Master players.', 'You and Master'],
-        ['Maps to practise.', 'Maps You\'re Behind Everyone On'],
+        ['Maps to practise.', 'Your Worst Maps vs Everyone'],
         ['Level 10 talents to rethink.', 'Level 10 Talents, You and Everyone'],
         ['Look at the builds you play.', 'player_talents_builds'],
+        ['See how you play it in your own Analytics games, beside everyone\'s.', 'How do you play it?'],
         ['See who it\'s good with and against.', 'global_matchups_body'],
     ],
-    'good_on_hero_manual' => $good,
+    'hero_skill_review_manual' => $good,
 
     'ngs_scouting' => $ngs = [
-        [
-            ['Pick your team.', 'block_global_top'],
-            ['See what you play, win with and lose with.', 'esports_team_body'],
-        ],
-        [
-            ['Pick the team you play next.', 'block_global_top#2'],
-            ['See their heroes and maps. Click one of their players.', 'esports_team_body#2'],
-        ],
-        [
-            ['The player you clicked shows here.', 'esports_player_body'],
-        ],
+        ['Pick the season and the team you play next. Add your own team to compare maps.', 'block_global_top'],
+        ['See how strong they are, and whether first pick matters to them.', 'ngs_scouting_report_body'],
+        ['Ban from the top of this list. A hero only one player plays hurts them most.', 'ngs_scouting_report_body#2'],
+        ['See what they\'ll ban, so you don\'t plan around it.', 'ngs_scouting_report_body#3'],
+        ['See what they take first.', 'ngs_scouting_report_body#4'],
+        ['Look for a player who relies on one or two heroes, and what they\'ve been playing lately.', 'ngs_scouting_report_body#5'],
+        ['Ban the maps marked Ban it, and aim for the ones marked Aim for it.', 'ngs_scouting_report_body#6'],
+        ['See which heroes beat them, and open the games they lost.', 'ngs_scouting_report_body#7'],
     ],
-    // One background around all three, so one list
-    'ngs_scouting_manual' => array_merge(...$ngs),
+    'ngs_scouting_manual' => $ngs,
 
     'rivals' => $rivals = [
         ['Pick yourself, and the game types to compare.', 'block_player_top'],

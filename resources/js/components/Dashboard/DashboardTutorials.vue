@@ -9,6 +9,10 @@
         <h4 class="text-2xl font-bold">{{ $t(video.title) }}</h4>
         <p class="text-subtext mt-1">{{ $t(video.description) }}</p>
       </div>
+      <!-- A long one's parts: a click skips to it -->
+      <div v-if="video.chapters" class="flex flex-wrap gap-3">
+        <custom-button v-for="chapter in video.chapters" :key="chapter.at" :text="`${lengthOf(chapter.at)} ${$t(chapter.text)}`" :ignoreclick="true" @click="skipTo(chapter.at)"></custom-button>
+      </div>
       <!-- An example board has a video on using it and one on building it -->
       <div v-if="video.board" class="flex flex-wrap gap-3">
         <custom-button v-for="other in others" :key="other.key" :text="other.title" :ignoreclick="true" @click="picked = other.key"></custom-button>
@@ -24,7 +28,7 @@
           <button v-for="item in category.videos" :key="item.key" type="button" class="group text-left bg-surface-3 rounded-control overflow-hidden flex flex-col" @click="picked = item.key">
             <span class="relative block w-full">
               <img :src="fileOf(item.key, 'jpg')" alt="" loading="lazy" class="block w-full aspect-[1920/976] object-cover bg-surface-1">
-              <span class="absolute right-2 bottom-2 bg-black/70 rounded px-1.5 text-sm">{{ lengthOf(item.seconds) }}</span>
+              <span class="absolute right-2 bottom-2 bg-black/70 rounded-[0.25rem] px-1.5 text-sm">{{ lengthOf(item.seconds) }}</span>
             </span>
             <span class="p-3 flex flex-col gap-1">
               <span class="font-semibold group-hover:text-teal">{{ $t(item.title) }}</span>
@@ -41,7 +45,7 @@
 export default {
   name: 'DashboardTutorials',
   props: {
-    // { url, categories: { key: name }, videos: { key: { category, title, description, keywords, seconds, version, board } } }
+    // { url, categories: { key: name }, videos: { key: { category, title, description, keywords, seconds, version, board, chapters: [{ text, at }] } } }
     tutorials: { type: Object, required: true },
     // The video to open on
     start: String,
@@ -79,6 +83,10 @@ export default {
   methods: {
     fileOf(key, type) {
       return `${this.tutorials.url}/${key}.${type}?v=${this.tutorials.videos[key].version}`;
+    },
+    skipTo(at) {
+      this.$refs.player.currentTime = at;
+      this.$refs.player.play().catch(() => {});
     },
     lengthOf(seconds) {
       return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

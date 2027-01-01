@@ -1,11 +1,17 @@
 <template>
   <!-- Every build path through the talent tiers: width is games played, colour is win rate -->
-  <!-- Opened from the builder's "Alluvial diagram" button -->
+  <!-- Opened from the builder's "Alluvial diagram" button. On a dashboard card the talents can be picked, for only the
+       paths through them; with Master's paths too, it's how much more often they take each step -->
   <div class="bg-surface rounded-panel p-4 md:p-6 w-0 min-w-full">
     <div class="text-white">
       <div class="flex flex-wrap justify-between gap-2 text-sm mb-2">
-        <span>{{ $t(':count build combinations · line width is games played', { count: paths.length.toLocaleString('en-US') }) }}</span>
-        <span class="flex items-center gap-2">
+        <span v-if="masterPaths">{{ $t('Line width is how far Master players are from everyone') }}</span>
+        <span v-else>{{ $t(':count build combinations · line width is games played', { count: shown.length.toLocaleString('en-US') }) }}</span>
+        <span v-if="masterPaths" class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded" :style="{ background: colours.high }"></span>{{ $t('Master picks it more') }}
+          <span class="w-3 h-3 rounded ml-2" :style="{ background: colours.low }"></span>{{ $t('Master picks it less') }}
+        </span>
+        <span v-else class="flex items-center gap-2">
           <span>-{{ colourRange.toFixed(2) }}%</span>
           <span class="w-24 h-3 rounded" :style="{ background: `linear-gradient(to right, ${colours.low}, ${colours.mid}, ${colours.high})` }"></span>
           <span>+{{ colourRange.toFixed(2) }}%</span>
@@ -18,13 +24,19 @@
       <div class="relative w-full min-w-[40rem]" :style="{ aspectRatio: `${width} / ${height}` }">
         <svg class="absolute inset-0 w-full h-full" :viewBox="`0 0 ${width} ${height}`">
           <path v-for="line in lines" :key="line.key" :d="line.d" fill="none" stroke-linecap="round" stroke-opacity="0.7" :stroke="line.colour" :stroke-width="line.width">
-            <title>{{ $t(':rate% win rate · :played games · :versus:versus2% vs average', { rate: line.win_rate.toFixed(2), played: line.games_played.toLocaleString('en-US'), versus: line.versus >= 0 ? '+' : '', versus2: line.versus.toFixed(2) }) }}</title>
+            <title v-if="masterPaths">{{ $t('Master :master% · everyone :everyone%', { master: line.share.toFixed(1), everyone: line.everyone.toFixed(1) }) }}</title>
+            <title v-else>{{ $t(':rate% win rate · :played games · :versus:versus2% vs average', { rate: line.win_rate.toFixed(2), played: line.games_played.toLocaleString('en-US'), versus: line.versus >= 0 ? '+' : '', versus2: line.versus.toFixed(2) }) }}</title>
           </path>
         </svg>
         <template v-for="(level, column) in levels" :key="level">
           <div class="absolute -translate-x-1/2 text-xs uppercase" :style="{ left: percent(x(column), width), top: 0 }">{{ $t('Level :level', { level: talentLevel(hero, level) }) }}</div>
           <div v-for="(talent, row) in data[level]" :key="talent.talent_id" class="absolute -translate-x-1/2 -translate-y-1/2" :style="{ left: percent(x(column), width), top: percent(y(row), height) }">
-            <talent-image-wrapper :talent="talent" size="small"></talent-image-wrapper>
+            <button v-if="pickable" type="button" :aria-pressed="picks[level] === talent.talent_id ? 'true' : 'false'" :aria-disabled="canPick(level, talent) ? null : 'true'"
+              :class="['nodrag nopan block rounded-full border-2', picks[level] === talent.talent_id ? 'border-white' : 'border-transparent', canPick(level, talent) ? '' : 'cursor-not-allowed']"
+              @click="canPick(level, talent) && $emit('pick', level, picks[level] === talent.talent_id ? null : talent.talent_id)">
+              <talent-image-wrapper :talent="talent" size="small" :class="{ 'opacity-30': !lit.has(talent.talent_id) }"></talent-image-wrapper>
+            </button>
+            <talent-image-wrapper v-else :talent="talent" size="small"></talent-image-wrapper>
           </div>
         </template>
       </div>
@@ -35,6 +47,7 @@
 
 <script>
 import { TALENT_TIERS, talentLevel } from '../../../../utils/talentLevels';
+import { pathsThrough, stepDifferences, talentsWithGames } from '../../../../utils/talentPaths';
 
 export default {
   name: 'TalentBuildPaths',
@@ -42,7 +55,15 @@ export default {
     data: Object,
     paths: Array,
     hero: Object,
+    pickable: { type: Boolean, default: false },
+    // { level: talent_id }: only the paths through these are drawn
+    picks: { type: Object, default: () => ({}) },
+    // Paths (or steps, against Master) with fewer games are hidden
+    minGames: { type: Number, default: 0 },
+    masterPaths: { type: Array, default: null },
   },
+  // pick: a level and its talent_id, null to unpick
+  emits: ['pick'],
   data() {
     return {
       levels: TALENT_TIERS,
@@ -58,6 +79,19 @@ export default {
     };
   },
   computed: {
+    playedEnough() {
+      return this.masterPaths ? this.paths : this.paths.filter(path => path.games_played >= this.minGames);
+    },
+    shown() {
+      return pathsThrough(this.playedEnough, this.picks);
+    },
+    withGames() {
+      return talentsWithGames(this.playedEnough, this.picks);
+    },
+    // The talents a drawn path goes through
+    lit() {
+      return new Set(this.shown.flatMap(path => path.talents));
+    },
     width() {
       return this.levels.length * this.columnWidth;
     },
@@ -112,19 +146,32 @@ export default {
       return 0.5;
     },
     lines() {
-      const maxGames = Math.max(...this.paths.map(path => path.games_played), 1);
+      return this.masterPaths ? this.differenceLines : this.pathLines;
+    },
+    differenceLines() {
+      const steps = stepDifferences(this.shown, pathsThrough(this.masterPaths, this.picks), this.minGames);
+      const most = Math.max(...steps.map(step => Math.abs(step.difference)), 1);
+      return steps
+        .map(step => ({
+          ...step,
+          d: this.curve(this.stops(step.talents)),
+          width: Math.max(Math.abs(step.difference) / most * this.maxStroke, 0.5),
+          colour: step.difference < 0 ? this.colours.low : this.colours.high,
+        }))
+        .filter(line => line.d)
+        .sort((a, b) => a.width - b.width);
+    },
+    pathLines() {
+      const maxGames = Math.max(...this.shown.map(path => path.games_played), 1);
+      const shown = new Set(this.shown);
       return this.paths
         .map((path, i) => {
-          const stops = [];
-          for (const id of path.talents) {
-            if (!this.points[id]) {
-              break;
-            }
-            stops.push(this.points[id]);
+          if (!shown.has(path)) {
+            return {};
           }
           return {
             key: path.talents.join('-'),
-            d: this.curve(stops),
+            d: this.curve(this.stops(path.talents)),
             width: Math.max(Math.sqrt(path.games_played / maxGames) * this.maxStroke, 0.5),
             colour: this.colour(this.versus[i]),
             games_played: path.games_played,
@@ -139,6 +186,15 @@ export default {
   },
   methods: {
     talentLevel,
+    canPick(level, talent) {
+      return this.picks[level] === talent.talent_id || this.withGames.has(talent.talent_id);
+    },
+    // Where a path's talents are, up to the first one no longer in the game
+    stops(ids) {
+      const stops = ids.map(id => this.points[id]);
+      const gone = stops.findIndex(stop => !stop);
+      return gone === -1 ? stops : stops.slice(0, gone);
+    },
     x(column) {
       return (column + 0.5) * this.columnWidth;
     },

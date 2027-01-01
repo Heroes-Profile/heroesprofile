@@ -13,6 +13,8 @@ DomPlatform.prototype.getMaximumSize = function (canvas, width, height, aspectRa
   const style = getComputedStyle(box);
   const inner = (size, ...paddings) => size - paddings.reduce((sum, padding) => sum + (parseFloat(padding) || 0), 0);
   const fit = boardFit();
+  // Its box is as tall as it makes it: the height before it's drawn would keep a wide one from filling its card
+  const tallest = aspectRatio ? Infinity : inner(box.clientHeight, style.paddingTop, style.paddingBottom);
   canvas.style.zoom = fit === 1 ? '' : 1 / fit;
-  return getMaximumSize.call(this, canvas, inner(box.clientWidth, style.paddingLeft, style.paddingRight) * fit, inner(box.clientHeight, style.paddingTop, style.paddingBottom) * fit, aspectRatio);
+  return getMaximumSize.call(this, canvas, inner(box.clientWidth, style.paddingLeft, style.paddingRight) * fit, tallest * fit, aspectRatio);
 };

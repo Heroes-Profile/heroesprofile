@@ -14,7 +14,7 @@
         <button
           type="button"
           data-design-piece
-          :class="['h-[2.25rem] max-w-full rounded px-2.5 flex items-center gap-2 text-sm text-white bg-surface-3 hover:bg-surface-4 cursor-grab active:cursor-grabbing touch-none select-none', isPicked(at, place) ? 'outline outline-2 outline-teal' : '', dragging && drag.row === at && drag.place === place ? 'opacity-50' : '']"
+          :class="['h-[2.25rem] max-w-full rounded-lg px-2.5 flex items-center gap-2 text-sm text-white bg-surface-3 hover:bg-surface-4 cursor-grab active:cursor-grabbing touch-none select-none', isPicked(at, place) ? 'outline outline-2 outline-teal' : '', dragging && drag.row === at && drag.place === place ? 'opacity-50' : '']"
           :aria-pressed="isPicked(at, place)"
           @pointerdown="startDrag(at, place, $event)"
           @click="pickPiece(at, place)"

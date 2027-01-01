@@ -21,6 +21,7 @@ use App\Http\Controllers\Esports\EsportsController;
 use App\Http\Controllers\Esports\HeroesInternational\HeroesInternationalController;
 use App\Http\Controllers\Esports\MastersClash\MastersClashController;
 use App\Http\Controllers\Esports\NGS\NGSController;
+use App\Http\Controllers\Esports\NGS\NGSScoutingController;
 use App\Http\Controllers\Esports\NGS\NGSSingleDivisionController;
 use App\Http\Controllers\Esports\Other\EsportOtherController;
 use App\Http\Controllers\Global\GlobalCompositionsController;
@@ -413,9 +414,13 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
     Route::post('player/match/history', [PlayerMatchHistory::class, 'getData'])->middleware(['checkIfPrivateProfileData', 'restrictCustomGames']);
     Route::post('player/match/latest', [PlayerMatchHistory::class, 'getLatest'])->middleware('checkIfPrivateProfileData');
     Route::post('player/match/history/details', [PlayerMatchHistory::class, 'getMatchDetails'])->middleware('checkIfPrivateProfileData');
+    // The dashboard's NGS scouting report on one team
+    Route::post('esports/ngs/scouting', [NGSScoutingController::class, 'report'])->middleware('throttle:60,1');
+    Route::post('esports/ngs/scouting/storm-league', [NGSScoutingController::class, 'stormLeague'])->middleware('throttle:60,1');
     // The logged-in account's own dashboard cards
     // Every stat card on a board in one query; open to shared boards' viewers, who are held to each player's privacy
     Route::post('dashboard/flair', [DashboardController::class, 'flair'])->middleware('throttle:60,1');
+    Route::post('dashboard/old-league', [DashboardController::class, 'oldLeague'])->middleware(['checkIfPrivateProfileData', 'throttle:60,1']);
     Route::post('dashboard/stats', [DashboardStatsController::class, 'stats'])->middleware('throttle:60,1');
     // A user's own recipe. A shared board's viewers only run the ones saved on it
     Route::post('dashboard/shared/{token}/recipe/{cardId}', [DashboardRecipeController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('cardId')->middleware('throttle:30,1');

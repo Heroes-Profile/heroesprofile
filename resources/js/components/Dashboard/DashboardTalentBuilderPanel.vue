@@ -37,7 +37,18 @@
         <p v-else class="text-subtext">{{ $t('No full builds match these talents.') }}</p>
       </template>
       <template v-else-if="piece === 'paths'">
-        <talent-build-paths v-if="paths && paths.length" :data="data" :paths="paths" :hero="hero"></talent-build-paths>
+        <div class="nodrag nopan flex flex-wrap items-center gap-x-6 gap-y-3 mb-4 text-sm font-medium text-subtext">
+          <tab-button class="shrink-0" :tabs="rankTabs" :overridedefaultside="pathOptions.show" small dark @tab-click="setPathOptions({ show: $event })"></tab-button>
+          <label class="flex items-center gap-2">{{ $t('Minimum games') }}
+            <input :value="pathOptions.min_games" type="number" min="1" class="h-[2.5rem] w-28 rounded !bg-surface-3 px-3 text-white focus:outline-none" @change="setMinGames($event.target)">
+          </label>
+          <!-- Always there, so picking a talent doesn't move the diagram -->
+          <span class="ml-auto flex items-center gap-4">
+            <span v-if="pathsTotal" class="tabular-nums">{{ $t(':played games', { played: pathsTotal.games.toLocaleString('en-US') }) }} · {{ $t('Win rate') }} {{ pathsTotal.win_rate.toFixed(2) }}%</span>
+            <button type="button" :class="['link-text text-lteal', { invisible: !pickedCount }]" :tabindex="pickedCount ? null : -1" :aria-hidden="pickedCount ? null : 'true'" @click="clear">{{ $t('Clear') }}</button>
+          </span>
+        </div>
+        <talent-build-paths v-if="paths && paths.length" :data="data" :paths="paths" :master-paths="masterPaths" :hero="hero" :pickable="true" :picks="picks" :min-games="pathOptions.min_games" @pick="pick"></talent-build-paths>
         <p v-else class="text-subtext">{{ $t('No games match these talents.') }}</p>
       </template>
     </div>
@@ -47,7 +58,10 @@
 
 <script>
 import { TALENT_TIERS } from '../../utils/talentLevels';
+import { pathsThrough, pathsTotal } from '../../utils/talentPaths';
 import { fullBuilds, mostPlayedTalents, passedBuild } from '../../utils/talentBuilds';
+
+const MASTER = 6;
 
 const allLevels = talents => Object.fromEntries(TALENT_TIERS.map(level => [level, talents?.[level] ?? null]));
 
@@ -69,6 +83,11 @@ export default {
       data: null,
       build: null,
       paths: null,
+      // Talent Paths' difference: Master's beside everyone's
+      masterPaths: null,
+      // A viewer's own settings, on a board they can't change
+      ownPathOptions: null,
+      rankTabs: [{ key: 'everyone', text: 'Everyone' }, { key: 'master', text: 'Master' }, { key: 'difference', text: 'Difference' }],
       replays: null,
       loading: false,
       error: null,
@@ -87,6 +106,14 @@ export default {
     },
     hero() {
       return (this.dashboardPageDefaults.heroes || []).find(hero => hero.name === this.card.filters.hero) || null;
+    },
+    // Talent Paths' own: whose games, and the fewest a build needs to be drawn
+    pathOptions() {
+      return { show: 'everyone', min_games: 1, ...(this.ownPathOptions || this.card.filters.paths) };
+    },
+    // Those through the picked talents, hidden ones too. Everyone's in the difference
+    pathsTotal() {
+      return pathsTotal(pathsThrough(this.paths || [], this.picks));
     },
     pickedCount() {
       return Object.values(this.picks).filter(id => id != null).length;
@@ -121,14 +148,20 @@ export default {
     params() {
       return {
         ...this.scope,
-        selectedtalents: this.picks,
+        // Talent Paths has every path and filters them itself, so a click doesn't ask again
+        selectedtalents: this.piece === 'paths' ? allLevels(null) : this.picks,
         mirror: 0,
         // The page's own request; with nothing picked the talents still show their win rates here
-        ...(this.piece === 'replays' ? {} : { build_paths: true, ...(this.pickedCount ? {} : { win_rates: true }) }),
+        ...(this.piece === 'replays' ? {} : { build_paths: true, ...(this.pickedCount && this.piece !== 'paths' ? {} : { win_rates: true }) }),
       };
     },
+    // Usually one; Talent Paths asks for Master's too
+    requests() {
+      const master = { ...this.params, league_tier: [MASTER] };
+      return this.piece === 'paths' ? { everyone: [this.params], master: [master], difference: [this.params, master] }[this.pathOptions.show] : [this.params];
+    },
     paramsText() {
-      return JSON.stringify(this.params);
+      return JSON.stringify(this.requests);
     },
   },
   watch: {
@@ -140,6 +173,12 @@ export default {
       immediate: true,
       flush: 'sync',
     },
+    // Its request stays the same whatever is picked
+    picks() {
+      if (this.piece === 'paths') {
+        this.offerBuild();
+      }
+    },
     paramsText: {
       handler() {
         this.offerBuild();
@@ -149,14 +188,33 @@ export default {
     },
   },
   methods: {
-    // The Talent Picker's build goes to the cards its arrows feed, with none picked too: then it's just the hero
+    // The Talent Picker's or Talent Paths' build goes to the cards its arrows feed, with none picked too: then it's just the hero
     offerBuild() {
-      if (this.piece === 'pick') {
+      if (['pick', 'paths'].includes(this.piece)) {
         this.dashboardCanvas.publish(this.card, 'build', passedBuild(this.card.filters.hero, { ...this.picks }, this.scope));
       }
     },
+    setPathOptions(patch) {
+      const options = { ...this.pathOptions, ...patch };
+      if (this.dashboardCanvas.readonly) {
+        this.ownPathOptions = options;
+      } else {
+        this.dashboardCanvas.setFilter(this.card.key, 'paths', options);
+      }
+    },
+    setMinGames(input) {
+      const games = Math.min(1000000, Math.max(1, Math.round(Number(input.value)) || 1));
+      input.value = games;
+      this.setPathOptions({ min_games: games });
+    },
     pick(level, talentId) {
-      this.picks = { ...this.picks, [level]: talentId };
+      this.setPicks({ ...this.picks, [level]: talentId });
+    },
+    clear() {
+      this.setPicks(allLevels(null));
+    },
+    setPicks(picks) {
+      this.picks = picks;
       // Saved with the card, unless the build is a linked card's
       if (!this.card.filters.build) {
         const talents = Object.fromEntries(Object.entries(this.picks).filter(([, id]) => id != null));
@@ -176,12 +234,12 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        const answer = await this.dashboardFetch(`/api/v1/global/talents/builder${this.piece === 'replays' ? '/replays' : ''}`, this.params);
+        const [answer, master] = await Promise.all(this.requests.map(params => this.dashboardFetch(`/api/v1/global/talents/builder${this.piece === 'replays' ? '/replays' : ''}`, params)));
         // Other talents were picked meanwhile
         if (this.asked !== asked) {
           return;
         }
-        if (answer?.status === 'failure to validate inputs') {
+        if ([answer, master].some(one => one?.status === 'failure to validate inputs')) {
           throw new Error('Failure to validate inputs');
         }
         if (this.piece === 'replays') {
@@ -190,6 +248,7 @@ export default {
           this.data = answer.talentData;
           this.build = answer.buildData || null;
           this.paths = answer.paths || [];
+          this.masterPaths = master ? master.paths || [] : null;
         }
       } catch (error) {
         if (this.asked === asked) {

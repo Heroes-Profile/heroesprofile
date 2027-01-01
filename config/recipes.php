@@ -17,6 +17,7 @@ $levels = [1 => 'level_one', 4 => 'level_four', 7 => 'level_seven', 10 => 'level
 // ordered  can be sorted by itself
 // by_level a build put together a level at a time: on its own, for one hero, with an each_level step
 // each     a game counts once for each of this many heroes in it: everyone's games only with one hero picked
+// teams    needs both teams' average MMR (App\Support\Recipe::fromSql), so only for everyone's games
 $groups = [
     'hero' => ['title' => 'Hero', 'columns' => ['g_hero' => 'hero']],
     'map' => ['title' => 'Map', 'columns' => ['g_map' => 'game_map']],
@@ -34,6 +35,11 @@ $groups = [
     'day' => ['title' => 'Day', 'columns' => ['g_day' => 'toDate(game_date)'], 'ordered' => true],
     'week' => ['title' => 'Week', 'columns' => ['g_week' => 'toMonday(game_date)'], 'ordered' => true],
     'month' => ['title' => 'Month', 'columns' => ['g_month' => 'toStartOfMonth(game_date)'], 'ordered' => true],
+    // One player's, in the order their MMR was worked out: a replay uploaded late counts from then
+    'game' => [
+        'title' => 'Each Game', 'ordered' => true, 'player' => true, 'where' => 'mmr_date_parsed IS NOT NULL AND (mmr_status IS NULL OR mmr_status != -1)',
+        'columns' => ['g_game_parsed' => 'mmr_date_parsed', 'g_game_date' => 'game_date', 'g_game' => 'replay_id'],
+    ],
     'ally' => ['title' => 'Ally Hero', 'columns' => ['g_ally' => 'arrayJoin(allies)'], 'each' => 4],
     'enemy' => ['title' => 'Enemy Hero', 'columns' => ['g_enemy' => 'arrayJoin(enemies)'], 'each' => 5],
     // PartyCombinations: a digit for each size, fives first. The first that isn't 0 is the biggest
@@ -52,6 +58,17 @@ $groups = [
         'title' => 'Enemy Team Setup', 'ordered' => true,
         'columns' => ['g_enemy_setup' => 'toUInt32OrZero(enemy_stack_value)'],
         'where' => 'length(enemy_stack_value) = 5',
+    ],
+    // The two setups of a game, whichever side they're on: the bigger code, then the other in the last five digits
+    'setup_matchup' => [
+        'title' => 'Team Setup Matchup',
+        'columns' => ['g_setup_matchup' => 'greatest(toUInt64OrZero(team_stack_value), toUInt64OrZero(enemy_stack_value)) * 100000 + least(toUInt64OrZero(team_stack_value), toUInt64OrZero(enemy_stack_value))'],
+        'where' => 'length(team_stack_value) = 5 AND length(enemy_stack_value) = 5',
+    ],
+    // The team's average MMR before the game less the other team's: 3 is within 100 either way
+    'team_mmr_gap' => [
+        'title' => 'Team MMR Difference', 'ordered' => true, 'teams' => true,
+        'columns' => ['g_team_mmr_gap' => 'multiIf(if(team = 0, gap_mmr, -gap_mmr) < -300, 1, if(team = 0, gap_mmr, -gap_mmr) < -100, 2, if(team = 0, gap_mmr, -gap_mmr) <= 100, 3, if(team = 0, gap_mmr, -gap_mmr) <= 300, 4, 5)'],
     ],
     // How likely the teams' MMR made an even game, from 0 to 1. It says nothing about how the game went, or who was ahead
     'evenness' => [
@@ -77,6 +94,8 @@ foreach ($levels as $level => $column) {
 
 $columns = [
     'games' => ['title' => 'Games', 'format' => 'number'],
+    // Games is once for each player in one
+    'distinct_games' => ['title' => 'Distinct Games', 'format' => 'number', 'sql' => 'uniqExact(replay_id)', 'only' => 'uniqExactIf(replay_id, :games)'],
     'win_rate' => ['title' => 'Win Rate', 'format' => 'percent'],
     'confidence' => ['title' => 'Confidence', 'format' => 'percent'],
     // Win rate less its confidence range: few games can't put a row on top
@@ -93,6 +112,12 @@ $columns = [
     'win_chance_games' => ['title' => 'Win Chance Games', 'format' => 'number', 'win_chance' => 'games_played'],
     // Unrated games have none. Everyone's comes to nothing: what one side wins the other loses
     'mmr_change' => ['title' => 'MMR Change', 'format' => 'signed', 'sql' => 'avg(player_change)', 'only' => 'avgIf(player_change, :games)', 'player' => true],
+    // After the last of the games: a player's MMR over time, by day. Of several game types, the last one played
+    'mmr' => [
+        'title' => 'Heroes Profile MMR', 'format' => 'number', 'player' => true,
+        'sql' => 'round(1800 + 40 * argMaxOrNullIf(player_conservative_rating, tuple(game_date, replay_id), ifNull(mmr_status, 0) != -1 AND isNotNull(player_conservative_rating)))',
+        'only' => 'round(1800 + 40 * argMaxOrNullIf(player_conservative_rating, tuple(game_date, replay_id), ifNull(mmr_status, 0) != -1 AND isNotNull(player_conservative_rating) AND (:games)))',
+    ],
     // Games without MMR count in neither
     'evenness' => ['title' => 'Match Evenness', 'format' => 'percent', 'sql' => 'avg(100 * player_match_quality)', 'only' => 'avgIf(100 * player_match_quality, :games)'],
     // How sure the player's MMR is: 0 for a new one, whose deviation is 25 / 3, and about 85 once settled. Not greatest(): it takes a missing one as 0
@@ -176,6 +201,8 @@ return [
     // Keep the most played: up to this many of a thing with every row of each, and the rows that can come to
     'max_most_played' => 20,
     'max_most_played_rows' => 800,
+    // One player's heroes by season, or their games one by one or by day, week or month: room for all of them
+    'max_player_rows' => 10000,
     // A card's own design: rows of pieces, drawn once for each row of the answer
     'max_design_rows' => 8,
     'max_design_pieces' => 20,

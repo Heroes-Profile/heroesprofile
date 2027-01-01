@@ -91,7 +91,7 @@
         </span>
 
         <div v-if="step.do === 'group'" class="flex-1 min-w-[14rem]">
-          <multi-select-filter text="Group by" :hidelabel="true" :compact="true" :optional="true" placeholder="Everything together" :values="named(Object.keys(options.groups))" :default-value="step.by" @input-changed="groupBy(step, $event.value)"></multi-select-filter>
+          <multi-select-filter text="Group by" :hidelabel="true" :compact="true" :optional="true" placeholder="Everything together" :values="named(Object.keys(options.groups).filter(group => (forPlayer ? !options.groups[group].teams : !options.groups[group].player)))" :default-value="step.by" @input-changed="groupBy(step, $event.value)"></multi-select-filter>
         </div>
 
         <div v-else-if="step.do === 'work_out'" class="flex-1 min-w-[14rem]">
@@ -149,7 +149,7 @@
         </span>
       </div>
       <div v-if="step.do === 'math'" class="flex flex-wrap items-center gap-2 py-1">
-        <span v-for="(part, at) in step.parts" :key="at" :class="['h-[2.5rem] rounded flex items-center gap-2 px-2.5 text-white', part.op ? 'font-semibold' : 'bg-surface-3']">
+        <span v-for="(part, at) in step.parts" :key="at" :class="['h-[2.5rem] rounded-lg flex items-center gap-2 px-2.5 text-white', part.op ? 'font-semibold' : 'bg-surface-3']">
           <template v-if="part.col">{{ named([part.col])[0].name }}</template>
           <template v-else-if="part.op">{{ signs[part.op] }}</template>
           <input v-else v-model="part.num" type="number" step="any" :aria-label="$t('Number')" class="w-20 !bg-transparent text-white focus:outline-none">
@@ -209,7 +209,7 @@
 </template>
 
 <script>
-import { chartColumns, cleanCompare, cleanDesign, cleanSteps, columnTitle, compareKeysFor, isByLevel, MATH_SIGNS, onlyValues, recipeDisplays, recipeGroups, recipeShownAs, shownColumns, stepChoices, stepProblem, visibleColumns, withMath } from '../../utils/recipes';
+import { chartColumns, chartExtras, cleanCompare, cleanDesign, cleanSteps, columnTitle, compareKeysFor, isByLevel, MATH_SIGNS, onlyValues, recipeDisplays, recipeGroups, recipeShownAs, shownColumns, stepChoices, stepProblem, visibleColumns, withMath } from '../../utils/recipes';
 
 // What a Keep starts on, whichever way it keeps
 const KEEP = { how: 'top', count: 10, by: [], of: '', column: 'games', value: 100 };
@@ -436,7 +436,12 @@ export default {
         show: recipe.show,
         value: recipe.value || null,
         across: recipe.across || null,
+        // The board's own charts have these; kept as they are
+        values: recipe.values || null,
+        highlight: recipe.highlight ?? null,
         design: recipe.design || null,
+        // A saved one from Make Your Own Builds has its sliders
+        score: recipe.score || null,
         compareWho: recipe.compare?.filters?.previous_patch ? 'previous' : recipe.compare?.who || 'none',
         comparePlayer: recipe.compare?.player || null,
         compareFilters: { ...recipe.compare?.filters },
@@ -488,9 +493,9 @@ export default {
       const columns = shownColumns(this.options, steps, compare);
       const show = recipeShownAs(this.options, recipeGroups({ steps }), columns, picked);
       const { value, across } = chartColumns(picks, columns);
-      const chart = ['bars', 'lines', 'heatmap', 'scatter'].includes(show) ? { value, ...(show === 'scatter' ? { across } : {}) } : {};
+      const chart = ['bars', 'lines', 'heatmap', 'scatter'].includes(show) ? { value, ...(show === 'scatter' ? { across } : {}), ...chartExtras(picks, value, columns, show) } : {};
       const design = show === 'design' ? { design: cleanDesign(this.options, picks.design, recipeGroups({ steps }), columns) } : {};
-      return { ...(name ? { name } : {}), steps, min_games: minGames, show, ...chart, ...design, ...(compare ? { compare } : {}) };
+      return { ...(name ? { name } : {}), steps, min_games: minGames, show, ...chart, ...design, ...(compare ? { compare } : {}), ...(picks.score && show === 'builds' ? { score: picks.score } : {}) };
     },
     // A build level by level brings the step it needs, and what that goes by
     groupBy(step, by) {

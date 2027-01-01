@@ -19,7 +19,7 @@ export async function openAsOwner(page) {
             let filled = false;
             const cards = JSON.parse(prop('cards').value).map(card => {
                 if (/esport=NGS&team=/.test(card.content?.query || '')) {
-                    return { ...card, content: { ...card.content, query: new URLSearchParams(ngs).toString() } };
+                    return { ...card, content: { ...card.content, query: new URLSearchParams({ ...ngs, ...(/&mine=/.test(card.content.query) ? { mine: 'Team Happy Cloud' } : {}) }).toString() } };
                 }
                 if (!card.content || !('player' in card.content) || card.content.player || card.content.page) return card;
                 const picked = filled ? others.shift() || own : own;

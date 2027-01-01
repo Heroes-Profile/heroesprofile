@@ -65,7 +65,7 @@
       </div>
       <template v-if="step.do === 'math'">
         <div class="flex flex-wrap items-center gap-2 py-1">
-          <span v-for="(part, at) in step.parts" :key="at" :class="['h-[2.5rem] rounded flex items-center gap-2 px-2.5 text-white', part.op ? 'font-semibold' : 'bg-surface-3']">
+          <span v-for="(part, at) in step.parts" :key="at" :class="['h-[2.5rem] rounded-lg flex items-center gap-2 px-2.5 text-white', part.op ? 'font-semibold' : 'bg-surface-3']">
             <template v-if="part.col">{{ options.columns[part.col] ? $t(options.columns[part.col].title) : '?' }}</template>
             <template v-else-if="part.op">{{ signs[part.op] }}</template>
             <input v-else v-model="part.num" type="number" step="any" :aria-label="$t('Number')" class="w-20 !bg-transparent text-white focus:outline-none">

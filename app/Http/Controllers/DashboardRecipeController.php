@@ -9,10 +9,12 @@ use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
 use App\Models\GameType;
 use App\Models\HeroesDataTalent;
+use App\Models\Map;
 use App\Models\SeasonGameVersion;
 use App\Rules\GameTypeInputValidation;
 use App\Rules\SeasonInputValidation;
 use App\Support\AnalyticalDb;
+use App\Support\AnalyticalDbGlobalFilters;
 use App\Support\AnalyticalDbPlayerFilters;
 use App\Support\Recipe;
 use Illuminate\Http\JsonResponse;
@@ -149,7 +151,8 @@ class DashboardRecipeController extends GlobalsInputValidationController
             'min_games' => $recipe->minGames(),
             // Which patches 'the patch before' was
             'compared_timeframe' => empty($recipe->compare()['filters']['previous_patch']) ? null : $other['timeframe'],
-            'rows' => $this->present($recipe, $recipe->run($this->where($filters), $patches->keys()->all(), $other ? $this->where($other) : null), $patches, $this->oneHero($filters)),
+            'rows' => $this->present($recipe, $recipe->run($this->where($filters), $patches->keys()->all(), $other ? $this->where($other) : null,
+                $this->teamsWhere($filters), $other ? $this->teamsWhere($other) : null), $patches, $this->oneHero($filters)),
         ];
     }
 
@@ -184,6 +187,11 @@ class DashboardRecipeController extends GlobalsInputValidationController
                 $rules[$key] = 'list|max:200';
                 $rules["$key.*"] = ['required', 'string', Rule::in($this->globalDataService->getHeroes()->pluck($column)->unique()->all())];
             }
+        }
+        // A card's maps can hold one that's no longer played, from a player's older games
+        if (is_array($filters['game_map'] ?? null)) {
+            $rules['game_map'] = 'list|max:200';
+            $rules['game_map.*'] = ['required', 'string', Rule::in(Map::pluck('name')->all())];
         }
         if (array_diff(array_keys($filters), array_keys($rules))) {
             return 'A recipe takes the site\'s filters.';
@@ -283,6 +291,14 @@ class DashboardRecipeController extends GlobalsInputValidationController
         return $where;
     }
 
+    /** Everyone's games with every player in them, whatever the filters pick of a game's players; null for a player's */
+    private function teamsWhere(array $filters): ?string
+    {
+        return isset($filters['player']) ? null : (new AnalyticalDbGlobalFilters(
+            $this->patches($filters)->keys()->all(), $this->globalDataService->getGameTypeFilterValues($filters['game_type']),
+        ))->where(mirror: false);
+    }
+
     /** The one hero its games are of, if there's one */
     private function oneHero(array $filters): ?string
     {
@@ -325,8 +341,9 @@ class DashboardRecipeController extends GlobalsInputValidationController
                     'patch' => $patches[(int) $row['g_patch']] ?? null,
                     'rank' => self::RANKS[(int) $row['g_rank']] ?? null,
                     'season' => (int) $row['g_season'],
-                    'party_size', 'enemy_party', 'team_setup', 'enemy_setup', 'game_length', 'evenness' => (int) $row['g_'.$group],
+                    'party_size', 'enemy_party', 'team_setup', 'enemy_setup', 'setup_matchup', 'team_mmr_gap', 'game_length', 'evenness' => (int) $row['g_'.$group],
                     'day', 'week', 'month' => (string) $row['g_'.$group],
+                    'game' => "{$row['g_game_parsed']} {$row['g_game_date']} {$row['g_game']}",
                     'ally', 'enemy' => $heroes[(int) $row['g_'.$group]] ?? null,
                     'hero_level' => self::HERO_LEVELS[(int) $row['g_hero_level']] ?? null,
                     'build' => array_combine($levels, array_map($talent, $levels)),

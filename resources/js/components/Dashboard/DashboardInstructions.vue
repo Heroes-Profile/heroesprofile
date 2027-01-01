@@ -9,7 +9,7 @@
       :key="panel.key"
       :ref="element => watchSize(panel.key, element)"
       :data-panel="panel.key"
-      class="dashboard-instruction nopan nodrag pointer-events-auto absolute rounded-panel bg-white text-page shadow-lg flex flex-col gap-4 p-5"
+      class="dashboard-instruction nopan nodrag pointer-events-auto absolute rounded-panel bg-[#b4b9c4] text-page shadow-lg flex flex-col gap-4 p-5"
       :style="{ left: box.left + 'px', top: box.top + offset + 'px', width: width + 'px' }"
       :aria-label="$t('Instructions')"
     >
@@ -24,9 +24,9 @@
         <custom-button v-if="picked.length" class="self-start" text="Put beside picked cards" size="small" :ignoreclick="true" @click="changePanel(at, { cards: picked.slice(0, 20), x: undefined, y: undefined })"></custom-button>
       </template>
       <ol class="flex flex-col gap-4">
-        <li v-for="(step, index) in panel.steps" :key="step.key" class="flex flex-col gap-2 border-t border-black/10 pt-4" @mouseenter="hovered = step" @mouseleave="hovered = null">
+        <li v-for="(step, index) in panel.steps" :key="step.key" class="flex flex-col gap-2 border-t border-black/20 pt-4" @mouseenter="hovered = step" @mouseleave="hovered = null">
           <div class="flex gap-3">
-            <span class="font-bold text-[#008b8b]">{{ index + 1 }}</span>
+            <span class="font-bold text-[#004f4f]">{{ index + 1 }}</span>
             <textarea v-if="editing" :value="step.text" rows="3" maxlength="1000" :placeholder="$t('What to do in this step')" :aria-label="$t('Step :number', { number: index + 1 })" class="flex-1 min-w-0 rounded !bg-white border border-black/20 px-2 py-1.5 !text-page focus:outline-none" @input="change(at, index, { text: $event.target.value })"></textarea>
             <p v-else class="flex-1 min-w-0 whitespace-pre-wrap break-words">{{ step.text }}</p>
           </div>

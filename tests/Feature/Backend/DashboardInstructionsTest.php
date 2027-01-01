@@ -111,10 +111,20 @@ class DashboardInstructionsTest extends FeatureTestCase
         foreach (array_keys(array_diff_key(config('site_dashboard'), ['manual' => 1, 'workflow' => 1])) as $board) {
             $name = preg_replace('/-manual$/', '', $board);
             foreach (['use' => "use-$name", 'build' => "board-$name"] as $category => $key) {
-                $this->assertSame([$category, "$name-manual"], [$videos[$key]['category'] ?? null, $videos[$key]['board'] ?? null], "$key is in config/dashboard_tutorials.php");
+                $this->assertSame([$category, config("site_dashboard.$name.twin") ?? $name], [$videos[$key]['category'] ?? null, $videos[$key]['board'] ?? null], "$key is in config/dashboard_tutorials.php");
             }
         }
         $this->assertSame([], array_diff(array_column($videos, 'category'), array_keys(config('dashboard_tutorials.categories'))));
+    }
+
+    public function test_the_link_cards_board_has_one_style(): void
+    {
+        $page = $this->get('/Dashboard/Examples?board=link-cards')->assertOk();
+        $this->assertNull($page->viewData('board')['styles']);
+        foreach (['link-cards', 'duo', 'duo-manual'] as $board) {
+            $boards = $this->get("/Dashboard/Examples?board=$board")->viewData('boards');
+            $this->assertCount(1, array_filter($boards, fn ($item) => $item['id'] === 'link-cards'), $board);
+        }
     }
 
     public function test_an_example_board_is_in_the_viewers_language(): void
@@ -125,7 +135,7 @@ class DashboardInstructionsTest extends FeatureTestCase
 
         $this->assertSame($german['Is Matchmaking Fair?'], $board['name']);
         $this->assertSame($german['Pick the game types.'], $board['instructions'][0]['steps'][0]['text']);
-        $this->assertContains($german['Who Wins'], array_map(fn ($card) => $card['filters']->recipe['name'] ?? null, $board['cards']));
+        $this->assertContains($german['How Common Each Team Setup Is'], array_map(fn ($card) => $card['filters']->recipe['name'] ?? null, $board['cards']));
         $this->assertContains($german['And in your own games?'], array_map(fn ($card) => $card['content']['text'] ?? null, $board['cards']));
     }
 }

@@ -245,6 +245,22 @@ $siteCards['single_match_page'] = [
 $siteCards['player_mmr_page']['selects'] = [['key' => 'game_type', 'text' => 'Game Type', 'list' => 'game_types_full']];
 
 // Global Hero Stats: each hero's numbers on the latest patch
+// Is Matchmaking Fair?'s longer look: every patch since 2.55.8, December 2024. No more than two major patches, which is all
+// someone logged out may pick
+$longLook = ['timeframe' => ['2.57.1', '2.57.0', '2.55.17', '2.55.16', '2.55.15', '2.55.14', '2.55.13', '2.55.12', '2.55.10', '2.55.9', '2.55.8'], 'timeframe_type' => 'major_grouped'];
+$aboutRatings = 'How often a team of 5 beats five solos, by its average MMR before the game next to theirs. With ratings within 100 the team of 5 wins slightly more than half. When five solos meet a team of 5 and the ratings are far apart, the solos are usually the higher rated side. The games shown on a bar count once for each of the team\'s five players.';
+$aboutSolos = 'The same games, counted once for each solo player, whoever filled the rest of their team. A big party is three or more who queued together. Since patch 2.57.1.98858, the solo in a quad\'s team meets teams of 5 far more than any other solo.';
+// How often a solo player meets a team of 5, a quad or more, and a triple or more
+$soloAgainst = [
+    ['do' => 'only', 'key' => 'only_1', 'name' => 'Solo players against a team of 5', 'when' => ['party_size' => [1], 'enemy_party' => [5]], 'columns' => ['games'], 'min_games' => 10],
+    ['do' => 'only', 'key' => 'only_2', 'name' => 'Solo players against a quad or more', 'when' => ['party_size' => [1], 'enemy_party' => [4, 5]], 'columns' => ['games'], 'min_games' => 10],
+    ['do' => 'only', 'key' => 'only_3', 'name' => 'Solo players against a triple or more', 'when' => ['party_size' => [1], 'enemy_party' => [3, 4, 5]], 'columns' => ['games'], 'min_games' => 10],
+    ['do' => 'only', 'key' => 'only_4', 'name' => 'Solo players', 'when' => ['party_size' => [1]], 'columns' => ['games'], 'min_games' => 10],
+    ...array_map(fn ($name, $number) => ['do' => 'math', 'key' => "math_$number", 'name' => $name, 'format' => 'percent', 'parts' => [['num' => 100], ['op' => '*'], ['col' => "only_{$number}_games"], ['op' => '/'], ['col' => 'only_4_games']]],
+        ['Met a team of 5', 'Met a quad or more', 'Met a triple or more'], [1, 2, 3]),
+];
+$conjecture = 'Conjecture. The numbers are measured: from patch 2.57.1.98858 on, Storm League teams of 5 mostly meet quads and other teams of 5, and five solos rarely meet a quad or a triple. The one solo in a quad\'s team is the exception, and meets teams of 5 far more than before. In Europe every team of 5 met one of those, in the Americas most, less so at quiet hours, and in Korea nothing changed. Quick Match and ARAM did not change either. That Blizzard changed matchmaking with that patch is our guess, not something they have said.';
+
 $globalFilters = ['game_type', 'timeframe', 'timeframe_type'];
 $timeframeSelect = ['key' => 'timeframe', 'text' => 'Timeframes', 'list' => 'timeframes', 'multi' => true, 'placeholder' => 'Latest timeframe'];
 foreach ([
@@ -315,6 +331,8 @@ $esportsPages = [
     'esports_other' => ['draws' => 'other-main', 'title' => 'HGC and More Esports', 'contact' => true],
     'esports_series' => ['draws' => 'other-series', 'title' => 'Esports Series', 'sections' => ['teams', 'recentMatches', 'players', 'overallHeroStats', 'overallTalentStats'], 'address' => ['series'], 'empty' => 'Click a series under HGC and More Esports to show it here.', 'contact' => true, 'page' => 'esports_other'],
     'esports_team' => ['draws' => 'esports-single-team', 'title' => 'Esports Team', 'address' => ['esport', 'series', 'team'], 'empty' => 'Pick a team above, or click one on an esports page, to show it here.', 'page' => 'esports_ngs'],
+    'ngs_scouting_report' => ['draws' => 'ngs-scouting', 'title' => 'NGS Scouting Report', 'sections' => true, 'page' => 'esports_ngs',
+        'section_titles' => ['glance' => 'At a Glance', 'targets' => 'Ban These', 'bans' => 'What Gets Banned', 'draft' => 'How They Draft', 'players' => 'Player by Player', 'maps' => 'Maps', 'beat' => 'How to Beat Them']],
     'esports_division' => ['draws' => 'ngs-single-division', 'title' => 'NGS Division', 'season' => 'ngs_seasons', 'address' => ['division'], 'empty' => 'Click a division on the NGS page to show it here.', 'page' => 'esports_ngs'],
     'esports_player' => ['draws' => 'esports-player-stats', 'title' => 'Esports Player', 'address' => ['esport', 'series', 'battletag', 'blizz_id'], 'empty' => 'Click a player on one of the esports pages to show them here.', 'page' => 'esports_ngs'],
 ];
@@ -365,6 +383,22 @@ $changeVsLuck = ['do' => 'math', 'key' => 'math_1', 'name' => 'Change vs Luck', 
     ['col' => 'win_rate'], ['op' => '*'], ['op' => '('], ['num' => 100], ['op' => '-'], ['col' => 'win_rate'], ['op' => ')'], ['op' => '/'], ['col' => 'games'], ['op' => '+'],
     ['col' => 'other_win_rate'], ['op' => '*'], ['op' => '('], ['num' => 100], ['op' => '-'], ['col' => 'other_win_rate'], ['op' => ')'], ['op' => '/'], ['col' => 'other_games'], ['op' => ')'],
 ]];
+// Build Lab: a hero's talents at 4 and 7 in some games beside others, the ones picked most over the others first
+$talentsBeside = fn (string $name, array $compare, array $filters) => fn (int $x, int $y, int $width, int $right, int $down = 0) => array_map(fn ($level, $index) => [
+    'type' => 'recipe_heroes', 'x' => $x + $index * $right, 'y' => $y + $index * $down, 'width' => $width, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+        'name' => "Level {$level} Talents, {$name}",
+        'steps' => [
+            ['do' => 'group', 'by' => ["talent_{$level}"]],
+            ['do' => 'work_out', 'columns' => ['share', 'win_rate']],
+            ['do' => 'sort', 'by' => 'diff_share', 'direction' => 'desc'],
+        ],
+        'min_games' => 50, 'show' => 'table', 'compare' => $compare,
+    ]] + $filters,
+], [4, 7], [0, 1]);
+$masterTalents = $talentsBeside('Master and Other Ranks', ['who' => 'everyone', 'filters' => ['league_tier' => [1, 2, 3, 4, 5]]], ['league_tier' => [6]]);
+$patchTalents = $talentsBeside('This Patch and Last', $previousPatch, []);
+// Two Ways to Link Cards: between Pick Rate and the builds, not behind Pick Rate
+$underPickRate = ['path' => 'step', 'bend' => ['x' => 0, 'y' => 125]];
 // Scout a Team: from a Player Picker to a card two below it, down the gap to the right of the one between
 $pastMostPlayed = ['path' => 'step', 'bend' => ['x' => 340, 'y' => 0]];
 $byPatch = [
@@ -406,6 +440,22 @@ foreach ([
     ];
 }
 
+// Its sliders score the hero's 200 most played builds in the browser (utils/buildScore.js)
+$siteCards['recipe_own_builds'] = array_replace($siteCards['recipe_level_by_level'], [
+    'title' => 'Make Your Own Builds', 'description' => 'One hero\'s builds ranked your way: how much win rate, popularity and Master players\' picks count, and which talent levels make a build different.',
+    'default_filters' => ['game_type' => ['sl'], 'recipe' => [
+        'steps' => [
+            ['do' => 'group', 'by' => ['build']],
+            ['do' => 'work_out', 'columns' => ['win_rate', 'confidence', 'share']],
+            ['do' => 'sort', 'by' => 'games', 'direction' => 'desc'],
+            ['do' => 'keep', 'how' => 'top', 'count' => 200],
+        ],
+        'min_games' => 10, 'show' => 'builds', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
+        'score' => ['weights' => ['win_rate' => 60, 'games' => 30, 'master' => 30], 'trust' => 50, 'levels' => [1, 4, 7], 'min_games' => 30],
+    ]],
+    'default_width' => 1400,
+]);
+
 // The same over one player's games
 foreach ([
     'player' => ['Player Recipe', 'One player\'s heroes by games played, to change into anything you like: group, work out, keep and sort.', 'games', []],
@@ -435,7 +485,7 @@ $siteCards['global_talents_builds'] = [
     'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters), 'default_filters' => ['game_type' => ['sl']], 'default_width' => 1200,
 ];
 
-// Global Talent Builder: the page's pieces, one card each (DashboardTalentBuilderPanel). The picker makes a build; the
+// Global Talent Builder: the page's pieces, one card each (DashboardTalentBuilderPanel). The picker makes a build, and Talent Paths can narrow one down; the
 // others show the one an arrow passes them, with its hero, game type and timeframes, so they start left to a linked card
 foreach ([
     'page' => ['pick', 'Talent Picker', 1000],
@@ -449,7 +499,7 @@ foreach ([
         'kind' => 'talent_builder', 'piece' => $piece, 'page' => 'global_talent_builder', 'panel' => 'Talent Builder', 'title' => $title, 'subject' => 'none',
         'selects' => [$timeframeSelect], 'filters' => array_merge(['hero'], $globalFilters),
         'default_filters' => $piece === 'pick' ? ['game_type' => ['sl']] : ['arrow' => ['hero', 'game_type', 'timeframe']], 'default_width' => $width,
-    ] + ($piece === 'pick' ? ['outputs' => ['build'], 'layouts' => ['vertical', 'horizontal']] : []);
+    ] + (in_array($piece, ['pick', 'paths'], true) ? ['outputs' => ['build']] : []) + ($piece === 'pick' ? ['layouts' => ['vertical', 'horizontal']] : []);
 }
 
 // Global Map Stats: one hero on each map
@@ -790,6 +840,11 @@ $drafterFlow = function (int $height) {
     ];
 };
 
+// NGS Scouting: the team it opens on, and one section of its report
+$scoutingTeams = 'esport=NGS&team=BG+I+Need+My+Caster+Role&mine=Tricky+Gooses&season=22&division=A';
+$scoutingWords = 'Pick the team you play next, and your own to compare maps with. Everything is from their NGS games that season.';
+$scoutingCard = fn (string $section, int $x, int $y, int $width) => ['type' => 'ngs_scouting_report_body', 'x' => $x, 'y' => $y, 'width' => $width, 'filters' => ['bare' => true, 'section' => $section]];
+
 // Scout a Team: the same two recipes under each player
 $mostPlayed = [
     'name' => 'Most Played Heroes',
@@ -940,37 +995,94 @@ $dashboard = [
         // The same cards twice, linked by a group on the left and by arrows on the right
         'link_cards' => [
             'title' => 'Two Ways to Link Cards', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'The same cards twice: a group shares one hero pick with everything in it, and arrows pass it from card to card. Change either Hero Picker to see its side follow.',
+            'description' => 'The same cards twice: a group shares one hero pick with everything in it, and arrows pass it from card to card. Change either Hero Picker to see its side follow. Under them, both used together, one arrow that fills a whole group, and which to use when.',
             'asks' => ['hero'],
             'cards' => [
-                ['type' => 'text', 'x' => -1660, 'y' => -820, 'width' => 1240, 'height' => 50, 'content' => ['text' => 'A group shares one pick', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1660, 'y' => -765, 'width' => 1240, 'height' => 110, 'content' => ['text' => 'Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player.', 'color' => 'soft']],
-                ['type' => 'group', 'x' => -1660, 'y' => -640, 'width' => 1240, 'height' => 1420, 'content' => ['text' => 'Pick a hero here']],
-                ['type' => 'block_hero', 'x' => -1640, 'y' => -580, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'global_hero_win_rate', 'x' => -1160, 'y' => -580, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_hero_pick_rate', 'x' => -1160, 'y' => -350, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_talents_builds', 'x' => -1640, 'y' => -110, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'text', 'x' => -1660, 'y' => -1579, 'width' => 1240, 'height' => 50, 'content' => ['text' => 'A group shares one pick', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1660, 'y' => -1524, 'width' => 1240, 'height' => 110, 'content' => ['text' => 'Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player.', 'color' => 'soft']],
+                ['type' => 'group', 'x' => -1660, 'y' => -1399, 'width' => 1240, 'height' => 1220, 'content' => ['text' => 'Pick a hero here']],
+                ['type' => 'block_hero', 'x' => -1640, 'y' => -1339, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'global_hero_win_rate', 'x' => -1160, 'y' => -1339, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => -1160, 'y' => -1109, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_talents_builds', 'x' => -1640, 'y' => -869, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
 
-                ['type' => 'text', 'x' => -240, 'y' => -820, 'width' => 1900, 'height' => 50, 'content' => ['text' => 'Arrows pass a pick, or a result', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -240, 'y' => -765, 'width' => 1900, 'height' => 110, 'content' => ['text' => 'Draw an arrow from the picker to each card. A card can pass on its own result too: click another build in the list, and Selected Build follows. A group only shares its pickers.', 'color' => 'soft']],
-                ['type' => 'block_hero', 'x' => -240, 'y' => -580, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'global_hero_win_rate', 'x' => 240, 'y' => -580, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_hero_pick_rate', 'x' => 240, 'y' => -350, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_talents_builds', 'x' => -240, 'y' => -110, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
-                ['type' => 'global_talent_builder_selected', 'x' => 1100, 'y' => -110],
+                ['type' => 'text', 'x' => -240, 'y' => -1579, 'width' => 1900, 'height' => 50, 'content' => ['text' => 'Arrows pass a pick, or a result', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -240, 'y' => -1524, 'width' => 1900, 'height' => 110, 'content' => ['text' => 'Draw an arrow from the picker to each card. A card can pass on its own result too: click another build in the list, and Selected Build follows. A group only shares its pickers.', 'color' => 'soft']],
+                ['type' => 'block_hero', 'x' => -240, 'y' => -1339, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'global_hero_win_rate', 'x' => 240, 'y' => -1339, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => 240, 'y' => -1109, 'width' => 720, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_talents_builds', 'x' => -240, 'y' => -869, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'global_talent_builder_selected', 'x' => 1100, 'y' => -869],
+                // One behind each way
+                ['type' => 'background', 'x' => -1684, 'y' => -1619, 'width' => 1288, 'height' => 1480],
+                ['type' => 'background', 'x' => -264, 'y' => -1619, 'width' => 1948, 'height' => 1480],
+
+                // Both together: what everything follows in the group, and a hero for each chart outside it
+                ['type' => 'text', 'x' => -1660, 'y' => -51, 'width' => 1570, 'height' => 50, 'content' => ['text' => 'Use both together', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1660, 'y' => 4, 'width' => 1570, 'height' => 110, 'content' => ['text' => 'The game types and timeframes are in the group, so both charts follow them. Each hero is only for one chart, so its picker stays outside the group and has an arrow.', 'color' => 'soft']],
+                ['type' => 'group', 'x' => -1660, 'y' => 431, 'width' => 1570, 'height' => 800, 'content' => ['text' => 'Filters for everything in here']],
+                ['type' => 'block_hero', 'x' => -1640, 'y' => 131, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'block_hero', 'x' => -1060, 'y' => 131, 'fill' => false, 'content' => ['hero' => 'Valla']],
+                ['type' => 'block_game_type', 'x' => -470, 'y' => 491],
+                ['type' => 'block_timeframe', 'x' => -470, 'y' => 761, 'content' => ['timeframe' => '@recent:4']],
+                ['type' => 'recipe_heroes', 'x' => -1640, 'y' => 491, 'width' => 560, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Win Rate by Hero Level', 'steps' => $winRateBy(['hero_level']), 'min_games' => 50, 'show' => 'lines', 'value' => 'win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -1060, 'y' => 491, 'width' => 560, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Win Rate by Hero Level', 'steps' => $winRateBy(['hero_level']), 'min_games' => 50, 'show' => 'lines', 'value' => 'win_rate',
+                ]]],
+
+                // A click in a list, by one arrow, to every card in a group
+                ['type' => 'text', 'x' => 90, 'y' => -51, 'width' => 1570, 'height' => 50, 'content' => ['text' => 'One arrow can fill a whole group', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => 90, 'y' => 4, 'width' => 1570, 'height' => 110, 'content' => ['text' => 'Click a hero in the list. Its arrow goes to the group, so every card in there changes to that hero, and any card you add to the group later does too.', 'color' => 'soft']],
+                ['type' => 'recipe_heroes', 'x' => 90, 'y' => 131, 'width' => 540, 'filters' => ['recipe' => [
+                    'name' => 'Highest Win Rates',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['hero']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                        ['do' => 'sort', 'by' => 'win_rate', 'direction' => 'desc'],
+                        ['do' => 'keep', 'how' => 'top', 'count' => 10],
+                    ],
+                    'min_games' => 50, 'show' => 'table',
+                ]]],
+                ['type' => 'group', 'x' => 790, 'y' => 131, 'width' => 870, 'height' => 1100, 'content' => ['text' => 'The hero you clicked']],
+                ['type' => 'global_hero_win_rate', 'x' => 810, 'y' => 191, 'width' => 405, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => 1235, 'y' => 191, 'width' => 405, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'recipe_heroes', 'x' => 810, 'y' => 421, 'width' => 830, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Its Best Maps',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['map']],
+                        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence']],
+                        ['do' => 'sort', 'by' => 'win_rate', 'direction' => 'desc'],
+                        ['do' => 'keep', 'how' => 'top', 'count' => 8],
+                    ],
+                    'min_games' => 50, 'show' => 'table',
+                ]]],
+
+                // The rule the example boards follow
+                ['type' => 'text', 'x' => -1660, 'y' => 1359, 'width' => 3320, 'height' => 50, 'content' => ['text' => 'Which one should I use?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1660, 'y' => 1424, 'width' => 1080, 'height' => 40, 'content' => ['text' => 'Everything follows it: a group', 'bold' => true]],
+                ['type' => 'text', 'x' => -1660, 'y' => 1469, 'width' => 1080, 'height' => 110, 'content' => ['text' => 'Put the picker in the group with the cards, with no arrows. The example boards have their main filters in the group like this.', 'color' => 'soft']],
+                ['type' => 'text', 'x' => -540, 'y' => 1424, 'width' => 1080, 'height' => 40, 'content' => ['text' => 'Only some cards follow it: arrows', 'bold' => true]],
+                ['type' => 'text', 'x' => -540, 'y' => 1469, 'width' => 1080, 'height' => 110, 'content' => ['text' => 'Keep the picker outside the group, and draw an arrow to each card that needs it. If a card gets a pick from both, its arrow wins.', 'color' => 'soft']],
+                ['type' => 'text', 'x' => 580, 'y' => 1424, 'width' => 1080, 'height' => 40, 'content' => ['text' => 'It comes from a click: an arrow', 'bold' => true]],
+                ['type' => 'text', 'x' => 580, 'y' => 1469, 'width' => 1080, 'height' => 110, 'content' => ['text' => 'Draw it from the card you click in, to one card or to a whole group. A group shares its pickers, but not what you click in its cards.', 'color' => 'soft']],
+                ['type' => 'background', 'x' => -1684, 'y' => -91, 'width' => 1618, 'height' => 1362],
+                ['type' => 'background', 'x' => 66, 'y' => -91, 'width' => 1618, 'height' => 1362],
+                ['type' => 'background', 'x' => -1684, 'y' => 1319, 'width' => 3368, 'height' => 300],
             ],
-            'arrows' => [[9, 10, 'hero'], [9, 11, 'hero'], [9, 12, 'hero', ['bottom', 'top']], [12, 13, 'build']],
+            'arrows' => [[9, 10, 'hero'], [9, 11, 'hero'], [9, 12, 'hero', ['bottom', 'top'], $underPickRate], [12, 13, 'build'], [19, 23, 'hero', ['bottom', 'top']], [20, 24, 'hero', ['bottom', 'top']], [27, 28, 'hero']],
         ],
-        'worst_map' => [
-            'title' => 'Fix My Worst Map', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'Pick a player and the game types they play: the maps they fall furthest behind everyone on, then the best heroes on the worst one, their own heroes there, a build to play, and real games with that build to watch. Under them, for your own account with Analytics, why you lose on that map. Each card fills from the one before; click another map, hero or build and everything after it changes.',
+        'bad_map_analysis' => [
+            'title' => 'Player Bad Map Analysis', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'Pick a player and the game types they play: their worst maps, then the best heroes on the one you pick, their own heroes there, a build to play, and real games with that build to watch. Under them, for your own account with Analytics, why you lose on that map. Each card fills from the one before; click another map, hero or build and everything after it changes.',
             'asks' => ['player'],
             'cards' => [
-                ['type' => 'text', 'x' => -1720, 'y' => -1165, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Which map costs you the most, and what should you play there?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1720, 'y' => -1110, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player and each card fills from the one before it. Click another map, hero or build and everything after it changes. The game types picked here go to every card; a season or dates only to the player\'s own games. Everyone\'s are from the latest patch. Further down, your own Analytics on the map you picked.', 'color' => 'soft']],
+                ['type' => 'text', 'x' => -1720, 'y' => -1165, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Which map do you lose the most on, and what can you do to improve?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1720, 'y' => -1110, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player to see their worst maps, where their win rate is lowest next to everyone\'s. Each card fills from the one before it: click another map, hero or build and everything after it changes. The game types picked here go to every card; a season or dates only to the player\'s own games. Everyone\'s are from the latest patch. Further down, your own Analytics on the map you picked.', 'color' => 'soft']],
                 // Its player, game types, season and dates go to every card in the group
                 ['type' => 'group', 'x' => -1760, 'y' => -995, 'width' => 3520, 'height' => 2160, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_player_top', 'x' => -1720, 'y' => -985, 'content' => ['title' => 'Fix My Worst Map']],
+                ['type' => 'block_player_top', 'x' => -1720, 'y' => -985, 'content' => ['title' => 'Player Bad Map Analysis']],
                 // Only maps everyone still plays: the cards after it take no others
                 ['type' => 'recipe_player_compared', 'x' => -1720, 'y' => -755, 'width' => 900, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Your Worst Maps',
@@ -1161,38 +1273,78 @@ $dashboard = [
         ],
         'build_lab' => [
             'title' => 'Build Lab', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'One hero\'s best builds, found four ways side by side: the best for each set of early talents, the best talent level by level, the most played, and the best with each level 10 talent. Each opens in a Selected Build of its own, with real games of the popular ones to watch.',
+            'description' => 'One hero\'s best builds, found four ways side by side: the best for each set of early talents, the best talent level by level, the most played, and the best with each level 10 talent. Each opens in a Selected Build of its own, with real games of the popular ones to watch. Beside them, when to change it: level 10 talents by map and game length, what Master players pick, what changed since the last patch, and strong builds few people play.',
             'asks' => ['hero'],
             'cards' => [
-                ['type' => 'text', 'x' => -1920, 'y' => -1515, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Which build is best, and does it depend on how you measure?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1920, 'y' => -1460, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a hero, and each list finds its best builds its own way. A build that does well in several lists is a safer pick than one that tops a single list. Level by Level shows win rate and the other three win chance, so compare those builds, not their numbers. If a list is short, pick more timeframes: more patches mean more games.', 'color' => 'soft']],
-                // Its hero, game types and timeframes go to every card in the group
-                ['type' => 'group', 'x' => -1960, 'y' => -1345, 'width' => 3920, 'height' => 2860, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_hero', 'x' => -1920, 'y' => -1335, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'block_game_type', 'x' => -1520, 'y' => -1335],
-                ['type' => 'block_timeframe', 'x' => -1120, 'y' => -1335],
-                ['type' => 'text', 'x' => -1920, 'y' => -1025, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The most played build for each set of talents at 1, 4 and 7, by win chance.', 'color' => 'soft']],
-                ['type' => 'recipe_hp_algorithm', 'x' => -1920, 'y' => -945, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                ['type' => 'text', 'x' => -3010, 'y' => -2683, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Which build is best, and when should you change it?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -3010, 'y' => -2628, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a hero, and each list on the left finds its best builds its own way. A build that does well in several lists is a safer pick than one that tops a single list. Level by Level and Underused Builds show win rate and the other three win chance, so compare those builds, not their numbers. The right side shows when a build should change: by map, by game length, in Master and since the last patch. If a list is short, pick more timeframes.', 'color' => 'soft']],
+                // Its hero and game types go to every card
+                ['type' => 'group', 'x' => -3070, 'y' => -2513, 'width' => 6140, 'height' => 5195, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_hero', 'x' => -3010, 'y' => -2503, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'block_game_type', 'x' => -2610, 'y' => -2503],
+                ['type' => 'block_timeframe', 'x' => -3010, 'y' => -2263, 'content' => ['timeframe' => '@major']],
+                ['type' => 'text', 'x' => -3010, 'y' => -2073, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The most played build for each set of talents at 1, 4 and 7, by win chance.', 'color' => 'soft']],
+                ['type' => 'recipe_hp_algorithm', 'x' => -3010, 'y' => -1993, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
                     'name' => 'HP Algorithm Builds', 'steps' => $recipeBuilds(['talent_1', 'talent_4', 'talent_7']), 'min_games' => 10, 'show' => 'builds',
                 ]]],
-                ['type' => 'global_talent_builder_selected', 'x' => -620, 'y' => -945],
-                ['type' => 'text', 'x' => 60, 'y' => -1025, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'From each level 1 talent, the best talent at each level after it. A build stops early where too few games are left.', 'color' => 'soft']],
-                ['type' => 'recipe_level_by_level', 'x' => 60, 'y' => -945, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
-                ['type' => 'global_talent_builder_selected', 'x' => 1360, 'y' => -945],
-                ['type' => 'text', 'x' => -1920, 'y' => -125, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The builds people play most, by win chance.', 'color' => 'soft']],
-                ['type' => 'recipe_popular', 'x' => -1920, 'y' => -45, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                ['type' => 'global_talent_builder_selected', 'x' => -1710, 'y' => -1993],
+                ['type' => 'text', 'x' => -1030, 'y' => -2073, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'From each level 1 talent, the best talent at each level after it. A build stops early where too few games are left.', 'color' => 'soft']],
+                ['type' => 'recipe_level_by_level', 'x' => -1030, 'y' => -1993, 'width' => 1260, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'global_talent_builder_selected', 'x' => 290, 'y' => -1993],
+                ['type' => 'text', 'x' => -3010, 'y' => -1173, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The builds people play most, by win chance.', 'color' => 'soft']],
+                ['type' => 'recipe_popular', 'x' => -3010, 'y' => -1093, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
                     'name' => 'Popular Builds', 'steps' => $recipeBuilds(null), 'min_games' => 10, 'show' => 'builds',
                 ]]],
-                ['type' => 'global_talent_builder_selected', 'x' => -620, 'y' => -45],
-                ['type' => 'text', 'x' => 60, 'y' => -125, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The most played build for each level 10 talent, by win chance.', 'color' => 'soft']],
-                ['type' => 'recipe_unique_level_10', 'x' => 60, 'y' => -45, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                ['type' => 'global_talent_builder_selected', 'x' => -1710, 'y' => -1093],
+                ['type' => 'text', 'x' => -1030, 'y' => -1173, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'The most played build for each level 10 talent, by win chance.', 'color' => 'soft']],
+                ['type' => 'recipe_unique_level_10', 'x' => -1030, 'y' => -1093, 'width' => 1200, 'filters' => ['arrow' => ['hero'], 'recipe' => [
                     'name' => 'Builds by Level 10 Talent', 'steps' => $recipeBuilds(['talent_10']), 'min_games' => 10, 'show' => 'builds',
                 ]]],
-                ['type' => 'global_talent_builder_selected', 'x' => 1360, 'y' => -45],
+                ['type' => 'global_talent_builder_selected', 'x' => 270, 'y' => -1093],
                 // Only one list can feed it; the most played builds have the most games to show
-                ['type' => 'global_talent_builder_replays', 'x' => -1920, 'y' => 775],
+                ['type' => 'global_talent_builder_replays', 'x' => -3010, 'y' => -273],
+                // Its timeframes go to all but the last patch's, which has the newest one
+                ['type' => 'group', 'x' => -3050, 'y' => -2313, 'width' => 6100, 'height' => 4135, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'text', 'x' => 930, 'y' => -2073, 'width' => 2080, 'height' => 60, 'content' => ['text' => 'Which level 10 talent? Read across a map\'s row, or see which line is on top in long games.', 'color' => 'soft']],
+                ['type' => 'recipe_heroes', 'x' => 930, 'y' => -1993, 'width' => 1028, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Level 10 Talents by Map',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['map', 'talent_10']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                        ['do' => 'sort', 'by' => 'games', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 50, 'show' => 'heatmap', 'value' => 'win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 1982, 'y' => -1993, 'width' => 1028, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Level 10 Talents by Game Length', 'steps' => $winRateBy(['talent_10', 'game_length']), 'min_games' => 50, 'show' => 'lines', 'value' => 'win_rate',
+                ]]],
+                ['type' => 'text', 'x' => 930, 'y' => -1133, 'width' => 2080, 'height' => 60, 'content' => ['text' => 'What do Master players pick differently? Share of Games is how often each talent is picked. The ones they pick most over the other ranks are first.', 'color' => 'soft']],
+                ...$masterTalents(930, -1053, 2080, 0, 500),
+                ['type' => 'text', 'x' => 930, 'y' => -53, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'Builds that win, but that at most 2% of players pick. Few games can be luck, so the lowest likely win rate decides the order.', 'color' => 'soft']],
+                ['type' => 'recipe_popular', 'x' => 930, 'y' => 27, 'width' => 1440, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Underused Builds',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['build']],
+                        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence', 'win_rate_low', 'share']],
+                        ['do' => 'keep', 'how' => 'at_most', 'column' => 'share', 'value' => 2],
+                        ['do' => 'sort', 'by' => 'win_rate_low', 'direction' => 'desc'],
+                        ['do' => 'keep', 'how' => 'top', 'count' => 7],
+                    ],
+                    'min_games' => 30, 'show' => 'builds',
+                ]]],
+                ['type' => 'global_talent_builder_selected', 'x' => 2450, 'y' => 27],
+                ['type' => 'text', 'x' => -3010, 'y' => 1882, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'What changed this patch?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -3010, 'y' => 1937, 'width' => 2280, 'height' => 60, 'content' => ['text' => 'The latest patch beside the one before it, whatever timeframes are picked above. The talents people pick more now are first.', 'color' => 'soft']],
+                ...$patchTalents(-3010, 2017, 1998, 2022),
+                ['type' => 'text', 'x' => -1030, 'y' => -273, 'width' => 1860, 'height' => 60, 'content' => ['text' => 'Every build at once. Wide lines are played a lot, teal ones win more and red ones less. Click talents to see only the builds through them, or see what Master players pick.', 'color' => 'soft']],
+                ['type' => 'global_talent_builder_paths', 'x' => -1030, 'y' => -213, 'width' => 1260, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'text', 'x' => -3010, 'y' => 687, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Make your own builds', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -3010, 'y' => 742, 'width' => 2280, 'height' => 60, 'content' => ['text' => 'Decide what makes a build good. Drag the sliders, and the list follows.', 'color' => 'soft']],
+                ['type' => 'recipe_own_builds', 'x' => -3010, 'y' => 822, 'width' => 1860, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'global_talent_builder_selected', 'x' => -1050, 'y' => 822],
+                ['type' => 'global_talent_builder_selected', 'x' => 290, 'y' => -213],
             ],
-            'arrows' => [[7, 8, 'build'], [10, 11, 'build'], [13, 14, 'build'], [16, 17, 'build'], [13, 18, 'build', ['bottom', 'top']]],
+            'arrows' => [[7, 8, 'build'], [10, 11, 'build'], [13, 14, 'build'], [16, 17, 'build'], [13, 18, 'build', ['bottom', 'top']], [27, 28, 'build'], [37, 38, 'build'], [34, 39, 'build']],
         ],
         'rank_gap' => [
             'title' => 'Low Ranks Against Master', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -1268,36 +1420,36 @@ $dashboard = [
             'description' => 'Do five solos really get matched against five-stacks, how often, and who wins? Every team setup against every other, how even the teams\' ratings were, and the same for one player\'s own games.',
             'asks' => ['player'],
             'cards' => [
-                ['type' => 'text', 'x' => -1960, 'y' => -1280, 'width' => 2600, 'height' => 50, 'content' => ['text' => 'Is matchmaking fair, and do solos get five-stacks?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1960, 'y' => -1225, 'width' => 2600, 'height' => 110, 'content' => ['text' => 'Each row is a team and each column the team it faced. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 'color' => 'soft']],
-                ['type' => 'group', 'x' => -2000, 'y' => -1100, 'width' => 4000, 'height' => 2380, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_game_type', 'x' => -1960, 'y' => -1090],
-                ['type' => 'block_timeframe', 'x' => -1560, 'y' => -1090, 'content' => ['timeframe' => '@recent:4']],
-                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
-                    'name' => 'Who Each Team Setup Plays Against',
+                ['type' => 'text', 'x' => -1960, 'y' => -3462, 'width' => 2600, 'height' => 50, 'content' => ['text' => 'Is matchmaking fair, and do solos get five-stacks?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1960, 'y' => -3407, 'width' => 2600, 'height' => 110, 'content' => ['text' => 'Each number is about the team on the left, playing against the team at the top. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Teams are often rated differently, such as five solos rated higher than the team of 5 they meet, so the evenly rated games have a table of their own. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 'color' => 'soft']],
+                ['type' => 'group', 'x' => -2000, 'y' => -3282, 'width' => 4000, 'height' => 5645, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_game_type', 'x' => -1960, 'y' => -3272],
+                ['type' => 'block_timeframe', 'x' => -1560, 'y' => -3272, 'content' => ['timeframe' => ['2.57'], 'timeframe_type' => 'major']],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -3082, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Often They Meet',
                     'steps' => [
                         ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
-                        ['do' => 'work_out', 'columns' => ['share_first']],
+                        ['do' => 'work_out', 'columns' => ['share_first', 'distinct_games']],
                     ],
                     'min_games' => 100, 'show' => 'heatmap', 'value' => 'share_first',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
-                    'name' => 'Who Wins',
+                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -3082, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Often the Left Team Wins',
                     'steps' => [
                         ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
-                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                        ['do' => 'work_out', 'columns' => ['win_rate', 'distinct_games']],
                     ],
                     'min_games' => 100, 'show' => 'heatmap', 'value' => 'win_rate',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -900, 'width' => 1280, 'filters' => ['recipe' => [
-                    'name' => 'How Even the Teams Were',
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -2482, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Close the Ratings Were',
                     'steps' => [
                         ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
-                        ['do' => 'work_out', 'columns' => ['evenness']],
+                        ['do' => 'work_out', 'columns' => ['evenness', 'distinct_games']],
                     ],
                     'min_games' => 100, 'show' => 'heatmap', 'value' => 'evenness',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -2482, 'width' => 1280, 'filters' => ['recipe' => [
                     'name' => 'How Common Each Team Setup Is',
                     'steps' => [
                         ['do' => 'group', 'by' => ['team_setup']],
@@ -1306,7 +1458,7 @@ $dashboard = [
                     ],
                     'min_games' => 100, 'show' => 'table',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -2482, 'width' => 1280, 'filters' => ['recipe' => [
                     'name' => 'Even and Uneven Games by Rank',
                     'steps' => [
                         ['do' => 'group', 'by' => ['rank', 'evenness']],
@@ -1314,7 +1466,7 @@ $dashboard = [
                     ],
                     'min_games' => 100, 'show' => 'heatmap', 'value' => 'share_first',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -300, 'width' => 1280, 'filters' => ['recipe' => [
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -327, 'width' => 1280, 'filters' => ['recipe' => [
                     'name' => 'Win Rate by Rank and Party Size',
                     'steps' => [
                         ['do' => 'group', 'by' => ['rank', 'party_size']],
@@ -1322,7 +1474,7 @@ $dashboard = [
                     ],
                     'min_games' => 100, 'show' => 'heatmap', 'value' => 'win_rate',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => 360, 'width' => 1280, 'filters' => ['recipe' => [
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => 273, 'width' => 1280, 'filters' => ['recipe' => [
                     'name' => 'Do Uneven Games End Sooner?',
                     'steps' => [
                         ['do' => 'group', 'by' => ['evenness']],
@@ -1331,7 +1483,7 @@ $dashboard = [
                     ],
                     'min_games' => 100, 'show' => 'table',
                 ]]],
-                ['type' => 'recipe_player', 'x' => -640, 'y' => 620, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                ['type' => 'recipe_player', 'x' => -640, 'y' => 1033, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Who You Play Against',
                     'steps' => [
                         ['do' => 'group', 'by' => ['enemy_setup']],
@@ -1340,7 +1492,7 @@ $dashboard = [
                     ],
                     'min_games' => 1, 'show' => 'table',
                 ]]],
-                ['type' => 'recipe_player', 'x' => 680, 'y' => 620, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                ['type' => 'recipe_player', 'x' => 680, 'y' => 1033, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Your Party Against Theirs',
                     'steps' => [
                         ['do' => 'group', 'by' => ['party_size', 'enemy_party']],
@@ -1349,9 +1501,116 @@ $dashboard = [
                     'min_games' => 1, 'show' => 'heatmap', 'value' => 'win_rate',
                 ]]],
                 // Only for the two beside it: everyone's games aren't a player's
-                ['type' => 'block_player', 'x' => -640, 'y' => 360],
+                ['type' => 'block_player', 'x' => -640, 'y' => 773],
+                // The matchup it's about stands out: a team of 5 against 5 Solo
+                ['type' => 'recipe_heroes', 'x' => -640, 'y' => -327, 'width' => 2600, 'filters' => ['recipe' => [
+                    'name' => 'Games per Matchup',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['setup_matchup']],
+                        ['do' => 'work_out', 'columns' => ['distinct_games', 'share']],
+                        ['do' => 'sort', 'by' => 'distinct_games', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 10, 'show' => 'bars', 'value' => 'distinct_games', 'highlight' => 5000000005,
+                ]]],
+                // Few games and one patch need more time than the rest of the board, so a group with a timeframe of its own
+                ['type' => 'text', 'x' => -1960, 'y' => 2423, 'width' => 2600, 'height' => 50, 'content' => ['text' => 'A longer look: since December 2024', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'group', 'x' => -2000, 'y' => 2493, 'width' => 4000, 'height' => 1570, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_game_type', 'x' => -1960, 'y' => 2503],
+                ['type' => 'block_timeframe', 'x' => -1560, 'y' => 2503, 'content' => $longLook],
+                ['type' => 'text', 'x' => -1960, 'y' => 2693, 'width' => 1940, 'height' => 110, 'content' => ['text' => $aboutRatings, 'color' => 'soft']],
+                ['type' => 'text', 'x' => 20, 'y' => 2693, 'width' => 1940, 'height' => 110, 'content' => ['text' => $conjecture, 'color' => 'yellow']],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => 2813, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'How Often a Team of 5 Beats 5 Solo, by MMR',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_mmr_gap']],
+                        ['do' => 'only', 'key' => 'only_1', 'name' => 'Team of 5', 'when' => ['team_setup' => [50000], 'enemy_setup' => [5]], 'columns' => ['win_rate', 'games'], 'min_games' => 100],
+                    ],
+                    'min_games' => 100, 'show' => 'bars', 'value' => 'only_1_win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 20, 'y' => 2813, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'Did Matchmaking Change?',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['patch']],
+                        ['do' => 'only', 'key' => 'only_1', 'name' => 'Team of 5 against a quad or team of 5', 'when' => ['team_setup' => [50000], 'enemy_setup' => [4001, 50000]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_2', 'name' => 'Team of 5', 'when' => ['team_setup' => [50000]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_3', 'name' => '5 Solo against a quad or triple', 'when' => ['team_setup' => [5], 'enemy_setup' => [302, 4001]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_4', 'name' => '5 Solo', 'when' => ['team_setup' => [5]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'math', 'key' => 'math_1', 'name' => 'Teams of 5 that met a quad or team of 5', 'format' => 'percent', 'parts' => [['num' => 100], ['op' => '*'], ['col' => 'only_1_games'], ['op' => '/'], ['col' => 'only_2_games']]],
+                        ['do' => 'math', 'key' => 'math_2', 'name' => '5 Solo that met a quad or triple', 'format' => 'percent', 'parts' => [['num' => 100], ['op' => '*'], ['col' => 'only_3_games'], ['op' => '/'], ['col' => 'only_4_games']]],
+                    ],
+                    // 1,000 games
+                    'min_games' => 10000, 'show' => 'lines', 'value' => 'math_1', 'values' => ['math_1', 'math_2'],
+                ]]],
+                // The same, without the games one side was rated to win. Last, so the arrows' numbers stay
+                ['type' => 'recipe_heroes', 'x' => 680, 'y' => -3082, 'width' => 1280, 'filters' => ['recipe' => [
+                    'name' => 'How Often the Left Team Wins, Evenly Rated Games',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup', 'enemy_setup']],
+                        ['do' => 'only', 'key' => 'only_1', 'name' => 'Evenly rated games', 'when' => ['evenness' => [3]], 'columns' => ['win_rate', 'distinct_games'], 'min_games' => 100],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'only_1_win_rate',
+                ]]],
+                // The tables above go by team, so a solo in a quad's team is lost in them: these are the solo players' own games
+                ['type' => 'text', 'x' => -1960, 'y' => -1822, 'width' => 2600, 'height' => 50, 'content' => ['text' => 'If you queue alone', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1960, 'y' => -1757, 'width' => 2600, 'height' => 110, 'content' => ['text' => $aboutSolos, 'color' => 'soft']],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -1627, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'Who You Face, by Party Size',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['party_size', 'enemy_party']],
+                        ['do' => 'work_out', 'columns' => ['share_first', 'distinct_games']],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'share_first',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 20, 'y' => -1627, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'How Often a Solo Player Meets a Big Party, by Their Own Team',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup']],
+                        ...$soloAgainst,
+                        // The setups with a solo in them
+                        ['do' => 'keep', 'how' => 'at_least', 'column' => 'only_4_games', 'value' => 100],
+                    ],
+                    'min_games' => 100, 'show' => 'bars', 'value' => 'math_1', 'values' => ['math_1', 'math_2', 'math_3'],
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => -977, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'How Often a Solo Player Wins',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['team_setup', 'enemy_party']],
+                        ['do' => 'only', 'key' => 'only_1', 'name' => 'Solo players', 'when' => ['party_size' => [1]], 'columns' => ['win_rate', 'games', 'distinct_games'], 'min_games' => 100],
+                        ['do' => 'keep', 'how' => 'at_least', 'column' => 'only_1_games', 'value' => 100],
+                    ],
+                    'min_games' => 100, 'show' => 'heatmap', 'value' => 'only_1_win_rate',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => 20, 'y' => -977, 'width' => 1940, 'filters' => ['recipe' => [
+                    'name' => 'How Often a Solo Player Meets a Big Party, by Rank',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['rank']],
+                        ...$soloAgainst,
+                    ],
+                    'min_games' => 100, 'show' => 'bars', 'value' => 'math_1', 'values' => ['math_1', 'math_2', 'math_3'],
+                ]]],
+                ['type' => 'recipe_player', 'x' => -640, 'y' => 1583, 'width' => 1280, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'Who You Face, by Your Party Size',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['party_size', 'enemy_party']],
+                        ['do' => 'work_out', 'columns' => ['share_first']],
+                    ],
+                    'min_games' => 1, 'show' => 'heatmap', 'value' => 'share_first',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -1960, 'y' => 3463, 'width' => 3920, 'filters' => ['recipe' => [
+                    'name' => 'Solo Players That Met a Team of 5, by Patch',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['patch']],
+                        ['do' => 'only', 'key' => 'only_1', 'name' => 'Solo players against a team of 5', 'when' => ['party_size' => [1], 'enemy_setup' => [50000]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_2', 'name' => 'Solo players', 'when' => ['party_size' => [1]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_3', 'name' => 'With a quad, against a team of 5', 'when' => ['party_size' => [1], 'team_setup' => [4001], 'enemy_setup' => [50000]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'only', 'key' => 'only_4', 'name' => 'Solo players with a quad', 'when' => ['party_size' => [1], 'team_setup' => [4001]], 'columns' => ['games'], 'min_games' => 10],
+                        ['do' => 'math', 'key' => 'math_1', 'name' => 'Every solo player', 'format' => 'percent', 'parts' => [['num' => 100], ['op' => '*'], ['col' => 'only_1_games'], ['op' => '/'], ['col' => 'only_2_games']]],
+                        ['do' => 'math', 'key' => 'math_2', 'name' => 'Solo players with a quad', 'format' => 'percent', 'parts' => [['num' => 100], ['op' => '*'], ['col' => 'only_3_games'], ['op' => '/'], ['col' => 'only_4_games']]],
+                    ],
+                    'min_games' => 10000, 'show' => 'lines', 'value' => 'math_1', 'values' => ['math_1', 'math_2'],
+                ]]],
             ],
-            'arrows' => [[14, 12, 'player', ['bottom', 'top']], [14, 13, 'player', ['right', 'top']]],
+            'arrows' => [[14, 12, 'player', ['bottom', 'top']], [14, 13, 'player', ['right', 'top']], [14, 31, 'player', ['left', 'left']]],
         ],
         'worth_learning' => [
             'title' => 'Is This Hero Worth Learning?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -1391,40 +1650,41 @@ $dashboard = [
                 [4, 11, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -80, 'y' => 0]]], [4, 12, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -80, 'y' => 0]]],
             ],
         ],
-        'climb_tracker' => [
-            'title' => 'Climb Tracker', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'Are you climbing, and what helps or hurts? A player\'s MMR after every game beside their win rate season by season, the maps and heroes they fall furthest behind everyone on, their best days and times, and how each hero has gone over the seasons.',
+        'mmr_rank_overview' => [
+            'title' => 'Player MMR and Rank Overview', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'Are you climbing, and what helps or hurts? A player\'s MMR after every game beside their win rate season by season, their worst maps and heroes next to everyone\'s win rates, their best days and times, and how each hero has gone over the seasons.',
             'asks' => ['player'],
             'cards' => [
-                ['type' => 'text', 'x' => -1996, 'y' => -4500, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Are you climbing, and what helps or hurts?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1996, 'y' => -4445, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player and the game types they play. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph on the right shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 'color' => 'soft']],
-                // Its player, game types, season and dates go into the group by one arrow, so to every card in it. It grows with them
-                ['type' => 'group', 'x' => -2036, 'y' => -4050, 'width' => 4072, 'height' => 4830, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_player_top', 'x' => -1996, 'y' => -4320, 'width' => 3992, 'content' => ['title' => 'Climb Tracker']],
+                ['type' => 'text', 'x' => -1996, 'y' => -6200, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Are you climbing, and what helps or hurts?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1996, 'y' => -6145, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player and the game types they play. It starts on Storm League with Hero League or Team League, whichever they played more, as that\'s where their Storm League MMR started. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph on the right shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 'color' => 'soft']],
+                // Its player, game types, season and dates go to every card in the group
+                ['type' => 'group', 'x' => -2036, 'y' => -6010, 'width' => 4072, 'height' => 8300, 'content' => ['text' => '', 'fill' => false]],
+                // As wide as it draws, so its arrows start at its edges
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -5940, 'content' => ['title' => 'Player MMR and Rank Overview']],
                 // Any number of games: 10 a season left out most of what's played in ARAM. The whole width, for every season there's been
-                ['type' => 'recipe_player', 'x' => -1996, 'y' => -4040, 'width' => 3992, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                ['type' => 'recipe_player', 'x' => -1996, 'y' => -5550, 'width' => 3992, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Your Heroes by Season',
                     'steps' => [
                         ['do' => 'group', 'by' => ['hero', 'season']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
-                        ['do' => 'keep', 'how' => 'most_played', 'of' => 'hero', 'count' => 15],
                     ],
                     'min_games' => 1, 'show' => 'heatmap', 'value' => 'win_rate',
                 ]]],
-                ['type' => 'profile_mmr_panel', 'x' => -1996, 'y' => -3060, 'width' => 1030, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'profile_sl_rank_panel', 'x' => -906, 'y' => -3060, 'width' => 876, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'recipe_player', 'x' => -1996, 'y' => -2240, 'width' => 953, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                ['type' => 'profile_mmr_panel', 'x' => -1996, 'y' => -1550, 'width' => 1030, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'profile_sl_rank_panel', 'x' => -906, 'y' => -1550, 'width' => 876, 'filters' => ['arrow' => ['players']]],
+                // Every season they played, however few the games; as wide as the column, for all their names
+                ['type' => 'recipe_player', 'x' => -1996, 'y' => -730, 'width' => 1966, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Win Rate by Season',
                     'steps' => [
                         ['do' => 'group', 'by' => ['season']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
                     ],
-                    'min_games' => 10, 'show' => 'lines', 'value' => 'win_rate',
+                    'min_games' => 1, 'show' => 'lines', 'value' => 'win_rate',
                 ]]],
-                ['type' => 'profile_weekday_panel', 'x' => -983, 'y' => -2240, 'width' => 953, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'profile_weekday_panel', 'x' => -1996, 'y' => -30, 'width' => 1966, 'filters' => ['arrow' => ['players']]],
                 // Only maps and heroes everyone has games on, for something to compare with
-                ['type' => 'recipe_player_compared', 'x' => -1996, 'y' => -1450, 'width' => 953, 'filters' => ['arrow' => ['player'], 'recipe' => [
-                    'name' => 'Maps You Fall Behind On',
+                ['type' => 'recipe_player_compared', 'x' => -1996, 'y' => 760, 'width' => 953, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'Your Worst Maps',
                     'steps' => [
                         ['do' => 'group', 'by' => ['map']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
@@ -1434,8 +1694,8 @@ $dashboard = [
                     ],
                     'min_games' => 10, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => []],
                 ]]],
-                ['type' => 'recipe_player_compared', 'x' => -983, 'y' => -1450, 'width' => 953, 'filters' => ['arrow' => ['player'], 'recipe' => [
-                    'name' => 'Heroes You Fall Behind On',
+                ['type' => 'recipe_player_compared', 'x' => -983, 'y' => 760, 'width' => 953, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'Your Worst Heroes',
                     'steps' => [
                         ['do' => 'group', 'by' => ['hero']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
@@ -1445,10 +1705,24 @@ $dashboard = [
                     ],
                     'min_games' => 10, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => []],
                 ]]],
+                // Hero or Team League into Storm League. Newest first, so Storm League has the first colour
+                ['type' => 'recipe_player', 'x' => 30, 'y' => -1550, 'width' => 1966, 'filters' => ['arrow' => ['player'], 'recipe' => [
+                    'name' => 'MMR Over Time',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['game', 'game_type']],
+                        ['do' => 'work_out', 'columns' => ['mmr']],
+                        ['do' => 'sort', 'by' => 'game', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 1, 'show' => 'lines', 'value' => 'mmr',
+                ]]],
                 // MMR after every game, with the games under it: a column of its own
-                ['type' => 'player_mmr_page', 'x' => 30, 'y' => -3060, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_mmr_page', 'x' => 30, 'y' => -850, 'filters' => ['arrow' => ['players']]],
+                // The top gives it the player, and gets the game types back
+                ['type' => 'block_old_league', 'x' => 1476, 'y' => -5930],
             ],
-            'arrows' => [[3, 2, 'group', ['bottom', 'top']]],
+            'arrows' => [
+                [3, 13, 'group', ['right', 'left'], ['path' => 'step']], [13, 3, 'game_type', ['top', 'top'], ['path' => 'step']],
+            ],
         ],
         'scout_team' => [
             'title' => 'Scout a Team', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -1537,18 +1811,18 @@ $dashboard = [
                 [26, 25, 'hero'], [26, 27, 'hero'],
             ],
         ],
-        'costing_games' => [
-            'title' => 'What\'s Costing Me Games?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'The heroes that cost you the most games against everyone\'s average, then what goes wrong on the one you click: the maps you lose on, your builds beside the ones that win, who you play it with, and your own Analytics on its deaths, positioning and objectives.',
+        'player_hero_loss_review' => [
+            'title' => 'Player Hero Loss Review', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'The heroes you lose the most games on against everyone\'s average, then what goes wrong on the one you click: the maps you lose on, your builds beside the ones that win, who you play it with, and your own Analytics on its deaths, positioning and objectives.',
             'asks' => ['player'],
             'cards' => [
-                ['type' => 'text', 'x' => -983, 'y' => -850, 'width' => 2040, 'height' => 50, 'content' => ['text' => 'Which hero costs you the most games, and why?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -983, 'y' => -795, 'width' => 2040, 'height' => 110, 'content' => ['text' => 'Games Lost is how many more games you\'d have won on a hero at everyone\'s win rate. A hero you play a lot and lose a little on can cost more than one you rarely play. The top one opens; click another hero and everything after it changes. Everyone\'s games are from the latest patch.', 'color' => 'soft']],
+                ['type' => 'text', 'x' => -983, 'y' => -850, 'width' => 2040, 'height' => 50, 'content' => ['text' => 'Which hero do you lose the most games on, and why?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -983, 'y' => -795, 'width' => 2040, 'height' => 110, 'content' => ['text' => 'Games Lost is how many more games you\'d have won on a hero at everyone\'s win rate. A hero you play a lot and lose a little on can add up to more than one you rarely play. The top one opens; click another hero and everything after it changes. Everyone\'s games are from the latest patch.', 'color' => 'soft']],
                 // Its player, game types, season and dates go to both cards in the group
                 ['type' => 'group', 'x' => -1023, 'y' => -680, 'width' => 2120, 'height' => 1280, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_player_top', 'x' => -983, 'y' => -670, 'content' => ['title' => 'What\'s Costing Me Games?']],
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -670, 'content' => ['title' => 'Player Hero Loss Review']],
                 ['type' => 'recipe_player_compared', 'x' => -983, 'y' => -440, 'width' => 1060, 'filters' => ['arrow' => ['player'], 'recipe' => [
-                    'name' => 'Heroes Costing You Games',
+                    'name' => 'Heroes You Lose Most On',
                     'steps' => [
                         ['do' => 'group', 'by' => ['hero']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
@@ -1614,26 +1888,23 @@ $dashboard = [
                 [4, 6, 'hero', ['left', 'left'], ['bend' => ['x' => -120, 'y' => -700]]], [3, 6, 'group', ['left', 'left'], ['bend' => ['x' => -360, 'y' => -700]]],
             ],
         ],
-        'good_on_hero' => [
-            'title' => 'How Good Am I on This Hero?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'Pick a hero and a player: how strong the hero is, then the player on it beside everyone and beside Master players, overall, by map and by level 10 talent. Under them, popular builds beside their own, their MMR and seasons on it, and who it\'s good with and against.',
+        'hero_skill_review' => [
+            'title' => 'Player Hero Skill Review', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'Pick a hero and a player: how strong the hero is, then the player on it beside everyone and beside Master players, overall, by map and by level 10 talent. Under them, popular builds beside their own, their MMR and seasons on it, and who it\'s good with and against. For your own account with Analytics, also how you play it.',
             'asks' => ['hero', 'player'],
             'cards' => [
                 ['type' => 'text', 'x' => -2513, 'y' => -2330, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'How strong is this hero, how are you on it, and what do the best do differently?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -2513, 'y' => -2275, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player at the top and a hero beside it, and everything here is about that hero. The game types picked go to every card in the box; a season or dates only to the player\'s own games. Everyone\'s and Master players\' games are from the latest patch. Master is a player\'s overall rank, not their rank on this hero.', 'color' => 'soft']],
-                // One hero and one player, so the group gives both to every card in it
-                ['type' => 'group', 'x' => -2553, 'y' => -2160, 'width' => 3080, 'height' => 4580, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_player_top', 'x' => -2513, 'y' => -2150, 'content' => ['title' => 'How Good Am I on This Hero?']],
-                ['type' => 'block_hero', 'x' => -473, 'y' => -2150, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'global_hero_win_rate', 'x' => -2513, 'y' => -1850, 'width' => 705, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_hero_pick_rate', 'x' => -1748, 'y' => -1850, 'width' => 705, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_hero_ban_rate', 'x' => -983, 'y' => -1850, 'width' => 705, 'filters' => ['arrow' => ['heroes']]],
-                ['type' => 'global_hero_win_rate_change', 'x' => -218, 'y' => -1850, 'width' => 705, 'filters' => ['arrow' => ['heroes']]],
-                // The hero, you beside everyone, you beside Master players: a column each, the same three questions
-                ['type' => 'text', 'x' => -2513, 'y' => -1610, 'width' => 960, 'height' => 50, 'content' => ['text' => 'The hero', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -1493, 'y' => -1610, 'width' => 960, 'height' => 50, 'content' => ['text' => 'You and everyone', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -473, 'y' => -1610, 'width' => 960, 'height' => 50, 'content' => ['text' => 'You and the best', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -1550, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                ['type' => 'text', 'x' => -2513, 'y' => -2275, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a hero, and everything here is about that hero: on the left how they do for everyone, and in the middle how the player you pick does. The game types beside the hero are for everyone\'s numbers, but not the matchups; the player\'s own filters only change the cards in their box, and a season or dates only their own games. Everyone\'s and Master players\' games are from the latest patch. Master is a player\'s overall rank, not their rank on this hero.', 'color' => 'soft']],
+                // The hero goes to every card; the game types beside it to everyone's
+                ['type' => 'group', 'x' => -2553, 'y' => -2160, 'width' => 5106, 'height' => 9640, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_hero', 'x' => -2513, 'y' => -2150, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'block_game_type', 'x' => -2113, 'y' => -2150, 'content' => ['game_type' => ['qm', 'ud', 'hl', 'tl', 'sl', 'ar']]],
+                ['type' => 'global_hero_win_rate', 'x' => -2513, 'y' => -1960, 'width' => 468, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_pick_rate', 'x' => -2021, 'y' => -1960, 'width' => 468, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_ban_rate', 'x' => -2513, 'y' => -1730, 'width' => 468, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'global_hero_win_rate_change', 'x' => -2021, 'y' => -1730, 'width' => 468, 'filters' => ['arrow' => ['heroes']]],
+                ['type' => 'text', 'x' => -2513, 'y' => -1490, 'width' => 960, 'height' => 50, 'content' => ['text' => 'The hero', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -1430, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
                     'name' => 'This Hero',
                     'steps' => [
                         ['do' => 'group', 'by' => ['hero']],
@@ -1641,7 +1912,16 @@ $dashboard = [
                     ],
                     'min_games' => 10, 'show' => 'number',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -1070, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -990, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Level 10 Talents',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['talent_10']],
+                        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence']],
+                        ['do' => 'sort', 'by' => 'games', 'direction' => 'desc'],
+                    ],
+                    'min_games' => 50, 'show' => 'table',
+                ]]],
+                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -490, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
                     'name' => 'Its Best Maps',
                     'steps' => [
                         ['do' => 'group', 'by' => ['map']],
@@ -1651,16 +1931,16 @@ $dashboard = [
                     ],
                     'min_games' => 50, 'show' => 'table',
                 ]]],
-                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => -30, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
-                    'name' => 'Level 10 Talents',
-                    'steps' => [
-                        ['do' => 'group', 'by' => ['talent_10']],
-                        ['do' => 'work_out', 'columns' => ['win_rate', 'confidence']],
-                        ['do' => 'sort', 'by' => 'games', 'direction' => 'desc'],
-                    ],
-                    'min_games' => 50, 'show' => 'table',
+                ['type' => 'recipe_heroes', 'x' => -2513, 'y' => 210, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
+                    'name' => 'Does Practice Pay Off?', 'steps' => $winRateBy(['hero_level']), 'min_games' => 50, 'show' => 'lines', 'value' => 'win_rate',
                 ]]],
-                ['type' => 'recipe_player_compared', 'x' => -1493, 'y' => -1550, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                ['type' => 'recipe_popular', 'x' => -2513, 'y' => 830, 'width' => 960, 'filters' => ['arrow' => ['hero']]],
+                // The player in a group of their own, so their filters stay with their cards
+                ['type' => 'group', 'x' => -1493, 'y' => -2150, 'width' => 2020, 'height' => 9600, 'content' => ['text' => 'You on this hero', 'fill' => false]],
+                ['type' => 'block_player_top', 'x' => -1473, 'y' => -2090, 'width' => 1980, 'content' => ['title' => 'Player Hero Skill Review']],
+                ['type' => 'text', 'x' => -1473, 'y' => -1860, 'width' => 966, 'height' => 50, 'content' => ['text' => 'You and everyone', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -459, 'y' => -1860, 'width' => 966, 'height' => 50, 'content' => ['text' => 'You and the best', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'recipe_player_compared', 'x' => -1473, 'y' => -1800, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
                     'name' => 'You and Everyone',
                     'steps' => [
                         ['do' => 'group', 'by' => ['hero']],
@@ -1668,8 +1948,16 @@ $dashboard = [
                     ],
                     'min_games' => 1, 'show' => 'number', 'compare' => ['who' => 'everyone', 'filters' => []],
                 ]]],
-                ['type' => 'recipe_player_compared', 'x' => -1493, 'y' => -1070, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
-                    'name' => 'Maps You\'re Behind Everyone On',
+                ['type' => 'recipe_player_compared', 'x' => -459, 'y' => -1800, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                    'name' => 'You and Master',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['hero']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                    ],
+                    'min_games' => 1, 'show' => 'number', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
+                ]]],
+                ['type' => 'recipe_player_compared', 'x' => -1473, 'y' => -1360, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                    'name' => 'Your Worst Maps vs Everyone',
                     'steps' => [
                         ['do' => 'group', 'by' => ['map']],
                         ['do' => 'work_out', 'columns' => ['win_rate']],
@@ -1679,7 +1967,18 @@ $dashboard = [
                     ],
                     'min_games' => 5, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => []],
                 ]]],
-                ['type' => 'recipe_player_compared', 'x' => -1493, 'y' => -30, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                ['type' => 'recipe_player_compared', 'x' => -459, 'y' => -1360, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                    'name' => 'Your Worst Maps vs Master',
+                    'steps' => [
+                        ['do' => 'group', 'by' => ['map']],
+                        ['do' => 'work_out', 'columns' => ['win_rate']],
+                        ['do' => 'keep', 'how' => 'at_least', 'column' => 'other_games', 'value' => 20],
+                        ['do' => 'sort', 'by' => 'diff_win_rate', 'direction' => 'asc'],
+                        ['do' => 'keep', 'how' => 'top', 'count' => 8],
+                    ],
+                    'min_games' => 5, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
+                ]]],
+                ['type' => 'recipe_player_compared', 'x' => -1473, 'y' => -520, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
                     'name' => 'Level 10 Talents, You and Everyone',
                     'steps' => [
                         ['do' => 'group', 'by' => ['talent_10']],
@@ -1688,26 +1987,7 @@ $dashboard = [
                     ],
                     'min_games' => 5, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => []],
                 ]]],
-                ['type' => 'recipe_player_compared', 'x' => -473, 'y' => -1550, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
-                    'name' => 'You and Master',
-                    'steps' => [
-                        ['do' => 'group', 'by' => ['hero']],
-                        ['do' => 'work_out', 'columns' => ['win_rate']],
-                    ],
-                    'min_games' => 1, 'show' => 'number', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
-                ]]],
-                ['type' => 'recipe_player_compared', 'x' => -473, 'y' => -1070, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
-                    'name' => 'Maps You\'re Behind Master On',
-                    'steps' => [
-                        ['do' => 'group', 'by' => ['map']],
-                        ['do' => 'work_out', 'columns' => ['win_rate']],
-                        ['do' => 'keep', 'how' => 'at_least', 'column' => 'other_games', 'value' => 20],
-                        ['do' => 'sort', 'by' => 'diff_win_rate', 'direction' => 'asc'],
-                        ['do' => 'keep', 'how' => 'top', 'count' => 8],
-                    ],
-                    'min_games' => 5, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
-                ]]],
-                ['type' => 'recipe_player_compared', 'x' => -473, 'y' => -30, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
+                ['type' => 'recipe_player_compared', 'x' => -459, 'y' => -520, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero'], 'recipe' => [
                     'name' => 'Level 10 Talents, You and Master',
                     'steps' => [
                         ['do' => 'group', 'by' => ['talent_10']],
@@ -1716,35 +1996,45 @@ $dashboard = [
                     ],
                     'min_games' => 5, 'show' => 'table', 'compare' => ['who' => 'everyone', 'filters' => ['league_tier' => [6]]],
                 ]]],
-                ['type' => 'recipe_popular', 'x' => -2513, 'y' => 770, 'width' => 1470, 'filters' => ['arrow' => ['hero']]],
-                ['type' => 'player_talents_builds', 'x' => -983, 'y' => 770, 'width' => 1470, 'filters' => ['arrow' => ['player', 'hero']]],
-                ['type' => 'player_heroes_mmr_panel', 'x' => -2513, 'y' => 1620, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero']]],
-                ['type' => 'player_heroes_season_panel', 'x' => -1493, 'y' => 1620, 'width' => 960, 'filters' => ['arrow' => ['player', 'hero']]],
-                ['type' => 'recipe_heroes', 'x' => -473, 'y' => 1620, 'width' => 960, 'filters' => ['arrow' => ['hero'], 'recipe' => [
-                    'name' => 'Does Practice Pay Off?', 'steps' => $winRateBy(['hero_level']), 'min_games' => 50, 'show' => 'lines', 'value' => 'win_rate',
-                ]]],
+                ['type' => 'player_talents_builds', 'x' => -1473, 'y' => 120, 'width' => 1980, 'filters' => ['arrow' => ['player', 'hero']]],
+                ['type' => 'player_heroes_mmr_panel', 'x' => -1473, 'y' => 830, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero']]],
+                ['type' => 'player_heroes_season_panel', 'x' => -459, 'y' => 830, 'width' => 966, 'filters' => ['arrow' => ['player', 'hero']]],
+                ['type' => 'text', 'x' => -1473, 'y' => 1530, 'width' => 1980, 'height' => 50, 'content' => ['text' => 'How do you play it?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1473, 'y' => 1585, 'width' => 1980, 'height' => 60, 'content' => ['text' => 'Your own Analytics games on this hero, beside everyone\'s. They follow the game types picked here, but not a season or dates. Only you can see them, with Patreon, a paid API plan or a trial.', 'color' => 'soft']],
+                ['type' => 'analytics_deaths_deathless', 'x' => -1473, 'y' => 1675, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_deaths_first', 'x' => -805, 'y' => 1675, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_deaths_ganked', 'x' => -137, 'y' => 1675, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_positioning_front_deaths', 'x' => -1473, 'y' => 1945, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_positioning_objective_presence', 'x' => -805, 'y' => 1945, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_timelines_participation', 'x' => -137, 'y' => 1945, 'width' => 644, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_deaths_section', 'x' => -1473, 'y' => 2215, 'width' => 966, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_positioning_section', 'x' => -459, 'y' => 2215, 'width' => 966, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_objectives_section', 'x' => -1473, 'y' => 4815, 'width' => 966, 'filters' => ['arrow' => ['hero']]],
+                ['type' => 'analytics_coaching_section', 'x' => -459, 'y' => 4815, 'width' => 966, 'filters' => ['arrow' => ['hero']]],
                 // Every hero with and against it: as long as the hero list, so a column of its own
-                ['type' => 'global_matchups_body', 'x' => 587, 'y' => -2160, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
+                ['type' => 'global_matchups_body', 'x' => 567, 'y' => -2150, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
             ],
-            'arrows' => [[4, 26, 'hero', ['right', 'left']]],
+            'arrows' => [],
         ],
         'ngs_scouting' => [
             'title' => 'NGS Scouting', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
-            'description' => 'What does the team you play next like to pick, ban and play? Your NGS team beside theirs: record, players, heroes, maps, bans and recent matches. Pick each team at its top.',
+            'description' => 'A scouting report on the NGS team you play next: what to ban, what they\'ll ban, how they draft, who plays what, their maps beside yours, and how to beat them.',
             'asks' => [],
             'cards' => [
-                ['type' => 'text', 'x' => -2466, 'y' => -1000, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'What does the team you play next pick, ban and play?', 'size' => 'xl', 'bold' => true]],
-                ['type' => 'text', 'x' => -2466, 'y' => -945, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick your team on the left and theirs on the right: the list under a team\'s name has every NGS team with games in the season. Its season and division are in the filters beside it. On the Examples page, click a player on either team to open their NGS games on the right.', 'color' => 'soft']],
-                // Room for the instructions between them. Each team's top and page apart from the others', so a pick changes only its side
-                ['type' => 'block_global_top', 'x' => -2466, 'y' => -820, 'content' => ['page' => 'esports_team', 'query' => 'esport=NGS&team=Tricky+Gooses&season=22&division=A']],
-                ['type' => 'esports_team_body', 'x' => -2466, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
-                ['type' => 'block_global_top', 'x' => 70, 'y' => -820, 'content' => ['page' => 'esports_team', 'query' => 'esport=NGS&team=BG+I+Need+My+Caster+Role&season=22&division=A']],
-                ['type' => 'esports_team_body', 'x' => 70, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
-                // The player clicked
-                ['type' => 'block_global_top', 'x' => 2606, 'y' => -820, 'content' => ['page' => 'esports_player']],
-                ['type' => 'esports_player_body', 'x' => 2606, 'y' => -460, 'width' => 1966, 'filters' => ['bare' => true]],
+                ['type' => 'text', 'x' => -2023, 'y' => -1300, 'width' => 1966, 'height' => 50, 'content' => ['text' => 'How do you beat the team you play next?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -2023, 'y' => -1245, 'width' => 1966, 'height' => 80, 'content' => ['text' => $scoutingWords, 'color' => 'soft']],
+                ['type' => 'block_global_top', 'x' => -983, 'y' => -1120, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
+                ['type' => 'group', 'x' => -2043, 'y' => -760, 'width' => 2006, 'height' => 2000, 'content' => ['text' => 'Your bans and theirs', 'fill' => false]],
+                $scoutingCard('glance', -2023, -700, 1966),
+                $scoutingCard('targets', -2023, -160, 971),
+                $scoutingCard('bans', -1028, -160, 971),
+                $scoutingCard('draft', -2023, 820, 1966),
+                ['type' => 'group', 'x' => 37, 'y' => -760, 'width' => 2006, 'height' => 2900, 'content' => ['text' => 'Their players and maps', 'fill' => false]],
+                $scoutingCard('players', 57, -700, 1966),
+                $scoutingCard('maps', 57, 460, 1966),
+                $scoutingCard('beat', 57, 1660, 1966),
             ],
-            'arrows' => [[2, 3, 'group', ['bottom', 'top']], [4, 5, 'group', ['bottom', 'top']], [6, 7, 'group', ['bottom', 'top']]],
+            'arrows' => [[2, 3, 'group', ['bottom', 'top']], [2, 8, 'group', ['bottom', 'top']]],
         ],
         'rivals' => [
             'title' => 'Who\'s Better?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -1903,20 +2193,20 @@ $dashboard = [
             'description' => 'The profile page as a workflow: pick a player and filters once, and arrows pass them to every card.',
             'asks' => ['player'],
             'cards' => [
-                // The picker in the middle and the cards above and below it, so no arrow runs behind one
-                ['type' => 'block_player_top', 'x' => -983, 'y' => -221],
-                ['type' => 'note', 'x' => -1300, 'y' => -241, 'content' => ['text' => 'Pick a player and filters here. The arrows pass them to every card.', 'size' => 'sm']],
-                ['type' => 'profile_overview_panel', 'x' => -1613, 'y' => -1480, 'width' => 762, 'height' => 959, 'filters' => $onPage],
-                ['type' => 'profile_mmr_panel', 'x' => -731, 'y' => -994, 'width' => 1065, 'height' => 473, 'filters' => $onPage],
-                ['type' => 'profile_roles_panel', 'x' => 454, 'y' => -982, 'width' => 520, 'height' => 461, 'filters' => $onPage],
-                ['type' => 'profile_party_panel', 'x' => 1094, 'y' => -982, 'width' => 520, 'height' => 461, 'filters' => $onPage],
-                ['type' => 'profile_sl_rank_panel', 'x' => -1960, 'y' => 249, 'width' => 889, 'height' => 630, 'filters' => $onPage],
-                ['type' => 'profile_matches_panel', 'x' => -951, 'y' => 249, 'width' => 1901, 'filters' => $onPage],
-                ['type' => 'profile_weekday_panel', 'x' => 1070, 'y' => 249, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                // The picker over one row of cards, so no arrow runs behind one and its top is level with the other pages'
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -820],
+                ['type' => 'note', 'x' => -1300, 'y' => -840, 'content' => ['text' => 'Pick a player and filters here. The arrows pass them to every card.', 'size' => 'sm']],
+                ['type' => 'profile_overview_panel', 'x' => -3633, 'y' => -460, 'width' => 762, 'height' => 959, 'filters' => $onPage],
+                ['type' => 'profile_mmr_panel', 'x' => -2751, 'y' => -460, 'width' => 1065, 'height' => 473, 'filters' => $onPage],
+                ['type' => 'profile_roles_panel', 'x' => -1566, 'y' => -460, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_matches_panel', 'x' => -926, 'y' => -460, 'width' => 1901, 'filters' => $onPage],
+                ['type' => 'profile_party_panel', 'x' => 1095, 'y' => -460, 'width' => 520, 'height' => 461, 'filters' => $onPage],
+                ['type' => 'profile_sl_rank_panel', 'x' => 1735, 'y' => -460, 'width' => 889, 'height' => 630, 'filters' => $onPage],
+                ['type' => 'profile_weekday_panel', 'x' => 2744, 'y' => -460, 'width' => 889, 'height' => 630, 'filters' => $onPage],
                 // The page they make up, behind them; last, as the arrows go by the cards' order
-                ['type' => 'background', 'x' => -2020, 'y' => -1540, 'width' => 4040, 'height' => 3081],
+                ['type' => 'background', 'x' => -3693, 'y' => -880, 'width' => 7386, 'height' => 1760],
             ],
-            'arrows' => array_map(fn ($to) => [0, $to, 'group', $to < 6 ? ['top', 'bottom'] : ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(2, 8)),
+            'arrows' => array_map(fn ($to) => [0, $to, 'group', ['bottom', 'top'], ['color' => 'teal', 'width' => 'lg']], range(2, 8)),
         ],
         // player_heroes_page, player_heroes_workflow and so on
         ...array_merge(...array_map(fn ($item, $page) => [
@@ -2016,6 +2306,49 @@ $dashboard = [
                     'text' => 'For more information on the Heroes Profile API, visit https://www.heroesprofile.com/Api', 'color' => 'white', 'size' => 'sm',
                 ]],
             ],
+            'arrows' => [],
+        ],
+        'home_workflow' => [
+            'title' => 'Home Page Workflow', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Site Pages',
+            'description' => 'The home page: the title, replays uploaded and a card for each part of the site, for a board of workflow pages.',
+            'asks' => [],
+            'cards' => [
+                ['type' => 'block_title', 'x' => -541, 'y' => -503],
+                ['type' => 'block_ticker', 'x' => -250, 'y' => -293],
+                ['type' => 'block_feature', 'x' => -1053, 'y' => 17, 'content' => [
+                    'icon' => 'address-card', 'title' => 'Player Profiles',
+                    'body' => 'See all player stats in one place.  See data for individual maps or heroes played, match history, real in-game Storm League rank and comparisons all from within a streamlined profile.',
+                    'buttons' => [],
+                ]],
+                ['type' => 'block_feature', 'x' => -613, 'y' => 17, 'content' => [
+                    'icon' => 'chart-line', 'title' => 'Player Analytics',
+                    'body' => 'Deep analysis of your season replays: where and how you die, time spent, performance ahead or behind, habit coaching, and a replay viewer for every game. Alpha: try it free, then keep it with Patreon or any paid API plan.',
+                    'buttons' => [['text' => 'Open Analytics', 'href' => '/Analytics']],
+                ]],
+                ['type' => 'block_feature', 'x' => -173, 'y' => 17, 'content' => [
+                    'icon' => 'globe', 'title' => 'Global Stats',
+                    'body' => 'Variety of Heroes of the Storm stats, including global stats for heroes, talent stats, overall stats, builds, compositions, draft, matchups, and more.',
+                    'buttons' => [['text' => 'Hero Stats', 'href' => '/Global/Hero'], ['text' => 'Talent Stats', 'href' => '/Global/Talents']],
+                ]],
+                ['type' => 'block_feature', 'x' => 267, 'y' => 17, 'content' => [
+                    'icon' => 'grip', 'title' => 'Drafter',
+                    'body' => 'Get ban and pick suggestions at every step of a Storm League draft, based on how often heroes are taken at that point, their win rates and bans, and the team compositions they fit into.',
+                    'buttons' => [['text' => 'Drafter', 'href' => '/Drafter']],
+                ]],
+                ['type' => 'block_feature', 'x' => 707, 'y' => 17, 'content' => [
+                    'icon' => 'list-ol', 'title' => 'Leaderboards',
+                    'body' => 'View leaderboards based on Player, Hero, or Role using Heroes Profile Rating, real in-game Storm League ranks, and the Match Prediction game. Get talent builds, and navigate directly to player\'s profiles.',
+                    'buttons' => [['text' => 'View Leaderboards', 'href' => '/Global/Leaderboard']],
+                ]],
+                ['type' => 'block_search', 'x' => -1053, 'y' => 332, 'height' => 49, 'content' => ['button' => true]],
+                ['type' => 'text', 'x' => -954, 'y' => 507, 'width' => 1910, 'height' => 26, 'content' => [
+                    'text' => 'Heroes Profile uses data from the Heroes Profile API, a Heroes of the Storm replay database built from user-uploaded replays. So far, Heroes Profile has pulled {Total replays} replays into its dataset, up to and including patch {Latest patch} and games played through {Latest game}.',
+                    'values' => [['name' => 'Total replays', 'site' => 'replays'], ['name' => 'Latest patch', 'site' => 'patch'], ['name' => 'Latest game', 'site' => 'last_game']],
+                    'color' => 'white', 'size' => 'sm',
+                ]],
+                ['type' => 'background', 'x' => -1113, 'y' => -593, 'width' => 2226, 'height' => 1186],
+            ],
+            // Nothing here has a pick to pass on
             'arrows' => [],
         ],
         'ngs_season' => [
@@ -2147,8 +2480,8 @@ $dashboard = [
         'block_player_top' => [
             'title' => 'Player Page Top', 'block' => true, 'page' => 'site_blocks', 'panel' => 'Player Pages', 'width' => 1966, 'height' => null,
             'outputs' => ['player', 'game_type', 'season', 'dates', 'page_filters'],
-            // From another top, for a page of its own
-            'takes' => ['player'],
+            // From another top, for a page of its own. Game types from one picker
+            'takes' => ['player', 'game_type'],
             // No game type: the ones the player pages start on
             // page: which player page it's the top of (player_pages), none for the profile; more: that page's other filters
             'content' => ['title' => 'Profile Data', 'player' => null, 'game_type' => null, 'season' => [], 'start_date' => null, 'end_date' => null, 'page' => null, 'more' => []],
@@ -2176,6 +2509,12 @@ $dashboard = [
         'block_game_type' => [
             'title' => 'Game Type Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
             'outputs' => ['game_type'], 'content' => ['game_type' => ['sl']],
+        ],
+        // Its game types also start a page top's filter, by an arrow or in the same group, until some are picked there
+        'block_old_league' => [
+            'title' => 'Starting League', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 520, 'height' => null,
+            'description' => 'Which league a player\'s Storm League MMR started from: Hero League or Team League, whichever they played more. Passes it on as a game type, with Storm League or alone.',
+            'outputs' => ['game_type'], 'takes' => ['player'], 'content' => ['storm' => true],
         ],
         'block_map' => [
             'title' => 'Map Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
@@ -2251,9 +2590,11 @@ $dashboard = [
 // groups share the picks. No arrows, so a picker does what clicking a row does in the workflow. A group in a group has the
 // bigger one's picks too. Without a 'page' they aren't in the card list.
 
-// A page's cards with a spacer between each row and the one under it, so a short list leaves no gap: [cards, arrows]
-$withSpacers = function (array $cards) use ($dashboard): array {
-    $isGroup = fn ($card) => $card['type'] === 'group';
+// A page's cards with a spacer between each row and the one under it, so a short list leaves no gap: [cards, arrows].
+// $passes are its own arrows, which need more room to be seen
+$withSpacers = function (array $cards, array $passes = []) use ($dashboard): array {
+    // Or a background: what's on one is apart from what's on the next
+    $isGroup = fn ($card) => in_array($card['type'], ['group', 'background'], true);
     $typeOf = fn ($card) => $dashboard['items'][$card['type']] ?? $dashboard['cards'][$card['type']];
     $boxes = array_map(fn ($card) => $card + ['width' => $typeOf($card)['width'] ?? $typeOf($card)['default_width'], 'height' => 0], $cards);
     $groups = array_keys(array_filter($cards, $isGroup));
@@ -2286,17 +2627,21 @@ $withSpacers = function (array $cards) use ($dashboard): array {
         foreach ($inside as $index) {
             $over = array_filter($inside, fn ($other) => $boxes[$other]['y'] < $boxes[$index]['y'] - 20 && $beside($other, $index));
             $over = array_values(array_filter($over, fn ($other) => ! array_filter($over, fn ($near) => $boxes[$near]['y'] > $boxes[$other]['y'] + 20 && $beside($near, $other))));
-            // Text and pickers don't change height
-            if (array_filter($over, fn ($other) => $isGroup($cards[$other]) || isset($dashboard['cards'][$cards[$other]['type']]))) {
+            if ($over) {
                 $rows[$boxes[$index]['y']]['over'] = array_unique([...($rows[$boxes[$index]['y']]['over'] ?? []), ...$over]);
                 $rows[$boxes[$index]['y']]['under'][] = $index;
             }
         }
+        // Text and pickers don't change height. A row moves as one, so what's over any of it counts
+        $rows = array_filter($rows, fn ($row) => array_filter($row['over'], fn ($other) => $isGroup($cards[$other]) || isset($dashboard['cards'][$cards[$other]['type']])));
         foreach ($rows as $y => ['over' => $over, 'under' => $under]) {
             $left = min(array_map(fn ($index) => $boxes[$index]['x'], $under));
             $right = max(array_map(fn ($index) => $boxes[$index]['x'] + $boxes[$index]['width'], $under));
             // More room before a heading
-            $gap = array_filter($under, fn ($index) => $cards[$index]['type'] === 'text' || $isGroup($cards[$index])) ? 48 : 24;
+            $gap = array_filter($under, fn ($index) => $cards[$index]['type'] === 'text' || $isGroup($cards[$index])) ? 48 : ($passes ? 40 : 24);
+            if (array_filter($passes, fn ($arrow) => in_array($arrow[0], $over, true) && in_array($arrow[1], $under, true))) {
+                $gap = 100;
+            }
             $spacer = count($cards);
             $cards[] = ['type' => 'spacer', 'x' => $left, 'y' => $y - $gap, 'width' => $right - $left, 'height' => $gap];
             $style = ['color' => 'soft', 'dashed' => true, 'heads' => 'none'];
@@ -2312,12 +2657,12 @@ $withSpacers = function (array $cards) use ($dashboard): array {
     return [$cards, $arrows];
 };
 
-// From the top of the page's column, $width wide, to the board: with the site's background, its middle at 0,0. Its cards'
+// From the top of the page's column, $width wide, to the board: with a background just wider than its cards, its middle at 0,0. Its cards'
 // places leave 60 for the site's nav, which it doesn't have
 $examplePage = function (string $title, int $height, array $cards, int $width = 1966) use ($withSpacers): array {
     [$cards, $arrows] = $withSpacers($cards);
     $height -= 60;
-    [$left, $top, $wide] = [-intdiv($width, 2), -intdiv($height, 2), $width + 594];
+    [$left, $top, $wide] = [-intdiv($width, 2), -intdiv($height, 2), $width + 82];
 
     return [
         'title' => $title, 'blueprint' => true, 'width' => $wide + 60, 'height' => $height + 60,
@@ -2346,7 +2691,7 @@ $around = fn (int $height, int $x = -17, int $width = 2000) => ['type' => 'group
 $groupOf = fn (string $text, int $x, int $y, int $width, int $height) => ['type' => 'group', 'x' => $x, 'y' => $y, 'width' => $width, 'height' => $height, 'content' => ['text' => $text, 'fill' => false]];
 $heroPicker = fn (string $hero, int $x, int $y) => ['type' => 'block_hero', 'x' => $x, 'y' => $y, 'content' => ['hero' => $hero]];
 $mapPicker = fn (int $x, int $y) => ['type' => 'block_map', 'x' => $x, 'y' => $y, 'content' => ['maps' => ['Infernal Shrines']]];
-$playerTop = fn (string $title, int $width = 1966) => ['type' => 'block_player_top', 'x' => 0, 'y' => 274, 'width' => $width, 'content' => ['title' => $title]];
+$playerTop = fn (string $title, int $width = 1966, array $content = []) => ['type' => 'block_player_top', 'x' => 0, 'y' => 274, 'width' => $width, 'content' => ['title' => $title] + $content];
 $friendPicker = fn (int $x, int $y) => ['type' => 'block_player', 'x' => $x, 'y' => $y, 'fill' => false];
 // Stat cards in a row, all the same size
 $statRow = fn (array $types, int $x, int $y, int $width, array $waits, array $filters = []) => array_map(
@@ -2354,30 +2699,21 @@ $statRow = fn (array $types, int $x, int $y, int $width, array $waits, array $fi
 );
 
 $dashboard['blueprints'] += [
-    'link_cards_manual' => $examplePage('Two Ways to Link Cards', 1260, [
-        $heading('A group shares one pick', 0, 100, 1966),
-        $words('Drop a picker and some cards in a group, and every card in it follows the picker. Best when all the cards are about the same hero or player. Press Workflow at the bottom to see the other way: arrows, which can pass on a card\'s result too.', 0, 155),
-        ['content' => ['text' => 'Pick a hero here']] + $around(970),
-        $heroPicker('Lúcio', 0, 324),
-        ...$statRow(['global_hero_win_rate', 'global_hero_pick_rate'], 400, 324, 771, ['heroes']),
-        ['type' => 'global_talents_builds', 'x' => 0, 'y' => 534, 'width' => 1966, 'filters' => ['arrow' => ['hero']]],
-    ]),
-
-    'worst_map_manual' => $examplePage('Fix My Worst Map', 10326, [
-        $heading('Which map costs you the most, and what should you play there?', 0, 100, 1966),
-        $words('Pick a player at the top. The table lists the maps you fall furthest behind everyone on: pick the worst one in the Map Picker under it, then a hero for its builds. The game types picked here go to every card; a season or dates only to the player\'s own games. Everyone\'s are from the latest patch.', 0, 155),
+    'bad_map_analysis_manual' => $examplePage('Player Bad Map Analysis', 10326, [
+        $heading('Which map do you lose the most on, and what can you do to improve?', 0, 100, 1966),
+        $words('Pick a player at the top. The table lists your worst maps, where your win rate is lowest next to everyone\'s. Pick one in the Map Picker under it, then a hero for its builds. The game types picked here go to every card; a season or dates only to the player\'s own games. Everyone\'s are from the latest patch.', 0, 155),
         $around(10026),
-        $playerTop('Fix My Worst Map'),
-        $recipeFrom('worst_map', 'Your Worst Maps', 0, 504, 1966),
+        $playerTop('Player Bad Map Analysis'),
+        $recipeFrom('bad_map_analysis', 'Your Worst Maps', 0, 504, 1966),
         // The map: outside the table's, which is about every map
         $groupOf('Pick the map', 0, 1190, 1966, 9066),
         $mapPicker(20, 1250),
-        $recipeFrom('worst_map', 'Best Heroes on This Map', 20, 1436, 951),
-        $recipeFrom('worst_map', 'Your Heroes on This Map', 995, 1436, 951),
+        $recipeFrom('bad_map_analysis', 'Best Heroes on This Map', 20, 1436, 951),
+        $recipeFrom('bad_map_analysis', 'Your Heroes on This Map', 995, 1436, 951),
         // The hero: outside the two lists', which are about every hero
         $groupOf('Pick a hero from either list', 20, 2316, 1926, 730),
         $heroPicker('Lúcio', 40, 2376),
-        $recipeFrom('worst_map', 'Builds to Play', 430, 2376, 1496),
+        $recipeFrom('bad_map_analysis', 'Builds to Play', 430, 2376, 1496),
         $heading('Why do you lose there?', 20, 3086, 1926),
         $words('Your own Analytics games on the map picked above, beside everyone\'s. They follow its game types, but not a season or dates.', 20, 3141, 1926, 60),
         ...$statRow(['analytics_deaths_first', 'analytics_deaths_enemy_half', 'analytics_deaths_ganked'], 20, 3231, 626, ['game_map']),
@@ -2419,25 +2755,44 @@ $dashboard['blueprints'] += [
         $recipeFrom('patch_changes', 'Popular Builds This Patch', 20, 3104, 1926),
     ]),
 
-    'build_lab_manual' => $examplePage('Build Lab', 4730, [
-        $heading('Which build is best, and does it depend on how you measure?', 0, 100, 1966),
-        $words('Pick a hero, and each list finds its best builds its own way. A build that does well in several lists is a safer pick than one that tops a single list. Level by Level shows win rate and the other three win chance, so compare those builds, not their numbers. If a list is short, pick more timeframes: more patches mean more games.', 0, 155),
-        $around(4430),
+    'build_lab_manual' => $examplePage('Build Lab', 6726, [
+        $heading('Which build is best, and when should you change it?', 0, 100, 3200),
+        $words('Pick a hero, and each list on the left finds its best builds its own way. A build that does well in several lists is a safer pick than one that tops a single list. Level by Level and Underused Builds show win rate and the other three win chance, so compare those builds, not their numbers. The right side shows when a build should change: by map, by game length, in Master and since the last patch. If a list is short, pick more timeframes.', 0, 155, 2400),
+        // The hero and game types go to every card, the timeframes to all but the last patch's, which has the newest one
+        $around(6426, -17, 3234),
         $heroPicker('Lúcio', 0, 274),
         ['type' => 'block_game_type', 'x' => 400, 'y' => 274],
-        ['type' => 'block_timeframe', 'x' => 800, 'y' => 274],
-        $words('The most played build for each set of talents at 1, 4 and 7, by win chance.', 0, 464, 1966, 60),
-        $recipeFrom('build_lab', 'HP Algorithm Builds', 0, 524, 1966),
-        $words('From each level 1 talent, the best talent at each level after it. A build stops early where too few games are left.', 0, 1294, 1966, 60),
-        ['type' => 'recipe_level_by_level', 'x' => 0, 'y' => 1354, 'width' => 1966, 'filters' => ['arrow' => ['hero']]],
-        $words('The builds people play most, by win chance.', 0, 2124, 1966, 60),
-        $recipeFrom('build_lab', 'Popular Builds', 0, 2184, 1966),
-        $words('The most played build for each level 10 talent, by win chance.', 0, 2954, 1966, 60),
-        $recipeFrom('build_lab', 'Builds by Level 10 Talent', 0, 3014, 1966),
+        $groupOf('', 0, 464, 3200, 5056),
+        ['type' => 'block_timeframe', 'x' => 20, 'y' => 484, 'content' => ['timeframe' => '@major']],
+        // The lists, one under the other
+        $words('The most played build for each set of talents at 1, 4 and 7, by win chance.', 20, 674, 1280, 60),
+        $recipeFrom('build_lab', 'HP Algorithm Builds', 20, 734, 1280),
+        $words('From each level 1 talent, the best talent at each level after it. A build stops early where too few games are left.', 20, 1504, 1280, 60),
+        ['type' => 'recipe_level_by_level', 'x' => 20, 'y' => 1564, 'width' => 1280, 'filters' => ['arrow' => ['hero']]],
+        $words('The builds people play most, by win chance.', 20, 2334, 1280, 60),
+        $recipeFrom('build_lab', 'Popular Builds', 20, 2394, 1280),
+        $words('The most played build for each level 10 talent, by win chance.', 20, 3164, 1280, 60),
+        $recipeFrom('build_lab', 'Builds by Level 10 Talent', 20, 3224, 1280),
+        // Beside them, when to change it
+        $words('Which level 10 talent? Read across a map\'s row, or see which line is on top in long games.', 1340, 674, 1840, 60),
+        $recipeFrom('build_lab', 'Level 10 Talents by Map', 1340, 734, 908),
+        $recipeFrom('build_lab', 'Level 10 Talents by Game Length', 2272, 734, 908),
+        $words('What do Master players pick differently? Share of Games is how often each talent is picked. The ones they pick most over the other ranks are first.', 1340, 1600, 1840, 60),
+        ...$masterTalents(1340, 1660, 1840, 0, 500),
+        $words('Builds that win, but that at most 2% of players pick. Few games can be luck, so the lowest likely win rate decides the order.', 1340, 2634, 1840, 60),
+        $recipeFrom('build_lab', 'Underused Builds', 1340, 2694, 1840),
+        $words('Every build at once. Wide lines are played a lot, teal ones win more and red ones less. Click talents to see only the builds through them, or see what Master players pick.', 1340, 3494, 1840, 60),
+        ['type' => 'global_talent_builder_paths', 'x' => 1340, 'y' => 3554, 'width' => 1840, 'filters' => ['arrow' => ['hero']]],
+        $heading('Make your own builds', 20, 4428, 3160),
+        $words('Decide what makes a build good. Drag the sliders, and the list follows.', 20, 4483, 3160, 60),
+        ['type' => 'recipe_own_builds', 'x' => 20, 'y' => 4543, 'width' => 3160, 'filters' => ['arrow' => ['hero']]],
+        $heading('What changed this patch?', 0, 5568, 1200),
+        $words('The latest patch beside the one before it, whatever timeframes are picked above.', 0, 5623, 1200, 60),
+        ...$patchTalents(0, 5683, 1200, 0, 500),
         // In place of clicking a build: the site's own page, which has filters of its own
-        $heading('Put one together yourself', 0, 3794, 1966),
-        ['type' => 'global_talent_builder_body', 'x' => 0, 'y' => 3864, 'width' => 1966, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
-    ]),
+        $heading('Put one together yourself', 1234, 5568, 1966),
+        ['type' => 'global_talent_builder_body', 'x' => 1234, 'y' => 5638, 'width' => 1966, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
+    ], 3200),
 
     'rank_gap_manual' => $examplePage('Low Ranks Against Master', 4265, [
         $heading('Which heroes win in low ranks but not in Master?', 0, 100, 1966),
@@ -2456,23 +2811,41 @@ $dashboard['blueprints'] += [
         $recipeFrom('rank_gap', 'Win Rate by Rank', 410, 3155, 1536),
     ]),
 
-    'fair_matchmaking_manual' => $examplePage('Is Matchmaking Fair?', 4637, [
-        $heading('Is matchmaking fair, and do solos get five-stacks?', 0, 100, 1966),
-        $words('Each row is a team and each column the team it faced. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 0, 155),
-        $around(4337),
+    'fair_matchmaking_manual' => $examplePage('Is Matchmaking Fair?', 10060, [
+        $heading('Is matchmaking fair, and do solos get five-stacks?', 0, 70, 1966),
+        $words('Each number is about the team on the left, playing against the team at the top. If parties were kept apart, five solos would only ever meet five solos. Win rates near 50% mean neither side had the edge. Teams are often rated differently, such as five solos rated higher than the team of 5 they meet, so the evenly rated games have a table of their own. Match Evenness is how close to a coin flip the teams\' ratings made the game: 100% is as even as it gets. It uses Heroes Profile\'s own MMR, not Blizzard\'s, and doesn\'t say who was ahead. A game counts once for each player in it.', 0, 122, 1966, 136),
+        $around(7957),
         ['type' => 'block_game_type', 'x' => 0, 'y' => 274],
-        ['type' => 'block_timeframe', 'x' => 400, 'y' => 274, 'content' => ['timeframe' => '@recent:4']],
-        $recipeFrom('fair_matchmaking', 'Who Each Team Setup Plays Against', 0, 464, 1966),
-        $recipeFrom('fair_matchmaking', 'Who Wins', 0, 1064, 1966),
-        $recipeFrom('fair_matchmaking', 'How Even the Teams Were', 0, 1664, 1966),
-        $recipeFrom('fair_matchmaking', 'How Common Each Team Setup Is', 0, 2264, 971),
-        $recipeFrom('fair_matchmaking', 'Even and Uneven Games by Rank', 995, 2264, 971),
-        $recipeFrom('fair_matchmaking', 'Do Uneven Games End Sooner?', 0, 2964, 971),
-        $recipeFrom('fair_matchmaking', 'Win Rate by Rank and Party Size', 995, 2964, 971),
-        $groupOf('And in your own games?', 0, 3664, 1966, 920),
-        ['type' => 'block_player', 'x' => 20, 'y' => 3724],
-        $recipeFrom('fair_matchmaking', 'Who You Play Against', 20, 3914, 951),
-        $recipeFrom('fair_matchmaking', 'Your Party Against Theirs', 995, 3914, 951),
+        ['type' => 'block_timeframe', 'x' => 400, 'y' => 274, 'content' => ['timeframe' => ['2.57'], 'timeframe_type' => 'major']],
+        $recipeFrom('fair_matchmaking', 'How Often They Meet', 0, 464, 1966),
+        $recipeFrom('fair_matchmaking', 'How Often the Left Team Wins', 0, 1064, 1966),
+        $recipeFrom('fair_matchmaking', 'How Often the Left Team Wins, Evenly Rated Games', 0, 1664, 1966),
+        $recipeFrom('fair_matchmaking', 'How Close the Ratings Were', 0, 2264, 1966),
+        $heading('If you queue alone', 0, 2864, 1966),
+        $words($aboutSolos, 0, 2930),
+        $recipeFrom('fair_matchmaking', 'Who You Face, by Party Size', 0, 3060, 971),
+        $recipeFrom('fair_matchmaking', 'How Often a Solo Player Meets a Big Party, by Their Own Team', 995, 3060, 971),
+        $recipeFrom('fair_matchmaking', 'How Often a Solo Player Wins', 0, 3710, 971),
+        $recipeFrom('fair_matchmaking', 'How Often a Solo Player Meets a Big Party, by Rank', 995, 3710, 971),
+        $recipeFrom('fair_matchmaking', 'How Common Each Team Setup Is', 0, 4364, 971),
+        $recipeFrom('fair_matchmaking', 'Even and Uneven Games by Rank', 995, 4364, 971),
+        $recipeFrom('fair_matchmaking', 'Do Uneven Games End Sooner?', 0, 5064, 971),
+        $recipeFrom('fair_matchmaking', 'Win Rate by Rank and Party Size', 995, 5064, 971),
+        $recipeFrom('fair_matchmaking', 'Games per Matchup', 0, 5764, 1966),
+        $groupOf('And in your own games?', 0, 6724, 1966, 1515),
+        ['type' => 'block_player', 'x' => 20, 'y' => 6784],
+        $recipeFrom('fair_matchmaking', 'Who You Play Against', 20, 7009, 951),
+        $recipeFrom('fair_matchmaking', 'Your Party Against Theirs', 995, 7009, 951),
+        $recipeFrom('fair_matchmaking', 'Who You Face, by Your Party Size', 20, 7569, 951),
+        $heading('A longer look: since December 2024', 0, 8280, 1966),
+        ['type' => 'group', 'x' => -17, 'y' => 8350, 'width' => 2000, 'height' => 1640, 'content' => ['text' => '', 'fill' => false]],
+        ['type' => 'block_game_type', 'x' => 0, 'y' => 8360],
+        ['type' => 'block_timeframe', 'x' => 400, 'y' => 8360, 'content' => $longLook],
+        $words($aboutRatings, 0, 8550, 971),
+        ['content' => ['text' => $conjecture, 'color' => 'yellow']] + $words($conjecture, 995, 8550, 971),
+        $recipeFrom('fair_matchmaking', 'How Often a Team of 5 Beats 5 Solo, by MMR', 0, 8670, 971),
+        $recipeFrom('fair_matchmaking', 'Did Matchmaking Change?', 995, 8670, 971),
+        $recipeFrom('fair_matchmaking', 'Solo Players That Met a Team of 5, by Patch', 0, 9320, 1966),
     ]),
 
     'worth_learning_manual' => $examplePage('Is This Hero Worth Learning?', 3100, [
@@ -2490,21 +2863,25 @@ $dashboard['blueprints'] += [
         ], ['One hero', 'Another'], ['Lúcio', 'Valla'], [0, 995])),
     ]),
 
-    'climb_tracker_manual' => $examplePage('Climb Tracker', 9200, [
-        $heading('Are you climbing, and what helps or hurts?', 0, 100, 1966),
-        $words('Pick a player and the game types they play. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph at the end shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 0, 155),
-        $around(8900),
-        $playerTop('Climb Tracker'),
-        $recipeFrom('climb_tracker', 'Your Heroes by Season', 0, 504, 1966),
-        ['type' => 'profile_mmr_panel', 'x' => 0, 'y' => 1484, 'width' => 1066, 'filters' => ['arrow' => ['players']]],
-        ['type' => 'profile_sl_rank_panel', 'x' => 1090, 'y' => 1484, 'width' => 876, 'filters' => ['arrow' => ['players']]],
-        $recipeFrom('climb_tracker', 'Win Rate by Season', 0, 2304, 971),
-        ['type' => 'profile_weekday_panel', 'x' => 995, 'y' => 2304, 'width' => 971, 'filters' => ['arrow' => ['players']]],
-        $recipeFrom('climb_tracker', 'Maps You Fall Behind On', 0, 3094, 971),
-        $recipeFrom('climb_tracker', 'Heroes You Fall Behind On', 995, 3094, 971),
+    // Wider than the others, for a column for every season there's been
+    'mmr_rank_overview_manual' => $examplePage('Player MMR and Rank Overview', 13690, [
+        $heading('Are you climbing, and what helps or hurts?', 0, 100, 3200),
+        $words('Pick a player and the game types they play. It starts on Storm League with Hero League or Team League, whichever they played more, as that\'s where their Storm League MMR started. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph at the end shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 0, 155, 3200),
+        $around(13390, -17, 3234),
+        $playerTop('Player MMR and Rank Overview', 3200),
+        // In the group with the top, which starts on its game types
+        ['type' => 'block_old_league', 'x' => 0, 'y' => 504],
+        $recipeFrom('mmr_rank_overview', 'Your Heroes by Season', 0, 864, 3200),
+        $recipeFrom('mmr_rank_overview', 'Win Rate by Season', 0, 4864, 3200),
+        ['type' => 'profile_mmr_panel', 'x' => 0, 'y' => 5814, 'width' => 1066, 'filters' => ['arrow' => ['players']]],
+        ['type' => 'profile_sl_rank_panel', 'x' => 1090, 'y' => 5814, 'width' => 876, 'filters' => ['arrow' => ['players']]],
+        ['type' => 'profile_weekday_panel', 'x' => 1990, 'y' => 5814, 'width' => 1210, 'filters' => ['arrow' => ['players']]],
+        $recipeFrom('mmr_rank_overview', 'Your Worst Maps', 0, 6634, 1588),
+        $recipeFrom('mmr_rank_overview', 'Your Worst Heroes', 1612, 6634, 1588),
+        $recipeFrom('mmr_rank_overview', 'MMR Over Time', 0, 7494, 3200),
         // MMR after every game, with the games under it: last, as it's as long as they are many
-        ['type' => 'player_mmr_page', 'x' => 0, 'y' => 3954, 'filters' => ['arrow' => ['players']]],
-    ]),
+        ['type' => 'player_mmr_page', 'x' => 617, 'y' => 8444, 'filters' => ['arrow' => ['players']]],
+    ], 3200),
 
     'scout_team_manual' => $examplePage('Scout a Team', 6045, [
         $heading('Who are these five, and what do you ban?', 0, 100, 1966),
@@ -2542,66 +2919,78 @@ $dashboard['blueprints'] += [
         ['type' => 'tools_drafter_page', 'x' => 0, 'y' => 2704, 'width' => 1966],
     ]),
 
-    'costing_games_manual' => $examplePage('What\'s Costing Me Games?', 11460, [
-        $heading('Which hero costs you the most games, and why?', 0, 100, 1966),
-        $words('Games Lost is how many more games you\'d have won on a hero at everyone\'s win rate. A hero you play a lot and lose a little on can cost more than one you rarely play. Pick the top one in the Hero Picker under the table, and everything after it is about that hero. Everyone\'s games are from the latest patch.', 0, 155),
+    'player_hero_loss_review_manual' => $examplePage('Player Hero Loss Review', 11460, [
+        $heading('Which hero do you lose the most games on, and why?', 0, 100, 1966),
+        $words('Games Lost is how many more games you\'d have won on a hero at everyone\'s win rate. A hero you play a lot and lose a little on can add up to more than one you rarely play. Pick the top one in the Hero Picker under the table, and everything after it is about that hero. Everyone\'s games are from the latest patch.', 0, 155),
         $around(11160),
-        $playerTop('What\'s Costing Me Games?'),
-        $recipeFrom('costing_games', 'Heroes Costing You Games', 0, 504, 1966),
+        $playerTop('Player Hero Loss Review'),
+        $recipeFrom('player_hero_loss_review', 'Heroes You Lose Most On', 0, 504, 1966),
         $groupOf('Pick the hero', 0, 1374, 1966, 10020),
         $heroPicker('Lúcio', 20, 1434),
-        $recipeFrom('costing_games', 'Maps You Lose On With It', 410, 1434, 1536),
+        $recipeFrom('player_hero_loss_review', 'Maps You Lose On With It', 410, 1434, 1536),
         $heading('What goes wrong on it?', 20, 2130, 1926),
         $words('Your own Analytics games on the hero picked above, beside everyone\'s. They follow its game types, but not a season or dates.', 20, 2185, 1926, 60),
         ...$statRow(['analytics_deaths_deathless', 'analytics_deaths_first', 'analytics_deaths_ganked'], 20, 2275, 626, ['hero']),
         ...$statRow(['analytics_positioning_front_deaths', 'analytics_positioning_objective_presence', 'analytics_timelines_participation'], 20, 2545, 626, ['hero']),
         ['type' => 'player_talents_builds', 'x' => 20, 'y' => 2815, 'width' => 1926, 'filters' => ['arrow' => ['player', 'hero']]],
-        $recipeFrom('costing_games', 'Builds That Win', 20, 3515, 1926),
-        $recipeFrom('costing_games', 'Alone or in a Party', 20, 4215, 951),
-        $recipeFrom('costing_games', 'Season by Season', 995, 4215, 951),
+        $recipeFrom('player_hero_loss_review', 'Builds That Win', 20, 3515, 1926),
+        $recipeFrom('player_hero_loss_review', 'Alone or in a Party', 20, 4215, 951),
+        $recipeFrom('player_hero_loss_review', 'Season by Season', 995, 4215, 951),
         ...$statRow(['analytics_deaths_section', 'analytics_positioning_section'], 20, 4925, 951, ['hero']),
         ...$statRow(['analytics_objectives_section', 'analytics_coaching_section'], 20, 7525, 951, ['hero']),
     ]),
 
-    'good_on_hero_manual' => $examplePage('How Good Am I on This Hero?', 9060, [
+    // The hero's own numbers, everyone's, first; the player has a group of their own in it, so their filters stay with their cards
+    'hero_skill_review_manual' => $examplePage('Player Hero Skill Review', 15190, [
         $heading('How strong is this hero, how are you on it, and what do the best do differently?', 0, 100, 1966),
-        $words('Pick a player at the top and a hero beside it, and everything here is about that hero. The game types picked go to every card but the matchups at the end; a season or dates only to the player\'s own games. Everyone\'s and Master players\' games are from the latest patch. Master is a player\'s overall rank, not their rank on this hero.', 0, 155),
-        $around(8760),
-        $playerTop('How Good Am I on This Hero?', 1566),
-        $heroPicker('Lúcio', 1606, 274),
-        ...$statRow(['global_hero_win_rate', 'global_hero_pick_rate', 'global_hero_ban_rate', 'global_hero_win_rate_change'], 0, 504, 473, ['heroes']),
-        $heading('The hero', 0, 744, 1966),
-        $recipeFrom('good_on_hero', 'This Hero', 0, 804, 971),
-        $recipeFrom('good_on_hero', 'Does Practice Pay Off?', 995, 804, 971),
-        $recipeFrom('good_on_hero', 'Its Best Maps', 0, 1504, 971),
-        $recipeFrom('good_on_hero', 'Level 10 Talents', 995, 1504, 971),
-        $heading('You and everyone', 0, 2304),
-        $heading('You and the best', 995, 2304),
-        $recipeFrom('good_on_hero', 'You and Everyone', 0, 2364, 971),
-        $recipeFrom('good_on_hero', 'You and Master', 995, 2364, 971),
-        $recipeFrom('good_on_hero', 'Maps You\'re Behind Everyone On', 0, 2804, 971),
-        $recipeFrom('good_on_hero', 'Maps You\'re Behind Master On', 995, 2804, 971),
-        $recipeFrom('good_on_hero', 'Level 10 Talents, You and Everyone', 0, 3644, 971),
-        $recipeFrom('good_on_hero', 'Level 10 Talents, You and Master', 995, 3644, 971),
-        ['type' => 'recipe_popular', 'x' => 0, 'y' => 4284, 'width' => 1966, 'filters' => ['arrow' => ['hero']]],
-        ['type' => 'player_talents_builds', 'x' => 0, 'y' => 4964, 'width' => 1966, 'filters' => ['arrow' => ['player', 'hero']]],
-        ['type' => 'player_heroes_mmr_panel', 'x' => 0, 'y' => 5674, 'width' => 971, 'filters' => ['arrow' => ['player', 'hero']]],
-        ['type' => 'player_heroes_season_panel', 'x' => 995, 'y' => 5674, 'width' => 971, 'filters' => ['arrow' => ['player', 'hero']]],
+        $words('Pick a hero, and everything here is about that hero: first how they do for everyone, then for the player you pick further down. The game types at the top are for everyone\'s numbers, but not the matchups at the end; the player\'s own filters only change the cards in their box, and a season or dates only their own games. Everyone\'s and Master players\' games are from the latest patch. Master is a player\'s overall rank, not their rank on this hero.', 0, 155),
+        $around(14890),
+        $heroPicker('Lúcio', 0, 274),
+        ['type' => 'block_game_type', 'x' => 400, 'y' => 274, 'content' => ['game_type' => ['qm', 'ud', 'hl', 'tl', 'sl', 'ar']]],
+        ...$statRow(['global_hero_win_rate', 'global_hero_pick_rate', 'global_hero_ban_rate', 'global_hero_win_rate_change'], 0, 464, 473, ['heroes']),
+        $heading('The hero', 0, 704, 1966),
+        $recipeFrom('hero_skill_review', 'This Hero', 0, 764, 971),
+        $recipeFrom('hero_skill_review', 'Level 10 Talents', 995, 764, 971),
+        $recipeFrom('hero_skill_review', 'Its Best Maps', 0, 1464, 971),
+        $recipeFrom('hero_skill_review', 'Does Practice Pay Off?', 995, 1464, 971),
+        ['type' => 'recipe_popular', 'x' => 0, 'y' => 2264, 'width' => 1966, 'filters' => ['arrow' => ['hero']]],
+        $groupOf('You on this hero', 0, 2944, 1966, 9500),
+        ['x' => 20, 'y' => 3004] + $playerTop('Player Hero Skill Review', 1926),
+        $heading('You and everyone', 20, 3234, 951),
+        $heading('You and the best', 995, 3234, 951),
+        $recipeFrom('hero_skill_review', 'You and Everyone', 20, 3294, 951),
+        $recipeFrom('hero_skill_review', 'You and Master', 995, 3294, 951),
+        $recipeFrom('hero_skill_review', 'Your Worst Maps vs Everyone', 20, 3734, 951),
+        $recipeFrom('hero_skill_review', 'Your Worst Maps vs Master', 995, 3734, 951),
+        $recipeFrom('hero_skill_review', 'Level 10 Talents, You and Everyone', 20, 4574, 951),
+        $recipeFrom('hero_skill_review', 'Level 10 Talents, You and Master', 995, 4574, 951),
+        ['type' => 'player_talents_builds', 'x' => 20, 'y' => 5214, 'width' => 1926, 'filters' => ['arrow' => ['player', 'hero']]],
+        ['type' => 'player_heroes_mmr_panel', 'x' => 20, 'y' => 5924, 'width' => 951, 'filters' => ['arrow' => ['player', 'hero']]],
+        ['type' => 'player_heroes_season_panel', 'x' => 995, 'y' => 5924, 'width' => 951, 'filters' => ['arrow' => ['player', 'hero']]],
+        $heading('How do you play it?', 20, 6624, 1926),
+        $words('Your own Analytics games on this hero, beside everyone\'s. They follow the game types picked here, but not a season or dates. Only you can see them, with Patreon, a paid API plan or a trial.', 20, 6679, 1926, 60),
+        ...$statRow(['analytics_deaths_deathless', 'analytics_deaths_first', 'analytics_deaths_ganked'], 20, 6769, 626, ['hero']),
+        ...$statRow(['analytics_positioning_front_deaths', 'analytics_positioning_objective_presence', 'analytics_timelines_participation'], 20, 7039, 626, ['hero']),
+        ...$statRow(['analytics_deaths_section', 'analytics_positioning_section'], 20, 7309, 951, ['hero']),
+        ...$statRow(['analytics_objectives_section', 'analytics_coaching_section'], 20, 9909, 951, ['hero']),
         // Every hero with and against it, so last
-        $heading('Who it\'s good with and against', 0, 6374, 1966),
-        ['type' => 'global_matchups_body', 'x' => 0, 'y' => 6434, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
+        $heading('Who it\'s good with and against', 0, 12504, 1966),
+        ['type' => 'global_matchups_body', 'x' => 0, 'y' => 12564, 'filters' => ['bare' => true, 'arrow' => ['hero']]],
     ]),
 
-    // Each team's page in a group of its own, so a pick changes only its side, then the player clicked
-    'ngs_scouting_manual' => $examplePage('NGS Scouting', 3200, [
-        $heading('What does the team you play next pick, ban and play?', 0, 100, 2280),
-        $words('Pick your team on the left and theirs on the right: the list under a team\'s name has every NGS team with games in the season. Its season and division are in the filters beside it. On the Examples page, click a player on either team to open their NGS games on the right.', 0, 155, 2280),
-        ...array_merge(...array_map(fn ($page, $query, $x) => [
-            $around(2900, $x - 17),
-            ['type' => 'block_global_top', 'x' => $x, 'y' => 274, 'content' => ['page' => $page] + ($query ? ['query' => $query] : [])],
-            ['type' => "{$page}_body", 'x' => $x, 'y' => 544, 'width' => 1966, 'filters' => ['bare' => true]],
-        ], ['esports_team', 'esports_team', 'esports_player'], ['esport=NGS&team=Tricky+Gooses&season=22&division=A', 'esport=NGS&team=BG+I+Need+My+Caster+Role&season=22&division=A', null], [0, 2060, 4120])),
-    ], 6086),
+    'ngs_scouting_manual' => $examplePage('NGS Scouting', 6200, [
+        $heading('How do you beat the team you play next?', 0, 100, 1966),
+        $words($scoutingWords, 0, 155),
+        $around(5900),
+        ['type' => 'block_global_top', 'x' => 0, 'y' => 274, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
+        $scoutingCard('glance', 0, 544, 1966),
+        $scoutingCard('targets', 0, 1100, 971),
+        $scoutingCard('bans', 995, 1100, 971),
+        $scoutingCard('draft', 0, 2100, 1966),
+        $scoutingCard('players', 0, 3000, 1966),
+        $scoutingCard('maps', 0, 4100, 1966),
+        $scoutingCard('beat', 0, 5300, 1966),
+    ]),
 
     'rivals_manual' => $examplePage('Who\'s Better?', 4230, [
         $heading('Who\'s better, you or your rival, and at what?', 0, 100, 1966),
@@ -2650,5 +3039,13 @@ $dashboard['blueprints'] += [
         ['type' => 'global_matchups_ally', 'x' => 820, 'y' => 3794, 'width' => 1126, 'filters' => ['arrow' => ['hero']]],
     ]),
 ];
+
+// The workflow versions close up the same way, and so does the one whose maps list can grow past its next row
+foreach ($dashboard['blueprints'] as $key => $blueprint) {
+    if (($blueprint['panel'] ?? null) === 'Examples' || $key === 'hero_deep_dive') {
+        [$cards, $arrows] = $withSpacers($blueprint['cards'], $blueprint['arrows']);
+        $dashboard['blueprints'][$key] = ['cards' => $cards, 'arrows' => [...$blueprint['arrows'], ...$arrows]] + $blueprint;
+    }
+}
 
 return $dashboard;

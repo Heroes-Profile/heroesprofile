@@ -187,7 +187,7 @@ const ITEMS = { note: 'note', text: 'text', shape: 'shape', pin: 'pin', backgrou
 // These are the thing itself, named by what's in them
 const BARE = ['note', 'text', 'shape', 'pin', 'group', 'button'];
 
-const PICKED = { block_hero: { hero: 'Lúcio' }, block_player: { text: 'Zemill#1940' }, block_timeframe: { text: '2.55.17' }, block_game_type: { word: 'Quick Match' }, block_map: { map: 'Cursed Hollow' }, block_role: { word: 'Healer' }, block_combine: { word: 'In all' } };
+const PICKED = { block_hero: { hero: 'Lúcio' }, block_player: { text: 'Zemill#1940' }, block_timeframe: { text: '2.55.17' }, block_game_type: { word: 'Quick Match' }, block_old_league: { word: 'Hero League' }, block_map: { map: 'Cursed Hollow' }, block_role: { word: 'Healer' }, block_combine: { word: 'In all' } };
 
 const HEROES = ['Lúcio', 'Muradin', 'Jaina', 'Valla', 'Thrall', 'Johanna', 'Malfurion', 'Raynor', 'Diablo', 'Ana'];
 const TALENTS = ['accelerando', 'ampitup', 'crossfade_a', 'crossfadehealing', 'crossfadespeed', 'highfive', 'mrbrightside'];

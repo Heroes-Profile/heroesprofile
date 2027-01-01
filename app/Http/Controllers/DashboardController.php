@@ -10,6 +10,7 @@ use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Rules\GlobalTimeframeInputValidation;
 use App\Services\AnalyticsService;
 use App\Services\GlobalDataService;
+use App\Services\PlayerMmrService;
 use App\Support\Recipe;
 use App\Support\RecipeMath;
 use Illuminate\Http\JsonResponse;
@@ -98,7 +99,7 @@ class DashboardController extends Controller
     }
 
     // A blueprint, with the 10 latest patches for a card's or picker's '@recent' timeframe, or 4 for '@recent:4'; the
-    // same for seasons
+    // same for seasons. '@major' is the whole latest major patch
     private function blueprint(string $name): array
     {
         $blueprint = config("dashboard.blueprints.$name");
@@ -108,6 +109,10 @@ class DashboardController extends Controller
                 if (is_string($timeframe) && preg_match('/^@recent(?::(\d+))?$/D', $timeframe, $match)) {
                     $card[$part]['timeframe'] = $this->recentPatches((int) ($match[1] ?? 10));
                     $card[$part]['timeframe_type'] = 'minor';
+                }
+                if ($timeframe === '@major') {
+                    $card[$part]['timeframe'] = array_map(fn ($patch) => implode('.', array_slice(explode('.', $patch), 0, 2)), $this->recentPatches(1));
+                    $card[$part]['timeframe_type'] = 'major';
                 }
                 $season = $card[$part]['season'] ?? null;
                 if (is_string($season) && preg_match('/^@recent(?::(\d+))?$/D', $season, $match)) {
@@ -309,12 +314,13 @@ class DashboardController extends Controller
         $site = $this->siteBoard($board);
         // Each is there twice, like the site and as a workflow; the list has the ones like this one
         ['style' => $style, 'twin' => $twin] = $boards[$board];
-        $styles = [$style => $board, ($style === 'manual' ? 'workflow' : 'manual') => $twin];
+        $styles = $twin ? [$style => $board, ($style === 'manual' ? 'workflow' : 'manual') => $twin] : null;
 
         // Analytics cards on it are the viewer's own, unlike on a board someone shares
         return $this->page(null, collect(), true, $this->ownPlayer())->with([
             'board' => ['id' => $board, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'instructions' => $site['instructions'], 'share_token' => null, 'view_token' => null],
-            'boards' => collect($boards)->where('style', $style)->map(fn ($item, $key) => ['id' => $key, 'name' => __($item['name'])])->values()->all(),
+            'boards' => collect($boards)->filter(fn ($item) => $item['style'] === $style || ! $item['twin'])->map(fn ($item, $key) => ['id' => $key, 'name' => __($item['name']), 'section' => __($item['label'])])
+                ->groupBy('section')->flatMap(fn ($section) => $section->sortBy(fn ($item) => Str::lower(Str::ascii($item['name']))))->values()->all(),
             'cards' => $site['cards'],
             'arrows' => $site['arrows'],
             // The site's pages have the nav at their top
@@ -482,6 +488,19 @@ class DashboardController extends Controller
         $player = $request->validate(['blizz_id' => 'required|integer', 'region' => 'required|integer']);
 
         return response()->json(['patreon' => (bool) $this->globalDataService->checkIfSiteFlair($player['blizz_id'], $player['region'])]);
+    }
+
+    // A player's Hero and Team League games. Their Storm League MMR started from whichever has more, Hero League on a tie,
+    // as the MMR calculation has it
+    public function oldLeague(Request $request, PlayerMmrService $mmr): JsonResponse
+    {
+        $player = $request->validate(['blizz_id' => 'required|integer', 'region' => 'required|integer']);
+        $games = collect(['hl', 'tl'])
+            ->mapWithKeys(fn ($league) => [$league => $mmr->overall((int) $player['blizz_id'], (int) $player['region'], $league)])
+            ->filter()
+            ->map(fn ($rating) => $rating->win + $rating->loss);
+
+        return response()->json(['game_type' => $games->sortDesc()->keys()->first(), 'games' => (object) $games->all()]);
     }
 
     public function store(Request $request): JsonResponse
@@ -1182,7 +1201,7 @@ class DashboardController extends Controller
         $subjectKey = ($type['subject'] ?? 'none') === 'none' ? null : (self::SUBJECT_LISTS[$type['subject']] ?? 'players');
         // A players card on picked heroes, maps or roles (the combined stats query) also lists those
         $groupKey = self::SUBJECT_LISTS[$type['group'] ?? ''] ?? null;
-        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'nth', 'show_options'], ! empty($type['frameless']) ? ['bare'] : [], isset($type['layouts']) ? ['layout', 'picks'] : [], $type['kind'] === 'recipe' ? ['recipe'] : []);
+        $allowed = array_merge($type['filters'] ?? [], $subjectKey ? [$subjectKey] : [], $groupKey ? [$groupKey] : [], ['arrow', 'nth', 'show_options'], ! empty($type['frameless']) ? ['bare'] : [], isset($type['layouts']) ? ['layout', 'picks'] : [], ($type['piece'] ?? '') === 'paths' ? ['picks', 'paths'] : [], $type['kind'] === 'recipe' ? ['recipe'] : []);
 
         if ($unknown = array_diff(array_keys($filters), $allowed)) {
             return 'Unknown filter: '.implode(', ', $unknown).'.';
@@ -1211,10 +1230,13 @@ class DashboardController extends Controller
         if (isset($filters['picks']) && ! $this->arePicks($filters['picks'])) {
             return 'The talents picked are not valid.';
         }
+        if (isset($filters['paths']) && ! $this->arePathOptions($filters['paths'])) {
+            return 'The diagram\'s settings are not valid.';
+        }
         if ($type['kind'] === 'recipe' && $error = $this->recipeError($filters['recipe'] ?? null, ! empty($filters['hero']) || in_array('hero', $arrow, true), in_array('player', $type['filters'], true))) {
             return $error;
         }
-        unset($filters['arrow'], $filters['nth'], $filters['show_options'], $filters['bare'], $filters['layout'], $filters['picks'], $filters['recipe']);
+        unset($filters['arrow'], $filters['nth'], $filters['show_options'], $filters['bare'], $filters['layout'], $filters['picks'], $filters['paths'], $filters['recipe']);
         $fromArrow = fn (?string $key) => $key && in_array($key, $arrow, true) && empty($filters[$key]);
 
         if ($subjectKey) {
@@ -1292,10 +1314,24 @@ class DashboardController extends Controller
         });
     }
 
+    // Make Your Own Builds' sliders, talent levels and minimum games (utils/buildScore.js)
+    private function isRecipeScore(mixed $score): bool
+    {
+        $percent = fn ($value) => is_int($value) && $value >= 0 && $value <= 100;
+        $has = fn ($value, array $keys) => is_array($value) && count($value) === count($keys) && ! array_diff_key(array_flip($keys), $value);
+
+        return $has($score, ['weights', 'trust', 'levels', 'min_games'])
+            && $has($score['weights'], ['win_rate', 'games', 'master']) && array_all($score['weights'], $percent)
+            && $percent($score['trust'])
+            && is_array($score['levels']) && array_is_list($score['levels']) && count($score['levels']) <= 7
+            && array_all($score['levels'], fn ($level) => is_int($level) && array_key_exists($level, config('recipes.levels')))
+            && is_int($score['min_games']) && $score['min_games'] >= config('recipes.min_games.global.lowest') && $score['min_games'] <= 1_000_000;
+    }
+
     // A recipe card's name, how it shows, and the steps App\Support\Recipe takes
     private function recipeError(mixed $recipe, bool $oneHero, bool $player): ?string
     {
-        if (! is_array($recipe) || array_diff(array_keys($recipe), ['name', 'show', 'steps', 'min_games', 'value', 'across', 'compare', 'design']) || strlen(json_encode($recipe)) > self::MAX_TEXT) {
+        if (! is_array($recipe) || array_diff(array_keys($recipe), ['name', 'show', 'steps', 'min_games', 'value', 'values', 'highlight', 'across', 'compare', 'design', 'score']) || strlen(json_encode($recipe)) > self::MAX_TEXT) {
             return 'The recipe is not valid.';
         }
         if (! is_string($recipe['name'] ?? '') || mb_strlen($recipe['name'] ?? '') > 60) {
@@ -1311,8 +1347,19 @@ class DashboardController extends Controller
             }
         }
 
+        // Several lines or bars of one grouping, and a bar that stands out by its key
+        $values = $recipe['values'] ?? [];
+        if (! is_array($values) || ! array_is_list($values) || count($values) > 6 || ! array_all($values, fn ($value) => is_string($value) && $this->isRecipeColumn($value))
+            || ! (is_int($recipe['highlight'] ?? 0) || is_string($recipe['highlight']))) {
+            return 'Pick what the chart draws.';
+        }
+
         if (isset($recipe['design']) && ! $this->isRecipeDesign($recipe['design'])) {
             return 'The card\'s design is not valid.';
+        }
+
+        if (isset($recipe['score']) && ! $this->isRecipeScore($recipe['score'])) {
+            return 'The build score is not valid.';
         }
 
         try {
@@ -1341,6 +1388,14 @@ class DashboardController extends Controller
 
         return array_diff(array_keys($picks['talents']), [1, 4, 7, 10, 13, 16, 20]) === []
             && array_filter($picks['talents'], fn ($id) => ! is_int($id)) === [];
+    }
+
+    // Talent Paths' own: whose games, and the fewest a build needs
+    private function arePathOptions(mixed $options): bool
+    {
+        return is_array($options) && ! array_diff(array_keys($options), ['show', 'min_games'])
+            && in_array($options['show'] ?? 'everyone', ['everyone', 'master', 'difference'], true)
+            && is_int($options['min_games'] ?? 1) && ($options['min_games'] ?? 1) >= 1 && ($options['min_games'] ?? 1) <= 1_000_000;
     }
 
     // A note, text, shape or pin's text and look: only its own keys, each from its list
@@ -1511,6 +1566,7 @@ class DashboardController extends Controller
             'block_global_top' => ['page', 'query', 'hero', 'ally_enemy'],
             'block_timeframe' => ['timeframe', 'timeframe_type'],
             'block_game_type' => ['game_type'],
+            'block_old_league' => ['storm'],
             'block_map' => ['maps'],
             'block_role' => ['roles'],
             'block_combine' => ['how'],
@@ -1594,6 +1650,8 @@ class DashboardController extends Controller
                     ? null : 'The timeframes are not valid.';
             case 'block_game_type':
                 return $isGameTypes($content['game_type'] ?? []) ? null : 'The game types are not valid.';
+            case 'block_old_league':
+                return is_bool($content['storm'] ?? true) ? null : 'The Storm League setting is not valid.';
             case 'block_map':
             case 'block_role':
                 $key = $kind === 'block_map' ? 'maps' : 'roles';

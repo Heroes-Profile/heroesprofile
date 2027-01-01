@@ -1,18 +1,19 @@
 <template>
   <!-- A recipe: its steps, listed and changed in the card, and what they give -->
   <panel-box :title="canvas.cardTitle({ card_type: card.card_type, filters: card.filters })" :subtitle="subtitle" :loading="loading">
-    <template v-if="!canvas.readonly" #right>
+    <template v-if="!canvas.readonly && !recipe.score" #right>
       <button v-if="!changing && !canvas.editing" type="button" class="link-more" @click="changing = true">{{ $t('Change steps') }}</button>
     </template>
     <!-- A shared board's viewer can keep a copy -->
-    <template v-else-if="canSave" #right>
+    <template v-else-if="canSave && !recipe.score" #right>
       <span v-if="copy === 'saved'" class="text-subtext">{{ $t('Saved to your recipes') }}</span>
       <button v-else type="button" class="link-more" :disabled="copy === 'saving'" @click="saveCopy">{{ $t('Save recipe') }}</button>
     </template>
     <p v-if="copyError" class="text-red">{{ copyError }}</p>
 
+    <dashboard-build-score v-if="recipe.score" :recipe="recipe" :score="score" :hero="oneHero" :lowest="floor.lowest" :no-master="noMaster" @change="setScore"></dashboard-build-score>
     <dashboard-recipe-editor
-      v-if="changing"
+      v-else-if="changing"
       :recipe="recipe"
       :one-hero="!!oneHero"
       :player="card.filters.player"
@@ -29,7 +30,7 @@
       @close="closeEditor"
     ></dashboard-recipe-editor>
     <p v-if="!changing" class="text-sm text-subtext"><span class="font-semibold text-white">{{ $t('Games from') }}</span> {{ gamesFrom }}</p>
-    <ol v-if="!changing" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
+    <ol v-if="!changing && !recipe.score" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
       <li v-for="(line, index) in lines" :key="index"><span class="font-semibold text-white">{{ index + 1 }}.</span> {{ line }}</li>
     </ol>
 
@@ -68,6 +69,7 @@
         :name="card.filters.player?.battletag"
         :label-of="labelOf"
         :image-of="imageOf"
+        :seasons="lineSeasons"
         :passing="passing"
         :picked="picked"
         @pick="pick"
@@ -77,7 +79,7 @@
         :options="recipes"
         :design="recipe.design || { as: 'grid' }"
         :rows="designed"
-        :items="data.rows"
+        :items="shownRows"
         :compare="compare"
         :hero-of="rowHero"
         :passing="passing"
@@ -92,7 +94,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, index) in data.rows" :key="index" :class="passing ? ['cursor-pointer hover:brightness-125', index === picked ? 'outline outline-2 -outline-offset-2 outline-teal' : ''] : null" @click="passing && pick(index)">
+          <tr v-for="(row, index) in shownRows" :key="index" :class="passing ? ['cursor-pointer hover:brightness-125', index === picked ? 'outline outline-2 -outline-offset-2 outline-teal' : ''] : null" @click="passing && pick(index)">
             <td v-for="group in keyColumns" :key="group" class="py-2.5 px-4">
               <dashboard-recipe-key :group="group" :value="row.keys[group]" :text="keyText(group, row.keys[group])" :hero="rowHero(row, group)"></dashboard-recipe-key>
             </td>
@@ -103,6 +105,7 @@
           </tr>
         </tbody>
       </table>
+      <p v-if="['table', 'design'].includes(display) && data.rows.length > shownRows.length" class="text-sm text-subtext">{{ $t('Showing the first :count of :total rows.', { count: shownRows.length.toLocaleString('en-US'), total: data.rows.length.toLocaleString('en-US') }) }}</p>
     </template>
   </panel-box>
 </template>
@@ -110,6 +113,7 @@
 <script>
 import { TALENT_TIERS } from '../../utils/talentLevels';
 import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
+import { scoreBuilds } from '../../utils/buildScore';
 import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, MATH_SIGNS, onlyText, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, statOf, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
 
 // Shown by the builds list in its own columns
@@ -127,7 +131,10 @@ export default {
   data() {
     return {
       BETTER: UP_IS_GOOD,
-      data: null,
+      // The server's
+      answer: null,
+      // A viewer's own sliders, on a board they can't change
+      ownScore: null,
       loading: false,
       error: null,
       changing: false,
@@ -148,6 +155,20 @@ export default {
   computed: {
     canvas() {
       return this.dashboardCanvas;
+    },
+    // The answer, or the best of its builds by the card's own score
+    data() {
+      return this.answer && this.score ? { ...this.answer, min_games: this.score.min_games, rows: scoreBuilds(this.answer.rows, this.score) } : this.answer;
+    },
+    // Make Your Own Builds' sliders, null on every other recipe
+    score() {
+      return this.recipe.score ? this.ownScore || this.recipe.score : null;
+    },
+    scoreText() {
+      return JSON.stringify(this.score);
+    },
+    noMaster() {
+      return !!this.answer?.rows.length && this.answer.rows.every(row => !row.values.other_share);
     },
     // With the calculated columns of the answer on show, which stays while a changed recipe loads
     recipes() {
@@ -197,6 +218,17 @@ export default {
     gamesFrom() {
       return [...this.about, this.options].filter(Boolean).join(' · ');
     },
+    // The seasons a line over them names, with games or not: the picked ones, else from their first to the latest. None
+    // when dates or a Keep step leave some out
+    lineSeasons() {
+      const { season, start_date: from, end_date: to } = this.card.filters;
+      if (!this.data?.groups?.includes('season') || from || to || this.recipe.steps.some(step => step.do === 'keep')) {
+        return [];
+      }
+      const picked = [season ?? []].flat().map(Number);
+      const first = Math.min(...this.data.rows.map(row => Number(row.keys.season)));
+      return picked.length ? picked : (this.dashboardFilters.seasons || []).map(item => Number(item.code)).filter(id => id >= first);
+    },
     // Each step in words
     lines() {
       const name = key => columnTitle(this.$t, this.recipes, key, this.compare);
@@ -213,7 +245,7 @@ export default {
         if (step.how === 'one_per') return this.$t('Keep the first for each :names', { names: names(step.by) });
         return this.$t(step.how === 'at_least' ? 'Keep :name of at least :value' : 'Keep :name of at most :value', { name: name(step.column), value: step.value });
       });
-      return [this.$t('At least :count games', { count: this.recipe.min_games ?? this.floor.default }), ...(this.compare ? [this.compareLine] : []), ...lines];
+      return [...(recipeGroups(this.recipe).includes('game') ? [] : [this.$t('At least :count games', { count: this.recipe.min_games ?? this.floor.default })]), ...(this.compare ? [this.compareLine] : []), ...lines];
     },
     // Compare with Everyone (2.57, Storm League)
     compareLine() {
@@ -249,6 +281,10 @@ export default {
       const { groups } = this.data;
       return !this.oneHero && !groups.includes('hero') && groups.some(group => this.recipes.groups[group].hero);
     },
+    // A table of thousands would hold up the page
+    shownRows() {
+      return this.data.rows.slice(0, 1000);
+    },
     // The rows of pieces each of its rows is drawn with
     designed() {
       return designRows(this.recipes, this.recipe.design, this.data.groups, this.data.columns, this.columns.map(({ key }) => key), !!this.oneHero);
@@ -262,8 +298,8 @@ export default {
     },
     // A chart is drawn afresh for another answer or look
     chartKey() {
-      const { show, value, across } = this.recipe;
-      return JSON.stringify([this.answers, show, value, across]);
+      const { show, value, values, highlight, across } = this.recipe;
+      return JSON.stringify([this.answers, show, value, values, highlight, across]);
     },
     winChance() {
       return this.data.columns.includes('win_chance');
@@ -281,6 +317,12 @@ export default {
     },
     // Whatever else it works out: beside win chance, the compared games' own first, then what's of the full builds alone
     buildColumns() {
+      if (this.score) {
+        return [
+          { key: 'score', label: this.$t('Score'), format: value => (value === null ? '-' : value.toFixed(0)) },
+          ...this.columns.filter(column => ['share', 'other_share'].includes(column.key)).map(({ key, title, format }) => ({ key, label: title, format: value => this.formatted(value, format, key) })),
+        ];
+      }
       const ofFull = this.winChance ? ['games', 'win_rate', 'confidence'] : [];
       const theirs = column => /^(other|diff)_win_chance/.test(column.key);
       return [
@@ -319,6 +361,12 @@ export default {
       },
       immediate: true,
     },
+    // A slider moves through many builds; the linked cards get the one it stops on
+    scoreText() {
+      this.picked = 0;
+      clearTimeout(this.pickLater);
+      this.pickLater = setTimeout(() => this.data && this.pick(0), 400);
+    },
     numbers: {
       handler(numbers) {
         if (numbers) {
@@ -334,7 +382,17 @@ export default {
       immediate: true,
     },
   },
+  beforeUnmount() {
+    clearTimeout(this.pickLater);
+  },
   methods: {
+    setScore(score, name = null) {
+      if (this.canvas.readonly) {
+        this.ownScore = score;
+      } else {
+        this.canvas.setFilter(this.card.key, 'recipe', { ...this.recipe, ...(name ? { name } : {}), score });
+      }
+    },
     paramsFor(recipe) {
       return recipeParams(this.recipes, recipe, this.card.filters, this.ofPlayer, this.dashboardPageDefaults);
     },
@@ -350,14 +408,14 @@ export default {
     },
     async load() {
       if (this.ofPlayer && !this.card.filters.player) {
-        this.data = null;
+        this.answer = null;
         this.error = this.$t('Pick a player.');
         return;
       }
       // One left to a linked card with none yet, or the player's own card: all their games would pass for the ones together
       const { player, friend, arrow } = this.card.filters;
       if (friend ? ['blizz_id', 'region'].every(id => Number(friend[id]) === Number(player?.[id])) : (arrow || []).includes('friend')) {
-        this.data = null;
+        this.answer = null;
         this.error = this.$t('Pick a friend.');
         return;
       }
@@ -369,13 +427,13 @@ export default {
         // Only the newest load writes its answer
         if (params === this.paramsText) {
           this.answeredSteps = this.recipe.steps;
-          this.data = data;
+          this.answer = data;
           this.answers += 1;
           this.pick(0);
         }
       } catch (error) {
         if (params === this.paramsText) {
-          this.data = null;
+          this.answer = null;
           this.error = this.errorText(error, () => this.load());
         }
       } finally {

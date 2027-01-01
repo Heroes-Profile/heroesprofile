@@ -26,7 +26,7 @@
             <button type="button" class="no-press-scale h-[2.5rem] shrink-0 rounded-r bg-blue hover:bg-lblue text-white font-semibold px-3 whitespace-nowrap" @click="lookup">{{ $t('Find Player') }}</button>
           </div>
           <div v-if="players.length" class="flex flex-wrap gap-1">
-            <span v-for="player in players" :key="player.blizz_id + '-' + player.region" class="font-semibold text-white bg-teal rounded px-1.5 py-0.5 flex items-center gap-1">
+            <span v-for="player in players" :key="player.blizz_id + '-' + player.region" class="font-semibold text-white bg-teal rounded-[0.25rem] px-1.5 py-0.5 flex items-center gap-1">
               {{ player.battletag }} ({{ regionsmap[player.region] }})
               <button type="button" class="leading-none" :aria-label="$t('Remove')" @click="removePlayer(player)">x</button>
             </span>

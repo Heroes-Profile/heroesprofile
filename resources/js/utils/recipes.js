@@ -1,5 +1,5 @@
 import { formatDuration } from './formatDuration';
-import { formatDate } from './formatGameDate';
+import { formatDate, formatGameDate } from './formatGameDate';
 
 // Dashboard recipes: what each step can use, given the steps before it (App\Support\Recipe checks the same on the server).
 // options: cardTypes.recipes, from config/recipes.php
@@ -130,7 +130,10 @@ export function comparedRanks(compare) {
 export function compareName(t, compare) {
   const ranks = comparedRanks(compare);
   if (ranks.length) {
-    return ranks.map(rank => t(rank)).join(', ');
+    // Three or more in a row as a range, or a column's title is all ranks
+    const places = ranks.map(rank => RANKS.indexOf(rank)).sort((x, y) => x - y);
+    const range = places.length > 2 && places[places.length - 1] - places[0] === places.length - 1;
+    return range ? `${t(RANKS[places[0]])} – ${t(RANKS[places[places.length - 1]])}` : ranks.map(rank => t(rank)).join(', ');
   }
   if (compare?.filters?.previous_patch) {
     return t('Patch before');
@@ -188,7 +191,7 @@ export function stepChoices(options, steps, index, oneHero, compare = null, ofPl
       && (!options.columns[key].player || ofPlayer) && (!options.columns[key].from_games || !isByLevel(options, grouped))),
     sort: [...withCompared(options, columns, compare), ...groups.filter(group => options.groups[group].ordered)],
     keep: withCompared(options, columns, compare),
-    per: [...new Set([...(hero ? ['hero'] : []), ...groups.filter(group => group !== 'build'), ...per])],
+    per: [...new Set([...(hero ? ['hero'] : []), ...groups.filter(group => !['build', 'game'].includes(group)), ...per])],
   };
 }
 
@@ -207,6 +210,12 @@ export function stepProblem(options, steps, index, oneHero, compare = null, ofPl
         : { text: 'A build level by level is for one hero: pick it in the card\'s options, or link a Hero Picker.' };
     }
     const each = step.by.filter(group => options.groups[group].each);
+    if (ofPlayer && step.by.some(group => options.groups[group].teams)) {
+      return { text: 'Team MMR Difference is for everyone\'s games, not one player\'s.' };
+    }
+    if (step.by.includes('game') && (!ofPlayer || compare)) {
+      return { text: 'Each Game is for one player\'s games, with nothing to compare them with.' };
+    }
     if (each.length > 1) {
       return { text: 'Group by allies or enemies, not both.' };
     }
@@ -330,6 +339,10 @@ export const recipeGroups = recipe => recipe?.steps?.find(step => step.do === 'g
 export function recipeDisplays(options, grouped, columns) {
   const groups = asShown(options, grouped);
   const charted = groups.length > 0 && !groups.includes('build');
+  // Too many rows for the others
+  if (groups.includes('game')) {
+    return ['lines', 'table', ...(columns.length > 1 ? ['scatter'] : [])];
+  }
   return [
     // The builds list has all a table would
     groups.length === 1 && groups[0] === 'build' ? 'builds' : 'table',
@@ -409,11 +422,67 @@ export function chartColumns(recipe, columns) {
   };
 }
 
+// Several values in one chart, and the bar that stands out, while the recipe still has them
+export function chartExtras(recipe, value, columns, show) {
+  const { values, highlight } = recipe;
+  return {
+    ...(['bars', 'lines'].includes(show) && values?.length > 1 && values[0] === value && values.every(key => columns.includes(key)) ? { values } : {}),
+    ...(show === 'bars' && highlight != null ? { highlight } : {}),
+  };
+}
+
+// A game's key: when its MMR was worked out, when it was played, and its id
+export const gamePlayed = key => key.slice(20, 39);
+
+const HOUR = 3600000;
+
+// When each game counts from in a line of them, for the times they were played in the order their MMR was worked out. As many as
+// can keep their own time without the line turning back; one uploaded late goes right after the game before it.
+// When most were out of order they share all the times out instead, or they would pile up in one place
+export function gameTimes(played) {
+  const ends = [];
+  const before = [];
+  played.forEach((time, index) => {
+    let place = ends.findIndex(end => played[end] > time);
+    if (place === -1) {
+      place = ends.length;
+    }
+    before[index] = place ? ends[place - 1] : null;
+    ends[place] = index;
+  });
+  if (ends.length < played.length / 2) {
+    return [...played].sort((a, b) => a - b);
+  }
+  const kept = new Set();
+  for (let index = ends[ends.length - 1] ?? null; index !== null; index = before[index]) {
+    kept.add(index);
+  }
+  const times = played.map((time, index) => (kept.has(index) ? time : null));
+  for (let from = 0; from < times.length; from++) {
+    if (times[from] !== null) {
+      continue;
+    }
+    let to = from;
+    while (to < times.length && times[to] === null) {
+      to++;
+    }
+    const last = from ? times[from - 1] : times[to];
+    const step = to < times.length ? Math.min(HOUR, (times[to] - last) / (to - from + 1)) : HOUR;
+    for (let index = from; index < to; index++) {
+      times[index] = last + step * (index - from + 1);
+    }
+  }
+  return times;
+}
+
 // By their first minute
 const GAME_LENGTHS = { 0: 'Under 12 min', 12: '12-16 min', 16: '16-20 min', 20: '20-25 min', 25: '25+ min' };
 
 // App\Support\PartyCombinations' names
 const SETUPS = { 5: '5 Solo', 23: '1 Double, 3 Solo', 41: '2 Double, 1 Solo', 302: '1 Triple, 2 Solo', 320: '1 Triple, 1 Double', 4001: '1 Quad, 1 Solo', 50000: '1 team of 5' };
+// The team's average MMR next to the other team's
+const MMR_GAPS = { 1: 'Over 300 lower', 2: '100-300 lower', 3: 'Within 100', 4: '100-300 higher', 5: 'Over 300 higher' };
+
 const EVENNESS = { 1: 'Uneven teams', 2: 'Slightly uneven teams', 3: 'Even teams' };
 
 const RANKS = ['Unranked', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master'];
@@ -421,7 +490,7 @@ const RANKS = ['Unranked', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'M
 // Ranks, levels, party sizes and patches in their own order, whatever the rows are sorted by
 export function compareKeys(group, a, b) {
   if (group === 'rank') return RANKS.indexOf(a) - RANKS.indexOf(b);
-  if (['day', 'week', 'month'].includes(group)) return String(a).localeCompare(String(b));
+  if (['game', 'day', 'week', 'month'].includes(group)) return String(a).localeCompare(String(b));
   if (group === 'patch') return String(a).localeCompare(String(b), 'en', { numeric: true });
   return parseInt(a) - parseInt(b);
 }
@@ -506,6 +575,17 @@ export function recipeKeyText(vm, group, value) {
   }
   if (['team_setup', 'enemy_setup'].includes(group)) {
     return vm.$t(SETUPS[value] || String(value));
+  }
+  // Both setups in one number, the other one its last five digits
+  if (group === 'setup_matchup') {
+    const [team, enemy] = [Math.floor(value / 100000), value % 100000].map(setup => vm.$t(SETUPS[setup] || String(setup)));
+    return vm.$t(':team vs :enemy', { team, enemy });
+  }
+  if (group === 'team_mmr_gap') {
+    return vm.$t(MMR_GAPS[value] || String(value));
+  }
+  if (group === 'game') {
+    return formatGameDate(gamePlayed(value));
   }
   if (['day', 'week'].includes(group)) {
     return formatDate(value);

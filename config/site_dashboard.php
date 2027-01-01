@@ -75,19 +75,20 @@ $boards = [
     'workflow' => [
         'name' => 'Heroes Profile',
         'pages' => [
-            'profile_workflow' => ['name' => 'Profile', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}', 'x' => 0, 'y' => 0, 'width' => 4100, 'height' => 3100],
+            'home_workflow' => ['name' => 'Home', 'path' => '/', 'x' => -530, 'y' => 312, 'width' => 2280, 'height' => 1246],
+            'profile_workflow' => ['name' => 'Profile', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}', 'x' => 4920, 'y' => 599, 'width' => 7446, 'height' => 1820],
             // Their tops level with the profile's, at -221, so the arrows between them run straight
-            'player_heroes_workflow' => ['name' => 'Player Heroes', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Hero', 'x' => 3360, 'y' => 2799, 'width' => 2140, 'height' => 6220, 'view' => 1330],
-            'player_maps_workflow' => ['name' => 'Player Maps', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Map', 'x' => 6120, 'y' => 474, 'width' => 2140, 'height' => 1570, 'view' => 1330],
-            'player_roles_workflow' => ['name' => 'Player Roles', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Role', 'x' => 8880, 'y' => 399, 'width' => 2140, 'height' => 1420, 'view' => 1330],
-            'player_party_workflow' => ['name' => 'Player Party', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Party', 'x' => 11640, 'y' => 879, 'width' => 2140, 'height' => 2380, 'view' => 1330],
-            'player_friend_foe_workflow' => ['name' => 'Friends and Foes', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/FriendFoe', 'x' => 14400, 'y' => 1399, 'width' => 2140, 'height' => 3420, 'view' => 1330],
-            'player_match_history_workflow' => ['name' => 'Match History', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Match/History', 'x' => 17160, 'y' => 549, 'width' => 2140, 'height' => 1720, 'view' => 1330],
-            'player_talents_workflow' => ['name' => 'Player Talents', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Talents', 'x' => 19920, 'y' => 4674, 'width' => 2140, 'height' => 9970, 'view' => 1330],
-            'player_matchups_workflow' => ['name' => 'Player Matchups', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Matchups', 'x' => 22680, 'y' => 2924, 'width' => 2140, 'height' => 6470, 'view' => 1330],
-            'player_mmr_workflow' => ['name' => 'Player MMR', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/MMR', 'x' => 25440, 'y' => 4049, 'width' => 2140, 'height' => 8720, 'view' => 1330],
-            'player_awards_workflow' => ['name' => 'Player Awards', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Awards', 'x' => 28200, 'y' => 799, 'width' => 2140, 'height' => 2220, 'view' => 1330],
-            'single_match_workflow' => ['name' => 'Single Match', 'section' => 'Player pages', 'path' => ['/Match/Single/{replay_id}', '/Player/{battletag}/{blizz_id}/{region}/Match/Latest'], 'top' => 0, 'x' => 30960, 'y' => 2224, 'width' => 2140, 'height' => 5070, 'view' => 1330],
+            'player_heroes_workflow' => ['name' => 'Player Heroes', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Hero', 'x' => 10330, 'y' => 2799, 'width' => 2140, 'height' => 6220, 'view' => 1330],
+            'player_maps_workflow' => ['name' => 'Player Maps', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Map', 'x' => 13090, 'y' => 474, 'width' => 2140, 'height' => 1570, 'view' => 1330],
+            'player_roles_workflow' => ['name' => 'Player Roles', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Role', 'x' => 15850, 'y' => 399, 'width' => 2140, 'height' => 1420, 'view' => 1330],
+            'player_party_workflow' => ['name' => 'Player Party', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Party', 'x' => 18610, 'y' => 879, 'width' => 2140, 'height' => 2380, 'view' => 1330],
+            'player_friend_foe_workflow' => ['name' => 'Friends and Foes', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/FriendFoe', 'x' => 21370, 'y' => 1399, 'width' => 2140, 'height' => 3420, 'view' => 1330],
+            'player_match_history_workflow' => ['name' => 'Match History', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Match/History', 'x' => 24130, 'y' => 549, 'width' => 2140, 'height' => 1720, 'view' => 1330],
+            'player_talents_workflow' => ['name' => 'Player Talents', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Talents', 'x' => 26890, 'y' => 4674, 'width' => 2140, 'height' => 9970, 'view' => 1330],
+            'player_matchups_workflow' => ['name' => 'Player Matchups', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Matchups', 'x' => 29650, 'y' => 2924, 'width' => 2140, 'height' => 6470, 'view' => 1330],
+            'player_mmr_workflow' => ['name' => 'Player MMR', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/MMR', 'x' => 32410, 'y' => 4049, 'width' => 2140, 'height' => 8720, 'view' => 1330],
+            'player_awards_workflow' => ['name' => 'Player Awards', 'section' => 'Player pages', 'path' => '/Player/{battletag}/{blizz_id}/{region}/Awards', 'x' => 35170, 'y' => 799, 'width' => 2140, 'height' => 2220, 'view' => 1330],
+            'single_match_workflow' => ['name' => 'Single Match', 'section' => 'Player pages', 'path' => ['/Match/Single/{replay_id}', '/Player/{battletag}/{blizz_id}/{region}/Match/Latest'], 'top' => 0, 'x' => 37930, 'y' => 2224, 'width' => 2140, 'height' => 5070, 'view' => 1330],
             // The global pages, going left from the profile; each has filters of its own
             'global_hero_stats_workflow' => ['name' => 'Hero Stats', 'section' => 'Global Hero Stats', 'path' => '/Global/Hero', 'x' => -3360, 'y' => 2699, 'width' => 2140, 'height' => 6021, 'view' => 1330],
             'global_talents_workflow' => ['name' => 'Talent Stats', 'section' => 'Global Hero Stats', 'path' => ['/Global/Talents', '/Global/Talents/{hero}'], 'x' => -6120, 'y' => 1382, 'width' => 2140, 'height' => 3386, 'view' => 1330],
@@ -177,16 +178,18 @@ $boards = [
         ],
         'follow' => ['profile_workflow', 'player_heroes_workflow', 'player_maps_workflow', 'player_roles_workflow', 'player_party_workflow', 'player_friend_foe_workflow', 'player_match_history_workflow', 'player_talents_workflow', 'player_matchups_workflow', 'player_mmr_workflow', 'player_awards_workflow', 'single_match_workflow'],
     ],
+    // Shows both ways side by side, so it has no second style
     'link-cards' => [
         'name' => 'Two Ways to Link Cards',
+        'one_style' => true,
         'pages' => [
-            'link_cards' => ['name' => 'Two Ways to Link Cards', 'x' => 0, 'y' => 0, 'width' => 3400, 'height' => 1680],
+            'link_cards' => ['name' => 'Two Ways to Link Cards', 'x' => 0, 'y' => 0, 'width' => 3440, 'height' => 3300, 'view' => 1540],
         ],
     ],
-    'worst-map' => [
-        'name' => 'Fix My Worst Map',
+    'bad-map-analysis' => [
+        'name' => 'Player Bad Map Analysis',
         'pages' => [
-            'worst_map' => ['name' => 'Fix My Worst Map', 'x' => 0, 'y' => 0, 'width' => 3640, 'height' => 2450],
+            'bad_map_analysis' => ['name' => 'Player Bad Map Analysis', 'x' => 0, 'y' => 0, 'width' => 3640, 'height' => 2450],
         ],
     ],
     'hero-on-map' => [
@@ -204,7 +207,7 @@ $boards = [
     'build-lab' => [
         'name' => 'Build Lab',
         'pages' => [
-            'build_lab' => ['name' => 'Build Lab', 'x' => 0, 'y' => 0, 'width' => 3980, 'height' => 3090],
+            'build_lab' => ['name' => 'Build Lab', 'x' => 0, 'y' => 0, 'width' => 6200, 'height' => 5425, 'view' => 3000],
         ],
     ],
     'rank-gap' => [
@@ -216,7 +219,7 @@ $boards = [
     'fair-matchmaking' => [
         'name' => 'Is Matchmaking Fair?',
         'pages' => [
-            'fair_matchmaking' => ['name' => 'Is Matchmaking Fair?', 'x' => 0, 'y' => 0, 'width' => 4260, 'height' => 2700],
+            'fair_matchmaking' => ['name' => 'Is Matchmaking Fair?', 'x' => 0, 'y' => 0, 'width' => 4260, 'height' => 8265],
         ],
     ],
     'worth-learning' => [
@@ -225,10 +228,10 @@ $boards = [
             'worth_learning' => ['name' => 'Is This Hero Worth Learning?', 'x' => 0, 'y' => 0, 'width' => 2940, 'height' => 2800],
         ],
     ],
-    'climb-tracker' => [
-        'name' => 'Climb Tracker',
+    'mmr-rank-overview' => [
+        'name' => 'Player MMR and Rank Overview',
         'pages' => [
-            'climb_tracker' => ['name' => 'Climb Tracker', 'x' => 0, 'y' => 0, 'width' => 4130, 'height' => 10170, 'view' => 3100],
+            'mmr_rank_overview' => ['name' => 'Player MMR and Rank Overview', 'x' => 0, 'y' => 0, 'width' => 4130, 'height' => 13280, 'view' => 3100],
         ],
     ],
     'scout-team' => [
@@ -243,24 +246,22 @@ $boards = [
             'tonight' => ['name' => 'Who Plays What Tonight?', 'x' => 0, 'y' => 0, 'width' => 3830, 'height' => 2660],
         ],
     ],
-    'costing-games' => [
-        'name' => 'What\'s Costing Me Games?',
+    'player-hero-loss-review' => [
+        'name' => 'Player Hero Loss Review',
         'pages' => [
-            'costing_games' => ['name' => 'What\'s Costing Me Games?', 'x' => 0, 'y' => 0, 'width' => 2900, 'height' => 1820],
+            'player_hero_loss_review' => ['name' => 'Player Hero Loss Review', 'x' => 0, 'y' => 0, 'width' => 2900, 'height' => 1820],
         ],
     ],
-    'good-on-hero' => [
-        'name' => 'How Good Am I on This Hero?',
+    'hero-skill-review' => [
+        'name' => 'Player Hero Skill Review',
         'pages' => [
-            'good_on_hero' => ['name' => 'How Good Am I on This Hero?', 'x' => 0, 'y' => 0, 'width' => 5220, 'height' => 4780, 'view' => 2500],
+            'hero_skill_review' => ['name' => 'Player Hero Skill Review', 'x' => 0, 'y' => 0, 'width' => 5220, 'height' => 4780, 'view' => 2500],
         ],
     ],
     'ngs-scouting' => [
         'name' => 'NGS Scouting',
         'pages' => [
-            'ngs_scouting' => ['name' => 'NGS Scouting', 'x' => 0, 'y' => 0, 'width' => 5130, 'height' => 2120, 'parts' => [
-                7 => ['name' => 'Player', 'path' => ['/Esports/{esport}/Player/{battletag}/{blizz_id}']],
-            ]],
+            'ngs_scouting' => ['name' => 'NGS Scouting', 'x' => 0, 'y' => 0, 'width' => 4640, 'height' => 3000],
         ],
     ],
     'rivals' => [
@@ -277,12 +278,35 @@ $boards = [
     ],
 ];
 
-// The two styles: the site's has a board of its own for each, an example's manual one is its blueprint's '_manual'
+// The two styles: the site's has a board of its own for each, an example's manual one is its blueprint's '_manual'.
+// A board with one style has no twin, and is listed with either
 $styles = [
     'manual' => $boards['manual'] + ['style' => 'manual', 'twin' => 'workflow'],
     'workflow' => $boards['workflow'] + ['style' => 'workflow', 'twin' => 'manual'],
 ];
-foreach (array_diff_key($boards, $styles) as $key => $board) {
+// The sections of the list of boards, in this order; the boards in each go by name
+$sections = [
+    'Start Here' => ['link-cards'],
+    'Improve Your Play' => ['bad-map-analysis', 'player-hero-loss-review', 'hero-skill-review', 'mmr-rank-overview'],
+    'Pick a Hero or Build' => ['hero-on-map', 'worth-learning', 'build-lab'],
+    'Play With Friends' => ['tonight', 'duo', 'rivals'],
+    'Know Your Opponents' => ['scout-team', 'ngs-scouting'],
+    'State of the Game' => ['patch-changes', 'rank-gap', 'fair-matchmaking'],
+];
+foreach ($styles as $key => $board) {
+    $styles[$key]['label'] = array_key_first($sections);
+}
+$labels = [];
+foreach ($sections as $label => $keys) {
+    $labels += array_fill_keys($keys, $label);
+}
+foreach (array_replace($labels, array_diff_key($boards, $styles)) as $key => $board) {
+    $board['label'] = $labels[$key];
+    if (isset($board['one_style'])) {
+        $styles[$key] = $board + ['style' => 'manual', 'twin' => null];
+
+        continue;
+    }
     $name = array_key_first($board['pages']);
     $page = ['name' => $board['name'], 'view' => 1330];
     // Three pages wide, so it opens on all of it. The player clicked, after the background
@@ -290,7 +314,7 @@ foreach (array_diff_key($boards, $styles) as $key => $board) {
         unset($page['view']);
         $page['parts'] = [11 => $board['pages'][$name]['parts'][7]];
     }
-    $styles["{$key}-manual"] = ['name' => $board['name'], 'pages' => ["{$name}_manual" => $page], 'style' => 'manual', 'twin' => $key];
+    $styles["{$key}-manual"] = ['name' => $board['name'], 'label' => $board['label'], 'pages' => ["{$name}_manual" => $page], 'style' => 'manual', 'twin' => $key];
     $styles[$key] = $board + ['style' => 'workflow', 'twin' => "{$key}-manual"];
 }
 

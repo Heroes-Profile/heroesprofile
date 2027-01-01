@@ -1,5 +1,5 @@
 <template>
-  <!-- The board: a canvas filling the window under the nav, panned and zoomed like a whiteboard; the minimap top right, opposite the toolbar -->
+  <!-- The board: a canvas filling the window under the nav, panned and zoomed like a whiteboard -->
   <div class="relative flex-1 min-h-[30rem] flex">
     <!-- Customize: every page of the site down the left, in the nav's groups; the picked page's panels and stats beside it -->
     <aside v-if="editing && sidebarOpen" class="dashboard-sidebar shrink-0 flex bg-surface max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:max-w-full">
@@ -20,7 +20,7 @@
             v-for="page in group.pages"
             :key="page.key"
             type="button"
-            :class="['mx-1 text-left rounded-control px-3 py-2 font-semibold flex items-center justify-between gap-2', catalogPage === page.key ? 'bg-teal text-white' : 'hover:bg-surface-2', page.count ? '' : 'text-subtext']"
+            :class="['mx-1 text-left rounded px-3 py-2 font-semibold flex items-center justify-between gap-2', catalogPage === page.key ? 'bg-teal text-white' : 'hover:bg-surface-2', page.count ? '' : 'text-subtext']"
             @click="catalogPage = page.key; catalogSearch = ''"
           >
             <span>{{ $t(page.name) }}</span>
@@ -155,13 +155,12 @@
       </template>
 
       <Background variant="dots" :gap="unit" :size="1.5" pattern-color="rgba(255, 255, 255, 0.15)"></Background>
-      <MiniMap position="top-right" pannable zoomable :node-color="minimapColour" mask-color="rgba(0, 0, 0, 0.55)" class="dashboard-minimap"></MiniMap>
 
       <Panel position="top-left" class="flex flex-col gap-3 items-start max-w-[calc(100vw-2rem)]">
         <div class="flex flex-wrap items-center gap-3">
           <custom-button v-if="!readonly && !editing && !cardList.length" color="teal" text="Add card" :ignoreclick="true" @click="setEditing(true)"></custom-button>
           <custom-button v-if="editing && !sidebarOpen" color="teal" text="Add card" :ignoreclick="true" @click="sidebarOpen = true"></custom-button>
-          <div v-if="editing" class="flex items-center gap-1 bg-surface-1 rounded-control px-1 py-1 shadow-lg">
+          <div v-if="editing" class="flex items-center gap-1 bg-surface-1 rounded px-1 py-1 shadow-lg">
             <button
               v-for="tool in itemTools"
               :key="tool.key"
@@ -176,7 +175,7 @@
             </button>
           </div>
           <!-- With several cards picked -->
-          <div v-if="arrangeable.length > 1" class="flex items-center gap-1 bg-surface-1 rounded-control px-1 py-1 shadow-lg">
+          <div v-if="arrangeable.length > 1" class="flex items-center gap-1 bg-surface-1 rounded px-1 py-1 shadow-lg">
             <button
               v-for="tool in arrangeTools"
               :key="tool.key"
@@ -257,13 +256,13 @@
         <div class="flex flex-wrap justify-center items-stretch gap-3">
           <!-- The board, beside the zoom bar: its name opens the list of boards upwards; a shared board just shows its name -->
           <div class="relative flex">
-            <span v-if="readonly && boardList.length < 2" class="flex items-center gap-2 bg-surface-1 rounded-control px-4 shadow-lg font-semibold">
+            <span v-if="readonly && boardList.length < 2" class="flex items-center gap-2 bg-surface-1 rounded px-4 shadow-lg font-semibold">
               {{ boardInfo.name }} <span class="text-xs text-subtext font-normal">{{ $t('Read-only') }}</span>
             </span>
             <button
               v-else
               type="button"
-              class="flex items-center gap-2 bg-surface-1 hover:bg-surface-2 rounded-control px-4 shadow-lg font-semibold whitespace-nowrap"
+              class="flex items-center gap-2 bg-surface-1 hover:bg-surface-2 rounded px-4 shadow-lg font-semibold whitespace-nowrap"
               :aria-expanded="boardMenuOpen"
               @click="boardMenuOpen = !boardMenuOpen; renaming = null; addingBoard = false; shareOpen = false; spotsOpen = false; legendOpen = false; contentsOpen = false"
             >
@@ -272,25 +271,31 @@
               <basil-icon name="arrow" :class="['text-xs transition-transform', boardMenuOpen ? '-rotate-90' : 'rotate-90']" aria-hidden="true"></basil-icon>
             </button>
             <!-- The boards: a click switches, the icons rename or delete, + adds one -->
-            <div v-if="boardMenuOpen" class="absolute bottom-full left-0 md:left-1/2 md:-translate-x-1/2 mb-2 w-80 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto dashboard-settings z-10">
+            <div v-if="boardMenuOpen" ref="boardMenu" class="absolute bottom-full left-0 md:left-1/2 md:-translate-x-1/2 mb-2 w-80 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto dashboard-settings z-10" @scroll="checkMoreBoards">
               <table class="w-full rounded-table !rounded-none">
                 <tbody>
-                  <tr v-for="item in boardList" :key="item.id" :class="item.id === boardInfo.id ? '!bg-teal' : 'odd:!bg-surface-3 even:!bg-surface-4 hover:brightness-125'">
-                    <td v-if="renaming === item.id" class="!p-1">
-                      <form class="flex items-center gap-1" @submit.prevent="renameBoard(item)">
-                        <input ref="boardName" v-model="boardText" type="text" maxlength="100" :aria-label="$t('Board name')" :class="boardInput" @keydown.esc.stop="renaming = null">
-                        <button type="submit" :class="boardIcon" :title="$t('Save')" :aria-label="$t('Save')"><i class="fa-solid fa-check"></i></button>
-                        <button type="button" :class="boardIcon" :title="$t('Cancel')" :aria-label="$t('Cancel')" @click="renaming = null"><basil-icon name="cross"></basil-icon></button>
-                      </form>
-                    </td>
-                    <td v-else class="!p-1">
-                      <div class="flex items-center">
-                        <a :href="(readonly ? '?board=' : '/Dashboard?board=') + item.id" :aria-current="item.id === boardInfo.id ? 'page' : null" class="flex-1 min-w-0 truncate px-3 py-1.5 font-semibold text-white" @click="stayOn(item, $event)">{{ item.name }}</a>
-                        <button v-if="!readonly" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t('Rename')" :aria-label="$t('Rename')" @click="startRename(item)"><i class="fa-solid fa-pen"></i></button>
-                        <button v-if="!readonly && canRemove()" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" :aria-label="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" @click="askRemove(item)"><i class="fa-solid fa-trash"></i></button>
-                      </div>
-                    </td>
-                  </tr>
+                  <template v-for="(item, index) in boardList" :key="item.id">
+                    <!-- The example boards are in sections by what they do -->
+                    <tr v-if="item.section && item.section !== boardList[index - 1]?.section" class="!bg-surface-1">
+                      <td class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-subtext">{{ item.section }}</td>
+                    </tr>
+                    <tr :class="item.id === boardInfo.id ? '!bg-teal' : 'odd:!bg-surface-3 even:!bg-surface-4 hover:brightness-125'">
+                      <td v-if="renaming === item.id" class="!p-1">
+                        <form class="flex items-center gap-1" @submit.prevent="renameBoard(item)">
+                          <input ref="boardName" v-model="boardText" type="text" maxlength="100" :aria-label="$t('Board name')" :class="boardInput" @keydown.esc.stop="renaming = null">
+                          <button type="submit" :class="boardIcon" :title="$t('Save')" :aria-label="$t('Save')"><i class="fa-solid fa-check"></i></button>
+                          <button type="button" :class="boardIcon" :title="$t('Cancel')" :aria-label="$t('Cancel')" @click="renaming = null"><basil-icon name="cross"></basil-icon></button>
+                        </form>
+                      </td>
+                      <td v-else class="!p-1">
+                        <div class="flex items-center">
+                          <a :href="(readonly ? '?board=' : '/Dashboard?board=') + item.id" :aria-current="item.id === boardInfo.id ? 'page' : null" :class="['flex-1 min-w-0 truncate pr-3 py-1.5 font-semibold text-white', item.section ? 'pl-7' : 'pl-3']" @click="stayOn(item, $event)">{{ item.name }}</a>
+                          <button v-if="!readonly" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t('Rename')" :aria-label="$t('Rename')" @click="startRename(item)"><i class="fa-solid fa-pen"></i></button>
+                          <button v-if="!readonly && canRemove()" type="button" :class="[boardIcon, item.id === boardInfo.id ? '!text-white' : '']" :title="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" :aria-label="$t(boardList.length > 1 ? 'Delete' : 'Remove everything on it')" @click="askRemove(item)"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
                   <tr v-if="addingBoard" class="odd:!bg-surface-3 even:!bg-surface-4">
                     <td class="!p-1">
                       <form class="flex items-center gap-1" @submit.prevent="createBoard">
@@ -309,11 +314,18 @@
                   </tr>
                 </tbody>
               </table>
+              <!-- Boards further down: fades the last ones, with a button to scroll there -->
+              <div v-if="boardsBelow" class="sticky bottom-0 h-20 -mt-20 flex items-end justify-center pb-2 pointer-events-none" :style="{ background: 'linear-gradient(to top, rgba(15, 18, 29, 0.95), rgba(15, 18, 29, 0))' }">
+                <button type="button" class="pointer-events-auto flex items-center gap-2 rounded bg-blue hover:bg-lblue text-white text-sm font-semibold px-4 h-9 drop-shadow-md" @click="$refs.boardMenu.scrollBy({ top: $refs.boardMenu.clientHeight * 0.8, behavior: 'smooth' })">
+                  {{ $t('More below') }}
+                  <basil-icon name="arrow-small" class="rotate-90" aria-hidden="true"></basil-icon>
+                </button>
+              </div>
             </div>
           </div>
-          <!-- An example board like a page of the site, or as a workflow with arrows -->
-          <tab-button v-if="board?.styles" :tabs="[{ key: 'manual', text: 'Manual' }, { key: 'workflow', text: 'Workflow' }]" :overridedefaultside="board.style" dark class="items-center shadow-lg" @tab-click="setStyle"></tab-button>
-          <div class="flex items-center gap-1 bg-surface-1 rounded-control px-2 py-1 shadow-lg">
+          <!-- An example board like a page of the site, or as a workflow with arrows. Its tabs fill the toolbar's height, so the gap around the picked one is even -->
+          <tab-button v-if="board?.styles" :tabs="[{ key: 'manual', text: 'Manual' }, { key: 'workflow', text: 'Workflow' }]" :overridedefaultside="board.style" dark :class="['shadow-lg', { 'draft-pulse-teal': styleGlow }]" @tab-click="setStyle"></tab-button>
+          <div class="flex items-center gap-1 bg-surface-1 rounded px-2 py-1 shadow-lg">
             <button type="button" class="text-subtext hover:text-white p-2" :title="$t('Zoom out')" :aria-label="$t('Zoom out')" @click="flow.zoomOut({ duration: 150 })">
               <i class="fa-solid fa-minus"></i>
             </button>
@@ -477,9 +489,7 @@
 import '../../utils/chartsOnBoard';
 import { VueFlow, Panel, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
-import { MiniMap } from '@vue-flow/minimap';
 import '@vue-flow/core/dist/style.css';
-import '@vue-flow/minimap/dist/style.css';
 import Cookies from 'js-cookie';
 import { analyticsAt } from '../../utils/analyticsTabs';
 import { everyKind } from '../../utils/arrowPasses';
@@ -537,7 +547,7 @@ const cardEnd = end => (buildRow(end.side) === null ? end : { ...end, side: 'rig
 
 export default {
   name: 'DashboardPage',
-  components: { VueFlow, Panel, Background, MiniMap },
+  components: { VueFlow, Panel, Background },
   props: {
     cards: { type: Array, default: () => [] },
     arrows: { type: Array, default: () => [] },
@@ -551,7 +561,7 @@ export default {
     board: { type: Object, required: true },
     // The site's nav and saved-players strip hidden on this page (a cookie and the account setting)
     hideNav: { type: Boolean, default: false },
-    // The account's boards, [{ id, name }]
+    // The account's boards, [{ id, name }]; an example board has a section too
     boards: { type: Array, default: () => [] },
     // A board shared by link: nothing can be changed
     readonly: { type: Boolean, default: false },
@@ -595,6 +605,11 @@ export default {
         get fit() { return 16.384 / page.rem; },
         openPlayer: this.openPlayer,
         linkedPlayer: this.linkedPlayer,
+        // { game_type: 'hl', 'tl' or null for neither, games: { hl, tl } }; undefined until it's known
+        oldLeague: player => page.oldLeagues[`${player.blizz_id}-${player.region}`],
+        loadOldLeague: this.loadOldLeague,
+        startingTypes: this.startingTypes,
+        linkedTypes: this.linkedTypes,
         otherPlayer: this.otherPlayer,
         pickHero: this.pickHero,
         pickPage: this.pickPage,
@@ -747,6 +762,8 @@ export default {
     return {
       unit: UNIT,
       dropGroup: null,
+      // Hero and Team League games by player (block_old_league)
+      oldLeagues: {},
       // The board is at its first view: before that, cards in view are the wrong ones
       placed: false,
       // Every card measured, so the spacers can work out the gaps
@@ -823,6 +840,10 @@ export default {
       // Open where a board has some, until closed
       instructionsOpen: Cookies.get('dashboardinstructions') !== 'closed' && window.innerWidth >= 768,
       boardMenuOpen: false,
+      // The list of boards goes on past what shows
+      boardsBelow: false,
+      // The Manual/Workflow switch glows on a board just opened
+      styleGlow: false,
       // Requests out now: { params, polling }
       loads: {},
       // Global pages' cards that are loading (key => true)
@@ -1002,6 +1023,9 @@ export default {
     },
   },
   watch: {
+    boardMenuOpen() {
+      this.$nextTick(this.checkMoreBoards);
+    },
     // As they're picked: lining up can put others on a group too
     pickedKeys(keys) {
       const picked = keys.split(',').map(this.cardByKey).filter(Boolean);
@@ -1037,6 +1061,14 @@ export default {
     window.addEventListener('pagehide', this.saveSizes);
     this.readRem();
     window.addEventListener('resize', this.readRem);
+    // A reminder that there are two styles, but not to someone who just used the switch
+    if (this.board?.styles && !sessionStorage.getItem('dashboard-style-set')) {
+      this.styleGlow = true;
+      this.glowTimer = setTimeout(() => {
+        this.styleGlow = false;
+      }, 6400);
+    }
+    sessionStorage.removeItem('dashboard-style-set');
   },
   beforeUnmount() {
     Object.values(this.lookTimers).forEach(clearTimeout);
@@ -1046,8 +1078,13 @@ export default {
     window.removeEventListener('resize', this.readRem);
     useBoardWidth(false);
     clearTimeout(this.turnTimer);
+    clearTimeout(this.glowTimer);
   },
   methods: {
+    checkMoreBoards() {
+      const list = this.$refs.boardMenu;
+      this.boardsBelow = !!list && list.scrollHeight - list.scrollTop - list.clientHeight > 8;
+    },
     readRem() {
       this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     },
@@ -1747,14 +1784,16 @@ export default {
       }
     },
     // A view; the site dashboard's spots are areas ({ box }), shown whole on any screen
+    // An example board's part with the instructions beside it
+    withPanels({ x, y, width, height }) {
+      const panels = this.$refs.instructions ? Object.values(this.$refs.instructions.boxes).filter(box => box.top < y + height && box.bottom > y && box.right > x - 450 && box.left < x + width + 450) : [];
+      const left = Math.min(x, ...panels.map(box => box.left - 16));
+      const right = Math.max(x + width, ...panels.map(box => box.right + 16));
+      return { x: left, y, width: right - left, height };
+    },
     goTo(view, duration = 300) {
       if (view.box) {
-        // With the instructions beside it, on an example board
-        const { x, y, width, height } = view.box;
-        const panels = this.$refs.instructions ? Object.values(this.$refs.instructions.boxes).filter(box => box.top < y + height && box.bottom > y && box.right > x - 450 && box.left < x + width + 450) : [];
-        const left = Math.min(x, ...panels.map(box => box.left - 16));
-        const right = Math.max(x + width, ...panels.map(box => box.right + 16));
-        this.flow.fitBounds({ x: left, y, width: right - left, height }, { padding: 0, duration });
+        this.flow.fitBounds(this.withPanels(view.box), { padding: 0, duration });
         return;
       }
       this.flow.setViewport({ x: view.x, y: view.y, zoom: view.zoom }, { duration });
@@ -1979,6 +2018,7 @@ export default {
     // The site's board as one of the user's own, opening on the same views in their window
     setStyle(style) {
       if (style !== this.board.style) {
+        sessionStorage.setItem('dashboard-style-set', '1');
         window.location.href = '?board=' + this.board.styles[style];
       }
     },
@@ -1988,8 +2028,11 @@ export default {
         return;
       }
       const { width, height } = this.$refs.canvasBox.getBoundingClientRect();
-      const spots = this.spots.filter(spot => !spot.part).map(({ id, name, box }) => {
-        const zoom = Math.min(width / box.width, height / box.height, this.maxZoom);
+      // Clear of the buttons at the top and the bar at the bottom
+      const bars = 80;
+      const spots = this.spots.filter(spot => !spot.part).map(({ id, name, box: part }) => {
+        const box = this.withPanels(part);
+        const zoom = Math.min(width / box.width, (height - 2 * bars) / box.height, this.maxZoom);
         return { id, name, x: Math.round(width / 2 - (box.x + box.width / 2) * zoom), y: Math.round(height / 2 - (box.y + box.height / 2) * zoom), zoom: Math.round(zoom * 1000) / 1000 };
       });
       const { x, y, zoom } = spots[0];
@@ -2513,6 +2556,10 @@ export default {
       if (card?.card_type === 'block_combine') {
         return this.combineKinds(card, arrow);
       }
+      // From another top, only its player
+      if (card?.card_type === 'block_player_top' && this.picksSeveral(this.cardByKey(arrow?.source.key))) {
+        return ['player'];
+      }
       if (card?.card_type === 'group') {
         return [...new Set(this.cardsIn(card).flatMap(member => this.takes(this.cardTypes.cards[member.card_type])))];
       }
@@ -2608,7 +2655,9 @@ export default {
       if (this.picksSeveral(group)) {
         return [group];
       }
-      return this.cardList.filter(card => this.groupOf(card) === group);
+      const members = this.cardList.filter(card => this.groupOf(card) === group);
+      // A Starting League's game types are where a page top in the group starts, and the top passes on the ones picked
+      return members.some(card => card.card_type === 'block_player_top') ? members.filter(card => card.card_type !== 'block_old_league') : members;
     },
     // The cards on a background, by their titles as in a group; also the smaller backgrounds
     cardsOn(area) {
@@ -2649,6 +2698,30 @@ export default {
     // The player a top with none of its own shows
     linkedPlayer(card) {
       return this.playerSource({ ...card, content: { ...card.content, player: null } }, [card])?.content.player || null;
+    },
+    async loadOldLeague(player) {
+      const answer = await this.fetchShared('/api/v2/dashboard/old-league', { battletag: player.battletag, blizz_id: player.blizz_id, region: player.region }).catch(() => null);
+      this.oldLeagues[`${player.blizz_id}-${player.region}`] = answer || { game_type: null, games: {} };
+    },
+    // What a Starting League card passes on: { ready, types }
+    startingTypes(card) {
+      const player = this.linkedPlayer(card);
+      if (!player) {
+        return { ready: true, types: null };
+      }
+      const league = this.oldLeagues[`${player.blizz_id}-${player.region}`];
+      const { storm } = { ...this.cardTypes.items.block_old_league.content, ...card.content };
+      const types = [storm && 'sl', league?.game_type].filter(Boolean);
+      return { ready: !!league, types: league && types.length ? types : null };
+    },
+    // The game types a page top starts on: one picker's by its arrow, or a Starting League card's in a group with it
+    linkedTypes(card) {
+      const arrow = this.arrowsTo(card).find(({ pass }) => pass === 'game_type');
+      const from = arrow ? this.cardByKey(arrow.source.key) : this.groupsOf(card).flatMap(this.cardsIn).find(other => other.card_type === 'block_old_league');
+      if (!from) {
+        return null;
+      }
+      return from.card_type === 'block_old_league' ? this.startingTypes(from) : { ready: true, types: this.sentValue(arrow) ?? null };
     },
     // The player an Analytics card's group or arrow is about, when it isn't the viewer: Analytics is the viewer's own
     // games, which would pass for that player's
@@ -2703,8 +2776,10 @@ export default {
       return Object.keys(LISTS).filter(kind => this.mixCards(card).some(from => this.offers(this.cardTypes.cards[from.card_type], from).includes(kind)));
     },
     // An arrow that would bring a Combine or Mix its own rows back, through whatever it feeds
+    // A Starting League only takes the player, so its game types going back to the page top aren't a circle
     loops({ source, target }) {
-      if (!source.key || !target.key || ![source.key, target.key].some(key => ['block_combine', 'block_mix'].includes(this.cardByKey(key)?.card_type))) {
+      const startsTop = (from, to) => this.cardByKey(from)?.card_type === 'block_old_league' && this.cardByKey(to)?.card_type === 'block_player_top';
+      if (startsTop(source.key, target.key) || !source.key || !target.key || ![source.key, target.key].some(key => ['block_combine', 'block_mix'].includes(this.cardByKey(key)?.card_type))) {
         return false;
       }
       const found = new Set();
@@ -2717,7 +2792,7 @@ export default {
         if (!found.has(key)) {
           found.add(key);
           const card = this.cardByKey(key);
-          next.push(...this.arrowList.filter(arrow => arrow.pass && arrow.source.key === key && arrow.target.key).map(arrow => arrow.target.key),
+          next.push(...this.arrowList.filter(arrow => arrow.pass && arrow.source.key === key && arrow.target.key && !startsTop(key, arrow.target.key)).map(arrow => arrow.target.key),
             ...(card?.card_type === 'group' ? this.cardsIn(card).map(member => member.key) : []));
         }
       }
@@ -2770,9 +2845,6 @@ export default {
       const [group, card] = [this.cardByKey(arrow.source.key), this.cardByKey(arrow.target.key)];
       const kind = card && this.comparesKind(this.cardTypes.cards[card.card_type]);
       return kind && group?.card_type === 'group' ? this.groupValues(group).find(entry => entry.kind === kind)?.value || [] : [];
-    },
-    minimapColour(node) {
-      return node.data?.card && this.isArea(node.data.card) ? 'rgba(0, 139, 139, 0.25)' : '#008b8b';
     },
     // A card's filters with what its groups and arrows pass into it in place of its own: from the biggest group to the
     // smallest, whose picks win, then its own arrows. In each, an arrow from one card comes last, so it wins over a group's
@@ -3654,10 +3726,12 @@ export default {
 .dashboard-canvas .vue-flow__node.selected > div {
   outline: 2px solid #008b8b;
   outline-offset: 4px;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }
-.dashboard-minimap {
-  background: rgba(20, 24, 36, 0.9);
-  border-radius: 0.5rem;
+/* Cards, groups and backgrounds have a panel's corners */
+.dashboard-canvas .vue-flow__node-dashboard.selected > div,
+.dashboard-canvas .vue-flow__node.dashboard-group.selected > div,
+.dashboard-canvas .vue-flow__node.dashboard-background.selected > div {
+  border-radius: 1.75rem;
 }
 </style>

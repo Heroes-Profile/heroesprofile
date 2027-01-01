@@ -51,6 +51,7 @@
         :includeregion="true"
         :regionadvanced="true"
         :minimumseason="13"
+        :slrankminimumseason="slRankFirstSeason"
         :advancedfiltering="advancedfiltering"
         :excludetimeframes="true"
         :includetier="true"
@@ -359,6 +360,9 @@ import { timeAgo } from '../../../utils/formatGameDate';
 import Cookies from 'js-cookie';
 import globalPage from '../../../utils/globalPage';
 
+// The uploader's rank reader came out during season 34, so older seasons have no SL Rank board
+const SL_RANK_FIRST_SEASON = 34;
+
 export default {
   name: 'GlobalLeaderboard',
   mixins: [globalPage],
@@ -448,6 +452,9 @@ export default {
     document.removeEventListener('click', this.handleClickOutside);
   },
   computed: {
+    slRankFirstSeason() {
+      return SL_RANK_FIRST_SEASON;
+    },
     // leaderboard_rating_calculation.png in English; leaderboard_rating_calculation.ko.png and so on in other languages.
     // Hero, Role and Map boards have their own (leaderboard_rating_calculation_hero.png...)
     formulaImage() {
@@ -615,10 +622,17 @@ export default {
       if(this.urlparameters){
         this.setURLParameters();
       }
+      this.keepSlRankSeason();
 
       // Same first map the Map dropdown opens on
       if(this.leaderboardtype == 'Map' && !this.map){
         this.map = this.filters.game_maps[0]?.code ?? null;
+      }
+    },
+    // Older seasons have no SL Rank board: open the current one
+    keepSlRankSeason() {
+      if(this.leaderboardtype == 'SL Rank' && this.season < SL_RANK_FIRST_SEASON){
+        this.season = this.defaultseason;
       }
     },
     reload() {
@@ -701,6 +715,7 @@ export default {
         const fallbackseason = previoustype == "Match Prediction" ? this.defaultseason : this.season;
         this.season = filteredData.single["Season"] ? filteredData.single["Season"] : fallbackseason;
       }
+      this.keepSlRankSeason();
 
       this.region = filteredData.multi.Regions?.length ? [...Array.from(filteredData.multi.Regions)] : null;
       this.tierrank = filteredData.single["HP Rank"] ? filteredData.single["HP Rank"]  : null;

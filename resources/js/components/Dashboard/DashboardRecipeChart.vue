@@ -18,13 +18,29 @@
       <table class="w-full border-separate border-spacing-0.5 text-sm">
         <thead>
           <tr>
-            <th class="py-1 px-2 text-left text-subtext font-medium">{{ titleOf(drawn.value) }}</th>
+            <th :colspan="heroSeasons && totals ? 2 : 1" class="py-1 px-2 text-left text-subtext font-medium">{{ titleOf(drawn.value) }}</th>
+            <th :colspan="across.length" class="py-1 px-2 text-center text-subtext font-medium">{{ $t(options.groups[second].title) }}</th>
+          </tr>
+          <tr v-if="heroSeasons">
+            <th
+              v-for="column in sortColumns"
+              :key="column.key"
+              :class="['py-1 px-2 font-medium cursor-pointer', column.key === 'name' ? 'text-left' : 'text-center', sortKey === column.key ? 'bg-teal text-white' : (column.key === 'name' ? 'text-subtext' : '')]"
+              tabindex="0"
+              @click="sortTable(column.key)"
+              @keydown.enter.prevent="sortTable(column.key)"
+              @keydown.space.prevent="sortTable(column.key)"
+            >{{ column.label }}<sort-indicator :column="column.key" :sort-key="sortKey" :sort-dir="sortDir"></sort-indicator></th>
+          </tr>
+          <tr v-else>
+            <th class="py-1 px-2 text-left text-subtext font-medium">{{ $t(options.groups[first].title) }}</th>
             <th v-for="column in across" :key="column.key" class="py-1 px-2 text-center font-medium">{{ column.label }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="line in along" :key="line.key">
+          <tr v-for="line in lines" :key="line.key">
             <th class="py-1 px-2 text-left font-medium whitespace-nowrap">{{ line.label }}</th>
+            <td v-if="heroSeasons && totals" class="py-1.5 px-2 text-center tabular-nums whitespace-nowrap">{{ line.games.toLocaleString('en-US') }}</td>
             <td
               v-for="column in across"
               :key="column.key"
@@ -42,14 +58,17 @@
       v-else
       :type="display === 'bars' ? 'bar' : 'line'"
       :horizontal="horizontal"
-      :labels="along.map(item => item.label)"
-      :series="series"
+      :labels="byGame ? gameLines.times : along.map(item => item.label)"
+      :series="byGame ? gameLines.series : series"
+      :by-game="byGame"
       :title="drawnValues.length > 1 ? '' : titleOf(drawn.value)"
       :format="formatOf(drawn.value)"
       :y2-format="right.length ? formatOf(right[0]) : 'number'"
       :y-label="right.length ? titleOf(drawn.value) : ''"
       :y2-label="right.length ? titleOf(right[0]) : ''"
       :reference="reference"
+      :span-gaps="!gaps"
+      :from-zero="display === 'bars' || !drawnValues.every(key => statOf(key) === 'mmr')"
       :reference-label="reference === null ? '' : (recipe.line ? titleOf(recipe.line) + ': ' : '') + valueText(reference)"
       :pickable="passing"
       @pick="pickMark"
@@ -62,7 +81,7 @@
 
 <script>
 import { formatValue } from '../Charts/MultiSeriesChart.vue';
-import { chartColumns, columnFormat, columnTitle, compareKeys, compareName, gamesKey, statOf } from '../../utils/recipes';
+import { chartColumns, columnFormat, columnTitle, compareKeys, compareName, gamePlayed, gamesKey, gameTimes, statOf } from '../../utils/recipes';
 
 // In this order neighbours stay apart for colour-blind readers too. More series than colours aren't drawn
 const COLORS = ['teal', 'yellow', 'purple', 'red', 'blue', 'green'];
@@ -89,16 +108,23 @@ export default {
     labelOf: { type: Function, required: true },
     // row => a picture for its point, or null
     imageOf: { type: Function, required: true },
+    // Season ids a line has a place for, without games too
+    seasons: { type: Array, default: () => [] },
     passing: { type: Boolean, default: false },
     picked: { type: Number, default: null },
   },
   emits: ['pick'],
+  data() {
+    return { sortKey: 'name', sortDir: 'asc' };
+  },
   computed: {
     drawn() {
       return chartColumns(this.recipe, this.data.columns);
     },
     drawnValues() {
-      return !this.second && this.recipe.values?.length ? this.recipe.values : [this.drawn.value];
+      // A recipe's own can be gone from its answer, while a changed one loads
+      const values = (!this.second && this.recipe.values || []).filter(key => this.data.columns.includes(key));
+      return values.length ? values : [this.drawn.value];
     },
     right() {
       return (!this.second && this.recipe.right) || [];
@@ -112,9 +138,16 @@ export default {
       const key = `other_${this.drawn.value}`;
       return !this.second && this.data.columns.includes(key) ? key : null;
     },
+    // A line over seasons stops at one without games
+    gaps() {
+      return this.display === 'lines' && this.first === 'season' && this.seasons.length > 0;
+    },
     // The grouping along the chart (a heatmap's rows): for lines the one with an order of its own, else the first
     first() {
       const { groups } = this.data;
+      if (this.display === 'lines' && groups.includes('game')) {
+        return 'game';
+      }
       return (this.display === 'lines' && groups.find(group => this.options.groups[group].ordered)) || groups[0];
     },
     // The one in colours (a heatmap's columns)
@@ -122,7 +155,44 @@ export default {
       return this.data.groups.find(group => group !== this.first) || null;
     },
     along() {
-      return this.values(this.first);
+      const found = this.values(this.first);
+      if (!this.gaps) {
+        return found;
+      }
+      const empty = this.seasons.filter(id => !found.some(item => item.key === String(id)))
+        .map(id => ({ key: String(id), label: this.labelOf({ keys: { season: id } }, 'season'), games: 0 }));
+      return [...found, ...empty].sort((a, b) => compareKeys('season', a.key, b.key));
+    },
+    // A player's heroes by season: every hero, sorted by a click on a column
+    heroSeasons() {
+      return this.display === 'heatmap' && this.first === 'hero' && this.second === 'season' && !!this.name;
+    },
+    // Their games add up only when no season was left out for having too few
+    totals() {
+      return this.counted && Number(this.recipe.min_games ?? this.options.min_games.player.default) <= 1;
+    },
+    sortColumns() {
+      return [
+        { key: 'name', label: this.$t(this.options.groups[this.first].title) },
+        ...(this.totals ? [{ key: 'games', label: this.$t('Games') }] : []),
+        ...this.across,
+      ];
+    },
+    lines() {
+      if (!this.heroSeasons) {
+        return this.along;
+      }
+      const up = this.sortDir === 'asc' ? 1 : -1;
+      const byName = (a, b) => a.label.localeCompare(b.label);
+      if (this.sortKey === 'name') {
+        return [...this.along].sort((a, b) => up * byName(a, b));
+      }
+      const column = this.across.find(item => item.key === this.sortKey);
+      const valueOf = line => (column ? this.cell(line, column)?.value ?? null : line.games);
+      // Seasons they didn't play the hero go last either way
+      return this.along.map(line => ({ line, value: valueOf(line) }))
+        .sort((a, b) => (a.value === null) - (b.value === null) || up * (a.value - b.value) || byName(a.line, b.line))
+        .map(item => item.line);
     },
     allAcross() {
       return this.second ? this.values(this.second) : [];
@@ -145,17 +215,17 @@ export default {
       if (this.other) {
         const cells = this.along.map(line => this.cell(line, null));
         return [
-          { label: this.name || this.$t('These games'), color: COLORS[0], data: cells.map(cell => cell.value), n: cells.map(cell => cell.games) },
-          { label: compareName(this.$t, this.recipe.compare), color: COLORS[1], data: cells.map(cell => cell.other), n: cells.map(cell => cell.otherGames) },
+          { label: this.name || this.$t('These games'), color: COLORS[0], data: cells.map(cell => cell?.value ?? null), n: cells.map(cell => cell?.games ?? null) },
+          { label: compareName(this.$t, this.recipe.compare), color: COLORS[1], data: cells.map(cell => cell?.other ?? null), n: cells.map(cell => cell?.otherGames ?? null) },
         ];
       }
       if (this.drawnValues.length > 1) {
-        const rows = this.along.map(line => this.data.rows[this.cell(line, null).index]);
+        const rows = this.along.map(line => this.data.rows[this.cell(line, null)?.index]);
         return this.drawnValues.map((key, index) => ({
           label: this.titleOf(key),
           color: COLORS[index],
-          data: rows.map(row => row.values[key]),
-          n: rows.map(row => this.gamesOf(row, key)),
+          data: rows.map(row => row?.values[key] ?? null),
+          n: rows.map(row => row && this.gamesOf(row, key)),
           ...(this.display === 'lines' && this.options.columns[key]?.flat ? { dashed: true } : {}),
           ...(this.right.includes(key) ? { axis: 'right' } : {}),
         }));
@@ -166,9 +236,37 @@ export default {
           label: column ? column.label : this.titleOf(this.drawn.value),
           color: COLORS[index],
           data: cells.map(cell => cell?.value ?? null),
-          ...(this.statOf(this.drawn.value) === 'games' ? {} : { n: cells.map(cell => cell?.games ?? null) }),
+          // The bar the recipe picks out
+          ...(this.display === 'bars' && !this.second && this.recipe.highlight != null ? { colors: this.along.map(line => (line.key === String(this.recipe.highlight) ? 'yellow' : COLORS[index])) } : {}),
+          ...(['games', 'distinct_games'].includes(this.statOf(this.drawn.value)) ? {} : { n: cells.map(cell => cell?.games ?? null) }),
         };
       });
+    },
+    // A line through every game
+    byGame() {
+      return this.display === 'lines' && this.first === 'game';
+    },
+    // Each line's games in the order their MMR was worked out, and all of them in one row by when they were played: only
+    // the games there are, not the days between them. times: when each place in the row was
+    gameLines() {
+      const rows = this.data.rows.map((row, index) => ({ row, index, key: row.keys.game })).sort((a, b) => (a.key < b.key ? -1 : 1));
+      const line = (key, games) => {
+        const times = gameTimes(games.map(({ row }) => Date.parse(`${gamePlayed(row.keys.game).replace(' ', 'T')}Z`)));
+        return {
+          rows: games.map(({ index }) => index),
+          data: games.map(({ row }, at) => ({ time: times[at], y: row.values[key] ?? null, played: gamePlayed(row.keys.game) })),
+        };
+      };
+      const series = this.second
+        ? this.across.map((column, index) => ({ label: column.label, color: COLORS[index], ...line(this.drawn.value, rows.filter(({ row }) => this.keyOf(row, this.second) === column.key)) }))
+        : this.drawnValues.map((key, index) => ({ label: this.titleOf(key), color: COLORS[index], ...line(key, rows), ...(this.right.includes(key) ? { axis: 'right' } : {}) }));
+      // Several numbers are of the same games
+      const row = (this.second ? series.flatMap(({ data }) => data) : series[0].data).slice().sort((a, b) => a.time - b.time);
+      const places = new Map(row.map((point, x) => [point, x]));
+      return {
+        times: row.map(({ time }) => time),
+        series: series.map(each => ({ ...each, data: each.data.map((point, at) => ({ x: this.second ? places.get(point) : at, y: point.y, played: point.played })) })),
+      };
     },
     horizontal() {
       return this.display === 'bars' && !this.recipe.line && !this.right.length && !this.options.groups[this.first].ordered && this.along.length > MAX_ACROSS;
@@ -198,6 +296,12 @@ export default {
     },
   },
   methods: {
+    sortTable(key) {
+      const first = key === 'name' ? 'asc' : 'desc';
+      const other = first === 'asc' ? 'desc' : 'asc';
+      this.sortDir = this.sortKey === key && this.sortDir === first ? other : first;
+      this.sortKey = key;
+    },
     // The stat a column is: a Mix's go by its cards' letters, and Only in's by its step
     statOf(key) {
       return this.options.columns[key]?.base ?? statOf(key);
@@ -236,14 +340,27 @@ export default {
       return columnTitle(this.$t, this.options, key, this.recipe.compare);
     },
     formatOf(key) {
-      return ['games', 'other_games', 'win_chance_games'].includes(this.statOf(key)) ? 'count' : FORMATS[columnFormat(this.options, key)] || 'number';
+      return ['games', 'other_games', 'win_chance_games', 'distinct_games', 'other_distinct_games', 'mmr'].includes(this.statOf(key)) ? 'count' : FORMATS[columnFormat(this.options, key)] || 'number';
     },
     valueText(value) {
       return formatValue(value, this.formatOf(this.drawn.value));
     },
     cellTitle(line, column) {
       const cell = this.cell(line, column);
-      return `${line.label} · ${column.label}: ` + (cell ? this.valueText(cell.value) + (cell.games === null ? '' : ` (${this.$t(':count games', { count: cell.games.toLocaleString('en-US') })})`) : this.$t('No data'));
+      const { value } = this.drawn;
+      const facing = ['team_setup', 'party_size'].includes(this.first) && ['enemy_setup', 'enemy_party'].includes(this.second);
+      const names = { team: line.label, enemy: column.label };
+      const of = facing ? this.$t(':team against :enemy', names) : `${line.label} · ${column.label}`;
+      if (!cell || cell.value === null) {
+        return `${of}: ${this.$t('No data')}`;
+      }
+      // A game is in games once for each of its players, so by itself where that's known
+      const games = this.data.rows[cell.index].values[gamesKey(value)?.replace(/games$/, 'distinct_games')] ?? cell.games;
+      const only = this.options.columns[value]?.only;
+      const text = facing && this.statOf(value) === 'win_rate'
+        ? (only ? `${only}: ` : '') + this.$t(':team wins :value', { ...names, value: this.valueText(cell.value) })
+        : `${this.titleOf(value)} ${this.valueText(cell.value)}`;
+      return `${of}: ${text}` + (games === null ? '' : ` (${this.$t(':count games', { count: games.toLocaleString('en-US') })})`);
     },
     // Above the reference teal, below it red, fading to the card's grey at it; without one, more is a stronger teal
     heat(cell) {
@@ -256,6 +373,10 @@ export default {
       return { backgroundImage: `linear-gradient(${colour}, ${colour})` };
     },
     pickMark({ index, series }) {
+      if (this.byGame) {
+        this.$emit('pick', this.gameLines.series[series].rows[index]);
+        return;
+      }
       const cell = this.cell(this.along[index], this.second ? this.across[series] : null);
       if (cell) {
         this.$emit('pick', cell.index);

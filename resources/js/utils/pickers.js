@@ -5,10 +5,10 @@ export const LIST_PICKERS = {
   block_role: { key: 'roles', pass: 'role', text: 'Roles' },
 };
 
-// Whether something is picked in it (DashboardPickerInput), for the board's instructions. Of the global pages' tops, only an NGS team's
+// Whether something is picked in it (DashboardPickerInput), for the board's instructions. Of the global pages' tops, only an NGS team's and its scouting report's
 export function isPicker(card) {
   if (card.card_type === 'block_global_top') {
-    return card.content?.page === 'esports_team' && [null, 'NGS'].includes(new URLSearchParams(card.content.query || '').get('esport'));
+    return card.content?.page === 'ngs_scouting_report' || card.content?.page === 'esports_team' && [null, 'NGS'].includes(new URLSearchParams(card.content.query || '').get('esport'));
   }
   return ['block_hero', 'block_player', 'block_player_top', 'block_timeframe'].includes(card.card_type) || !!LIST_PICKERS[card.card_type];
 }

@@ -226,6 +226,9 @@ export default {
       return recipeShownAs(this.dashboardCanvas.cardTypes.recipes, recipeGroups(this.recipe), this.recipeColumns, this.recipe.show);
     },
     recipeRows() {
+      if (this.recipe.score) {
+        return BUILDS;
+      }
       const tops = this.recipe.steps.filter(step => step.do === 'keep' && step.how === 'top').map(step => Number(step.count));
       if (this.recipe.steps.some(step => step.do === 'each_level')) {
         return 1;

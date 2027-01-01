@@ -7,9 +7,9 @@ import { answeredShares, boardOf, cardProblem, openAsOwner, readCards, settled, 
  * the site answered with. BOARDS=<regex> limits the run to matching boards.
  */
 const BOARDS = [
-    'manual', 'workflow', 'link-cards', 'worst-map', 'hero-on-map', 'patch-changes', 'build-lab', 'rank-gap', 'fair-matchmaking', 'worth-learning', 'climb-tracker',
-    'scout-team', 'tonight', 'costing-games', 'good-on-hero', 'ngs-scouting', 'rivals', 'duo',
-].flatMap(board => (['manual', 'workflow'].includes(board) ? [board] : [board, `${board}-manual`]))
+    'manual', 'workflow', 'link-cards', 'bad-map-analysis', 'hero-on-map', 'patch-changes', 'build-lab', 'rank-gap', 'fair-matchmaking', 'worth-learning', 'mmr-rank-overview',
+    'scout-team', 'tonight', 'player-hero-loss-review', 'hero-skill-review', 'ngs-scouting', 'rivals', 'duo',
+].flatMap(board => (['manual', 'workflow', 'link-cards'].includes(board) ? [board] : [board, `${board}-manual`]))
     .filter(board => !process.env.BOARDS || new RegExp(process.env.BOARDS).test(board));
 
 // The two with the whole site on them have about fifty pages: in parts, so they run side by side
@@ -132,7 +132,7 @@ for (const board of BOARDS.filter(board => !['manual', 'workflow'].includes(boar
 }
 
 // Its spacers: every row starts as far under the one above as its spacer is tall, however long the lists came out
-for (const board of ['patch-changes-manual', 'build-lab-manual', 'scout-team-manual', 'rivals-manual', 'good-on-hero-manual']) {
+for (const board of ['ngs-scouting', 'ngs-scouting-manual', 'patch-changes-manual', 'build-lab-manual', 'scout-team-manual', 'rivals-manual', 'hero-skill-review-manual', 'duo', 'build-lab', 'hero-skill-review', 'fair-matchmaking', 'scout-team', 'patch-changes', 'bad-map-analysis']) {
     test(`dashboard spacers: ${board}`, async ({ page }) => {
         await page.setViewportSize({ width: 2560, height: 2400 });
         await preparePage(page);

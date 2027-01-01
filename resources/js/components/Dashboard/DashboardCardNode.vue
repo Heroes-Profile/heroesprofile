@@ -54,7 +54,7 @@
           <button v-if="type" type="button" class="text-subtext hover:text-white p-2" :title="$t('Card settings')" :aria-label="$t('Card settings')" :disabled="canvas.saving" @click="canvas.openSettings(card.card_type, card)">
             <i class="fa-solid fa-sliders"></i>
           </button>
-          <button v-if="type && type.kind === 'recipe' && !waitingFor.length && !nothing.length" type="button" class="link-more p-2" :disabled="canvas.saving" @click="changeSteps">{{ $t('Change steps') }}</button>
+          <button v-if="type && type.kind === 'recipe' && !card.filters.recipe?.score && !waitingFor.length && !nothing.length" type="button" class="link-more p-2" :disabled="canvas.saving" @click="changeSteps">{{ $t('Change steps') }}</button>
           <button type="button" :class="['p-2 hover:text-white', lookOpen ? 'text-white' : 'text-subtext']" :title="$t('Look and loading')" :aria-label="$t('Look and loading')" @click="lookOpen = !lookOpen">
             <i class="fa-solid fa-circle-half-stroke"></i>
           </button>
@@ -68,7 +68,7 @@
     <!-- Too small to read, or out of view: its title on an outline of the same size -->
     <div
       v-if="outlined"
-      class="flex items-center justify-center overflow-hidden rounded-lg border-surface-3 bg-surface-1 text-center text-white font-semibold leading-tight"
+      class="flex items-center justify-center overflow-hidden rounded-panel border-surface-3 bg-surface-1 text-center text-white font-semibold leading-tight"
       :style="{ width: size.width + 'px', height: size.height + 'px', opacity: card.opacity / 100, borderWidth: 'calc(1px / var(--dashboard-zoom))', fontSize: `min(calc(14px / var(--dashboard-zoom)), ${titleSize}px)` }"
     >{{ canvas.cardTitle(card) }}</div>
     <!-- zoom, not a transform: the card's measured height shrinks with it. In Customize the card is only something to move:

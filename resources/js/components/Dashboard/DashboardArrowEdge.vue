@@ -93,7 +93,7 @@
         <template #trigger>
           <span ref="words" class="flex items-center gap-2 bg-surface-1 rounded-control px-2 py-1 text-sm whitespace-nowrap cursor-pointer">
             <span v-if="arrow.label">{{ arrow.label }}</span>
-            <span class="text-xs font-semibold text-white bg-red rounded px-1.5">{{ $t('Invalid connection') }}</span>
+            <span class="text-xs font-semibold text-white bg-red rounded-[0.25rem] px-1.5">{{ $t('Invalid connection') }}</span>
           </span>
         </template>
         <span class="block text-white">{{ problem }}</span>
@@ -112,14 +112,14 @@
         <template #trigger>
           <span ref="words" class="flex items-center gap-2 bg-surface-1 rounded-control px-2 py-1 text-sm whitespace-nowrap cursor-pointer" :style="{ color: colour }">
             <span v-if="arrow.label">{{ arrow.label }}</span>
-            <span class="text-xs font-semibold text-white bg-teal rounded px-1.5">{{ passText }}</span>
+            <span class="text-xs font-semibold text-white bg-teal rounded-[0.25rem] px-1.5">{{ passText }}</span>
           </span>
         </template>
         <span class="font-semibold text-white whitespace-nowrap">{{ words }}</span>
       </icon-with-hover>
       <span v-else-if="arrow.label || arrow.pass" ref="words" @click="canvas.pickArrow(arrow)" :class="canvas.editing ? 'cursor-pointer' : ''" class="flex items-center gap-2 bg-surface-1 rounded-control px-2 py-1 text-sm whitespace-nowrap" :style="{ color: colour }">
         <span v-if="arrow.label">{{ arrow.label }}</span>
-        <span v-if="arrow.pass" class="text-xs font-semibold text-white bg-teal rounded px-1.5">{{ passText }}</span>
+        <span v-if="arrow.pass" class="text-xs font-semibold text-white bg-teal rounded-[0.25rem] px-1.5">{{ passText }}</span>
       </span>
     </div>
   </EdgeLabelRenderer>

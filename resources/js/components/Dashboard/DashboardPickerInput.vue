@@ -12,6 +12,7 @@
     <multi-select-filter v-if="kind === 'block_player_top'" v-bind="listProps" @input-changed="pickFromList($event.value)" @dropdown-opened="listOpen = true" @dropdown-closed="listOpen = false; saveList()"></multi-select-filter>
   </div>
   <dashboard-timeframes v-else-if="kind === 'block_timeframe'" :timeframe="content.timeframe" :type="content.timeframe_type" :hidelabel="true" :on-close="true" @change="set($event)"></dashboard-timeframes>
+  <dashboard-scouting-picker v-else-if="kind === 'block_global_top' && content.page === 'ngs_scouting_report'" class="w-full" :stacked="true" :query="content.query || ''" @pick="set($event)"></dashboard-scouting-picker>
   <dashboard-team-picker v-else-if="kind === 'block_global_top'" :key="content.query" class="!w-full !my-0" :season="query.get('season')" :team="query.get('team') || ''" @pick="set($event)"></dashboard-team-picker>
   <multi-select-filter v-else-if="list" v-bind="listProps" @input-changed="pickFromList($event.value)" @dropdown-opened="listOpen = true" @dropdown-closed="listOpen = false; saveList()"></multi-select-filter>
 </template>
@@ -56,7 +57,8 @@ export default {
       return LIST_PICKERS[this.kind === 'block_player_top' ? 'block_game_type' : this.kind] || null;
     },
     picked() {
-      return this.content[this.list.key] || (this.kind === 'block_player_top' ? this.dashboardPageDefaults.player_game_types : null) || [];
+      const linked = this.kind === 'block_player_top' && !this.content.game_type && this.dashboardCanvas.linkedTypes(this.card)?.types;
+      return linked || this.content[this.list.key] || (this.kind === 'block_player_top' ? this.dashboardPageDefaults.player_game_types : null) || [];
     },
     listProps() {
       const values = {

@@ -38,7 +38,8 @@ class DashboardRecipesTest extends FeatureTestCase
         parent::setUp();
         if (self::$rows === null) {
             self::$rows = AnalyticalDb::rows('SELECT replay_id, team, blizz_id, region, game_type, game_map, game_version_id, season, hero, role, league_tier, hero_level_bucket,
-                stack_size, team_stack_value, enemy_stack_value, player_match_quality, winner, is_complete, is_duplicate, has_banned, mirror, has_scores, has_talents, '.implode(', ', self::LEVEL_COLUMNS).' FROM hp.games WHERE game_type != 0')
+                stack_size, team_stack_value, enemy_stack_value, player_match_quality, winner, is_complete, is_duplicate, has_banned, mirror, has_scores, has_talents,
+                40 * player_conservative_rating - player_change AS mmr_before, '.implode(', ', self::LEVEL_COLUMNS).' FROM hp.games WHERE game_type != 0')
                 ->map(fn ($row) => $row->toArray())->all();
         }
     }
@@ -100,6 +101,9 @@ class DashboardRecipesTest extends FeatureTestCase
             $this->assertNumbers($mine[$key], $row['values'], '', $what);
             if (isset($row['values']['evenness'])) {
                 $this->assertEqualsWithDelta(100 * $mine[$key]->whereNotNull('player_match_quality')->avg('player_match_quality'), $row['values']['evenness'], 0.0051, "$what: evenness");
+            }
+            if (isset($row['values']['distinct_games'])) {
+                $this->assertSame($mine[$key]->unique('replay_id')->count(), (int) $row['values']['distinct_games'], "$what: distinct games");
             }
             if (isset($row['values']['share_first'])) {
                 $first = explode(' / ', $key)[0];
@@ -223,12 +227,35 @@ class DashboardRecipesTest extends FeatureTestCase
             $group === 'party_size' => max(1, (int) $row['stack_size']),
             $group === 'team_setup' => (int) $row['team_stack_value'],
             $group === 'enemy_setup' => (int) $row['enemy_stack_value'],
+            $group === 'setup_matchup' => max((int) $row['team_stack_value'], (int) $row['enemy_stack_value']) * 100000 + min((int) $row['team_stack_value'], (int) $row['enemy_stack_value']),
+            $group === 'team_mmr_gap' => $this->mmrGap($row),
             // The biggest party's digit is the first that isn't 0, fives first
             $group === 'enemy_party' => 5 - strspn($row['enemy_stack_value'], '0'),
             $group === 'evenness' => $row['player_match_quality'] === null ? '' : ($row['player_match_quality'] < 0.5 ? 1 : ($row['player_match_quality'] < 0.7 ? 2 : 3)),
             $group === 'build' => implode('-', array_map(fn ($level) => (int) $row[$level], self::LEVEL_COLUMNS)),
             str_starts_with($group, 'talent_') => (int) $row[self::LEVEL_COLUMNS[array_search((int) substr($group, 7), [1, 4, 7, 10, 13, 16, 20], true)]],
         }, $groups));
+    }
+
+    /** The team's average MMR before the game less the other team's, as its band; '' without everyone's */
+    private function mmrGap(array $row): int|string
+    {
+        static $games = null;
+        $games ??= collect(self::$rows)->where('mmr_before', '!==', null)->groupBy('replay_id');
+        $players = $games[$row['replay_id']] ?? collect();
+        if ($players->count() !== 10) {
+            return '';
+        }
+        [$own, $other] = $players->partition(fn ($player) => (int) $player['team'] === (int) $row['team']);
+        $gap = $own->avg('mmr_before') - $other->avg('mmr_before');
+
+        return match (true) {
+            $gap < -300 => 1,
+            $gap < -100 => 2,
+            $gap <= 100 => 3,
+            $gap <= 300 => 4,
+            default => 5,
+        };
     }
 
     /** The same for a row of the answer, by the names it shows */
