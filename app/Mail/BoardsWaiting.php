@@ -13,16 +13,16 @@ class BoardsWaiting extends Mailable
 
     /**
      * @param  array<int, string>  $waiting  names of boards sent for approval
-     * @param  array<int, string>  $shared  names of shared boards flagged or reported
+     * @param  array<int, string>  $flagged  names of shared boards flagged or reported, and published ones reported
      */
     public function __construct(
         public array $waiting,
-        public array $shared,
+        public array $flagged,
     ) {}
 
     public function build()
     {
-        $count = count($this->waiting) + count($this->shared);
+        $count = count($this->waiting) + count($this->flagged);
 
         return $this->subject($count.($count === 1 ? ' dashboard board' : ' dashboard boards').' to look at')
             ->view('emails.boards-waiting');

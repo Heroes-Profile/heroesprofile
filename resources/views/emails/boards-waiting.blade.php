@@ -7,10 +7,10 @@
 @endforeach
 </ul>
 @endif
-@if ($shared)
-<p>Shared boards flagged or reported:</p>
+@if ($flagged)
+<p>Shared or published boards flagged or reported:</p>
 <ul>
-@foreach ($shared as $name)
+@foreach ($flagged as $name)
   <li>{{ $name }}</li>
 @endforeach
 </ul>

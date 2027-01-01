@@ -37,7 +37,7 @@ class BattlenetDashboardBoard extends Model
     {
         return self::whereNotNull('share_token')
             ->where(fn ($query) => $query->whereIn('share_state', ['flagged', 'reported'])
-                ->orWhereIn('board_id', BattlenetDashboardReport::whereNull('resolved_at')->pluck('board_id')->unique()))
+                ->orWhereIn('board_id', BattlenetDashboardReport::open(published: false)->pluck('board_id')->unique()))
             ->whereNotIn('battlenet_accounts_id', BattlenetDashboardAccount::bannedIds());
     }
 

@@ -12,6 +12,7 @@ use App\Notifications\Api\AccountReinstated;
 use App\Notifications\Api\AccountSuspended;
 use App\Notifications\Api\AccountTerminated;
 use App\Notifications\Api\AccountWarned;
+use App\Services\BoardChecker;
 use App\Support\PublishedBoard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -286,6 +287,14 @@ class ApiAdminConsoleTest extends FeatureTestCase
         $this->get("/Dashboard/Boards/{$board->published_id}/waiting")->assertOk()->assertSee('First');
         $this->get("/Dashboard/Boards/{$board->published_id}")->assertNotFound();
 
+        $this->mock(BoardChecker::class)->makePartial()->shouldReceive('ask')->andReturn(['allowed' => true, 'summary' => 'Fine', 'problems' => []], null);
+        $checked = $this->postJson("$url/check")->assertOk()->json('boards');
+        $this->assertSame('Fine', collect($checked)->firstWhere('id', $board->published_id)['check']['summary']);
+
+        // No answer keeps the last one
+        $this->postJson("$url/check")->assertStatus(503);
+        $this->assertSame('Fine', $board->refresh()->waiting_check['summary']);
+
         // Another version was sent after the list was loaded
         $this->postJson("$url/approve", ['waiting_at' => '2020-01-01 00:00:00'])->assertStatus(409);
         $this->postJson("$url/approve", ['waiting_at' => $waitingAt()])->assertOk();
@@ -299,6 +308,13 @@ class ApiAdminConsoleTest extends FeatureTestCase
         $this->postJson("$url/reject", ['waiting_at' => $waitingAt(), 'reason' => 'Rude'])->assertOk();
         $this->assertSame(['First', 'Rude'], [$board->refresh()->live['name'], $board->state()['rejected_reason']]);
         $this->assertNotContains($board->published_id, $this->getJson('/api/v1/admin/boards')->json('boards.*.id'));
+
+        // Hidden by reports: an admin can open it, and put it back
+        $board->forceFill(['reported_at' => now()])->save();
+        $this->get("/Dashboard/Boards/{$board->published_id}")->assertOk();
+        $this->assertTrue($this->getJson('/api/v1/admin/boards')->json('live.0.hidden'));
+        $this->postJson("$url/keep")->assertOk();
+        $this->assertNull($board->refresh()->reported_at);
 
         $this->postJson("$url/remove", ['reason' => 'Spam'])->assertOk();
         $this->assertSame([null, 'Spam'], [$board->refresh()->live, $board->state()['rejected_reason']]);

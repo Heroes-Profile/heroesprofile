@@ -1,11 +1,11 @@
 FROM php:8.4-apache
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y git zip unzip
+RUN apt-get update && apt-get install -y git zip unzip libpng-dev libfreetype6-dev fonts-dejavu-core
 RUN curl -L https://deb.nodesource.com/nsolid_setup_deb.sh | bash -s -- 22 && apt-get install nodejs -y
 
-# Install PHP extensions (bcmath required by google/cloud-tasks)
-RUN docker-php-ext-install pdo_mysql bcmath opcache
+# Install PHP extensions (bcmath required by google/cloud-tasks; gd and the font above draw a dashboard board for its automatic check)
+RUN docker-php-ext-configure gd --with-freetype && docker-php-ext-install pdo_mysql bcmath opcache gd
 
 # Compiled PHP kept in memory between requests. The code never changes inside a deployed container, so files
 # aren't re-checked. 64M is plenty for the code and keeps prod's memory headroom (it has hit its 2 GiB limit)

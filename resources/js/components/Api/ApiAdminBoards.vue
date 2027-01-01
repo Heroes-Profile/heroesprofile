@@ -1,7 +1,7 @@
 <template>
   <api-admin-card :title="$t('Dashboard Boards')" storage-key="boards" tight>
     <p class="text-sm text-gray-medium mb-4">
-      {{ $t('Boards sent for approval, oldest first. Opening one shows it as its viewers will see it. Copy for Claude copies everything on a board as text, with what to check, to paste into a chat.') }}
+      {{ $t('Boards sent for approval, oldest first. Opening one shows it as its viewers will see it. Claude reads each one and looks at it as a picture when it\'s sent; Ask Claude does it again. Copy for Claude copies everything on a board as text, with what to check, to paste into a chat.') }}
     </p>
 
     <div v-if="error" class="bg-red p-3 mb-4 text-sm">{{ error }}</div>
@@ -16,6 +16,7 @@
             <th class="py-2 px-3 text-left">{{ $t('Owner') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Tags') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Players kept') }}</th>
+            <th class="py-2 px-3 text-left">{{ $t('Automatic check') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Sent') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Actions') }}</th>
           </tr>
@@ -29,6 +30,15 @@
             <td class="py-2 px-3">{{ board.owner }}</td>
             <td class="py-2 px-3">{{ board.tags.map(tag => $t(tag)).join(', ') }}</td>
             <td class="py-2 px-3">{{ board.players.join(', ') || $t('None') }}</td>
+            <td class="py-2 px-3">
+              <template v-if="board.check">
+                <div :class="board.check.allowed ? 'text-teal' : 'text-red'">{{ board.check.allowed ? $t('Nothing to stop it') : $t('Look at this one') }}</div>
+                <div>{{ board.check.summary }}</div>
+                <div v-if="board.check.picture === false" class="text-xs text-yellow">{{ $t('Text only: its picture couldn\'t be drawn, so look at its shapes yourself.') }}</div>
+                <div v-for="(problem, index) in board.check.problems" :key="index" class="text-xs text-gray-medium">{{ problem.item }} "{{ problem.quote }}": {{ problem.why }}</div>
+              </template>
+              <div v-else>{{ $t('Not checked') }}</div>
+            </td>
             <td class="py-2 px-3 whitespace-nowrap">
               {{ $formatDate(board.waiting_at, { dateStyle: 'medium', timeStyle: 'short' }) }}
               <div v-if="board.published_before" class="text-xs text-gray-medium">{{ $t('New version') }}</div>
@@ -36,6 +46,7 @@
             <td class="py-2 px-3 whitespace-nowrap space-x-2">
               <button class="link" @click="post(`boards/${board.id}/approve`, { waiting_at: board.waiting_at })">{{ $t('Approve') }}</button>
               <button class="link" @click="withReason('reject', board)">{{ $t('Reject') }}</button>
+              <button class="link" :disabled="checking" @click="check(board)">{{ checking === board.id ? $t('Asking Claude') : $t('Ask Claude') }}</button>
               <button class="link" @click="copy(board, 'boards')">{{ copied === 'boards' + board.id ? $t('Copied') : $t('Copy for Claude') }}</button>
               <button v-if="board.owner" class="link" @click="ban(board.owner)">{{ $t('Ban owner') }}</button>
             </td>
@@ -45,6 +56,7 @@
     </div>
 
     <h3 class="text-base mt-6 mb-2">{{ $t('Published boards') }}</h3>
+    <p class="text-sm text-gray-medium mb-3">{{ $t('Reported ones are first. Opening one works while it\'s off the list, for admins only.') }}</p>
     <p v-if="!loading && !live.length" class="text-sm text-gray-medium">{{ $t('No boards are published.') }}</p>
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">
@@ -53,6 +65,7 @@
             <th class="py-2 px-3 text-left">{{ $t('Board') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Owner') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Published') }}</th>
+            <th class="py-2 px-3 text-left">{{ $t('Reports') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Actions') }}</th>
           </tr>
         </thead>
@@ -61,7 +74,12 @@
             <td class="py-2 px-3"><a :href="board.url" target="_blank" rel="noopener" class="inline-flex items-center link-row">{{ board.name }}</a></td>
             <td class="py-2 px-3">{{ board.owner }}</td>
             <td class="py-2 px-3 whitespace-nowrap">{{ $formatDate(board.live_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</td>
+            <td class="py-2 px-3">
+              <div v-if="board.hidden">{{ $t('Off the list until you look at it') }}</div>
+              <div v-for="(reason, index) in board.reports" :key="index" class="text-xs">{{ reason }}</div>
+            </td>
             <td class="py-2 px-3 whitespace-nowrap space-x-2">
+              <button v-if="board.hidden || board.reports.length" class="link" @click="post(`boards/${board.id}/keep`)">{{ board.hidden ? $t('Put back') : $t('Keep up') }}</button>
               <button class="link" @click="withReason('remove', board)">{{ $t('Take down') }}</button>
               <button v-if="board.owner" class="link" @click="ban(board.owner)">{{ $t('Ban owner') }}</button>
             </td>
@@ -152,6 +170,8 @@ export default {
       error: null,
       // The board just copied: its list and id
       copied: null,
+      // The waiting board being checked
+      checking: null,
     }
   },
   mounted(){
@@ -181,6 +201,11 @@ export default {
         this.error = error?.response?.data?.message || this.$t('That change was not saved.');
         return false;
       }
+    },
+    async check(board){
+      this.checking = board.id;
+      await this.post(`boards/${board.id}/check`);
+      this.checking = null;
     },
     // Reject a waiting board, or take a published one down
     withReason(action, board){

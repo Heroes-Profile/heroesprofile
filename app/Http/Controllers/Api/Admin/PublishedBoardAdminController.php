@@ -20,9 +20,12 @@ class PublishedBoardAdminController extends Controller
     {
         $banned = BattlenetDashboardAccount::whereNotNull('banned_at')->orderByDesc('banned_at')->get();
         $waiting = BattlenetPublishedBoard::toReview()->limit(100)->get();
-        $live = BattlenetPublishedBoard::listed()->orderByDesc('live_at')->limit(100)
-            ->get(['published_id', 'battlenet_accounts_id', 'name', 'live_at']);
-        $reports = BattlenetDashboardReport::whereNull('resolved_at')->orderBy('created_at')->get()->groupBy('board_id');
+        // The reported ones first
+        $columns = ['published_id', 'board_id', 'battlenet_accounts_id', 'name', 'live_at', 'reported_at'];
+        $live = BattlenetPublishedBoard::reported()->orderByDesc('live_at')->get($columns)
+            ->concat(BattlenetPublishedBoard::listed()->orderByDesc('live_at')->limit(100)->get($columns))->unique('published_id')->values();
+        $reports = BattlenetDashboardReport::open(published: false)->orderBy('created_at')->get()->groupBy('board_id');
+        $liveReports = BattlenetDashboardReport::open(published: true)->orderBy('created_at')->get()->groupBy('board_id');
         // And the ones turned off, to turn back on
         $shared = BattlenetDashboardBoard::toReview()->orderByDesc('updated_at')->limit(100)->get()
             ->concat(BattlenetDashboardBoard::whereNotNull('share_token')->where('share_state', 'blocked')->whereNotIn('battlenet_accounts_id', $banned->modelKeys())->orderByDesc('updated_at')->limit(100)->get())
@@ -41,6 +44,7 @@ class PublishedBoardAdminController extends Controller
                 'tags' => array_map(fn ($tag) => $this->tags()[$tag] ?? $tag, $board->waiting['tags']),
                 'players' => $board->waiting['players'],
                 'waiting_at' => $board->waiting_at->toDateTimeString(),
+                'check' => $board->waiting_check,
                 'published_before' => $board->live_at !== null,
             ])->all(),
             'live' => $live->map(fn (BattlenetPublishedBoard $board) => [
@@ -49,6 +53,8 @@ class PublishedBoardAdminController extends Controller
                 'name' => $board->name,
                 'owner' => $battletags[$board->battlenet_accounts_id] ?? null,
                 'live_at' => $board->live_at->toDateTimeString(),
+                'hidden' => $board->reported_at !== null,
+                'reports' => ($liveReports[$board->board_id] ?? collect())->pluck('reason')->all(),
             ])->all(),
             'shared' => $shared->values()->map(fn (BattlenetDashboardBoard $board) => [
                 'id' => $board->board_id,
@@ -76,6 +82,16 @@ class PublishedBoardAdminController extends Controller
         return $this->reviewText($board->waiting, $board->battlenet_accounts_id);
     }
 
+    /** Ask Claude: the automatic check of a waiting board, again or for the first time */
+    public function check(int $id, BoardChecker $checker): JsonResponse
+    {
+        if (! $checker->checkWaiting(BattlenetPublishedBoard::toReview()->where('published_id', $id)->firstOrFail())) {
+            return response()->json(['message' => 'Claude gave no answer. Try again in a minute.'], 503);
+        }
+
+        return $this->index();
+    }
+
     public function approve(Request $request, int $id): JsonResponse
     {
         $this->waitingBoard($request, $id)->approve();
@@ -88,6 +104,14 @@ class PublishedBoardAdminController extends Controller
     {
         $reason = $request->validate(['reason' => ['required', 'string', 'max:500']])['reason'];
         $this->waitingBoard($request, $id)->reject($reason);
+
+        return $this->index();
+    }
+
+    /** A reported board is fine: it stays on the list, or goes back on it */
+    public function keep(int $id): JsonResponse
+    {
+        BattlenetPublishedBoard::reported()->findOrFail($id)->clearReports();
 
         return $this->index();
     }
@@ -129,7 +153,7 @@ class PublishedBoardAdminController extends Controller
             ? ['share_state' => 'clean', 'share_hash' => $checker->hash($checker->copy($board)), 'share_checked_at' => now(), 'share_check' => null]
             : ['share_state' => 'blocked']
         )->save();
-        BattlenetDashboardReport::where('board_id', $id)->whereNull('resolved_at')->update(['resolved_at' => now()]);
+        BattlenetDashboardReport::resolve($id, published: false);
 
         return $this->index();
     }

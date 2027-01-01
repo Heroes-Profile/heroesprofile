@@ -1,5 +1,5 @@
 <template>
-  <!-- A viewer's report of a shared board -->
+  <!-- A viewer's report of a shared or published board -->
   <modal-box title="Report this board" width="max-w-[34rem]" @close="$emit('close')">
     <p v-if="done" class="text-center">{{ $t('Thanks. We\'ll look at this board.') }}</p>
     <p v-else-if="!loggedIn" class="text-center">{{ $t('Log in with Battle.net to report a board.') }}</p>
@@ -22,8 +22,8 @@
 export default {
   name: 'DashboardReport',
   props: {
-    // The share link's
-    token: { type: String, required: true },
+    // Which board: shared/{token} or published/{id}
+    path: { type: String, required: true },
     loggedIn: Boolean,
   },
   emits: ['close'],
@@ -43,7 +43,7 @@ export default {
       this.sending = true;
       this.error = null;
       try {
-        await this.$axios.post(`/api/v2/dashboard/shared/${this.token}/report`, { reason: this.reason.trim() });
+        await this.$axios.post(`/api/v2/dashboard/${this.path}/report`, { reason: this.reason.trim() });
         this.done = true;
       } catch (error) {
         this.error = error.response?.data?.message || this.$t('Your report could not be sent. Please try again.');

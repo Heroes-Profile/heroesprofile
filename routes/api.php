@@ -177,8 +177,10 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
         Route::get('boards/{id}/text', [PublishedBoardAdminController::class, 'text'])->whereNumber('id');
         Route::get('boards/shared/{id}/text', [PublishedBoardAdminController::class, 'sharedText'])->whereNumber('id');
         Route::post('boards/shared/{id}', [PublishedBoardAdminController::class, 'setShared'])->whereNumber('id');
+        Route::post('boards/{id}/check', [PublishedBoardAdminController::class, 'check'])->whereNumber('id');
         Route::post('boards/{id}/approve', [PublishedBoardAdminController::class, 'approve'])->whereNumber('id');
         Route::post('boards/{id}/reject', [PublishedBoardAdminController::class, 'reject'])->whereNumber('id');
+        Route::post('boards/{id}/keep', [PublishedBoardAdminController::class, 'keep'])->whereNumber('id');
         Route::post('boards/{id}/remove', [PublishedBoardAdminController::class, 'remove'])->whereNumber('id');
         Route::post('boards/ban', [PublishedBoardAdminController::class, 'ban']);
         Route::post('boards/unban', [PublishedBoardAdminController::class, 'unban']);
@@ -459,6 +461,8 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
             Route::delete('dashboard/recipes/{recipeId}', [DashboardController::class, 'destroyRecipe'])->whereNumber('recipeId');
             Route::post('dashboard/arrows', [DashboardController::class, 'storeArrow']);
             Route::post('dashboard/boards', [DashboardController::class, 'storeBoard']);
+            Route::post('dashboard/published/{id}/vote', [PublicBoardsController::class, 'vote'])->whereNumber('id');
+            Route::post('dashboard/published/{id}/report', [PublicBoardsController::class, 'report'])->whereNumber('id');
             Route::post('dashboard/published/{id}/copy', [DashboardController::class, 'copyPublished'])->whereNumber('id');
             Route::post('dashboard/site/{board}/copy', [DashboardController::class, 'copySite'])->whereIn('board', array_keys(config('site_dashboard')));
             Route::patch('dashboard/boards/{boardId}', [DashboardController::class, 'updateBoard'])->whereNumber('boardId');

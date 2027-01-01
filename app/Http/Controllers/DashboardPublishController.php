@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BattlenetDashboardAccount;
 use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetPublishedBoard;
+use App\Services\BoardChecker;
 use App\Support\PublishedBoard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,9 +74,11 @@ class DashboardPublishController extends Controller
             'arrows' => $dashboard->arrowsFor($boardId),
         ], $heroes, $this->globalDataService->getAllMapsKeyed()->pluck('name')->all()) + ['copied_from' => $board->copied_from];
         $published->waiting_at = now();
+        $published->waiting_check = null;
         $published->rejected_at = null;
         $published->rejected_reason = null;
         $published->save();
+        defer(fn () => app(BoardChecker::class)->checkWaiting($published));
 
         return response()->json(['status' => 'success', 'published' => $published->state()]);
     }

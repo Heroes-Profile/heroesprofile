@@ -902,7 +902,7 @@ $dashboard = [
 
     // The Board Terms (DashboardTerms.vue): a new number asks everyone to agree again
     'terms_version' => 1,
-    // Reports from different accounts that turn a shared board's link off
+    // Reports from different accounts that turn a shared board's link off, or hide a published board
     'reports_to_hide' => 3,
 
     // Boards published for everyone. A tag's key is what's saved
@@ -912,6 +912,8 @@ $dashboard = [
         'per_day' => 5,
         'max_boards' => 5,
         'description_length' => 500,
+        // The list's Trending: most upvoted in this many days
+        'trending_days' => 7,
         'tags' => [
             ['name' => 'Heroes and builds', 'tags' => [
                 'hero_guide' => ['name' => 'Hero Guide'],

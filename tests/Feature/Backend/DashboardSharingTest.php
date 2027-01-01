@@ -35,7 +35,7 @@ class DashboardSharingTest extends FeatureTestCase
 
             public function __construct(private \Closure $reply) {}
 
-            public function ask(string $text): ?array
+            public function ask(string $text, string $about, array $pictures = []): ?array
             {
                 return ($this->reply)();
             }

@@ -37,9 +37,13 @@ class CreateBattlenetPublishedBoardsTable extends Migration
             $table->dateTime('live_at')->nullable();
             $table->json('waiting')->nullable();
             $table->dateTime('waiting_at')->nullable();
+            // What the automatic check says of the waiting one, for the admin: { allowed, summary, problems }; null when it wasn't checked
+            $table->json('waiting_check')->nullable();
             // The waiting copy was turned down
             $table->dateTime('rejected_at')->nullable();
             $table->string('rejected_reason', 500)->nullable();
+            // Off the list because of reports, until an admin looks at it
+            $table->dateTime('reported_at')->nullable();
             $table->dateTime('created_at')->nullable();
             $table->dateTime('updated_at')->nullable();
 

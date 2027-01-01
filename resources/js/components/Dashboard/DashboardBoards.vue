@@ -19,11 +19,11 @@
         <p class="text-sm text-subtext" aria-live="polite">{{ loading ? $t('Loading data...') : $t(result.total === 1 ? ':count board' : ':count boards', { count: result.total.toLocaleString() }) }}</p>
         <p v-if="!result.boards.length" class="rounded-panel bg-surface p-10 text-center text-subtext">{{ filtered ? $t('No boards match. Try fewer filters.') : $t('No boards are published yet. Publish yours from Share on your dashboard.') }}</p>
         <ul v-else :class="['flex flex-col gap-3 transition-opacity', { 'opacity-50': loading }]">
-          <li v-for="board in result.boards" :key="board.id">
+          <li v-for="board in result.boards" :key="board.id" class="relative">
             <a :href="`/Dashboard/Boards/${board.id}`" class="relative block bg-surface overflow-hidden link-tile">
               <!-- Its hero's art, fading in from the right -->
               <span v-if="board.art" class="absolute inset-y-0 right-0 w-1/2 md:w-1/3 bg-cover bg-[center_20%] opacity-60 [mask-image:linear-gradient(to_left,black_30%,transparent)]" :style="{ backgroundImage: `url(/images/heroes_rectangle_large/${board.art}.jpg)` }" aria-hidden="true"></span>
-              <span class="relative flex flex-col gap-2 px-6 py-5 md:max-w-[70%]">
+              <span class="relative flex flex-col gap-2 pl-6 pr-28 py-5 md:pr-6 md:max-w-[70%]">
                 <span class="text-xl font-bold"><span class="link-tile-title">{{ board.name }}</span></span>
                 <span class="text-subtext break-words line-clamp-2">{{ board.description }}</span>
                 <span class="flex flex-wrap gap-1.5">
@@ -35,6 +35,8 @@
                 </span>
               </span>
             </a>
+            <!-- Beside the link, not in it -->
+            <dashboard-vote :key="`${run}-${board.votes}`" class="absolute right-4 top-4" size="small" :id="board.id" :votes="board.votes" :voted="board.voted" :own="board.own"></dashboard-vote>
           </li>
         </ul>
         <pagination-bar v-if="result.last > 1" class="self-center" :current="result.page" :last="result.last" @page="load"></pagination-bar>
@@ -76,7 +78,7 @@ export default {
         { key: 'hero', text: 'Hero', placeholder: 'Any hero', values: named(this.heroes) },
         { key: 'map', text: 'Map', placeholder: 'Any map', values: named(this.maps) },
         { key: 'style', text: 'Style', placeholder: 'Any style', values: [{ code: 'manual', name: 'Manual' }, { code: 'workflow', name: 'Workflow' }] },
-        { key: 'sort', text: 'Sort by', placeholder: 'Newest', values: [{ code: 'newest', name: 'Newest' }, { code: 'name', name: 'Name' }] },
+        { key: 'sort', text: 'Sort by', placeholder: 'Newest', values: [{ code: 'newest', name: 'Newest' }, { code: 'trending', name: 'Trending' }, { code: 'top', name: 'Most upvoted' }, { code: 'name', name: 'Name' }] },
       ];
     },
     filtered() {

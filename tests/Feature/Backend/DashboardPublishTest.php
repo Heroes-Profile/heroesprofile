@@ -4,6 +4,7 @@ namespace Tests\Feature\Backend;
 
 use App\Models\BattlenetAccount;
 use App\Models\BattlenetPublishedBoard;
+use App\Services\BoardChecker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Characterization\SeedFixtures;
@@ -58,6 +59,47 @@ class DashboardPublishTest extends FeatureTestCase
 
         $this->deleteJson("$url/publish")->assertOk();
         $this->patchJson($url, ['name' => 'Renamed'])->assertOk()->assertJsonPath('board.published', null);
+    }
+
+    public function test_the_check_tells_the_admin_and_stops_nothing(): void
+    {
+        $checker = new class extends BoardChecker
+        {
+            public ?array $answer = ['allowed' => false, 'summary' => 'Rude', 'problems' => [['item' => '#1', 'quote' => 'words', 'why' => 'rude']]];
+
+            public string $read = '';
+
+            public function ask(string $text, string $about, array $pictures = []): ?array
+            {
+                $this->read = $text;
+
+                return $this->answer;
+            }
+        };
+        $this->app->instance(BoardChecker::class, $checker);
+
+        $url = $this->board();
+        $this->postJson('/api/v2/dashboard/cards', ['board_id' => (int) basename($url), 'card_type' => 'note', 'content' => ['text' => 'Some words']])->assertOk();
+        $this->postJson("$url/publish", self::FORM)->assertOk()->assertJsonMissing(['Rude']);
+        $row = BattlenetPublishedBoard::where('board_id', (int) basename($url))->firstOrFail();
+        $this->assertStringContainsString('Some words', $checker->read);
+        $this->assertEquals($checker->answer, array_diff_key($row->waiting_check, ['picture' => 1]));
+        $this->assertTrue(BattlenetPublishedBoard::toReview()->whereKey($row->published_id)->exists());
+
+        // A new version starts unchecked, and an answer about the one before is dropped
+        $checker->answer = null;
+        $this->travel(1)->minutes();
+        $this->postJson("$url/publish", self::FORM)->assertOk();
+        $this->assertNull($row->refresh()->waiting_check);
+        $old = $row->replicate()->forceFill(['published_id' => $row->published_id, 'waiting_at' => now()->subHour()]);
+        $checker->answer = ['allowed' => true, 'summary' => 'Fine', 'problems' => []];
+        $checker->checkWaiting($old);
+        $this->assertNull($row->refresh()->waiting_check);
+
+        // Check now, in the admin console
+        $checker->checkWaiting($row);
+        $row->refresh()->approve();
+        $this->assertNull($row->refresh()->waiting_check);
     }
 
     public function test_only_so_many_times_a_day(): void

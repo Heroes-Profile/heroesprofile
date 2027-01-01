@@ -3,8 +3,13 @@
 namespace App\Services;
 
 use Anthropic\Client;
+use Anthropic\Messages\Base64ImageSource;
+use Anthropic\Messages\ImageBlockParam;
+use Anthropic\Messages\TextBlockParam;
 use App\Http\Controllers\DashboardController;
 use App\Models\BattlenetDashboardBoard;
+use App\Models\BattlenetPublishedBoard;
+use App\Support\BoardPicture;
 use App\Support\BoardReviewText;
 use App\Support\PublishedBoard;
 use GuzzleHttp\Client as GuzzleClient;
@@ -12,7 +17,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
-/** Claude reads a shared board for anything the Board Terms don't allow. Flagged, its link is off until an admin allows it or it's changed and passes */
+/**
+ * Claude reads boards for anything the Board Terms don't allow. A shared one that's flagged has its link off until an admin
+ * allows it or it's changed and passes; for one sent for approval it only tells the admin what it found
+ */
 class BoardChecker
 {
     private const MODEL = 'claude-opus-5-6';
@@ -27,6 +35,12 @@ class BoardChecker
 
     // Between looks at whether an open board has changed
     private const MINUTES = 10;
+
+    private const SHARED = 'This board is shared by a link. Only stop what clearly breaks these rules, or what you can\'t tell and a person should look at.';
+
+    private const PUBLISHED = 'This board was sent for approval, for a list everyone can see. An admin approves or rejects it and reads your answer first, so list everything they should look at. Also say if the name, description or tags don\'t fit what\'s on the board; that alone doesn\'t make it not allowed.';
+
+    private const PICTURES = 'Pictures of the board are included, drawn by our server: first the whole board, then close-ups of where shapes, pins, arrows and text sit together. Grey boxes are stat cards. Look at what the pieces draw together, also turned, mirrored or unfinished: hate symbols, lewd drawings, and words or letters made of shapes. Words in a picture were written by the user too. What a person could only see by stretching isn\'t a problem.';
 
     private const SCHEMA = [
         'type' => 'object',
@@ -77,10 +91,7 @@ class BoardChecker
             return;
         }
 
-        $text = BoardReviewText::board($copy);
-        $answer = mb_strlen($text) > self::MAX_TEXT
-            ? ['allowed' => false, 'summary' => 'Too long to check automatically.', 'problems' => []]
-            : (RateLimiter::attempt('board-check:'.$board->battlenet_accounts_id, self::PER_DAY, fn () => $this->ask($text) ?? false, 86400) ?: null);
+        $answer = RateLimiter::attempt('board-check:'.$board->battlenet_accounts_id, self::PER_DAY, fn () => $this->read($copy, self::SHARED) ?? false, 86400);
         if (! is_array($answer)) {
             // Tried again once it's due
             $board->forceFill(['share_checked_at' => now()])->save();
@@ -94,6 +105,40 @@ class BoardChecker
             'share_check' => ['summary' => $answer['summary'], 'problems' => $answer['problems']],
             'share_checked_at' => now(),
         ])->save();
+    }
+
+    /** What an admin should look at on a board sent for approval. Nothing is stopped; how often is limited by publishing. False without an answer */
+    public function checkWaiting(BattlenetPublishedBoard $board): bool
+    {
+        $answer = $this->read($board->waiting, self::PUBLISHED);
+        if ($answer) {
+            // Not if its owner has sent another version or taken it down meanwhile
+            BattlenetPublishedBoard::where('published_id', $board->published_id)->where('waiting_at', $board->waiting_at)->update(['waiting_check' => json_encode($answer)]);
+        }
+
+        return (bool) $answer;
+    }
+
+    /** ask()'s answer, and picture: whether it was looked at as one, null when nothing is drawn on it */
+    private function read(array $copy, string $about): ?array
+    {
+        $text = BoardReviewText::board($copy);
+
+        if (mb_strlen($text) > self::MAX_TEXT) {
+            return ['allowed' => false, 'summary' => 'Too long to check automatically.', 'problems' => []];
+        }
+
+        $drawn = BoardPicture::make($copy['board']);
+        $pictures = $drawn['pictures'] ?? [];
+        if ($pictures) {
+            $about .= "\n\n".self::PICTURES;
+        }
+        if ($drawn['left_out'] ?? 0) {
+            $about .= " {$drawn['left_out']} more groups of pieces have no close-up: say so in the summary.";
+        }
+        $answer = $this->ask($text, $about, $pictures);
+
+        return $answer ? $answer + ['picture' => $drawn === null ? false : ($pictures ? true : null)] : null;
     }
 
     /** A shared board as it is now, as a published one is kept */
@@ -113,12 +158,16 @@ class BoardChecker
         return hash('sha256', json_encode($copy));
     }
 
-    /** { allowed, summary, problems: [{ item, quote, why }] }, or null when it can't be asked */
-    public function ask(string $text): ?array
+    /**
+     * $pictures: PNGs
+     *
+     * { allowed, summary, problems: [{ item, quote, why }] }, or null when it can't be asked
+     */
+    public function ask(string $text, string $about, array $pictures = []): ?array
     {
         $apiKey = config('services.boards.anthropic_api_key');
         if (! $apiKey) {
-            Log::warning('Shared boards are not checked: no HEROESPROFILE_BOARDS_ANTHROPIC_API_KEY');
+            Log::warning('Dashboard boards are not checked: no HEROESPROFILE_BOARDS_ANTHROPIC_API_KEY');
 
             return null;
         }
@@ -128,8 +177,11 @@ class BoardChecker
                 model: self::MODEL,
                 // Thinking counts against this too
                 maxTokens: 8000,
-                system: BoardReviewText::CHECKS."\n\nThis board is shared by a link. Only stop what clearly breaks these rules, or what you can't tell and a person should look at.",
-                messages: [['role' => 'user', 'content' => $text]],
+                system: BoardReviewText::CHECKS."\n\n".$about,
+                messages: [['role' => 'user', 'content' => [
+                    ...array_map(fn ($picture) => ImageBlockParam::with(source: Base64ImageSource::with(data: base64_encode($picture), mediaType: 'image/png')), $pictures),
+                    TextBlockParam::with(text: $text),
+                ]]],
                 outputConfig: ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => self::SCHEMA]],
             );
         } catch (Throwable $e) {

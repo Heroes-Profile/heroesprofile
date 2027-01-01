@@ -24,8 +24,8 @@ class PublicBoardsTest extends FeatureTestCase
 
     protected function tearDown(): void
     {
-        foreach (['battlenet_published_boards', 'battlenet_dashboard_accounts', 'battlenet_dashboard_arrows', 'battlenet_dashboard_cards', 'battlenet_dashboard_boards'] as $table) {
-            DB::connection('heroesprofile')->table($table)->whereIn('battlenet_accounts_id', [self::OWNER, self::VIEWER])->delete();
+        foreach (['battlenet_dashboard_votes', 'battlenet_dashboard_reports', 'battlenet_published_boards', 'battlenet_dashboard_accounts', 'battlenet_dashboard_arrows', 'battlenet_dashboard_cards', 'battlenet_dashboard_boards'] as $table) {
+            DB::connection('heroesprofile')->table($table)->whereBetween('battlenet_accounts_id', [self::OWNER, self::VIEWER + 5])->delete();
         }
         parent::tearDown();
     }
@@ -84,10 +84,74 @@ class PublicBoardsTest extends FeatureTestCase
         $this->postJson("/api/v2/dashboard/published/{$first->published_id}/copy")->assertRedirect();
     }
 
+    private function logIn(int $account): void
+    {
+        $this->actingAs((new BattlenetAccount)->forceFill(['battlenet_accounts_id' => $account, 'battlenet_id' => 1, 'battletag' => 'Viewer#1', 'blizz_id' => 9, 'region' => 2, 'patreon' => 0, 'private' => 0]));
+    }
+
+    public function test_upvotes_count_once_each_and_order_the_list(): void
+    {
+        $old = $this->publish('Old');
+        $old->approve();
+        $this->travel(10)->days();
+        $new = $this->publish('New');
+        $new->approve();
+        $vote = fn ($board, bool $up = true) => $this->postJson("/api/v2/dashboard/published/{$board->published_id}/vote", ['up' => $up]);
+
+        $vote($old)->assertRedirect();
+        $this->logIn(self::OWNER);
+        $vote($old)->assertStatus(422);
+        foreach ([0, 1] as $voter) {
+            $this->logIn(self::VIEWER + $voter);
+            $vote($old)->assertOk()->assertJson(['votes' => $voter + 1, 'voted' => true]);
+        }
+        $vote($old)->assertJson(['votes' => 2]);
+        $this->assertSame(['New', 'Old'], $this->names());
+        $this->assertSame(['Old', 'New'], $this->names(['sort' => 'top']));
+        $this->assertSame(['Old', 'New'], $this->names(['sort' => 'trending']));
+        $this->assertSame([[0, false], [2, true]], collect($this->getJson('/api/v2/dashboard/published?search=zzboards')->json('boards'))->map(fn ($board) => [$board['votes'], $board['voted']])->all());
+
+        // Old upvotes don't trend
+        $this->travel(8)->days();
+        $vote($new)->assertOk();
+        $this->assertSame(['Old', 'New'], $this->names(['sort' => 'top']));
+        $this->assertSame(['New', 'Old'], $this->names(['sort' => 'trending']));
+
+        BattlenetDashboardAccount::forAccount(self::VIEWER)->forceFill(['banned_at' => now()])->save();
+        $vote($old, false)->assertJson(['votes' => 0, 'voted' => false]);
+        $vote($this->publish('Waiting'))->assertNotFound();
+    }
+
+    public function test_three_reports_hide_a_board_until_an_admin_looks(): void
+    {
+        $board = $this->publish('Reported');
+        $board->approve();
+        $url = "/api/v2/dashboard/published/{$board->published_id}/report";
+        foreach ([0, 0, 1] as $reporter) {
+            $this->logIn(self::VIEWER + $reporter);
+            $this->postJson($url, ['reason' => 'Rude'])->assertOk();
+        }
+        $this->postJson($url)->assertStatus(422);
+        $this->assertSame(['Reported'], $this->names());
+        $this->assertTrue(BattlenetPublishedBoard::reported()->whereKey($board->published_id)->exists());
+
+        $this->logIn(self::VIEWER + 2);
+        $this->postJson($url, ['reason' => 'Rude'])->assertOk();
+        $this->assertSame([], $this->names());
+        $this->get("/Dashboard/Boards/{$board->published_id}")->assertNotFound();
+        $this->assertTrue($board->refresh()->state()['reported']);
+
+        // The same people's reports don't hide it again
+        $board->clearReports();
+        $this->postJson($url, ['reason' => 'Rude'])->assertOk();
+        $this->assertSame(['Reported'], $this->names());
+        $this->assertFalse(BattlenetPublishedBoard::reported()->whereKey($board->published_id)->exists());
+    }
+
     public function test_saving_one_makes_it_the_viewers(): void
     {
         $published = $this->publish('Mine');
-        $this->actingAs((new BattlenetAccount)->forceFill(['battlenet_accounts_id' => self::VIEWER, 'battlenet_id' => 1, 'battletag' => 'Viewer#1', 'blizz_id' => 9, 'region' => 2, 'patreon' => 0, 'private' => 0]));
+        $this->logIn(self::VIEWER);
         $this->postJson("/api/v2/dashboard/published/{$published->published_id}/copy")->assertNotFound();
         $published->approve();
 

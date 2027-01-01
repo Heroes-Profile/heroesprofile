@@ -72,7 +72,7 @@ class DashboardRecipeController extends GlobalsInputValidationController
     /** The same for a board sent for approval or approved, from its frozen copy */
     public function published(Request $request, int $id, string $copy, int $cardId): JsonResponse
     {
-        $board = ($copy === 'live' ? BattlenetPublishedBoard::listed() : BattlenetPublishedBoard::whereNotNull('waiting'))->findOrFail($id)->{$copy}['board'];
+        $board = ($copy === 'live' ? BattlenetPublishedBoard::findLive($id) : BattlenetPublishedBoard::whereNotNull('waiting')->findOrFail($id))->{$copy}['board'];
         $card = collect($board['cards'])->firstWhere('id', $cardId);
         if (! $card || config('dashboard.cards.'.$card['card_type'].'.kind') !== 'recipe') {
             abort(404);

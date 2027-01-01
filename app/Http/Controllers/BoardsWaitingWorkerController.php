@@ -17,17 +17,17 @@ class BoardsWaitingWorkerController extends Controller
     public function send(): JsonResponse
     {
         $waiting = BattlenetPublishedBoard::toReview()->get()->map(fn ($board) => $board->waiting['name'])->all();
-        $shared = BattlenetDashboardBoard::toReview()->pluck('name')->all();
+        $flagged = BattlenetDashboardBoard::toReview()->pluck('name')->concat(BattlenetPublishedBoard::reported()->pluck('name'))->all();
         $address = config('mail.admin_address');
         $cache = Cache::store('database');
         $today = now()->toDateString();
 
         // A retried task sends no second email
-        if ((! $waiting && ! $shared) || ! $address || $cache->get(self::SENT_KEY) === $today) {
+        if ((! $waiting && ! $flagged) || ! $address || $cache->get(self::SENT_KEY) === $today) {
             return response()->json(['sent' => false]);
         }
 
-        Mail::to($address)->send(new BoardsWaiting($waiting, $shared));
+        Mail::to($address)->send(new BoardsWaiting($waiting, $flagged));
         $cache->put(self::SENT_KEY, $today, now()->addDays(2));
 
         return response()->json(['sent' => true]);

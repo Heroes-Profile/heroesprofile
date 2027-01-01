@@ -195,9 +195,10 @@
           <custom-button v-if="instructions.length" :color="instructions.length && !instructionsShown ? 'teal' : undefined" text="Instructions" :title="$t(instructionsShown ? 'Hide instructions' : 'Show instructions')" :ignoreclick="true" @click="toggleInstructions(!instructionsShown)"></custom-button>
           <custom-button v-if="Object.keys(cardTypes.tutorials?.videos || {}).length" text="Tutorials" :title="$t('Videos on using, building and managing dashboards')" :ignoreclick="true" @click="openTutorials()"></custom-button>
           <custom-button v-if="editing && instructions.length < 20" text="Add instructions" :title="$t('Pick a group or cards first to put them beside it')" :ignoreclick="true" @click="addInstructions"></custom-button>
-          <custom-button v-if="board?.view_token" text="Report" :ignoreclick="true" @click="reportOpen = true"></custom-button>
+          <custom-button v-if="reportPath" text="Report" :ignoreclick="true" @click="reportOpen = true"></custom-button>
           <template v-if="board?.published_id">
             <custom-button text="All boards" href="/Dashboard/Boards"></custom-button>
+            <dashboard-vote :id="board.published_id" :votes="board.votes" :voted="board.voted" :own="board.own"></dashboard-vote>
             <custom-button v-if="loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copyPublished"></custom-button>
             <custom-button v-else color="teal" text="Log in to save this board" href="/Authenticate/Battlenet"></custom-button>
           </template>
@@ -235,7 +236,7 @@
                 <p v-if="boardInfo.published?.rejected && boardInfo.published.rejected_reason" class="text-sm text-white">{{ boardInfo.published.rejected_reason }}</p>
                 <div class="flex flex-wrap gap-2">
                   <custom-button :color="boardInfo.published ? undefined : 'teal'" :text="boardInfo.published ? 'Publish again' : 'Publish'" size="small" :ignoreclick="true" @click="publishOpen = true; shareOpen = false; error = null"></custom-button>
-                  <custom-button v-if="boardInfo.published?.live_at" text="Open it" size="small" :href="`/Dashboard/Boards/${boardInfo.published.id}`"></custom-button>
+                  <custom-button v-if="boardInfo.published?.live_at && !boardInfo.published.reported" text="Open it" size="small" :href="`/Dashboard/Boards/${boardInfo.published.id}`"></custom-button>
                   <custom-button v-if="boardInfo.published" text="Take down" size="small" :ignoreclick="true" :disabled="saving" @click="takeDown"></custom-button>
                 </div>
               </div>
@@ -480,7 +481,7 @@
         </div>
       </template>
     </modal-box>
-    <dashboard-report v-if="reportOpen" :token="board.view_token" :logged-in="loggedIn" @close="reportOpen = false"></dashboard-report>
+    <dashboard-report v-if="reportOpen" :path="reportPath" :logged-in="loggedIn" @close="reportOpen = false"></dashboard-report>
     <dashboard-publish
       v-if="publishOpen"
       :name="boardInfo.name"
@@ -1006,10 +1007,20 @@ export default {
       }
       return this.$t('Anyone with the link can view this board. They can\'t change it.');
     },
+    // A board someone else made, as its report goes to; not one's own published board
+    reportPath() {
+      if (this.board?.view_token) {
+        return `shared/${this.board.view_token}`;
+      }
+      return this.board?.published_id && !this.board.own ? `published/${this.board.published_id}` : null;
+    },
     publishText() {
       const published = this.boardInfo.published;
       if (!published) {
         return this.$t('Publish this board to a list everyone can see. Each one is approved first.');
+      }
+      if (published.live_at && published.reported) {
+        return this.$t('This board is off the list because it was reported. We\'ll look at it.');
       }
       if (published.rejected) {
         return published.live_at ? this.$t('Your last version wasn\'t approved. The one before it is still published.') : this.$t('This board wasn\'t approved.');

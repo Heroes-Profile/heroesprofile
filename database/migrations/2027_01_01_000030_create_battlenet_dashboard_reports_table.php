@@ -18,6 +18,8 @@ class CreateBattlenetDashboardReportsTable extends Migration
 
             $table->integer('report_id', true);
             $table->integer('board_id');
+            // Of its published copy, not its share link
+            $table->boolean('published')->default(false);
             // Who reported it
             $table->integer('battlenet_accounts_id');
             $table->string('reason', 500);
@@ -27,7 +29,7 @@ class CreateBattlenetDashboardReportsTable extends Migration
             $table->dateTime('updated_at')->nullable();
 
             // Indexes
-            $table->unique(['board_id', 'battlenet_accounts_id'], 'board_id_battlenet_accounts_id');
+            $table->unique(['board_id', 'published', 'battlenet_accounts_id'], 'board_id_published_battlenet_accounts_id');
             $table->index('resolved_at', 'resolved_at');
         });
     }

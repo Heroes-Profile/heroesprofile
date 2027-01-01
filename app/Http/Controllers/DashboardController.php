@@ -9,6 +9,7 @@ use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
 use App\Models\BattlenetDashboardRecipe;
 use App\Models\BattlenetDashboardReport;
+use App\Models\BattlenetDashboardVote;
 use App\Models\BattlenetPublishedBoard;
 use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Rules\GlobalTimeframeInputValidation;
@@ -110,7 +111,8 @@ class DashboardController extends Controller
     // A published board, for everyone; or the copy waiting for approval, as its viewers will see it, for admins
     public function published(int $id, string $copy = 'live'): View
     {
-        $row = ($copy === 'live' ? BattlenetPublishedBoard::listed() : BattlenetPublishedBoard::whereNotNull('waiting'))->findOrFail($id);
+        $row = $copy === 'live' ? BattlenetPublishedBoard::findLive($id) : BattlenetPublishedBoard::whereNotNull('waiting')->findOrFail($id);
+        $accountId = $this->accountId();
         $board = $row->{$copy};
         $shown = PublishedBoard::forViewer($board['board'], $this->ownPlayer());
 
@@ -119,6 +121,9 @@ class DashboardController extends Controller
             'title' => $board['name'],
             'description' => $board['description'],
             'board' => ['id' => "published-$id", 'published_path' => "$id/$copy", 'published_id' => $copy === 'live' ? $id : null,
+                'votes' => BattlenetDashboardVote::counted()->where('published_id', $id)->count(),
+                'voted' => $accountId && BattlenetDashboardVote::where('published_id', $id)->where('battlenet_accounts_id', $accountId)->exists(),
+                'own' => $accountId === $row->battlenet_accounts_id,
                 // Without the number: only the name is public
                 'owner' => explode('#', (string) BattlenetAccount::where('battlenet_accounts_id', $row->battlenet_accounts_id)->value('battletag'))[0], 'name' => $board['name'], 'home' => $shown['home'], 'spots' => $shown['spots'], 'instructions' => $shown['instructions'], 'share_token' => null, 'view_token' => null],
             'cards' => $shown['cards'],
@@ -1127,11 +1132,7 @@ class DashboardController extends Controller
         }
 
         $board = BattlenetDashboardBoard::findShared($token);
-        BattlenetDashboardReport::firstOrCreate(
-            ['board_id' => $board->board_id, 'battlenet_accounts_id' => $accountId],
-            ['reason' => trim($request->input('reason'))],
-        );
-        if (BattlenetDashboardReport::where('board_id', $board->board_id)->whereNull('resolved_at')->count() >= config('dashboard.reports_to_hide')) {
+        if (BattlenetDashboardReport::add($board->board_id, false, $accountId, trim($request->input('reason')))) {
             $board->forceFill(['share_state' => 'reported'])->save();
         }
 
