@@ -4,6 +4,10 @@
 <script>
 import { initNavMenuAim, keepOnScreen } from '../utils/navMenuAim';
 
+function isSmallScreen() {
+  return window.innerWidth < 1024; // You can adjust the threshold as needed
+}
+
 export default {
   name: 'MobileNavHack',
   components: {
@@ -15,10 +19,6 @@ export default {
     }
   },
   created(){
-    function isSmallScreen() {
-  return window.innerWidth < 1024; // You can adjust the threshold as needed
-}
-
       // Holds a flyout open on the way into it, and a menu for a moment after the pointer overshoots it
       initNavMenuAim();
 
@@ -52,7 +52,11 @@ export default {
         link.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       }, true);
 
-      document.addEventListener('DOMContentLoaded', function () {
+  },
+  // Not on DOMContentLoaded: other languages mount once their text has loaded, which can be after it
+  mounted() {
+            this.centreWrappedNav();
+
             // Get the button and the element to toggle
             var toggleButton = document.getElementById('mobile-toggle');
             var elementToToggle = document.getElementById('main-menu');
@@ -179,11 +183,6 @@ mobileNavButtons.forEach(function(button){
                     });
                 }
             });
-        });
-  },
-  mounted() {
-    const openButtons = document.querySelectorAll('.mobile-secondary-nav-open');
-    this.centreWrappedNav();
   },
   computed: {
   },
