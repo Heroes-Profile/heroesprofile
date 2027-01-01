@@ -491,7 +491,7 @@
       :terms-accepted="termsAccepted"
       :saving="saving"
       :save-error="error"
-      @publish="publish"
+      @publish="publishBoard"
       @close="publishOpen = false"
     ></dashboard-publish>
     <modal-box v-if="deletingBoard" title="Delete this board?" @close="deletingBoard = null">
@@ -2244,7 +2244,7 @@ export default {
         this.termsAccepted = this.termsAccepted || enabled;
       }
     },
-    async publish(form) {
+    async publishBoard(form) {
       // The server copies what it has saved
       if (this.deleting || this.layoutSaving || [...this.cardList, ...this.arrowList].some(item => item.pending)) {
         this.error = this.$t('Your last change is still saving. Try again in a moment.');

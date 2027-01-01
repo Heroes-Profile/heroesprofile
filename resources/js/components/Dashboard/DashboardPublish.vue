@@ -30,9 +30,10 @@
       <dashboard-terms-box v-if="!termsAccepted" v-model="form.accept_terms"></dashboard-terms-box>
     </div>
     <template #footer>
-      <p v-if="saveError" class="text-red text-center">{{ saveError }}</p>
+      <p v-if="tried && missing.length" class="text-red text-center" role="alert">{{ $t('Still needed: :list', { list: missing.map(text => $t(text)).join(', ') }) }}</p>
+      <p v-else-if="saveError" class="text-red text-center">{{ saveError }}</p>
       <div class="flex justify-center gap-4">
-        <custom-button color="teal" text="Send for approval" :ignoreclick="true" :disabled="saving || !ready" @click="send"></custom-button>
+        <custom-button color="teal" text="Send for approval" :ignoreclick="true" :disabled="saving" @click="send"></custom-button>
         <custom-button text="Cancel" :ignoreclick="true" @click="$emit('close')"></custom-button>
       </div>
     </template>
@@ -64,14 +65,22 @@ export default {
         keep_players: this.published?.keep_players || false,
         accept_terms: false,
       },
+      // Sent with something missing: says what, until it's there
+      tried: false,
     };
   },
   computed: {
     heroOptions() {
       return this.heroes.map(({ name }) => ({ code: name, name }));
     },
-    ready() {
-      return this.form.description.trim() !== '' && this.form.tags.length > 0 && this.form.hero !== '' && (this.termsAccepted || this.form.accept_terms);
+    // By the names they have in the form
+    missing() {
+      return [
+        this.form.description.trim() === '' && 'Description',
+        !this.form.tags.length && 'Tags',
+        !this.form.hero && 'Hero whose art it has in the list',
+        !this.termsAccepted && !this.form.accept_terms && 'Board Terms',
+      ].filter(Boolean);
     },
   },
   methods: {
@@ -83,7 +92,8 @@ export default {
       }
     },
     send() {
-      if (this.ready && !this.saving) {
+      this.tried = true;
+      if (!this.missing.length && !this.saving) {
         this.$emit('publish', this.form);
       }
     },
