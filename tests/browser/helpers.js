@@ -52,7 +52,8 @@ export function watchPage(page) {
     });
     page.on('response', async response => {
         const url = new URL(response.url());
-        if (!LOCAL.includes(url.hostname) || !url.pathname.startsWith('/api/')) return;
+        // Analytics asks its own routes
+        if (!LOCAL.includes(url.hostname) || !/^\/(api|Analytics\/Data|Analytics\/Sample\/Data)\//.test(url.pathname)) return;
         const request = response.request();
         let body = null;
         try { body = request.postDataJSON(); } catch { body = request.postData(); }
@@ -81,6 +82,11 @@ export function watchPage(page) {
 /** Waits until no loader shows; a loader still up after LOADER_TIMEOUT is a stuck page */
 export async function waitForLoaders(page, problems, what) {
     await page.waitForLoadState('domcontentloaded');
+    // The redesign page shows the loaders themselves, always on
+    if (new URL(page.url()).pathname === '/Redesign/2026') {
+        await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+        return;
+    }
     // Requests start from mounted(); give them a moment to put a loader up
     await page.waitForTimeout(300);
     try {
@@ -172,7 +178,8 @@ export function compareFiltersWithRequest(filters, request) {
         if (!field) continue;
 
         const sent = asList(request.body[field]);
-        const held = filter.kind === 'multi' ? asList(JSON.parse(filter.value || '[]')) : asList(filter.value);
+        // Some lists have All as an option of its own, sent as nothing
+        const held = (filter.kind === 'multi' ? asList(JSON.parse(filter.value || '[]')) : asList(filter.value)).filter(value => value !== 'All');
 
         if (!held.length && sent.length) {
             problems.push(`"${filter.text}" shows All but ${request.path} sent ${field}=${JSON.stringify(request.body[field])}`);

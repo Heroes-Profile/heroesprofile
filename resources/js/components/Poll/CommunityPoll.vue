@@ -76,7 +76,7 @@
         <custom-button :href="'/Authenticate/Battlenet'" :text="'Log in with Battle.net to vote'" :alt="'Log in with Battle.net to vote'" :size="'big'"></custom-button>
       </div>
 
-      <p v-if="error" class="bg-red p-4 text-center mt-4">{{ error }}</p>
+      <p v-if="error" class="bg-red p-4 text-center mt-4">{{ $t(error) }}</p>
     </div>
   </div>
 </template>

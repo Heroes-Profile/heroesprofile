@@ -19,9 +19,13 @@ if (!fs.existsSync(pagesFile)) {
 const only = process.env.CRAWL_ONLY ? new RegExp(process.env.CRAWL_ONLY) : null;
 const pages = JSON.parse(fs.readFileSync(pagesFile, 'utf8')).filter(entry => !only || only.test(entry.path));
 
-// A page's section tabs (tab-button stretched across the page)
+// Filters that send nothing: a sample that's the same whatever they say, and a page that waits for two heroes
+const SENDS_NOTHING = ['/Global/Hero/DataVisualization', '/Global/Matchups/Talents'];
+
+// A page's section tabs (tab-button stretched across the page); phones have some of their own, hidden here
+const tabButtons = page => page.locator('div.w-full.bg-surface.flex-wrap > a[role="button"]').filter({ visible: true });
 async function sectionTabs(page) {
-    return page.locator('div.w-full.bg-surface.flex-wrap > a[role="button"]').allTextContents()
+    return tabButtons(page).allTextContents()
         .then(texts => texts.map(text => text.trim()).filter(Boolean));
 }
 
@@ -48,7 +52,7 @@ async function crawlFilters(page, watch, where) {
 
         const sent = watch.requests.slice(before).filter(request => request.method === 'POST');
         if (!sent.length) {
-            if (REQUEST_FIELDS[filter.text]) {
+            if (REQUEST_FIELDS[filter.text] && !SENDS_NOTHING.includes(where)) {
                 problems.push(`${what}: no request went out`);
             }
             continue;
@@ -82,7 +86,9 @@ async function checkUrlRoundTrip(page, watch, startUrl) {
     const count = watch.requests.length;
     await waitForLoaders(page, watch.problems, `Filter after reloading ${url}`);
     const lastAfter = watch.requests.slice(count).filter(request => request.method === 'POST' && request.path === lastBefore.path).at(-1);
-    if (lastAfter && JSON.stringify(lastAfter.body) !== JSON.stringify(lastBefore.body)) {
+    // 0 and "0" are the same filter
+    const sent = request => JSON.stringify(request.body, (key, value) => (typeof value === 'number' ? String(value) : value));
+    if (lastAfter && sent(lastAfter) !== sent(lastBefore)) {
         watch.problems.push(`reloading ${url} and pressing Filter sent ${JSON.stringify(lastAfter.body)}, before the reload it sent ${JSON.stringify(lastBefore.body)}`);
     }
 }
@@ -102,7 +108,7 @@ for (const entry of pages) {
             await checkUrlRoundTrip(page, watch, startUrl);
         }
         for (const tab of tabs) {
-            await page.locator('div.w-full.bg-surface.flex-wrap > a[role="button"]', { hasText: tab }).first().click();
+            await tabButtons(page).filter({ hasText: tab }).first().click();
             await waitForLoaders(page, watch.problems, `opening the ${tab} tab`);
             await crawlFilters(page, watch, `${entry.path} [${tab}]`);
         }

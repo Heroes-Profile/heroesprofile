@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ClientIpService;
 use App\Services\SiteReplayDownloadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,6 +54,7 @@ class ReplayDownloadController extends Controller
             $replayID,
             (string) $user->battletag,
             $user->battlenet_accounts_id,
+            ClientIpService::getClientIp($request),
             $validated['esport'] ?? null,
         );
 

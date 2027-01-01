@@ -41,7 +41,7 @@ class SiteReplayDownloadService
     /**
      * @return StreamedResponse|string the file, or a reason it cannot be served
      */
-    public function download(int $replayID, string $battletag, ?int $userId, ?string $esport = null): StreamedResponse|string
+    public function download(int $replayID, string $battletag, ?int $userId, string $ip, ?string $esport = null): StreamedResponse|string
     {
         if (BattletagNotAllowedDownloadReplay::where('battletag', $battletag)->exists()) {
             return 'download_blocked';
@@ -59,7 +59,7 @@ class SiteReplayDownloadService
             return $result;
         }
 
-        $this->record($replayID, $battletag, $userId);
+        $this->record($replayID, $battletag, $userId, $ip);
 
         return $result;
     }
@@ -119,13 +119,15 @@ class SiteReplayDownloadService
             ->count();
     }
 
-    private function record(int $replayID, string $battletag, ?int $userId): void
+    private function record(int $replayID, string $battletag, ?int $userId, string $ip): void
     {
         DB::table('replay_downloads_not_api')->insert([
             'replayID' => $replayID,
             'user_id' => $userId,
             'battletag' => $battletag,
             'date_pulled' => now(),
+            // ApiAbuseWatch links accounts downloading from the same address
+            'ip' => substr($ip, 0, 45),
         ]);
     }
 }

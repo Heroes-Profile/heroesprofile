@@ -55,6 +55,7 @@ use App\Http\Controllers\PollController;
 use App\Http\Controllers\PreMatchController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicBoardsController;
 use App\Http\Controllers\RedesignController;
 use App\Http\Controllers\ReplayDownloadController;
 use App\Http\Controllers\SingleMatchController;
@@ -196,9 +197,14 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('Profile/Settings', [ProfileController::class, 'showSettings'])->middleware('ensureBattlenetAuth');
 
     // Its card writes are in api.php's v2 group
-    Route::get('Dashboard', [DashboardController::class, 'show'])->middleware(['ensureBattlenetAuth', 'restrictDashboard']);
+    Route::get('Dashboard', [DashboardController::class, 'show'])->middleware(['ensureBattlenetAuth', 'restrictDashboard', 'refuseBannedDashboards']);
     // The site's example boards, view-only: ?board= picks one
     Route::get('Dashboard/Examples', [DashboardController::class, 'site'])->middleware('restrictDashboard');
+    Route::get('Dashboard/Terms', [DashboardController::class, 'terms'])->middleware('restrictDashboard');
+    // Boards published for everyone: the list, a board, and for admins one waiting for approval
+    Route::get('Dashboard/Boards', [PublicBoardsController::class, 'show'])->middleware('restrictDashboard');
+    Route::get('Dashboard/Boards/{id}', [DashboardController::class, 'published'])->whereNumber('id')->middleware('restrictDashboard');
+    Route::get('Dashboard/Boards/{id}/{copy}', [DashboardController::class, 'published'])->whereNumber('id')->where('copy', 'waiting')->middleware(['ensureApiAdmin', 'restrictDashboard']);
     // A board shared read-only: anyone with the link
     Route::get('Dashboard/Shared/{token}', [DashboardController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->middleware('restrictDashboard');
 
@@ -361,6 +367,8 @@ Route::middleware(['logIpAndUserAgent'])->prefix('Api')->group(function () {
 
     Route::get('/Docs', [ApiDocsController::class, 'index']);
     Route::get('/Docs/changelog.atom', [ApiDocsController::class, 'changelogFeed']);
+    Route::get('/Docs/llm.md', [ApiDocsController::class, 'markdown']);
+    Route::get('/Docs/openapi.json', [ApiDocsController::class, 'openApi']);
     Route::get('/Migrating', [ApiMigratingController::class, 'index']);
 
     // Outside the terms guard — an account being held for re-acceptance has to be

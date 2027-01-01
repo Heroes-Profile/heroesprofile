@@ -19,6 +19,7 @@ class CreateReplayDownloadsNotApiTable extends Migration
             $table->unsignedInteger('user_id')->nullable();
             $table->string('battletag')->nullable();
             $table->dateTime('date_pulled')->nullable();
+            $table->string('ip', 45)->nullable();
 
             $table->index(['battletag', 'date_pulled'], 'replay_downloads_not_api_battletag_date_pulled');
         });

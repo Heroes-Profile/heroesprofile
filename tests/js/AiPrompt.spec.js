@@ -76,4 +76,17 @@ describe('the prompt for an AI chat', () => {
         expect(text).toContain('[2] My Maps');
         expect(text).not.toContain('[3]');
     });
+
+    it('starts a new board from a question', () => {
+        const text = prompt({
+            panel: undefined, cards: [], arrows: [],
+            guide: { intro: ['Help me.'], sections: {}, new_board: ['It is empty. Click [[Customize]].'] },
+            cardTypes: { ...cardTypes, blueprints: { lab: { title: 'Build Lab', description: 'Builds side by side.', asks: ['hero'], page: 'pickers', panel: 'Examples' } } },
+        });
+        expect(text).toContain('- Workflows > Pickers > Examples: Build Lab (Builds side by side) [asks for a hero]');
+        expect(text).toContain('# My board\nIt is empty. Click "Customize".');
+        expect(text).toContain('Player Recipe');
+        expect(text).not.toContain('The board I\'m looking at');
+        expect(text).toMatch(/answers this question: $/);
+    });
 });

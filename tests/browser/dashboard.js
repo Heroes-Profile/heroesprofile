@@ -48,15 +48,20 @@ export function watchAnswers(page) {
     return answers;
 }
 
-/** Waits until every card in view has stopped loading. One that needs a login keeps its grey sample */
+/**
+ * Waits until every card in view has stopped loading. One that needs a login keeps its grey sample. A card with
+ * nothing in it may still be fetching its component: it gets 15 seconds
+ */
 export async function settled(page, timeout = 90 * 1000) {
     let was = '';
     let same = 0;
+    const fetching = Date.now() + 15 * 1000;
     for (const end = Date.now() + timeout; Date.now() < end && same < 5;) {
-        const now = await page.evaluate(() => {
+        const now = await page.evaluate(blankWaits => {
             const cards = [...document.querySelectorAll('.vue-flow__node')];
-            return `${cards.filter(card => card.querySelector('.page-piece')?.offsetParent && !/Log in with Battle\.net/.test(card.textContent) && card.querySelector('[class*=skeleton], .logo-spin, .animate-spin, [aria-busy=true]')).length} ${cards.reduce((sum, card) => sum + card.textContent.length, 0)}`;
-        });
+            const blank = piece => blankWaits && piece?.offsetParent && !piece.innerText.trim() && !piece.querySelector('img, canvas, svg');
+            return `${cards.filter(card => blank(card.querySelector('.page-piece')) || card.querySelector('.page-piece')?.offsetParent && !/Log in with Battle\.net/.test(card.textContent) && card.querySelector('[class*=skeleton], .logo-spin, .animate-spin, [aria-busy=true]')).length} ${cards.reduce((sum, card) => sum + card.textContent.length, 0)}`;
+        }, Date.now() < fetching);
         // "0 0" is a board that hasn't been drawn yet
         same = now === was && /^0 [1-9]/.test(now) ? same + 1 : 0;
         was = now;

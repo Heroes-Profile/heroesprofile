@@ -7,6 +7,7 @@ use App\Http\Controllers\Global\Concerns\ResolvesStatChange;
 use App\Http\Controllers\Global\GlobalsInputValidationController;
 use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
+use App\Models\BattlenetPublishedBoard;
 use App\Models\GameType;
 use App\Models\HeroesDataTalent;
 use App\Models\Map;
@@ -59,13 +60,25 @@ class DashboardRecipeController extends GlobalsInputValidationController
     /** A shared board's viewers, logged in or not: only the recipe saved on one of its cards, with what they pick on the board as filters */
     public function shared(Request $request, string $token, int $cardId): JsonResponse
     {
-        $board = BattlenetDashboardBoard::where('share_token', $token)->firstOrFail();
+        $board = BattlenetDashboardBoard::findShared($token);
         $card = BattlenetDashboardCard::where('board_id', $board->board_id)->findOrFail($cardId);
         if (config('dashboard.cards.'.$card->card_type.'.kind') !== 'recipe') {
             abort(404);
         }
 
         return $this->answer($request->input('filters'), $card->filters['recipe'] ?? []);
+    }
+
+    /** The same for a board sent for approval or approved, from its frozen copy */
+    public function published(Request $request, int $id, string $copy, int $cardId): JsonResponse
+    {
+        $board = ($copy === 'live' ? BattlenetPublishedBoard::findLive($id) : BattlenetPublishedBoard::whereNotNull('waiting')->findOrFail($id))->{$copy}['board'];
+        $card = collect($board['cards'])->firstWhere('id', $cardId);
+        if (! $card || config('dashboard.cards.'.$card['card_type'].'.kind') !== 'recipe') {
+            abort(404);
+        }
+
+        return $this->answer($request->input('filters'), $card['filters']['recipe'] ?? []);
     }
 
     /** The same for an example board (config/site_dashboard.php), whose cards are numbered from 1 as DashboardController::siteBoard has them */

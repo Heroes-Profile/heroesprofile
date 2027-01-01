@@ -9,11 +9,14 @@ use App\Http\Controllers\Api\Admin\AdminConsoleController;
 use App\Http\Controllers\Api\Admin\ChangeEmailsAdminController;
 use App\Http\Controllers\Api\Admin\DatabaseVmController;
 use App\Http\Controllers\Api\Admin\PollAdminController;
+use App\Http\Controllers\Api\Admin\PublishedBoardAdminController;
 use App\Http\Controllers\Api\Admin\TwitchAdminController;
 use App\Http\Controllers\ApiChangelogWorkerController;
 use App\Http\Controllers\BattletagSearchController;
+use App\Http\Controllers\BoardsWaitingWorkerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardPublishController;
 use App\Http\Controllers\DashboardRecipeController;
 use App\Http\Controllers\DashboardStatsController;
 use App\Http\Controllers\Esports\CCL\CCLController;
@@ -48,6 +51,7 @@ use App\Http\Controllers\Player\PlayerRealRankController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PreMatchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicBoardsController;
 use App\Http\Controllers\SingleMatchController;
 use App\Http\Controllers\Tools\ActivityGraphsController;
 use App\Http\Controllers\Tools\AutoBattlerController;
@@ -77,6 +81,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware(['api', 'cloud.tasks'])->group(function () {
     Route::post('internal/global/process', [GlobalQueryWorkerController::class, 'process']);
+    Route::post('internal/boards/waiting', [BoardsWaitingWorkerController::class, 'send']);
     Route::post('internal/help-digest/build', [HelpDigestWorkerController::class, 'build']);
     Route::post('internal/api-changelog/send', [ApiChangelogWorkerController::class, 'send']);
     Route::post('internal/api-changelog/ready', [ApiChangelogWorkerController::class, 'ready']);
@@ -166,6 +171,19 @@ Route::prefix('v1')->middleware(['web', 'ensureApiAccountAuth'])->group(function
         Route::get('polls/{id}', [PollAdminController::class, 'show'])->whereNumber('id');
         Route::post('polls/{id}', [PollAdminController::class, 'update'])->whereNumber('id');
         Route::post('polls/{id}/close', [PollAdminController::class, 'close'])->whereNumber('id');
+
+        // Dashboard boards sent for approval
+        Route::get('boards', [PublishedBoardAdminController::class, 'index']);
+        Route::get('boards/{id}/text', [PublishedBoardAdminController::class, 'text'])->whereNumber('id');
+        Route::get('boards/shared/{id}/text', [PublishedBoardAdminController::class, 'sharedText'])->whereNumber('id');
+        Route::post('boards/shared/{id}', [PublishedBoardAdminController::class, 'setShared'])->whereNumber('id');
+        Route::post('boards/{id}/check', [PublishedBoardAdminController::class, 'check'])->whereNumber('id');
+        Route::post('boards/{id}/approve', [PublishedBoardAdminController::class, 'approve'])->whereNumber('id');
+        Route::post('boards/{id}/reject', [PublishedBoardAdminController::class, 'reject'])->whereNumber('id');
+        Route::post('boards/{id}/keep', [PublishedBoardAdminController::class, 'keep'])->whereNumber('id');
+        Route::post('boards/{id}/remove', [PublishedBoardAdminController::class, 'remove'])->whereNumber('id');
+        Route::post('boards/ban', [PublishedBoardAdminController::class, 'ban']);
+        Route::post('boards/unban', [PublishedBoardAdminController::class, 'unban']);
 
         // Database VM dashboard (analyticaldb + MySQL)
         Route::get('database/vm', [DatabaseVmController::class, 'vm']);
@@ -425,9 +443,13 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
         Route::post('dashboard/stats', [DashboardStatsController::class, 'stats'])->middleware('throttle:60,1');
         // A user's own recipe. A shared board's viewers only run the ones saved on it
         Route::post('dashboard/shared/{token}/recipe/{cardId}', [DashboardRecipeController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('cardId')->middleware('throttle:30,1');
+        Route::get('dashboard/published', [PublicBoardsController::class, 'search'])->middleware('throttle:60,1');
+        Route::post('dashboard/published/{id}/{copy}/recipe/{cardId}', [DashboardRecipeController::class, 'published'])->whereNumber(['id', 'cardId'])->where('copy', 'live')->middleware('throttle:30,1');
+        Route::post('dashboard/published/{id}/{copy}/recipe/{cardId}', [DashboardRecipeController::class, 'published'])->whereNumber(['id', 'cardId'])->where('copy', 'waiting')->middleware(['ensureApiAdmin', 'throttle:30,1']);
         Route::post('dashboard/site/{board}/recipe/{cardId}', [DashboardRecipeController::class, 'site'])->whereIn('board', array_keys(config('site_dashboard')))->whereNumber('cardId')->middleware('throttle:30,1');
-        Route::post('dashboard/recipe', [DashboardRecipeController::class, 'run'])->middleware(['ensureBattlenetAuth', 'throttle:30,1']);
-        Route::middleware(['ensureBattlenetAuth', 'throttle:60,1'])->group(function () {
+        Route::post('dashboard/recipe', [DashboardRecipeController::class, 'run'])->middleware(['ensureBattlenetAuth', 'refuseBannedDashboards', 'throttle:30,1']);
+        Route::middleware(['ensureBattlenetAuth', 'refuseBannedDashboards', 'throttle:60,1'])->group(function () {
+            Route::post('dashboard/shared/{token}/report', [DashboardController::class, 'reportShared'])->where('token', '[A-Za-z0-9]{40}');
             Route::post('dashboard/cards', [DashboardController::class, 'store']);
             Route::post('dashboard/cards/layout', [DashboardController::class, 'layout']);
             Route::patch('dashboard/cards/{cardId}', [DashboardController::class, 'update'])->whereNumber('cardId');
@@ -439,11 +461,16 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
             Route::delete('dashboard/recipes/{recipeId}', [DashboardController::class, 'destroyRecipe'])->whereNumber('recipeId');
             Route::post('dashboard/arrows', [DashboardController::class, 'storeArrow']);
             Route::post('dashboard/boards', [DashboardController::class, 'storeBoard']);
+            Route::post('dashboard/published/{id}/vote', [PublicBoardsController::class, 'vote'])->whereNumber('id');
+            Route::post('dashboard/published/{id}/report', [PublicBoardsController::class, 'report'])->whereNumber('id');
+            Route::post('dashboard/published/{id}/copy', [DashboardController::class, 'copyPublished'])->whereNumber('id');
             Route::post('dashboard/site/{board}/copy', [DashboardController::class, 'copySite'])->whereIn('board', array_keys(config('site_dashboard')));
             Route::patch('dashboard/boards/{boardId}', [DashboardController::class, 'updateBoard'])->whereNumber('boardId');
             Route::delete('dashboard/boards/{boardId}', [DashboardController::class, 'destroyBoard'])->whereNumber('boardId');
             Route::post('dashboard/boards/{boardId}/reset', [DashboardController::class, 'resetBoard'])->whereNumber('boardId');
             Route::post('dashboard/boards/{boardId}/share', [DashboardController::class, 'shareBoard'])->whereNumber('boardId');
+            Route::post('dashboard/boards/{boardId}/publish', [DashboardPublishController::class, 'store'])->whereNumber('boardId');
+            Route::delete('dashboard/boards/{boardId}/publish', [DashboardPublishController::class, 'destroy'])->whereNumber('boardId');
             Route::patch('dashboard/arrows/{arrowId}', [DashboardController::class, 'updateArrow'])->whereNumber('arrowId');
             Route::delete('dashboard/arrows/{arrowId}', [DashboardController::class, 'destroyArrow'])->whereNumber('arrowId');
         });

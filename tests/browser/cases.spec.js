@@ -49,19 +49,17 @@ test('Drafter: the filters lock once a draft starts, and Reset draft unlocks the
 const draftStats = JSON.parse(readFileSync(new URL(
     '../Feature/Characterization/snapshots/post_global_hero.json', import.meta.url,
 ), 'utf8')).json;
-const draftEndpoints = ['/api/v1/global/hero', '/api/v1/drafter/draft-order', '/api/v1/drafter/composition'];
-const strengthPath = '/api/v1/drafter/hero-strength';
+const statsPath = '/api/v2/global/hero';
+const suggestionsPath = '/api/v2/drafter/suggestions';
+const strengthPath = '/api/v2/drafter/hero-strength';
 
+// The heroes' win rates are fixed; each step's suggestions are the site's own, except on failingMap
 async function mockDraftStats(page, failingMap, stats = draftStats) {
     await page.route('**' + strengthPath, route => route.fulfill({ json: [] }));
-    await page.route(url => draftEndpoints.includes(url.pathname), async route => {
-        const path = new URL(route.request().url()).pathname;
+    await page.route('**' + statsPath, route => route.fulfill({ json: stats }));
+    await page.route('**' + suggestionsPath, route => {
         const map = route.request().postDataJSON().game_map?.[0];
-        if (failingMap && map === failingMap && path.endsWith('/draft-order')) {
-            await route.fulfill({ status: 503, json: {} });
-        } else {
-            await route.fulfill({ json: path.endsWith('/hero') ? stats : {} });
-        }
+        return failingMap && map === failingMap ? route.fulfill({ status: 503, json: {} }) : route.continue();
     });
 }
 
@@ -112,7 +110,7 @@ test('Drafter: team win rates follow the picks through side swaps, undo, complet
     await expect(page.getByText('Draft complete', { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(percentages).toHaveText(['56.00%', '38.00%']);
     await expect(panel).toContainText('Your team +18.00 pts');
-    expect(watch.requests.filter(r => draftEndpoints.includes(r.path))).toHaveLength(3);
+    expect(watch.requests.filter(r => r.path === statsPath)).toHaveLength(1);
     expect(watch.requests.filter(r => r.path === strengthPath)).toHaveLength(1);
 
     await page.getByRole('button', { name: 'Reset draft' }).click();
@@ -210,10 +208,10 @@ test('Drafter: repeated battleground changes between drafts and recovery from a 
     await expect(error).toHaveCount(0);
     await expect(noBan).toBeVisible();
     await expect.poll(() => watch.requests.filter(request =>
-        request.body?.game_map?.[0] === 'Cursed Hollow' && draftEndpoints.includes(request.path),
-    ).length).toBe(6);
+        request.body?.game_map?.[0] === 'Cursed Hollow' && request.path === statsPath,
+    ).length).toBe(2);
 
-    expect(watch.problems).toEqual([expect.stringContaining('HTTP 503 from POST /api/v1/drafter/draft-order')]);
+    expect(watch.problems).toEqual([expect.stringContaining('HTTP 503 from POST ' + suggestionsPath)]);
 });
 
 test('Drafter: leaving No data mode loads the battleground selected in that mode', async ({ page }) => {
@@ -222,7 +220,7 @@ test('Drafter: leaving No data mode loads the battleground selected in that mode
     const noData = page.getByRole('checkbox', { name: 'No data', exact: true });
     const map = 'Dragon Shire';
     const requestsForMap = () => watch.requests.filter(request =>
-        request.body?.game_map?.[0] === map && draftEndpoints.includes(request.path),
+        request.body?.game_map?.[0] === map && [statsPath, suggestionsPath].includes(request.path),
     );
 
     await noData.check();
@@ -230,7 +228,7 @@ test('Drafter: leaving No data mode loads the battleground selected in that mode
     expect(requestsForMap()).toEqual([]);
 
     await noData.uncheck();
-    await expect.poll(() => requestsForMap().map(request => request.path).sort()).toEqual(draftEndpoints.slice().sort());
+    await expect.poll(() => requestsForMap().map(request => request.path).sort()).toEqual([suggestionsPath, statsPath]);
     await expect(page.getByRole('button', { name: 'No Ban', exact: true })).toBeVisible();
     expect(watch.problems).toEqual([]);
 });
@@ -359,12 +357,13 @@ test('Leaderboard: Type decides which dropdowns show', async ({ page }) => {
 test('Other esports: picking a Series narrows Tournaments', async ({ page }) => {
     const watch = await open(page, '/Esports/Other');
 
-    const before = await optionCount(page, 'Tournaments');
+    // Every seeded game is HGC's, so another series has none
+    const all = await optionCount(page, 'Tournaments');
+    expect(all).toBeGreaterThan(0);
+    await pickOption(page, 'Series', 'DreamHack');
+    expect(await optionCount(page, 'Tournaments')).toBe(0);
     await pickOption(page, 'Series', 'HGC');
-    const after = await optionCount(page, 'Tournaments');
-
-    expect(after).toBeGreaterThan(0);
-    expect(after).toBeLessThan(before);
+    expect(await optionCount(page, 'Tournaments')).toBe(all);
     expect(watch.problems).toEqual([]);
 });
 

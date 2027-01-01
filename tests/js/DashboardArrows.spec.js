@@ -60,6 +60,8 @@ function board(cards, arrows = []) {
         send: (name, kind, value) => wrapper.vm.publish(card(name), kind, value),
         // What a card asks for with everything its arrows and groups bring it
         gets: name => JSON.parse(JSON.stringify(wrapper.vm.flowFilters(card(name)))),
+        // What its settings show as set by a link
+        linked: name => wrapper.vm.linkedKeys(card(name)),
         makes: name => wrapper.vm.combined(card(name)).items,
         offered: index => wrapper.vm.passOptions(wrapper.vm.arrowList[index]),
         problems: () => wrapper.vm.arrowProblems,
@@ -92,6 +94,18 @@ describe('What a dashboard arrow passes', () => {
     it('leaves a card its own until something is picked', () => {
         const page = board({ hero: ['block_hero'], card: ['hero_win_rate', { players: [ZEMILL], heroes: ['Abathur'] }] }, [['hero', 'hero', 'card']]);
         expect(page.gets('card').heroes).toEqual(['Abathur']);
+    });
+
+    it('tells a card\'s settings what links are setting, and only once something is passed', () => {
+        const page = board({ hero: ['block_hero'], patch: ['block_timeframe'], recipe: ['recipe', { game_type: ['sl'] }], global: ['global_win_rate', { heroes: ['Abathur'], timeframe_type: 'minor', timeframe: ['2.57'] }] },
+            [['hero', 'hero', 'recipe'], ['hero', 'hero', 'global'], ['patch', 'timeframe', 'global']]);
+        expect(page.linked('recipe')).toEqual([]);
+        page.send('hero', 'hero', 'Lúcio');
+        expect(page.linked('recipe')).toEqual(['hero']);
+        expect(page.linked('global')).toEqual(['heroes']);
+        // The latest
+        page.send('patch', 'timeframe', { timeframe_type: 'minor', timeframe: [] });
+        expect(page.linked('global')).toEqual(['heroes', 'timeframe']);
     });
 
     it('passes only what the arrow says', () => {

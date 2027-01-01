@@ -56,6 +56,7 @@
 
 <script>
 import { around, keepInView, placeBeside } from '../../utils/besideCards';
+import { copyText } from '../../utils/copyText';
 import { isPicker } from '../../utils/pickers';
 
 const WIDTH = 384;
@@ -133,7 +134,7 @@ export default {
   methods: {
     async copyPrompt(panel) {
       try {
-        await navigator.clipboard.writeText(this.promptFor(panel));
+        await copyText(this.promptFor(panel));
       } catch (error) {
         // The browser refused the clipboard
         return;

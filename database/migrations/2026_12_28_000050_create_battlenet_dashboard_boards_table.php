@@ -27,14 +27,23 @@ class CreateBattlenetDashboardBoardsTable extends Migration
             $table->json('spots')->nullable();
             // How to use the board, step by step: [{ text, cards }], cards by id
             $table->json('instructions')->nullable();
+            // The published board it was saved from
+            $table->integer('copied_from')->nullable();
             // The read-only share link's token; null when not shared
             $table->string('share_token', 64)->nullable();
+            // Whether the link works: null (not checked yet) and clean do; flagged by the check, reported by viewers and blocked by an admin don't
+            $table->string('share_state', 10)->nullable();
+            // What was checked, when, and what it found: { summary, problems }
+            $table->char('share_hash', 64)->nullable();
+            $table->dateTime('share_checked_at')->nullable();
+            $table->json('share_check')->nullable();
             $table->dateTime('created_at')->nullable();
             $table->dateTime('updated_at')->nullable();
 
             // Indexes
             $table->index(['battlenet_accounts_id', 'position'], 'battlenet_accounts_id_position');
             $table->unique('share_token', 'share_token');
+            $table->index('share_state', 'share_state');
         });
     }
 

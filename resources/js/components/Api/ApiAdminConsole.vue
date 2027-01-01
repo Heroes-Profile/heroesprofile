@@ -875,6 +875,8 @@
 
       <div id="admin-polls" class="scroll-mt-4"><api-admin-polls></api-admin-polls></div>
 
+      <div id="admin-boards" class="scroll-mt-4"><api-admin-boards></api-admin-boards></div>
+
       <api-admin-card id="admin-activity" class="scroll-mt-4" :title="$t('Recent Subscription Activity')" storage-key="activity">
 
         <p v-if="!activity.length" class="text-sm text-gray-medium">{{ $t('Nothing yet.') }}</p>
@@ -1000,6 +1002,7 @@ export default {
         { id: 'admin-change-emails', label: 'Change Emails' },
         { id: 'admin-twitch', label: 'Twitch Extension Channels' },
         { id: 'admin-polls', label: 'Community Polls' },
+        { id: 'admin-boards', label: 'Dashboard Boards' },
         { id: 'admin-activity', label: 'Recent Subscription Activity' },
       ];
     },

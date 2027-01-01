@@ -68,6 +68,11 @@ return [
         'anthropic_api_key' => env('HEROESPROFILE_CHAT_ANTHROPIC_API_KEY'),
     ],
 
+    // Claude's check of shared dashboard boards (BoardChecker)
+    'boards' => [
+        'anthropic_api_key' => env('HEROESPROFILE_BOARDS_ANTHROPIC_API_KEY'),
+    ],
+
     // Claude for translations:strings and translations:faq; kept apart from the help chat's spend
     'translations' => [
         'anthropic_api_key' => env('HEROESPROFILE_TRANSLATIONS_ANTHROPIC_API_KEY'),
