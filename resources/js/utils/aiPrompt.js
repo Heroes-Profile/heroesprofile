@@ -1,5 +1,5 @@
 // The text "Copy AI prompt" gives: how the dashboard works (config/dashboard_guide.php), what there is to add, and the board
-// its instructions are about. Names as they're shown to the user. Never whose games a card shows: it's pasted into another company's site.
+// its instructions are about, or a new board's question. Names as they're shown to the user. Never whose games a card shows: it's pasted into another company's site.
 import { everyKind, KIND_NAMES } from './arrowPasses';
 import { columnTitle, recipeLines, withMath } from './recipes';
 
@@ -26,6 +26,14 @@ export function catalogLines(t, cardTypes, takes, passes) {
     same.push(t(type.title) + (type.description ? ` (${t(type.description).replace(/\.$/, '')})` : ''));
   });
   return Object.entries(panels).map(([where, sets]) => `- ${where}: ${Object.entries(sets).map(([can, titles]) => titles.join(', ') + (can ? ` [${can}]` : '')).join('; ')}`);
+}
+
+// Ready-made workflows, which are added whole
+export function blueprintLines(t, cardTypes) {
+  return Object.values(cardTypes.blueprints || {}).map(({ title, description, page, panel, asks = [] }) => {
+    const where = [cardTypes.groups[cardTypes.pages[page]?.group], cardTypes.pages[page]?.name, panel].filter(Boolean).map(name => t(name)).join(' > ');
+    return `- ${where}: ${t(title)}${description ? ` (${t(description).replace(/\.$/, '')})` : ''}${asks.length ? ` [asks for a ${asks.join(' and a ')}]` : ''}`;
+  });
 }
 
 export function recipeOptionLines(t, options) {
@@ -77,21 +85,29 @@ export function boardLines(vm, { cards, arrows, panel, cardTypes, titleOf, group
   };
 }
 
+// Without a panel, it's for a new board
 export function aiPrompt(vm, { guide, boardName, takes, passes, ...board }) {
   const t = vm.$t;
   const words = text => text.replace(/\[\[(.+?)\]\]/g, (_, label) => `"${t(label)}"`);
-  const { steps, cards, arrows } = boardLines(vm, board);
+  const filled = board.panel && boardLines(vm, board);
   return [
     guide.intro.map(words).join('\n'),
     '# How the dashboard works',
     ...Object.entries(guide.sections).map(([title, lines]) => list(title, lines.map(words))),
     list('Recipe options', recipeOptionLines(t, board.cardTypes.recipes)),
     list('Every card I can add (where it is in the list: cards [what they take and pass])', catalogLines(t, board.cardTypes, takes, passes)),
-    `# The board I'm looking at: ${boardName}`,
-    list('Its instructions', steps),
-    list('Its cards', cards),
-    list('Its arrows (from → to: what it passes)', arrows),
-    '# What I want',
-    'Help me change this board, or build my own like it, so that it shows: ',
+    ...(filled ? [
+      `# The board I'm looking at: ${boardName}`,
+      list('Its instructions', filled.steps),
+      list('Its cards', filled.cards),
+      list('Its arrows (from → to: what it passes)', filled.arrows),
+      '# What I want',
+      'Help me change this board, or build my own like it, so that it shows: ',
+    ] : [
+      list('Ready-made workflows I can add whole and then change', blueprintLines(t, board.cardTypes)),
+      `# My board\n${guide.new_board.map(words).join('\n')}`,
+      '# What I want',
+      'Help me build a board that answers this question: ',
+    ]),
   ].filter(Boolean).join('\n\n');
 }

@@ -1,8 +1,11 @@
 @extends('layouts.app', $bladeGlobals)
-@section('title', __('Dashboard'))
+@section('title', $title ?? __('Dashboard'))
+{{-- Only a published board is for search engines --}}
+@empty($board['published_id'])
 @section('robots', 'noindex, nofollow')
+@endempty
 @section('meta_keywords', 'dashboard')
-@section('meta_description', 'Your Heroes Profile dashboard')
+@section('meta_description', $description ?? 'Your Heroes Profile dashboard')
 {{-- The canvas fills the window under the nav --}}
 @section('no_ads', true)
 @section('no_footer', true)

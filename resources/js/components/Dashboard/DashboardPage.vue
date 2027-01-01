@@ -195,25 +195,50 @@
           <custom-button v-if="instructions.length" :color="instructions.length && !instructionsShown ? 'teal' : undefined" text="Instructions" :title="$t(instructionsShown ? 'Hide instructions' : 'Show instructions')" :ignoreclick="true" @click="toggleInstructions(!instructionsShown)"></custom-button>
           <custom-button v-if="Object.keys(cardTypes.tutorials?.videos || {}).length" text="Tutorials" :title="$t('Videos on using, building and managing dashboards')" :ignoreclick="true" @click="openTutorials()"></custom-button>
           <custom-button v-if="editing && instructions.length < 20" text="Add instructions" :title="$t('Pick a group or cards first to put them beside it')" :ignoreclick="true" @click="addInstructions"></custom-button>
+          <custom-button v-if="board?.view_token" text="Report" :ignoreclick="true" @click="reportOpen = true"></custom-button>
+          <template v-if="board?.published_id">
+            <custom-button text="All boards" href="/Dashboard/Boards"></custom-button>
+            <custom-button v-if="loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copyPublished"></custom-button>
+            <custom-button v-else color="teal" text="Log in to save this board" href="/Authenticate/Battlenet"></custom-button>
+          </template>
           <custom-button v-if="board?.site && loggedIn" color="teal" text="Save to my boards" :ignoreclick="true" :disabled="saving" @click="copySite"></custom-button>
           <!-- Sharing: read-only by link, on or off, a new link, and a link to the current view -->
           <div v-if="!readonly" class="relative">
             <custom-button text="Share" :ignoreclick="true" @click="shareOpen = !shareOpen; boardMenuOpen = false"></custom-button>
             <div v-if="shareOpen" class="absolute top-full left-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-surface-1 rounded-control shadow-lg p-4 flex flex-col gap-3 z-10">
-              <p class="text-sm text-subtext">{{ boardInfo.share_token ? $t('Anyone with the link can view this board. They can\'t change it.') : $t('Turn on sharing to give anyone a read-only link to this board.') }}</p>
+              <p class="text-sm text-subtext">{{ shareText }}</p>
+              <p v-if="boardInfo.share_token && boardInfo.share_found?.length" class="text-sm text-white">{{ $t('It stopped at:') }} {{ boardInfo.share_found.map(quote => `"${quote}"`).join(', ') }}</p>
+              <dashboard-terms-box v-if="!termsAccepted" v-model="termsTicked"></dashboard-terms-box>
               <template v-if="boardInfo.share_token">
-                <div class="flex gap-2">
+                <div v-if="!shareOff" class="flex gap-2">
                   <input :value="shareUrl" readonly class="flex-1 min-w-0 h-[2.25rem] rounded !bg-surface-3 px-2 text-white text-sm" @focus="$event.target.select()">
                   <custom-button color="teal" text="Copy" size="small" :ignoreclick="true" @click="copy(shareUrl)"></custom-button>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <custom-button text="Copy link to this view" size="small" :ignoreclick="true" @click="copy(viewLink(shareUrl))"></custom-button>
-                  <custom-button text="New link" size="small" :ignoreclick="true" @click="setSharing(true, true)"></custom-button>
-                  <custom-button text="Stop sharing" size="small" :ignoreclick="true" @click="setSharing(false)"></custom-button>
+                  <!-- Shared before there were terms -->
+                  <custom-button v-if="!termsAccepted" color="teal" text="Agree" size="small" :ignoreclick="true" :disabled="saving || !termsTicked" @click="setSharing(true)"></custom-button>
+                  <template v-else-if="!shareOff">
+                    <custom-button text="Copy link to this view" size="small" :ignoreclick="true" @click="copy(viewLink(shareUrl))"></custom-button>
+                    <custom-button text="New link" size="small" :ignoreclick="true" :disabled="saving" @click="setSharing(true, true)"></custom-button>
+                  </template>
+                  <custom-button v-else-if="boardInfo.share_state === 'flagged'" color="teal" text="Check again" size="small" :ignoreclick="true" :disabled="saving" @click="setSharing(true)"></custom-button>
+                  <custom-button text="Stop sharing" size="small" :ignoreclick="true" :disabled="saving" @click="setSharing(false)"></custom-button>
                 </div>
               </template>
-              <custom-button v-else color="teal" text="Turn on sharing" :ignoreclick="true" @click="setSharing(true)"></custom-button>
+              <custom-button v-else color="teal" text="Turn on sharing" :ignoreclick="true" :disabled="saving || (!termsAccepted && !termsTicked)" @click="setSharing(true)"></custom-button>
+              <p v-if="checking" class="text-sm text-subtext">{{ $t('Checking your board...') }}</p>
+              <p v-if="error" class="text-sm text-red">{{ error }}</p>
               <p v-if="copied" class="text-sm text-win">{{ $t('Link copied.') }}</p>
+              <!-- Publishing: in the list for everyone, once approved -->
+              <div class="flex flex-col gap-3 border-t border-surface-3 pt-3">
+                <p class="text-sm text-subtext">{{ publishText }}</p>
+                <p v-if="boardInfo.published?.rejected && boardInfo.published.rejected_reason" class="text-sm text-white">{{ boardInfo.published.rejected_reason }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <custom-button :color="boardInfo.published ? undefined : 'teal'" :text="boardInfo.published ? 'Publish again' : 'Publish'" size="small" :ignoreclick="true" @click="publishOpen = true; shareOpen = false; error = null"></custom-button>
+                  <custom-button v-if="boardInfo.published?.live_at" text="Open it" size="small" :href="`/Dashboard/Boards/${boardInfo.published.id}`"></custom-button>
+                  <custom-button v-if="boardInfo.published" text="Take down" size="small" :ignoreclick="true" :disabled="saving" @click="takeDown"></custom-button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -258,7 +283,7 @@
           <!-- The board, beside the zoom bar: its name opens the list of boards upwards; a shared board just shows its name -->
           <div class="relative flex">
             <span v-if="readonly && boardList.length < 2" class="flex items-center gap-2 bg-surface-1 rounded px-4 shadow-lg font-semibold">
-              {{ boardInfo.name }} <span class="text-xs text-subtext font-normal">{{ $t('Read-only') }}</span>
+              {{ boardInfo.name }} <span class="text-xs text-subtext font-normal">{{ board?.owner ? $t('By :name', { name: board.owner }) : $t('Read-only') }}</span>
             </span>
             <button
               v-else
@@ -315,6 +340,7 @@
                   </tr>
                 </tbody>
               </table>
+              <a v-if="!readonly" href="/Dashboard/Boards" class="block px-4 py-3 text-sm text-subtext hover:text-white">{{ $t('See boards other people made') }}</a>
               <!-- Boards further down: fades the last ones, with a button to scroll there -->
               <div v-if="boardsBelow" class="sticky bottom-0 h-20 -mt-20 flex items-end justify-center pb-2 pointer-events-none" :style="{ background: 'linear-gradient(to top, rgba(15, 18, 29, 0.95), rgba(15, 18, 29, 0))' }">
                 <button type="button" class="pointer-events-auto flex items-center gap-2 rounded bg-blue hover:bg-lblue text-white text-sm font-semibold px-4 h-9 drop-shadow-md" @click="$refs.boardMenu.scrollBy({ top: $refs.boardMenu.clientHeight * 0.8, behavior: 'smooth' })">
@@ -413,6 +439,10 @@
       <panel-box class="items-center text-center py-16 pointer-events-auto max-w-[40rem]">
         <p class="text-lg text-subtext">{{ readonly ? $t('This board is empty.') : $t('Your dashboard is empty. Add a card for any stat you want to keep an eye on.') }}</p>
         <custom-button v-if="!editing" color="teal" text="Add card" :ignoreclick="true" @click="setEditing(true)"></custom-button>
+        <template v-if="!readonly">
+          <p class="text-subtext">{{ $t('Or let an AI chat help: copy everything it needs to know about the dashboard, paste it into ChatGPT, Claude or another one, and add the question you want your board to answer.') }}</p>
+          <custom-button :text="promptCopied ? 'Copied. Paste it into an AI chat' : 'Copy AI prompt'" :ignoreclick="true" @click="copyPrompt"></custom-button>
+        </template>
       </panel-box>
     </div>
     </div>
@@ -450,8 +480,22 @@
         </div>
       </template>
     </modal-box>
+    <dashboard-report v-if="reportOpen" :token="board.view_token" :logged-in="loggedIn" @close="reportOpen = false"></dashboard-report>
+    <dashboard-publish
+      v-if="publishOpen"
+      :name="boardInfo.name"
+      :published="boardInfo.published"
+      :options="cardTypes.publish"
+      :heroes="filters.heroes"
+      :terms-accepted="termsAccepted"
+      :saving="saving"
+      :save-error="error"
+      @publish="publish"
+      @close="publishOpen = false"
+    ></dashboard-publish>
     <modal-box v-if="deletingBoard" title="Delete this board?" @close="deletingBoard = null">
       <p class="text-center">{{ $t('":name" and everything on it will be deleted. This can\'t be undone.', { name: deletingBoard.name }) }}</p>
+      <p class="text-center text-subtext">{{ $t('If you published it, it comes off the public list too.') }}</p>
       <template #footer>
         <div class="flex justify-center gap-4">
           <custom-button color="red" text="Delete board" :ignoreclick="true" @click="deleteBoard"></custom-button>
@@ -477,6 +521,7 @@
       :filters="filters"
       :max-subjects="subjectLimit(cardTypes.cards[settings.type])"
       :own-player="ownPlayer"
+      :linked="settings.card ? linkedKeys(settings.card) : []"
       :save-text="settings.card ? 'Save' : 'Add card'"
       :saving="saving"
       :save-error="error"
@@ -495,6 +540,7 @@ import Cookies from 'js-cookie';
 import { aiPrompt } from '../../utils/aiPrompt';
 import { analyticsAt } from '../../utils/analyticsTabs';
 import { everyKind } from '../../utils/arrowPasses';
+import { copyText } from '../../utils/copyText';
 import { useBoardWidth } from '../../utils/layoutWidth';
 import { SECTIONS } from '../../utils/esportsSections';
 import { lineUp, spaceOut } from '../../utils/arrange';
@@ -601,6 +647,8 @@ export default {
         viewToken: this.board.view_token || null,
         // As are an example board's, by its name
         siteBoard: this.board.site ? this.board.id : null,
+        // And a published one's: its id and which copy
+        publishedPath: this.board.published_path || null,
         get cardTypes() { return page.cardTypes; },
         // What's in a card grows and shrinks with the window and the board doesn't: scaled to their size in a window 2560
         // wide (a 4K screen at 150%), so they fill their cards the same in any
@@ -851,6 +899,13 @@ export default {
       // Global pages' cards that are loading (key => true)
       busyCards: {},
       shareOpen: false,
+      publishOpen: false,
+      reportOpen: false,
+      // The Board Terms: agreed to, and the box ticked in Share
+      termsAccepted: !!this.cardTypes.terms_accepted,
+      termsTicked: false,
+      // Sharing is being turned on, which has the board checked
+      checking: false,
       spotsOpen: false,
       contentsOpen: false,
       mapOpen: false,
@@ -868,6 +923,7 @@ export default {
       boardIcon: 'shrink-0 w-9 h-9 flex items-center justify-center text-subtext hover:text-white',
       spotName: '',
       copied: false,
+      promptCopied: false,
       // While dragging or resizing: { ids }
       moving: null,
       // Alignment guides showing while a card moves: { vertical, at, from, to } in canvas px
@@ -933,6 +989,35 @@ export default {
     },
     shareUrl() {
       return this.boardInfo.share_token ? `${window.location.origin}/Dashboard/Shared/${this.boardInfo.share_token}` : null;
+    },
+    // Shared, but the link doesn't work
+    shareOff() {
+      return ['flagged', 'reported', 'blocked'].includes(this.boardInfo.share_state);
+    },
+    shareText() {
+      if (!this.boardInfo.share_token) {
+        return this.$t('Turn on sharing to give anyone a read-only link to this board.');
+      }
+      if (this.boardInfo.share_state === 'flagged') {
+        return this.$t('This board\'s link is off: our check found something the Board Terms may not allow. Change it and check again, or wait for us to look at it.');
+      }
+      if (this.shareOff) {
+        return this.boardInfo.share_state === 'reported' ? this.$t('This board\'s link is off because it was reported. We\'ll look at it.') : this.$t('We turned this board\'s link off. Contact us if you think we got it wrong.');
+      }
+      return this.$t('Anyone with the link can view this board. They can\'t change it.');
+    },
+    publishText() {
+      const published = this.boardInfo.published;
+      if (!published) {
+        return this.$t('Publish this board to a list everyone can see. Each one is approved first.');
+      }
+      if (published.rejected) {
+        return published.live_at ? this.$t('Your last version wasn\'t approved. The one before it is still published.') : this.$t('This board wasn\'t approved.');
+      }
+      if (published.waiting_at) {
+        return published.live_at ? this.$t('This board is published. Your new version is waiting for approval.') : this.$t('This board is waiting for approval.');
+      }
+      return this.$t('This board is published.');
     },
     // An arrow picked in Customize: its toolbar is drawn over the cards
     arrowPicked() {
@@ -2058,6 +2143,12 @@ export default {
       await this.send(() => this.$axios.patch('/api/v2/dashboard/boards/' + data.board.id, { home: { x, y, zoom }, spots }));
       window.location.href = '/Dashboard?board=' + data.board.id;
     },
+    async copyPublished() {
+      const data = await this.request(() => this.$axios.post(`/api/v2/dashboard/published/${this.board.published_id}/copy`));
+      if (data?.board) {
+        window.location.href = '/Dashboard?board=' + data.board.id;
+      }
+    },
     async createBoard() {
       const name = this.boardText.trim();
       if (!name || this.saving) {
@@ -2129,9 +2220,37 @@ export default {
     },
     // Sharing
     async setSharing(enabled, newLink = false) {
-      const data = await this.send(() => this.$axios.post(`/api/v2/dashboard/boards/${this.boardInfo.id}/share`, { enabled, new_link: newLink }));
+      // A double click would check twice
+      if (this.saving) {
+        return;
+      }
+      this.checking = enabled;
+      const data = await this.request(() => this.$axios.post(`/api/v2/dashboard/boards/${this.boardInfo.id}/share`, { enabled, new_link: newLink, accept_terms: this.termsTicked }));
+      this.checking = false;
       if (data?.board) {
-        this.boardInfo.share_token = data.board.share_token;
+        const { share_token, share_state, share_found } = data.board;
+        Object.assign(this.boardInfo, { share_token, share_state, share_found });
+        this.termsAccepted = this.termsAccepted || enabled;
+      }
+    },
+    async publish(form) {
+      // The server copies what it has saved
+      if (this.deleting || this.layoutSaving || [...this.cardList, ...this.arrowList].some(item => item.pending)) {
+        this.error = this.$t('Your last change is still saving. Try again in a moment.');
+        return;
+      }
+      const data = await this.request(() => this.$axios.post(`/api/v2/dashboard/boards/${this.boardInfo.id}/publish`, form));
+      if (data) {
+        this.boardInfo.published = data.published;
+        this.termsAccepted = true;
+        this.publishOpen = false;
+        this.shareOpen = true;
+      }
+    },
+    async takeDown() {
+      const data = await this.request(() => this.$axios.delete(`/api/v2/dashboard/boards/${this.boardInfo.id}/publish`));
+      if (data) {
+        this.boardInfo.published = null;
       }
     },
     // A link that opens at the current view: the share link for others, or this page for yourself
@@ -2150,7 +2269,7 @@ export default {
     },
     async copy(text) {
       try {
-        await navigator.clipboard.writeText(text);
+        await copyText(text);
         this.copied = true;
         setTimeout(() => { this.copied = false; }, 2000);
       } catch {
@@ -2465,13 +2584,24 @@ export default {
       }
       return type ? this.$t(type.title) : this.$t('Card unavailable');
     },
-    // What an AI chat needs to help with the board a panel of instructions is about
+    // What an AI chat needs to help with the board a panel of instructions is about, or without one, to start a new board
     promptFor(panel) {
       const names = { $t: this.$t, $heroName: this.$heroName, $mapName: this.$mapName, dashboardFilters: this.filters };
       return aiPrompt(names, {
         guide: this.cardTypes.guide, boardName: this.boardInfo.name, takes: this.takes, passes: type => this.offers(type), panel,
         cards: this.cardList, arrows: this.arrowList, cardTypes: this.cardTypes, titleOf: this.cardTitle, groupsOf: this.groupsOf,
       });
+    },
+    async copyPrompt() {
+      try {
+        await copyText(this.promptFor());
+      } catch {
+        this.error = this.$t('That could not be copied. Reload the page and try again.');
+        return;
+      }
+      this.error = null;
+      this.promptCopied = true;
+      setTimeout(() => { this.promptCopied = false; }, 4000);
     },
     // A save in the background: the board has already changed, nothing waits on it
     async send(call) {
@@ -2936,6 +3066,17 @@ export default {
         }
       }
       return filters;
+    },
+    // The filters its arrows and groups are setting now, whatever its own are: what they make of a card with none
+    linkedKeys(card) {
+      const type = this.cardTypes.cards[card.card_type];
+      const { nth, arrow } = card.filters;
+      const filters = this.flowFilters({ ...card, filters: { ...(nth && { nth }), ...(arrow && { arrow }) } });
+      const nothing = (filters.nothing || []).map(kind => (type.subject === kind || type.group === kind ? LISTS[kind] : FIXED[kind]));
+      const set = value => value != null && value !== '' && !(Array.isArray(value) && !value.length);
+      // No timeframe passed is the latest one, in place of the card's
+      const latest = set(card.filters.timeframe) && !set(this.flowFilters(card).timeframe) ? ['timeframe'] : [];
+      return [...Object.keys(filters).filter(key => !['nth', 'arrow', 'nothing'].includes(key) && set(filters[key])), ...nothing, ...latest];
     },
     // A group's picks: as from one card, but several of a kind can each have a place
     fillFromGroup(card, type, filters, kind, value) {

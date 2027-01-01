@@ -6,10 +6,10 @@
       <!-- Players: searched like the Friend or Foe filter, each pick listed under the box. Also the one player a hero, map or role card is about -->
       <div v-if="(kind === 'player' && !noSubject) || fixedPlayer" class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-sm font-medium text-subtext">{{ playerLimit === 1 ? $t('Player') : $t('Players') }} <span v-if="!fromArrow(playerKey)" class="font-normal">{{ players.length }} / {{ playerLimit }}</span></span>
-          <toggle-chip text="Use linked card" :model-value="fromArrow(playerKey)" @update:model-value="setFromArrow(playerKey, $event)"></toggle-chip>
+          <span class="text-sm font-medium text-subtext">{{ playerLimit === 1 ? $t('Player') : $t('Players') }} <span v-if="!isLinked(playerKey)" class="font-normal">{{ players.length }} / {{ playerLimit }}</span></span>
+          <toggle-chip text="Use linked card" v-bind="linkChip(playerKey)" @update:model-value="setFromArrow(playerKey, $event)"></toggle-chip>
         </div>
-        <p v-if="fromArrow(playerKey)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
+        <p v-if="isLinked(playerKey)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
         <template v-else>
           <div class="flex">
             <div class="relative flex-1 min-w-0">
@@ -36,8 +36,8 @@
 
       <!-- Only games on the same team as this player -->
       <div v-if="cardType.filters.includes('friend')" class="relative">
-        <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" :model-value="fromArrow('friend')" @update:model-value="setFromArrow('friend', $event)"></toggle-chip>
-        <div v-if="fromArrow('friend')" class="flex flex-col gap-1.5">
+        <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" v-bind="linkChip('friend')" @update:model-value="setFromArrow('friend', $event)"></toggle-chip>
+        <div v-if="isLinked('friend')" class="flex flex-col gap-1.5">
           <span class="text-sm font-medium text-subtext">{{ $t('Played With') }}</span>
           <p :class="arrowBox">{{ $t('Set by a linked card') }}</p>
         </div>
@@ -47,10 +47,10 @@
       <!-- Heroes, maps or roles: the filters' lists; also the ones a players card is about (the combined stats query) -->
       <div v-if="(kind !== 'player' && !noSubject) || groupKind" class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-sm font-medium text-subtext">{{ $t(subjectText) }} <span v-if="!fromArrow(listKey)" class="font-normal">{{ groupKind ? groupList.length : subjectList.length }} / {{ maxSubjects }}</span></span>
-          <toggle-chip text="Use linked card" :model-value="fromArrow(listKey)" @update:model-value="setFromArrow(listKey, $event)"></toggle-chip>
+          <span class="text-sm font-medium text-subtext">{{ $t(subjectText) }} <span v-if="!isLinked(listKey)" class="font-normal">{{ groupKind ? groupList.length : subjectList.length }} / {{ maxSubjects }}</span></span>
+          <toggle-chip text="Use linked card" v-bind="linkChip(listKey)" @update:model-value="setFromArrow(listKey, $event)"></toggle-chip>
         </div>
-        <p v-if="fromArrow(listKey)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
+        <p v-if="isLinked(listKey)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
         <multi-select-filter
           v-else
           :text="subjectText"
@@ -66,9 +66,9 @@
       <div v-for="fixed in fixedFilters" :key="fixed.key" class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-3">
           <span class="text-sm font-medium text-subtext">{{ $t(fixed.text) }}</span>
-          <toggle-chip text="Use linked card" :model-value="fromArrow(fixed.key)" @update:model-value="setFromArrow(fixed.key, $event)"></toggle-chip>
+          <toggle-chip text="Use linked card" v-bind="linkChip(fixed.key)" @update:model-value="setFromArrow(fixed.key, $event)"></toggle-chip>
         </div>
-        <p v-if="fromArrow(fixed.key)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
+        <p v-if="isLinked(fixed.key)" :class="arrowBox">{{ $t('Set by a linked card') }}</p>
         <single-select-filter
           v-else
           :text="fixed.text"
@@ -82,8 +82,8 @@
 
       <!-- Its label comes with the filter, for the info icon beside it -->
       <div v-if="timeframes" class="relative">
-        <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" :model-value="fromArrow('timeframe')" @update:model-value="setFromArrow('timeframe', $event)"></toggle-chip>
-        <div v-if="fromArrow('timeframe')" class="flex flex-col gap-1.5">
+        <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" v-bind="linkChip('timeframe')" @update:model-value="setFromArrow('timeframe', $event)"></toggle-chip>
+        <div v-if="isLinked('timeframe')" class="flex flex-col gap-1.5">
           <span class="text-sm font-medium text-subtext">{{ $t('Timeframes') }}</span>
           <p :class="arrowBox">{{ $t('Set by a linked card') }}</p>
         </div>
@@ -95,8 +95,8 @@
       <div v-if="hasFilters" class="grid sm:grid-cols-2 gap-4 [&_#filter-label]:!p-0">
         <!-- One of its own (Current MMR takes a single one) or the usual list -->
         <div v-if="cardType.filters.includes('game_type')" class="relative sm:col-span-2">
-          <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" :model-value="fromArrow('game_type')" @update:model-value="setFromArrow('game_type', $event)"></toggle-chip>
-          <div v-if="fromArrow('game_type')" class="flex flex-col gap-1.5">
+          <toggle-chip class="absolute right-0 -top-2 z-10" text="Use linked card" v-bind="linkChip('game_type')" @update:model-value="setFromArrow('game_type', $event)"></toggle-chip>
+          <div v-if="isLinked('game_type')" class="flex flex-col gap-1.5">
             <span class="text-sm font-medium text-subtext">{{ $t('Game Type') }}</span>
             <p :class="arrowBox">{{ $t('Set by a linked card') }}</p>
           </div>
@@ -192,6 +192,8 @@ export default {
     maxSubjects: { type: Number, required: true },
     // Where a new player card starts
     ownPlayer: Object,
+    // The filter keys an arrow or group is setting now
+    linked: { type: Array, default: () => [] },
     saveText: { type: String, default: 'Save' },
     saving: Boolean,
     // The server's reply when saving failed
@@ -308,6 +310,14 @@ export default {
   methods: {
     fromArrow(key) {
       return this.arrowKeys.includes(key);
+    },
+    isLinked(key) {
+      return this.fromArrow(key) || this.linked.includes(key);
+    },
+    // On, and not to be turned off, while a link sets it; the card's own pick is kept for when the link is gone
+    linkChip(key) {
+      const linked = this.linked.includes(key);
+      return { modelValue: this.isLinked(key), disabled: linked, title: linked ? this.$t('A linked card is setting this. Remove the arrow, or move the card out of its group, to pick it here.') : null };
     },
     setFromArrow(key, on) {
       this.arrowKeys = on ? [...new Set([...this.arrowKeys, key])] : this.arrowKeys.filter(other => other !== key);

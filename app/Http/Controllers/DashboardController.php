@@ -2,15 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BattlenetAccount;
+use App\Models\BattlenetDashboardAccount;
 use App\Models\BattlenetDashboardArrow;
 use App\Models\BattlenetDashboardBoard;
 use App\Models\BattlenetDashboardCard;
 use App\Models\BattlenetDashboardRecipe;
+use App\Models\BattlenetDashboardReport;
+use App\Models\BattlenetPublishedBoard;
 use App\Models\BattletagNotAllowedDownloadReplay;
 use App\Rules\GlobalTimeframeInputValidation;
 use App\Services\AnalyticsService;
+use App\Services\BoardChecker;
 use App\Services\GlobalDataService;
 use App\Services\PlayerMmrService;
+use App\Support\PublishedBoard;
 use App\Support\Recipe;
 use App\Support\RecipeMath;
 use Illuminate\Http\JsonResponse;
@@ -92,12 +98,32 @@ class DashboardController extends Controller
     // A board shared read-only: anyone with the link, no login
     public function shared(string $token): View
     {
-        $board = BattlenetDashboardBoard::where('share_token', $token)->firstOrFail();
+        $board = BattlenetDashboardBoard::findShared($token);
+        defer(fn () => app(BoardChecker::class)->recheck($board));
 
         // Analytics is its account's own data: shown to the board's owner, to no one else
         $ownerViewing = Auth::user()?->battlenet_accounts_id === $board->battlenet_accounts_id;
 
         return $this->page($board, collect([$board]), true, null, $ownerViewing);
+    }
+
+    // A published board, for everyone; or the copy waiting for approval, as its viewers will see it, for admins
+    public function published(int $id, string $copy = 'live'): View
+    {
+        $row = ($copy === 'live' ? BattlenetPublishedBoard::listed() : BattlenetPublishedBoard::whereNotNull('waiting'))->findOrFail($id);
+        $board = $row->{$copy};
+        $shown = PublishedBoard::forViewer($board['board'], $this->ownPlayer());
+
+        // Analytics cards on it are the viewer's own, as on the example boards
+        return $this->page(null, collect(), true, $this->ownPlayer())->with([
+            'title' => $board['name'],
+            'description' => $board['description'],
+            'board' => ['id' => "published-$id", 'published_path' => "$id/$copy", 'published_id' => $copy === 'live' ? $id : null,
+                // Without the number: only the name is public
+                'owner' => explode('#', (string) BattlenetAccount::where('battlenet_accounts_id', $row->battlenet_accounts_id)->value('battletag'))[0], 'name' => $board['name'], 'home' => $shown['home'], 'spots' => $shown['spots'], 'instructions' => $shown['instructions'], 'share_token' => null, 'view_token' => null],
+            'cards' => $shown['cards'],
+            'arrows' => $shown['arrows'],
+        ]);
     }
 
     // A blueprint, with the 10 latest patches for a card's or picker's '@recent' timeframe, or 4 for '@recent:4'; the
@@ -343,11 +369,37 @@ class DashboardController extends Controller
             return $full;
         }
 
-        $site = $this->siteBoard($board);
-        $copy = DB::connection('heroesprofile')->transaction(function () use ($accountId, $site) {
-            $copy = $this->newBoard($accountId, $site['name']);
+        return response()->json(['status' => 'success', 'board' => $this->boardData($this->copyBoard($accountId, $this->siteBoard($board)), true)]);
+    }
+
+    // A published board as one of the account's own, with their player where the owner's was
+    public function copyPublished(int $id): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+        if ($full = $this->boardsFull($accountId)) {
+            return $full;
+        }
+
+        $board = BattlenetPublishedBoard::listed()->findOrFail($id)->live;
+        $copy = $this->copyBoard($accountId, ['name' => $board['name']] + PublishedBoard::forViewer($board['board'], $this->ownPlayer()), [
+            'home' => $board['board']['home'],
+            'spots' => $board['board']['spots'] ?: null,
+            'copied_from' => $id,
+        ]);
+
+        return response()->json(['status' => 'success', 'board' => $this->boardData($copy, true)]);
+    }
+
+    // $from: name, cards, arrows and instructions, as the page has them. Cards get new ids, so what points at them is changed too
+    private function copyBoard(int $accountId, array $from, array $more = []): BattlenetDashboardBoard
+    {
+        return DB::connection('heroesprofile')->transaction(function () use ($accountId, $from, $more) {
+            $copy = $this->newBoard($accountId, $from['name']);
             $ids = [];
-            foreach ($site['cards'] as $entry) {
+            foreach ($from['cards'] as $entry) {
                 $filters = (array) $entry['filters'];
                 $card = new BattlenetDashboardCard(array_merge($entry, ['filters' => $filters ?: null]));
                 $card->battlenet_accounts_id = $accountId;
@@ -355,29 +407,27 @@ class DashboardController extends Controller
                 $card->save();
                 $ids[$entry['id']] = $card->dashboard_card_id;
             }
-            foreach ($site['arrows'] as $entry) {
+            // An end is on a card or free on the canvas
+            $end = fn (array $end) => isset($end['card_id']) ? ['card_id' => $ids[$end['card_id']]] + $end : $end;
+            foreach ($from['arrows'] as $entry) {
                 $arrow = new BattlenetDashboardArrow(array_merge(
-                    $this->endColumns('source', array_merge($entry['source'], ['card_id' => $ids[$entry['source']['card_id']]])),
-                    $this->endColumns('target', array_merge($entry['target'], ['card_id' => $ids[$entry['target']['card_id']]])),
+                    $this->endColumns('source', $end($entry['source'])),
+                    $this->endColumns('target', $end($entry['target'])),
                     ['label' => $entry['label'], 'pass' => $entry['pass'], 'style' => $entry['style']],
                 ));
                 $arrow->battlenet_accounts_id = $accountId;
                 $arrow->board_id = $copy->board_id;
                 $arrow->save();
             }
-            if ($site['instructions']) {
-                $copied = fn ($cards) => array_map(fn ($id) => $ids[$id], $cards);
-                $copy->instructions = array_map(fn ($panel) => [
-                    'cards' => $copied($panel['cards']),
-                    'steps' => array_map(fn ($step) => ['text' => $step['text'], 'cards' => $copied($step['cards'])], $panel['steps']),
-                ], $site['instructions']);
-                $copy->save();
-            }
+            // A card deleted since is still in some instructions
+            $copied = fn ($cards) => array_values(array_filter(array_map(fn ($id) => $ids[$id] ?? null, $cards)));
+            $copy->forceFill($more + ['instructions' => array_map(fn ($panel) => [
+                'cards' => $copied($panel['cards']),
+                'steps' => array_map(fn ($step) => ['text' => $step['text'], 'cards' => $copied($step['cards'])], $panel['steps']),
+            ] + $panel, $from['instructions']) ?: null])->save();
 
             return $copy;
         });
-
-        return response()->json(['status' => 'success', 'board' => $this->boardData($copy, true)]);
     }
 
     private function page(?BattlenetDashboardBoard $board, $boards, bool $readonly, ?array $ownPlayer, bool $showAnalytics = true): View
@@ -405,6 +455,8 @@ class DashboardController extends Controller
                 'items' => config('dashboard.items'),
                 'colors' => config('dashboard.colors'),
                 'text_sizes' => config('dashboard.text_sizes'),
+                'publish' => $readonly ? null : config('dashboard.publish'),
+                'terms_accepted' => ! $readonly && $this->accountId() && BattlenetDashboardAccount::forAccount($this->accountId())->acceptedTerms(),
                 'shapes' => config('dashboard.shapes'),
                 'backgrounds' => config('dashboard.backgrounds'),
                 'arrows' => config('dashboard.arrows'),
@@ -422,11 +474,7 @@ class DashboardController extends Controller
                 // Without the ones not uploaded yet, which have no length
                 'tutorials' => ['videos' => (object) array_filter(config('dashboard_tutorials.videos'), fn ($video) => $video['seconds'] > 0)] + config('dashboard_tutorials'),
             ],
-            'arrows' => $board ? BattlenetDashboardArrow::where('board_id', $board->board_id)
-                ->orderBy('arrow_id')
-                ->get()
-                ->map(fn ($arrow) => $this->arrowData($arrow))
-                ->all() : [],
+            'arrows' => $board ? $this->arrowsFor($board->board_id) : [],
             // The settings window's game type, season and hero lists
             'filters' => $this->globalDataService->getFilterData(),
             'regions' => $this->globalDataService->getRegionIDtoString(),
@@ -1010,6 +1058,8 @@ class DashboardController extends Controller
         DB::connection('heroesprofile')->transaction(function () use ($accountId, $board) {
             BattlenetDashboardArrow::where('battlenet_accounts_id', $accountId)->where('board_id', $board->board_id)->delete();
             BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)->where('board_id', $board->board_id)->delete();
+            BattlenetPublishedBoard::where('board_id', $board->board_id)->first()?->takeDown();
+            BattlenetDashboardReport::where('board_id', $board->board_id)->delete();
             $board->delete();
         });
 
@@ -1041,20 +1091,57 @@ class DashboardController extends Controller
             return response()->json(['status' => 'unauthenticated'], 401);
         }
 
-        $validator = Validator::make($request->all(), ['enabled' => 'required|boolean', 'new_link' => 'sometimes|boolean']);
+        $validator = Validator::make($request->all(), ['enabled' => 'required|boolean', 'new_link' => 'sometimes|boolean', 'accept_terms' => 'sometimes|boolean']);
         if ($validator->fails()) {
             return response()->json(['status' => 'invalid', 'errors' => $validator->errors()], 422);
         }
 
         $board = $this->ownBoard($accountId, $boardId);
+        if ($request->boolean('enabled') && ! BattlenetDashboardAccount::agrees($accountId, $request->boolean('accept_terms'))) {
+            return response()->json(['status' => 'terms', 'message' => 'Agree to the Board Terms first.'], 422);
+        }
         if (! $request->boolean('enabled')) {
             $board->share_token = null;
         } elseif (! $board->share_token || $request->boolean('new_link')) {
             $board->share_token = Str::random(40);
         }
         $board->save();
+        if ($board->share_token) {
+            app(BoardChecker::class)->check($board);
+        }
 
         return response()->json(['status' => 'success', 'board' => $this->boardData($board, true)]);
+    }
+
+    // A viewer's report of a shared board. Enough of them turn its link off until an admin has looked
+    public function reportShared(Request $request, string $token): JsonResponse
+    {
+        $accountId = $this->accountId();
+        if (! $accountId) {
+            return response()->json(['status' => 'unauthenticated'], 401);
+        }
+
+        $validator = Validator::make($request->all(), ['reason' => 'required|string|max:500']);
+        if ($validator->fails()) {
+            return response()->json(['status' => 'invalid', 'message' => 'Say what\'s wrong, in up to 500 characters.'], 422);
+        }
+
+        $board = BattlenetDashboardBoard::findShared($token);
+        BattlenetDashboardReport::firstOrCreate(
+            ['board_id' => $board->board_id, 'battlenet_accounts_id' => $accountId],
+            ['reason' => trim($request->input('reason'))],
+        );
+        if (BattlenetDashboardReport::where('board_id', $board->board_id)->whereNull('resolved_at')->count() >= config('dashboard.reports_to_hide')) {
+            $board->forceFill(['share_state' => 'reported'])->save();
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
+    // What people agree to before they share or publish a board
+    public function terms(): View
+    {
+        return view('Dashboard.terms')->with(['bladeGlobals' => $this->globalDataService->getBladeGlobals()]);
     }
 
     // The recipes an account has saved by name. A card keeps a copy, so changing or deleting one here changes no card
@@ -1180,6 +1267,10 @@ class DashboardController extends Controller
             'spots' => $board->spots ?? [],
             'instructions' => $board->instructions ?? [],
             'share_token' => $owner ? $board->share_token : null,
+            // Why the link doesn't work, if it doesn't, and the words the check stopped at
+            'share_state' => $owner ? $board->share_state : null,
+            'share_found' => $owner && $board->share_state === 'flagged' ? array_column($board->share_check['problems'] ?? [], 'quote') : [],
+            'published' => $owner ? BattlenetPublishedBoard::where('board_id', $board->board_id)->first()?->state() : null,
             // What a shared board's recipe cards run with
             'view_token' => $owner ? null : $board->share_token,
         ];
@@ -1741,13 +1832,22 @@ class DashboardController extends Controller
             ->firstOrFail();
     }
 
-    private function cardsFor(int $boardId): array
+    public function cardsFor(int $boardId): array
     {
         return BattlenetDashboardCard::where('board_id', $boardId)
             ->orderBy('position')
             ->orderBy('dashboard_card_id')
             ->get()
             ->map(fn ($card) => $this->cardData($card))
+            ->all();
+    }
+
+    public function arrowsFor(int $boardId): array
+    {
+        return BattlenetDashboardArrow::where('board_id', $boardId)
+            ->orderBy('arrow_id')
+            ->get()
+            ->map(fn ($arrow) => $this->arrowData($arrow))
             ->all();
     }
 

@@ -27,6 +27,7 @@ use App\Http\Middleware\PoisonApiResponse;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectToClassicDesign;
+use App\Http\Middleware\RefuseBannedDashboards;
 use App\Http\Middleware\RememberViewedPlayer;
 use App\Http\Middleware\RequireApiAdmin;
 use App\Http\Middleware\RequireApiProjectDetails;
@@ -197,6 +198,7 @@ class Kernel extends HttpKernel
         'checkIfPrivateProfileData' => CheckIfPrivateProfileData::class,
         'restrictCustomGames' => RestrictCustomGames::class,
         'restrictDashboard' => RestrictDashboard::class,
+        'refuseBannedDashboards' => RefuseBannedDashboards::class,
         'trimPagination' => TrimSitePagination::class,
         'logIpAndUserAgent' => LogIPAndUserAgent::class,
         'communitySupportRedirect' => CommunitySupportRedirect::class,

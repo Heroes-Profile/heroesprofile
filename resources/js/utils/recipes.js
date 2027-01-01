@@ -546,9 +546,9 @@ export function recipeParams(options, recipe, filters, ofPlayer, pageDefaults) {
   };
 }
 
-// Runs one on the board. A shared or example board's viewer sends only what's picked on the board; the server has the steps
+// Runs one on the board. A shared, published or example board's viewer sends only what's picked on the board; the server has the steps
 export function runRecipe(fetcher, canvas, key, params) {
-  const board = canvas.siteBoard ? `site/${canvas.siteBoard}` : `shared/${canvas.viewToken}`;
+  const board = canvas.siteBoard ? `site/${canvas.siteBoard}` : canvas.publishedPath ? `published/${canvas.publishedPath}` : `shared/${canvas.viewToken}`;
   return canvas.readonly
     ? fetcher(`/api/v2/dashboard/${board}/recipe/${key.replace('card-', '')}`, { filters: params.filters })
     : fetcher('/api/v2/dashboard/recipe', params);

@@ -900,6 +900,59 @@ $dashboard = [
 
     'max_subjects' => 20,
 
+    // The Board Terms (DashboardTerms.vue): a new number asks everyone to agree again
+    'terms_version' => 1,
+    // Reports from different accounts that turn a shared board's link off
+    'reports_to_hide' => 3,
+
+    // Boards published for everyone. A tag's key is what's saved
+    'publish' => [
+        'max_tags' => 3,
+        // Times a day an account can publish, and its boards published at once
+        'per_day' => 5,
+        'max_boards' => 5,
+        'description_length' => 500,
+        'tags' => [
+            ['name' => 'Heroes and builds', 'tags' => [
+                'hero_guide' => ['name' => 'Hero Guide'],
+                'talent_builds' => ['name' => 'Talent Builds'],
+                'build_theorycrafting' => ['name' => 'Build Theorycrafting'],
+                'hero_comparison' => ['name' => 'Hero Comparison'],
+                'counters_and_matchups' => ['name' => 'Counters and Matchups'],
+                'synergies_and_duos' => ['name' => 'Synergies and Duos'],
+            ]],
+            ['name' => 'Maps and drafting', 'tags' => [
+                'map_guide' => ['name' => 'Map Guide'],
+                'drafting' => ['name' => 'Drafting'],
+                'bans' => ['name' => 'Bans'],
+                'team_comps' => ['name' => 'Team Comps'],
+            ]],
+            ['name' => 'Players and teams', 'tags' => [
+                'player_review' => ['name' => 'Player Review'],
+                'climbing' => ['name' => 'Climbing'],
+                'friends_and_rivals' => ['name' => 'Friends and Rivals'],
+                'party_play' => ['name' => 'Party Play'],
+                'team' => ['name' => 'Team'],
+                'scouting' => ['name' => 'Scouting'],
+                'esports' => ['name' => 'Esports'],
+            ]],
+            ['name' => 'The game', 'tags' => [
+                'meta' => ['name' => 'Meta'],
+                'patch_changes' => ['name' => 'Patch Changes'],
+                'balance' => ['name' => 'Balance'],
+                'matchmaking' => ['name' => 'Matchmaking'],
+                'mmr_and_ranks' => ['name' => 'MMR and Ranks'],
+                'game_modes' => ['name' => 'Game Modes'],
+            ]],
+            ['name' => 'Other', 'tags' => [
+                'new_players' => ['name' => 'New Players'],
+                'tools' => ['name' => 'Tools'],
+                'data_deep_dive' => ['name' => 'Data Deep Dive'],
+                'fun' => ['name' => 'Fun'],
+            ]],
+        ],
+    ],
+
     // The page browser's groups and pages, in the nav's order (nav.blade.php, navPlayerMenuItems.blade.php); a page
     // with no cards yet is still listed, with nothing to add
     'groups' => [

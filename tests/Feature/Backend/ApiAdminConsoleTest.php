@@ -5,12 +5,14 @@ namespace Tests\Feature\Backend;
 use App\Http\Controllers\Api\Admin\ImpersonationController;
 use App\Models\Api\ApiAccount;
 use App\Models\Api\ApiAccountAction;
+use App\Models\BattlenetPublishedBoard;
 use App\Models\Poll;
 use App\Notifications\Api\AccountInfoRequested;
 use App\Notifications\Api\AccountReinstated;
 use App\Notifications\Api\AccountSuspended;
 use App\Notifications\Api\AccountTerminated;
 use App\Notifications\Api\AccountWarned;
+use App\Support\PublishedBoard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -248,5 +250,61 @@ class ApiAdminConsoleTest extends FeatureTestCase
         $this->postJson('/api/v1/admin/polls/'.$poll['id'], $this->pollInput(['options' => [
             ['id' => $optionIds[0], 'label' => 'Cursed Hollow (2024)'], ['id' => $optionIds[1], 'label' => 'Dragon Shire'],
         ]]))->assertOk()->assertJsonPath('poll.options.0.label', 'Cursed Hollow (2024)');
+    }
+
+    public function test_a_waiting_board_copies_as_text(): void
+    {
+        $board = BattlenetPublishedBoard::create([
+            'board_id' => 900072, 'battlenet_accounts_id' => 900072, 'waiting_at' => now(),
+            'waiting' => PublishedBoard::copy(
+                ['name' => 'Mine', 'description' => 'About', 'tags' => ['fun'], 'hero' => 'Abathur', 'keep_players' => false],
+                ['home' => null, 'spots' => [], 'instructions' => [], 'arrows' => [], 'cards' => [['id' => 7, 'card_type' => 'note', 'x' => 0, 'y' => 0, 'width' => 200, 'height' => 200, 'filters' => [], 'content' => ['text' => 'Hello']]]],
+                [], [],
+            ),
+        ]);
+
+        $this->assertContains($board->published_id, $this->getJson('/api/v1/admin/boards')->assertOk()->json('boards.*.id'));
+        $this->assertStringContainsString('text: "Hello"', $this->getJson("/api/v1/admin/boards/{$board->published_id}/text")->assertOk()->json('text'));
+        $this->asApiAccount('developer')->getJson("/api/v1/admin/boards/{$board->published_id}/text")->assertForbidden();
+        $board->delete();
+    }
+
+    public function test_a_board_is_approved_rejected_and_taken_down(): void
+    {
+        $send = fn (string $name) => [
+            'waiting_at' => now(), 'rejected_at' => null,
+            'waiting' => PublishedBoard::copy(
+                ['name' => $name, 'description' => 'About', 'tags' => ['fun'], 'hero' => 'Abathur', 'keep_players' => false],
+                ['home' => null, 'spots' => [], 'instructions' => [], 'arrows' => [], 'cards' => [['id' => 7, 'card_type' => 'note', 'x' => 0, 'y' => 0, 'width' => 200, 'height' => 200, 'filters' => [], 'content' => ['text' => 'Hello']]]],
+                [], [],
+            ),
+        ];
+        $board = BattlenetPublishedBoard::create(['board_id' => 900073, 'battlenet_accounts_id' => 900073] + $send('First'));
+        $url = "/api/v1/admin/boards/{$board->published_id}";
+        $waitingAt = fn () => $board->refresh()->waiting_at->toDateTimeString();
+
+        $this->get("/Dashboard/Boards/{$board->published_id}/waiting")->assertOk()->assertSee('First');
+        $this->get("/Dashboard/Boards/{$board->published_id}")->assertNotFound();
+
+        // Another version was sent after the list was loaded
+        $this->postJson("$url/approve", ['waiting_at' => '2020-01-01 00:00:00'])->assertStatus(409);
+        $this->postJson("$url/approve", ['waiting_at' => $waitingAt()])->assertOk();
+        $board->refresh();
+        $this->assertSame(['First', 'Hello', null], [$board->name, $board->words, $board->waiting]);
+        $this->assertNotNull($board->live_at);
+
+        // A rejected new version leaves the approved one up
+        $board->forceFill($send('Second'))->save();
+        $this->postJson("$url/reject", ['waiting_at' => $waitingAt()])->assertUnprocessable();
+        $this->postJson("$url/reject", ['waiting_at' => $waitingAt(), 'reason' => 'Rude'])->assertOk();
+        $this->assertSame(['First', 'Rude'], [$board->refresh()->live['name'], $board->state()['rejected_reason']]);
+        $this->assertNotContains($board->published_id, $this->getJson('/api/v1/admin/boards')->json('boards.*.id'));
+
+        $this->postJson("$url/remove", ['reason' => 'Spam'])->assertOk();
+        $this->assertSame([null, 'Spam'], [$board->refresh()->live, $board->state()['rejected_reason']]);
+
+        $this->asApiAccount('developer')->postJson("$url/approve", ['waiting_at' => $waitingAt()])->assertForbidden();
+        $this->get("/Dashboard/Boards/{$board->published_id}/waiting")->assertForbidden();
+        $board->delete();
     }
 }
