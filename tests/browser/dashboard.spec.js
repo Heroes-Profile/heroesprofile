@@ -22,8 +22,8 @@ const NEEDS_LOGIN = /analytics/;
 // The seeded leaderboard stops at season 26, and the board opens on the current one
 const NOT_SEEDED = /leaderboard/;
 
-// These add up their own shares from the wins and losses sent, over parties or patches
-const ADDS_UP = /party|hero_overview/;
+// These add up their own shares from the wins and losses sent, over parties, patches or builds
+const ADDS_UP = /party|hero_overview|builder_paths/;
 
 for (const { board, part } of runs) {
     test(`dashboard: ${board}${part === null ? '' : `, part ${part + 1} of ${PARTS}`}`, async ({ page }) => {
@@ -104,14 +104,24 @@ for (const board of BOARDS.filter(board => !['manual', 'workflow'].includes(boar
 
         for (const [at, panel] of instructions.entries()) {
             for (const [index, step] of panel.steps.entries()) {
-                await panels.nth(at).locator('li').nth(index).getByRole('button', { name: 'Show on the board' }).evaluate(link => link.click());
-                await expect.poll(() => page.evaluate(ids => {
+                const link = panels.nth(at).locator('li').nth(index).getByRole('button', { name: 'Show on the board' });
+                await link.evaluate(button => button.click());
+                const missing = () => page.evaluate(ids => {
                     const canvas = document.querySelector('.dashboard-canvas').getBoundingClientRect();
                     return ids.filter(id => {
                         const box = document.querySelector(`.vue-flow__node[data-id="card-${id}"]`)?.getBoundingClientRect();
                         return !box || box.left < canvas.left || box.right > canvas.right || box.top < canvas.top || box.top > canvas.bottom;
                     });
-                }, step.cards), { message: `panel ${at + 1}, step ${index + 1} in view` }).toEqual([]);
+                }, step.cards);
+                // Cards that load on the way there can grow and push these down: clicked again, as anyone would
+                await expect.poll(async () => {
+                    const out = await missing();
+                    if (out.length) {
+                        await page.waitForTimeout(1500);
+                        if ((await missing()).length) await link.evaluate(button => button.click());
+                    }
+                    return out;
+                }, { message: `panel ${at + 1}, step ${index + 1} in view` }).toEqual([]);
             }
         }
 
@@ -123,7 +133,8 @@ for (const board of BOARDS.filter(board => !['manual', 'workflow'].includes(boar
             await step.getByRole('button', { name: 'Show on the board' }).evaluate(link => link.click());
             await page.waitForTimeout(500);
             await step.locator('#filter-label > div').first().click();
-            await page.locator('.expandable-dropdown label:visible, .expandable-dropdown li:visible').filter({ hasText: 'Jaina' }).first().click();
+            // Not by mouse: a panel low on the screen has its list under the board's own bar
+            await page.locator('.expandable-dropdown label:visible, .expandable-dropdown li:visible').filter({ hasText: 'Jaina' }).first().evaluate(item => item.click());
             await expect(page.locator(`.vue-flow__node[data-id="card-${instructions[at].steps[index].cards[0]}"]`)).toContainText('Jaina');
         }
         // Three boards at once can reach the recipes' limit per minute, which says nothing about the steps

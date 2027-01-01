@@ -86,10 +86,10 @@ export function cardProblem(card, shown, arrows) {
     const said = card.text.match(/This card could not load\.?|Private profile|Card unavailable|Something went wrong[^.]*|\bNaN\b|\bundefined\b|\[object Object\]|Invalid date/i);
     if (said) return `says "${said[0]}"`;
     if (card.broken.length) return `has a broken picture: ${card.broken[0]}`;
-    // It may wait only for a card that has nothing to pass, or waits itself
+    // It may wait only for a card that has nothing to pass, or waits itself. Talent Paths has a build once one is picked
     const waits = card.text.match(/Waiting for .+? from a linked card/);
     const feeders = arrows.filter(arrow => arrow.pass && arrow.target.card_id === card.id).map(arrow => shown.find(({ id }) => id === arrow.source.card_id));
-    if (waits && !feeders.some(feeder => feeder && (EMPTY.test(feeder.text) || /Waiting for .+? from a linked card/.test(feeder.text)))) {
+    if (waits && !feeders.some(feeder => feeder && (EMPTY.test(feeder.text) || /^Global Talent Paths/.test(feeder.text) || /Waiting for .+? from a linked card/.test(feeder.text)))) {
         return `says "${waits[0]}", though those have something to pass`;
     }
     return null;

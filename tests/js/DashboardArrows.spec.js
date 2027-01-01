@@ -20,6 +20,8 @@ const cardTypes = {
         block_player: { outputs: ['player'] },
         block_game_type: { outputs: ['game_type'] },
         block_timeframe: { outputs: ['timeframe'] },
+        block_old_league: { outputs: ['game_type'], takes: ['player'], content: { storm: true } },
+        block_player_top: { outputs: ['player', 'game_type', 'season', 'dates', 'page_filters'], takes: ['player', 'game_type'] },
         block_combine: { outputs: [], content: { how: 'all' } },
     },
     cards: {
@@ -60,6 +62,12 @@ function board(cards, arrows = []) {
         gets: name => JSON.parse(JSON.stringify(wrapper.vm.flowFilters(card(name)))),
         makes: name => wrapper.vm.combined(card(name)).items,
         offered: index => wrapper.vm.passOptions(wrapper.vm.arrowList[index]),
+        problems: () => wrapper.vm.arrowProblems,
+        // What a page top starts on, once the player's Hero and Team League games are known
+        startsOn: (name, league) => {
+            wrapper.vm.oldLeagues[`${ZEMILL.blizz_id}-${ZEMILL.region}`] = league;
+            return wrapper.vm.linkedTypes(card(name));
+        },
     };
 }
 
@@ -200,5 +208,29 @@ describe('A dashboard Combine', () => {
         expect(page.makes('both')).toEqual(expected);
         page.send('both', 'all_hero', page.makes('both'));
         expect(page.gets('card').heroes).toEqual(expected);
+    });
+});
+
+describe('A Starting League card', () => {
+    const top = { player: ZEMILL, game_type: null };
+    const around = { x: -100, y: -100, width: 6000, height: 1000 };
+    const hl = { game_type: 'hl', games: { hl: 1073, tl: 70 } };
+
+    it('starts a page top on Storm League and the older league, by arrows both ways without a circle', () => {
+        const page = board({ top: ['block_player_top', top], league: ['block_old_league', { storm: true }] }, [['top', 'group', 'league'], ['league', 'game_type', 'top']]);
+        page.send('top', 'player', ZEMILL);
+        expect(page.problems()).toEqual({});
+        expect(page.startsOn('top', hl)).toEqual({ ready: true, types: ['sl', 'hl'] });
+        expect(page.startsOn('top', { game_type: null, games: {} })).toEqual({ ready: true, types: ['sl'] });
+    });
+
+    it('does the same in a group with it, where the cards go by the types picked at the top', () => {
+        const page = board({ group: ['group', {}, around], league: ['block_old_league', { storm: false }], top: ['block_player_top', top], card: ['hero_win_rate', { heroes: ['Lúcio'] }] });
+        page.send('top', 'player', ZEMILL);
+        page.send('league', 'game_type', ['hl']);
+        page.send('top', 'game_type', ['ar']);
+        expect(page.startsOn('top', hl)).toEqual({ ready: true, types: ['hl'] });
+        expect(page.gets('card').game_type).toEqual(['ar']);
+        expect(page.problems()).toEqual({});
     });
 });

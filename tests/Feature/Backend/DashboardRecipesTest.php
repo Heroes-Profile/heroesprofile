@@ -4,6 +4,7 @@ namespace Tests\Feature\Backend;
 
 use App\Models\BattlenetAccount;
 use App\Support\AnalyticalDb;
+use App\Support\GameLength;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class DashboardRecipesTest extends FeatureTestCase
         parent::setUp();
         if (self::$rows === null) {
             self::$rows = AnalyticalDb::rows('SELECT replay_id, team, blizz_id, region, game_type, game_map, game_version_id, season, hero, role, league_tier, hero_level_bucket,
-                stack_size, team_stack_value, enemy_stack_value, player_match_quality, winner, is_complete, is_duplicate, has_banned, mirror, has_scores, has_talents,
+                stack_size, team_stack_value, enemy_stack_value, player_match_quality, winner, is_complete, is_duplicate, has_banned, mirror, has_scores, has_talents, game_length,
                 40 * player_conservative_rating - player_change AS mmr_before, '.implode(', ', self::LEVEL_COLUMNS).' FROM hp.games WHERE game_type != 0')
                 ->map(fn ($row) => $row->toArray())->all();
         }
@@ -224,6 +225,9 @@ class DashboardRecipesTest extends FeatureTestCase
             $group === 'season' => $row['season'],
             $group === 'rank' => $row['league_tier'],
             $group === 'hero_level' => $row['hero_level_bucket'],
+            $group === 'game_length' => max(array_filter([0, 12, 16, 20, 25], fn ($minute) => $minute * 60 <= GameLength::played((int) $row['game_length'], (int) $row['game_type']))),
+            $group === 'game' => (int) $row['replay_id'],
+            $group === 'game_type' => (int) $row['game_type'],
             $group === 'party_size' => max(1, (int) $row['stack_size']),
             $group === 'team_setup' => (int) $row['team_stack_value'],
             $group === 'enemy_setup' => (int) $row['enemy_stack_value'],
@@ -262,12 +266,14 @@ class DashboardRecipesTest extends FeatureTestCase
     private function shownKey(array $keys, array $groups): string
     {
         static $ids = null;
-        $ids ??= ['hero' => DB::table('heroes')->pluck('id', 'name'), 'map' => DB::table('maps')->pluck('map_id', 'name'), 'patch' => DB::table('season_game_versions')->pluck('id', 'game_version'),
+        $ids ??= ['hero' => DB::table('heroes')->pluck('id', 'name'), 'map' => DB::table('maps')->pluck('map_id', 'name'), 'patch' => DB::table('season_game_versions')->pluck('id', 'game_version'), 'game_type' => DB::table('game_types')->pluck('type_id', 'name'),
             'rank' => array_flip(['Unranked', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master']),
             'hero_level' => ['1-5' => 1, '5-10' => 5, '10-15' => 10, '15-25' => 15, '25-40' => 25, '40-60' => 40, '60-80' => 60, '80-100' => 80, '100+' => 100]];
 
         return implode(' / ', array_map(fn ($group) => (string) match (true) {
             isset($ids[$group]) => $ids[$group][$keys[$group]],
+            // When its MMR was worked out, when it was played, then its id
+            $group === 'game' => (int) substr($keys['game'], 40),
             $group === 'build' => implode('-', array_map(fn ($level) => (int) ($keys['build'][$level]['talent_id'] ?? 0), self::LEVEL_COLUMNS)),
             str_starts_with($group, 'talent_') => $keys[$group]['talent_id'],
             default => $keys[$group],

@@ -219,7 +219,7 @@ $boards = [
     'fair-matchmaking' => [
         'name' => 'Is Matchmaking Fair?',
         'pages' => [
-            'fair_matchmaking' => ['name' => 'Is Matchmaking Fair?', 'x' => 0, 'y' => 0, 'width' => 4260, 'height' => 8265],
+            'fair_matchmaking' => ['name' => 'Is Matchmaking Fair?', 'x' => 0, 'y' => 0, 'width' => 4260, 'height' => 8265, 'view' => 2000],
         ],
     ],
     'worth-learning' => [
