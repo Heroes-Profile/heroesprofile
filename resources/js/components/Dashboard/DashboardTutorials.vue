@@ -3,15 +3,11 @@
   <modal-box title="Tutorials" width="max-w-[90rem]" @close="$emit('close')">
     <div v-if="video" class="flex flex-col gap-4">
       <button type="button" class="link-more self-start" @click="picked = null">{{ $t('All tutorials') }}</button>
-      <video :key="picked" ref="player" :src="fileOf(picked, 'mp4')" :poster="fileOf(picked, 'jpg')" controls autoplay muted playsinline class="w-full max-h-[65vh] rounded-control bg-black" @error="broken = true" @playing="broken = false"></video>
+      <dashboard-video :key="picked" :src="fileOf(picked, 'mp4')" :poster="fileOf(picked, 'jpg')" :chapters="video.chapters" @broken="broken = true" @ok="broken = false"></dashboard-video>
       <p v-if="broken" class="text-red">{{ $t('This video couldn\'t be loaded. Try again in a moment.') }}</p>
       <div>
         <h4 class="text-2xl font-bold">{{ $t(video.title) }}</h4>
         <p class="text-subtext mt-1">{{ $t(video.description) }}</p>
-      </div>
-      <!-- A long one's parts: a click skips to it -->
-      <div v-if="video.chapters" class="flex flex-wrap gap-3">
-        <custom-button v-for="chapter in video.chapters" :key="chapter.at" :text="`${lengthOf(chapter.at)} ${$t(chapter.text)}`" :ignoreclick="true" @click="skipTo(chapter.at)"></custom-button>
       </div>
       <!-- An example board has a video on using it and one on building it -->
       <div v-if="video.board" class="flex flex-wrap gap-3">
@@ -83,10 +79,6 @@ export default {
   methods: {
     fileOf(key, type) {
       return `${this.tutorials.url}/${key}.${type}?v=${this.tutorials.videos[key].version}`;
-    },
-    skipTo(at) {
-      this.$refs.player.currentTime = at;
-      this.$refs.player.play().catch(() => {});
     },
     lengthOf(seconds) {
       return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

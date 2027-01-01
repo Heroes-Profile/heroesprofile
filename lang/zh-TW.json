@@ -7746,5 +7746,9 @@
     "— this switch unlocks once you have one.": "——訂閱後即可解鎖此開關。",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— 透過你的 Patreon 贊助取得。效期與贊助相同，並隨贊助變動。",
     "— updated :project_updated_at": "— 更新於 :project_updated_at",
-    "← Back to :path": "← 返回 :path"
+    "← Back to :path": "← 返回 :path",
+    "Playback speed": "播放速度",
+    "Full screen": "全螢幕",
+    "Exit full screen": "結束全螢幕",
+    "Video time": "影片時間"
 }

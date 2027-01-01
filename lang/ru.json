@@ -7749,5 +7749,9 @@
     "— this switch unlocks once you have one.": "— переключатель станет доступен, когда она появится.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— через вашу подписку Patreon. Действует, пока действует подписка, и меняется вместе с ней.",
     "— updated :project_updated_at": "— обновлено :project_updated_at",
-    "← Back to :path": "← Назад к :path"
+    "← Back to :path": "← Назад к :path",
+    "Playback speed": "Скорость воспроизведения",
+    "Full screen": "Во весь экран",
+    "Exit full screen": "Выйти из полноэкранного режима",
+    "Video time": "Время видео"
 }

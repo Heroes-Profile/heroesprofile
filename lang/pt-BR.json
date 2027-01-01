@@ -7747,5 +7747,9 @@
     "— this switch unlocks once you have one.": "— esta opção é liberada assim que você tiver uma.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— pelo seu apoio no Patreon. Dura enquanto o apoio durar e muda junto com ele.",
     "— updated :project_updated_at": "— atualizado em :project_updated_at",
-    "← Back to :path": "← Voltar para :path"
+    "← Back to :path": "← Voltar para :path",
+    "Playback speed": "Velocidade de reprodução",
+    "Full screen": "Tela cheia",
+    "Exit full screen": "Sair da tela cheia",
+    "Video time": "Tempo do vídeo"
 }

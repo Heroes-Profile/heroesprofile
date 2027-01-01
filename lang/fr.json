@@ -7747,5 +7747,9 @@
     "— this switch unlocks once you have one.": "— ce bouton se débloque dès que vous en avez un.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— via votre contribution Patreon. Il dure aussi longtemps qu'elle et évolue avec elle.",
     "— updated :project_updated_at": "— mis à jour le :project_updated_at",
-    "← Back to :path": "← Retour à :path"
+    "← Back to :path": "← Retour à :path",
+    "Playback speed": "Vitesse de lecture",
+    "Full screen": "Plein écran",
+    "Exit full screen": "Quitter le plein écran",
+    "Video time": "Temps de la vidéo"
 }

@@ -7747,5 +7747,9 @@
     "— this switch unlocks once you have one.": "— ten przełącznik odblokuje się, gdy ją wykupisz.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— w ramach wsparcia na Patreonie. Trwa tak długo jak wsparcie i zmienia się razem z nim.",
     "— updated :project_updated_at": "— zaktualizowano :project_updated_at",
-    "← Back to :path": "← Powrót do :path"
+    "← Back to :path": "← Powrót do :path",
+    "Playback speed": "Szybkość odtwarzania",
+    "Full screen": "Pełny ekran",
+    "Exit full screen": "Zamknij pełny ekran",
+    "Video time": "Czas filmu"
 }

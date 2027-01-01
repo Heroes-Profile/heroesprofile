@@ -7747,5 +7747,9 @@
     "— this switch unlocks once you have one.": ": questo interruttore si sblocca quando ne avrai uno.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— tramite il tuo contributo Patreon. Dura quanto il contributo e cambia con esso.",
     "— updated :project_updated_at": "— aggiornato :project_updated_at",
-    "← Back to :path": "← Torna a :path"
+    "← Back to :path": "← Torna a :path",
+    "Playback speed": "Velocità di riproduzione",
+    "Full screen": "Schermo intero",
+    "Exit full screen": "Esci da schermo intero",
+    "Video time": "Tempo del video"
 }

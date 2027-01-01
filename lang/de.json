@@ -7756,5 +7756,9 @@
     "— this switch unlocks once you have one.": "– dieser Schalter wird freigeschaltet, sobald du eines hast.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "– über deine Patreon-Unterstützung. Er gilt so lange wie diese und ändert sich mit ihr.",
     "— updated :project_updated_at": "— aktualisiert :project_updated_at",
-    "← Back to :path": "← Zurück zu :path"
+    "← Back to :path": "← Zurück zu :path",
+    "Playback speed": "Wiedergabegeschwindigkeit",
+    "Full screen": "Vollbild",
+    "Exit full screen": "Vollbild beenden",
+    "Video time": "Videozeit"
 }

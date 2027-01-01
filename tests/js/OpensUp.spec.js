@@ -20,6 +20,9 @@ describe('A filter\'s list on a board', () => {
     it('opens up when the zoom bar is in the way', () => expect(filterAt(500, 200)).toBe(true));
     it('only counts the bar where it is', () => expect(filterAt(500, 240, { left: 20 })).toBe(false));
     it('opens up at the end of the board', () => expect(filterAt(600, 240, { left: 20 })).toBe(true));
-    it('stays down when there is even less room above', () => expect(filterAt(100, 700)).toBe(false));
+    it('stays down when it doesn\'t fit above either', () => {
+        expect(filterAt(100, 700)).toBe(false);
+        expect(filterAt(420, 400)).toBe(false);
+    });
     it('always opens down on the site\'s pages', () => expect(filterAt(700, 300, { board: 'page' })).toBe(false));
 });

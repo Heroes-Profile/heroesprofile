@@ -7746,5 +7746,9 @@
     "— this switch unlocks once you have one.": "— 구독하면 이 스위치를 사용할 수 있습니다.",
     "— through your Patreon pledge. It lasts as long as the pledge does, and changes with it.": "— Patreon 후원을 통해 제공됩니다. 후원이 유지되는 동안 지속되며 후원에 따라 변경됩니다.",
     "— updated :project_updated_at": "— :project_updated_at 업데이트",
-    "← Back to :path": "← :path(으)로 돌아가기"
+    "← Back to :path": "← :path(으)로 돌아가기",
+    "Playback speed": "재생 속도",
+    "Full screen": "전체 화면",
+    "Exit full screen": "전체 화면 종료",
+    "Video time": "동영상 시간"
 }
