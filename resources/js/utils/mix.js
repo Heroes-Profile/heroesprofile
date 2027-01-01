@@ -250,6 +250,7 @@ export function cleanMix(content, inputs, columns) {
   const all = [...columns, ...content.steps.filter(step => step.do === 'math').map(step => step.key)];
   return {
     name: content.name.trim(),
+    ...(content.comment?.trim() ? { comment: content.comment.trim() } : {}),
     inputs: inputs.map(({ key, as }) => ({ card: key, as })),
     steps: content.steps.map(step => {
       if (step.do === 'math') return { do: 'math', key: step.key, name: step.name.trim(), format: step.format, parts: step.parts.map(part => ('num' in part ? { num: Number(part.num) } : { ...part })) };

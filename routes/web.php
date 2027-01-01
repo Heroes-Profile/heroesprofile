@@ -176,7 +176,7 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('/Heroes', [HeroesController::class, 'index']);
     Route::get('/Heroes/{hero}', [HeroesController::class, 'show']);
     // The same data for its cards on the dashboard
-    Route::post('/Heroes/Board', [HeroesController::class, 'board'])->middleware('throttle:60,1');
+    Route::post('/Heroes/Board', [HeroesController::class, 'board'])->middleware(['restrictDashboard', 'throttle:60,1']);
 
     Route::get('/Global/Talents/', [GlobalTalentStatsController::class, 'show']);
     Route::get('/Global/Talents/Builder', [GlobalTalentBuilderController::class, 'show']);
@@ -196,11 +196,11 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('Profile/Settings', [ProfileController::class, 'showSettings'])->middleware('ensureBattlenetAuth');
 
     // Its card writes are in api.php's v2 group
-    Route::get('Dashboard', [DashboardController::class, 'show'])->middleware('ensureBattlenetAuth');
+    Route::get('Dashboard', [DashboardController::class, 'show'])->middleware(['ensureBattlenetAuth', 'restrictDashboard']);
     // The site's example boards, view-only: ?board= picks one
-    Route::get('Dashboard/Examples', [DashboardController::class, 'site']);
+    Route::get('Dashboard/Examples', [DashboardController::class, 'site'])->middleware('restrictDashboard');
     // A board shared read-only: anyone with the link
-    Route::get('Dashboard/Shared/{token}', [DashboardController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}');
+    Route::get('Dashboard/Shared/{token}', [DashboardController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->middleware('restrictDashboard');
 
     // The "Classic design" / "New design" links: saves the choice, then the same page on the other host
     Route::get('Design/{design}', [ProfileController::class, 'switchDesign'])->whereIn('design', ['new', 'classic']);
@@ -211,7 +211,7 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
     Route::get('Analytics', [AnalyticsController::class, 'show'])->middleware('ensureBattlenetAuth:optional');
     Route::get('Analytics/{section}', [AnalyticsController::class, 'show'])->where('section', AnalyticsController::SECTION_PATTERN)->middleware('ensureBattlenetAuth:optional');
     // Whose Analytics the dashboard's cards show: the viewer's own, or the sample
-    Route::post('Analytics/Board', [AnalyticsController::class, 'board'])->middleware(['ensureBattlenetAuth:optional', 'throttle:60,1']);
+    Route::post('Analytics/Board', [AnalyticsController::class, 'board'])->middleware(['ensureBattlenetAuth:optional', 'restrictDashboard', 'throttle:60,1']);
     // A frozen sample of one account's analytics, open to everyone
     Route::get('Analytics/Sample', [AnalyticsController::class, 'sample']);
     // localizeGameStrings: talents in the chosen language, as on the api/v1 data endpoints
@@ -260,7 +260,7 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
 
     Route::get('Match/Search', [MatchSearchController::class, 'show']);
     // The rest of what it needs as the dashboard's cards; Randomize Me's the same
-    Route::post('Match/Search/Board', [MatchSearchController::class, 'board'])->middleware('throttle:60,1');
+    Route::post('Match/Search/Board', [MatchSearchController::class, 'board'])->middleware(['restrictDashboard', 'throttle:60,1']);
 
     Route::get('Match/Single/{replayID}', [SingleMatchController::class, 'showWithoutEsport']);
 
@@ -278,7 +278,7 @@ Route::middleware(['logIpAndUserAgent'])->group(function () {
 
     Route::get('Esports', [EsportsController::class, 'show']);
     // The rest of what an esports page needs as the dashboard's cards
-    Route::post('Esports/Board', [EsportsController::class, 'board'])->middleware('throttle:60,1');
+    Route::post('Esports/Board', [EsportsController::class, 'board'])->middleware(['restrictDashboard', 'throttle:60,1']);
 
     Route::permanentRedirect('NGS', '/Esports/NGS');
     Route::get('Esports/NGS', [NGSController::class, 'show']);

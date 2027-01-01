@@ -57,6 +57,10 @@
             "q": "為什麼我的場次沒有全部顯示出來？",
             "a": "Heroes Profile 只會收錄已上傳至我們系統的場次。如果你尚未上傳重播，或是最近才開始上傳，較早的場次就不會出現。你可以<a href=\"/Upload\" class=\"link-text\">手動上傳過去的重播檔案</a>，或使用 <a href=\"https://github.com/Heroes-Profile/HeroesProfile.Uploader/releases/latest/download/HeroesProfileUploaderSetup.exe\" class=\"link-text\">Heroes Profile 上傳工具</a>，往後即可自動上傳。上傳工具會自動幫你找到重播檔案；在 Windows 上，《暴雪英霸》會將重播檔案存放在 Documents\\Heroes of the Storm\\Accounts。"
         },
+        "c7667900074a6ce9": {
+            "q": "如何取得比賽的連結來分享？",
+            "a": "<ol class=\"list-decimal pl-6 my-2 space-y-1\"><li>如果該比賽尚未出現在網站上，請先<a href=\"/Upload\" class=\"link-text\">上傳比賽</a>，並等待 5–10 分鐘讓系統處理。</li><li>在你的個人檔案中打開<a href=\"/Player/Zemill/67280/1/Match/History\" class=\"link-text\">比賽紀錄</a>，找到該場比賽。</li><li>點擊該比賽以開啟比賽頁面，接著從瀏覽器複製該頁面的網址並分享。網址格式類似 <code>heroesprofile.com/Match/Single/12345678</code>。如果你的瀏覽器只顯示 heroesprofile.com，請點擊網址列以查看完整網址。</li></ol>如果你在電腦上使用 Heroes Profile 上傳工具，會更快速：每場已上傳的比賽都會顯示其重播 ID，點擊該 ID 即可直接開啟比賽頁面。"
+        },
         "1eeb1ce345c6a9bb": {
             "q": "為什麼我的個人檔案沒有更新到最新的比賽？",
             "a": "你的個人檔案只會顯示已上傳的比賽。請確認你在玩遊戲時有執行<a href=\"/Upload\" class=\"link-text\">Heroes Profile 上傳工具</a>，因為它會在每場比賽結束後上傳重播，接著請給新上傳的重播 5–10 分鐘的處理時間。如果當時沒有執行上傳工具，請到<a href=\"/Upload\" class=\"link-text\">上傳頁面</a>手動上傳缺少的重播。你最新的比賽會列在個人檔案「比賽紀錄」的最前面。「玩家分析」的區塊（例如「指導」）每天建立一次，因此新的比賽會在處理完成後的隔天顯示在那裡。"
@@ -117,6 +121,14 @@
             "q": "上傳工具的段位讀取設定有哪些？",
             "a": "這些設定只存在於<a href=\"/Upload\" class=\"link-text\">上傳頁面</a>提供的<strong>含段位讀取</strong>版本上傳工具中。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li><strong>從載入畫面讀取段位</strong>用於開啟此功能；在你勾選之前，此功能為關閉狀態。開啟後，上傳工具會從載入畫面讀取每位玩家的風暴聯賽段位，並與該場比賽的重播一同傳送，讓個人檔案顯示真正的段位。</li><li><strong>擷取時在遊戲周圍顯示 Windows 外框</strong>（僅限 Windows）：除非勾選此選項，否則 Windows 11 擷取畫面時不會顯示黃色外框。Windows 10 則一律會顯示。</li></ul>在 macOS 上，上傳工具第一次要求權限時，請在「系統設定 → 隱私權與安全性 → 螢幕錄製」中允許上傳工具，然後重新啟動上傳工具。請參閱<a href=\"/FAQ#real-rank\" class=\"link-text\">Heroes Profile 能顯示我真正的遊戲內段位嗎？</a>以及<a href=\"/Upload/Uploader#rank-reading\" class=\"link-text\">段位讀取如何運作</a>。"
         },
+        "d1ece494521a6b68": {
+            "q": "Heroes Profile 的 MMR 是如何運作的？",
+            "a": "Blizzard 不會在重播檔案中包含 MMR 或排名資料，因此我們無法從重播取得你的官方遊戲內排名或 MMR。我們改為根據你已上傳重播中的勝利與失敗，計算出我們自己的 MMR。這只是近似值，你上傳的場次越多，它就越準確。所有人在每個遊戲模式中都從相同的評分開始，因此初期的 MMR 數值不確定性很高。唯一的例外是風暴聯賽，它會<a href=\"/FAQ#storm-league-start\" class=\"link-text\">從你的英雄聯賽或團隊聯賽 MMR 開始</a>。你實際的風暴聯賽段位可以另外顯示，這是從載入畫面讀取的（請見下方）。"
+        },
+        "5b7cc4959403f454": {
+            "q": "我的風暴聯賽 MMR 從哪裡開始計算？",
+            "a": "從你的英雄聯賽或團隊聯賽 MMR 開始。風暴聯賽取代了這兩者，因此你的第一場風暴聯賽比賽會延續你先前的進度，而非從頭開始。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>我們會採用兩者中你玩過<strong>較多場次</strong>的那一個；若場次相同，則採用英雄聯賽。兩者不會相加。</li><li>如果你在該模式中玩了超過 100 場，你會保留相同的 MMR，但我們會將其視為稍微較不確定，因此你最初幾場風暴聯賽比賽對它的影響會較大。</li><li>如果兩者你都沒有玩過，你會和所有人一樣從相同的評分開始。</li><li>英雄、職責和地圖 MMR 也以相同方式運作，分別來自你在該英雄、職責或地圖上的英雄聯賽或團隊聯賽 MMR。</li></ul><p class=\"mt-2\">只有已上傳的場次會被計入。這是 Heroes Profile 自己的 MMR，並非你的遊戲內排名。</p>"
+        },
         "6e18b039e99f26bd": {
             "q": "哪裡可以進一步了解 MMR 背後的數學原理？",
             "a": "我們的 MMR 以 TrueSkill 為基礎，這是一套同時追蹤實力估計值及其確定程度的評分系統。如需深入且易讀的運作原理說明，請參閱 Jeff Moser 撰寫的 <a href=\"https://www.moserware.com/2010/03/computing-your-skill.html\" target=\"_blank\" class=\"link-text\">Computing Your Skill</a>。"
@@ -148,14 +160,6 @@
         "676efd4401fe8e6a": {
             "q": "什麼是玩家 MMR？",
             "a": "玩家 MMR 是你在每種遊戲模式中的整體評分，根據你在該模式中進行的每一場比賽計算而來。它就是顯示在你的個人檔案上、並用於玩家<a href=\"/Global/Leaderboard?type=Player\" class=\"link-text\">排行榜</a>的 MMR。英雄、職責和地圖 MMR 是同一類型的評分，只是範圍縮小到單一英雄、職責或地圖。"
-        },
-        "d1ece494521a6b68": {
-            "q": "Heroes Profile 的 MMR 是如何運作的？",
-            "a": "Blizzard 不會在重播檔案中包含 MMR 或排名資料，因此我們無法從重播取得你的官方遊戲內排名或 MMR。我們改為根據你已上傳重播中的勝利與失敗，計算出我們自己的 MMR。這只是近似值，你上傳的場次越多，它就越準確。所有人在每個遊戲模式中都從相同的評分開始，因此初期的 MMR 數值不確定性很高。唯一的例外是風暴聯賽，它會<a href=\"/FAQ#storm-league-start\" class=\"link-text\">從你的英雄聯賽或團隊聯賽 MMR 開始</a>。你實際的風暴聯賽段位可以另外顯示，這是從載入畫面讀取的（請見下方）。"
-        },
-        "5b7cc4959403f454": {
-            "q": "我的風暴聯賽 MMR 從哪裡開始計算？",
-            "a": "從你的英雄聯賽或團隊聯賽 MMR 開始。風暴聯賽取代了這兩者，因此你的第一場風暴聯賽比賽會延續你先前的進度，而非從頭開始。<ul class=\"list-disc list-inside mt-2 space-y-1\"><li>我們會採用兩者中你玩過<strong>較多場次</strong>的那一個；若場次相同，則採用英雄聯賽。兩者不會相加。</li><li>如果你在該模式中玩了超過 100 場，你會保留相同的 MMR，但我們會將其視為稍微較不確定，因此你最初幾場風暴聯賽比賽對它的影響會較大。</li><li>如果兩者你都沒有玩過，你會和所有人一樣從相同的評分開始。</li><li>英雄、職責和地圖 MMR 也以相同方式運作，分別來自你在該英雄、職責或地圖上的英雄聯賽或團隊聯賽 MMR。</li></ul><p class=\"mt-2\">只有已上傳的場次會被計入。這是 Heroes Profile 自己的 MMR，並非你的遊戲內排名。</p>"
         },
         "281a349ecf5f34df": {
             "q": "什麼是職責 MMR？",

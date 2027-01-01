@@ -62,6 +62,8 @@ class DashboardController extends Controller
 
     private const MAX_TEXT = 5000;
 
+    private const MAX_COMMENT = 500;
+
     // A global page's filters, as its URL has them
     private const MAX_QUERY = 2000;
 
@@ -129,13 +131,15 @@ class DashboardController extends Controller
     // An example board's own words, in the viewer's language
     private function translated(array $card): array
     {
-        foreach (['text', 'title', 'body', 'caption'] as $field) {
+        foreach (['text', 'title', 'body', 'caption', 'comment'] as $field) {
             if (is_string($card['content'][$field] ?? null) && $card['content'][$field] !== '') {
                 $card['content'][$field] = __($card['content'][$field]);
             }
         }
-        if (is_string($card['filters']['recipe']['name'] ?? null)) {
-            $card['filters']['recipe']['name'] = __($card['filters']['recipe']['name']);
+        foreach (['name', 'comment'] as $field) {
+            if (is_string($card['filters']['recipe'][$field] ?? null)) {
+                $card['filters']['recipe'][$field] = __($card['filters']['recipe'][$field]);
+            }
         }
 
         return $card;
@@ -414,6 +418,7 @@ class DashboardController extends Controller
                 'note_values' => config('dashboard.note_values'),
                 'feature_icons' => config('dashboard.feature_icons'),
                 'recipes' => Recipe::editorOptions(),
+                'guide' => config('dashboard_guide'),
                 // Without the ones not uploaded yet, which have no length
                 'tutorials' => ['videos' => (object) array_filter(config('dashboard_tutorials.videos'), fn ($video) => $video['seconds'] > 0)] + config('dashboard_tutorials'),
             ],
@@ -1331,11 +1336,14 @@ class DashboardController extends Controller
     // A recipe card's name, how it shows, and the steps App\Support\Recipe takes
     private function recipeError(mixed $recipe, bool $oneHero, bool $player): ?string
     {
-        if (! is_array($recipe) || array_diff(array_keys($recipe), ['name', 'show', 'steps', 'min_games', 'value', 'values', 'highlight', 'across', 'compare', 'design', 'score']) || strlen(json_encode($recipe)) > self::MAX_TEXT) {
+        if (! is_array($recipe) || array_diff(array_keys($recipe), ['name', 'comment', 'show', 'steps', 'min_games', 'value', 'values', 'highlight', 'across', 'compare', 'design', 'score']) || strlen(json_encode($recipe)) > self::MAX_TEXT) {
             return 'The recipe is not valid.';
         }
         if (! is_string($recipe['name'] ?? '') || mb_strlen($recipe['name'] ?? '') > 60) {
             return 'A recipe\'s name is up to 60 characters.';
+        }
+        if (! is_string($recipe['comment'] ?? '') || mb_strlen($recipe['comment'] ?? '') > self::MAX_COMMENT) {
+            return 'A comment is up to 500 characters.';
         }
         if (! in_array($recipe['show'] ?? null, ['builds', 'table', 'number', 'bars', 'lines', 'heatmap', 'scatter', 'design'], true)) {
             return 'Pick how the recipe shows.';
@@ -1497,6 +1505,9 @@ class DashboardController extends Controller
         if (! is_string($content['name'] ?? '') || mb_strlen($content['name'] ?? '') > 60) {
             return 'A Mix\'s name is up to 60 characters.';
         }
+        if (! is_string($content['comment'] ?? '') || mb_strlen($content['comment'] ?? '') > self::MAX_COMMENT) {
+            return 'A comment is up to 500 characters.';
+        }
         if (! is_array($inputs) || ! array_is_list($inputs) || count($inputs) > 26
             || ! collect($inputs)->every(fn ($input) => is_array($input) && count($input) === 2 && is_int($input['card'] ?? null) && $input['card'] >= 0 && is_string($input['as'] ?? null) && preg_match('/^[a-z]$/D', $input['as']))
             || collect($inputs)->duplicates('as')->isNotEmpty()) {
@@ -1570,7 +1581,7 @@ class DashboardController extends Controller
             'block_map' => ['maps'],
             'block_role' => ['roles'],
             'block_combine' => ['how'],
-            'block_mix' => ['name', 'inputs', 'steps', 'hidden', 'show', 'up', 'across'],
+            'block_mix' => ['name', 'comment', 'inputs', 'steps', 'hidden', 'show', 'up', 'across'],
         ][$kind] ?? [];
         if (! is_array($content) || array_diff(array_keys($content), $keys)) {
             return 'This block has settings it does not take.';

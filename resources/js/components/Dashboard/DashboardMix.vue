@@ -18,6 +18,7 @@
       @close="close"
     ></dashboard-mix-editor>
 
+    <p v-if="!changing && content.comment" class="whitespace-pre-wrap break-words">{{ content.comment }}</p>
     <ol v-if="inputs.length && !changing" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
       <li v-for="(input, index) in inputs" :key="input.key"><span class="font-semibold text-white">{{ index + 1 }}.</span> {{ input.title }} ({{ countOf(input) }})</li>
     </ol>
@@ -85,7 +86,7 @@ export default {
   inject: ['dashboardCanvas', 'dashboardFilters', 'dashboardPageDefaults'],
   props: {
     card: { type: Object, required: true },
-    // Saved with it: { name, inputs, steps, hidden, show, up, across }
+    // Saved with it: { name, comment, inputs, steps, hidden, show, up, across }
     content: { type: Object, required: true },
   },
   emits: ['change'],

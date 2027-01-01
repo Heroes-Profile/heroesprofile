@@ -305,6 +305,29 @@ export function onlyText(vm, options, step) {
   }).join('; ');
 }
 
+// A recipe's steps in words. compareLine: who it compares with, if the card says more than their name
+export function recipeLines(vm, options, recipe, ofPlayer, compareLine = null) {
+  const compare = cleanCompare(options, recipe.compare, recipeGroups(recipe));
+  const columns = withMath(options, recipe.steps);
+  const name = key => columnTitle(vm.$t, columns, key, compare);
+  const names = keys => (keys || []).map(name).join(', ');
+  const lines = recipe.steps.map(step => {
+    if (step.do === 'group') return vm.$t('Group by :names', { names: names(step.by) });
+    if (step.do === 'work_out') return vm.$t('Work out :names', { names: names(step.columns) });
+    if (step.do === 'math') return `${step.name} = ${step.parts.map(part => part.col ? name(part.col) : (part.op ? MATH_SIGNS[part.op] : part.num)).join(' ')}`;
+    if (step.do === 'only') return vm.$t('Only in :games (:which): :names', { games: step.name, which: onlyText(vm, options, step), names: step.columns.map(name).join(', ') });
+    if (step.do === 'each_level') return vm.$t(step.direction === 'asc' ? 'Best at each level by :name, low first' : 'Best at each level by :name, high first', { name: name(step.by) });
+    if (step.do === 'sort') return vm.$t(step.direction === 'asc' ? 'Sort by :name, low first' : 'Sort by :name, high first', { name: name(step.by) });
+    if (step.how === 'top') return vm.$t('Keep the top :count', { count: step.count });
+    if (step.how === 'most_played') return vm.$t('Keep every row of the :count most played (:name)', { count: step.count, name: name(step.of) });
+    if (step.how === 'one_per') return vm.$t('Keep the first for each :names', { names: names(step.by) });
+    return vm.$t(step.how === 'at_least' ? 'Keep :name of at least :value' : 'Keep :name of at most :value', { name: name(step.column), value: step.value });
+  });
+  const minimum = recipe.min_games ?? options.min_games[ofPlayer ? 'player' : 'global'].default;
+  const compared = compareLine || (compare && vm.$t('Compare with :name', { name: compareName(vm.$t, compare) }));
+  return [...(recipeGroups(recipe).includes('game') ? [] : [vm.$t('At least :count games', { count: minimum })]), ...(compared ? [compared] : []), ...lines];
+}
+
 // The columns it shows, games always
 export function shownColumns(options, steps, compare = null) {
   const worked = steps.flatMap(step => ({ work_out: step.columns, math: [step.key], only: step.do === 'only' && step.columns.map(key => `${step.key}_${key}`) }[step.do] || []));

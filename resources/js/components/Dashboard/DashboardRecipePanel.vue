@@ -29,6 +29,7 @@
       @update="update"
       @close="closeEditor"
     ></dashboard-recipe-editor>
+    <p v-if="!changing && recipe.comment" class="whitespace-pre-wrap break-words">{{ recipe.comment }}</p>
     <p v-if="!changing" class="text-sm text-subtext"><span class="font-semibold text-white">{{ $t('Games from') }}</span> {{ gamesFrom }}</p>
     <ol v-if="!changing && !recipe.score" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
       <li v-for="(line, index) in lines" :key="index"><span class="font-semibold text-white">{{ index + 1 }}.</span> {{ line }}</li>
@@ -114,7 +115,7 @@
 import { TALENT_TIERS } from '../../utils/talentLevels';
 import { LEVEL_KEYS, passedBuild } from '../../utils/talentBuilds';
 import { scoreBuilds } from '../../utils/buildScore';
-import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, MATH_SIGNS, onlyText, recipeGroups, recipeKeyText, recipeOutputs, recipeParams, recipeShownAs, runRecipe, statOf, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
+import { cleanCompare, columnFormat, columnTitle, comparedRanks, compareName, formatRecipeValue, HERO_GROUPS, isByLevel, recipeGroups, recipeKeyText, recipeLines, recipeOutputs, recipeParams, recipeShownAs, runRecipe, statOf, UP_IS_GOOD, designRows, visibleColumns, withMath } from '../../utils/recipes';
 
 // Shown by the builds list in its own columns
 const BUILD_COLUMNS = ['win_rate', 'confidence', 'win_chance', 'win_chance_confidence', 'win_chance_games'];
@@ -231,21 +232,7 @@ export default {
     },
     // Each step in words
     lines() {
-      const name = key => columnTitle(this.$t, this.recipes, key, this.compare);
-      const names = keys => (keys || []).map(name).join(', ');
-      const lines = this.recipe.steps.map(step => {
-        if (step.do === 'group') return this.$t('Group by :names', { names: names(step.by) });
-        if (step.do === 'work_out') return this.$t('Work out :names', { names: names(step.columns) });
-        if (step.do === 'math') return `${step.name} = ${step.parts.map(part => part.col ? name(part.col) : (part.op ? MATH_SIGNS[part.op] : part.num)).join(' ')}`;
-        if (step.do === 'only') return this.$t('Only in :games (:which): :names', { games: step.name, which: onlyText(this, this.recipes, step), names: step.columns.map(name).join(', ') });
-        if (step.do === 'each_level') return this.$t(step.direction === 'asc' ? 'Best at each level by :name, low first' : 'Best at each level by :name, high first', { name: name(step.by) });
-        if (step.do === 'sort') return this.$t(step.direction === 'asc' ? 'Sort by :name, low first' : 'Sort by :name, high first', { name: name(step.by) });
-        if (step.how === 'top') return this.$t('Keep the top :count', { count: step.count });
-        if (step.how === 'most_played') return this.$t('Keep every row of the :count most played (:name)', { count: step.count, name: name(step.of) });
-        if (step.how === 'one_per') return this.$t('Keep the first for each :names', { names: names(step.by) });
-        return this.$t(step.how === 'at_least' ? 'Keep :name of at least :value' : 'Keep :name of at most :value', { name: name(step.column), value: step.value });
-      });
-      return [...(recipeGroups(this.recipe).includes('game') ? [] : [this.$t('At least :count games', { count: this.recipe.min_games ?? this.floor.default })]), ...(this.compare ? [this.compareLine] : []), ...lines];
+      return recipeLines(this, this.recipes, this.recipe, this.ofPlayer, this.compare && this.compareLine);
     },
     // Compare with Everyone (2.57, Storm League)
     compareLine() {

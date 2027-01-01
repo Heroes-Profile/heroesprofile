@@ -13,6 +13,9 @@
       <label class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t('Name') }}
         <input v-model="name" type="text" maxlength="60" :placeholder="$t('Recipe')" :class="[inputClass, 'w-64']">
       </label>
+      <label class="flex items-start gap-2 text-sm font-medium text-subtext w-full"><span class="pt-2.5">{{ $t('Comment') }}</span>
+        <textarea v-model="comment" rows="2" maxlength="500" :placeholder="$t('Explain what this shows, for anyone looking at the board')" class="flex-1 min-w-0 rounded !bg-surface-3 px-3 py-2 text-white placeholder:text-subtext focus:outline-none"></textarea>
+      </label>
       <label class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t('Minimum games') }}
         <input v-model="minGames" type="number" :min="floor.lowest" :class="[inputClass, 'w-28']">
       </label>
@@ -432,6 +435,7 @@ export default {
       }
       return {
         name: recipe.name || '',
+        comment: recipe.comment || '',
         minGames: recipe.min_games ?? this.floor.default,
         show: recipe.show,
         value: recipe.value || null,
@@ -495,7 +499,8 @@ export default {
       const { value, across } = chartColumns(picks, columns);
       const chart = ['bars', 'lines', 'heatmap', 'scatter'].includes(show) ? { value, ...(show === 'scatter' ? { across } : {}), ...chartExtras(picks, value, columns, show) } : {};
       const design = show === 'design' ? { design: cleanDesign(this.options, picks.design, recipeGroups({ steps }), columns) } : {};
-      return { ...(name ? { name } : {}), steps, min_games: minGames, show, ...chart, ...design, ...(compare ? { compare } : {}), ...(picks.score && show === 'builds' ? { score: picks.score } : {}) };
+      const comment = (picks.comment || '').trim();
+      return { ...(name ? { name } : {}), ...(comment ? { comment } : {}), steps, min_games: minGames, show, ...chart, ...design, ...(compare ? { compare } : {}), ...(picks.score && show === 'builds' ? { score: picks.score } : {}) };
     },
     // A build level by level brings the step it needs, and what that goes by
     groupBy(step, by) {

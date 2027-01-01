@@ -5,7 +5,7 @@
 //
 // Every card:
 //   kind            'panel' (a whole panel as its page draws it) or 'stat' (one stat across its subjects)
-//                   or 'recipe' (the user's own steps, kept in its filters as recipe: { name, steps, min_games, show, value, across, compare })
+//                   or 'recipe' (the user's own steps, kept in its filters as recipe: { name, comment, steps, min_games, show, value, across, compare })
 //   page            a key of 'pages'
 //   panel           the heading it is listed under on that page
 //   title           shown in the catalog and on the card
@@ -895,6 +895,9 @@ $together = fn (string $name, ?string $by, array $more = []) => $more + [
 ];
 
 $dashboard = [
+    // On production only these players get in, as [blizz_id, region]. null opens it to everyone (RestrictDashboard)
+    'production_players' => [[67280, 1]],
+
     'max_subjects' => 20,
 
     // The page browser's groups and pages, in the nav's order (nav.blade.php, navPlayerMenuItems.blade.php); a page
@@ -1563,6 +1566,7 @@ $dashboard = [
                 ]]],
                 ['type' => 'recipe_heroes', 'x' => 20, 'y' => -1627, 'width' => 1940, 'filters' => ['recipe' => [
                     'name' => 'How Often a Solo Player Meets a Big Party, by Their Own Team',
+                    'comment' => 'The party they meet is always on the enemy team. Each group of bars is the solo player\'s own team: who else was on it.',
                     'steps' => [
                         ['do' => 'group', 'by' => ['team_setup']],
                         ...$soloAgainst,
@@ -1582,6 +1586,7 @@ $dashboard = [
                 ]]],
                 ['type' => 'recipe_heroes', 'x' => 20, 'y' => -977, 'width' => 1940, 'filters' => ['recipe' => [
                     'name' => 'How Often a Solo Player Meets a Big Party, by Rank',
+                    'comment' => 'The party they meet is always on the enemy team. Parties on the solo player\'s own team don\'t count.',
                     'steps' => [
                         ['do' => 'group', 'by' => ['rank']],
                         ...$soloAgainst,

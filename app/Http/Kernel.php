@@ -35,6 +35,7 @@ use App\Http\Middleware\RequireNgsAccess;
 use App\Http\Middleware\RequireWebsiteAuthForAll;
 use App\Http\Middleware\ResolveApiKey;
 use App\Http\Middleware\RestrictCustomGames;
+use App\Http\Middleware\RestrictDashboard;
 use App\Http\Middleware\ServeApiFixtures;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetGlobalDataValues;
@@ -195,6 +196,7 @@ class Kernel extends HttpKernel
         'checkIfPrivateProfilePage' => CheckIfPrivateProfilePage::class,
         'checkIfPrivateProfileData' => CheckIfPrivateProfileData::class,
         'restrictCustomGames' => RestrictCustomGames::class,
+        'restrictDashboard' => RestrictDashboard::class,
         'trimPagination' => TrimSitePagination::class,
         'logIpAndUserAgent' => LogIPAndUserAgent::class,
         'communitySupportRedirect' => CommunitySupportRedirect::class,

@@ -6,6 +6,9 @@
       <label class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t('Name') }}
         <input v-model="draft.name" type="text" maxlength="60" :placeholder="$t('Mix')" :class="[inputClass, 'w-64']">
       </label>
+      <label class="flex items-start gap-2 text-sm font-medium text-subtext w-full"><span class="pt-2.5">{{ $t('Comment') }}</span>
+        <textarea v-model="draft.comment" rows="2" maxlength="500" :placeholder="$t('Explain what this shows, for anyone looking at the board')" class="flex-1 min-w-0 rounded !bg-surface-3 px-3 py-2 text-white placeholder:text-subtext focus:outline-none"></textarea>
+      </label>
       <div class="flex items-center gap-2 text-sm font-medium text-subtext">{{ $t('Show as') }}
         <tab-button :key="displays.join()" :tabs="displayTabs" :overridedefaultside="shownAs" small dark @tab-click="draft.show = $event"></tab-button>
         <span v-if="shownAs === 'number'" class="font-normal">{{ $t('Shows the first row only. Sort so the one you want comes first.') }}</span>
@@ -111,9 +114,9 @@ export default {
   },
   emits: ['preview', 'save', 'close'],
   data() {
-    const { name, steps, hidden, show, up, across } = JSON.parse(JSON.stringify(this.content));
+    const { name, comment, steps, hidden, show, up, across } = JSON.parse(JSON.stringify(this.content));
     return {
-      draft: { name: name || '', steps: steps.map((step, uid) => ({ ...step, uid })), hidden, show, up, across },
+      draft: { name: name || '', comment: comment || '', steps: steps.map((step, uid) => ({ ...step, uid })), hidden, show, up, across },
       uids: steps.length,
       verbs: { math: 'Calculate', sort: 'Sort by', keep: 'Keep' },
       signs: MATH_SIGNS,

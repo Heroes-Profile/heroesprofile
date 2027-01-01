@@ -18,6 +18,8 @@
         <button v-if="editing" type="button" class="p-1" :title="$t('Remove these instructions')" :aria-label="$t('Remove these instructions')" @pointerdown.stop @click="$emit('change', panels.filter(other => other !== panel))"><basil-icon name="cross"></basil-icon></button>
       </div>
       <button v-if="video && at === 0 && !editing" type="button" class="self-start flex items-center gap-2 font-semibold underline" @click="$emit('watch')"><i class="fa-solid fa-circle-play"></i>{{ $t('Watch the video') }}</button>
+      <!-- To paste into ChatGPT, Claude and the like -->
+      <button v-if="!editing && panel.steps.length" type="button" class="self-start flex items-center gap-2 font-semibold underline" :title="$t('Copies a guide to the dashboard and this board, to paste into an AI chat. Then say what you want to see.')" @click="copyPrompt(panel)"><i :class="copied === panel.key ? 'fas fa-check' : 'fas fa-copy'"></i>{{ $t(copied === panel.key ? 'Copied. Paste it into an AI chat' : 'Copy AI prompt') }}</button>
       <template v-if="editing">
         <p class="text-sm">{{ $t('Tell people how to use this part of the board. To link a step, pick cards on the board, then click Link to picked cards. If one is a picker, it can be filled in right in the step.') }}</p>
         <!-- Back at its side, if it was moved -->
@@ -79,6 +81,8 @@ export default {
     screen: { type: Number, required: true },
     // The board has a tutorial video
     video: { type: Boolean, default: false },
+    // A panel's text for an AI chat
+    promptFor: { type: Function, required: true },
   },
   emits: ['change', 'go', 'watch'],
   data() {
@@ -86,6 +90,8 @@ export default {
       width: WIDTH,
       heights: {},
       hovered: null,
+      // The panel whose prompt was just copied
+      copied: null,
       // Being dragged: { at, startX, startY, x, y }
       moving: null,
     };
@@ -121,9 +127,21 @@ export default {
   },
   beforeUnmount() {
     this.observer.disconnect();
+    clearTimeout(this.copyTimer);
     this.stopMove();
   },
   methods: {
+    async copyPrompt(panel) {
+      try {
+        await navigator.clipboard.writeText(this.promptFor(panel));
+      } catch (error) {
+        // The browser refused the clipboard
+        return;
+      }
+      this.copied = panel.key;
+      clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => { this.copied = null; }, 4000);
+    },
     watchSize(key, element) {
       if (this.elements[key] === element) {
         return;

@@ -149,6 +149,7 @@
           :screen="flow.dimensions.value.height"
           @change="setInstructions"
           :video="!!boardVideo"
+          :prompt-for="promptFor"
           @go="follow"
           @watch="openTutorials(boardVideo)"
         ></dashboard-instructions>
@@ -491,6 +492,7 @@ import { VueFlow, Panel, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import '@vue-flow/core/dist/style.css';
 import Cookies from 'js-cookie';
+import { aiPrompt } from '../../utils/aiPrompt';
 import { analyticsAt } from '../../utils/analyticsTabs';
 import { everyKind } from '../../utils/arrowPasses';
 import { useBoardWidth } from '../../utils/layoutWidth';
@@ -2462,6 +2464,14 @@ export default {
         return this.$t(Object.values(this.cardTypes.cards).find(other => other.kind === 'analytics' && other.tab === card.filters.section)?.title || type.title);
       }
       return type ? this.$t(type.title) : this.$t('Card unavailable');
+    },
+    // What an AI chat needs to help with the board a panel of instructions is about
+    promptFor(panel) {
+      const names = { $t: this.$t, $heroName: this.$heroName, $mapName: this.$mapName, dashboardFilters: this.filters };
+      return aiPrompt(names, {
+        guide: this.cardTypes.guide, boardName: this.boardInfo.name, takes: this.takes, passes: type => this.offers(type), panel,
+        cards: this.cardList, arrows: this.arrowList, cardTypes: this.cardTypes, titleOf: this.cardTitle, groupsOf: this.groupsOf,
+      });
     },
     // A save in the background: the board has already changed, nothing waits on it
     async send(call) {

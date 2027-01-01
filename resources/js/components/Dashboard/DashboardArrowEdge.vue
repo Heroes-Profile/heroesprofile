@@ -127,7 +127,7 @@
 </template>
 
 <script>
-import { everyKind } from '../../utils/arrowPasses';
+import { everyKind, KIND_NAMES } from '../../utils/arrowPasses';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, getStraightPath } from '@vue-flow/core';
 
 // A point a fraction of the way along a path, and the path's length
@@ -205,7 +205,7 @@ export default {
         { key: 'dot', text: 'Circle' },
       ],
       passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares', numbers: 'Passes numbers' },
-      kindNames: { hero: 'Hero', map: 'Map', role: 'Role', player: 'Player', friend: 'Friend', build: 'Build', timeframe: 'Timeframes', game_type: 'Game Type', season: 'Seasons', dates: 'Dates', page_filters: 'Filters', compare: 'Compare', group: 'All it uses', numbers: 'Numbers' },
+      kindNames: KIND_NAMES,
       everyNames: { hero: 'Passes every hero', map: 'Passes every map', role: 'Passes every role' },
       rowTabs: [
         { key: 'one', text: 'The one you click' },

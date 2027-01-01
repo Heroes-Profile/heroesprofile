@@ -187,7 +187,7 @@ class TranslateStrings extends Command
         foreach (['dashboard', 'recipes', 'site_dashboard', 'dashboard_tutorials'] as $name) {
             $config = config($name);
             array_walk_recursive($config, function ($value, $field) use (&$keys) {
-                if (in_array($field, ['name', 'title', 'panel', 'origin', 'description', 'empty', 'text', 'body', 'caption', 'label', 'hint'], true) && is_string($value) && preg_match('/[A-Za-z]{2}/', $value)) {
+                if (in_array($field, ['name', 'title', 'panel', 'origin', 'description', 'empty', 'text', 'body', 'caption', 'label', 'hint', 'comment'], true) && is_string($value) && preg_match('/[A-Za-z]{2}/', $value)) {
                     $keys[$value] = true;
                 }
             });
