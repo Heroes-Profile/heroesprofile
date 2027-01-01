@@ -14,6 +14,8 @@ export default defineConfig({
     use: {
         baseURL: process.env.BASE_URL || 'http://127.0.0.1:8000',
         viewport: { width: 1440, height: 900 },
+        // So a click that can't happen says which, instead of using up the whole test
+        actionTimeout: 30 * 1000,
         trace: 'off',
         screenshot: 'off',
         video: 'off',

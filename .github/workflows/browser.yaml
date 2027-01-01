@@ -65,11 +65,13 @@ jobs:
     # The site runs on the test environment: every connection on the test container, global queries inline.
     # SESSION_DRIVER=file: the site's own API checks the CSRF token, which an array session forgets between
     # requests. Several server workers, so the parallel browser tests aren't queued behind one another.
+    # GLOBAL_DEBUG_BANNER=false: the local debug banner asks for settings the test environment doesn't serve.
     - name: Prepare the application
       run: |
         cp .env.testing .env
         sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' .env
         echo "PHP_CLI_SERVER_WORKERS=4" >> .env
+        echo "GLOBAL_DEBUG_BANNER=false" >> .env
 
     # Migrates and seeds the test container (tests/bootstrap.php), checks every page route is crawled or
     # skipped, and writes tests/browser/pages.json
