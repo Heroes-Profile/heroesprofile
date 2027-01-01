@@ -35,7 +35,7 @@
             <span v-if="pickers(step).length > 1" class="text-sm text-subtext">{{ dashboardCanvas.cardTitle(card) }}</span>
             <dashboard-picker-input :card="card"></dashboard-picker-input>
           </div>
-          <button v-if="linked(step.cards).length" type="button" class="self-start text-sm font-semibold underline" @click="show(step, box)">{{ $t('Show on the board') }}</button>
+          <button v-if="linked(step.cards).length" type="button" class="self-start text-sm font-semibold underline" @click="show(step, panel.key)">{{ $t('Show on the board') }}</button>
           <div v-if="editing" class="flex flex-col gap-2 text-sm">
             <p v-if="linked(step.cards).length">{{ $t('Linked to: :cards', { cards: linked(step.cards).map(card => dashboardCanvas.cardTitle(card)).join(', ') }) }}</p>
             <div class="flex items-center gap-1">
@@ -155,9 +155,12 @@ export default {
       return this.linked(step.cards).filter(isPicker);
     },
     // What a step is about, with the panel still beside it
-    show(step, box) {
-      const target = this.rectsAround(step.cards);
-      this.$emit('go', [target, { ...target, left: box.left, right: box.right }]);
+    show(step, key) {
+      this.$emit('go', () => {
+        const target = this.rectsAround(step.cards);
+        const box = this.boxes[key];
+        return target && box ? [target, { ...target, left: box.left, right: box.right }] : [];
+      });
     },
     changePanel(at, patch) {
       this.$emit('change', this.panels.map((panel, index) => (index === at ? { ...panel, ...patch } : panel)));

@@ -85,7 +85,7 @@
     </aside>
 
     <!-- The zoom, for text that keeps its size on screen -->
-    <div ref="canvasBox" class="relative flex-1 min-w-0" @click.capture="onLink" @pointerdown.capture="onPress" @auxclick.capture="onMiddleClick" :style="{ '--dashboard-zoom': flow.viewport.value.zoom }">
+    <div ref="canvasBox" class="relative flex-1 min-w-0" @click.capture="onLink" @pointerdown.capture="onPress" @wheel.capture.passive="stopFollowing" @auxclick.capture="onMiddleClick" :style="{ '--dashboard-zoom': flow.viewport.value.zoom }">
     <!-- Vue Flow's own CSS makes it relative at 100% height, so it fills this box rather than being placed itself -->
     <div class="absolute inset-0">
     <VueFlow
@@ -149,7 +149,7 @@
           :screen="flow.dimensions.value.height"
           @change="setInstructions"
           :video="!!boardVideo"
-          @go="goToRects"
+          @go="follow"
           @watch="openTutorials(boardVideo)"
         ></dashboard-instructions>
       </template>
@@ -1072,6 +1072,7 @@ export default {
   },
   beforeUnmount() {
     Object.values(this.lookTimers).forEach(clearTimeout);
+    this.stopFollowing();
     this.stopResizeListeners();
     window.removeEventListener('keydown', this.onKeydown);
     window.removeEventListener('pagehide', this.saveSizes);
@@ -1804,7 +1805,22 @@ export default {
     },
     // Several at once: all of them in view
     goToCards(cards) {
-      this.goToRects(cards.map(this.rect).filter(Boolean));
+      this.follow(() => cards.map(this.rect).filter(Boolean));
+    },
+    // Goes there, and again when cards loading on the way grow and push it along, until someone moves the board themselves
+    follow(rects) {
+      this.stopFollowing();
+      this.goToRects(rects());
+      const unwatch = this.$watch(() => JSON.stringify(rects()), () => this.goToRects(rects()));
+      const timer = setTimeout(this.stopFollowing, 15000);
+      this.unfollow = () => {
+        unwatch();
+        clearTimeout(timer);
+      };
+    },
+    stopFollowing() {
+      this.unfollow?.();
+      this.unfollow = null;
     },
     goToRects(rects) {
       if (!rects.length) {
@@ -1821,6 +1837,7 @@ export default {
       this.goTo({ x: box.width / 2 - rect.centreX * zoom, y, zoom });
     },
     onPress(event) {
+      this.stopFollowing();
       this.pressedAt = { x: event.clientX, y: event.clientY };
     },
     // The middle button moves the board too: let go on a link after that, it isn't a click on it

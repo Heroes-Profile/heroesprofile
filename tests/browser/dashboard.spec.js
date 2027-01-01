@@ -113,15 +113,8 @@ for (const board of BOARDS.filter(board => !['manual', 'workflow'].includes(boar
                         return !box || box.left < canvas.left || box.right > canvas.right || box.top < canvas.top || box.top > canvas.bottom;
                     });
                 }, step.cards);
-                // Cards that load on the way there can grow and push these down: clicked again, as anyone would
-                await expect.poll(async () => {
-                    const out = await missing();
-                    if (out.length) {
-                        await page.waitForTimeout(1500);
-                        if ((await missing()).length) await link.evaluate(button => button.click());
-                    }
-                    return out;
-                }, { message: `panel ${at + 1}, step ${index + 1} in view` }).toEqual([]);
+                // Cards that load on the way there can grow and push these down: the board follows them
+                await expect.poll(missing, { message: `panel ${at + 1}, step ${index + 1} in view` }).toEqual([]);
             }
         }
 
@@ -133,8 +126,8 @@ for (const board of BOARDS.filter(board => !['manual', 'workflow'].includes(boar
             await step.getByRole('button', { name: 'Show on the board' }).evaluate(link => link.click());
             await page.waitForTimeout(500);
             await step.locator('#filter-label > div').first().click();
-            // Not by mouse: a panel low on the screen has its list under the board's own bar
-            await page.locator('.expandable-dropdown label:visible, .expandable-dropdown li:visible').filter({ hasText: 'Jaina' }).first().evaluate(item => item.click());
+            // By mouse: a list low on the screen opens upward, clear of the board's own bar
+            await page.locator('.expandable-dropdown label:visible, .expandable-dropdown li:visible').filter({ hasText: 'Jaina' }).first().click({ timeout: 5000 });
             await expect(page.locator(`.vue-flow__node[data-id="card-${instructions[at].steps[index].cards[0]}"]`)).toContainText('Jaina');
         }
         // Three boards at once can reach the recipes' limit per minute, which says nothing about the steps
