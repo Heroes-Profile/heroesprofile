@@ -300,7 +300,8 @@ export default {
         if (this.esport) {
           this.ngsFilterOptions = response.data.filters;
         }
-        this.talentdetaildata = response.data.talentData
+        // Esports pages send each level's talents keyed by talent, not as a list
+        this.talentdetaildata = Object.fromEntries(Object.entries(response.data.talentData || {}).map(([level, talents]) => [level, Object.values(talents || {})]));
         this.talentbuilddata = response.data.buildData;
       }catch(error){
         this.loadError = this.$loadError(error, () => this.getData());
