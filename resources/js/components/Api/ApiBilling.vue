@@ -37,7 +37,8 @@
         <h2 class="text-3xl font-bold mb-5">{{ $t('Payment Method') }}</h2>
 
         <div v-if="card && !showCardForm" class="flex flex-wrap items-center gap-4">
-          <span class="capitalize">{{ $t(':brand ending :last_four', { brand: card.brand, last_four: card.last_four }) }}</span>
+          <!-- Link and other wallets have no last four -->
+          <span class="capitalize">{{ card.last_four ? $t(':brand ending :last_four', { brand: cardBrand, last_four: card.last_four }) : cardBrand }}</span>
           <custom-button @click="startCardUpdate" :text="'Update Card'" :alt="'Update card'" :size="'small'" :ignoreclick="true"></custom-button>
         </div>
 
@@ -83,11 +84,9 @@
       <div class="bg-surface rounded-panel p-4 md:p-8">
         <h2 class="text-3xl font-bold mb-5">{{ $t('Plan') }}</h2>
 
-        <loading-component v-if="busy" :textoverride="true">
-          {{ busyText }}<br/>{{ $t('Do not close this page.') }}
-        </loading-component>
+        <loading-component v-if="busy" :compact="true" :textoverride="true" class="mb-4">{{ busyText }} {{ $t('Do not close this page.') }}</loading-component>
 
-        <template v-else>
+        <div :inert="busy" :class="{ 'opacity-50 pointer-events-none select-none': busy }">
         <div v-if="projectmissing" class="bg-surface-1 rounded-control border-l-4 border-yellow p-4 mb-4">
           <p class="text-sm">
             <strong>{{ $t('Tell us about your project before subscribing.') }}</strong>
@@ -148,7 +147,7 @@
         <div v-if="active && current.on_grace_period" class="mt-4">
           <custom-button @click="resume" :text="'Resume Subscription'" :alt="'Resume subscription'" :size="'small'" :color="'teal'" :ignoreclick="true"></custom-button>
         </div>
-        </template>
+        </div>
       </div>
 
       <div class="bg-surface rounded-panel p-4 md:p-8">
@@ -243,6 +242,10 @@ export default {
     }
   },
   computed: {
+    // Stripe's names, e.g. visa, link, amazon_pay
+    cardBrand(){
+      return (this.card?.brand || '').replace(/_/g, ' ');
+    },
     // The newest subscription comes through whatever its state; one that ended is
     // history, not a plan.
     active(){

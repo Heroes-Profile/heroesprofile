@@ -7,7 +7,7 @@
       </page-heading>
     </template>
     <panel-box :filters="true">
-      <dashboard-scouting-picker :query="query" @pick="$emit('pick', $event)"></dashboard-scouting-picker>
+      <dashboard-scouting-picker :query="query" :part="teamcard ? 'yours' : ''" @pick="$emit('pick', $event)"></dashboard-scouting-picker>
     </panel-box>
   </player-page-top>
 
@@ -221,6 +221,8 @@ export default {
     // season, division, team, and mine: your own team, to compare maps with
     urlparameters: { type: Object, default: () => ({}) },
     section: { type: String, default: 'glance' },
+    // Their team is picked in a card of its own
+    teamcard: Boolean,
   },
   data() {
     return {

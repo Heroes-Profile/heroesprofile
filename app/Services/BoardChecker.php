@@ -147,7 +147,7 @@ class BoardChecker
         $dashboard = app(DashboardController::class);
 
         return PublishedBoard::copy(
-            ['name' => $board->name, 'description' => '', 'tags' => [], 'hero' => '', 'keep_players' => true],
+            ['name' => $board->name, 'description' => '', 'tags' => [], 'list_cards' => [], 'keep_players' => true],
             ['home' => null, 'spots' => $board->spots ?? [], 'instructions' => $board->instructions ?? [], 'cards' => $dashboard->cardsFor($board->board_id), 'arrows' => $dashboard->arrowsFor($board->board_id)],
             [], [],
         );

@@ -14,7 +14,7 @@ class PublishedBoard
     private const TEXT_KEYS = ['text', 'title', 'body', 'caption', 'label', 'name', 'comment'];
 
     /**
-     * $form: name, description, tags, hero, keep_players
+     * $form: name, description, tags, list_cards, keep_players
      * $board: home, spots, instructions, cards, arrows
      * $heroes, $maps: every name the site has
      */
@@ -23,7 +23,7 @@ class PublishedBoard
         // Card filters are an object when empty
         $board = json_decode(json_encode($board), true);
         if (! $form['keep_players']) {
-            $board['cards'] = array_map(fn ($card) => ['filters' => self::withoutPlayers($card['filters'] ?? []), 'content' => self::withoutPlayers($card['content'])] + $card, $board['cards']);
+            $board['cards'] = array_map(fn ($card) => ['filters' => self::withoutPlayers($card['filters'] ?? []), 'content' => self::withoutPlayers(self::withoutMatch($card))] + $card, $board['cards']);
         }
 
         return $form + [
@@ -31,9 +31,28 @@ class PublishedBoard
             'heroes' => self::named($board['cards'], ['hero', 'heroes'], $heroes),
             'maps' => self::named($board['cards'], ['game_map', 'maps'], $maps),
             'players' => self::players($board['cards']),
-            'words' => mb_substr(implode(' ', array_unique(self::words([$board['spots'], $board['instructions'], $board['cards'], $board['arrows']]))), 0, self::MAX_WORDS),
+            'words' => self::text([$board['spots'], $board['instructions'], $board['cards'], $board['arrows']]),
             'board' => $board,
         ];
+    }
+
+    /** What's written on a board, for the list's search */
+    public static function text(array $parts): string
+    {
+        return mb_substr(implode(' ', array_unique(self::words($parts))), 0, self::MAX_WORDS);
+    }
+
+    /** The ids of the cards a board's row in the list can show */
+    public static function listable(array $cards): array
+    {
+        $kinds = config('dashboard.publish.list_kinds');
+        $fits = function (array $card) use ($kinds) {
+            $type = config('dashboard.cards.'.$card['card_type']);
+
+            return $card['card_type'] === 'block_mix' || ($type && in_array($type['kind'], $kinds, true) && empty($type['body']));
+        };
+
+        return array_column(array_filter($cards, $fits), 'id');
     }
 
     /** The copy's board as someone sees it: their own player where the owner's was, or none when logged out */
@@ -61,6 +80,12 @@ class PublishedBoard
         }
 
         return array_map(fn ($item) => self::withViewer($item, $player), $value);
+    }
+
+    /** A Match Players card goes back to the viewer's latest match */
+    private static function withoutMatch(array $card): mixed
+    {
+        return $card['card_type'] === 'block_match_players' ? ['replay_id' => null] : $card['content'];
     }
 
     /** VIEWER where a card's player was. A friend, or a player it's compared with, can't be the viewer, so those go */

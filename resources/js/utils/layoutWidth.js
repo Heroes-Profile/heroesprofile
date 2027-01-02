@@ -1,9 +1,10 @@
 // What a page lays itself out for: the window, or on the dashboard always one 2560 x 1293 (resources/css/pagePieceMedia.js
 // does the same for the breakpoints in the CSS)
-const board = { on: false, width: 2560, height: 1293 };
+// boards: how many are on the page, as the public list has one in each row
+const board = { boards: 0, get on() { return this.boards > 0; }, width: 2560, height: 1293 };
 
 export function useBoardWidth(on) {
-  board.on = on;
+  board.boards += on ? 1 : -1;
 }
 
 export function layoutWidth() {

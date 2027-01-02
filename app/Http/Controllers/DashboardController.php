@@ -17,6 +17,7 @@ use App\Services\AnalyticsService;
 use App\Services\BoardChecker;
 use App\Services\GlobalDataService;
 use App\Services\PlayerMmrService;
+use App\Support\ExampleBoards;
 use App\Support\PublishedBoard;
 use App\Support\Recipe;
 use App\Support\RecipeMath;
@@ -42,6 +43,9 @@ class DashboardController extends Controller
 
     // With Patreon or a paid API plan
     private const MAX_BOARDS_SUBSCRIBED = 10;
+
+    // Some older ones are longer
+    private const MAX_BOARD_NAME = 50;
 
     private const MAX_SPOTS = 30;
 
@@ -113,6 +117,21 @@ class DashboardController extends Controller
     {
         $row = $copy === 'live' ? BattlenetPublishedBoard::findLive($id) : BattlenetPublishedBoard::whereNotNull('waiting')->findOrFail($id);
         $accountId = $this->accountId();
+        $public = ['published_id' => $copy === 'live' ? $id : null,
+            'votes' => BattlenetDashboardVote::counted()->where('published_id', $id)->count(),
+            'voted' => $accountId && BattlenetDashboardVote::where('published_id', $id)->where('battlenet_accounts_id', $accountId)->exists(),
+            'own' => $accountId === $row->battlenet_accounts_id];
+        // An example as it is now, in the style its switch is on
+        if ($row->example) {
+            $twin = config("site_dashboard.$row->example.twin");
+            $shown = $this->sitePage($twin && request()->query('board') === $twin ? $twin : $row->example);
+
+            return $this->page(null, collect(), true, $this->ownPlayer())->with([
+                'title' => $shown['board']['name'],
+                'description' => __($row->description),
+                'board' => $public + ['owner' => ExampleBoards::OWNER] + $shown['board'],
+            ] + $shown);
+        }
         $board = $row->{$copy};
         $shown = PublishedBoard::forViewer($board['board'], $this->ownPlayer());
 
@@ -120,15 +139,78 @@ class DashboardController extends Controller
         return $this->page(null, collect(), true, $this->ownPlayer())->with([
             'title' => $board['name'],
             'description' => $board['description'],
-            'board' => ['id' => "published-$id", 'published_path' => "$id/$copy", 'published_id' => $copy === 'live' ? $id : null,
-                'votes' => BattlenetDashboardVote::counted()->where('published_id', $id)->count(),
-                'voted' => $accountId && BattlenetDashboardVote::where('published_id', $id)->where('battlenet_accounts_id', $accountId)->exists(),
-                'own' => $accountId === $row->battlenet_accounts_id,
+            'board' => $public + ['id' => "published-$id", 'published_path' => "$id/$copy",
                 // Without the number: only the name is public
                 'owner' => explode('#', (string) BattlenetAccount::where('battlenet_accounts_id', $row->battlenet_accounts_id)->value('battletag'))[0], 'name' => $board['name'], 'home' => $shown['home'], 'spots' => $shown['spots'], 'instructions' => $shown['instructions'], 'share_token' => null, 'view_token' => null],
             'cards' => $shown['cards'],
             'arrows' => $shown['arrows'],
         ]);
+    }
+
+    /** A published board's snapshot, for its row in the list once that's on screen */
+    public function listed(int $id): JsonResponse
+    {
+        $row = BattlenetPublishedBoard::listed()->whereNotNull('snapshot')->findOrFail($id, ['example', 'snapshot']);
+
+        // An example is in the viewer's language
+        return response()->json($row->example ? ['cards' => array_map($this->translated(...), $row->snapshot['cards'])] + $row->snapshot : $row->snapshot);
+    }
+
+    /** For an admin to take a snapshot of: the cards its row shows, and what they need */
+    public function snapshotCards(int $id): JsonResponse
+    {
+        $kit = $this->kit(true, config('dashboard.publish.snapshot_player'), true);
+
+        return response()->json($this->rowCards($id) + ['kit' => $kit, 'page_defaults' => $kit['pageDefaults']]);
+    }
+
+    /** Saves what the cards were answered (utils/boardSnapshot.js), and what they asked with */
+    public function saveSnapshot(Request $request, int $id): JsonResponse
+    {
+        // Their keys have dots in them, which a rule for each would take as levels
+        $answers = $request->validate(['answers' => 'required|array'])['answers'];
+        abort_unless(array_all($answers, fn ($answer) => is_string($answer)), 422);
+        $kit = $this->kit(true, config('dashboard.publish.snapshot_player'), true);
+        BattlenetPublishedBoard::whereKey($id)->firstOrFail(['published_id'])->forceFill(['snapshot' => $this->rowCards($id) + [
+            'at' => now()->toDateTimeString(),
+            // The hero list is big, and every row has it already
+            'page_defaults' => Arr::except($kit['pageDefaults'], ['heroes']),
+            'answers' => $answers,
+        ]])->save();
+
+        return response()->json(['status' => 'success']);
+    }
+
+    private function rowCards(int $id): array
+    {
+        $row = BattlenetPublishedBoard::findLive($id);
+        $player = config('dashboard.publish.snapshot_player');
+        if ($row->example) {
+            $example = ExampleBoards::all()[$row->example];
+            $site = $this->siteBoard($row->example, $player);
+            $shown = ['cards' => $site['cards'], 'arrows' => $site['arrows']];
+            $on = $example['cards'] ? $this->stepCards(config("dashboard.blueprints.{$example['blueprint']}.cards"), $example['cards']) : [];
+            $board = ['id' => $row->example, 'site' => true, 'name' => $site['name']];
+            $listed = array_map(fn ($index) => $site['cards'][$index]['id'], $on);
+        } else {
+            $shown = PublishedBoard::forViewer($row->live['board'], $player);
+            $board = ['id' => "published-$id", 'published_path' => "$id/live", 'name' => $row->live['name']];
+            $listed = $row->live['list_cards'] ?? [];
+        }
+
+        return [
+            'board' => $board + ['home' => null, 'view_token' => null],
+            'cards' => $shown['cards'],
+            'arrows' => $shown['arrows'],
+            'listed' => $listed,
+            'own_player' => $player,
+        ];
+    }
+
+    /** What every board's cards need, once for all the rows */
+    public function listKit(): JsonResponse
+    {
+        return response()->json($this->kit(true, $this->ownPlayer(), true));
     }
 
     // A blueprint, with the 10 latest patches for a card's or picker's '@recent' timeframe, or 4 for '@recent:4'; the
@@ -197,13 +279,13 @@ class DashboardController extends Controller
     }
 
     // One of config/site_dashboard.php's boards; no one's board, so nothing is in the database
-    private function siteBoard(string $key): array
+    private function siteBoard(string $key, ?array $ownPlayer = null): array
     {
         $cards = [];
         $arrows = [];
         $spots = [];
         $instructions = [];
-        $ownPlayer = $this->ownPlayer();
+        $ownPlayer ??= $this->ownPlayer();
         foreach (config("site_dashboard.$key.pages") as $name => $page) {
             $blueprint = $this->blueprint($name);
             $page += ['x' => 0, 'y' => 0, 'width' => $blueprint['width'] ?? 0, 'height' => $blueprint['height'] ?? 0];
@@ -346,21 +428,29 @@ class DashboardController extends Controller
         $boards = config('site_dashboard');
         $board = $request->query('board');
         $board = is_string($board) && isset($boards[$board]) ? $board : array_key_first($boards);
-        $site = $this->siteBoard($board);
-        // Each is there twice, like the site and as a workflow; the list has the ones like this one
-        ['style' => $style, 'twin' => $twin] = $boards[$board];
-        $styles = $twin ? [$style => $board, ($style === 'manual' ? 'workflow' : 'manual') => $twin] : null;
+        ['style' => $style] = $boards[$board];
 
         // Analytics cards on it are the viewer's own, unlike on a board someone shares
         return $this->page(null, collect(), true, $this->ownPlayer())->with([
-            'board' => ['id' => $board, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'instructions' => $site['instructions'], 'share_token' => null, 'view_token' => null],
+            // Each is there twice, like the site and as a workflow; the list has the ones like this one
             'boards' => collect($boards)->filter(fn ($item) => $item['style'] === $style || ! $item['twin'])->map(fn ($item, $key) => ['id' => $key, 'name' => __($item['name']), 'section' => __($item['label'])])
                 ->groupBy('section')->flatMap(fn ($section) => $section->sortBy(fn ($item) => Str::lower(Str::ascii($item['name']))))->values()->all(),
+        ] + $this->sitePage($board));
+    }
+
+    private function sitePage(string $key): array
+    {
+        $site = $this->siteBoard($key);
+        ['style' => $style, 'twin' => $twin] = config("site_dashboard.$key");
+        $styles = $twin ? [$style => $key, ($style === 'manual' ? 'workflow' : 'manual') => $twin] : null;
+
+        return [
+            'board' => ['id' => $key, 'site' => true, 'style' => $style, 'styles' => $styles, 'name' => $site['name'], 'home' => $site['spots'][0], 'spots' => $site['spots'], 'instructions' => $site['instructions'], 'share_token' => null, 'view_token' => null],
             'cards' => $site['cards'],
             'arrows' => $site['arrows'],
             // The site's pages have the nav at their top
             'hideNav' => $style === 'manual',
-        ]);
+        ];
     }
 
     // A site board as one of the account's own, theirs to change
@@ -374,7 +464,13 @@ class DashboardController extends Controller
             return $full;
         }
 
-        return response()->json(['status' => 'success', 'board' => $this->boardData($this->copyBoard($accountId, $this->siteBoard($board)), true)]);
+        return response()->json(['status' => 'success', 'board' => $this->boardData($this->copyBoard($accountId, $this->siteBoard($board), ['copied_from' => $this->publicExample($board)]), true)]);
+    }
+
+    // An example's row in the public list, whichever style it is; null before there is one
+    private function publicExample(string $key): ?int
+    {
+        return BattlenetPublishedBoard::whereIn('example', array_filter([$key, config("site_dashboard.$key.twin")]))->value('published_id');
     }
 
     // A published board as one of the account's own, with their player where the owner's was
@@ -388,7 +484,7 @@ class DashboardController extends Controller
             return $full;
         }
 
-        $board = BattlenetPublishedBoard::listed()->findOrFail($id)->live;
+        $board = BattlenetPublishedBoard::listed()->whereNull('example')->findOrFail($id)->live;
         $copy = $this->copyBoard($accountId, ['name' => $board['name']] + PublishedBoard::forViewer($board['board'], $this->ownPlayer()), [
             'home' => $board['board']['home'],
             'spots' => $board['board']['spots'] ?: null,
@@ -443,8 +539,16 @@ class DashboardController extends Controller
             'boards' => $readonly ? [] : $boards->map(fn ($item) => ['id' => $item->board_id, 'name' => $item->name])->values()->all(),
             'readonly' => $readonly,
             'hideNav' => $this->globalDataService->getDashboardHideNav(),
-            'showAnalytics' => $showAnalytics,
             'cards' => $board ? $this->cardsFor($board->board_id) : [],
+            'arrows' => $board ? $this->arrowsFor($board->board_id) : [],
+        ] + $this->kit($readonly, $ownPlayer, $showAnalytics));
+    }
+
+    // What the cards on any board need: every card type, the filters' lists and what the site's pages start on
+    private function kit(bool $readonly, ?array $ownPlayer, bool $showAnalytics): array
+    {
+        return [
+            'showAnalytics' => $showAnalytics,
             'cardTypes' => [
                 'max_boards' => $maxBoards = $readonly ? 0 : $this->maxBoards(),
                 // What a subscription would give, for an account without one
@@ -479,7 +583,6 @@ class DashboardController extends Controller
                 // Without the ones not uploaded yet, which have no length
                 'tutorials' => ['videos' => (object) array_filter(config('dashboard_tutorials.videos'), fn ($video) => $video['seconds'] > 0)] + config('dashboard_tutorials'),
             ],
-            'arrows' => $board ? $this->arrowsFor($board->board_id) : [],
             // The settings window's game type, season and hero lists
             'filters' => $this->globalDataService->getFilterData(),
             'regions' => $this->globalDataService->getRegionIDtoString(),
@@ -537,7 +640,7 @@ class DashboardController extends Controller
             ],
             // A new player card starts on the user's own account
             'ownPlayer' => $ownPlayer,
-        ]);
+        ];
     }
 
     // Whether a player has the Patreon star beside their name, as their profile page shows it
@@ -856,7 +959,7 @@ class DashboardController extends Controller
             'source' => $required.'|array',
             'target' => $required.'|array',
             'label' => 'sometimes|nullable|string|max:255',
-            'pass' => 'sometimes|nullable|in:hero,map,role,player,friend,build,timeframe,game_type,compare,group,all_hero,all_map,all_role,numbers',
+            'pass' => 'sometimes|nullable|in:hero,map,role,player,friend,build,timeframe,game_type,compare,group,all_hero,all_map,all_role,numbers,ngs_team',
             'style' => ($creating ? 'nullable' : 'sometimes').'|array',
         ];
     }
@@ -952,7 +1055,7 @@ class DashboardController extends Controller
             return response()->json(['status' => 'unauthenticated'], 401);
         }
 
-        $validator = Validator::make($request->all(), ['name' => 'required|string|max:100']);
+        $validator = Validator::make($request->all(), ['name' => 'required|string|max:'.self::MAX_BOARD_NAME]);
         if ($validator->fails()) {
             return response()->json(['status' => 'invalid', 'errors' => $validator->errors()], 422);
         }
@@ -990,7 +1093,7 @@ class DashboardController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|string|max:100',
+            'name' => 'sometimes|string|max:'.self::MAX_BOARD_NAME,
             'home' => 'sometimes|nullable|array',
             'home.x' => 'required_with:home|numeric|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
             'home.y' => 'required_with:home|numeric|between:-'.self::MAX_OFFSET.','.self::MAX_OFFSET,
@@ -1063,7 +1166,8 @@ class DashboardController extends Controller
         DB::connection('heroesprofile')->transaction(function () use ($accountId, $board) {
             BattlenetDashboardArrow::where('battlenet_accounts_id', $accountId)->where('board_id', $board->board_id)->delete();
             BattlenetDashboardCard::where('battlenet_accounts_id', $accountId)->where('board_id', $board->board_id)->delete();
-            BattlenetPublishedBoard::where('board_id', $board->board_id)->first()?->takeDown();
+            // One that's public stays up; one never approved goes with it
+            BattlenetPublishedBoard::where('board_id', $board->board_id)->whereNull('live_at')->first()?->takeDown();
             BattlenetDashboardReport::where('board_id', $board->board_id)->delete();
             $board->delete();
         });
@@ -1670,6 +1774,8 @@ class DashboardController extends Controller
             'block_timeframe' => ['timeframe', 'timeframe_type'],
             'block_game_type' => ['game_type'],
             'block_old_league' => ['storm'],
+            'block_friends' => ['friend'],
+            'block_match_players' => ['replay_id'],
             'block_map' => ['maps'],
             'block_role' => ['roles'],
             'block_combine' => ['how'],
@@ -1753,6 +1859,10 @@ class DashboardController extends Controller
                     ? null : 'The timeframes are not valid.';
             case 'block_game_type':
                 return $isGameTypes($content['game_type'] ?? []) ? null : 'The game types are not valid.';
+            case 'block_friends':
+                return ($content['friend'] ?? null) === null || Recipe::isPlayer($content['friend']) ? null : 'The player is not valid.';
+            case 'block_match_players':
+                return ($content['replay_id'] ?? null) === null || (is_int($content['replay_id']) && $content['replay_id'] > 0) ? null : 'The match is not valid.';
             case 'block_old_league':
                 return is_bool($content['storm'] ?? true) ? null : 'The Storm League setting is not valid.';
             case 'block_map':

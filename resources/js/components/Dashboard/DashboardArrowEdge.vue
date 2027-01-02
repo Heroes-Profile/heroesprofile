@@ -204,7 +204,7 @@ export default {
         { key: 'words', text: 'Words' },
         { key: 'dot', text: 'Circle' },
       ],
-      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares', numbers: 'Passes numbers' },
+      passNames: { hero: 'Passes hero', map: 'Passes map', role: 'Passes role', player: 'Passes player', friend: 'Passes friend', build: 'Passes build', timeframe: 'Passes timeframes', game_type: 'Passes game type', season: 'Passes seasons', dates: 'Passes dates', page_filters: 'Passes filters', compare: 'Compares', numbers: 'Passes numbers', ngs_team: 'Passes team' },
       kindNames: KIND_NAMES,
       everyNames: { hero: 'Passes every hero', map: 'Passes every map', role: 'Passes every role' },
       rowTabs: [

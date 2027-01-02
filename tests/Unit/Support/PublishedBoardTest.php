@@ -14,7 +14,7 @@ class PublishedBoardTest extends TestCase
         $card = fn (array $filters, ?array $content = null) => ['id' => 1, 'x' => 5, 'filters' => $filters ?: (object) [], 'content' => $content];
 
         return PublishedBoard::copy(
-            ['name' => 'Mine', 'description' => 'About', 'tags' => ['fun'], 'hero' => 'Lúcio', 'keep_players' => $keep],
+            ['name' => 'Mine', 'description' => 'About', 'tags' => ['fun'], 'list_cards' => [], 'keep_players' => $keep],
             ['home' => null, 'spots' => [], 'instructions' => [['cards' => [1], 'steps' => [['text' => 'Pick a hero', 'cards' => [1]]]]], 'cards' => [
                 $card([], ['player' => self::FRIEND]),
                 $card(['players' => [self::FRIEND, ['battletag' => 'Other', 'blizz_id' => 3, 'region' => 1]], 'heroes' => ['Lúcio', 'Nobody'], 'ff_battletag' => 'Hidden', 'ff_blizzid' => 4]),

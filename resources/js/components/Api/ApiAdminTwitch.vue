@@ -11,7 +11,8 @@
 
     <div v-if="error" class="bg-red p-3 mb-4 text-sm">{{ error }}</div>
 
-    <p v-if="!loading && !channels.length" class="text-sm text-gray-medium">{{ $t('No channels.') }}</p>
+    <loading-component v-if="loading && !channels.length" :compact="true"></loading-component>
+    <p v-else-if="!channels.length" class="text-sm text-gray-medium">{{ $t('No channels.') }}</p>
 
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">

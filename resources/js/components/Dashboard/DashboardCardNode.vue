@@ -73,7 +73,7 @@
     >{{ canvas.cardTitle(card) }}</div>
     <!-- zoom, not a transform: the card's measured height shrinks with it. In Customize the card is only something to move:
          no hover popups, no links -->
-    <div ref="content" v-show="!outlined" :class="['min-w-0', canvas.editing ? 'pointer-events-none' : '', 'page-piece', bare ? 'flex flex-col' : '']" :style="look">
+    <div ref="content" v-show="!outlined" :class="['min-w-0', canvas.editing ? 'pointer-events-none' : '', 'page-piece', bare ? 'flex flex-col' : (look.minHeight ? 'flex flex-col [&>*]:flex-1' : '')]" :style="look">
       <!-- Every row of a linked card that has none -->
       <panel-box v-if="type && nothing.length && !outlined" :title="canvas.cardTitle(card)" :subtitle="type.origin || type.panel">
         <p v-for="kind in nothing" :key="kind" class="text-subtext py-6 text-center">{{ $t(nothingTexts[kind]) }}</p>
@@ -193,7 +193,7 @@ export default {
     // whether its options show). As text first, so moving or restyling the card doesn't load it again
     flowCardText() {
       const { arrow, show_options: shown, nothing, ...filters } = JSON.parse(this.flowFiltersText);
-      return JSON.stringify({ key: this.card.key, card_type: this.card.card_type, filters });
+      return JSON.stringify({ key: this.card.key, card_type: this.card.card_type, filters, linked: arrow || [] });
     },
     flowCard() {
       return JSON.parse(this.flowCardText);
@@ -201,11 +201,12 @@ export default {
     bare() {
       return !!this.type?.frameless && !!this.card.filters.bare;
     },
-    // The same size in any window. Without its frame it's a piece of a page, one height with those beside it
+    // The same size in any window. Without its frame it's a piece of a page, one height with those beside it, as a stat
+    // card on an example board can be
     look() {
       const { opacity, scale, height } = this.card;
       const zoom = (scale / 100) * this.canvas.fit;
-      return { opacity: opacity / 100, zoom, minHeight: this.bare && height ? height / zoom + 'px' : null };
+      return { opacity: opacity / 100, zoom, minHeight: (this.bare || this.type?.kind === 'stat') && height ? height / zoom + 'px' : null };
     },
     // The filters it can show under its title: game type, seasons, dates and its own dropdowns. A recipe
     // always says them
@@ -253,7 +254,7 @@ export default {
     },
     // Picks left for an arrow that no arrow has filled yet
     waitingFor() {
-      const names = { players: 'a player', player: 'a player', heroes: 'heroes', hero: 'a hero', maps: 'maps', game_map: 'a map', roles: 'roles', role: 'a role', timeframe: 'timeframes', game_type: 'a game type' };
+      const names = { players: 'a player', player: 'a player', friend: 'a friend', heroes: 'heroes', hero: 'a hero', maps: 'maps', game_map: 'a map', roles: 'roles', role: 'a role', timeframe: 'timeframes', game_type: 'a game type' };
       // A Matchups card's rows, besides its own hero
       if ((this.type?.filters || []).includes('hero')) {
         names.heroes = 'heroes to compare';

@@ -1,7 +1,7 @@
 <template>
   <!-- The boards people have published, a row each. The filters are kept in the URL -->
   <div>
-    <page-heading heading="Dashboard Boards" :subheading="$t('Made by players, with live statistics')"></page-heading>
+    <page-heading heading="Dashboard Boards" :subheading="$t('Made by players and Heroes Profile. Open one for live statistics')"></page-heading>
 
     <div class="max-w-[120rem] mx-auto px-4 md:px-8 pb-10 flex flex-col gap-6">
       <div class="flex flex-wrap items-center gap-3">
@@ -21,21 +21,20 @@
         <ul v-else :class="['flex flex-col gap-3 transition-opacity', { 'opacity-50': loading }]">
           <li v-for="board in result.boards" :key="board.id" class="relative">
             <a :href="`/Dashboard/Boards/${board.id}`" class="relative block bg-surface overflow-hidden link-tile">
-              <!-- Its hero's art, fading in from the right -->
-              <span v-if="board.art" class="absolute inset-y-0 right-0 w-1/2 md:w-1/3 bg-cover bg-[center_20%] opacity-60 [mask-image:linear-gradient(to_left,black_30%,transparent)]" :style="{ backgroundImage: `url(/images/heroes_rectangle_large/${board.art}.jpg)` }" aria-hidden="true"></span>
-              <span class="relative flex flex-col gap-2 pl-6 pr-28 py-5 md:pr-6 md:max-w-[70%]">
+              <span :class="['relative flex flex-col gap-2 pl-6 pr-28 py-5', board.snapshot_at ? 'md:pr-6 md:w-[35%] md:min-h-[16rem]' : 'md:max-w-[70%]']">
                 <span class="text-xl font-bold"><span class="link-tile-title">{{ board.name }}</span></span>
                 <span class="text-subtext break-words line-clamp-2">{{ board.description }}</span>
                 <span class="flex flex-wrap gap-1.5">
                   <span v-for="tag in board.tags" :key="tag" class="px-2.5 py-1 rounded-lg bg-surface-1 text-xs font-medium">{{ $t(tag) }}</span>
                 </span>
                 <span class="text-sm text-subtext">
-                  {{ [board.owner && $t('By :name', { name: board.owner }), $t(board.style === 'workflow' ? 'Workflow' : 'Manual'), $formatDate(board.live_at, { dateStyle: 'medium' })].filter(Boolean).join(' · ') }}
+                  {{ [board.owner && $t('By :name', { name: board.owner }), $t({ workflow: 'Workflow', both: 'Manual and Workflow' }[board.style] || 'Manual'), $formatDate(board.live_at, { dateStyle: 'medium' }), board.snapshot_at && $t('Numbers from :date', { date: $formatDate(board.snapshot_at, { dateStyle: 'medium' }) })].filter(Boolean).join(' · ') }}
                   <template v-if="board.copied_from"> · {{ board.copied_from.owner ? $t('Based on ":board" by :name', { board: board.copied_from.name, name: board.copied_from.owner }) : $t('Based on ":board"', { board: board.copied_from.name }) }}</template>
                 </span>
               </span>
             </a>
-            <!-- Beside the link, not in it -->
+            <!-- Beside the link, not in it: a click on the cards goes through to it -->
+            <dashboard-listed v-if="board.snapshot_at" :id="board.id" :kit="loadKit" class="max-md:hidden absolute inset-y-4 right-28 left-[36%]"></dashboard-listed>
             <dashboard-vote :key="`${run}-${board.votes}`" class="absolute right-4 top-4" size="small" :id="board.id" :votes="board.votes" :voted="board.voted" :own="board.own"></dashboard-vote>
           </li>
         </ul>
@@ -85,10 +84,21 @@ export default {
       return ['search', 'tag', 'hero', 'map', 'style'].some(key => this.filters[key]);
     },
   },
+  created() {
+    this.kit = null;
+  },
   beforeUnmount() {
     clearTimeout(this.timer);
   },
   methods: {
+    // What every board's cards need, asked for by the first row on screen
+    loadKit() {
+      this.kit ??= this.$axios.get('/api/v2/dashboard/published/kit').then(({ data }) => data).catch(error => {
+        this.kit = null;
+        throw error;
+      });
+      return this.kit;
+    },
     pick(key, value) {
       this.filters[key] = value || '';
       this.load(1);

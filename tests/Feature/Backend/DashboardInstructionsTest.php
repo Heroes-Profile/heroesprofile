@@ -105,10 +105,11 @@ class DashboardInstructionsTest extends FeatureTestCase
         $card(['card_type' => 'spacer', 'content' => ['text' => 'No']])->assertStatus(422);
     }
 
+    // Friend Tracker's are still to be recorded
     public function test_every_example_board_has_its_two_videos(): void
     {
         $videos = config('dashboard_tutorials.videos');
-        foreach (array_keys(array_diff_key(config('site_dashboard'), ['manual' => 1, 'workflow' => 1])) as $board) {
+        foreach (array_keys(array_diff_key(config('site_dashboard'), ['manual' => 1, 'workflow' => 1, 'friend-tracker' => 1])) as $board) {
             $name = preg_replace('/-manual$/', '', $board);
             foreach (['use' => "use-$name", 'build' => "board-$name"] as $category => $key) {
                 $this->assertSame([$category, config("site_dashboard.$name.twin") ?? $name], [$videos[$key]['category'] ?? null, $videos[$key]['board'] ?? null], "$key is in config/dashboard_tutorials.php");

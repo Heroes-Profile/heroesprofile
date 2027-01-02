@@ -237,13 +237,13 @@ $boards = [
     'scout-team' => [
         'name' => 'Scout a Team',
         'pages' => [
-            'scout_team' => ['name' => 'Scout a Team', 'x' => 0, 'y' => 0, 'width' => 5300, 'height' => 3030],
+            'scout_team' => ['name' => 'Scout a Team', 'x' => 0, 'y' => 0, 'width' => 5440, 'height' => 3030],
         ],
     ],
     'tonight' => [
         'name' => 'Who Plays What Tonight?',
         'pages' => [
-            'tonight' => ['name' => 'Who Plays What Tonight?', 'x' => 0, 'y' => 0, 'width' => 3830, 'height' => 2660],
+            'tonight' => ['name' => 'Who Plays What Tonight?', 'x' => 0, 'y' => 0, 'width' => 4950, 'height' => 2660],
         ],
     ],
     'player-hero-loss-review' => [
@@ -267,13 +267,21 @@ $boards = [
     'rivals' => [
         'name' => 'Who\'s Better?',
         'pages' => [
-            'rivals' => ['name' => 'Who\'s Better?', 'x' => 0, 'y' => 0, 'width' => 4640, 'height' => 2280],
+            'rivals' => ['name' => 'Who\'s Better?', 'x' => 0, 'y' => 0, 'width' => 5760, 'height' => 2280],
+        ],
+    ],
+    // Nothing in it is passed on by arrows, so it has one style
+    'friend-tracker' => [
+        'name' => 'Friend Tracker',
+        'one_style' => true,
+        'pages' => [
+            'friend_tracker' => ['name' => 'Friend Tracker', 'x' => 0, 'y' => 0, 'width' => 3860, 'height' => 2120, 'view' => 1700],
         ],
     ],
     'duo' => [
         'name' => 'What Should We Play Together?',
         'pages' => [
-            'duo' => ['name' => 'What Should We Play Together?', 'x' => 0, 'y' => 0, 'width' => 3500, 'height' => 3120, 'view' => 1960],
+            'duo' => ['name' => 'What Should We Play Together?', 'x' => 0, 'y' => 0, 'width' => 4620, 'height' => 3120, 'view' => 1960],
         ],
     ],
 ];
@@ -289,9 +297,32 @@ $sections = [
     'Start Here' => ['link-cards'],
     'Improve Your Play' => ['bad-map-analysis', 'player-hero-loss-review', 'hero-skill-review', 'mmr-rank-overview'],
     'Pick a Hero or Build' => ['hero-on-map', 'worth-learning', 'build-lab'],
-    'Play With Friends' => ['tonight', 'duo', 'rivals'],
+    'Play With Friends' => ['tonight', 'duo', 'rivals', 'friend-tracker'],
     'Know Your Opponents' => ['scout-team', 'ngs-scouting'],
     'State of the Game' => ['patch-changes', 'rank-gap', 'fair-matchmaking'],
+];
+// The examples in the public list (App\Support\ExampleBoards), the top one first: its tags (config/dashboard.php's publish), and the
+// cards its row shows, as in config/dashboard_steps.php. Each is one row with both styles, which opens on the manual one
+$public = [
+    'fair-matchmaking' => [['matchmaking', 'party_play', 'data_deep_dive'], ['Who You Face, by Party Size', 'How Often a Solo Player Wins', 'Win Rate by Rank and Party Size']],
+    'build-lab' => [['talent_builds', 'build_theorycrafting', 'hero_guide'], ['HP Algorithm Builds', 'Popular Builds']],
+    'patch-changes' => [['patch_changes', 'meta', 'balance'], ['Biggest Risers', 'Biggest Fallers']],
+    'tonight' => [['party_play', 'team_comps', 'drafting'], ['profile_tank_win_rate', 'profile_bruiser_win_rate', 'profile_healer_win_rate']],
+    'mmr-rank-overview' => [['mmr_and_ranks', 'climbing', 'player_review'], ['profile_mmr_panel', 'profile_sl_rank_panel', 'profile_weekday_panel']],
+    'bad-map-analysis' => [['player_review', 'map_guide', 'climbing'], ['Best Heroes on This Map', 'Your Heroes on This Map']],
+    'player-hero-loss-review' => [['player_review', 'climbing'], ['Heroes You Lose Most On']],
+    'hero-skill-review' => [['hero_guide', 'player_review', 'climbing'], ['global_hero_win_rate', 'global_hero_pick_rate', 'Does Practice Pay Off?']],
+    'hero-on-map' => [['drafting', 'map_guide', 'counters_and_matchups'], ['This Hero on This Map', 'Best Heroes on This Map']],
+    'worth-learning' => [['hero_comparison', 'hero_guide', 'new_players'], ['Win Rate by Hero Level', 'Win Rate by Hero Level#2']],
+    // Its other cards wait for a friend to be picked
+    'duo' => [['synergies_and_duos', 'friends_and_rivals', 'party_play'], ['global_matchups_ally']],
+    'rivals' => [['friends_and_rivals', 'player_review'], ['player_mmr_current', 'profile_win_rate', 'profile_kda']],
+    // Its list is the viewer's own, and its matches are a whole page
+    'friend-tracker' => [['friends_and_rivals', 'tools'], []],
+    'scout-team' => [['scouting', 'bans', 'team'], ['player_mmr_current', 'Most Played Heroes']],
+    'ngs-scouting' => [['esports', 'scouting', 'drafting'], ['ngs_scouting_report_body#2', 'ngs_scouting_report_body#3']],
+    'rank-gap' => [['mmr_and_ranks', 'meta', 'balance'], ['Better in Bronze and Silver', 'Better in Master']],
+    'link-cards' => [['new_players', 'tools'], ['global_hero_win_rate', 'global_hero_pick_rate', 'Highest Win Rates']],
 ];
 foreach ($styles as $key => $board) {
     $styles[$key]['label'] = array_key_first($sections);
@@ -316,6 +347,11 @@ foreach (array_replace($labels, array_diff_key($boards, $styles)) as $key => $bo
     }
     $styles["{$key}-manual"] = ['name' => $board['name'], 'label' => $board['label'], 'pages' => ["{$name}_manual" => $page], 'style' => 'manual', 'twin' => $key];
     $styles[$key] = $board + ['style' => 'workflow', 'twin' => "{$key}-manual"];
+}
+
+foreach (array_keys($public) as $place => $key) {
+    [$tags, $cards] = $public[$key];
+    $styles[isset($styles["{$key}-manual"]) ? "{$key}-manual" : $key]['public'] = ['place' => $place, 'tags' => $tags, 'cards' => $cards];
 }
 
 return $styles;

@@ -1,5 +1,5 @@
 <template>
-  <!-- A sticky note, text, shape, pin, background or group (an area whose cards are linked: DashboardPage's groupOf). In Customize: double-click to type, a toolbar above it when picked, corners to size it -->
+  <!-- A sticky note, text, shape, pin, background or group (an area whose cards are linked: DashboardPage's groupOf). In Customize: double-click to type, a toolbar above it when picked, edges and corners to size it -->
   <div :class="['relative', kind === 'spacer' && !canvas.editing ? 'dashboard-spacer-off invisible' : (canvas.pushOf(card) ? 'dashboard-pushed' : '')]" :style="[boxStyle, { marginTop: canvas.pushOf(card) + 'px' }]" @dblclick="startTyping">
     <!-- A dot on each side to draw an arrow from, shown on hover in Customize; arrows also end on them -->
     <template v-if="kind !== 'background'">
@@ -127,8 +127,8 @@
       </div>
     </template>
 
-    <!-- Size: a group or background's edges, each on its own; as wide to grab whatever the zoom, under the arrow dots and corners -->
-    <template v-if="canvas.editing && ['group', 'background', 'spacer'].includes(kind)">
+    <!-- Size: the edges, each on its own; as wide to grab whatever the zoom, under the arrow dots and corners -->
+    <template v-if="canvas.editing && kind !== 'pin'">
       <span
         v-for="edge in edges"
         :key="edge.key"

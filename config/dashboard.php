@@ -400,7 +400,7 @@ $patchTalents = $talentsBeside('This Patch and Last', $previousPatch, []);
 // Two Ways to Link Cards: between Pick Rate and the builds, not behind Pick Rate
 $underPickRate = ['path' => 'step', 'bend' => ['x' => 0, 'y' => 125]];
 // Scout a Team: from a Player Picker to a card two below it, down the gap to the right of the one between
-$pastMostPlayed = ['path' => 'step', 'bend' => ['x' => 340, 'y' => 0]];
+$pastMostPlayed = ['path' => 'step', 'bend' => ['x' => 215, 'y' => 0]];
 $byPatch = [
     'name' => 'Win Rate by Patch',
     'steps' => [
@@ -912,6 +912,12 @@ $dashboard = [
         'per_day' => 5,
         'max_boards' => 5,
         'description_length' => 500,
+        // How many of its cards a board shows in the list, and the kinds they can be (and a Mix): whole pages are too big, Analytics is
+        // each viewer's own
+        'list_cards' => 3,
+        'list_kinds' => ['stat', 'value', 'panel', 'fetch', 'page', 'recipe', 'talent_builder'],
+        // Whose numbers a snapshot has where a board leaves the player to its viewer
+        'snapshot_player' => ['battletag' => 'Zemill', 'blizz_id' => 67280, 'region' => 1],
         // The list's Trending: most upvoted in this many days
         'trending_days' => 7,
         'tags' => [
@@ -1196,9 +1202,10 @@ $dashboard = [
                 ['type' => 'analytics_objectives_section', 'x' => 728, 'y' => 1730, 'width' => 1200, 'filters' => ['arrow' => ['game_map']]],
                 ['type' => 'analytics_coaching_section', 'x' => 1952, 'y' => 1730, 'width' => 1200, 'filters' => ['arrow' => ['game_map']]],
             ],
+            // Around the left of the instructions beside them
             'arrows' => [
                 [4, 5, 'map'], [4, 6, 'map', ['bottom', 'top']], [4, 7, 'map', ['bottom', 'top']], [5, 7, 'hero', ['bottom', 'top']], [7, 8, 'build'], [7, 9, 'build'],
-                [4, 10, 'map', ['left', 'left'], ['bend' => ['x' => -120, 'y' => -700]]], [3, 10, 'group', ['left', 'left'], ['bend' => ['x' => -360, 'y' => -700]]],
+                [4, 10, 'map', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -510, 'y' => 0]]], [3, 10, 'group', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -650, 'y' => 0]]],
             ],
         ],
         'hero_on_map' => [
@@ -1323,10 +1330,11 @@ $dashboard = [
                 ]]],
                 ['type' => 'global_talent_builder_selected', 'x' => -50, 'y' => 690],
             ],
+            // Around the left of the instructions beside them
             'arrows' => [
                 [4, 7, 'hero', ['bottom', 'top']], [5, 8, 'hero', ['bottom', 'top']], [6, 9, 'hero', ['bottom', 'top']],
                 // Round the chart between them, clear of the cards and the group's edge
-                [4, 10, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -120, 'y' => 0]]], [10, 11, 'build'],
+                [4, 10, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -530, 'y' => 0]]], [10, 11, 'build'],
             ],
         ],
         'build_lab' => [
@@ -1465,10 +1473,11 @@ $dashboard = [
                 ]]],
                 ['type' => 'block_role', 'x' => 1750, 'y' => -1130, 'content' => ['roles' => ['Healer']]],
             ],
+            // Around the left of the instructions beside them
             'arrows' => [
                 [5, 7, 'hero', ['bottom', 'top']], [6, 8, 'hero', ['bottom', 'top']],
                 // Round the builds between them
-                [5, 9, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -120, 'y' => 0]]],
+                [5, 9, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -530, 'y' => 0]]],
                 [6, 10, 'hero', ['right', 'right'], ['path' => 'step', 'bend' => ['x' => 80, 'y' => 0]]],
                 [12, 11, 'role'],
             ],
@@ -1680,8 +1689,8 @@ $dashboard = [
                 ['type' => 'text', 'x' => -1280, 'y' => -1315, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick two heroes to compare. A line that climbs with hero level is a hero that rewards practice; a flat one plays much the same from the start. People also keep playing the heroes they\'re good at, so not all of a climb is practice.', 'color' => 'soft']],
                 // Its game types and timeframes go to every card in the group. The heroes stay outside: each has a column of its own
                 ['type' => 'group', 'x' => -1320, 'y' => -890, 'width' => 2700, 'height' => 2260, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'block_hero', 'x' => -1280, 'y' => -1190, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'block_hero', 'x' => -120, 'y' => -1190, 'content' => ['hero' => 'Valla']],
+                ['type' => 'block_hero', 'x' => -1280, 'y' => -1190, 'content' => ['hero' => 'Medivh']],
+                ['type' => 'block_hero', 'x' => -120, 'y' => -1190, 'content' => ['hero' => 'D.Va']],
                 ['type' => 'block_game_type', 'x' => 980, 'y' => -870],
                 ['type' => 'block_timeframe', 'x' => 980, 'y' => -600, 'content' => ['timeframe' => '@recent:4']],
                 ['type' => 'recipe_heroes', 'x' => -1280, 'y' => -870, 'width' => 1000, 'filters' => ['arrow' => ['hero'], 'recipe' => [
@@ -1703,10 +1712,11 @@ $dashboard = [
                     'name' => 'Win Rate by Party Size', 'steps' => $winRateBy(['party_size']), 'min_games' => 50, 'show' => 'bars', 'value' => 'win_rate',
                 ]]],
             ],
+            // Around the left of the instructions beside them
             'arrows' => [
                 [3, 7, 'hero', ['bottom', 'top']], [4, 10, 'hero', ['bottom', 'top']],
                 // Round the cards between them
-                [3, 8, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -120, 'y' => 0]]], [3, 9, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -120, 'y' => 0]]],
+                [3, 8, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -530, 'y' => 0]]], [3, 9, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -530, 'y' => 0]]],
                 [4, 11, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -80, 'y' => 0]]], [4, 12, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -80, 'y' => 0]]],
             ],
         ],
@@ -1719,8 +1729,8 @@ $dashboard = [
                 ['type' => 'text', 'x' => -1996, 'y' => -6145, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Pick a player and the game types they play. It starts on Storm League with Hero League or Team League, whichever they played more, as that\'s where their Storm League MMR started. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph on the right shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 'color' => 'soft']],
                 // Its player, game types, season and dates go to every card in the group
                 ['type' => 'group', 'x' => -2036, 'y' => -6010, 'width' => 4072, 'height' => 8300, 'content' => ['text' => '', 'fill' => false]],
-                // As wide as it draws, so its arrows start at its edges
-                ['type' => 'block_player_top', 'x' => -983, 'y' => -5940, 'content' => ['title' => 'Player MMR and Rank Overview']],
+                // As wide as it draws, so its arrows start at its edges. Level with the Starting League's bottom
+                ['type' => 'block_player_top', 'x' => -983, 'y' => -5777, 'content' => ['title' => 'Player MMR and Rank Overview']],
                 // Any number of games: 10 a season left out most of what's played in ARAM. The whole width, for every season there's been
                 ['type' => 'recipe_player', 'x' => -1996, 'y' => -5550, 'width' => 3992, 'filters' => ['arrow' => ['player'], 'recipe' => [
                     'name' => 'Your Heroes by Season',
@@ -1793,7 +1803,8 @@ $dashboard = [
                 ['type' => 'text', 'x' => -2530, 'y' => -1455, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Who are these five, and what do you ban?', 'size' => 'xl', 'bold' => true]],
                 ['type' => 'text', 'x' => -2530, 'y' => -1400, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Search for each of their players in a Player Picker. Under each: the heroes they play most, then the ones they win more on than everyone does, which are the ones to ban. These are from the last two seasons, in the game types picked here. The MMR is for the first game type picked. A private profile shows nothing.', 'color' => 'soft']],
                 // Its game types go to every card in it. The players are in a group of their own, as a group passes a recipe only its first player
-                ['type' => 'group', 'x' => -2590, 'y' => -1285, 'width' => 5180, 'height' => 2736, 'content' => ['text' => '', 'fill' => false]],
+                // Wide enough on the right for the last player's arrow to run clear of its edge
+                ['type' => 'group', 'x' => -2590, 'y' => -1285, 'width' => 5270, 'height' => 2736, 'content' => ['text' => '', 'fill' => false]],
                 ['type' => 'block_game_type', 'x' => -2530, 'y' => -1275, 'content' => ['game_type' => ['sl', 'ud', 'qm']]],
                 // Its players and map go to the cards beside them, a row for each player
                 ['type' => 'group', 'x' => -2550, 'y' => -1045, 'width' => 5100, 'height' => 640, 'content' => ['text' => '', 'fill' => false]],
@@ -1802,12 +1813,13 @@ $dashboard = [
                 ['type' => 'profile_mvp_rate', 'x' => -450, 'y' => -1035, 'width' => 860, 'filters' => ['arrow' => ['players'], 'season' => '@recent:2']],
                 ['type' => 'player_maps_win_rate', 'x' => 590, 'y' => -1035, 'width' => 860, 'filters' => ['arrow' => ['players', 'maps'], 'season' => '@recent:2']],
                 ['type' => 'player_maps_games_played', 'x' => 1630, 'y' => -1035, 'width' => 860, 'filters' => ['arrow' => ['players', 'maps'], 'season' => '@recent:2']],
+                // Each centred over its column, so its arrow goes straight down
                 // On /Dashboard/Examples the first one opens on the viewer
-                ['type' => 'block_player', 'x' => -2530, 'y' => -675],
-                ['type' => 'block_player', 'x' => -1490, 'y' => -675, 'fill' => false],
-                ['type' => 'block_player', 'x' => -450, 'y' => -675, 'fill' => false],
-                ['type' => 'block_player', 'x' => 590, 'y' => -675, 'fill' => false],
-                ['type' => 'block_player', 'x' => 1630, 'y' => -675, 'fill' => false],
+                ['type' => 'block_player', 'x' => -2280, 'y' => -675],
+                ['type' => 'block_player', 'x' => -1240, 'y' => -675, 'fill' => false],
+                ['type' => 'block_player', 'x' => -200, 'y' => -675, 'fill' => false],
+                ['type' => 'block_player', 'x' => 840, 'y' => -675, 'fill' => false],
+                ['type' => 'block_player', 'x' => 1880, 'y' => -675, 'fill' => false],
                 ['type' => 'recipe_player', 'x' => -2530, 'y' => -335, 'width' => 860, 'filters' => ['arrow' => ['player'], 'season' => '@recent:2', 'recipe' => $mostPlayed]],
                 ['type' => 'recipe_player', 'x' => -1490, 'y' => -335, 'width' => 860, 'filters' => ['arrow' => ['player'], 'season' => '@recent:2', 'recipe' => $mostPlayed]],
                 ['type' => 'recipe_player', 'x' => -450, 'y' => -335, 'width' => 860, 'filters' => ['arrow' => ['player'], 'season' => '@recent:2', 'recipe' => $mostPlayed]],
@@ -1834,34 +1846,37 @@ $dashboard = [
                 ['type' => 'text', 'x' => -1813, 'y' => -1270, 'width' => 1966, 'height' => 50, 'content' => ['text' => 'Five of you are on. Who plays what?', 'size' => 'xl', 'bold' => true]],
                 ['type' => 'text', 'x' => -1813, 'y' => -1215, 'width' => 1966, 'height' => 110, 'content' => ['text' => 'You are at the top; add your friends in the four Player Pickers. Each row is a role: who wins most in it, then who wins most on the hero picked there, and on how many games. Change a hero and only its row changes. Pick a season at the top for how you have all been playing lately. Then draft on the right; the Drafter takes no picks from here, so click the heroes in yourself.', 'color' => 'soft']],
                 // Its players, game types, season and dates go to every card in the group, a row for each player
-                ['type' => 'group', 'x' => -1853, 'y' => -1100, 'width' => 2046, 'height' => 2370, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'group', 'x' => -1853, 'y' => -1100, 'width' => 2606, 'height' => 2370, 'content' => ['text' => '', 'fill' => false]],
                 ['type' => 'block_player_top', 'x' => -1813, 'y' => -1090, 'content' => ['title' => 'Who Plays What Tonight?']],
                 ['type' => 'block_player', 'x' => -1813, 'y' => -860, 'fill' => false],
                 ['type' => 'block_player', 'x' => -1278, 'y' => -860, 'fill' => false],
                 ['type' => 'block_player', 'x' => -743, 'y' => -860, 'fill' => false],
                 ['type' => 'block_player', 'x' => -208, 'y' => -860, 'fill' => false],
                 // A row for each role. The group would give a card every hero picked in it, so each has its own by an arrow
-                ['type' => 'profile_tank_win_rate', 'x' => -1813, 'y' => -580, 'width' => 440, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'player_heroes_win_rate', 'x' => -1313, 'y' => -580, 'width' => 440, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'block_hero', 'x' => -793, 'y' => -580, 'content' => ['hero' => 'Muradin']],
-                ['type' => 'player_heroes_games_played', 'x' => -353, 'y' => -580, 'width' => 506, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'profile_bruiser_win_rate', 'x' => -1813, 'y' => -210, 'width' => 440, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'player_heroes_win_rate', 'x' => -1313, 'y' => -210, 'width' => 440, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'block_hero', 'x' => -793, 'y' => -210, 'content' => ['hero' => 'Sonya']],
-                ['type' => 'player_heroes_games_played', 'x' => -353, 'y' => -210, 'width' => 506, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'profile_healer_win_rate', 'x' => -1813, 'y' => 160, 'width' => 440, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'player_heroes_win_rate', 'x' => -1313, 'y' => 160, 'width' => 440, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'block_hero', 'x' => -793, 'y' => 160, 'content' => ['hero' => 'Lúcio']],
-                ['type' => 'player_heroes_games_played', 'x' => -353, 'y' => 160, 'width' => 506, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'profile_melee_assassin_win_rate', 'x' => -1813, 'y' => 530, 'width' => 440, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'player_heroes_win_rate', 'x' => -1313, 'y' => 530, 'width' => 440, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'block_hero', 'x' => -793, 'y' => 530, 'content' => ['hero' => 'Illidan']],
-                ['type' => 'player_heroes_games_played', 'x' => -353, 'y' => 530, 'width' => 506, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'profile_ranged_assassin_win_rate', 'x' => -1813, 'y' => 900, 'width' => 440, 'filters' => ['arrow' => ['players']]],
-                ['type' => 'player_heroes_win_rate', 'x' => -1313, 'y' => 900, 'width' => 440, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'block_hero', 'x' => -793, 'y' => 900, 'content' => ['hero' => 'Valla']],
-                ['type' => 'player_heroes_games_played', 'x' => -353, 'y' => 900, 'width' => 506, 'filters' => ['arrow' => ['players', 'heroes']]],
-                ['type' => 'tools_drafter_page', 'x' => 253, 'y' => -1100, 'width' => 1600],
+                // Every card is as tall as with all five of you, so the heroes stay halfway down them
+                ['type' => 'profile_tank_win_rate', 'x' => -1813, 'y' => -580, 'width' => 440, 'height' => 347, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_heroes_win_rate', 'x' => -1333, 'y' => -580, 'width' => 410, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'block_hero', 'x' => -775, 'y' => -487, 'row' => -580, 'content' => ['hero' => 'Muradin']],
+                ['type' => 'player_heroes_games_played', 'x' => -267, 'y' => -580, 'width' => 420, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'profile_bruiser_win_rate', 'x' => -1813, 'y' => -210, 'width' => 440, 'height' => 347, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_heroes_win_rate', 'x' => -1333, 'y' => -210, 'width' => 410, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'block_hero', 'x' => -775, 'y' => -117, 'row' => -210, 'content' => ['hero' => 'Sonya']],
+                ['type' => 'player_heroes_games_played', 'x' => -267, 'y' => -210, 'width' => 420, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'profile_healer_win_rate', 'x' => -1813, 'y' => 160, 'width' => 440, 'height' => 347, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_heroes_win_rate', 'x' => -1333, 'y' => 160, 'width' => 410, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'block_hero', 'x' => -775, 'y' => 253, 'row' => 160, 'content' => ['hero' => 'Lúcio']],
+                ['type' => 'player_heroes_games_played', 'x' => -267, 'y' => 160, 'width' => 420, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'profile_melee_assassin_win_rate', 'x' => -1813, 'y' => 530, 'width' => 440, 'height' => 347, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_heroes_win_rate', 'x' => -1333, 'y' => 530, 'width' => 410, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'block_hero', 'x' => -775, 'y' => 623, 'row' => 530, 'content' => ['hero' => 'Illidan']],
+                ['type' => 'player_heroes_games_played', 'x' => -267, 'y' => 530, 'width' => 420, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'profile_ranged_assassin_win_rate', 'x' => -1813, 'y' => 900, 'width' => 440, 'height' => 347, 'filters' => ['arrow' => ['players']]],
+                ['type' => 'player_heroes_win_rate', 'x' => -1333, 'y' => 900, 'width' => 410, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'block_hero', 'x' => -775, 'y' => 993, 'row' => 900, 'content' => ['hero' => 'Valla']],
+                ['type' => 'player_heroes_games_played', 'x' => -267, 'y' => 900, 'width' => 420, 'height' => 347, 'filters' => ['arrow' => ['players', 'heroes']]],
+                ['type' => 'tools_drafter_page', 'x' => 813, 'y' => -1100, 'width' => 1600],
+                // Who they play with the most, to drag onto the pickers
+                ['type' => 'block_friends', 'x' => 193, 'y' => -1090],
             ],
             'arrows' => [
                 [10, 9, 'hero'], [10, 11, 'hero'],
@@ -1943,9 +1958,10 @@ $dashboard = [
                 ['type' => 'analytics_objectives_section', 'x' => 1465, 'y' => 2065, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
                 ['type' => 'analytics_coaching_section', 'x' => 2689, 'y' => 2065, 'width' => 1200, 'filters' => ['arrow' => ['hero']]],
             ],
+            // Around the left of the instructions beside them
             'arrows' => [
                 [4, 5, 'hero'],
-                [4, 6, 'hero', ['left', 'left'], ['bend' => ['x' => -120, 'y' => -700]]], [3, 6, 'group', ['left', 'left'], ['bend' => ['x' => -360, 'y' => -700]]],
+                [4, 6, 'hero', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -510, 'y' => 0]]], [3, 6, 'group', ['left', 'left'], ['path' => 'step', 'bend' => ['x' => -650, 'y' => 0]]],
             ],
         ],
         'hero_skill_review' => [
@@ -2083,7 +2099,7 @@ $dashboard = [
             'cards' => [
                 ['type' => 'text', 'x' => -2023, 'y' => -1300, 'width' => 1966, 'height' => 50, 'content' => ['text' => 'How do you beat the team you play next?', 'size' => 'xl', 'bold' => true]],
                 ['type' => 'text', 'x' => -2023, 'y' => -1245, 'width' => 1966, 'height' => 80, 'content' => ['text' => $scoutingWords, 'color' => 'soft']],
-                ['type' => 'block_global_top', 'x' => -983, 'y' => -1120, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
+                ['type' => 'block_global_top', 'x' => -368, 'y' => -1120, 'width' => 1406, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
                 ['type' => 'group', 'x' => -2043, 'y' => -760, 'width' => 2006, 'height' => 2000, 'content' => ['text' => 'Your bans and theirs', 'fill' => false]],
                 $scoutingCard('glance', -2023, -700, 1966),
                 $scoutingCard('targets', -2023, -160, 971),
@@ -2093,8 +2109,9 @@ $dashboard = [
                 $scoutingCard('players', 57, -700, 1966),
                 $scoutingCard('maps', 57, 460, 1966),
                 $scoutingCard('beat', 57, 1660, 1966),
+                ['type' => 'block_ngs_team', 'x' => -1038, 'y' => -1120],
             ],
-            'arrows' => [[2, 3, 'group', ['bottom', 'top']], [2, 8, 'group', ['bottom', 'top']]],
+            'arrows' => [[2, 3, 'group', ['bottom', 'top']], [2, 8, 'group', ['bottom', 'top']], [12, 2, 'ngs_team', ['right', 'left']]],
         ],
         'rivals' => [
             'title' => 'Who\'s Better?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -2104,7 +2121,7 @@ $dashboard = [
                 ['type' => 'text', 'x' => -2223, 'y' => -1085, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Who\'s better, you or your rival, and at what?', 'size' => 'xl', 'bold' => true]],
                 ['type' => 'text', 'x' => -2223, 'y' => -1030, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'You are at the top; pick your rival beside you. Each card has a row for each of you. Pick a hero and a map to settle those too. On the right, the heroes and maps you do best on against everyone, then your rival\'s; until you pick one, both columns are yours. Game types, seasons and dates picked at the top are for both of you.', 'color' => 'soft']],
                 // Its players, hero, map, game types, season and dates go to every card in the group, a row for each player
-                ['type' => 'group', 'x' => -2263, 'y' => -755, 'width' => 2446, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'group', 'x' => -2263, 'y' => -755, 'width' => 3006, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
                 ['type' => 'block_player_top', 'x' => -2223, 'y' => -745, 'content' => ['title' => 'Who\'s Better?']],
                 ['type' => 'block_player', 'x' => -217, 'y' => -745, 'fill' => false],
                 ['type' => 'player_mmr_current', 'x' => -2223, 'y' => -465, 'width' => 442, 'filters' => ['arrow' => ['players', 'game_type'], 'show_options' => true]],
@@ -2133,19 +2150,39 @@ $dashboard = [
                 ['type' => 'player_maps_kda', 'x' => -821, 'y' => 675, 'width' => 463, 'filters' => ['arrow' => ['players', 'maps']]],
                 ['type' => 'player_maps_avg_time_spent_dead', 'x' => -320, 'y' => 675, 'width' => 463, 'filters' => ['arrow' => ['players', 'maps']]],
                 // Outside that group, whose hero and map would narrow them: yours, then your rival's
-                ['type' => 'group', 'x' => 283, 'y' => -755, 'width' => 940, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'recipe_player_compared', 'x' => 323, 'y' => -745, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestHeroes]],
-                ['type' => 'recipe_player_compared', 'x' => 323, 'y' => 175, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestMaps]],
-                ['type' => 'group', 'x' => 1323, 'y' => -755, 'width' => 940, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
-                ['type' => 'recipe_player_compared', 'x' => 1363, 'y' => -745, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestHeroes]],
-                ['type' => 'recipe_player_compared', 'x' => 1363, 'y' => 175, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestMaps]],
+                ['type' => 'group', 'x' => 843, 'y' => -755, 'width' => 940, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'recipe_player_compared', 'x' => 883, 'y' => -745, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestHeroes]],
+                ['type' => 'recipe_player_compared', 'x' => 883, 'y' => 175, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestMaps]],
+                ['type' => 'group', 'x' => 1883, 'y' => -755, 'width' => 940, 'height' => 1840, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'recipe_player_compared', 'x' => 1923, 'y' => -745, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestHeroes]],
+                ['type' => 'recipe_player_compared', 'x' => 1923, 'y' => 175, 'width' => 860, 'filters' => ['arrow' => ['player'], 'recipe' => $bestMaps]],
+                // Who they play with the most, to drag onto the picker
+                ['type' => 'block_friends', 'x' => 183, 'y' => -745],
             ],
             // Above the cards. The rival's own arrow comes after everything from the top, so it's their player
             'arrows' => [
+                // A friend clicked is picked
+                [36, 4, 'player', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -30]]],
                 [3, 30, 'group', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -60]]],
                 [3, 33, 'group', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -60]]],
                 [4, 33, 'player', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -110]]],
             ],
+        ],
+        'friend_tracker' => [
+            'title' => 'Friend Tracker', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
+            'description' => 'Keep track of the people you play with. Click one of your matches to see who was in it, drag them onto your private list, and upvote or downvote them each time you meet. Nobody else sees your list.',
+            'asks' => ['player'],
+            'cards' => [
+                ['type' => 'text', 'x' => -1524, 'y' => -1030, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'Who do you want to play with again?', 'size' => 'xl', 'bold' => true]],
+                ['type' => 'text', 'x' => -1524, 'y' => -975, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'Click a match to see everyone in it, starting with your latest. Drag a player onto Tracked Players, then vote on them each time you play together. The list is kept with your account: nobody else sees it, even on a board you share.', 'size' => 'md', 'color' => 'gray', 'align' => 'left']],
+                // Its player, game types, season and dates go to the matches
+                ['type' => 'group', 'x' => -1564, 'y' => -800, 'width' => 3128, 'height' => 1830, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'block_player_top', 'x' => -1524, 'y' => -790, 'content' => ['title' => 'Friend Tracker']],
+                ['type' => 'player_match_history_page', 'x' => -1524, 'y' => -560, 'width' => 1640, 'filters' => $onPage],
+                ['type' => 'block_match_players', 'x' => 140, 'y' => -560],
+                ['type' => 'block_tracked', 'x' => 804, 'y' => -560],
+            ],
+            'arrows' => [],
         ],
         'duo' => [
             'title' => 'What Should We Play Together?', 'blueprint' => true, 'page' => 'blueprints', 'panel' => 'Examples',
@@ -2155,7 +2192,7 @@ $dashboard = [
                 ['type' => 'text', 'x' => -1663, 'y' => -1540, 'width' => 2280, 'height' => 50, 'content' => ['text' => 'What should the two of you play?', 'size' => 'xl', 'bold' => true]],
                 ['type' => 'text', 'x' => -1663, 'y' => -1485, 'width' => 2280, 'height' => 110, 'content' => ['text' => 'You are at the top; pick your friend beside you. Games together are the ones on the same team, in a party or not. Other games are yours without them. Click a map to see your heroes on it with them. Click one of your heroes, then one of theirs, to see how often the pair wins in everyone\'s games.', 'color' => 'soft']],
                 // Its player, game types, season and dates go to every card in it but those in the group inside
-                ['type' => 'group', 'x' => -1703, 'y' => -1270, 'width' => 3406, 'height' => 2810, 'content' => ['text' => '', 'fill' => false]],
+                ['type' => 'group', 'x' => -1703, 'y' => -1270, 'width' => 3966, 'height' => 2810, 'content' => ['text' => '', 'fill' => false]],
                 ['type' => 'block_player_top', 'x' => -1663, 'y' => -1260, 'content' => ['title' => 'What Should We Play Together?']],
                 ['type' => 'block_player', 'x' => 343, 'y' => -1260, 'fill' => false],
                 // The other way round: their games, with you
@@ -2170,8 +2207,12 @@ $dashboard = [
                 ['type' => 'recipe_player', 'x' => -470, 'y' => -940, 'width' => 1133, 'filters' => ['arrow' => ['player', 'friend'], 'recipe' => $together('Your Best Heroes With Them', 'hero')]],
                 ['type' => 'recipe_player', 'x' => -470, 'y' => 120, 'width' => 1133, 'filters' => ['arrow' => ['player', 'friend'], 'recipe' => $together('By Party Size', 'party_size')]],
                 ['type' => 'recipe_player', 'x' => -470, 'y' => 930, 'width' => 1133, 'filters' => ['arrow' => ['player', 'friend'], 'recipe' => $together('Season by Season', 'season', ['show' => 'lines', 'value' => 'win_rate'])]],
+                // Who they play with the most, to drag onto the picker
+                ['type' => 'block_friends', 'x' => 1703, 'y' => -1260],
             ],
             'arrows' => [
+                // A friend clicked is picked
+                [14, 4, 'player', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -100]]],
                 [3, 7, 'group', ['bottom', 'top']], [4, 7, 'friend', ['bottom', 'top']],
                 [4, 5, 'player'], [3, 5, 'friend', ['top', 'top'], ['path' => 'step', 'bend' => ['x' => 0, 'y' => -60]]],
                 [9, 10, 'map', ['bottom', 'top']],
@@ -2562,6 +2603,12 @@ $dashboard = [
             'title' => 'Player Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
             'outputs' => ['player'], 'content' => ['player' => null],
         ],
+        // Picks nothing of its own: the team is in the report's top, which then leaves it out of its filters
+        'block_ngs_team' => [
+            'title' => 'NGS Team Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 520, 'height' => null,
+            'description' => 'The team an NGS Scouting Report is about. Draw an arrow from it to the top of the report, or put it in a group with one.',
+            'outputs' => ['ngs_team'], 'content' => [],
+        ],
         'block_timeframe' => [
             'title' => 'Timeframe Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
             'outputs' => ['timeframe'], 'content' => ['timeframe' => [], 'timeframe_type' => null],
@@ -2575,6 +2622,24 @@ $dashboard = [
             'title' => 'Starting League', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 520, 'height' => null,
             'description' => 'Which league a player\'s Storm League MMR started from: Hero League or Team League, whichever they played more. Passes it on as a game type, with Storm League or alone.',
             'outputs' => ['game_type'], 'takes' => ['player'], 'content' => ['storm' => true],
+        ],
+        // A row dragged onto a Player Picker or page top is picked there. friend: the one clicked, for its arrows
+        'block_friends' => [
+            'title' => 'Friends', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 520, 'height' => null,
+            'description' => 'The 50 players someone has been on a team with the most, with their games and win rate together. Drag one onto a Player Picker to pick them there, or click one to pass them on.',
+            'outputs' => ['player'], 'takes' => ['player'], 'content' => ['friend' => null],
+        ],
+        // replay_id: the match typed in or clicked in a Match History card, none for the player's latest
+        'block_match_players' => [
+            'title' => 'Match Players', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Keep Track of Players', 'width' => 640, 'height' => null,
+            'description' => 'Everyone in a match: a player\'s latest, one by its replay ID, or one clicked in a Match History card on the board. Drag someone onto Tracked Players to keep track of them, or onto a Player Picker.',
+            'takes' => ['player'], 'content' => ['replay_id' => null],
+        ],
+        // The viewer's own list, kept with their account: a shared or published board has nothing of it
+        'block_tracked' => [
+            'title' => 'Tracked Players', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Keep Track of Players', 'width' => 720, 'height' => null,
+            'description' => 'Your private list of players, with upvotes and downvotes, your comments, and how many games you\'ve seen each of them in. Drag them here from Match Players or Friends. It\'s on every board you add this to, and nobody else sees it.',
+            'content' => [],
         ],
         'block_map' => [
             'title' => 'Map Picker', 'block' => true, 'page' => 'workflow_pickers', 'panel' => 'Pickers', 'width' => 360, 'height' => null,
@@ -2680,16 +2745,18 @@ $withSpacers = function (array $cards, array $passes = []) use ($dashboard): arr
     }
 
     $beside = fn ($a, $b) => $boxes[$a]['x'] < $boxes[$b]['x'] + $boxes[$b]['width'] && $boxes[$b]['x'] < $boxes[$a]['x'] + $boxes[$a]['width'];
+    // The row a card is in, when it sits lower than the rest of it (row)
+    $rowOf = fn ($index) => $cards[$index]['row'] ?? $boxes[$index]['y'];
     $arrows = [];
     foreach ($homes as $inside) {
         // What's right above each card; cards under the same ones share a spacer
         $rows = [];
         foreach ($inside as $index) {
-            $over = array_filter($inside, fn ($other) => $boxes[$other]['y'] < $boxes[$index]['y'] - 20 && $beside($other, $index));
+            $over = array_filter($inside, fn ($other) => $boxes[$other]['y'] < $rowOf($index) - 20 && $beside($other, $index));
             $over = array_values(array_filter($over, fn ($other) => ! array_filter($over, fn ($near) => $boxes[$near]['y'] > $boxes[$other]['y'] + 20 && $beside($near, $other))));
             if ($over) {
-                $rows[$boxes[$index]['y']]['over'] = array_unique([...($rows[$boxes[$index]['y']]['over'] ?? []), ...$over]);
-                $rows[$boxes[$index]['y']]['under'][] = $index;
+                $rows[$rowOf($index)]['over'] = array_unique([...($rows[$rowOf($index)]['over'] ?? []), ...$over]);
+                $rows[$rowOf($index)]['under'][] = $index;
             }
         }
         // Text and pickers don't change height. A row moves as one, so what's over any of it counts
@@ -2750,6 +2817,7 @@ $words = fn (string $text, int $x, int $y, int $width = 1966, int $height = 110)
 $around = fn (int $height, int $x = -17, int $width = 2000) => ['type' => 'group', 'x' => $x, 'y' => 264, 'width' => $width, 'height' => $height, 'content' => ['text' => '', 'fill' => false]];
 $groupOf = fn (string $text, int $x, int $y, int $width, int $height) => ['type' => 'group', 'x' => $x, 'y' => $y, 'width' => $width, 'height' => $height, 'content' => ['text' => $text, 'fill' => false]];
 $heroPicker = fn (string $hero, int $x, int $y) => ['type' => 'block_hero', 'x' => $x, 'y' => $y, 'content' => ['hero' => $hero]];
+$friendsList = fn (int $x = 1990) => ['type' => 'block_friends', 'x' => $x, 'y' => 274];
 $mapPicker = fn (int $x, int $y) => ['type' => 'block_map', 'x' => $x, 'y' => $y, 'content' => ['maps' => ['Infernal Shrines']]];
 $playerTop = fn (string $title, int $width = 1966, array $content = []) => ['type' => 'block_player_top', 'x' => 0, 'y' => 274, 'width' => $width, 'content' => ['title' => $title] + $content];
 $friendPicker = fn (int $x, int $y) => ['type' => 'block_player', 'x' => $x, 'y' => $y, 'fill' => false];
@@ -2779,7 +2847,9 @@ $dashboard['blueprints'] += [
         ...$statRow(['analytics_deaths_first', 'analytics_deaths_enemy_half', 'analytics_deaths_ganked'], 20, 3231, 626, ['game_map']),
         ...$statRow(['analytics_positioning_objective_presence', 'analytics_timelines_first_ten', 'analytics_timelines_first_objective'], 20, 3501, 626, ['game_map']),
         ...$statRow(['analytics_deaths_section', 'analytics_positioning_section'], 20, 3771, 951, ['game_map']),
-        ...$statRow(['analytics_objectives_section', 'analytics_coaching_section'], 20, 6371, 951, ['game_map']),
+        // Not quite level, so they aren't a row: each goes up under its own column's card
+        ...$statRow(['analytics_objectives_section'], 20, 6371, 951, ['game_map']),
+        ...$statRow(['analytics_coaching_section'], 995, 6401, 951, ['game_map']),
     ]),
 
     'hero_on_map_manual' => $examplePage('Should I Play This Hero on This Map?', 2815, [
@@ -2920,7 +2990,7 @@ $dashboard['blueprints'] += [
             $recipeFrom('worth_learning', 'Win Rate by Hero Level', $x + 20, 714, 931),
             $recipeFrom('worth_learning', 'Win Rate by Rank and Hero Level', $x + 20, 1474, 931),
             $recipeFrom('worth_learning', 'Win Rate by Party Size', $x + 20, 2234, 931),
-        ], ['One hero', 'Another'], ['Lúcio', 'Valla'], [0, 995])),
+        ], ['One hero', 'Another'], ['Medivh', 'D.Va'], [0, 995])),
     ]),
 
     // Wider than the others, for a column for every season there's been
@@ -2928,7 +2998,8 @@ $dashboard['blueprints'] += [
         $heading('Are you climbing, and what helps or hurts?', 0, 100, 3200),
         $words('Pick a player and the game types they play. It starts on Storm League with Hero League or Team League, whichever they played more, as that\'s where their Storm League MMR started. Leave the season empty to see every season; pick one and all of this is about that season. The MMR graph at the end shows one game type, the first one picked. MMR here is Heroes Profile\'s own, not the in-game rank. Week days only show on your own account, or for players who made theirs public.', 0, 155, 3200),
         $around(13390, -17, 3234),
-        $playerTop('Player MMR and Rank Overview', 3200),
+        // Beside the Starting League, level with its bottom and still in the middle of the page
+        ['x' => 543, 'y' => 657] + $playerTop('Player MMR and Rank Overview', 2114),
         // In the group with the top, which starts on its game types
         ['type' => 'block_old_league', 'x' => 0, 'y' => 504],
         $recipeFrom('mmr_rank_overview', 'Your Heroes by Season', 0, 864, 3200),
@@ -2967,7 +3038,7 @@ $dashboard['blueprints'] += [
     'tonight_manual' => $examplePage('Who Plays What Tonight?', 3990, [
         $heading('Five of you are on. Who plays what?', 0, 100, 1966),
         $words('You are at the top; add your friends in the four Player Pickers. Each box is a role: who wins most in it, then who wins most on the hero picked there, and on how many games. Change a hero and only its box changes. Pick a season at the top for how you have all been playing lately. Then draft at the bottom; the Drafter takes no picks from here, so click the heroes in yourself.', 0, 155),
-        $around(3690),
+        $around(3690, -17, 2544),
         $playerTop('Who Plays What Tonight?'),
         ...array_map($friendPicker, [0, 535, 1071, 1606], array_fill(0, 4, 504)),
         ...array_merge(...array_map(fn ($role, $hero, $y) => [
@@ -2977,7 +3048,8 @@ $dashboard['blueprints'] += [
             ...$statRow(['player_heroes_win_rate', 'player_heroes_games_played'], 940, $y + 15, 491, ['players', 'heroes']),
         ], ['tank', 'bruiser', 'healer', 'melee_assassin', 'ranged_assassin'], ['Muradin', 'Sonya', 'Lúcio', 'Illidan', 'Valla'], range(734, 2294, 390))),
         ['type' => 'tools_drafter_page', 'x' => 0, 'y' => 2704, 'width' => 1966],
-    ]),
+        $friendsList(),
+    ], 2510),
 
     'player_hero_loss_review_manual' => $examplePage('Player Hero Loss Review', 11460, [
         $heading('Which hero do you lose the most games on, and why?', 0, 100, 1966),
@@ -3042,7 +3114,8 @@ $dashboard['blueprints'] += [
         $heading('How do you beat the team you play next?', 0, 100, 1966),
         $words($scoutingWords, 0, 155),
         $around(5900),
-        ['type' => 'block_global_top', 'x' => 0, 'y' => 274, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
+        ['type' => 'block_global_top', 'x' => 0, 'y' => 274, 'width' => 1406, 'content' => ['page' => 'ngs_scouting_report', 'query' => $scoutingTeams]],
+        ['type' => 'block_ngs_team', 'x' => 1446, 'y' => 274],
         $scoutingCard('glance', 0, 544, 1966),
         $scoutingCard('targets', 0, 1100, 971),
         $scoutingCard('bans', 995, 1100, 971),
@@ -3053,34 +3126,36 @@ $dashboard['blueprints'] += [
     ]),
 
     'rivals_manual' => $examplePage('Who\'s Better?', 4230, [
-        $heading('Who\'s better, you or your rival, and at what?', 0, 100, 1966),
+        $heading('Who\'s better, you or your rival, and at what?', 0, 100, 2296),
         $words('You are at the top; pick your rival beside you. Each card has a row for each of you. Pick a hero and a map to settle those too. Then the heroes and maps each of you does best on against everyone. Game types, seasons and dates picked at the top are for both of you.', 0, 155),
-        $around(3930),
-        $playerTop('Who\'s Better?', 1566),
-        $friendPicker(1606, 274),
-        ['type' => 'player_mmr_current', 'x' => 0, 'y' => 504, 'width' => 374, 'filters' => ['arrow' => ['players', 'game_type'], 'show_options' => true]],
-        ...$statRow(['profile_win_rate', 'profile_kda', 'profile_mvp_rate', 'profile_first_to_ten'], 398, 504, 374, ['players']),
-        ...$statRow(['profile_tank_win_rate', 'profile_bruiser_win_rate', 'profile_healer_win_rate', 'profile_melee_assassin_win_rate', 'profile_ranged_assassin_win_rate'], 0, 774, 374, ['players']),
-        ...$statRow(['profile_solo_win_rate', 'profile_duo_win_rate', 'profile_three_stack_win_rate', 'profile_four_stack_win_rate', 'profile_five_stack_win_rate'], 0, 1044, 374, ['players']),
+        $around(3930, -17, 2874),
+        $playerTop('Who\'s Better?', 1896),
+        $friendPicker(1936, 274),
+        // Five across, each wide enough for its title on one line
+        ['type' => 'player_mmr_current', 'x' => 0, 'y' => 504, 'width' => 440, 'filters' => ['arrow' => ['players', 'game_type'], 'show_options' => true]],
+        ...$statRow(['profile_win_rate', 'profile_kda', 'profile_mvp_rate', 'profile_first_to_ten'], 464, 504, 440, ['players']),
+        ...$statRow(['profile_tank_win_rate', 'profile_bruiser_win_rate', 'profile_healer_win_rate', 'profile_melee_assassin_win_rate', 'profile_ranged_assassin_win_rate'], 0, 774, 440, ['players']),
+        ...$statRow(['profile_solo_win_rate', 'profile_duo_win_rate', 'profile_three_stack_win_rate', 'profile_four_stack_win_rate', 'profile_five_stack_win_rate'], 0, 1044, 440, ['players']),
         // The hero and the map: outside the lists under them, which are about every one
-        $groupOf('Pick a hero', 0, 1324, 1966, 350),
+        $groupOf('Pick a hero', 0, 1324, 2296, 350),
         $heroPicker('Lúcio', 20, 1384),
-        ...$statRow(['player_heroes_win_rate', 'player_heroes_games_played', 'player_heroes_kda', 'player_heroes_avg_time_spent_dead'], 410, 1384, 366, ['players', 'heroes']),
-        $groupOf('Pick a map', 0, 1714, 1966, 350),
+        ...$statRow(['player_heroes_win_rate', 'player_heroes_games_played', 'player_heroes_kda', 'player_heroes_avg_time_spent_dead'], 410, 1384, 448, ['players', 'heroes']),
+        $groupOf('Pick a map', 0, 1714, 2296, 350),
         $mapPicker(20, 1774),
-        ...$statRow(['player_maps_win_rate', 'player_maps_games_played', 'player_maps_kda', 'player_maps_avg_time_spent_dead'], 410, 1774, 366, ['players', 'maps']),
+        ...$statRow(['player_maps_win_rate', 'player_maps_games_played', 'player_maps_kda', 'player_maps_avg_time_spent_dead'], 410, 1774, 448, ['players', 'maps']),
         $heading('You against everyone', 0, 2104),
-        $heading('Your rival against everyone', 995, 2104),
+        $heading('Your rival against everyone', 1160, 2104),
         ...array_merge(...array_map(fn ($nth, $x) => [
-            ['type' => 'recipe_player_compared', 'x' => $x, 'y' => 2164, 'width' => 971, 'filters' => ['arrow' => ['player'], 'nth' => $nth, 'recipe' => $bestHeroes]],
-            ['type' => 'recipe_player_compared', 'x' => $x, 'y' => 3084, 'width' => 971, 'filters' => ['arrow' => ['player'], 'nth' => $nth, 'recipe' => $bestMaps]],
-        ], [1, 2], [0, 995])),
-    ]),
+            ['type' => 'recipe_player_compared', 'x' => $x, 'y' => 2164, 'width' => 1136, 'filters' => ['arrow' => ['player'], 'nth' => $nth, 'recipe' => $bestHeroes]],
+            ['type' => 'recipe_player_compared', 'x' => $x, 'y' => 3084, 'width' => 1136, 'filters' => ['arrow' => ['player'], 'nth' => $nth, 'recipe' => $bestMaps]],
+        ], [1, 2], [0, 1160])),
+        $friendsList(2320),
+    ], 2840),
 
     'duo_manual' => $examplePage('What Should We Play Together?', 4110, [
         $heading('What should the two of you play?', 0, 100, 1966),
         $words('You are at the top; pick your friend beside you. Games together are the ones on the same team, in a party or not. Other games are yours without them. Pick a map to see your heroes on it with them, then a hero each to see how often the pair wins in everyone\'s games.', 0, 155),
-        $around(3810),
+        $around(3810, -17, 2544),
         $playerTop('What Should We Play Together?', 1566),
         $friendPicker(1606, 274),
         $recipeFrom('duo', 'Together and Apart', 0, 504, 971),
@@ -3097,7 +3172,8 @@ $dashboard['blueprints'] += [
         $heroPicker('Lúcio', 20, 3794),
         $heroPicker('Muradin', 420, 3794),
         ['type' => 'global_matchups_ally', 'x' => 820, 'y' => 3794, 'width' => 1126, 'filters' => ['arrow' => ['hero']]],
-    ]),
+        $friendsList(),
+    ], 2510),
 ];
 
 // The workflow versions close up the same way, and so does the one whose maps list can grow past its next row

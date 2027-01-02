@@ -5,7 +5,7 @@
       <button v-if="!changing && !canvas.editing" type="button" class="link-more" @click="changing = true">{{ $t('Change steps') }}</button>
     </template>
     <!-- A shared board's viewer can keep a copy -->
-    <template v-else-if="canSave && !recipe.score" #right>
+    <template v-else-if="canSave && !canvas.listed && !recipe.score" #right>
       <span v-if="copy === 'saved'" class="text-subtext">{{ $t('Saved to your recipes') }}</span>
       <button v-else type="button" class="link-more" :disabled="copy === 'saving'" @click="saveCopy">{{ $t('Save recipe') }}</button>
     </template>
@@ -29,9 +29,9 @@
       @update="update"
       @close="closeEditor"
     ></dashboard-recipe-editor>
-    <p v-if="!changing && recipe.comment" class="whitespace-pre-wrap break-words">{{ recipe.comment }}</p>
+    <p v-if="!changing && !canvas.listed && recipe.comment" class="whitespace-pre-wrap break-words">{{ recipe.comment }}</p>
     <p v-if="!changing" class="text-sm text-subtext"><span class="font-semibold text-white">{{ $t('Games from') }}</span> {{ gamesFrom }}</p>
-    <ol v-if="!changing && !recipe.score" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
+    <ol v-if="!changing && !canvas.listed && !recipe.score" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtext">
       <li v-for="(line, index) in lines" :key="index"><span class="font-semibold text-white">{{ index + 1 }}.</span> {{ line }}</li>
     </ol>
 

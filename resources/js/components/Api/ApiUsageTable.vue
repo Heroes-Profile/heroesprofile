@@ -93,7 +93,8 @@
           </thead>
           <tbody>
             <tr v-for="row in group.endpoints" :key="row.endpoint" :class="{ 'text-subtext': !row.included }">
-              <td class="py-2 px-3">{{ row.name }}</td>
+              <!-- Long names wrap after a slash -->
+              <td class="py-2 px-3 break-words"><template v-for="(part, i) in row.name.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ part }}</template></td>
 
               <template v-if="row.included">
                 <td class="py-2 px-3">{{ format(row.used) }}</td>

@@ -1,15 +1,15 @@
 <template>
   <!-- Who the NGS scouting report is on: the team you play next, and yours to compare maps with -->
-  <div :class="['nodrag nopan nowheel gap-4', stacked ? 'flex flex-col' : 'grid grid-cols-[8rem_12rem_minmax(0,1fr)_minmax(0,1fr)]']">
-    <single-select-filter :key="`season ${season}`" text="Season" :compact="true" :disabledeselectfilters="true" :values="dashboardFilters.ngs_seasons || []" :default-value="season" @input-changed="set({ season: $event.value, division: null })"></single-select-filter>
+  <div :class="['nodrag nopan nowheel gap-4', stacked ? 'flex flex-col' : ['grid', columns]]">
+    <single-select-filter v-if="part !== 'theirs'" :key="`season ${season}`" text="Season" :compact="true" :disabledeselectfilters="true" :values="dashboardFilters.ngs_seasons || []" :default-value="season" @input-changed="set({ season: $event.value, division: null })"></single-select-filter>
     <template v-if="teams">
-      <single-select-filter :key="`division ${season} ${given.division}`" text="Division" :compact="true" placeholder="All divisions" :values="divisions" :default-value="given.division || ''" @input-changed="pickDivision($event.value)"></single-select-filter>
-      <single-select-filter :key="`team ${season} ${given.division} ${given.team}`" text="Their Team" :compact="true" :disabledeselectfilters="true" placeholder="Pick a team" :values="options" :default-value="known(given.team)" @input-changed="pickTeam($event.value)"></single-select-filter>
-      <single-select-filter :key="`mine ${season} ${given.mine}`" text="Your Team" :compact="true" placeholder="Pick a team (optional)" :values="teams.map(teamOption)" :default-value="known(given.mine)" @input-changed="set({ mine: $event.value })"></single-select-filter>
+      <single-select-filter v-if="part !== 'yours'" :key="`division ${season} ${given.division}`" text="Division" :compact="true" placeholder="All divisions" :values="divisions" :default-value="given.division || ''" @input-changed="pickDivision($event.value)"></single-select-filter>
+      <single-select-filter v-if="part !== 'yours'" :key="`team ${season} ${given.division} ${given.team}`" :text="part === 'theirs' ? 'Team' : 'Their Team'" :compact="true" :disabledeselectfilters="true" placeholder="Pick a team" :values="options" :default-value="known(given.team)" @input-changed="pickTeam($event.value)"></single-select-filter>
+      <single-select-filter v-if="part !== 'theirs'" :key="`mine ${season} ${given.mine}`" text="Your Team" :compact="true" placeholder="Pick a team (optional)" :values="teams.map(teamOption)" :default-value="known(given.mine)" @input-changed="set({ mine: $event.value })"></single-select-filter>
     </template>
     <p v-else-if="error" class="text-sm text-subtext">{{ error }}</p>
     <template v-else>
-      <div v-for="index in 3" :key="index" class="skeleton-text h-10 self-end"></div>
+      <div v-for="index in { theirs: 2, yours: 1 }[part] || 3" :key="index" class="skeleton-text h-10 self-end"></div>
     </template>
   </div>
 </template>
@@ -25,6 +25,8 @@ export default {
     // season, division, team and mine
     query: { type: String, default: '' },
     stacked: Boolean,
+    // 'theirs' or 'yours' alone, where their team is a card of its own; '' for all
+    part: { type: String, default: '' },
   },
   emits: ['pick'],
   computed: {
@@ -34,6 +36,9 @@ export default {
     season() {
       const seasons = this.dashboardFilters.ngs_seasons || [];
       return (seasons.find(season => String(season.code) === this.given.season) || seasons[0])?.code;
+    },
+    columns() {
+      return { theirs: 'grid-cols-[10rem_minmax(0,1fr)]', yours: 'grid-cols-[8rem_minmax(0,1fr)]' }[this.part] || 'grid-cols-[8rem_12rem_minmax(0,1fr)_minmax(0,1fr)]';
     },
     divisions() {
       return [...new Set(this.teams.map(team => team.division).filter(Boolean))].sort().map(division => ({ code: division, name: division, label: division }));

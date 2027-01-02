@@ -10,6 +10,7 @@ use App\Models\BattlenetDashboardReport;
 use App\Models\BattlenetPublishedBoard;
 use App\Services\BoardChecker;
 use App\Support\BoardReviewText;
+use App\Support\ExampleBoards;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,9 +22,13 @@ class PublishedBoardAdminController extends Controller
         $banned = BattlenetDashboardAccount::whereNotNull('banned_at')->orderByDesc('banned_at')->get();
         $waiting = BattlenetPublishedBoard::toReview()->limit(100)->get();
         // The reported ones first
-        $columns = ['published_id', 'board_id', 'battlenet_accounts_id', 'name', 'live_at', 'reported_at'];
-        $live = BattlenetPublishedBoard::reported()->orderByDesc('live_at')->get($columns)
-            ->concat(BattlenetPublishedBoard::listed()->orderByDesc('live_at')->limit(100)->get($columns))->unique('published_id')->values();
+        $rows = fn ($query) => $query->orderByDesc('live_at')->select(['published_id', 'board_id', 'example', 'battlenet_accounts_id', 'name', 'live_at', 'reported_at'])
+            ->selectRaw("JSON_LENGTH(live, '$.list_cards') as list_cards")->selectRaw(BattlenetPublishedBoard::SNAPSHOT_AT)->get();
+        $examples = ExampleBoards::all();
+        ExampleBoards::sync();
+        $live = $rows(BattlenetPublishedBoard::reported())
+            ->concat($rows(BattlenetPublishedBoard::listed()->whereNull('example')->limit(100)))->unique('published_id')
+            ->concat($rows(BattlenetPublishedBoard::listed()->whereNotNull('example')))->values();
         $reports = BattlenetDashboardReport::open(published: false)->orderBy('created_at')->get()->groupBy('board_id');
         $liveReports = BattlenetDashboardReport::open(published: true)->orderBy('created_at')->get()->groupBy('board_id');
         // And the ones turned off, to turn back on
@@ -43,6 +48,7 @@ class PublishedBoardAdminController extends Controller
                 'owner' => $battletags[$board->battlenet_accounts_id] ?? null,
                 'tags' => array_map(fn ($tag) => $this->tags()[$tag] ?? $tag, $board->waiting['tags']),
                 'players' => $board->waiting['players'],
+                'list_cards' => $this->listTitles($board->waiting),
                 'waiting_at' => $board->waiting_at->toDateTimeString(),
                 'check' => $board->waiting_check,
                 'published_before' => $board->live_at !== null,
@@ -51,7 +57,10 @@ class PublishedBoardAdminController extends Controller
                 'id' => $board->published_id,
                 'url' => '/Dashboard/Boards/'.$board->published_id,
                 'name' => $board->name,
-                'owner' => $battletags[$board->battlenet_accounts_id] ?? null,
+                'example' => $board->example !== null,
+                'owner' => $board->example ? ExampleBoards::OWNER : $battletags[$board->battlenet_accounts_id] ?? null,
+                'cards' => $board->example ? count($examples[$board->example]['cards']) : (int) $board->list_cards,
+                'snapshot_at' => $board->snapshot_at,
                 'live_at' => $board->live_at->toDateTimeString(),
                 'hidden' => $board->reported_at !== null,
                 'reports' => ($liveReports[$board->board_id] ?? collect())->pluck('reason')->all(),
@@ -120,7 +129,7 @@ class PublishedBoardAdminController extends Controller
     public function remove(Request $request, int $id): JsonResponse
     {
         $reason = $request->validate(['reason' => ['required', 'string', 'max:500']])['reason'];
-        BattlenetPublishedBoard::whereNotNull('live_at')->findOrFail($id)->remove($reason);
+        BattlenetPublishedBoard::whereNotNull('live_at')->whereNull('example')->findOrFail($id)->remove($reason);
 
         return $this->index();
     }
@@ -194,6 +203,18 @@ class PublishedBoardAdminController extends Controller
 
         // Without the number: only the name is public
         return response()->json(['text' => BoardReviewText::make($copy, explode('#', (string) $owner)[0])]);
+    }
+
+    /** What the cards picked for a waiting board's row are, by their titles */
+    private function listTitles(array $copy): array
+    {
+        $cards = array_column($copy['board']['cards'], null, 'id');
+
+        return array_map(function ($id) use ($cards) {
+            $card = $cards[$id];
+
+            return $card['filters']['recipe']['name'] ?? null ?: ($card['content']['name'] ?? null ?: (config('dashboard.cards') + config('dashboard.items'))[$card['card_type']]['title']);
+        }, $copy['list_cards'] ?? []);
     }
 
     private function tags(): array

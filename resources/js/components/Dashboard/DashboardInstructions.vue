@@ -33,7 +33,7 @@
             <p v-else class="flex-1 min-w-0 whitespace-pre-wrap break-words">{{ step.text }}</p>
           </div>
           <!-- The site's inputs are made for a dark background -->
-          <div v-for="card in pickers(step)" :key="card.key" class="flex flex-col gap-1 bg-surface text-white rounded-control p-2">
+          <div v-for="card in pickers(step)" :key="card.key" v-bind="dashboardCanvas.dropSpot(card)" class="flex flex-col gap-1 bg-surface text-white rounded-control p-2">
             <span v-if="pickers(step).length > 1" class="text-sm text-subtext">{{ dashboardCanvas.cardTitle(card) }}</span>
             <dashboard-picker-input :card="card"></dashboard-picker-input>
           </div>

@@ -182,6 +182,9 @@ const KEYS = {
   block_ticker: wide('ticker'),
   block_player_top: full('filters'),
   block_global_top: full('filters'),
+  block_friends: full('table', { table: 'players' }),
+  block_match_players: full('table', { table: 'players' }),
+  block_tracked: full('table', { table: 'players' }),
 };
 const ITEMS = { note: 'note', text: 'text', shape: 'shape', pin: 'pin', background: 'background', spacer: 'spacer', block_button: 'button', block_tabs: 'tabs', block_panel: 'panel', block_search: 'search', block_feature: 'feature' };
 // These are the thing itself, named by what's in them

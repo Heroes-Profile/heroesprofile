@@ -271,7 +271,7 @@
                 </div>
 
                 <div v-if="running === op.id" class="mt-3">
-                  <loading-component :textoverride="true">
+                  <loading-component :compact="true" :textoverride="true">
                     {{ $t('Calling :path', { path: op.path }) }}
                   </loading-component>
                 </div>

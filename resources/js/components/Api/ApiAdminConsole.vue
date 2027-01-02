@@ -23,6 +23,7 @@
 
       <api-admin-card id="admin-glance" class="scroll-mt-4" :title="$t('At a Glance')" storage-key="glance">
 
+        <loading-component v-if="loading.metrics" :compact="true"></loading-component>
         <div v-if="metrics" class="flex flex-wrap gap-6 text-sm">
           <div>
             <div class="text-2xl">{{ metrics.accounts }}</div>
@@ -175,7 +176,8 @@
           {{ $t('Each account\'s current 7-day window, summed across endpoints. Cost is an upper-bound estimate.') }}
         </p>
 
-        <p v-if="!usage.length" class="text-sm text-gray-medium">{{ $t('No usage in the current window.') }}</p>
+        <loading-component v-if="loading.usage" :compact="true"></loading-component>
+        <p v-else-if="!usage.length" class="text-sm text-gray-medium">{{ $t('No usage in the current window.') }}</p>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full rounded-table">
@@ -224,7 +226,8 @@
           {{ $t('Accounts with access that have never been approved, or whose project description changed after their last approval. Click one to open it.') }}
         </p>
 
-        <p v-if="!pending.length" class="text-sm text-gray-medium">{{ $t('Nothing waiting.') }}</p>
+        <loading-component v-if="loading.pending" :compact="true"></loading-component>
+        <p v-else-if="!pending.length" class="text-sm text-gray-medium">{{ $t('Nothing waiting.') }}</p>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full rounded-table">
@@ -268,6 +271,7 @@
 
       <!-- Change log entries not emailed yet: a test copy to you, then Send to everyone opted in -->
       <api-admin-card id="admin-change-emails" ref="changeEmailsCard" class="scroll-mt-4" :title="$t('Change Emails')" storage-key="change-emails" tight>
+        <loading-component v-if="loading.changeEmails" :compact="true"></loading-component>
         <template v-if="changeEmails">
           <p class="text-sm text-gray-medium mb-4">
             {{ $t('Changes in config/api_changelog.php that have not been emailed yet. Send test email mails you the email with all of them, and who gets what at the bottom; nothing is recorded as sent. Send mails everyone opted in who has a plan, each only the changes for their endpoints.') }}
@@ -879,7 +883,8 @@
 
       <api-admin-card id="admin-activity" class="scroll-mt-4" :title="$t('Recent Subscription Activity')" storage-key="activity">
 
-        <p v-if="!activity.length" class="text-sm text-gray-medium">{{ $t('Nothing yet.') }}</p>
+        <loading-component v-if="loading.activity" :compact="true"></loading-component>
+        <p v-else-if="!activity.length" class="text-sm text-gray-medium">{{ $t('Nothing yet.') }}</p>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full rounded-table">
@@ -956,6 +961,8 @@ export default {
       // Null keeps the server's order: never approved first, then longest waiting.
       pendingSortKey: null,
       pendingSortDir: 'desc',
+      // The page's lists, until each has answered
+      loading: { metrics: true, usage: true, pending: true, activity: true, changeEmails: true },
       loadingId: null,
       detailFrom: null,
       metrics: null,
@@ -1100,6 +1107,8 @@ export default {
         this.usage = response.data.usage;
       } catch (error) {
         // As with metrics.
+      } finally {
+        this.loading.usage = false;
       }
     },
     goToChangeEmails(){
@@ -1112,6 +1121,8 @@ export default {
         this.changeEmails = response.data;
       } catch (error) {
         // As with metrics.
+      } finally {
+        this.loading.changeEmails = false;
       }
     },
     async testChangeEmail(){
@@ -1185,6 +1196,8 @@ export default {
         this.pending = response.data.pending;
       } catch (error) {
         // As with metrics.
+      } finally {
+        this.loading.pending = false;
       }
     },
     sortUsage(key){
@@ -1212,6 +1225,8 @@ export default {
         this.metrics = response.data;
       } catch (error) {
         // Counts are context, not the job. A failure here should not hide search.
+      } finally {
+        this.loading.metrics = false;
       }
     },
     async loadActivity(){
@@ -1220,6 +1235,8 @@ export default {
         this.activity = response.data.activity;
       } catch (error) {
         // As above.
+      } finally {
+        this.loading.activity = false;
       }
     },
     async search(){

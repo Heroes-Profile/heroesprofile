@@ -60,7 +60,7 @@ class BoardReviewText
             'Name: '.self::quoted($copy['name']),
             'Description: '.self::quoted($copy['description']),
             'Tags: '.implode(', ', array_map(fn ($tag) => $tags[$tag] ?? $tag, $copy['tags'])),
-            'Hero art: '.$copy['hero'],
+            'Items shown in the list: '.(implode(', ', array_map($item, $copy['list_cards'] ?? [])) ?: 'none'),
             'Players everyone will see: '.($copy['players'] ? implode(', ', array_map(self::quoted(...), $copy['players'])) : 'none'),
             'Links: '.($links[0] ? implode(', ', array_map(self::quoted(...), array_unique($links[0]))) : 'none'),
             '',

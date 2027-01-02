@@ -11,7 +11,8 @@
       <button type="button" class="btn bg-teal hover:bg-lteal" @click="startNew"><span class="btn-label">{{ $t('New poll') }}</span></button>
     </div>
 
-    <p v-if="!loading && !polls.length" class="text-sm text-gray-medium">{{ $t('No polls yet.') }}</p>
+    <loading-component v-if="loading && !polls.length" :compact="true"></loading-component>
+    <p v-else-if="!polls.length" class="text-sm text-gray-medium">{{ $t('No polls yet.') }}</p>
 
     <div v-else class="overflow-x-auto mb-6">
       <table class="w-full rounded-table text-sm">

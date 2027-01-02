@@ -197,7 +197,7 @@
           v-model="headerDisplay"
           @change="saveHeaderDisplay"
           :disabled="savingHeaderDisplay"
-          class="bg-field text-white rounded px-4 h-12"
+          class="bg-field text-white rounded px-4 h-12 border-r-[0.75rem] border-transparent"
         >
           <option value="email">{{ $t('Email') }}</option>
           <option value="name">{{ $t('Name') }}</option>
@@ -449,11 +449,14 @@
         <form action="/Api/Analytics/Battlenet/Link" method="GET" class="flex flex-wrap gap-2 items-end">
           <div class="flex flex-col">
             <label class="text-sm mb-1" for="analytics-region">{{ $t('Region you play in') }}</label>
-            <select id="analytics-region" name="region" v-model="analyticsRegion" class="bg-field text-white rounded px-4 h-12">
+            <!-- The clear right border moves the browser's arrow in from the edge; padding doesn't -->
+            <select id="analytics-region" name="region" v-model="analyticsRegion" class="bg-field text-white rounded px-4 h-12 border-r-[0.75rem] border-transparent">
               <option v-for="(name, id) in analyticsLink.regions" :key="id" :value="id">{{ name }}</option>
             </select>
           </div>
-          <button type="submit" class="transition-colors text-white rounded bg-blue hover:bg-lblue py-2 px-4">{{ analyticsLink.twitch_battletag ? $t('Link a different Battle.net account') : $t('Link Battle.net') }}</button>
+          <button type="submit" class="btn bg-blue hover:bg-lblue">
+            <span class="btn-label">{{ analyticsLink.twitch_battletag ? $t('Link a different Battle.net account') : $t('Link Battle.net') }}</span>
+          </button>
         </form>
         </template>
       </div>
@@ -488,7 +491,7 @@
           <button
             :disabled="isLoading || !keyName"
             type="submit"
-            class="btn bg-blue hover:bg-lblue my-2 disabled:opacity-60"
+            class="btn bg-blue hover:bg-lblue disabled:opacity-60"
           >
             <span class="btn-label">{{ $t('Create Key') }}</span>
           </button>

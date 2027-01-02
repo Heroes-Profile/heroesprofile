@@ -6,7 +6,9 @@
 
     <div v-if="error" class="bg-red p-3 mb-4 text-sm">{{ error }}</div>
 
-    <p v-if="!loading && !boards.length" class="text-sm text-gray-medium">{{ $t('No boards are waiting.') }}</p>
+    <loading-component v-if="loading && !loaded" :compact="true"></loading-component>
+    <div v-show="loaded">
+    <p v-if="!boards.length" class="text-sm text-gray-medium">{{ $t('No boards are waiting.') }}</p>
 
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">
@@ -15,6 +17,7 @@
             <th class="py-2 px-3 text-left">{{ $t('Board') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Owner') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Tags') }}</th>
+            <th class="py-2 px-3 text-left">{{ $t('Cards in the list') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Players kept') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Automatic check') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Sent') }}</th>
@@ -29,6 +32,7 @@
             </td>
             <td class="py-2 px-3">{{ board.owner }}</td>
             <td class="py-2 px-3">{{ board.tags.map(tag => $t(tag)).join(', ') }}</td>
+            <td class="py-2 px-3">{{ board.list_cards.map(title => $t(title)).join(', ') || $t('None') }}</td>
             <td class="py-2 px-3">{{ board.players.join(', ') || $t('None') }}</td>
             <td class="py-2 px-3">
               <template v-if="board.check">
@@ -44,7 +48,7 @@
               <div v-if="board.published_before" class="text-xs text-gray-medium">{{ $t('New version') }}</div>
             </td>
             <td class="py-2 px-3 whitespace-nowrap space-x-2">
-              <button class="link" @click="post(`boards/${board.id}/approve`, { waiting_at: board.waiting_at })">{{ $t('Approve') }}</button>
+              <button class="link" :disabled="taking" @click="approve(board)">{{ $t('Approve') }}</button>
               <button class="link" @click="withReason('reject', board)">{{ $t('Reject') }}</button>
               <button class="link" :disabled="checking" @click="check(board)">{{ checking === board.id ? $t('Asking Claude') : $t('Ask Claude') }}</button>
               <button class="link" @click="copy(board, 'boards')">{{ copied === 'boards' + board.id ? $t('Copied') : $t('Copy for Claude') }}</button>
@@ -56,8 +60,10 @@
     </div>
 
     <h3 class="text-base mt-6 mb-2">{{ $t('Published boards') }}</h3>
-    <p class="text-sm text-gray-medium mb-3">{{ $t('Reported ones are first. Opening one works while it\'s off the list, for admins only.') }}</p>
-    <p v-if="!loading && !live.length" class="text-sm text-gray-medium">{{ $t('No boards are published.') }}</p>
+    <p class="text-sm text-gray-medium mb-3">{{ $t('Reported ones are first. Opening one works while it\'s off the list, for admins only. The public list shows each board\'s cards as they were in its snapshot, taken when it\'s approved.') }}</p>
+    <button v-if="withCards.length" class="btn bg-teal hover:bg-lteal mb-3" :disabled="taking" @click="snapshot(withCards)"><span class="btn-label">{{ $t(taking ? 'Updating snapshots' : 'Update all snapshots') }}</span></button>
+    <dashboard-snapshots ref="snapshots"></dashboard-snapshots>
+    <p v-if="!live.length" class="text-sm text-gray-medium">{{ $t('No boards are published.') }}</p>
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">
         <thead>
@@ -65,6 +71,7 @@
             <th class="py-2 px-3 text-left">{{ $t('Board') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Owner') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Published') }}</th>
+            <th class="py-2 px-3 text-left">{{ $t('Snapshot') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Reports') }}</th>
             <th class="py-2 px-3 text-left">{{ $t('Actions') }}</th>
           </tr>
@@ -74,14 +81,16 @@
             <td class="py-2 px-3"><a :href="board.url" target="_blank" rel="noopener" class="inline-flex items-center link-row">{{ board.name }}</a></td>
             <td class="py-2 px-3">{{ board.owner }}</td>
             <td class="py-2 px-3 whitespace-nowrap">{{ $formatDate(board.live_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</td>
+            <td class="py-2 px-3 whitespace-nowrap">{{ !board.cards ? $t('No cards') : board.snapshot_at ? $formatDate(board.snapshot_at, { dateStyle: 'medium', timeStyle: 'short' }) : $t('None') }}</td>
             <td class="py-2 px-3">
               <div v-if="board.hidden">{{ $t('Off the list until you look at it') }}</div>
               <div v-for="(reason, index) in board.reports" :key="index" class="text-xs">{{ reason }}</div>
             </td>
             <td class="py-2 px-3 whitespace-nowrap space-x-2">
               <button v-if="board.hidden || board.reports.length" class="link" @click="post(`boards/${board.id}/keep`)">{{ board.hidden ? $t('Put back') : $t('Keep up') }}</button>
-              <button class="link" @click="withReason('remove', board)">{{ $t('Take down') }}</button>
-              <button v-if="board.owner" class="link" @click="ban(board.owner)">{{ $t('Ban owner') }}</button>
+              <button v-if="board.cards" class="link" :disabled="taking" @click="snapshot([board])">{{ $t('Update snapshot') }}</button>
+              <button v-if="!board.example" class="link" @click="withReason('remove', board)">{{ $t('Take down') }}</button>
+              <button v-if="board.owner && !board.example" class="link" @click="ban(board.owner)">{{ $t('Ban owner') }}</button>
             </td>
           </tr>
         </tbody>
@@ -90,7 +99,7 @@
 
     <h3 class="text-base mt-6 mb-2">{{ $t('Shared boards to look at') }}</h3>
     <p class="text-sm text-gray-medium mb-3">{{ $t('Flagged by the automatic check, or reported. Allow lets the link work until the board changes. Opening one works while its link is off, for admins only.') }}</p>
-    <p v-if="!loading && !shared.length" class="text-sm text-gray-medium">{{ $t('No shared boards to look at.') }}</p>
+    <p v-if="!shared.length" class="text-sm text-gray-medium">{{ $t('No shared boards to look at.') }}</p>
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">
         <thead>
@@ -128,7 +137,7 @@
       <input v-model="battletag" type="text" :placeholder="$t('BattleTag with its number')" :aria-label="$t('BattleTag with its number')" class="text-black p-2 rounded grow" />
       <button type="submit" class="btn bg-teal hover:bg-lteal"><span class="btn-label">{{ $t('Ban') }}</span></button>
     </form>
-    <p v-if="!loading && !banned.length" class="text-sm text-gray-medium">{{ $t('Nobody is banned.') }}</p>
+    <p v-if="!banned.length" class="text-sm text-gray-medium">{{ $t('Nobody is banned.') }}</p>
     <div v-else class="overflow-x-auto">
       <table class="w-full rounded-table text-sm">
         <thead>
@@ -149,6 +158,7 @@
         </tbody>
       </table>
     </div>
+    </div>
   </api-admin-card>
 </template>
 
@@ -167,19 +177,28 @@ export default {
       banned: [],
       battletag: '',
       loading: false,
+      // The lists are in
+      loaded: false,
       error: null,
       // The board just copied: its list and id
       copied: null,
       // The waiting board being checked
       checking: null,
+      // Snapshots are being taken
+      taking: false,
     }
+  },
+  computed: {
+    withCards(){
+      return this.live.filter(board => board.cards);
+    },
   },
   mounted(){
     this.load();
   },
   methods: {
     show({ boards, live, shared, banned }){
-      Object.assign(this, { boards, live, shared, banned });
+      Object.assign(this, { boards, live, shared, banned, loaded: true });
     },
     async load(){
       this.loading = true;
@@ -200,6 +219,20 @@ export default {
       } catch(error) {
         this.error = error?.response?.data?.message || this.$t('That change was not saved.');
         return false;
+      }
+    },
+    async approve(board){
+      if(await this.post(`boards/${board.id}/approve`, { waiting_at: board.waiting_at })){
+        await this.snapshot(this.withCards.filter(({ id }) => id === board.id));
+      }
+    },
+    async snapshot(boards){
+      this.taking = true;
+      const failed = await this.$refs.snapshots.take(boards);
+      this.taking = false;
+      await this.load();
+      if(failed.length){
+        this.error = this.$t('No new snapshot of :names: a card didn\'t load. Try again in a minute.', { names: failed.join(', ') });
       }
     },
     async check(board){

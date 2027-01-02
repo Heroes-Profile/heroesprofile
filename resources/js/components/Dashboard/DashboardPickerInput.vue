@@ -12,7 +12,10 @@
     <multi-select-filter v-if="kind === 'block_player_top'" v-bind="listProps" @input-changed="pickFromList($event.value)" @dropdown-opened="listOpen = true" @dropdown-closed="listOpen = false; saveList()"></multi-select-filter>
   </div>
   <dashboard-timeframes v-else-if="kind === 'block_timeframe'" :timeframe="content.timeframe" :type="content.timeframe_type" :hidelabel="true" :on-close="true" @change="set($event)"></dashboard-timeframes>
-  <dashboard-scouting-picker v-else-if="kind === 'block_global_top' && content.page === 'ngs_scouting_report'" class="w-full" :stacked="true" :query="content.query || ''" @pick="set($event)"></dashboard-scouting-picker>
+  <dashboard-scouting-picker v-else-if="kind === 'block_global_top' && content.page === 'ngs_scouting_report'" class="w-full" :stacked="true" :part="dashboardCanvas.hasTeamCard(card) ? 'yours' : ''" :query="content.query || ''" @pick="set($event)"></dashboard-scouting-picker>
+  <!-- Kept in the report's top, so the two always agree -->
+  <dashboard-scouting-picker v-else-if="reportTop" class="w-full" part="theirs" :stacked="stacked" :query="reportTop.content?.query || ''" @pick="dashboardCanvas.setContent(reportTop, $event)"></dashboard-scouting-picker>
+  <p v-else-if="kind === 'block_ngs_team'" class="text-subtext">{{ $t('Draw an arrow from it to the top of an NGS Scouting Report, or put it in a group with one.') }}</p>
   <dashboard-team-picker v-else-if="kind === 'block_global_top'" :key="content.query" class="!w-full !my-0" :season="query.get('season')" :team="query.get('team') || ''" @pick="set($event)"></dashboard-team-picker>
   <multi-select-filter v-else-if="list" v-bind="listProps" @input-changed="pickFromList($event.value)" @dropdown-opened="listOpen = true" @dropdown-closed="listOpen = false; saveList()"></multi-select-filter>
 </template>
@@ -25,6 +28,8 @@ export default {
   inject: ['dashboardCanvas', 'dashboardFilters', 'dashboardPageDefaults', 'regionsmap'],
   props: {
     card: { type: Object, required: true },
+    // One above the other, where it's narrow
+    stacked: { type: Boolean, default: true },
   },
   data() {
     return {
@@ -43,6 +48,9 @@ export default {
     // A page top's own player, or the one its bigger group or an arrow gives it
     player() {
       return this.content.player || (this.kind === 'block_player_top' ? this.dashboardCanvas.linkedPlayer(this.card) : null);
+    },
+    reportTop() {
+      return this.kind === 'block_ngs_team' ? this.dashboardCanvas.reportTop(this.card) : null;
     },
     query() {
       return new URLSearchParams(this.content.query || '');
