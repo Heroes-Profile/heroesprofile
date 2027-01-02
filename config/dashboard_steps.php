@@ -216,6 +216,7 @@ return [
     'tonight' => $tonight = [
         ['Pick yourself. The game types here go to every card but the Drafter.', 'block_player_top'],
         ['Add the friends who are on.', 'block_player#all'],
+        ['Or drag them from Friends onto a Player box, if you don\'t know their BattleTag.', 'block_friends'],
         ['See who wins most as a tank. The other roles are beside it.', 'profile_tank_win_rate'],
         ['Pick a tank, bruiser, healer, melee assassin and ranged assassin, and see who wins most on each.', ['block_hero', 'block_hero#2', 'block_hero#3', 'block_hero#4', 'block_hero#5']],
         ['When the draft starts, put it in here.', 'tools_drafter_page'],
@@ -263,7 +264,8 @@ return [
     'hero_skill_review_manual' => $good,
 
     'ngs_scouting' => $ngs = [
-        ['Pick the season and the team you play next. Add your own team to compare maps.', 'block_global_top'],
+        ['Pick the team you play next.', 'block_ngs_team'],
+        ['Add your own team, to compare maps. The season is here too.', 'block_global_top'],
         ['See how strong they are, and whether first pick matters to them.', 'ngs_scouting_report_body'],
         ['Ban from the top of this list. A hero only one player plays hurts them most.', 'ngs_scouting_report_body#2'],
         ['See what they\'ll ban, so you don\'t plan around it.', 'ngs_scouting_report_body#3'],
@@ -277,6 +279,7 @@ return [
     'rivals' => $rivals = [
         ['Pick yourself, and the game types to compare.', 'block_player_top'],
         ['Pick your rival.', 'block_player'],
+        ['Or pick them in Friends, if you play together.', 'block_friends'],
         ['See who has the higher MMR.', 'player_mmr_current'],
         ['See who wins more in each role.', 'profile_tank_win_rate'],
         ['Pick a hero you both play.', 'block_hero'],
@@ -285,11 +288,21 @@ return [
         ['Settle that one too.', 'player_maps_win_rate'],
         ['See what each of you does best against everyone.', 'Best Heroes#all'],
     ],
-    'rivals_manual' => $rivals,
+    'rivals_manual' => array_replace($rivals, [2 => ['Or drag them from Friends onto the Player box, if you play together.', 'block_friends']]),
+
+    'friend_tracker' => [
+        ['Pick whose matches to go through. It starts on yours.', 'block_player_top'],
+        ['Click a match.', 'player_match_history_page'],
+        ['See who was in it.', 'block_match_players'],
+        ['Drag someone onto Tracked Players.', 'block_tracked'],
+        ['Upvote or downvote them each time you meet.', 'block_tracked'],
+        ['Click the speech bubble to add a comment, such as what they played.', 'block_tracked'],
+    ],
 
     'duo' => [
         ['Pick yourself, and the game types you play.', 'block_player_top'],
         ['Pick your friend.', 'block_player'],
+        ['Or click them in Friends, if you don\'t know their BattleTag.', 'block_friends'],
         ['See if you win more together.', 'Together and Apart'],
         ['Click a map you\'re about to play.', 'Your Maps Together'],
         ['See your heroes on it with them.', 'Your Heroes on This Map Together'],
@@ -300,6 +313,7 @@ return [
     'duo_manual' => [
         ['Pick yourself, and the game types you play.', 'block_player_top'],
         ['Pick your friend.', 'block_player'],
+        ['Or drag them from Friends onto a Player box, if you don\'t know their BattleTag.', 'block_friends'],
         ['See if you win more together.', 'Together and Apart'],
         ['See your best heroes with them.', 'Your Best Heroes With Them'],
         ['See theirs with you.', 'Their Best Heroes With You'],

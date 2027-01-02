@@ -12,7 +12,7 @@
       >
         <a v-if="row.href" class="w-40 shrink-0 truncate font-semibold link-more" :href="row.href">{{ row.label }}</a>
         <span v-else class="w-40 shrink-0 truncate font-semibold">{{ row.label }}</span>
-        <region-tag v-if="row.region" :region="row.region"></region-tag>
+        <region-tag v-if="row.region && showRegions" :region="row.region"></region-tag>
         <template v-if="row.loading">
           <span class="skeleton-text flex-1 h-4"></span>
           <span class="skeleton-text font-semibold leading-none tabular-nums">00.00%</span>
@@ -85,6 +85,10 @@ export default {
     // The panel it comes from, and what it's fixed to
     subtitle() {
       return [this.$t(this.cardType.origin || this.cardType.panel), ...this.fixed, this.options].filter(Boolean).join(' · ');
+    },
+    // Players from a linked card have theirs there, so only where they differ
+    showRegions() {
+      return !this.card.linked?.includes('players') || new Set(this.rows.map(row => row.region)).size > 1;
     },
     loading() {
       return this.rows.some(row => row.loading);

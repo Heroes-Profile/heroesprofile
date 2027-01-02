@@ -258,7 +258,7 @@ class ApiAdminConsoleTest extends FeatureTestCase
         $board = BattlenetPublishedBoard::create([
             'board_id' => 900072, 'battlenet_accounts_id' => 900072, 'waiting_at' => now(),
             'waiting' => PublishedBoard::copy(
-                ['name' => 'Mine', 'description' => 'About', 'tags' => ['fun'], 'hero' => 'Abathur', 'keep_players' => false],
+                ['name' => 'Mine', 'description' => 'About', 'tags' => ['fun'], 'list_cards' => [], 'keep_players' => false],
                 ['home' => null, 'spots' => [], 'instructions' => [], 'arrows' => [], 'cards' => [['id' => 7, 'card_type' => 'note', 'x' => 0, 'y' => 0, 'width' => 200, 'height' => 200, 'filters' => [], 'content' => ['text' => 'Hello']]]],
                 [], [],
             ),
@@ -275,7 +275,7 @@ class ApiAdminConsoleTest extends FeatureTestCase
         $send = fn (string $name) => [
             'waiting_at' => now(), 'rejected_at' => null,
             'waiting' => PublishedBoard::copy(
-                ['name' => $name, 'description' => 'About', 'tags' => ['fun'], 'hero' => 'Abathur', 'keep_players' => false],
+                ['name' => $name, 'description' => 'About', 'tags' => ['fun'], 'list_cards' => [], 'keep_players' => false],
                 ['home' => null, 'spots' => [], 'instructions' => [], 'arrows' => [], 'cards' => [['id' => 7, 'card_type' => 'note', 'x' => 0, 'y' => 0, 'width' => 200, 'height' => 200, 'filters' => [], 'content' => ['text' => 'Hello']]]],
                 [], [],
             ),

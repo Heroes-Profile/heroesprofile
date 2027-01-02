@@ -1,7 +1,7 @@
 <template>
   <!-- A site block: a table, panel, tabs, stat box, button or piece of the home page drawn as the site draws them. In Customize a picked block has
        a toolbar above it (and a form for its text), its right edge sets the width, and a table's cells edit on double-click -->
-  <div :class="['relative', canvas.pushOf(card) ? 'dashboard-pushed' : '']" :style="{ width: card.width + 'px', marginTop: canvas.pushOf(card) + 'px' }">
+  <div v-bind="canvas.dropSpot(card)" :class="['relative', canvas.pushOf(card) ? 'dashboard-pushed' : '']" :style="{ width: card.width + 'px', marginTop: canvas.pushOf(card) + 'px' }">
     <Handle v-for="side in sides" :id="side" :key="side" type="source" :position="side" class="dashboard-handle" :style="side === 'top' ? topHandle : null"></Handle>
 
     <!-- Screen-sized whatever the zoom, as on cards -->
@@ -78,7 +78,7 @@
 
     <!-- Pickers: a hero, player, timeframes, game types, maps or roles that every arrow out of this block passes on; picked any time, not only in Customize -->
     <panel-box v-if="pickerTitle" class="page-piece" :style="fitted" :title="$t(pickerTitle)">
-      <dashboard-picker-input class="nodrag nopan nowheel" :card="card"></dashboard-picker-input>
+      <dashboard-picker-input class="nodrag nopan nowheel" :card="card" :stacked="kind !== 'block_ngs_team'"></dashboard-picker-input>
     </panel-box>
 
     <!-- Which of Hero and Team League a player's Storm League MMR started from -->
@@ -126,6 +126,10 @@
         <p v-else-if="combination.items" class="text-subtext">{{ $t(noneTexts[content.how]) }}</p>
       </div>
     </panel-box>
+
+    <dashboard-friends v-else-if="kind === 'block_friends'" class="page-piece" :style="fitted" :card="card"></dashboard-friends>
+    <dashboard-match-players v-else-if="kind === 'block_match_players'" class="page-piece" :style="fitted" :card="card" :content="content" @change="set($event)"></dashboard-match-players>
+    <dashboard-tracked v-else-if="kind === 'block_tracked'" class="page-piece" :style="fitted"></dashboard-tracked>
 
     <!-- Several cards' numbers in one table or chart -->
     <dashboard-mix v-else-if="kind === 'block_mix'" class="page-piece" :style="fitted" :card="card" :content="content" @change="set($event)"></dashboard-mix>
@@ -367,7 +371,7 @@ export default {
       return LIST_PICKERS[this.kind] || null;
     },
     pickerTitle() {
-      return { block_hero: 'Hero', block_player: 'Player', block_timeframe: 'Timeframes' }[this.kind] || this.listPicker?.text || null;
+      return { block_hero: 'Hero', block_player: 'Player', block_timeframe: 'Timeframes', block_ngs_team: 'Their Team' }[this.kind] || this.listPicker?.text || null;
     },
     combination() {
       return this.kind === 'block_combine' ? this.canvas.combined(this.card) : null;
@@ -446,7 +450,14 @@ export default {
     },
     globalProps() {
       const { query, hero, ally_enemy: allyEnemy } = this.content;
-      return globalPageProps(this.globalPage, { filters: this.dashboardFilters, defaults: this.dashboardPageDefaults, query, hero, allyEnemy });
+      return {
+        ...globalPageProps(this.globalPage, { filters: this.dashboardFilters, defaults: this.dashboardPageDefaults, query, hero, allyEnemy }),
+        ...(this.content.page === 'ngs_scouting_report' ? { teamcard: this.canvas.hasTeamCard(this.card) } : {}),
+      };
+    },
+    reportTeam() {
+      const top = this.kind === 'block_ngs_team' && this.canvas.reportTop(this.card);
+      return top ? new URLSearchParams(top.content?.query || '').get('team') : null;
     },
     // What it passes on: its page takes the query, and any other global card the timeframes and game types in it
     globalPass() {
@@ -548,6 +559,23 @@ export default {
           if (player) {
             this.loadFlair(player);
           }
+        }
+      },
+      immediate: true,
+    },
+    'content.friend': {
+      handler(friend, before) {
+        if (this.kind === 'block_friends' && (friend || before)) {
+          this.canvas.publish(this.card, 'player', friend);
+        }
+      },
+      immediate: true,
+    },
+    // Their team in the report it's joined to, which its arrow shows
+    reportTeam: {
+      handler(team) {
+        if (this.kind === 'block_ngs_team') {
+          this.canvas.publish(this.card, 'ngs_team', team);
         }
       },
       immediate: true,

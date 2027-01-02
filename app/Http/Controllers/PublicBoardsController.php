@@ -6,6 +6,7 @@ use App\Models\BattlenetAccount;
 use App\Models\BattlenetDashboardReport;
 use App\Models\BattlenetDashboardVote;
 use App\Models\BattlenetPublishedBoard;
+use App\Support\ExampleBoards;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -72,7 +73,7 @@ class PublicBoardsController extends Controller
             return response()->json(['status' => 'invalid', 'message' => 'Say what\'s wrong, in up to 500 characters.'], 422);
         }
 
-        $board = BattlenetPublishedBoard::listed()->findOrFail($id, ['published_id', 'board_id']);
+        $board = BattlenetPublishedBoard::listed()->whereNull('example')->findOrFail($id, ['published_id', 'board_id']);
         if (BattlenetDashboardReport::add($board->board_id, true, $accountId, trim($request->input('reason')))) {
             $board->forceFill(['reported_at' => now()])->save();
         }
@@ -97,6 +98,7 @@ class PublicBoardsController extends Controller
 
     private function find(Request $request): array
     {
+        ExampleBoards::sync();
         $picked = $this->picked($request);
         $query = BattlenetPublishedBoard::listed();
         if ($picked['search'] !== '') {
@@ -109,10 +111,10 @@ class PublicBoardsController extends Controller
             }
         }
         if ($picked['style'] !== '') {
-            $query->where('style', $picked['style']);
+            $query->whereIn('style', [$picked['style'], 'both']);
         }
         $votes = fn ($since = null) => BattlenetDashboardVote::counted($since)->selectRaw('count(*)')->whereColumn('battlenet_dashboard_votes.published_id', 'battlenet_published_boards.published_id');
-        $query->select(['published_id', 'battlenet_accounts_id', 'name', 'description', 'tags', 'hero', 'style', 'live_at', 'copied_from'])->selectSub($votes(), 'votes');
+        $query->select(['published_id', 'example', 'battlenet_accounts_id', 'name', 'description', 'tags', 'style', 'live_at', 'copied_from'])->selectRaw(BattlenetPublishedBoard::SNAPSHOT_AT)->selectSub($votes(), 'votes');
         match ($picked['sort']) {
             'name' => $query->orderBy('name'),
             'top' => $query->orderByDesc('votes')->orderByDesc('live_at'),
@@ -124,33 +126,36 @@ class PublicBoardsController extends Controller
         $boards = $page->getCollection();
         // What a board was saved from, while that one is still up
         $originals = BattlenetPublishedBoard::listed()->whereIn('published_id', $boards->pluck('copied_from')->filter()->unique())
-            ->get(['published_id', 'battlenet_accounts_id', 'name'])->keyBy('published_id');
+            ->get(['published_id', 'example', 'battlenet_accounts_id', 'name'])->keyBy('published_id');
         // pluck, not get: BattlenetAccount eager-loads Patreon and settings on every model
         $owners = BattlenetAccount::whereIn('battlenet_accounts_id', $boards->concat($originals)->pluck('battlenet_accounts_id')->unique())
             ->pluck('battletag', 'battlenet_accounts_id')->map(fn ($battletag) => explode('#', $battletag)[0]);
         $accountId = Auth::user()?->battlenet_accounts_id;
         $voted = $accountId ? BattlenetDashboardVote::where('battlenet_accounts_id', $accountId)->whereIn('published_id', $boards->modelKeys())->pluck('published_id')->all() : [];
-        $art = $this->globalDataService->getHeroes()->pluck('short_name', 'name');
+        $owner = fn (BattlenetPublishedBoard $board) => $board->example ? ExampleBoards::OWNER : $owners[$board->battlenet_accounts_id] ?? null;
+        // An example is in the viewer's language
+        $words = fn (BattlenetPublishedBoard $board, string $field) => $board->example ? __($board->{$field}) : $board->{$field};
         $tags = array_merge(...array_map(fn ($group) => array_map(fn ($tag) => $tag['name'], $group['tags']), config('dashboard.publish.tags')));
 
         return [
-            'boards' => $boards->map(function (BattlenetPublishedBoard $board) use ($originals, $owners, $art, $tags, $accountId, $voted) {
+            'boards' => $boards->map(function (BattlenetPublishedBoard $board) use ($originals, $owner, $words, $tags, $accountId, $voted) {
                 $original = $originals[$board->copied_from] ?? null;
 
                 return [
                     'id' => $board->published_id,
-                    'name' => $board->name,
-                    'description' => $board->description,
+                    'name' => $words($board, 'name'),
+                    'description' => $words($board, 'description'),
                     'tags' => array_values(Arr::only($tags, $board->tags ?? [])),
-                    'art' => $art[$board->hero] ?? null,
+                    // Whether its row has cards: they come from DashboardController::listed
+                    'snapshot_at' => $board->snapshot_at,
                     'style' => $board->style,
                     'votes' => (int) $board->votes,
                     'voted' => in_array($board->published_id, $voted, true),
                     'own' => $board->battlenet_accounts_id === $accountId,
-                    'owner' => $owners[$board->battlenet_accounts_id] ?? null,
+                    'owner' => $owner($board),
                     'live_at' => $board->live_at->toDateTimeString(),
                     'copied_from' => $original && $original->battlenet_accounts_id !== $board->battlenet_accounts_id
-                        ? ['name' => $original->name, 'owner' => $owners[$original->battlenet_accounts_id] ?? null] : null,
+                        ? ['name' => $words($original, 'name'), 'owner' => $owner($original)] : null,
                 ];
             })->all(),
             'total' => $page->total(),

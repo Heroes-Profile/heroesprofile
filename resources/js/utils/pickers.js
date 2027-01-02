@@ -10,5 +10,5 @@ export function isPicker(card) {
   if (card.card_type === 'block_global_top') {
     return card.content?.page === 'ngs_scouting_report' || card.content?.page === 'esports_team' && [null, 'NGS'].includes(new URLSearchParams(card.content.query || '').get('esport'));
   }
-  return ['block_hero', 'block_player', 'block_player_top', 'block_timeframe'].includes(card.card_type) || !!LIST_PICKERS[card.card_type];
+  return ['block_hero', 'block_player', 'block_player_top', 'block_timeframe', 'block_ngs_team'].includes(card.card_type) || !!LIST_PICKERS[card.card_type];
 }

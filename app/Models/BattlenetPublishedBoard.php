@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\ExampleBoards;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
-/** A dashboard board published for everyone: the approved copy, and the one waiting for approval */
+/** A dashboard board published for everyone: the approved copy, and the one waiting for approval. Or one of the examples (ExampleBoards), which has no copies */
 class BattlenetPublishedBoard extends Model
 {
     protected $table = 'battlenet_published_boards';
@@ -15,6 +16,9 @@ class BattlenetPublishedBoard extends Model
 
     protected $connection = 'heroesprofile';
 
+    // When its snapshot was taken, without reading the rest of it
+    public const SNAPSHOT_AT = "JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.at')) as snapshot_at";
+
     protected $guarded = ['published_id'];
 
     protected $casts = [
@@ -22,6 +26,7 @@ class BattlenetPublishedBoard extends Model
         'heroes' => 'array',
         'maps' => 'array',
         'live' => 'array',
+        'snapshot' => 'array',
         'live_at' => 'datetime',
         'waiting' => 'array',
         'waiting_at' => 'datetime',
@@ -48,7 +53,7 @@ class BattlenetPublishedBoard extends Model
             // What they last sent, to start the next one from
             'description' => $copy['description'],
             'tags' => $copy['tags'],
-            'hero' => $copy['hero'],
+            'list_cards' => $copy['list_cards'] ?? [],
             'keep_players' => $copy['keep_players'],
         ];
     }
@@ -56,7 +61,8 @@ class BattlenetPublishedBoard extends Model
     /** What everyone sees: approved, not hidden by reports, and not by a banned account */
     public static function listed(): Builder
     {
-        return self::whereNotNull('live_at')->whereNull('reported_at')->whereNotIn('battlenet_accounts_id', BattlenetDashboardAccount::bannedIds());
+        return self::whereNotNull('live_at')->whereNull('reported_at')->whereNotIn('battlenet_accounts_id', BattlenetDashboardAccount::bannedIds())
+            ->where(fn ($query) => $query->whereNull('example')->orWhereIn('example', array_keys(ExampleBoards::all())));
     }
 
     /** The board a page or recipe shows: one that's listed, or for an admin any that was approved */
@@ -64,7 +70,7 @@ class BattlenetPublishedBoard extends Model
     {
         $admin = (bool) Auth::guard('api_web')->user()?->isAdmin();
 
-        return ($admin ? self::whereNotNull('live_at') : self::listed())->findOrFail($id);
+        return ($admin ? self::whereNotNull('live_at') : self::listed())->findOrFail($id, ['published_id', 'example', 'battlenet_accounts_id', 'description', 'live']);
     }
 
     /** Up, or hidden by its reports, with reports an admin has yet to look at */
@@ -92,8 +98,10 @@ class BattlenetPublishedBoard extends Model
     /** The waiting copy goes up, and what the list searches and filters by with it. A new version keeps the board's date */
     public function approve(): void
     {
-        $this->forceFill(array_intersect_key($this->waiting, array_flip(['name', 'description', 'tags', 'hero', 'heroes', 'maps', 'style', 'words', 'copied_from'])) + [
+        $this->forceFill(array_intersect_key($this->waiting, array_flip(['name', 'description', 'tags', 'heroes', 'maps', 'style', 'words', 'copied_from'])) + [
             'live' => $this->waiting,
+            // The admin's page takes a new one next
+            'snapshot' => null,
             'live_at' => $this->live_at ?? now(),
             'waiting' => null,
             'waiting_at' => null,

@@ -19,6 +19,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardPublishController;
 use App\Http\Controllers\DashboardRecipeController;
 use App\Http\Controllers\DashboardStatsController;
+use App\Http\Controllers\DashboardTrackedController;
 use App\Http\Controllers\Esports\CCL\CCLController;
 use App\Http\Controllers\Esports\EsportsController;
 use App\Http\Controllers\Esports\HeroesInternational\HeroesInternationalController;
@@ -444,6 +445,10 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
         // A user's own recipe. A shared board's viewers only run the ones saved on it
         Route::post('dashboard/shared/{token}/recipe/{cardId}', [DashboardRecipeController::class, 'shared'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('cardId')->middleware('throttle:30,1');
         Route::get('dashboard/published', [PublicBoardsController::class, 'search'])->middleware('throttle:60,1');
+        Route::get('dashboard/published/kit', [DashboardController::class, 'listKit'])->middleware('throttle:60,1');
+        Route::get('dashboard/published/{id}/cards', [DashboardController::class, 'listed'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::get('dashboard/published/{id}/snapshot', [DashboardController::class, 'snapshotCards'])->whereNumber('id')->middleware('ensureApiAdmin');
+        Route::post('dashboard/published/{id}/snapshot', [DashboardController::class, 'saveSnapshot'])->whereNumber('id')->middleware('ensureApiAdmin');
         Route::post('dashboard/published/{id}/{copy}/recipe/{cardId}', [DashboardRecipeController::class, 'published'])->whereNumber(['id', 'cardId'])->where('copy', 'live')->middleware('throttle:30,1');
         Route::post('dashboard/published/{id}/{copy}/recipe/{cardId}', [DashboardRecipeController::class, 'published'])->whereNumber(['id', 'cardId'])->where('copy', 'waiting')->middleware(['ensureApiAdmin', 'throttle:30,1']);
         Route::post('dashboard/site/{board}/recipe/{cardId}', [DashboardRecipeController::class, 'site'])->whereIn('board', array_keys(config('site_dashboard')))->whereNumber('cardId')->middleware('throttle:30,1');
@@ -459,6 +464,13 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
             Route::post('dashboard/recipes', [DashboardController::class, 'storeRecipe']);
             Route::patch('dashboard/recipes/{recipeId}', [DashboardController::class, 'updateRecipe'])->whereNumber('recipeId');
             Route::delete('dashboard/recipes/{recipeId}', [DashboardController::class, 'destroyRecipe'])->whereNumber('recipeId');
+            // The players an account keeps track of; only ever its own
+            Route::get('dashboard/tracked', [DashboardTrackedController::class, 'index']);
+            Route::post('dashboard/tracked', [DashboardTrackedController::class, 'store']);
+            Route::post('dashboard/tracked/{trackedId}/vote', [DashboardTrackedController::class, 'vote'])->whereNumber('trackedId');
+            Route::post('dashboard/tracked/{trackedId}/comments', [DashboardTrackedController::class, 'comment'])->whereNumber('trackedId');
+            Route::delete('dashboard/tracked/{trackedId}/comments/{commentId}', [DashboardTrackedController::class, 'uncomment'])->whereNumber('trackedId')->whereAlphaNumeric('commentId');
+            Route::delete('dashboard/tracked/{trackedId}', [DashboardTrackedController::class, 'destroy'])->whereNumber('trackedId');
             Route::post('dashboard/arrows', [DashboardController::class, 'storeArrow']);
             Route::post('dashboard/boards', [DashboardController::class, 'storeBoard']);
             Route::post('dashboard/published/{id}/vote', [PublicBoardsController::class, 'vote'])->whereNumber('id');
@@ -470,7 +482,6 @@ Route::prefix('v2')->middleware(['web', 'localizeGameStrings', 'trimPagination']
             Route::post('dashboard/boards/{boardId}/reset', [DashboardController::class, 'resetBoard'])->whereNumber('boardId');
             Route::post('dashboard/boards/{boardId}/share', [DashboardController::class, 'shareBoard'])->whereNumber('boardId');
             Route::post('dashboard/boards/{boardId}/publish', [DashboardPublishController::class, 'store'])->whereNumber('boardId');
-            Route::delete('dashboard/boards/{boardId}/publish', [DashboardPublishController::class, 'destroy'])->whereNumber('boardId');
             Route::patch('dashboard/arrows/{arrowId}', [DashboardController::class, 'updateArrow'])->whereNumber('arrowId');
             Route::delete('dashboard/arrows/{arrowId}', [DashboardController::class, 'destroyArrow'])->whereNumber('arrowId');
         });

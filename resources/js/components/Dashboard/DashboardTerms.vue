@@ -43,7 +43,8 @@
       <ul class="list-disc list-outside pl-5 flex flex-col gap-2">
         <li>{{ $t('You\'re responsible for what\'s on your boards, including what you change after sharing them.') }}</li>
         <li>{{ $t('They stay yours. You let Heroes Profile show the boards you share or publish, and let other people save their own copy of the ones you publish.') }}</li>
-        <li>{{ $t('Taking a board down doesn\'t remove copies people have already saved.') }}</li>
+        <li>{{ $t('A board you publish stays public. You can\'t take it down yourself, and deleting your own board doesn\'t remove it. Contact us if it has to come down.') }}</li>
+        <li>{{ $t('When a board comes down, copies people have already saved stay.') }}</li>
       </ul>
     </template>
     <template #contact>

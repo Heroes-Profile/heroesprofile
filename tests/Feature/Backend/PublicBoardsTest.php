@@ -34,7 +34,7 @@ class PublicBoardsTest extends FeatureTestCase
     {
         $card = fn (int $id, string $type, array $content) => ['id' => $id, 'card_type' => $type, 'position' => $id, 'x' => 0, 'y' => 0, 'width' => 200, 'height' => 200, 'opacity' => 100, 'scale' => 100, 'load_mode' => 'smart', 'filters' => [], 'content' => $content];
         $board = new BattlenetPublishedBoard(['board_id' => random_int(900000000, 999999999), 'battlenet_accounts_id' => self::OWNER, 'waiting_at' => now()]);
-        $board->waiting = PublishedBoard::copy($form + ['name' => $name, 'description' => 'About zzboards', 'tags' => ['fun'], 'hero' => 'Abathur', 'keep_players' => false], [
+        $board->waiting = PublishedBoard::copy($form + ['name' => $name, 'description' => 'About zzboards', 'tags' => ['fun'], 'list_cards' => [], 'keep_players' => false], [
             'home' => null, 'spots' => [],
             // 99 was deleted
             'instructions' => [['x' => 5, 'y' => 6, 'cards' => [1, 99], 'steps' => [['text' => 'Look', 'cards' => [2]]]]],

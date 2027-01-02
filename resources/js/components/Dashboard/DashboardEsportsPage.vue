@@ -82,12 +82,13 @@ export default {
       return this.picked && (this.seen || !this.board.address) && (!this.asks || !!this.info || this.board.draws === 'ccl-main');
     },
     pageProps() {
-      const { filters, heroes, urlparameters, toponly, toploading, bodyonly, waiting, run, section } = this.$attrs;
+      const { filters, heroes, urlparameters, toponly, toploading, bodyonly, waiting, run, section, teamcard } = this.$attrs;
       const { season, sections, address } = this.board;
       return {
         urlparameters, toponly, toploading, bodyonly, waiting, run,
         ...(sections || season || this.board.draws === 'other-main' ? { filters, heroes } : {}),
         ...(sections ? { talentimages: {}, section } : {}),
+        ...(teamcard ? { teamcard } : {}),
         ...(season ? { defaultseason: filters[season]?.[0]?.code } : {}),
         ...(address && !sections ? { filters, patreonUser: true, season: urlparameters.season, division: urlparameters.division, team: urlparameters.team, tournament: urlparameters.tournament, ...this.given } : {}),
         ...(this.info || {}),
