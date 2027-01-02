@@ -157,6 +157,18 @@
 
       <Background variant="dots" :gap="unit" :size="1.5" pattern-color="rgba(255, 255, 255, 0.15)"></Background>
 
+      <!-- Empty: one prompt over the canvas, under the toolbars and their menus (Vue Flow has those at 5) -->
+      <div v-if="!cardList.length" class="absolute inset-0 flex items-center justify-center pointer-events-none p-4 z-[4]">
+        <panel-box class="items-center text-center py-16 pointer-events-auto max-w-[40rem]">
+          <p class="text-lg text-subtext">{{ readonly ? $t('This board is empty.') : $t('Your dashboard is empty. Add a card for any stat you want to keep an eye on.') }}</p>
+          <custom-button v-if="!editing" color="teal" text="Add card" :ignoreclick="true" @click="setEditing(true)"></custom-button>
+          <template v-if="!readonly">
+            <p class="text-subtext">{{ $t('Or let an AI chat help: copy everything it needs to know about the dashboard, paste it into ChatGPT, Claude or another one, and add the question you want your board to answer.') }}</p>
+            <custom-button :text="promptCopied ? 'Copied. Paste it into an AI chat' : 'Copy AI prompt'" :ignoreclick="true" @click="copyPrompt"></custom-button>
+          </template>
+        </panel-box>
+      </div>
+
       <Panel position="top-left" class="flex flex-col gap-3 items-start max-w-[calc(100vw-2rem)]">
         <div class="flex flex-wrap items-center gap-3">
           <custom-button v-if="!readonly && !editing && !cardList.length" color="teal" text="Add card" :ignoreclick="true" @click="setEditing(true)"></custom-button>
@@ -434,18 +446,6 @@
 
     <!-- Alignment guides, over the canvas -->
     <div v-for="(guide, index) in guides" :key="index" class="absolute pointer-events-none z-10 bg-[#ff4f8b]" :style="guideStyle(guide)"></div>
-
-    <!-- Empty: one prompt over the canvas -->
-    <div v-if="!cardList.length" class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
-      <panel-box class="items-center text-center py-16 pointer-events-auto max-w-[40rem]">
-        <p class="text-lg text-subtext">{{ readonly ? $t('This board is empty.') : $t('Your dashboard is empty. Add a card for any stat you want to keep an eye on.') }}</p>
-        <custom-button v-if="!editing" color="teal" text="Add card" :ignoreclick="true" @click="setEditing(true)"></custom-button>
-        <template v-if="!readonly">
-          <p class="text-subtext">{{ $t('Or let an AI chat help: copy everything it needs to know about the dashboard, paste it into ChatGPT, Claude or another one, and add the question you want your board to answer.') }}</p>
-          <custom-button :text="promptCopied ? 'Copied. Paste it into an AI chat' : 'Copy AI prompt'" :ignoreclick="true" @click="copyPrompt"></custom-button>
-        </template>
-      </panel-box>
-    </div>
     </div>
 
 
