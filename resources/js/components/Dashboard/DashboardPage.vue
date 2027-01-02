@@ -1730,7 +1730,7 @@ export default {
         : { top: guide.at * zoom + y + 'px', left: guide.from * zoom + x + 'px', width: (guide.to - guide.from) * zoom + 'px', height: '1px' };
     },
 
-    // Size: a card's right edge (width), a note, text or shape's corner (both), or one edge of a group, dragged in snap-grid steps
+    // Size: a card's right edge (width), or one edge or a corner (both) of a note, text, shape or group, dragged in snap-grid steps
     startResize(card, event, edge = 'r') {
       if (this.saving) {
         return;
